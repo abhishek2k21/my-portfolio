@@ -509,15 +509,57 @@ id|star_n|child_n
 
 > Yaad rakho: inner sirf match rakhta hai. Left unmatched left row ko NULL pad deta hai. `WHERE` us pad ko kaat kar left ko inner bana deta hai. Full outer NULL naam ko SQLite pehle sort karta hai. One-to-many `COUNT(*)` children ginnta hai.
 
+## Summary
+
+- **1. INNER JOIN.** Inner ka matlab hai dono taraf maujood hon.
+- **2. LEFT JOIN and the WHERE trap.** `LEFT JOIN` left table ki har row rakhta hai.
+- **3. RIGHT JOIN and FULL OUTER JOIN.** `RIGHT JOIN` right table ki har row rakhta hai.
+- **4. Self join, CROSS JOIN, and the old comma.** Self join ka matlab hai ek hi table ko ek query mein do baar use karna.
+- **5. Row multiplication.** Table `b` mein teen rows hain, teeno ka `aid` 1 hai.
+- inner sirf match rakhta hai. Left unmatched left row ko NULL pad deta hai. `WHERE` us pad ko kaat kar left ko inner bana deta hai. Full outer NULL naam ko SQLite pehle sort karta hai. One-to-many `COUNT(*)` children ginnta hai.
 ## Practice Questions
 
 1. Inner result mein Asha do baar kyun hai? Rahul, Neha, aur order 12 kyun gayab hain?
+
+:::answer
+Sawal ke sample se shuru karo. `INNER JOIN` Rahul, Neha, aur order 12 ko kyun giraata hai, aur Asha do baar kyun aati hai? `LEFT JOIN` unmatched user ko NULL order id ke saath kyun rakhta hai, aur `WHERE` us NULL ko kaat kar use inner join kyun bana deta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. Left join Rahul aur Neha ko kis value ke saath rakhta hai? Order 12 us result mein kyun nahi hai?
+
+:::answer
+Sawal ke sample se shuru karo. `INNER JOIN` Rahul, Neha, aur order 12 ko kyun giraata hai, aur Asha do baar kyun aati hai? `LEFT JOIN` unmatched user ko NULL order id ke saath kyun rakhta hai, aur `WHERE` us NULL ko kaat kar use inner join kyun bana deta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `WHERE o.id IS NOT NULL` left join ke baad kya mita deta hai? `ON` mein `item = 'Dosa'` Neha ko kyun rakhta hai?
+
+:::answer
+`WHERE o.id IS NOT NULL`, `ON`, `item = 'Dosa'` se shuru karo. `INNER JOIN` Rahul, Neha, aur order 12 ko kyun giraata hai, aur Asha do baar kyun aati hai? `LEFT JOIN` unmatched user ko NULL order id ke saath kyun rakhta hai, aur `WHERE` us NULL ko kaat kar use inner join kyun bana deta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. Is sample mein right join left join jaisa kyun hai? Full outer ki pehli line `NULL|12` kyun hai?
+
+:::answer
+`NULL|12` se shuru karo. `INNER JOIN` Rahul, Neha, aur order 12 ko kyun giraata hai, aur Asha do baar kyun aati hai? `LEFT JOIN` unmatched user ko NULL order id ke saath kyun rakhta hai, aur `WHERE` us NULL ko kaat kar use inner join kyun bana deta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. Self join mein Asha ka boss NULL kyun hai? Kabir ka boss Rahul kyun hai?
+
+:::answer
+Sawal ke sample se shuru karo. `INNER JOIN` Rahul, Neha, aur order 12 ko kyun giraata hai, aur Asha do baar kyun aati hai? `LEFT JOIN` unmatched user ko NULL order id ke saath kyun rakhta hai, aur `WHERE` us NULL ko kaat kar use inner join kyun bana deta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `CROSS JOIN` 9 kyun hai? Comma `FROM usr, ord` bina `WHERE` ke wahi 9 kyun hai?
+
+:::answer
+`CROSS JOIN`, `FROM usr, ord`, `WHERE` se shuru karo. `FROM usr, ord` bina `WHERE` ke cross join hai. `WHERE u.id = o.uid` jod do to woh inner jaisa ho jaata hai: sirf Asha ki do rows, order 12 bahar. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. Inner count mein id 2 kyun gayab hai aur id 1 ka `n` 3 kyun hai? Left pe `COUNT(*)` id 2 ko 1 kyun dikhata hai jab `COUNT(b.id)` 0 hai?
+
+:::answer
+`n`, `COUNT(*)`, `COUNT(b.id)` se shuru karo. [Aggregation & GROUP BY](../aggregation-groupby/) yaad dilati hai: `COUNT(*)` rows ginnta hai, `COUNT(column)` NULL chhodta hai. Join ke baad wahi farak pad aur asli child mein hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

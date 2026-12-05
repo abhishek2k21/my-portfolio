@@ -122,7 +122,7 @@ Chuni hui teen: `(1,3)`, `(3,5)`, `(5,7)`. Chhodi hui ek: `(2,4)`. Teen ek dusre
 ```java ActivityPick.java run
 public class ActivityPick {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[][] a = {{1, 3}, {2, 4}, {3, 5}, {5, 7}};
         int count = 1;
         int end = a[0][1];
@@ -217,7 +217,7 @@ Leftover ki line isliye print hoti hai taaki aap dekh sako rule amount ko khatam
 ```java CoinGreedy.java run
 public class CoinGreedy {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] coins = {10, 5, 1};
         int amount = 16;
         int used = 0;
@@ -266,15 +266,56 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 5. [Partition Labels](https://leetcode.com/problems/partition-labels/). Last index of each letter `O(n)`. Cut jab window us last tak pahunch jaaye.
 6. [Hand of Straights](https://leetcode.com/problems/hand-of-straights/). Sort ya map. Group size `k`. Bachi hui card false.
 7. [Assign Cookies](https://leetcode.com/problems/assign-cookies/). Dono sort `O(n log n)`, phir do pointers. Sabse chhota bachcha jo satisfy ho.
+## Summary
+
+- **1. A local rule.** Greedy mein aap poore future ko ek saath try nahi karte.
+- **2. Activities.** File ka array yeh hai: `{1, 3}`, `{2, 4}`, `{3, 5}`, `{5, 7}`.
+- **3. Coins.** `CoinGreedy` amount `16` ko coins `10`, `5`, `1` se banata hai.
+- greedy ek local rule hai jo choice wapas nahi kholti. Rule tabhi rakho jab woh best jawab ko kharab na kare. Jaldi shuru hone wali meeting aur har coin set, yeh dono unsafe misaal hain. Is chapter ke do rules apne data pe safe hain.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `(2,4)` skip kyun hoti hai jab `(3,5)` chun li jaati hai?
+
+:::answer
+`(2,4)`, `(3,5)` se shuru karo. Kaun si teen chuni, woh aap trace se jaante ho. Agar output `4` aaye, to overlap check hatt gaya hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `count` shuru mein `0` kyun nahi hai?
+
+:::answer
+`count`, `0` se shuru karo. Pehli meeting seedha chun li gayi hai, loop se pehle. `end` uski finish hai, `a[0][1]`, matlab `3`. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `>=` ki jagah `>` karoge to kaun si meetings girengi?
+
+:::answer
+`>=`, `>` se shuru karo. Safe ko mehsoos karne ka chhota tareeka yeh hai. Activities mein agar aap koi aur pehli meeting choose karo jo baad mein khatam hoti hai, to room baad mein khali hoga. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. File activities ko sort kyun nahi karti? Array ka order kya maan ke chalti hai?
+
+:::answer
+Sawal ke sample se shuru karo. File ka array yeh hai: `{1, 3}`, `{2, 4}`, `{3, 5}`, `{5, 7}`. Agar aap pairs ko bigad kar daaloge, loop galat pehli meeting utha lega, kyunki woh index `0` ko hi sabse pehle khatam hone wali maanti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `16` pe `10`, `5`, `1` kitni baar lagte hain? Division ki teen steps likho.
+
+:::answer
+`16`, `10`, `5`, `1` se shuru karo. Coins `10, 5, 1` se amount `16`: ek `10`, ek `5`, ek `1`, teen coins, leftover `0`. Denominations sorted hon to har coin ek baar amount se divide hota hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. Amount `23` pe `5` wala coin zero baar kyun lagta hai?
+
+:::answer
+`23`, `5` se shuru karo. Beech ka coin zero baar bhi lag sakta hai. `3 / 5 = 0`, `used` nahi badalta, leftover `3` rehta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. Coins `4`, `3`, `1` aur amount `6` pe largest-first teen coins kyun ginta hai, jab do `3` kaafi hain?
+
+:::answer
+`4`, `3`, `1`, `6` se shuru karo. Sabse bada pehle: ek `4`, bacha `2`, phir do `1`. Do `3` milkar `6` ko do coins mein bana dete hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

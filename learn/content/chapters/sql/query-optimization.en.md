@@ -490,14 +490,51 @@ public class KeysetPage {
 
 > Keep this: `idx_city` searches, and `ORDER BY id` wants a temp b-tree. `SELECT *` also brings salary. A loop over three orders is four trips, and a join is one. A function and a leading `%` scan. The keyset is `id > 2`.
 
+## Summary
+
+- **1. Read the slow query.** ![One indexed lookup instead of many small queries](../../../assets/linkedin/n-plus-one-indexing.png)
+- **2. The cost of SELECT *.** `SELECT *` returns every column in the table.
+- **3. N plus one round trips.** A loop then runs a separate query for each order's user.
+- **4. Do not hide the indexed column.** `city = 'Delhi'` looks that value up directly, so the plan is `SEARCH t USING INDEX idx_city`.
+- **5. Keyset pages instead of OFFSET.** `LIMIT 2 OFFSET 2` on this four-row table returns id `3` and id `4`, Neha and Kabir.
+- `idx_city` searches, and `ORDER BY id` wants a temp b-tree. `SELECT *` also brings salary. A loop over three orders is four trips, and a join is one. A function and a leading `%` scan. The keyset is `id > 2`.
 ## Practice Questions
 
 1. Why is the first plan line `SEARCH t USING INDEX idx_city`, and why does the second plan have a temp b-tree?
+
+:::answer
+Start from `SEARCH t USING INDEX idx_city`. The second query is the same filter, plus `ORDER BY id`. The next line is `USE TEMP B-TREE FOR ORDER BY`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Why is there no temp b-tree line in the `(city, id)` plan?
+
+:::answer
+Start from `(city, id)`. The next design is a composite index on `(city, id)`. It searches by city first, and inside one city the ids are already ordered. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Why does `SELECT *` bring salary when the screen needs a name, and when does column `2` become the wrong field?
+
+:::answer
+Start from `SELECT *`, `2`. Column `2` of `SELECT *` is `name` today, because the order is `id`, `name`, `salary`. Java `getString(2)` reads the name today. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why is N+1 `4` for three orders, and why is the join `1`? What does a naive loop do when two orders share a user?
+
+:::answer
+Start from `4`, `1`. A loop then runs a separate query for each order's user. Even when two orders share Asha, a naive loop still asks three times. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Why is `UPPER(city)` a scan, and why does `LIKE '%ha'` stay a scan after case-sensitive like is on?
+
+:::answer
+Start from `UPPER(city)`, `LIKE '%ha'`. Default `LIKE` is also a scan in this script, both for `As%` and for `%ha`. SQLite's default `LIKE` ignores ASCII case, so a prefix often misses the index too. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why do `OFFSET 2` and `id > 2` return the same rows on this small table, and why is a large offset slow?
+
+:::answer
+Start from `OFFSET 2`, `id > 2`. `OFFSET 10000` means sort ten thousand rows and throw them away, then return the next page. That is a lesson number, not a listing's page size. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

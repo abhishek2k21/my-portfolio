@@ -400,14 +400,51 @@ wait
 
 > Keep this: the SQLite boxes do not show a dirty read. The H2 box does. Rollback restores 100 and 40. The savepoint keeps 70. After commit, a crash should still show the row, and there is no demo. A deadlock is a circle of two waits.
 
+## Summary
+
+- **1. BEGIN, COMMIT, ROLLBACK, and autocommit.** Until you write `BEGIN`, each statement stands alone.
+- **2. SAVEPOINT.** `SAVEPOINT sp` places a name inside the open transaction.
+- **3. ACID in plain words.** Atomicity: the group stays whole or disappears whole.
+- **4. Isolation levels and anomalies.** `READ UNCOMMITTED` can show another transaction's write before that write is committed.
+- **5. Locks and deadlock.** A shared lock is also called a read lock.
+- the SQLite boxes do not show a dirty read. The H2 box does. Rollback restores 100 and 40. The savepoint keeps 70. After commit, a crash should still show the row, and there is no demo. A deadlock is a circle of two waits.
 ## Practice Questions
 
 1. Why is the dry run inside the transfer 70 and 70, and why does the `SELECT` show 100 and 40?
+
+:::answer
+Start from `SELECT`. The transfer subtracts 30 from id 1 and adds 30 to id 2. Inside the group, a `SELECT` would have seen 70 and 70. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Why does `ROLLBACK TO sp` undo 10 and leave 70? What does `ROLLBACK` without `TO` do?
+
+:::answer
+Start from `ROLLBACK TO sp`, `ROLLBACK`, `TO`. Why does the transfer rollback restore 100 and 40? Why does a savepoint keep 70 and undo 10? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. What is one line each for atomicity, consistency, isolation, and durability? Why is there no crash demo?
+
+:::answer
+Start from the sample in the question. Why does the transfer rollback restore 100 and 40? Why does a savepoint keep 70 and undo 10? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why is the SQLite rollback box not a dirty read?
+
+:::answer
+Start from the sample in the question. 100 is the first row, and 40 is the second. The inner 70 values are not in this output, because rollback removed them before any commit. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. In the H2 output, what do 40 then 100, 100 then 70, 1 then 2, and a final 90 mean?
+
+:::answer
+Start from the sample in the question. Why does the transfer rollback restore 100 and 40? Why does a savepoint keep 70 and undo 10? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. What is the difference between a shared lock and an exclusive lock, and who can become the victim in a deadlock?
+
+:::answer
+Start from the sample in the question. Why does the transfer rollback restore 100 and 40? Why does a savepoint keep 70 and undo 10? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

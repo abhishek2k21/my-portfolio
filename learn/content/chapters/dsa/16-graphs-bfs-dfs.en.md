@@ -157,7 +157,7 @@ public class DfsDemo {
         for (int v : g.get(u)) if (!seen[v]) dfs(g, v, seen, sb);
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         List<List<Integer>> g = new ArrayList<>();
         for (int i = 0; i < 4; i++) g.add(new ArrayList<>());
         int[][] edges = {{0, 1}, {0, 2}, {1, 3}, {2, 3}};
@@ -258,7 +258,7 @@ import java.util.Deque;
 import java.util.List;
 public class BfsDemo {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         List<List<Integer>> g = new ArrayList<>();
         for (int i = 0; i < 4; i++) g.add(new ArrayList<>());
         int[][] edges = {{0, 1}, {0, 2}, {1, 3}, {2, 3}};
@@ -322,15 +322,56 @@ The problems below are public, and they have this chapter's shape. The link open
 5. [Pacific Atlantic Water Flow](https://leetcode.com/problems/pacific-atlantic-water-flow/). Two BFS walks are `O(rows * cols)`. Not uphill. Follow the heights.
 6. [Rotting Oranges](https://leetcode.com/problems/rotting-oranges/). Multi-source BFS is `O(rows * cols)`. If a fresh orange remains, return `-1`.
 7. [Word Ladder](https://leetcode.com/problems/word-ladder/). BFS is `O(n * L^2)` where `L` is the word length. Do not put a visited word back on the queue.
+## Summary
+
+- **1. Adjacency list.** An undirected edge is written in both directions.
+- **2. DFS.** DFS is depth-first, like the preorder of a tree.
+- **3. BFS.** The queue does what it did in level order.
+- an undirected edge is written in both lists. The neighbours are sorted, so the smaller number comes first. The walk follows that order.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. What is the neighbour list of node `0`, and what is the neighbour list of node `3`?
+
+:::answer
+Start from `0`, `3`. An undirected edge is written in both directions. `0-1` means `1` is in the list of `0`, and `0` is in the list of `1`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Why is the edge `0-1` written in both lists?
+
+:::answer
+Start from `0-1`. A system like Ola's could store city roads this way: places are nodes, and a road that runs both ways is an edge in both lists. Looking at nearby junctions before farther ones is BFS. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. If you remove the sort, do the lists change on this particular edge array? Why is the sort still there?
+
+:::answer
+Start from the sample in the question. These lists are built from the edge array `{{0, 1}, {0, 2}, {1, 3}, {2, 3}}`. On every pair the code puts `e[1]` into the list of `e[0]` and puts `e[0]` into the list of `e[1]`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why is DFS `0 1 3 2`? Why does `2` arrive at the end?
+
+:::answer
+Start from `0 1 3 2`, `2`. DFS is depth-first, like the preorder of a tree. You arrive at a node, you write it, you finish the whole lane of the first unseen neighbour, and then you take the next neighbour. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Why does `3` come after `2` in BFS?
+
+:::answer
+Start from `3`, `2`. How does an adjacency list store nodes and edges, and why do we sort the neighbours? Why does DFS run deep along one path, and how does `seen` stop a cycle? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. What will DFS keep doing on this square without `seen`?
+
+:::answer
+Start from `seen`. The recursion and the queue from the tree come back here. Without `seen`, DFS would keep spinning around the same square. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. If you do not mark `3` when you put it into the queue, why can it appear twice?
+
+:::answer
+Start from `3`. The mark happens at insertion so that `3` enters the queue only once. When `2` sees `3` in its list, `seen[3]` is true, and a second entry is not created. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

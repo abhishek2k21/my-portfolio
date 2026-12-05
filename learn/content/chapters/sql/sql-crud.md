@@ -531,14 +531,52 @@ id|name|price
 
 > Yaad rakho: INSERT row banata hai, SELECT padhta hai, UPDATE badalta hai, DELETE row hatata hai, DROP table hatata hai. Bina WHERE ke update aur delete sab par lagte hain.
 
+## Summary
+
+- **1. CREATE and INSERT.** `CREATE TABLE` columns, types, aur rules likhta hai.
+- **2. SELECT and aliases.** `SELECT name, price` sirf woh do columns laata hai.
+- **3. UPDATE and the missing WHERE.** `UPDATE dish SET price = 90 WHERE id = 1` sirf id 1 ko chhuta hai.
+- **4. DELETE, DROP, and TRUNCATE.** `DELETE FROM dish WHERE id = 3` sirf Chai hatati hai.
+- **5. A full CRUD story.** Insert ke baad do rows: Kurta 500, Shirt 700.
+- `UPDATE` bina `WHERE` ke poori table hai. Pehle wahi filter `SELECT` se gino.
+- INSERT row banata hai, SELECT padhta hai, UPDATE badalta hai, DELETE row hatata hai, DROP table hatata hai. Bina WHERE ke update aur delete sab par lagte hain.
 ## Practice Questions
 
 1. `INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40)` city NULL kyun hai?
+
+:::answer
+`INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40)` se shuru karo. Column list likhne se aap order khud chunte ho, aur chhodi hui nullable column NULL ban jaati hai. `INSERT INTO dish (id, name, price)` city ko nahi bhejta, isliye Idli ki city NULL hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `price AS rupees` table ke column ka naam badalta hai ya sirf result ki heading?
+
+:::answer
+`price AS rupees` se shuru karo. `price AS rupees` ki value ab bhi 80 hai. Table ka column ab bhi `price` kehlata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `UPDATE dish SET price = 90 WHERE id = 1` ke baad Idli ki price kya rehti hai, agar woh pehle 40 thi?
+
+:::answer
+`UPDATE dish SET price = 90 WHERE id = 1` se shuru karo. Agar `WHERE` kisi row se na miley, statement chup chaap 0 rows badalti hai. Id 99 pe update ke baad id 1 ki price 80 hi rehti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `WHERE id = 99` kisi row se na miley to update error deta hai ya chup rehta hai?
+
+:::answer
+`WHERE id = 99` se shuru karo. Agar `WHERE` kisi row se na miley, statement chup chaap 0 rows badalti hai. Id 99 pe update ke baad id 1 ki price 80 hi rehti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. Bina `WHERE` ke `DELETE FROM dish` ke baad `COUNT(*)` kya hai, aur table kahan hai?
+
+:::answer
+`WHERE`, `DELETE FROM dish`, `COUNT(*)` se shuru karo. Bina `WHERE` ke `DELETE FROM dish` har row hata deta hai. Yahi "empty the table, keep the shape" hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `DROP TABLE` ke baad `sqlite_master` mein `dish` kyun nahi dikhti? `TRUNCATE` SQLite mein kyun nahi chala?
+
+:::answer
+`DROP TABLE`, `sqlite_master`, `dish`, `TRUNCATE` se shuru karo. Insert mein column list aur chhodi hui value ka kya hota hai? `UPDATE` bina `WHERE` ke saari rows kyun likh deta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

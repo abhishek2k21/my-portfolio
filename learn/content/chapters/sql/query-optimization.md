@@ -490,14 +490,51 @@ public class KeysetPage {
 
 > Yaad rakho: `idx_city` search karta hai, `ORDER BY id` temp b-tree maangta hai. `SELECT *` salary bhi laata hai. Teen orders ka loop chaar trips hai, join ek. Function aur leading `%` scan karte hain. Keyset `id > 2` hai.
 
+## Summary
+
+- **1. Read the slow query.** ![Ek indexed lookup, kai chhoti queries ke bajaye](../../../assets/linkedin/n-plus-one-indexing.png)
+- **2. The cost of SELECT *.** `SELECT *` table ke saare columns laata hai.
+- **3. N plus one round trips.** Phir loop har order ke user ke liye alag query chalaata hai.
+- **4. Do not hide the indexed column.** `city = 'Delhi'` us value ko seedha dhoondhti hai, isliye plan `SEARCH t USING INDEX idx_city` hai.
+- **5. Keyset pages instead of OFFSET.** `LIMIT 2 OFFSET 2` is chaar-row table pe id `3` aur `4` deta hai, Neha aur Kabir.
+- `idx_city` search karta hai, `ORDER BY id` temp b-tree maangta hai. `SELECT *` salary bhi laata hai. Teen orders ka loop chaar trips hai, join ek. Function aur leading `%` scan karte hain. Keyset `id > 2` hai.
 ## Practice Questions
 
 1. Pehli plan line `SEARCH t USING INDEX idx_city` kyun hai, aur doosri plan mein temp b-tree kyun hai?
+
+:::answer
+`SEARCH t USING INDEX idx_city` se shuru karo. Doosri query wahi filter hai, plus `ORDER BY id`. Uske baad line hai `USE TEMP B-TREE FOR ORDER BY`. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `(city, id)` wale plan mein temp b-tree ki line kyun nahi hai?
+
+:::answer
+`(city, id)` se shuru karo. Agla design composite index `(city, id)` hai. Woh pehle city se search kare, aur ek city ke andar id pehle se ordered ho. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `SELECT *` salary kyun laata hai jab screen ko naam chahiye, aur column `2` kab galat field ban jaata hai?
+
+:::answer
+`SELECT *`, `2` se shuru karo. `SELECT *` table ke saare columns laata hai. Is sample mein `id`, `name`, aur `salary` hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. Teen orders pe N+1 `4` kyun hai aur join `1` kyun hai? Do orders ka user same ho to naive loop kya karta hai?
+
+:::answer
+`4`, `1` se shuru karo. Phir loop har order ke user ke liye alag query chalaata hai. Do orders ka user Asha hi ho, tab bhi naive loop teen baar poochhta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `UPPER(city)` scan kyun hai, aur `LIKE '%ha'` case-sensitive like on hone ke baad bhi scan kyun rehta hai?
+
+:::answer
+`UPPER(city)`, `LIKE '%ha'` se shuru karo. Default `LIKE` bhi is script mein scan hai, `As%` pe bhi aur `%ha` pe bhi. SQLite ka default `LIKE` ASCII case ignore karta hai, isliye prefix bhi aksar index nahi leta. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `OFFSET 2` aur `id > 2` is chhoti table pe same rows kyun dete hain, aur bada offset dheema kyun hai?
+
+:::answer
+`OFFSET 2`, `id > 2` se shuru karo. `LIMIT 2 OFFSET 2` is chaar-row table pe id `3` aur `4` deta hai, Neha aur Kabir. `OFFSET 2` pehle sorted rows banata hai, do ko chhodta hai, phir agli do rakhta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

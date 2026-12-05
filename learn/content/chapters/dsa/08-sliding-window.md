@@ -74,7 +74,7 @@ Galti yahan `i - k` ko `i - k + 1` samajh lene ki hai. `i - k + 1` nayi window k
 ```java WindowSum.java run
 public class WindowSum {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {2, 1, 5, 1, 3};
         int k = 3;
         int sum = 0;
@@ -170,7 +170,7 @@ public class UniqueWindow {
         return best;
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(longest("abca"));
         System.out.println(longest("bbbb"));
     }
@@ -275,15 +275,56 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 5. [Fruit Into Baskets](https://leetcode.com/problems/fruit-into-baskets/). Do types ki window `O(n)`. Teesri type aate hi start aage.
 6. [Longest Repeating Character Replacement](https://leetcode.com/problems/longest-repeating-character-replacement/). Window `O(n)`. `k` replacements. Max frequency window ke andar.
 7. [Sliding Window Maximum](https://leetcode.com/problems/sliding-window-maximum/). Naive `O(nk)`. Deque of indexes `O(n)`. `k` 1 ho to array khud hi answer hai.
+## Summary
+
+- **1. Fixed size.** Is program mein width `k` hai, aur `k` ki value `3` hai.
+- **2. A moving start.** Rule yeh hai: substring mein koi letter do baar nahi aana chahiye.
+- **3. Name the difference.** Farq width ka hai, aur us cheez ka hai jo aap extra variables mein rakhte ho.
+- fixed window ki width nahi badalti. Naya number aata hai aur purana `a[i - k]` nikalta hai. Repeat wale letter wali window ki start aage kudti hai, end peeche nahi aata, aur answer length hai, substring ki poori copy nahi.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. Array `2, 1, 5, 1, 3` aur `k = 3` pe teeno windows ka sum kya hai, aur `best` pehle `8` kyun banta hai?
+
+:::answer
+`2, 1, 5, 1, 3`, `k = 3`, `best`, `8` se shuru karo. `best` isi pehli window ke sum se shuru hota hai. Agar baad ki windows chhoti hon, to pehli window hi jeetti rehni chahiye. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `i = 4` pe sum mein se `a[1]` kyun ghatta hai? `a[2]` us waqt window ke andar kyun rehta hai?
+
+:::answer
+`i = 4`, `a[1]`, `a[2]` se shuru karo. Galti yahan `i - k` ko `i - k + 1` samajh lene ki hai. `i - k + 1` nayi window ka start hai, woh abhi andar hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `best` ko zero se shuru karna is program mein kyun zaroori nahi, aur negative windows pe woh shuruaat kyun jhoothi ho sakti hai?
+
+:::answer
+`best` se shuru karo. `best` isi pehli window ke sum se shuru hota hai. Agar baad ki windows chhoti hon, to pehli window hi jeetti rehni chahiye. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `abca` mein doosra `a` aane pe start `0` se `1` kyun chali jaati hai, aur length `3` hi kyun rehti hai?
+
+:::answer
+`abca`, `a`, `0`, `1` se shuru karo. `-1` start `0` se chhota hai, start `0` rehti hai. `i = 1`, letter `b`, purana `-1`, start `0`, length `2`, `best` `2`. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `last` array mein `-1` kyun bhara hai? Zero bharne se index `0` ka kya matlab bigad jaata?
+
+:::answer
+`last`, `-1`, `0` se shuru karo. Method ek `int` array rakhta hai, size `26`, naam `last`. `Arrays.fill` har slot mein `-1` daal deta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `bbbb` pe `best` `2` kyun nahi hota, jabki string mein `b` char baar hai?
+
+:::answer
+`bbbb`, `best`, `2`, `b` se shuru karo. Ek lambi line hai, aur aapko usme ek chhota tukda dekhna hai. Beech mein se ek number chhod kar doosra nahi utha sakte. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. Fixed window sum store karti hai. Unique window last index kyun store karti hai, poori substring kyun nahi?
+
+:::answer
+Sawal ke sample se shuru karo. Sum update ho jaata hai, isliye fixed window numbers ki list nahi maangti. "Sabse bada letter" add-subtract se nahi nikalta, kyunki bada letter nikal jaaye to agla bada letter aapne phenk diya hota hai agar aapne sirf ek max rakha ho. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

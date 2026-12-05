@@ -73,7 +73,7 @@ import java.util.Deque;
 import java.util.List;
 public class BfsDistance {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         List<List<Integer>> g = new ArrayList<>();
         for (int i = 0; i < 4; i++) g.add(new ArrayList<>());
         int[][] edges = {{0, 1}, {0, 2}, {1, 3}, {2, 3}};
@@ -181,7 +181,7 @@ import java.util.List;
 import java.util.PriorityQueue;
 public class DijkstraDemo {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int n = 4;
         List<List<int[]>> g = new ArrayList<>();
         for (int i = 0; i < n; i++) g.add(new ArrayList<>());
@@ -306,15 +306,56 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 5. [Swim in Rising Water](https://leetcode.com/problems/swim-in-rising-water/). Time pe Dijkstra `O(n^2 log n)` grid pe.
 6. [01 Matrix](https://leetcode.com/problems/01-matrix/). Multi-source BFS `O(rows * cols)`. Har 0 ek source hai.
 7. [Path with Maximum Probability](https://leetcode.com/problems/path-with-maximum-probability/). Max heap pe Dijkstra. Probabilities multiply hoti hain, add nahi.
+## Summary
+
+- **1. Unweighted hops.** Jab har edge ka cost `1` ho, doori hop count hai.
+- **2. Weights.** `0` se `2` ka ek hi hop hai, lekin weight `4` hai.
+- **3. Limits.** Dijkstra wali yeh pehli-pop wali soch unhi pe tikti hai: jab aap queue se sabse chhota `d` nikalte ho aur woh `dist[u]` se match karta hai, us node ka distance final maante ho.
+- har edge ka cost same ho to BFS hop likhti hai, aur pehli visit shortest hoti hai. Costs alag hon to Dijkstra chhota distance pehle nikalta hai aur edge ko tabhi relax karta hai jab naya total chhota ho. Negative weight is code ka case nahi hai.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. Unweighted graph mein `0` se `3` ke do raaste kaun se hain, aur dono ke hop kitne hain?
+
+:::answer
+`0`, `3` se shuru karo. Dijkstra wali yeh pehli-pop wali soch unhi pe tikti hai: jab aap queue se sabse chhota `d` nikalte ho aur woh `dist[u]` se match karta hai, us node ka distance final maante ho. Negative edge baad mein kisi door ke raaste ko sasta kar sakta hai, us node ke "final" hone ke baad bhi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `dist` mein `-1` ka matlab kya hai, aur `3` pehli baar kis node se `2` banta hai?
+
+:::answer
+`dist`, `-1`, `3`, `2` se shuru karo. `if (d != dist[u]) continue;` purani entry ko chhodta hai. Jab queue se pair nikle aur uska `d` ab `dist[u]` ke barabar na ho, matlab us node ka behtar distance baad mein mil chuka hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. Doosri baar `2` se `3` dikhe to code distance kyun nahi badalta?
+
+:::answer
+`2`, `3` se shuru karo. Unweighted graph pe BFS distance kyun likhta hai, aur pehli visit shortest kyun hoti hai? Weight aane pe Dijkstra edge ko relax kaise karta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. Weighted graph mein `3` ka cost `2` kis path se aata hai? `0-2-3` ka total kya hai?
+
+:::answer
+`3`, `2`, `0-2-3` se shuru karo. --- title: Shortest Path slug: shortest-path section: dsa description: BFS distance on an unweighted graph, and Dijkstra on a tiny weighted graph. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. Dijkstra node `3` ko node `2` se pehle queue se kyun nikalta hai?
+
+:::answer
+`3`, `2` se shuru karo. `BfsDistance` do numbers print karta hai: `dist[3]` phir `dist[1]`. `DijkstraDemo` do numbers print karta hai: `dist[3]` phir `dist[2]`. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `d != dist[u]` wali line kis purani entry ko chhodti hai?
+
+:::answer
+`d != dist[u]` se shuru karo. `if (d != dist[u]) continue;` purani entry ko chhodta hai. Jab queue se pair nikle aur uska `d` ab `dist[u]` ke barabar na ho, matlab us node ka behtar distance baad mein mil chuka hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. Node `2` pe hop count `1` aur Dijkstra `4` kyun kehte hain?
+
+:::answer
+`2`, `1`, `4` se shuru karo. Unweighted graph pe BFS distance kyun likhta hai, aur pehli visit shortest kyun hoti hai? Weight aane pe Dijkstra edge ko relax kaise karta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

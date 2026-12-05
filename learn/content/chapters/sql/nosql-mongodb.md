@@ -388,15 +388,57 @@ SQL ab bhi many-to-many reporting aur strict constraints par jeetta hai. Many-to
 
 > Yaad rakho: items jo order ke saath padhe jaate hain, unhe embed karo. Shared user ko reference karo. `$set` baaki fields nahi mitata. Compound index ko leading field chahiye. `$lookup` foreign key nahi banata.
 
+## Summary
+
+- **1. Document, collection, field, and _id.** Is lesson mein uske fields hain: `_id`, `user`, `city`, `status`, `amount`, aur `items`.
+- **2. Embed or reference.** Embed ka matlab hai bachcha data parent document ke andar hai.
+- **3. CRUD and query operators.** CRUD ka matlab hai create, read, update, delete.
+- **4. Aggregation pipeline.** Aggregation pipeline stages ki ordered array hai.
+- **5. Indexes, and when SQL still wins.** Index ek side structure hai jo field value se documents tak le jaata hai.
+- items jo order ke saath padhe jaate hain, unhe embed karo. Shared user ko reference karo. `$set` baaki fields nahi mitata. Compound index ko leading field chahiye. `$lookup` foreign key nahi banata.
 ## Practice Questions
 
 1. Document aur row mein kya farak hai, aur collection aur table mein kya farak hai?
+
+:::answer
+Sawal ke sample se shuru karo. SQL tables mein har row ke columns same hote hain. NoSQL ka matlab hai "not only SQL": data ko sirf table mein rakhna zaroori nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. BSON JSON se kaise alag hai, aur amount ko string `"100"` kyun nahi rakhna chahiye?
+
+:::answer
+`"100"` se shuru karo. SQL tables mein har row ke columns same hote hain. NoSQL ka matlab hai "not only SQL": data ko sirf table mein rakhna zaroori nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. Asha ke items Dosa 80 aur Chai 20 embed hain. Total 100 kyun hai, aur yeh purani price receipt kyun hai, bug kyun nahi?
+
+:::answer
+Sawal ke sample se shuru karo. Embed ka matlab hai bachcha data parent document ke andar hai. Asha ka order Dosa aur Chai ko embed karta hai, kyunki screen items ko order ke saath padhti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `embed|phone-writes|1`, `reference|phone-writes|1`, aur `stale-copies|2` teenon ka apna matlab kya hai?
+
+:::answer
+`embed|phone-writes|1`, `reference|phone-writes|1`, `stale-copies|2` se shuru karo. `stale-copies|2` ka matlab hai do orders ne wahi phone embed kiya. Agar aap sirf ek order likho, doosri copy purani reh jaati hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `$set` status ko paid karta hai. Baaki fields kyun rehti hain? `updateOne` `_id` 9 par kya karta hai?
+
+:::answer
+`$set`, `updateOne`, `_id` se shuru karo. `$set` sirf diye gaye fields badalta hai. `{ $set: { status: "paid" } }` `_id` 1 par status ko paid karta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `$gt: 50` Pune 40 ko kyun chhodta hai? Khali `$in` list kya deti hai? City `delhi` Delhi se match kyun nahi karti?
+
+:::answer
+`$gt: 50`, `$in`, `delhi` se shuru karo. `{ city: { $in: ["Delhi", "Pune"] } }` dono orders rakhta hai. Edge case: khali list wala `$in` kuch match nahi karta. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. Bina index `userId` ki find kya padhti hai? Compound index `{ userId: 1, city: 1 }` sirf city par kyun kaam nahi karta?
+
+:::answer
+`userId`, `{ userId: 1, city: 1 }` se shuru karo. Compound index ek se zyada fields ko fixed order mein rakhta hai. `createIndex({ userId: 1, city: 1 })` mein `userId` leading field hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

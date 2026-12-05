@@ -353,14 +353,51 @@ SELECT o.id, u.name FROM ord o JOIN usr u ON u.id = o.user_id
 
 > Yaad rakho: glued naam do rows laata hai, placeholder `0`. Rollback `100` aur `40` chhodta hai. Batch `2` aur `2` print karta hai. `getInt` ke `0` pe `wasNull` pucho. Pool wali `10` lesson default hai. Loop chaar trips hai, join ek.
 
+## Summary
+
+- **1. DriverManager and the URL.** `DriverManager.getConnection` ek string leta hai.
+- **2. Statement and PreparedStatement.** `Statement` SQL ko text ki tarah bhejta hai.
+- **3. ResultSet and transactions.** `ResultSet.next()` agli row pe jaata hai.
+- **4. Batch and close order.** ![Ek round trip, loop of statements nahi](../../../assets/linkedin/n-plus-one-indexing.png)
+- **5. Pools and the N plus one loop.** Pool khuli connections rakhta hai aur ek ko udhaar deta hai.
+- glued naam do rows laata hai, placeholder `0`. Rollback `100` aur `40` chhodta hai. Batch `2` aur `2` print karta hai. `getInt` ke `0` pe `wasNull` pucho. Pool wali `10` lesson default hai. Loop chaar trips hai, join ek.
 ## Practice Questions
 
 1. `jdbc:h2:mem:inj` mein `mem` ka matlab kya hai, aur table program ke andar kyun banti hai?
+
+:::answer
+`jdbc:h2:mem:inj`, `mem` se shuru karo. `DriverManager.getConnection` ek string leta hai. `jdbc:h2:mem:inj` ka matlab hai: JDBC, engine H2, database memory mein, naam `inj`. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. Glued `badName` Asha aur Rahul kyun laata hai, aur `PreparedStatement` count `0` kyun hai?
+
+:::answer
+`badName`, `PreparedStatement`, `0` se shuru karo. public class InjectDemo { public static void main(String[] args) throws Exception { // Local H2 only. The bad string is a lesson, not a live attack. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `getInt` `0` de to `wasNull` kyun chahiye? Stored zero aur NULL ka farak kya hai?
+
+:::answer
+`getInt`, `0`, `wasNull` se shuru karo. Is lesson ne H2 pe do rows check ki, program alag se chapter mein nahi hai. Pehli row stored `0` hai: `getInt` `0` deta hai aur `wasNull` `false` hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `JdbcTx` create ko updates se pehle kyun karta hai, aur rollback ke baad balances kya hain? `commit` isi pair pe kya rakhta?
+
+:::answer
+`JdbcTx`, `commit` se shuru karo. `JdbcTx` pehle table aur rows banata hai, jab auto-commit abhi on hai. Comment kehta hai: H2 DDL ko rollback kar sakta hai agar woh usi transaction mein ho. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `executeBatch` ki array length `2` aur sum `2` kyun hai? Try-with-resources kis order mein band karta hai?
+
+:::answer
+`executeBatch`, `2`, `2` se shuru karo. Galat naam do rows kyun laata hai aur placeholder `0` kyun? `getInt` `0` pe `wasNull` kyun chahiye, aur rollback `100` aur `40` kyun chhodta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. Pool connection reuse kaise karta hai, `10` kiska number hai, aur teen orders ka loop kitni trips hai?
+
+:::answer
+`10` se shuru karo. Galat naam do rows kyun laata hai aur placeholder `0` kyun? `getInt` `0` pe `wasNull` kyun chahiye, aur rollback `100` aur `40` kyun chhodta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

@@ -302,15 +302,56 @@ Custom exception ko khaali catch mein mat daalna. `SafeWithdraw` message print k
 
 > Yaad rakho: throw normal return nahi hai. Jo exception expect karte ho usi ko catch karo, aur khaali catch se use mat niglo.
 
+## Summary
+
+- **1. What an exception is.** Normal return method ka planned jawab hai.
+- **2. try catch finally.** `try` un lines ko gher leta hai jahan se exception aa sakti hai.
+- **3. throw and throws.** `throw` abhi exception banata aur bhejta hai.
+- throw normal return nahi hai. Jo exception expect karte ho usi ko catch karo, aur khaali catch se use mat niglo.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `take(100, 40)` 60 kyun deta hai, aur `take(100, 140)` ke baad `"ok"` print kyun nahi hota?
+
+:::answer
+`take(100, 40)`, `take(100, 140)`, `"ok"` se shuru karo. Pehli call `80 - 30` yani 50 print karti hai. Doosri call amount 90 dekhti hai, `throw new LowBalance("low")` karti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `Exception` aur `Error` mein farak kya hai? `OutOfMemoryError` ko business catch mein kyun nahi rakhte?
+
+:::answer
+`Exception`, `Error`, `OutOfMemoryError` se shuru karo. `Exception` woh cheez hai jise aapka program soch samajh kar pakad sakta hai. `Error` woh cheez hai jo JVM ki haalat batati hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `ReadAge` `"ab"` pe `-1` kyun deta hai? Yeh sentinel kab kharab padega?
+
+:::answer
+`ReadAge`, `"ab"`, `-1` se shuru karo. Yahan exception ko `blocked` jaisa word nahi milta. Method ek sentinel `-1` return karta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. Khali `catch` compile ho sakta hai, phir bhi use galat kyun kehte hain?
+
+:::answer
+`catch` se shuru karo. Pehle exception kya hai, aur `Exception` aur `Error` alag kyun hain. Ant mein `throw` aur `throws`, unchecked exception, checked exception, aur ek chhoti custom class. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `throw` aur `throws` ka kaam alag kaise hai? `Withdraw.take` pe `throws` kyun nahi hai?
+
+:::answer
+`throw`, `throws`, `Withdraw.take`, `throws` se shuru karo. Form ka text galat ho to `-1` se page ek message dikha sakti hai. Paise ka balance galat ho to sentinel se kaam mat chalao. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `LowBalance` checked kyun hai? `main` try hata de to compile kyun rukega?
+
+:::answer
+`LowBalance`, `main` se shuru karo. Checked aur unchecked ka practical farak compiler ki zabardasti hai. `LowBalance` hatane pe `main` ka try hataya to compile rukega. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. `SafeWithdraw` ki doosri line `low` kahan se aati hai, `getMessage` ke bina wahi text kyun nahi milta?
+
+:::answer
+`SafeWithdraw`, `low`, `getMessage` se shuru karo. Pehli call `80 - 30` yani 50 print karti hai. Doosri call amount 90 dekhti hai, `throw new LowBalance("low")` karti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

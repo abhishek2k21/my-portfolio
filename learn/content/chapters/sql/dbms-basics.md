@@ -482,14 +482,53 @@ Boolean MySQL mein aksar `TINYINT 0/1` dikhta hai. Postgres mein asli `BOOLEAN` 
 
 > Yaad rakho: logic same rakho, spelling dialect ke hisaab se. `LIMIT` aur `FETCH` pehli rows hain. Identity keyword alag hai. `ILIKE` Postgres aur H2 ka hai. `RETURNING` ko version ke bina mat maano.
 
+## Summary
+
+- **1. Database and DBMS.** DBMS woh program hai jo database ko sambhalta hai.
+- **2. Tables, rows, and columns.** Cell ek row aur ek column ka meeting point hai.
+- **3. Why a file ledger breaks.** Doosra purane `100` se `10` kaat ke `90` likhta hai.
+- **4. Types and NULL.** SQLite type ko loosely rakhta hai, lekin aap ko column ka matlab pakka rakhna chahiye.
+- **5. DDL, DML, DCL, and TCL.** DDL (data definition language) shape badalta hai: `CREATE TABLE`, `ALTER TABLE`, `DROP TABLE`.
+- **6. MySQL and Postgres, the dialects a backend meets.** H2 is chapter ke Java programs chalata hai.
+- schema shape hai, instance rows hain. Degree columns hain. Cardinality rows hain. Header row cardinality mein nahi aati.
+- database data hai, DBMS software hai, SQL bhasha hai. NULL unknown hai. `= NULL` rows nahi laata. `IS NULL` laata hai.
 ## Practice Questions
 
 1. Database, DBMS, aur SQL mein farak kya hai? RDBMS ka extra wada kya hai?
+
+:::answer
+Sawal ke sample se shuru karo. DBMS (database management system) woh software hai jo us data ko likhta hai, padhta hai, aur uski hifazat karta hai. RDBMS (relational DBMS) data ko tables mein rakhta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. Schema aur instance alag kyun hain? Degree aur cardinality kis cheez ko ginte hain?
+
+:::answer
+Sawal ke sample se shuru karo. Instance woh rows hain jo aaj table mein hain. Do trains aur teen columns ka matlab hai degree 3, cardinality 2. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. Do clerks ek file mein balance `100` se `30` aur `10` alag alag kaatein to aakhri value `90` kyun ban sakti hai?
+
+:::answer
+`100`, `30`, `10`, `90` se shuru karo. Database aur DBMS alag cheezein kyun hain? Table, row, aur column ka matlab kya hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `seats = NULL` koi row kyun nahi deta, jabki `12951` ki seats unknown hain?
+
+:::answer
+`seats = NULL`, `12951` se shuru karo. "Jin trains ke seats unknown hain" file pe aap poori file padhoge aur khud if likhoge. SQL mein wahi sawal ek `WHERE seats IS NULL` hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. NULL, `0`, aur `''` teen alag facts kyun hain? `length('')` kya hai?
+
+:::answer
+`0`, `''`, `length('')` se shuru karo. NULL ka matlab unknown ya not applicable hai. Zero seats ka matlab hai train khali hai, pata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. DDL aur DML mein se kaun shape badalta hai, aur kaun rows badalta hai? `DROP` aur `DELETE` mein se kaun table ko rehne deta hai?
+
+:::answer
+`DROP`, `DELETE` se shuru karo. DDL (data definition language) shape badalta hai: `CREATE TABLE`, `ALTER TABLE`, `DROP TABLE`. DML (data manipulation language) rows badalta ya padhta hai: `INSERT`, `UPDATE`, `DELETE`, `SELECT`. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

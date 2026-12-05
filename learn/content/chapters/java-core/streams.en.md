@@ -236,14 +236,50 @@ If you keep a middle stream in a variable, such as the stream after the filter, 
 
 > Remember: a middle step gives a new stream, and an ending step gives a result. After that, do not run the same stream again. For new work, take a new stream() from the source.
 
+## Summary
+
+- **1. A pipeline not a collection.** The source is the place the items come from.
+- **2. filter and map.** The `test` from the previous chapter is hidden here.
+- **3. flatMap and reuse.** When an item is itself a list, `map(List::stream)` will build a stream of streams.
+- a middle step gives a new stream, and an ending step gives a result. After that, do not run the same stream again. For new work, take a new stream() from the source.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. Why is `amounts.stream()` not a copy of the list? After the filter, does 50 stay in the list?
+
+:::answer
+Start from `amounts.stream()`. The order of a filter is the order of the list, when the stream is sequential. 120 comes first, and 200 comes later, because 120 comes first in the list. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. What is the difference between intermediate and terminal? Which side is `filter` on, and which side is `sum` on?
+
+:::answer
+Start from `filter`, `sum`. The same pipeline builds a report in a backend. A stream reads well when the names of the steps are clear: which filter it is, which change it is, and what must come out at the end. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. What does laziness mean in this pipeline? When does `filter` run?
+
+:::answer
+Start from `filter`. The same pipeline builds a report in a backend. A stream reads well when the names of the steps are clear: which filter it is, which change it is, and what must come out at the end. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Which bills are above 100? How do `count` 2 and `sum` 320 get built?
+
+:::answer
+Start from `count`, `sum`. Abhishek, there are four bills: 50, 120, 80, and 200. You want to keep the ones that are 100 or above, you want their count, and you want their total. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Why does `sum` refuse to attach directly to this chain without `mapToInt`? How is the work of `map` different from the work of `filter`?
+
+:::answer
+Start from `sum`, `mapToInt`, `map`, `filter`. Why are `filter` and `map` steps in the middle, and why is `sum` the step at the end? How does `flatMap` open a list that sits inside a list, and why does one stream refuse to run a second time? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. How does `flatMap` build `A-B-C`? Why is there no dash at the start? Why can a spent stream not give `count` a second time?
+
+:::answer
+Start from `flatMap`, `A-B-C`, `count`. One stream is finished after one terminal. If you need `count` a second time, build a new `stream()` from the source. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

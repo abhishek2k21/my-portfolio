@@ -86,7 +86,7 @@ public class ValidParens {
         return stack.isEmpty();
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(ok("(())"));
         System.out.println(ok("(()"));
     }
@@ -161,7 +161,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 public class NextGreater {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {2, 1, 3};
         int[] ans = new int[a.length];
         Deque<Integer> stack = new ArrayDeque<>();
@@ -281,15 +281,56 @@ The problems below are public, and they have this chapter's shape. The link open
 5. [Evaluate Reverse Polish Notation](https://leetcode.com/problems/evaluate-reverse-polish-notation/). One stack is `O(n)`. An operator asks for two pops. Division by zero is separate.
 6. [Largest Rectangle in Histogram](https://leetcode.com/problems/largest-rectangle-in-histogram/). A monotonic stack is `O(n)`. A sentinel `0` at the end flushes the bars that remain.
 7. [Decode String](https://leetcode.com/problems/decode-string/). The stack is `O(n)`. A nested `3[a2[c]]` opens from the inside outward.
+## Summary
+
+- **1. Last in first out.** Parentheses sit on this rule, because the open that came last should be the one that closes first.
+- **2. Next greater.** In the next question the stack holds numbers, not characters.
+- **3. Empty stack.** Do not join the meaning with the same word.
+- Read the trace again, including the empty input and the one-item case.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. In `(())`, in what order do push and pop happen, and why is the stack empty at the end?
+
+:::answer
+Start from `(())`. In Java these files use `ArrayDeque` for a stack. `ArrayDeque` is a deque, but `push` and `pop` turn it into a stack from one side. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Why is `(()` false at the end, even though one `)` did a pop?
+
+:::answer
+Start from `(()`, `)`. Looking from the left, the next greater of `2` is `3`, even though `1` sits in between, because `1` is not larger than `2`. There is no index to the right of `3`, so `-1`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. When `)` arrives on an empty stack, why is `isEmpty` checked before `pop`?
+
+:::answer
+Start from `)`, `isEmpty`, `pop`. One, a close arrives while the stack is empty. Two, the string ends and a `(` is still on the stack. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Scan `2, 1, 3` from the right. Why is the answer for `3` equal to `-1`, and when is it pushed onto the stack?
+
+:::answer
+Start from `2, 1, 3`, `3`, `-1`. In parentheses, why is `(` pushed and why is `)` popped? Why is the next greater element scanned from the right, and why do smaller candidates fall off the stack? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. When value `2` arrives at index `0`, why does `1` leave the stack, and why does `3` stay?
+
+:::answer
+Start from `2`, `0`, `1`, `3`. `3 <= 1` is false, so `3` does not leave. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why does `<=` also remove an equal candidate, even though the sample has no equal numbers at all?
+
+:::answer
+Start from `<=`. The `while` pops until the stack is empty or the top number is no longer smaller than or equal to `a[i]`. `<=` means this candidate is not strictly larger. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. Why do the empty stack of parentheses and the empty stack of next greater use the same word and still give different decisions?
+
+:::answer
+Start from the sample in the question. In parentheses, why is `(` pushed and why is `)` popped? Why is the next greater element scanned from the right, and why do smaller candidates fall off the stack? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

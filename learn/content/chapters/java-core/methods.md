@@ -267,15 +267,56 @@ static void replace(BankAccount account) {
 
 Yahi reason agle chapter mein do accounts alag rehte hain jab do baar `new` hota hai. Reference copy object ki copy nahi hai. `new` object ki copy banata hai. Assignment reference ki copy banata hai. In dono lines ko alag rakhoge to "method ne mera object badal diya" aur "method ne mera variable badal diya" ka farak saaf rahega.
 
+## Summary
+
+- **1. Why methods.** Method class ke andar ek named block hai.
+- **2. Overloading.** Kabhi ek English naam do related kaamon pe baithta hai.
+- **3. Pass by value.** Java argument pass karte waqt value ki copy deti hai.
+- method ko `int` ki copy milti hai. Andar `n = n + 1` bahar wale `score` ko nahi badalta.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `share` jaisa chhota method likhne ka fayda kya hai, jab body mein sirf ek divide hai?
+
+:::answer
+`share` se shuru karo. Backend mein method hi service ka chhota hissa hota hai. `share` jaise naam se reader ko contract milta hai: do `int` do, ek `int` lo. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `return` ke baad usi method mein aur code kyun nahi chalta?
+
+:::answer
+`return` se shuru karo. Method return kyun karta hai, aur `void` ka matlab kya hai jab koi value wapas nahi aani? Ek hi naam, `area`, do parameter lists ke saath kaise rehta hai, aur kaun sa farak overload nahi banata? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `void` method ko `int x = bump(score)` kyun assign nahi kar sakte?
+
+:::answer
+`void`, `int x = bump(score)` se shuru karo. Aisa method kaam karta hai, value nahi laata. `int x = bump(score)` compile nahi hoga, kyunki `bump` ke paas dene ko `int` nahi hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `area(4)` aur `area(4, 5)` compiler kaun si body choose karta hai, aur kab?
+
+:::answer
+`area(4)`, `area(4, 5)` se shuru karo. Overloading ka matlab hai: same class mein same method name, alag parameter list. List ka matlab count, order, aur types hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. Sirf return type alag ho to overload kyun nahi banta?
+
+:::answer
+Sawal ke sample se shuru karo. Sirf return type badal dena overload nahi hai. `int area(int side)` aur `double area(int side)` dono ek saath nahi reh sakte. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `bump` ke baad `score` `10` kyun rehta hai?
+
+:::answer
+`bump`, `score`, `10` se shuru karo. `bump(score)` us `10` ki copy `n` mein daalta hai. `bump` ke andar `n = n + 1` us copy ko `11` bana deta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. Object pass karne pe field badalna caller ko kyun dikhta hai, aur parameter ko `new` se badalna kyun nahi dikhta?
+
+:::answer
+`new` se shuru karo. `deposit` reference ke peeche jaakar `balance` badalta hai. Caller ka account wahi object hai, isliye uska balance badla dikhega. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

@@ -133,7 +133,7 @@ public class SubsetDemo {
         go(a, i + 1, next, out);
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         StringBuilder out = new StringBuilder();
         go(new int[]{1, 2}, 0, "", out);
         System.out.println(out);
@@ -248,7 +248,7 @@ public class PermDemo {
         }
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         StringBuilder out = new StringBuilder();
         go(new char[]{'A', 'B'}, new boolean[2], "", out);
         System.out.println(out);
@@ -292,15 +292,56 @@ The problems below are public, and they have this chapter's shape. The link open
 5. [N-Queens](https://leetcode.com/problems/n-queens/). Row by row. Columns and diagonals are `O(n)` space. `n = 1` has one solution.
 6. [Palindrome Partitioning](https://leetcode.com/problems/palindrome-partitioning/). The cuts sit near `O(n * 2^n)`. A palindrome check of the middle substring can be `O(n)`.
 7. [Generate Parentheses](https://leetcode.com/problems/generate-parentheses/). Catalan-shaped calls. The open count must not fall behind the close count. `n = 0` is one empty string.
+## Summary
+
+- **1. Choose, explore, undo.** Give the three steps names, and then the code is easier to read.
+- **2. Subsets.** A subset is a group of some numbers from the array.
+- **3. Permutations.** A permutation means every letter is used, and the order can differ.
+- Read the trace again, including the empty input and the one-item case.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. On `{1, 2}`, in skip-first order, which four subsets appear, and how does the empty subset show on the screen?
+
+:::answer
+Start from `{1, 2}`. SubsetDemo prints the subsets of the array `1, 2`. The empty subset shows on the screen as `-`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. In SubsetDemo, why does the take call run after the skip call?
+
+:::answer
+Start from the sample in the question. `2` is the subset in which `1` was skipped and `2` was taken. `1` comes later because the take call for `1` runs after the skip call returns. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Why does `path + "," + a[i]` add a comma only when the path is not already empty?
+
+:::answer
+Start from `path + "," + a[i]`. Below the base case there are two calls, and the order is the order they are written. The first call is skip: `go(a, i + 1, path, out)`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. In PermDemo, are both slots of `new boolean[2]` true or false at the start?
+
+:::answer
+Start from `new boolean[2]`. Suppose there are two shirts, `A` and `B`, and a bag that records which shirt is currently worn. You put on `A`, then `B`, and you take a photo. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. After `AB` is printed, if you do not write `used[1] = false`, why is `BA` not built?
+
+:::answer
+Start from `AB`, `used[1] = false`, `BA`. After the return, remove the change that this branch made. The next branch must not inherit the previous branch's leftover state. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. The base case in a subset is `i == a.length`, and in a permutation it is `path.length() == a.length`. Say both stopping conditions in your own words.
+
+:::answer
+Start from `i == a.length`, `path.length() == a.length`. The base case is when the length of the path equals the length of the array. With two letters the path must hold two characters. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. Two letters have two permutations. When a third letter arrives, why does the count become six?
+
+:::answer
+Start from the sample in the question. A permutation means every letter is used, and the order can differ. In a permutation leaving a letter out is not allowed. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

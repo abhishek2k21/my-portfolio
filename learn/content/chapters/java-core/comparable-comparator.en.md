@@ -266,14 +266,50 @@ The same advice sits with a comparator. The comparator you pass to the `TreeSet`
 
 > Remember: Comparable is one natural order inside the class. Comparator is a second order from outside. TreeSet treats a zero compare as a duplicate.
 
+## Summary
+
+- **1. Comparable.** `Comparable<Product>` means: this class has one natural order, and that order is written in `compareTo`.
+- **2. Comparator.** The name order does not live inside the class.
+- **3. Sorted sets.** A `TreeSet` is a set that keeps items sorted.
+- Comparable is one natural order inside the class. Comparator is a second order from outside. TreeSet treats a zero compare as a duplicate.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. What do a negative, a zero, and a positive `compareTo` mean? What sign appears on the prices of the book and the pen?
+
+:::answer
+Start from `compareTo`. Why is the number from `compareTo` negative, zero, or positive? How does a `Comparator` apply a second order? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Why was `Integer.compare` treated as better than a minus, even when the sample prices are small?
+
+:::answer
+Start from `Integer.compare`. `Integer.compare(this.price, other.price)` gives this sign correctly. `this.price - other.price` often works on small prices, and on a large `int` the subtraction can overflow and the sign can flip. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Why is the first output line `book`? Why is the second line `apple`? Is a new list built, or is the same list reordered?
+
+:::answer
+Start from `book`, `apple`. The first line is the first name of the price order. 10 is the smallest price, and its name is book. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why does `Collections.sort(items)` ask for no comparator, and why does `items.sort(...)` ask for one?
+
+:::answer
+Start from `Collections.sort(items)`, `items.sort(...)`. Natural order does the work when you write `Collections.sort(items)` and you pass no second rule. The smaller price comes first because `Integer.compare` places the smaller number first. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. In `ScoreSet`, `add(40)` happens twice and `size` is 2. Why? Why is `first` equal to 10 when 40 was added first?
+
+:::answer
+Start from `ScoreSet`, `add(40)`, `size`, `first`. public class ScoreSet { public static void main(String[] args) { TreeSet<Integer> scores = new TreeSet<>(); scores.add(40); scores.add(10); // 40 is already in the set scores.add(40); System.out.println(scores.size()); System.out.println(scores.first()); System.out.println(scores.last()); } } ``` Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. If two products share a price and the names differ, why do a list sort and a `TreeSet` behave differently?
+
+:::answer
+Start from `TreeSet`. If the pen and the book both cost 10, `compareTo` is zero. `equals` is the default, so it does not call the two objects equal. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

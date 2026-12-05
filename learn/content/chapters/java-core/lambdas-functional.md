@@ -244,14 +244,50 @@ Pehli line lambda se hai. `greet("Abhishek")` arrow ke right pe naam jodta hai. 
 
 Agar `greet` checked exception throw karta aur `hello` use handle na kare, to reference nahi baithta. Is sample mein koi checked exception nahi hai. Jab aage koi file wala method lambda mein aaye, yeh rule yaad rahega. Abhi greeting text hai, exception nahi.
 
+## Summary
+
+- **1. The problem lambdas solve.** "Kya yeh price badi hai?" Ek sawal hai, jawab `true` ya `false`.
+- **2. Lambda syntax.** Ek parameter ho aur type compiler ko pata ho, to bracket aur type dono chhod sakte ho: `price -> price > 100`.
+- **3. Method references.** Kabhi lambda sirf ek maujood method ko call karta hai, aur kuch nahi jodta.
+- lambda tab baithta hai jab interface mein ek hi abstract method ho. Method reference wahi lambda hai jab woh seedha ek method ko call karta hai.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. Lambda poori class ki jagah kab leta hai, aur kab class behtar rehti hai?
+
+:::answer
+Sawal ke sample se shuru karo. Arrow wala syntax compiler ko type kahan se milta hai? Method reference usi lambda ka chhota naam kab hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. Functional interface ki pehchan kya hai? Default method us ginati mein aata hai ya nahi?
+
+:::answer
+Sawal ke sample se shuru karo. Lambda tabhi kisi type mein baithta hai jab us type ka ek hi abstract method ho. Us type ko functional interface kehte hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `costly.test(150)` true kyun hai aur `costly.test(80)` false kyun? `test` naam kahan se aaya?
+
+:::answer
+`costly.test(150)`, `costly.test(80)`, `test` se shuru karo. `Predicate<T>` ka ek method hai: `boolean test(T value)`. `costly.test(150)` poochta hai kya 150 bada hai 100 se. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `tenOff.apply(50)` 40 kyun deta hai? `apply` aur `test` ek doosre ki jagah kyun nahi chal sakte?
+
+:::answer
+`tenOff.apply(50)`, `apply`, `test` se shuru karo. 150 bada hai 100 se, isliye pehli line `true` hai. 50 minus 10 barabar 40 hai, teesri line wahi hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `GreeterDemo::hello` lambdas se chhota kab hai? Method ke parameter match na karein to kya hoga?
+
+:::answer
+`GreeterDemo::hello` se shuru karo. Kabhi lambda sirf ek maujood method ko call karta hai, aur kuch nahi jodta. `GreeterDemo::hello` ka matlab hai: `GreeterDemo` class ka static method `hello` use karo. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `@FunctionalInterface` hatane se greeting ka output badalta hai ya compile-time check hatt jaata hai? Do abstract methods hone pe lambda kyun rukta hai?
+
+:::answer
+`@FunctionalInterface` se shuru karo. Default methods aur static methods is ginati mein nahi aate. Interface mein kai default methods ho sakti hain, aur abstract phir bhi ek ho, to lambda chalega. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

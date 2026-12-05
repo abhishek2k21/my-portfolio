@@ -146,7 +146,7 @@ public class ClimbStairs {
         return b;
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(ways(4));
         System.out.println(ways(2));
     }
@@ -256,7 +256,7 @@ Backward is safe because `dp[c - weight]` is a smaller index. The smaller index 
 ```java KnapsackDemo.java run
 public class KnapsackDemo {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] w = {2, 3};
         int[] v = {3, 4};
         int cap = 5;
@@ -515,15 +515,57 @@ The problems below are public, and they have this chapter's shape. The link open
 6. [Unique Paths](https://leetcode.com/problems/unique-paths/). Grid DP is `O(m * n)`. You can fold it to one row of `O(n)` space.
 7. [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/). Kadane is `O(n)` and `O(1)`. Cover all-negative and one element.
 8. [Edit Distance](https://leetcode.com/problems/edit-distance/). Two strings are `O(n * m)` time and space. An empty string costs the length of the other.
+## Summary
+
+- **1. Reuse a smaller answer.** Overlap means the same smaller question comes back in many branches.
+- **2. Stairs.** `1` then `2` is a different path from `2` then `1`.
+- **3. Knapsack.** The weight of an item takes space in the bag.
+- **4. Memoization and tabulation.** The stairs code above is already bottom-up, with two variables.
+- **5. Kadane, the third classic.** Add this element to the old stretch, or start a new stretch here.
+- memoization reminds the recursion. Tabulation fills a table from the small index. The stairs give `5` either way. The knapsack memo gives `7`, in `O(nW)`. Kadane gives `6` in one walk, in `O(1)` space, and on an all-negative line it keeps the least bad element.
 ## Practice Questions
 
 1. What are the values of `ways(1)`, `ways(2)`, `ways(3)`, and `ways(4)`? Write the five paths for `ways(4)`.
+
+:::answer
+Start from `ways(1)`, `ways(2)`, `ways(3)`, `ways(4)`. `1+1+2` and `2+1+1` are different because the double step is in a different place. The count is five, so `ways(4)` prints `5`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. In ClimbStairs, why are `a` and `b` equal to `1` and `2` at the start?
+
+:::answer
+Start from `a`, `b`, `1`, `2`. In the code, when `n <= 2` the method returns `n` directly, so the value of `ways(1)` is `1`. These two numbers are the start of the later loop. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Why does `ways(2)` never enter the loop?
+
+:::answer
+Start from `ways(2)`. `n <= 2` is true, and the method returns `2` at once. `main` first prints `ways(4)`, then `ways(2)`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Two items, weights `2` and `3`, values `3` and `4`, capacity `5`. What is the value of only the first, only the second, and both?
+
+:::answer
+Start from `2`, `3`, `3`, `4`. `i = 0` is the first item, and `i = 1` is the second. That is the topic of the next subsection, because its direction is what protects 0/1. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. After the first item, why is `dp[4]` not `6`?
+
+:::answer
+Start from `dp[4]`, `6`. | cap | 0 | 1 | 2 | 3 | 4 | 5 | | --- | --- | --- | --- | --- | --- | --- | | start | 0 | 0 | 0 | 0 | 0 | 0 | | after first item | 0 | 0 | 3 | 3 | 3 | 3 | | after second item | 0 | 0 | 3 | 4 | 4 | 7 | Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. How does the second item use `dp[2]` at `c = 5`, and which two values add up to `7`?
+
+:::answer
+Start from `dp[2]`, `c = 5`, `7`. `if (take > dp[c])` writes only when taking is better. If the values are equal, the old number stays. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. How does a left-to-right loop add one item twice? Say the small example of weight `2` and value `3` in your own words.
+
+:::answer
+Start from `2`, `3`. Now think about that same first item, weight `2` and value `3`, and reverse the loop, left to right, up to capacity `4`. When `c = 4` arrives, `dp[2]` has already changed in this same round. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

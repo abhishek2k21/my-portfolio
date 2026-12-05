@@ -474,15 +474,57 @@ When a group condition sits in `WHERE`, the error is `misuse of aggregate: SUM()
 
 > Keep this: `COUNT(*)` counts rows, and `COUNT(column)` skips NULL. `SUM` and `AVG` do not treat NULL as zero. `WHERE` cuts rows first. `HAVING` cuts groups afterwards. Do not write `SUM` in `WHERE`.
 
+## Summary
+
+- **1. COUNT, SUM, AVG, MIN, and MAX.** It has three shapes, and the three shapes mean different things.
+- **2. GROUP BY.** A group is a bucket of rows that share a key.
+- **3. WHERE before the group, HAVING after.** A row that drops here never enters a bucket, and its amount never enters a `SUM`.
+- **4. What the SELECT list may hold.** When `GROUP BY` is present, the list may hold only columns that appear in `GROUP BY`, or aggregates.
+- **5. Logical order of a grouped query.** The logical order is `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `DISTINCT`, `ORDER BY`, `LIMIT`.
+- `COUNT(*)` counts rows, and `COUNT(column)` skips NULL. `SUM` and `AVG` do not treat NULL as zero. `WHERE` cuts rows first. `HAVING` cuts groups afterwards. Do not write `SUM` in `WHERE`.
 ## Practice Questions
 
 1. `pay` has four rows. Why is `COUNT(*)` 4, and why is `COUNT(amount)` 3? Which row makes the gap?
+
+:::answer
+Start from `pay`, `COUNT(*)`, `COUNT(amount)`. Why are `COUNT(*)`, `COUNT(amount)`, and `COUNT(DISTINCT user_name)` different on one table? Why do `SUM`, `AVG`, `MIN`, and `MAX` skip NULL, and why does dividing 200 by 3 show 66.67 after `ROUND`? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Why is `SUM(amount)` 200? Why is `AVG` not 50, and why does `ROUND` show 66.67?
+
+:::answer
+Start from `SUM(amount)`, `AVG`, `ROUND`. Why are `COUNT(*)`, `COUNT(amount)`, and `COUNT(DISTINCT user_name)` different on one table? Why do `SUM`, `AVG`, `MIN`, and `MAX` skip NULL, and why does dividing 200 by 3 show 66.67 after `ROUND`? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Why is `MIN(amount)` 40 rather than NULL? Why is `MAX` 100?
+
+:::answer
+Start from `MIN(amount)`, `MAX`. Why are `COUNT(*)`, `COUNT(amount)`, and `COUNT(DISTINCT user_name)` different on one table? Why do `SUM`, `AVG`, `MIN`, and `MAX` skip NULL, and why does dividing 200 by 3 show 66.67 after `ROUND`? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. In the first grouped query Delhi's `n` is 2. Why does Delhi's `n` become 1 after `WHERE amount >= 50`?
+
+:::answer
+Start from `n`, `n`, `WHERE amount >= 50`. Why are `COUNT(*)`, `COUNT(amount)`, and `COUNT(DISTINCT user_name)` different on one table? Why do `SUM`, `AVG`, `MIN`, and `MAX` skip NULL, and why does dividing 200 by 3 show 66.67 after `ROUND`? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Both cities have `SUM` 100. Why does `HAVING SUM(amount) >= 100` keep both?
+
+:::answer
+Start from `SUM`, `HAVING SUM(amount) >= 100`. In `SUM(amount) AS total`, `total` is the name of a heading. In the logical order, `HAVING` comes before `SELECT`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why is `WHERE SUM(amount) >= 100` absent from the success script? What is the SQLite error text?
+
+:::answer
+Start from `WHERE SUM(amount) >= 100`. `WHERE SUM(amount) >= 100` puts the test in the wrong place. `WHERE` runs when the groups do not exist yet. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. Why is `user_name` dangerous in the `SELECT` list beside `GROUP BY city`, even when SQLite shows one name?
+
+:::answer
+Start from `user_name`, `SELECT`, `GROUP BY city`. Why are `COUNT(*)`, `COUNT(amount)`, and `COUNT(DISTINCT user_name)` different on one table? Why do `SUM`, `AVG`, `MIN`, and `MAX` skip NULL, and why does dividing 200 by 3 show 66.67 after `ROUND`? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

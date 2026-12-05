@@ -323,15 +323,56 @@ When you choose, think in this order. A field is almost always private. A helper
 
 > Remember this: the package name is the folder, and the class name is the file. private reaches the class, default reaches the package, protected reaches the package and the subclass, and public reaches every place where the class itself is visible.
 
+## Summary
+
+- **1. Packages in Java.** Without a package, every class falls into one unnamed default package.
+- **2. API built-in packages.** `java.lang` is Java's foundation library.
+- **3. Organizing your packages.** Name your package after the work, not after a company slogan.
+- **4. Access modifiers.** The member is visible only inside that class.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. After `package shop.orders;`, which folder should hold the class file, and what full name will you write on the `java` command?
+
+:::answer
+Start from `package shop.orders;`, `java`. The class file must sit in the package folder, or the `java` command will not find it. OrderId.java` tells the compiler: write the `.class` under this directory, in the package folder. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. What does `javac -d . OrderId.java` do that a compile without `-d` does not?
+
+:::answer
+Start from `javac -d . OrderId.java`, `-d`. `"ORD-17"` is printed, then `startsWith("ORD")` returns true, because the text starts with that prefix. `String` is available here without an import, because it lives in `java.lang`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. `OrderId` uses `String`, so why is there no `import`? Why would `ArrayList` need an import?
+
+:::answer
+Start from `OrderId`, `String`, `import`, `ArrayList`. `"ORD-17"` is printed, then `startsWith("ORD")` returns true, because the text starts with that prefix. `String` is available here without an import, because it lives in `java.lang`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why does `import java.util.*` not bring a class from `java.util.concurrent`?
+
+:::answer
+Start from `import java.util.*`, `java.util.concurrent`. `java.util` is the package of useful collections and helpers. `List`, `ArrayList`, `Set`, `Map`, `Objects`, and the older date types come from here. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Why can `AccessDemo` not read `secret.code`, and why can `secret.open()` return 7?
+
+:::answer
+Start from `AccessDemo`, `secret.code`, `secret.open()`. The member is visible only inside that class. Even if another class is in the same package, a `private` field is not visible. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. What is the difference between default access and `protected` when the subclass is in another package?
+
+:::answer
+Start from `protected`. `Gift` does not declare its own `size` field. This file is in one default package, so the subclass path is easy to see. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. Which class in the file is public, `Secret` or `AccessDemo`, and how does the file name follow from that?
+
+:::answer
+Start from `Secret`, `AccessDemo`. A local variable does not take an access modifier the way `code` the field does. Modifiers apply to fields, methods, and constructors. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

@@ -486,14 +486,51 @@ Logical order matlab hai result ka matlab kya hai. Engine andar se index use kar
 
 > Yaad rakho: `WHERE` unknown ko nahi rakhta. `= NULL` mat likho. `AND` unknown se giraata hai jab doosra hissa true na ho. `LIMIT` sort ke baad kaatta hai.
 
+## Summary
+
+- **1. WHERE and comparisons.** Text pe order alphabet jaisa hota hai, isliye numbers ko text mat banao warna `'9'` kabhi `'10'` se bada dikhta hai.
+- **2. AND, OR, NOT, and three-valued logic.** `AND` `OR` se pehle banta hai, jaise gunah jod se pehle.
+- **3. IN, BETWEEN, LIKE, and IS NULL.** `city IN ('Delhi','Pune')` un dono mein se koi bhi ho.
+- **4. DISTINCT, ORDER BY, LIMIT, OFFSET.** `DISTINCT name` do Anand ko ek kar deta hai.
+- **5. Logical order of a query.** Logical order yeh hai: `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `DISTINCT`, `ORDER BY`, `LIMIT`.
+- `WHERE` unknown ko nahi rakhta. `= NULL` mat likho. `AND` unknown se giraata hai jab doosra hissa true na ho. `LIMIT` sort ke baad kaatta hai.
 ## Practice Questions
 
 1. `city = 'Delhi' AND veg = 1` sample mein sirf id 1 kyun hai? Spice kyun girti hai?
+
+:::answer
+`city = 'Delhi' AND veg = 1` se shuru karo. Sample table `place`: Anand Delhi rating 5 veg 1, Spice Delhi rating 3 veg 0, Coast Pune rating NULL veg 1, Anand Pune rating 4 veg 1. `city = 'Delhi' AND veg = 1` sirf pehli row hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `rating > 3 OR city = 'Pune'` Coast ko kyun rakhta hai jab rating NULL hai?
+
+:::answer
+`rating > 3 OR city = 'Pune'` se shuru karo. `OR` ek true se poori condition true kar deta hai. `rating > 3 OR city = 'Pune'` Coast ko city ki wajah se rakhta hai, rating unknown hone ke bawajood. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `1 AND NULL`, `0 AND NULL`, `1 OR NULL`, aur `0 OR NULL` kya dete hain?
+
+:::answer
+`1 AND NULL`, `0 AND NULL`, `1 OR NULL`, `0 OR NULL` se shuru karo. `city IN ('Delhi','Pune')` un dono mein se koi bhi ho. `IN` khali list pe alag engine alag error dete hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `rating BETWEEN 4 AND 5` mein 4 shamil hai ya nahi? NULL rating kyun bahar hai?
+
+:::answer
+`rating BETWEEN 4 AND 5` se shuru karo. `city IN ('Delhi','Pune')` un dono mein se koi bhi ho. `IN` khali list pe alag engine alag error dete hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `LIKE 'A%'` aur `LIKE '%a%'` mein kaun sa leading wildcard hai, aur default case rule kya hai?
+
+:::answer
+`LIKE 'A%'`, `LIKE '%a%'` se shuru karo. `LIKE 'A%'` ka `%` "kuch bhi, khali bhi" hai. `A%` Anand ko pakadta hai, Spice ko nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `ORDER BY rating DESC LIMIT 2` id 1 aur 4 kyun hai? `OFFSET 1` agli query mein id 2 aur 3 kyun hai?
+
+:::answer
+`ORDER BY rating DESC LIMIT 2`, `OFFSET 1` se shuru karo. `LIMIT 2 OFFSET 1` pehli sorted row chhodta hai aur agli do leta hai. Bada offset dheema hota hai, kyunki engine chhodi hui rows phir bhi padhta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

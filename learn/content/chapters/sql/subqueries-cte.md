@@ -471,14 +471,51 @@ depth
 
 > Yaad rakho: `NOT IN` ki list mein NULL ho to result khali ho sakta hai. `EXISTS` pehli match pe ruk sakta hai. Correlated subquery har outer row pe chalti hai. Window `GROUP BY` ki tarah rows nahi jodta.
 
+## Summary
+
+- **1. Scalar subquery, IN, and the NOT IN trap.** Scalar subquery ka matlab hai inner query se ek value.
+- **2. Correlated subqueries and EXISTS.** Correlated subquery ka matlab hai inner query outer row ka column use karti hai.
+- **3. Subquery in FROM and a CTE.** `FROM` ke andar subquery ko derived table kehte hain.
+- **4. Recursive CTE.** Anchor pehla hissa hai, jo seedha table se aata hai.
+- **5. Window functions.** Window function ka matlab hai hisaab jo rows ke group pe chale, lekin rows ko ek mein na jode.
+- `NOT IN` ki list mein NULL ho to result khali ho sakta hai. `EXISTS` pehli match pe ruk sakta hai. Correlated subquery har outer row pe chalti hai. Window `GROUP BY` ki tarah rows nahi jodta.
 ## Practice Questions
 
 1. `IN` query Asha aur Rahul kyun deti hai, aur Neha kyun girti hai? Uski NULL city is wajah mein hai ya nahi?
+
+:::answer
+`IN` se shuru karo. Neeche users hain: 1 Asha Delhi, 2 Rahul Pune, 3 Neha aur uski city NULL. Orders hain: 10 uid 1 amount 100, 11 uid 1 amount 40, 12 uid 2 amount NULL. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `EXISTS` with `amount > 50` sirf Asha kyun rakhta hai? Rahul ki NULL amount unknown kyun hai?
+
+:::answer
+`EXISTS`, `amount > 50` se shuru karo. Inner query koi row nahi deti, isliye `EXISTS` false hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `city NOT IN (SELECT city FROM usr)` mein data row kyun nahi hai? Header kyun phir bhi aata hai?
+
+:::answer
+`city NOT IN (SELECT city FROM usr)` se shuru karo. `city NOT IN (SELECT city FROM usr)` ka matlab hai city list ki har value se alag ho. Agar list mein kahin bhi NULL hai, to poora `NOT IN` har row ke liye unknown ya false ho jaata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. Correlated subquery outer row ke hisaab se kitni baar chalti hai? `EXISTS` pehli true row pe kya kar sakta hai?
+
+:::answer
+`EXISTS` se shuru karo. Subquery ka matlab hai ek `SELECT` doosri SQL line ke andar. Jo query bahar hai, use outer kehte hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. Recursive chain mein depth 0, 1, 2 kaun hai? Walk rukti kyun hai, aur cycle pe kya ho sakta hai?
+
+:::answer
+Sawal ke sample se shuru karo. Subquery ka matlab hai ek `SELECT` doosri SQL line ke andar. Jo query bahar hai, use outer kehte hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. Delhi ka `city_total` 180 aur Pune ka 80 kyun hai? Tie ho to `RANK` aur `DENSE_RANK` kya karte hain?
+
+:::answer
+`city_total`, `RANK`, `DENSE_RANK` se shuru karo. Subquery ka matlab hai ek `SELECT` doosri SQL line ke andar. Jo query bahar hai, use outer kehte hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

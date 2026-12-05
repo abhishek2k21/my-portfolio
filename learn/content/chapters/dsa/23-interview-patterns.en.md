@@ -133,7 +133,7 @@ A short line of orders behaves the same way. A system like Zomato's could drop t
 ```java PatternPick.java run
 public class PatternPick {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {1, 2, 4, 7};
         int i = 0, j = a.length - 1, target = 6;
         String pair = "none";
@@ -239,7 +239,7 @@ public class PatternMap {
         return "restate the clue";
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(tool("sorted-pair"));
         System.out.println(tool("prefix-word"));
         System.out.println(tool("shortest-hops"));
@@ -310,15 +310,56 @@ The problems below are public, and they have this chapter's shape. The link open
 6. [Binary Search](https://leetcode.com/problems/binary-search/). A sorted exact value is `O(log n)`. Do not use it on unsorted data.
 7. [Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/). A count plus a heap is `O(n log k)`. The clue is top k.
 8. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/). DP is `O(n)` and `O(1)`. The clue is that previous answers add.
+## Summary
+
+- **1. Name the shape first.** A clue is the small piece hidden in the sentence of the question.
+- **2. Two solved sketches.** Two indexes are needed whose values add up to `6`.
+- **3. A pocket list.** The `tool` method of PatternMap knows four clues.
+- Read the trace again, including the empty input and the one-item case.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. On the array `1, 2, 4, 7` and target `6`, at which indexes do `i` and `j` stop? What are the values there? In the print, is `1+2` the indexes or the values?
+
+:::answer
+Start from `1, 2, 4, 7`, `6`, `i`, `j`. The first sketch is the sorted array `1, 2, 4, 7`. Two pointers stop at indexes `1` and `2`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. When the first sum is `8`, why does `j` decrease, and when the second sum is `5`, why does `i` increase?
+
+:::answer
+Start from `8`, `j`, `5`, `i`. The first sketch is the sorted array `1, 2, 4, 7`. Two pointers stop at indexes `1` and `2`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. What are the sums of the windows `2, 1, 5`, then `1, 5, 1`, then `5, 1, 3`? Which window is the best `9`?
+
+:::answer
+Start from `2, 1, 5`, `1, 5, 1`, `5, 1, 3`, `9`. The first line of the notebook should be the clue, the second line the name of the tool, and the third line the loop from that chapter. PatternPick keeps that order in the print. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. At `t = 4`, which number does the code add and which number does it subtract?
+
+:::answer
+Start from `t = 4`. The map takes three clues to three tools. The tool for `sorted-pair` is two pointers. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. What do `tool("sorted-pair")`, `tool("prefix-word")`, and `tool("shortest-hops")` return?
+
+:::answer
+Start from `tool("sorted-pair")`, `tool("prefix-word")`, `tool("shortest-hops")`. The map takes three clues to three tools. The tool for `sorted-pair` is two pointers. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. `k-window` is in the method. Why does `main` not print it, and what would the returned text be if it were called?
+
+:::answer
+Start from `k-window`, `main`. The sum of `k` continuous numbers, or a fixed block like that. The method returns it if you call `tool("k-window")`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. In a sorted array the only question is whether `4` is present. Which tool and which chapter replace two pointers?
+
+:::answer
+Start from `4`. A clue is the small piece hidden in the sentence of the question. If there is a sorted array and a target sum of two numbers, the clue is a pair, and the tool is two pointers. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

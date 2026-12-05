@@ -151,7 +151,7 @@ public class DfsDemo {
         for (int v : g.get(u)) if (!seen[v]) dfs(g, v, seen, sb);
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         List<List<Integer>> g = new ArrayList<>();
         for (int i = 0; i < 4; i++) g.add(new ArrayList<>());
         int[][] edges = {{0, 1}, {0, 2}, {1, 3}, {2, 3}};
@@ -250,7 +250,7 @@ import java.util.Deque;
 import java.util.List;
 public class BfsDemo {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         List<List<Integer>> g = new ArrayList<>();
         for (int i = 0; i < 4; i++) g.add(new ArrayList<>());
         int[][] edges = {{0, 1}, {0, 2}, {1, 3}, {2, 3}};
@@ -314,15 +314,56 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 5. [Pacific Atlantic Water Flow](https://leetcode.com/problems/pacific-atlantic-water-flow/). Do BFS `O(rows * cols)`. Uphill nahi, heights ke hisaab se.
 6. [Rotting Oranges](https://leetcode.com/problems/rotting-oranges/). Multi-source BFS `O(rows * cols)`. Koi fresh bache to `-1`.
 7. [Word Ladder](https://leetcode.com/problems/word-ladder/). BFS `O(n * L^2)` jahan `L` word length hai. Visited word dobara queue mein mat daalo.
+## Summary
+
+- **1. Adjacency list.** Undirected edge dono taraf likha jaata hai.
+- **2. DFS.** DFS depth-first hai, tree ke preorder ki tarah.
+- **3. BFS.** Queue wahi karti hai jo level order mein ki thi.
+- undirected edge dono lists mein likha hai. Neighbours sort hain, taaki chhota number pehle aaye. Walk usi order ko follow karti hai.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. Node `0` ki neighbour list kya hai, aur node `3` ki kya hai?
+
+:::answer
+`0`, `3` se shuru karo. Undirected edge dono taraf likha jaata hai. `0-1` ka matlab `0` ki list mein `1` hai aur `1` ki list mein `0` hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. Edge `0-1` dono lists mein kyun likha jaata hai?
+
+:::answer
+`0-1` se shuru karo. Undirected edge dono taraf likha jaata hai. `0-1` ka matlab `0` ki list mein `1` hai aur `1` ki list mein `0` hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. Sort hataoge to is particular edge array pe lists badlengi ya nahi? Sort phir bhi kyun hai?
+
+:::answer
+Sawal ke sample se shuru karo. Dono files neighbours ko `nbrs.sort(Integer::compareTo)` se sort karti hain. Is sample ki lists sort se badalti nahi, kyunki edge array ne unhe pehle hi badhte order mein bhara. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. DFS `0 1 3 2` kyun hai? `2` ant mein kyun aata hai?
+
+:::answer
+`0 1 3 2`, `2` se shuru karo. Adjacency list nodes aur edges ko kaise rakhti hai, aur neighbours ko sort kyun karte hain? DFS ek raaste mein gehra kyun chala jaata hai, aur `seen` cycle ko rokta kaise hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. BFS mein `3` `2` ke baad kyun aata hai?
+
+:::answer
+`3`, `2` se shuru karo. Adjacency list nodes aur edges ko kaise rakhti hai, aur neighbours ko sort kyun karte hain? DFS ek raaste mein gehra kyun chala jaata hai, aur `seen` cycle ko rokta kaise hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `seen` ke bina DFS is square pe kya karta rahega?
+
+:::answer
+`seen` se shuru karo. Tree wali recursion aur queue yahan wapas aati hain. Bina `seen` ke DFS usi square pe ghumta rahega. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. `3` ko queue mein daalte waqt mark na karo to woh do baar kyun aa sakta hai?
+
+:::answer
+`3` se shuru karo. Mark daalte waqt isliye hai taaki `3` ek hi baar queue mein aaye. Jab `2` apni list mein `3` dekhta hai, `seen[3]` true hota hai, doosri entry nahi banti. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

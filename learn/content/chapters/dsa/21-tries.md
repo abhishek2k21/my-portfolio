@@ -159,7 +159,7 @@ public class TrieDemo {
         return true;
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         TrieNode root = new TrieNode();
         insert(root, "cat");
         insert(root, "car");
@@ -330,15 +330,56 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 5. [Longest Word in Dictionary](https://leetcode.com/problems/longest-word-in-dictionary/). Har prefix bhi word hona chahiye. Tie pe lexicographic chhota.
 6. [Map Sum Pairs](https://leetcode.com/problems/map-sum-pairs/). Insert value `O(L)`. Prefix sum neeche ka walk, ya node pe running sum.
 7. [Design Add and Search Words](https://leetcode.com/problems/design-add-and-search-words-data-structure/). Dot koi letter ho sakta hai. Worst `O(26^L)` jaisi branch. Normal word `O(L)`.
+## Summary
+
+- **1. A tree of letters.** `TrieNode[] next = new TrieNode[26]` aur `boolean end`.
+- **2. Search versus prefix.** Walk insert jaisi hai, farq yeh hai ki missing child pe naya node nahi banta.
+- **3. Count under a prefix.** Doosri file teen words daalti hai: `cat`, `car`, `dog`.
+- end mark poora word batata hai. Prefix ke liye path kaafi hai. Count us node se neeche jitne end true hain, unki ginti hai, us node ka apna end bhi shamil karke.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `cat` aur `car` trie mein kaun sa hissa share karte hain, aur kaun se nodes pe `end` true hota hai?
+
+:::answer
+`cat`, `car`, `end` se shuru karo. Trie ek tree hai jisme har kadam ek letter hai. Jo words shuru mein same letters rakhte hain, woh tree mein wahi raasta share karte hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `'c' - 'a'` index `2` kyun hai? `a` ka index kya hota hai?
+
+:::answer
+`'c' - 'a'`, `2`, `a` se shuru karo. Word ke har character pe index nikalta hai. Agar `cur.next[c]` null hai, naya node banao. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `search("ca")` false kyun hai jab `c` aur `a` dono nodes maujood hain?
+
+:::answer
+`search("ca")`, `c`, `a` se shuru karo. Beech ka false end mark baad mein kaam aata hai. Search poochega "kya yahan word khatam hua tha?" Prefix poochega "kya yahan tak nodes mile?" Dono sawal same walk se shuru hote hain aur aakhri line pe alag ho jaate hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `starts("ca")` true kyun hai, aur `starts("dog")` pehli file mein false kyun hai?
+
+:::answer
+`starts("ca")`, `starts("dog")` se shuru karo. Pehli file `ca` ko search mein false aur starts mein true dikhati hai. Doosri file usi `ca` ke neeche do words ki ginti karti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. PrefixCount kin teen words ko insert karti hai? `ca`, `d`, aur `z` ki ginti kya hai?
+
+:::answer
+`ca`, `d`, `z` se shuru karo. Pehli file `ca` ko search mein false aur starts mein true dikhati hai. Doosri file usi `ca` ke neeche do words ki ginti karti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `countEnds` null node pe kya karti hai, aur `end == false` wale node pe shuruaat kis number se hoti hai?
+
+:::answer
+`countEnds`, `end == false` se shuru karo. Yahan se method `countEnds(cur)` call karti hai. Prefix khud ek word ho ya na ho, ginti us node se shuru hoti hai jo walk ke end pe hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. Agar word `ca` bhi insert ho jaye, to prefix `ca` ki ginti `2` se badal kar kya ho jaayegi, aur kyun?
+
+:::answer
+`ca`, `ca`, `2` se shuru karo. `countEnds` us node ko bhi ginti hai jispe aap khade ho, agar uska `end` true ho. Isi wajah se ek poora word, jo prefix ke barabar ho, count mein aata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

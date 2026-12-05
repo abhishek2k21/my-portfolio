@@ -71,7 +71,7 @@ Khaali heap pe `poll` null deta hai, aur `println` usse `null` likh deta hai. Is
 import java.util.PriorityQueue;
 public class MinHeapDemo {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         PriorityQueue<Integer> heap = new PriorityQueue<>();
         heap.add(5);
         heap.add(1);
@@ -152,7 +152,7 @@ Loop khatam. Ab do poll output ke liye hain. Min-heap pehle 4 deta hai, phir 7. 
 import java.util.PriorityQueue;
 public class TopK {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {4, 1, 7, 3};
         PriorityQueue<Integer> heap = new PriorityQueue<>();
         for (int v : a) {
@@ -266,15 +266,56 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 5. [Last Stone Weight](https://leetcode.com/problems/last-stone-weight/). Max-heap har smash `O(log n)`. Ant mein `0` ya `1` stone.
 6. [Task Scheduler](https://leetcode.com/problems/task-scheduler/). Frequencies ka max. Heap simulation ya formula. Idle count bhoolna galat hai.
 7. [Merge K Sorted Lists](https://leetcode.com/problems/merge-k-sorted-lists/). Heap size `k`, time `O(n log k)`. `k` 0 ho to null.
+## Summary
+
+- **1. Min-heap.** Min-heap ek tree hai jisme parent apne children se chhota ya barabar hota hai.
+- **2. Top K.** Kabhi aapko poori sorted list nahi chahiye.
+- **3. Heap versus full sort.** `4, 1, 7, 3` ko poora sort karoge to `1, 3, 4, 7` milega.
+- `PriorityQueue` integers pe min-heap hai. `poll` sabse chhota nikalta hai. Top K largest ke liye heap ka size K rakho aur extra aane pe usi sabse chhote ko phenk do. Heap ka seedha print sorted line nahi hota.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `5, 1, 3` mein pehla poll 1 kyun hai, jab 5 pehle add hua tha?
+
+:::answer
+`5, 1, 3` se shuru karo. Is chapter ka pehla program `5`, `1`, `3` daalta hai aur do baar poll karta hai. Doosra program list `4, 1, 7, 3` mein se top 2 sabse bade nikalta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. Doosra poll 5 kyun nahi hai?
+
+:::answer
+Sawal ke sample se shuru karo. BST mein chhota key left jaata tha aur bada right. Min-heap mein sabse chhota number root pe rehta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. Top K trace mein 1 kab poll hota hai, aur 3 kab?
+
+:::answer
+Sawal ke sample se shuru karo. Min-heap se sabse chhota pehle kyun nikalta hai, aur `add` ke baad `poll` kya deta hai? Top K mein sirf K seats kyun rakhte hain, aur current sabse chhota kyun phenka jaata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. Ant mein `4` phir `7` kyun print hota hai, `7` phir `4` kyun nahi?
+
+:::answer
+`4`, `7`, `7`, `4` se shuru karo. Min-heap se sabse chhota pehle kyun nikalta hai, aur `add` ke baad `poll` kya deta hai? Top K mein sirf K seats kyun rakhte hain, aur current sabse chhota kyun phenka jaata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `heap.size() > 2` ko `>= 2` kar doge to pehli do values ka kya hoga?
+
+:::answer
+`heap.size() > 2`, `>= 2` se shuru karo. "Sabse bade K chahiye, heap min-heap hai, size K hai, kyunki poll sabse kamzor ko hataata hai." Ulta bol doge to code bhi ulta ho jayega. Max-heap of size K sabse chhote K nikalne ke kaam aati hai, kyunki usme poll sabse bade ko hataata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. Heap ka `toString` `[1, 5, 3]` sorted kyun nahi hai?
+
+:::answer
+`toString`, `[1, 5, 3]` se shuru karo. Min-heap se sabse chhota pehle kyun nikalta hai, aur `add` ke baad `poll` kya deta hai? Top K mein sirf K seats kyun rakhte hain, aur current sabse chhota kyun phenka jaata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. Ordinary queue aur is priority queue mein agla number kaun decide karta hai?
+
+:::answer
+Sawal ke sample se shuru karo. Dono files `java.util.PriorityQueue` use karti hain. Aap khud nodes ko upar neeche shift karne wala code nahi likh rahe. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

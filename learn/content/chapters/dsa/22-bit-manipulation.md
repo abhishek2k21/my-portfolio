@@ -76,7 +76,7 @@ Shift ka sign do `<` hain: `<<`. Ek `<` comparison hai. Do `<<` bits ko left le 
 ```java BitOps.java run
 public class BitOps {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(5 & 3);
         System.out.println(5 | 3);
         System.out.println(5 ^ 3);
@@ -242,7 +242,7 @@ public class BitCount {
         return n > 0 && (n & (n - 1)) == 0;
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(bits(13));
         System.out.println(powerOfTwo(8));
         System.out.println(powerOfTwo(6));
@@ -288,15 +288,56 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 5. [Reverse Bits](https://leetcode.com/problems/reverse-bits/). 32 steps `O(1)`. Order ulta. Leading zeros matter.
 6. [Missing Number](https://leetcode.com/problems/missing-number/). XOR ya sum `O(n)` time `O(1)` space. Range `0` se `n` hai, ek number gayab.
 7. [Sum of Two Integers](https://leetcode.com/problems/sum-of-two-integers/). XOR sum bina carry, AND shift carry. Loop bits `O(1)`.
+## Summary
+
+- **1. Bitwise ops.** `4` bit value `100` hai, `1` bit value `001` hai.
+- **2. Count set bits.** Set bit woh jagah hai jahan `1` pada hai.
+- **3. Power of two.** Power of two woh positive number hai jise aap `1` se double karte hue bana sako.
+- `5` ki bits `101` hain aur `3` ki bits `011` hain. `AND` wahan `1` rakhta hai jahan dono `1` hon. Power of two mein ek hi bit `1` hota hai, isliye `n & (n - 1)` zero hota hai.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `5` ki bits `101` aur `3` ki bits `011` hain. `&`, `|`, aur `^` ka decimal jawab kya hai?
+
+:::answer
+`5`, `101`, `3`, `011` se shuru karo. Aap abhi tak `int` ko poora number samajh kar jodte aur ghatate rahe. Is chapter mein us number ke andar ki line dikhegi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `1 << 3` ke teen moves likho: `1` se `2`, phir kaun se numbers, aur aakhri value kya hai?
+
+:::answer
+`1 << 3`, `1`, `2` se shuru karo. Neeche sirf wahi bits likhta hoon jo matter karti hain. `int` mein aur bits bhi hoti hain, woh is pair mein `0` hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `13` ki bits `1101` kyun hain? Kaun se place values on hain?
+
+:::answer
+`13`, `1101` se shuru karo. `13` ki bits `1101` hain, isliye set bits ki ginti `3` hai. Set bit ka matlab woh bit hai jo `1` hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `bits` method `13` pe count ko `1`, phir `1`, phir `2`, phir `3` kaise banati hai?
+
+:::answer
+`bits`, `13`, `1`, `1` se shuru karo. Pehle bits ko paper pe upar neeche likho, phir operator chalao. Decimal yaad karne se pehle `101` aur `011` ko column mein dekhna tez hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `n >>= 1` aakhri bit ka kya karta hai? `13` ke baad `n` kya banta hai?
+
+:::answer
+`n >>= 1`, `13`, `n` se shuru karo. Decimal mein `13` ka aadha, neeche ki taraf, `6` hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `8` aur `7` ka `AND` zero kyun hai? `6` aur `5` ka `AND` zero kyun nahi hai?
+
+:::answer
+`8`, `7`, `AND`, `6` se shuru karo. Jab `n` zero ho jaye, koi set bit bacha nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. `powerOfTwo` `n > 0` kyun maangta hai? `0` is test mein kya hona chahiye?
+
+:::answer
+`powerOfTwo`, `n > 0`, `0` se shuru karo. `13` ki bits `1101` hain, isliye set bits ki ginti `3` hai. Set bit ka matlab woh bit hai jo `1` hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

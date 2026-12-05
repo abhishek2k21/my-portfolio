@@ -256,14 +256,50 @@ Instance wala `synchronized` method alag lock leta hai, us object ka `this`. Sta
 
 `Thread.stop` yahan bhi mana hai. Beech mein thread tod doge to `count` ek aisi haalat mein reh sakta hai jise doosra thread padh le. Loop ko 1000 tak khud jaane do. `join` us khatam hone ka intezaar kare. Agle chapter mein pool hai, atomic numbers hain, aur deadlock jab do locks ulta order mein pakdi jayein. Aaj ek lock aur ek `join` kaafi hain.
 
+## Summary
+
+- **1. Thread and Runnable.** Doosra process uski memory seedha nahi likhta.
+- **2. join.** `worker.join()` bolta hai: is line pe tiko jab tak worker terminated na ho.
+- **3. Shared data.** Do threads yeh teen kadam ek saath kar sakte hain.
+- naya thread start se banta hai, run se nahi. Khatam hone ka intezaar join se karo. Thread.stop kabhi mat call karna.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. Thread process se alag kaise hai? `count` do threads ko ek hi variable kyun dikhta hai?
+
+:::answer
+`count` se shuru karo. Isliye `SafeCount.count` dono threads ke liye ek variable hai, do copies nahi. Yahi wajah hai ki bina niyam ke dono us number ko bigaad sakte hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `new`, `runnable`, `blocked`, `waiting`, aur `terminated` is program mein kab lagte hain?
+
+:::answer
+`new`, `runnable`, `blocked`, `waiting` se shuru karo. Java thread ki haalat ke naam yaad rakho. `new`: object ban gaya, `start` abhi nahi hua. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `start` aur `run` mein farak kya hai? `run` seedha call karne pe output `worker` phir `main` dikhe to bhi galti kyun ho sakti hai?
+
+:::answer
+`start`, `run`, `run`, `worker` se shuru karo. `start` naya thread kyun banata hai aur `run` seedha call kyun nahi? `join` main ko worker ke khatam hone tak kyun rokta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `join` ke bina `JoinDemo` ki lines pakki kyun nahi? `sleep` us intezaar ki jagah kyun nahi hai?
+
+:::answer
+`join`, `JoinDemo`, `sleep` se shuru karo. Is chapter ke sample mein `sleep` hai hi nahi. Intezaar ka sahi method `join` hai jab aap kisi thread ke khatam hone ka intezaar kar rahe ho. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `count = count + 1` pe update kaise kho jaata hai? `volatile` use kyun nahi bachata?
+
+:::answer
+`count = count + 1`, `volatile` se shuru karo. `start` naya thread kyun banata hai aur `run` seedha call kyun nahi? `join` main ko worker ke khatam hone tak kyun rokta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `SafeCount` 2000 tab kyun deta hai jab `synchronized` aur dono `join` saath hon? `Thread.stop` kyun mana hai?
+
+:::answer
+`SafeCount`, `synchronized`, `join`, `Thread.stop` se shuru karo. `start` naya thread kyun banata hai aur `run` seedha call kyun nahi? `join` main ko worker ke khatam hone tak kyun rokta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

@@ -12,7 +12,7 @@ Program chal raha hai, iska matlab JVM memory use kar rahi hai. Kuch values meth
 
 Is chapter mein teen sawal hain. Stack aur heap alag kyun hain? Collector unreachable object ko kaise dhundhta hai, aur young aur old ka simple matlab kya hai? Memory ki dikkat `OutOfMemoryError` aur `StackOverflowError` mein kaise banti hai, aur ek list jo sirf badhti hai leak kyun kehlaati hai?
 
-Dono programs khatam hote hain. Koi infinite recursion nahi hai. Koi list ko tab tak nahi bharte jab tak process crash ho. `System.gc` ek hint hai, command nahi. Hum use call nahi karte. Heap ka size poochhne wala runtime call bhi is page pe nahi hai. Pehle socho har line kiski zindagi chhoti hai, phir output dekho.
+Dono programs khatam hote hain. Koi infinite recursion nahi hai. Koi list ko tab tak nahi bharte jab tak process crash ho. `System.gc` ek hint hai, command nahi. Hum use call nahi karte. Pehle socho har line kiski zindagi chhoti hai, phir output dekho.
 
 Backend mein yeh farak tab samajh aata hai jab server dheere dheere memory khaata hai. Request khatam ho gayi, lekin object ek static list mein pada rehta hai. Heap bhar jaata hai. Doosri taraf ek method khud ko bina rukhe bulati hai to stack bhar jaata hai. Dono errors alag hain. Dono ka ilaaj alag hai. Isliye naam yaad rakhna kaafi nahi. Jagah yaad rakhni hai.
 
@@ -247,15 +247,56 @@ Heap ka maximum number print karke seekhna is chapter ka raasta nahi. Woh number
 
 > Yaad rakho: local variables stack frame mein rehte hain, objects heap pe. Collector unreachable object hata sakta hai. `System.gc` sirf hint hai. `OutOfMemoryError` heap ki dikkat hai. `StackOverflowError` stack ki dikkat hai. Is page ka code dono errors se pehle ruk jaata hai.
 
+## Summary
+
+- **1. Stack and heap.** Frame ke andar parameters aur local variables rehte hain.
+- **2. Garbage collection.** Jo object kisi zinda reference se pahunch ke bahar hai, use collector hata sakta hai.
+- **3. Leaks and errors.** Java mein leak ka matlab C wala bhoola hua `free` nahi hai.
+- local variables stack frame mein rehte hain, objects heap pe. Collector unreachable object hata sakta hai. `System.gc` sirf hint hai. `OutOfMemoryError` heap ki dikkat hai. `StackOverflowError` stack ki dikkat hai. Is page ka code dono errors se pehle ruk jaata hai.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `depth(4)` chaar kyun return karti hai, aur har call ka `left` alag kyun hai?
+
+:::answer
+`depth(4)`, `left` se shuru karo. `depth` isi dher ko chhoti si ginti se dikhati hai. `depth(4)` ek frame banata hai jisme `left` ki value `4` hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `String name` ka variable kahan rehta hai, aur `String` object kahan rehta hai?
+
+:::answer
+`String name`, `String` se shuru karo. `main` ke andar `String name` bhi ek local variable hai. Variable khud us frame mein hai jo `main` ka hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. Unreachable ka matlab kya hai, aur `System.gc` use guarantee kyun nahi banata?
+
+:::answer
+`System.gc` se shuru karo. Collector unreachable object ko kaise dhundhta hai, aur young aur old ka simple matlab kya hai? Memory ki dikkat `OutOfMemoryError` aur `StackOverflowError` mein kaise banti hai, aur ek list jo sirf badhti hai leak kyun kehlaati hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. Young area aur old area ka farak simple words mein kya hai?
+
+:::answer
+Sawal ke sample se shuru karo. Collector unreachable object ko kaise dhundhta hai, aur young aur old ka simple matlab kya hai? Memory ki dikkat `OutOfMemoryError` aur `StackOverflowError` mein kaise banti hai, aur ek list jo sirf badhti hai leak kyun kehlaati hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. Static list jo sirf `add` karti hai, collector uske objects ko kyun nahi le jaata?
+
+:::answer
+`add` se shuru karo. Java mein leak ka matlab C wala bhoola hua `free` nahi hai. Yahan leak ka matlab hai: aap woh reference pakde hue ho jo ab kaam ka nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `LeakSketch` do numbers kyun print karta hai, `2` phir `0`?
+
+:::answer
+`LeakSketch`, `2`, `0` se shuru karo. `main` ke andar `String name` bhi ek local variable hai. Variable khud us frame mein hai jo `main` ka hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. `OutOfMemoryError` aur `StackOverflowError` alag jagah kyun bharte hain?
+
+:::answer
+`OutOfMemoryError`, `StackOverflowError` se shuru karo. Collector unreachable object ko kaise dhundhta hai, aur young aur old ka simple matlab kya hai? Memory ki dikkat `OutOfMemoryError` aur `StackOverflowError` mein kaise banti hai, aur ek list jo sirf badhti hai leak kyun kehlaati hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

@@ -74,7 +74,7 @@ The mistake here is to treat `i - k` as `i - k + 1`. `i - k + 1` is the start of
 ```java WindowSum.java run
 public class WindowSum {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {2, 1, 5, 1, 3};
         int k = 3;
         int sum = 0;
@@ -170,7 +170,7 @@ public class UniqueWindow {
         return best;
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(longest("abca"));
         System.out.println(longest("bbbb"));
     }
@@ -275,15 +275,56 @@ The problems below are public, and they have this chapter's shape. The link open
 5. [Fruit Into Baskets](https://leetcode.com/problems/fruit-into-baskets/). A window of two types is `O(n)`. When a third type arrives, start moves forward.
 6. [Longest Repeating Character Replacement](https://leetcode.com/problems/longest-repeating-character-replacement/). The window is `O(n)`. `k` replacements. The max frequency sits inside the window.
 7. [Sliding Window Maximum](https://leetcode.com/problems/sliding-window-maximum/). The naive form is `O(nk)`. A deque of indexes is `O(n)`. When `k` is 1 the array itself is the answer.
+## Summary
+
+- **1. Fixed size.** The width of a fixed window is known in advance.
+- **2. A moving start.** Nobody hands the next window a width `k`.
+- **3. Name the difference.** The difference is the width, and the thing you keep in the extra variables.
+- Read the trace again, including the empty input and the one-item case.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. On the array `2, 1, 5, 1, 3` and `k = 3`, what is the sum of each of the three windows, and why does `best` become `8` first?
+
+:::answer
+Start from `2, 1, 5, 1, 3`, `k = 3`, `best`, `8`. On a fixed-size window, how is the first sum built, and how does the next sum slide out of the old sum? When no letter may repeat, how does the start jump forward? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. At `i = 4`, why is `a[1]` subtracted from the sum? Why does `a[2]` stay inside the window at that moment?
+
+:::answer
+Start from `i = 4`, `a[1]`, `a[2]`. The first window is at indexes `0`, `1`, and `2`. That sum is built once by adding directly. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Why is it unnecessary to start `best` at zero in this program, and why can that start be a lie on negative windows?
+
+:::answer
+Start from `best`. `best` starts from the sum of this first window. If later windows are smaller, the first window should remain the winner. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. In `abca`, when the second `a` arrives, why does the start move from `0` to `1`, and why does the length stay `3`?
+
+:::answer
+Start from `abca`, `a`, `0`, `1`. The end is `i`, and `i` only moves forward. The start does not move while the window is safe, so the window gets larger. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Why is the `last` array filled with `-1`? What meaning of index `0` breaks if you fill it with zero?
+
+:::answer
+Start from `last`, `-1`, `0`. The method keeps an `int` array, size `26`, named `last`. `-1` means this letter has not been seen yet. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why is `best` not `2` on `bbbb`, even though the string holds `b` four times?
+
+:::answer
+Start from `best`, `2`, `bbbb`, `b`. It keeps `start`, it keeps `best`, and it keeps the last index of every letter. A new `String` for the substring is not built at every step. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. A fixed window stores a sum. Why does the unique window store a last index, and not the whole substring?
+
+:::answer
+Start from the sample in the question. A sum can be updated, so a fixed window does not ask for a list of numbers. "The largest letter" does not come out of add and subtract, because if the large letter leaves, the next large letter has already been thrown away if you kept only one max. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

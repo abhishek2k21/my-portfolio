@@ -374,15 +374,57 @@ Write-through aur write-behind sirf naam se. Write-through mein app cache aur da
 
 > Yaad rakho: cache galat ya khali ho sakti hai. `TTL` `-1` no expiry hai, `-2` missing key hai. `allkeys-lru` aath policies mein se ek hai. RDB snapshot hai, AOF write log hai. Picture cache-aside hai. Stampede par lock teen waiters ko 1 rebuild tak laata hai. TTL invalidation ka backstop hai, akela plan nahi.
 
+## Summary
+
+- **1. Why a cache is a key-value store.** Source of truth woh store hai jise aap tab maante ho jab cache galat ho ya khali ho.
+- **2. Data types and commands.** String par `SET menu:1 dosa` value likhta hai.
+- **3. TTL and eviction.** Jab memory full ho, Redis ek eviction policy lagata hai.
+- **4. Persistence: RDB and AOF.** Persistence ka matlab hai data disk par likhna taaki restart use phir load kar sake.
+- **5. Cache-aside, stampede, and invalidation.** ![Cache-aside: the app checks the cache, then the database on a miss](../../../assets/linkedin/redis-cache-aside.png)
+- cache galat ya khali ho sakti hai. `TTL` `-1` no expiry hai, `-2` missing key hai. `allkeys-lru` aath policies mein se ek hai. RDB snapshot hai, AOF write log hai. Picture cache-aside hai. Stampede par lock teen waiters ko 1 rebuild tak laata hai. TTL invalidation ka backstop hai, akela plan nahi.
 ## Practice Questions
 
 1. Cache RAM mein kyun rakhi jaati hai, aur hit hone ke baad bhi value galat kyun ho sakti hai?
+
+:::answer
+Sawal ke sample se shuru karo. Cache RAM mein kyun hai, aur woh galat ya khali kyun ho sakti hai? String, list, hash, set, aur sorted set par `GET`, `SET`, `INCR`, `EXPIRE`, `TTL`, `LPUSH`, `HSET`, `SADD`, `ZADD` kya karte hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `SET menu:1 dosa` ke baad `GET` kya deta hai? `INCR views` do baar ke baad value kya hai, aur pehla INCR missing key par 1 kyun hai?
+
+:::answer
+`SET menu:1 dosa`, `GET`, `INCR views` se shuru karo. Is chapter ke numbers lesson numbers hain. Yeh kisi company ka private count nahi hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `TTL` `-1` aur `-2` ka matlab kya hai? Missing key par `EXPIRE` kya karta hai? `INCR` dosa par kyun fail hota hai?
+
+:::answer
+`TTL`, `-1`, `-2`, `EXPIRE` se shuru karo. Edge case: `INCR` string `dosa` par fail hota hai, kyunki dosa integer nahi hai. Isliye counter alag key `views` hai, `menu:1` nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. Aath eviction policies ke naam kya hain? LRU, LFU, aur volatile ka matlab kya hai? Kisi key par TTL na ho aur policy volatile-ttl ho to write kya karti hai?
+
+:::answer
+Sawal ke sample se shuru karo. `TypesTtl` string `dosa`, do increments ke baad `2`, hash city `Delhi`, missing TTL `-2`, aur ek policy naam `allkeys-lru` print karta hai. Aath eviction policies agle section mein hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. RDB aur AOF crash ke baad alag kya kho sakte hain? Persistence band ho to restart par reads kyun miss hoti hain?
+
+:::answer
+Sawal ke sample se shuru karo. Band persistence ka matlab restart par khali cache hai, aur har read miss hai. Yeh tab theek hai jab database source of truth ho. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. Cache-aside ki pehli read `miss` aur doosri `hit` kyun hai? Teen waiters aur lock par stampede count `1` kyun hai, aur bina lock ke kya hota?
+
+:::answer
+`miss`, `hit`, `1` se shuru karo. Cache stampede (thundering herd) tab hota hai jab popular key expire ho aur kai requests ek saath miss hon, aur har request wahi database query chalaaye. Ek request rebuild kare, baaki wait karein ya wahi result use karein. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. Database ki city Pune ho jaaye aur aap sirf TTL ka intezaar karo to readers Delhi kyun dekhte rehte hain?
+
+:::answer
+Sawal ke sample se shuru karo. Edge case: database ki city Delhi se Pune ho jaaye, aur cache ab bhi Delhi rakhe. Hit ka matlab sirf "key maujood hai", "value sach hai" nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

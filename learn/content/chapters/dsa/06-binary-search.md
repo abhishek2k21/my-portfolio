@@ -138,7 +138,7 @@ public class BinarySearchDemo {
         return -1;
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {1, 3, 5, 7, 9};
         System.out.println(search(a, 7));
         System.out.println(search(a, 4));
@@ -235,7 +235,7 @@ public class LowerBound {
         return lo;
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {1, 2, 2, 4};
         System.out.println(lower(a, 2));
         System.out.println(lower(a, 3));
@@ -282,14 +282,50 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 5. [Search in Rotated Sorted Array](https://leetcode.com/problems/search-in-rotated-sorted-array/). Pehle decide karo kaun sa hissa sorted hai. Time `O(log n)` bina duplicates.
 6. [Sqrt(x)](https://leetcode.com/problems/sqrtx/). Answer pe binary search `O(log x)`. `mid * mid` overflow karta hai, isliye divide se compare karo.
 7. [Koko Eating Bananas](https://leetcode.com/problems/koko-eating-bananas/). Speed pe binary search. Har check `O(n)` hai, total `O(n log m)`.
+## Summary
+
+- **1. Half the array.** Har step window ko lagbhag aadha kar deta hai.
+- **2. Find the value.** Exact search ka kaam hai: yeh value kis index pe hai?
+- **3. Lower bound.** Lower bound exact value ka koi bhi index nahi maangta.
+- binary search sirf sorted array pe sach bolta hai. Exact miss `-1` hai. Lower bound mein `hi` length se shuru hota hai, kyunki fit ant ke baad bhi ho sakti hai.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. Array unsorted ho to beech se left phenkna galat kyun ho sakta hai? Ek chhota counterexample socho.
+
+:::answer
+Sawal ke sample se shuru karo. Agar array `7, 1, 9, 3, 5` ho, to beech `9` hai. Unsorted line mein chhota number right mein bhi pada hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `lo + (hi - lo) / 2` ko `(lo + hi) / 2` se alag kyun rakha gaya hai, jab chhoti list pe dono same hain?
+
+:::answer
+`lo + (hi - lo) / 2`, `(lo + hi) / 2` se shuru karo. Aadha phenkna sirf sorted array pe hi sach kyun hai, aur `lo`, `mid`, `hi` window ko kaise chhota karte hain? Exact value mil jaaye to index kyun lautate hain, aur na mile to `-1` kyun? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. Target `7` pe pehla `mid` `5` kyun dekhta hai, aur `lo` uske baad `3` kyun hota hai?
+
+:::answer
+`7`, `mid`, `5`, `lo` se shuru karo. `a[mid] < target` ho to `mid` bahut chhota hai. `a[mid] >= target` ho to `mid` khud fit ho sakta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. Missing `4` pe `-1` kyun hai? Sabse kareeb `3` return karna wade ke khilaaf kyun hai?
+
+:::answer
+`4`, `-1`, `3` se shuru karo. `3` chaar ke kareeb hai, lekin `3` chaar nahi hai. "Pehli value jo target se chhoti na ho" doosre program ka wada hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `1, 2, 2, 4` mein target `2` ka lower bound `2` index kyun nahi hai?
+
+:::answer
+`1, 2, 2, 4`, `2`, `2` se shuru karo. Lower bound yeh nahi kehta ki value maujood hai. Woh kehta hai ki yahan se aage values target se chhoti nahi hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. Lower bound ka `hi` `length` se kyun shuru hota hai? `lo <= hi` is version mein kya bigaad sakta hai?
+
+:::answer
+`hi`, `length`, `lo <= hi` se shuru karo. Aadha phenkna sirf sorted array pe hi sach kyun hai, aur `lo`, `mid`, `hi` window ko kaise chhota karte hain? Exact value mil jaaye to index kyun lautate hain, aur na mile to `-1` kyun? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

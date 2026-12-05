@@ -531,14 +531,52 @@ id|name|price
 
 > Keep this: INSERT creates a row, SELECT reads, UPDATE changes, DELETE removes a row, and DROP removes the table. Update and delete without WHERE apply to every row.
 
+## Summary
+
+- **1. CREATE and INSERT.** `CREATE TABLE` writes the columns, the types, and the rules.
+- **2. SELECT and aliases.** `SELECT name, price` brings only those two columns.
+- **3. UPDATE and the missing WHERE.** `UPDATE dish SET price = 90 WHERE id = 1` touches only id 1.
+- **4. DELETE, DROP, and TRUNCATE.** `DELETE FROM dish WHERE id = 3` removes only Chai.
+- **5. A full CRUD story.** After the insert there are two rows: Kurta at 500 and Shirt at 700.
+- `UPDATE` without `WHERE` is the whole table. First count that same filter with `SELECT`.
+- INSERT creates a row, SELECT reads, UPDATE changes, DELETE removes a row, and DROP removes the table. Update and delete without WHERE apply to every row.
 ## Practice Questions
 
 1. Why is city NULL in `INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40)`?
+
+:::answer
+Start from `INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40)`. A column list lets you choose the order yourself, and a nullable column you skip becomes NULL. `INSERT INTO dish (id, name, price)` does not send city, so Idli's city is NULL. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Does `price AS rupees` change the table column name, or only the result heading?
+
+:::answer
+Start from `price AS rupees`. The value of `price AS rupees` is still 80. The table column is still called `price`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. After `UPDATE dish SET price = 90 WHERE id = 1`, what price does Idli keep if it was 40 before?
+
+:::answer
+Start from `UPDATE dish SET price = 90 WHERE id = 1`. `UPDATE dish SET price = 90 WHERE id = 1` touches only id 1. `SET price = 90` means "make it 90", not "check that it is 90". Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. If `WHERE id = 99` matches no row, does the update raise an error or stay quiet?
+
+:::answer
+Start from `WHERE id = 99`. If `WHERE` matches no row, the statement quietly changes 0 rows. After an update aimed at id 99, the price of id 1 is still 80. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. After `DELETE FROM dish` with no `WHERE`, what is `COUNT(*)`, and where is the table?
+
+:::answer
+Start from `DELETE FROM dish`, `WHERE`, `COUNT(*)`. `DELETE FROM dish` without `WHERE` removes every row. That is "empty the table, keep the shape". Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why does `dish` not show in `sqlite_master` after `DROP TABLE`? Why does `TRUNCATE` not run in SQLite?
+
+:::answer
+Start from `dish`, `sqlite_master`, `DROP TABLE`, `TRUNCATE`. `DROP TABLE dish` removes the shape from the catalog. After that, `SELECT` on that table fails. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

@@ -74,7 +74,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 public class QueueDemo {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         Deque<Integer> q = new ArrayDeque<>();
         q.addLast(10);
         q.addLast(20);
@@ -219,7 +219,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 public class WindowMax {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {1, 3, 2, 5, 4};
         int k = 3;
         Deque<Integer> dq = new ArrayDeque<>();
@@ -272,15 +272,56 @@ The problems below are public, and they have this chapter's shape. The link open
 5. [Number of Recent Calls](https://leetcode.com/problems/number-of-recent-calls/). Drop old timestamps from the queue. Each call is amortized `O(1)`.
 6. [Time Needed to Buy Tickets](https://leetcode.com/problems/time-needed-to-buy-tickets/). A queue simulation is `O(n * tickets)`. A direct formula is also `O(n)`.
 7. [Reveal Cards In Increasing Order](https://leetcode.com/problems/reveal-cards-in-increasing-order/). Simulate the indexes with a deque in `O(n)`. Then place the sorted values on those indexes.
+## Summary
+
+- **1. Queue.** The front of a queue is the one who arrived first and has not left yet.
+- **2. Deque of indexes.** In a window maximum, the largest number of every contiguous window of size `k` is required.
+- **3. Window maximum.** When the window is full, the value at the front is the maximum of that window.
+- Read the trace again, including the empty input and the one-item case.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. After `10` and `20`, why does the first `removeFirst` not return `20`? Why does `30` still leave last even after joining later?
+
+:::answer
+Start from `10`, `20`, `removeFirst`, `20`. If this were a stack, the first `pop` after two `push` calls would give `20`, because `20` arrived later. `push` puts on one side and `pop` removes from that same side, so last in, first out. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. How do `push` and `pop` turn this same `ArrayDeque` into a stack, while `addLast` and `removeFirst` make a queue?
+
+:::answer
+Start from `push`, `pop`, `ArrayDeque`, `addLast`. The previous chapter turned it into a stack with `push` and `pop`. Here a queue is built with `addLast` and `removeFirst`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. What does one extra `removeFirst` do on an empty deque, and why are the three removes in this demo safe?
+
+:::answer
+Start from `removeFirst`. `removeFirst` on an empty queue throws an exception. In this `main`, two adds come before the first remove, so `10` is sitting there. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why does the window maximum keep indexes instead of values? Why is a value alone not enough when two values are equal?
+
+:::answer
+Start from the sample in the question. The deque holds an index instead of a value because a value does not tell its own place. `3` does not say that it is at index `1`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. At `i = 3`, how is index `0` outside the window, and how does the condition `<= i - k` catch it?
+
+:::answer
+Start from `i = 3`, `0`, `<= i - k`. At every new index `i` the first job is to remove the old front. The condition is `dq.peekFirst() <= i - k`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. At `i = 1`, why does index `0` leave from the back, even though it is still inside the window?
+
+:::answer
+Start from `i = 1`, `0`. The second `while` removes from the back. If `a[dq.peekLast()] <= a[i]`, that old index is no longer useful. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. Why is the output not three lines? Which two windows are the two `5` values in `3 5 5`?
+
+:::answer
+Start from `5`, `3 5 5`. `3` is the max of the first window `1, 3, 2`. The first `5` is the max of the second window `3, 2, 5`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

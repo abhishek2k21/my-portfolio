@@ -133,7 +133,7 @@ public class SubsetDemo {
         go(a, i + 1, next, out);
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         StringBuilder out = new StringBuilder();
         go(new int[]{1, 2}, 0, "", out);
         System.out.println(out);
@@ -248,7 +248,7 @@ public class PermDemo {
         }
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         StringBuilder out = new StringBuilder();
         go(new char[]{'A', 'B'}, new boolean[2], "", out);
         System.out.println(out);
@@ -292,15 +292,56 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 5. [N-Queens](https://leetcode.com/problems/n-queens/). Row by row. Columns aur diagonals `O(n)` space. `n = 1` ek solution.
 6. [Palindrome Partitioning](https://leetcode.com/problems/palindrome-partitioning/). Cuts `O(n * 2^n)` ke aas-paas. Beech ka substring palindrome check `O(n)` ho sakta hai.
 7. [Generate Parentheses](https://leetcode.com/problems/generate-parentheses/). Catalan calls. Open count close se kam na ho. `n = 0` ek khali string.
+## Summary
+
+- **1. Choose, explore, undo.** Teen steps ka naam rakh lo, phir code padhna seedha ho jaata hai.
+- **2. Subsets.** Subset ka matlab hai array ke kuch numbers ka group.
+- **3. Permutations.** Permutation ka matlab hai saare letters use hue, aur order alag ho sakta hai.
+- choose, explore, undo. Shared `used` array pe `false` likhna undo hai. Naya `String` banane pe caller ka path khud waisa hi rehta hai.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `{1, 2}` pe skip-first order mein chaar subsets kaun se hain, aur khali subset screen pe kaise dikhta hai?
+
+:::answer
+`{1, 2}` se shuru karo. SubsetDemo array `1, 2` ke subsets print karta hai. PermDemo letters `A` aur `B` ke permutations print karta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. SubsetDemo mein take wali call skip wali call ke baad kyun chalti hai?
+
+:::answer
+Sawal ke sample se shuru karo. `2` woh subset hai jisme `1` skip hua aur `2` liya gaya. `1` baad mein isliye aata hai kyunki `1` wali take call skip wali call ke return ke baad chalti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `path + "," + a[i]` tab hi comma kyun lagata hai jab path pehle se khali nahi hai?
+
+:::answer
+`path + "," + a[i]` se shuru karo. Base case ke neeche do calls hain, aur order likhai ka order hai. Pehli call skip hai: `go(a, i + 1, path, out)`. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. PermDemo mein `new boolean[2]` ke dono slots shuru mein true hain ya false?
+
+:::answer
+`new boolean[2]` se shuru karo. Socho do kameezein hain, `A` aur `B`, aur ek jhola hai jisme likha hai kaun si kameez pehni hui hai. Aap `A` pehnte ho, phir `B`, photo lete ho. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `AB` print hone ke baad `used[1] = false` na likho to `BA` kyun nahi banta?
+
+:::answer
+`AB`, `used[1] = false`, `BA` se shuru karo. Return ke baad woh change hatao jo is branch ne kiya tha. Agli branch ko pichli branch ka kachra nahi milna chahiye. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. Base case subset mein `i == a.length` hai aur permutation mein `path.length() == a.length` hai. Dono rukne ki shartein apne shabdon mein bolo.
+
+:::answer
+`i == a.length`, `path.length() == a.length` se shuru karo. Base case tab hai jab path ki length array ki length ke barabar ho. Do letters ho to path mein do characters hone chahiye. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. Do letters ke do permutations hain. Teesra letter aane pe ginti chhe kyun ho jaati hai?
+
+:::answer
+Sawal ke sample se shuru karo. Permutation ka matlab hai saare letters use hue, aur order alag ho sakta hai. `A` aur `B` ke do permutations hain: `AB` aur `BA`. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

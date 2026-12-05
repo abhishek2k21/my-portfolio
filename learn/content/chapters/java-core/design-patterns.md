@@ -245,7 +245,7 @@ true
 
 `size` string print hoti hai. `cheese` boolean hai, isliye `true` print hota hai. Builder ne default `"small"` ko `"large"` se badal diya. `build` ne `Pizza` ka constructor bulaya. `main` fields padhta hai. Koi setter `main` mein nahi hai.
 
-Agar aap sirf `new Pizza.Builder().build()` chalaoge, to size `small` rahega aur cheese `false` rahega, kyunki wahi defaults hain. Woh doosra run is page pe nahi hai. Defaults dekh kar samajh lo: jo step aap chhodte ho, woh builder ke field initializer pe rehta hai. Isliye default ko soch kar rakho. Galat default chup chap order bana deta hai.
+Agar aap sirf `new Pizza.Builder().build()` chalaoge, to size `small` rahega aur cheese `false` rahega, kyunki wahi defaults hain. Defaults dekh kar samajh lo: jo step aap chhodte ho, woh builder ke field initializer pe rehta hai. Isliye default ko soch kar rakho. Galat default chup chap order bana deta hai.
 
 ### 3.2 Eager singleton and its cost
 
@@ -306,15 +306,56 @@ order.save();
 
 > Yaad rakho: Strategy rule badalta hai, Builder naam wale steps se object banata hai, eager Singleton ek object jaldi bana kar global rakh deta hai. Factory chunti hai, Observer batata hai. Ek hi shape ho to seedha code likho. Pattern naam hai, jabardasti nahi.
 
+## Summary
+
+- **1. Why patterns.** Doosra kehta hai "wohi cheez jo price ke aakhir mein lagti hai".
+- **2. Strategy.** Rule badalta hai, price wala method nahi badalta.
+- **3. Builder and Singleton.** Constructor `new Pizza("large", true)` chhota hai aur is file mein samajh aa jaata hai.
+- Strategy rule badalta hai, Builder naam wale steps se object banata hai, eager Singleton ek object jaldi bana kar global rakh deta hai. Factory chunti hai, Observer batata hai. Ek hi shape ho to seedha code likho. Pattern naam hai, jabardasti nahi.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. Pattern ka naam team ko kaise madad karta hai, agar JDK mein koi `Pattern` class import nahi hoti?
+
+:::answer
+`Pattern` se shuru karo. Backend mein pattern tab kaam aata hai jab team same word use karti hai. Pattern tab nuksan karta hai jab ek simple method ke upar chaar classes chadha di jaati hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. Ek hi discount hamesha rehna ho to Strategy kyun zyada ho sakti hai?
+
+:::answer
+Sawal ke sample se shuru karo. Rule badalta hai, price wala method nahi badalta. Aap `discount` variable mein kabhi `FlatDiscount` rakhte ho, kabhi `NoDiscount`. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `StrategyDemo` dono baar `apply(100)` karta hai, phir output `85` aur `100` alag kyun hain?
+
+:::answer
+`StrategyDemo`, `apply(100)`, `85`, `100` se shuru karo. Pehla program ek hi price pe do rules lagata hai. Doosra program pizza ka size aur cheese builder se set karta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. Builder `return this` se call site pe kaun si madad milti hai?
+
+:::answer
+`return this` se shuru karo. Constructor `new Pizza("large", true)` chhota hai aur is file mein samajh aa jaata hai. Jaise hi fields badhti hain, call site pe boolean ki line andhi ho jaati hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `Pizza.Builder` ke defaults kya hain, aur `PizzaDemo` unhe kaise badalta hai?
+
+:::answer
+`Pizza.Builder`, `PizzaDemo` se shuru karo. Pattern ka naam useful kab hai, aur use jabardasti kab mat lagana? Strategy ek interface se rule ko kaise badalta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. Eager Singleton constructor kab chalta hai, aur test mein yeh global kyun atakta hai?
+
+:::answer
+Sawal ke sample se shuru karo. Har caller seedha `Config.getInstance()` likhta hai. Aap test mein doosri config dena chahte ho, lekin call sites parameter nahi leti. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. Factory aur Observer mein se kaun object chunta hai, kaun event batata hai?
+
+:::answer
+Sawal ke sample se shuru karo. Pattern ka naam useful kab hai, aur use jabardasti kab mat lagana? Strategy ek interface se rule ko kaise badalta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

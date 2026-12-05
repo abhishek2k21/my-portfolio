@@ -74,7 +74,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 public class QueueDemo {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         Deque<Integer> q = new ArrayDeque<>();
         q.addLast(10);
         q.addLast(20);
@@ -219,7 +219,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 public class WindowMax {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {1, 3, 2, 5, 4};
         int k = 3;
         Deque<Integer> dq = new ArrayDeque<>();
@@ -272,15 +272,56 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 5. [Number of Recent Calls](https://leetcode.com/problems/number-of-recent-calls/). Queue se purane timestamps hatao. Har call amortized `O(1)`.
 6. [Time Needed to Buy Tickets](https://leetcode.com/problems/time-needed-to-buy-tickets/). Queue simulation `O(n * tickets)`. Ek formula bhi `O(n)` hai.
 7. [Reveal Cards In Increasing Order](https://leetcode.com/problems/reveal-cards-in-increasing-order/). Deque se index simulation `O(n)`. Phir sort ki hui values un indexes pe.
+## Summary
+
+- **1. Queue.** Queue ka front woh hai jo sabse pehle aaya aur abhi tak nahi nikla.
+- **2. Deque of indexes.** Window maximum mein har size `k` ki lagataar window ka sabse bada number chahiye.
+- **3. Window maximum.** Jab window poori ho, tab front ki value us window ka maximum hai.
+- queue `addLast` se peeche jodti hai aur `removeFirst` se aage nikalti hai, isliye `10` phir `20` phir `30` nikalta hai. Window maximum ki deque indexes rakhti hai. Bahar wala index front se hatta hai, chhoti value back se hatti hai, aur front ki value us window ka max hai: `3 5 5`.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `10` aur `20` ke baad pehla `removeFirst` `20` kyun nahi deta? `30` baad mein jud kar bhi aakhri kyun nikalta hai?
+
+:::answer
+`10`, `20`, `removeFirst`, `20` se shuru karo. Agar yeh stack hota, do `push` ke baad pehla `pop` `20` deta, kyunki `20` baad mein aaya tha. `push` ek side pe rakhta hai aur `pop` usi side se hatata hai, isliye last in first out. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `push` aur `pop` isi `ArrayDeque` ko stack kaise bana dete hain, jabki `addLast` aur `removeFirst` queue banate hain?
+
+:::answer
+`push`, `pop`, `ArrayDeque`, `addLast` se shuru karo. Dono programs `ArrayDeque` use karte hain. Pichhle chapter ne `push` aur `pop` se ise stack banaya tha. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. Khali deque pe ek extra `removeFirst` kya karta hai, aur is demo mein teen remove safe kyun hain?
+
+:::answer
+`removeFirst` se shuru karo. Khali queue pe `removeFirst` exception deta hai. Is `main` mein pehli remove se pehle do add hain, isliye `10` pada hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. Window maximum values ki jagah indexes kyun rakhti hai? Do barabar values pe sirf value kyun kam padti hai?
+
+:::answer
+Sawal ke sample se shuru karo. `addLast` aur `removeFirst` queue ko kaise chalate hain, aur print `10`, `20`, `30` us order ko kaise dikhata hai? Window maximum ki deque indexes kyun rakhti hai, window se bahar index aage se kyun hatta hai, aur peeche ki chhoti value kyun hatti hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `i = 3` pe index `0` window ke bahar kaise hai, aur condition `<= i - k` use kaise pakadti hai?
+
+:::answer
+`i = 3`, `0`, `<= i - k` se shuru karo. `addLast` aur `removeFirst` queue ko kaise chalate hain, aur print `10`, `20`, `30` us order ko kaise dikhata hai? Window maximum ki deque indexes kyun rakhti hai, window se bahar index aage se kyun hatta hai, aur peeche ki chhoti value kyun hatti hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `i = 1` pe index `0` peeche se kyun hatta hai, jabki woh abhi window ke andar hai?
+
+:::answer
+`i = 1`, `0` se shuru karo. `addLast` aur `removeFirst` queue ko kaise chalate hain, aur print `10`, `20`, `30` us order ko kaise dikhata hai? Window maximum ki deque indexes kyun rakhti hai, window se bahar index aage se kyun hatta hai, aur peeche ki chhoti value kyun hatti hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. Output teen lines kyun nahi hai? `3 5 5` ki do `5` kaun si do windows hain?
+
+:::answer
+`3 5 5`, `5` se shuru karo. `addLast` aur `removeFirst` queue ko kaise chalate hain, aur print `10`, `20`, `30` us order ko kaise dikhata hai? Window maximum ki deque indexes kyun rakhti hai, window se bahar index aage se kyun hatta hai, aur peeche ki chhoti value kyun hatti hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

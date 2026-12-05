@@ -262,14 +262,50 @@ Insertion order alag cheez hai. Woh sorted order nahi hai. Jo pehle `put` hua wo
 
 `TreeMap` har `put` pe keys ko jagah deta rehta hai, isliye plain lookup se thoda zyada kaam karta hai. Jab tak aapko sorted walk nahi chahiye, `HashMap` pe raho. Jab chahiye, tab `TreeMap` choose karo, `"kyunki map hai"` isliye nahi.
 
+## Summary
+
+- **1. Key and value.** Jagah ka number hota hai: 0, phir 1, phir 2.
+- **2. HashMap habits.** Same key pe doosri baar `put` karoge to purani value hatt jaati hai.
+- **3. Walking the map.** Kabhi aapko har pair dekhna hota hai, ek jaani hui key nahi.
+- same key pe naya put purani value hata deta hai, aur HashMap ko seedha print mat karna, uska order pakka nahi hota.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. Phone book mein `put` teen baar hota hai aur `size` 2 kyun hai?
+
+:::answer
+`put`, `size` se shuru karo. `size()` keys ginta hai, `put` ki calls nahi. Teen baar `put` ho aur do keys hon, to size 2 hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `get("Abhishek")` 90000 kyun nahi deta? Riya ki value map mein rehti hai ya hatt jaati hai?
+
+:::answer
+`get("Abhishek")` se shuru karo. Same key pe doosri baar `put` karoge to purani value hatt jaati hai. Phone book mein pehla `put` Abhishek ko 90000 deta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. Aman ke liye `getOrDefault` `missing` kyun likhta hai? Seedha `get("Aman")` kya lautata?
+
+:::answer
+`getOrDefault`, `missing`, `get("Aman")` se shuru karo. `System.out.println` us `null` ko word `null` bana kar dikha deta hai. Crash tab hota hai jab aap us result pe method call kar do, jaise length. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. Key maujood ho aur value `null` ho, to `getOrDefault` default kyun nahi deta?
+
+:::answer
+`null`, `getOrDefault` se shuru karo. Default tabhi milta hai jab key absent ho. Agar key maujood hai aur uski value jaan ke `null` store ki hai, to `getOrDefault` bhi `null` hi dega. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. Word count mein pehli `java` ke baad count 1 kyun hota hai, aur doosri `java` ke baad 2?
+
+:::answer
+`java`, `java` se shuru karo. Naya word pehli baar aata hai to uska count map mein hota hi nahi. Null pe `+ 1` karoge to crash hoga, kyunki null number nahi hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `HashMap` ko seedha print karna is chapter ke run program mein kyun nahi hai? Sorted keys chahiye to kaun si map loge?
+
+:::answer
+`HashMap` se shuru karo. `TreeMap` tab lo jab sorted keys us collection ki pehchan hon. Ek screen jo names hamesha A se Z dikhati hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

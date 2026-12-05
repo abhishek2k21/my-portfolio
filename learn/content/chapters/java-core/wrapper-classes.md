@@ -241,15 +241,56 @@ Autobox is cache se hota hua jaata hai, kyunki autobox `valueOf` hai. `Integer a
 
 > Yaad rakho: Integer ka cache -128 se 127 tak hai. Us range ke bahar == do wrappers ko alag bol sakta hai, chahe number same ho. Number ke liye equals use karo.
 
+## Summary
+
+- **1. Why wrappers.** `Integer age = Integer.valueOf(24)` usi number ka object hai.
+- **2. Boxing.** Autoboxing woh conversion hai jisme compiler primitive ko wrapper bana deta hai.
+- **3. Parsing and cache.** `Integer.parseInt(String)` primitive `int` deta hai.
+- Integer ka cache -128 se 127 tak hai. Us range ke bahar == do wrappers ko alag bol sakta hai, chahe number same ho. Number ke liye equals use karo.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `int` `null` kyun nahi ho sakta, aur `Integer` kyun ho sakta hai? Form ki khali umar pe kaun sa type behtar hai?
+
+:::answer
+`int`, `null`, `Integer` se shuru karo. Form mein umar khali ho to `Integer` us khali hone ko `null` se dikha sakta hai. `int` ko koi na koi number dena hi padta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `ArrayList<int>` compile kyun nahi hota? List mein number rakhna ho to type kya likhoge?
+
+:::answer
+`ArrayList<int>` se shuru karo. `ArrayList` jaise collections objects rakhte hain. Generic type ke andar primitive allowed nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `Integer boxed = age` pe compiler kaun sa method laga deta hai? `int again = boxed` pe kaun sa?
+
+:::answer
+`Integer boxed = age`, `int again = boxed` se shuru karo. Autoboxing woh conversion hai jisme compiler primitive ko wrapper bana deta hai. `Integer boxed = age` jab `age` ek `int` hai, to compiler `Integer.valueOf(age)` laga deta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `UnboxTrap` `"null unbox"` kyun print karta hai? `String.valueOf(value)` us crash se pehle chalta hai ya nahi?
+
+:::answer
+`UnboxTrap`, `"null unbox"`, `String.valueOf(value)` se shuru karo. `String.valueOf(value)` tak program pahunchta nahi. Catch `NullPointerException` pakadta hai aur `result` ko `"null unbox"` de deta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `parseInt` aur `valueOf` ka return type alag kaise hai? `"24"` dono pe kya banta hai?
+
+:::answer
+`parseInt`, `valueOf`, `"24"` se shuru karo. `FormAge` ne string pe `parseInt` kiya, phir assignment se box kiya. Aap `Integer.valueOf(typed)` likh ke seedha object bhi le sakte the. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `valueOf(127) == valueOf(127)` true kyun hai, aur `valueOf(200) == valueOf(200)` false kyun hai?
+
+:::answer
+`valueOf(127) == valueOf(127)`, `valueOf(200) == valueOf(200)` se shuru karo. `valueOf(200) == valueOf(200)` false hai. Dono lines `==` use karti hain, jo `Integer` pe reference dekhta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. Do card amounts jo `Integer` hain aur dono 200 hain, unhe `==` se compare karna kyun kharab hai?
+
+:::answer
+`Integer`, `==` se shuru karo. Abhishek, payment code mein yeh trap seedha nuksaan karta hai. Do `Integer` objects dono 200 hon, aur `==` false bole. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

@@ -262,14 +262,50 @@ A `TreeMap` key must be comparable, or you pass a comparator to the constructor.
 
 A `TreeMap` keeps placing keys on every `put`, so it does a little more work than a plain lookup. Stay on `HashMap` until you need a sorted walk. When you need it, choose `TreeMap` because the keys must stay sorted.
 
+## Summary
+
+- **1. Key and value.** The place has a number: 0, then 1, then 2.
+- **2. HashMap habits.** A second `put` on the same key removes the old value.
+- **3. Walking the map.** Sometimes you must see every pair, and the pair is not one known key.
+- a new put on the same key removes the old value, and do not print a HashMap directly, because its order is not firm.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. In the phone book, `put` happens three times and `size` is 2. Why?
+
+:::answer
+Start from `put`, `size`. The phone book calls `put` three times and two keys remain. The word count counts `java` twice inside a small list. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Why does `get("Abhishek")` refuse to return 90000? Does Riya's value stay in the map, or does it leave?
+
+:::answer
+Start from `get("Abhishek")`. The first line is 2 because there are two keys: Abhishek and Riya. Three `put` calls do not build three rows. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Why does `getOrDefault` write `missing` for Aman? What does a direct `get("Aman")` return?
+
+:::answer
+Start from `getOrDefault`, `missing`, `get("Aman")`. The default arrives only when the key is absent. If the key is present and its value was stored as `null` on purpose, `getOrDefault` will also return `null`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. If the key is present and the value is `null`, why does `getOrDefault` withhold the default?
+
+:::answer
+Start from `null`, `getOrDefault`. The default arrives only when the key is absent. If the key is present and its value was stored as `null` on purpose, `getOrDefault` will also return `null`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. In the word count, why is the count 1 after the first `java`, and 2 after the second `java`?
+
+:::answer
+Start from `java`, `java`. The phone book calls `put` three times and two keys remain. The word count counts `java` twice inside a small list. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why does this chapter's runnable program avoid printing a `HashMap` directly? Which map do you take when you want sorted keys?
+
+:::answer
+Start from `HashMap`. The first `put` appears first: that is what `LinkedHashMap` does. The programs in this chapter do not use it. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

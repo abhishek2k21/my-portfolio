@@ -77,7 +77,7 @@ import java.util.Deque;
 import java.util.List;
 public class BfsDistance {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         List<List<Integer>> g = new ArrayList<>();
         for (int i = 0; i < 4; i++) g.add(new ArrayList<>());
         int[][] edges = {{0, 1}, {0, 2}, {1, 3}, {2, 3}};
@@ -187,7 +187,7 @@ import java.util.List;
 import java.util.PriorityQueue;
 public class DijkstraDemo {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int n = 4;
         List<List<int[]>> g = new ArrayList<>();
         for (int i = 0; i < n; i++) g.add(new ArrayList<>());
@@ -314,15 +314,56 @@ The problems below are public, and they have this chapter's shape. The link open
 5. [Swim in Rising Water](https://leetcode.com/problems/swim-in-rising-water/). Dijkstra on the time is `O(n^2 log n)` on the grid.
 6. [01 Matrix](https://leetcode.com/problems/01-matrix/). Multi-source BFS is `O(rows * cols)`. Every 0 is a source.
 7. [Path with Maximum Probability](https://leetcode.com/problems/path-with-maximum-probability/). Dijkstra with a max heap. Probabilities multiply. They do not add.
+## Summary
+
+- **1. Unweighted hops.** When every edge has cost `1`, distance is a hop count.
+- **2. Weights.** From `0` to `2` there is a single hop, but the weight is `4`.
+- **3. Limits.** The weights in this graph are `1` and `4`.
+- if every edge has the same cost, BFS writes the hops, and the first visit is the shortest. If the costs differ, Dijkstra takes out the smaller distance first and relaxes an edge only when the new total is smaller. A negative weight is not a case for this code.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. In the unweighted graph, what are the two paths from `0` to `3`, and how many hops does each have?
+
+:::answer
+Start from `0`, `3`. `BfsDistance` builds the same adjacency list, in both directions, like the previous file. From the order of the edge array the lists are built like this: `0` has `1` then `2`, `1` has `0` then `3`, `2` has `0` then `3`, and `3` has `1` then `2`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. What does `-1` mean in `dist`, and from which node does `3` first become `2`?
+
+:::answer
+Start from `-1`, `dist`, `3`, `2`. The first line is the hops from `0` to `3`. The second line is the hops from `0` to `1`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. When `3` is seen a second time from `2`, why does the code not change the distance?
+
+:::answer
+Start from `3`, `2`. BFS takes nodes out in order of distance. First distance `0`, then the nodes discovered at distance `1`, then the nodes discovered at distance `2`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. In the weighted graph, which path gives `3` the cost `2`? What is the total of `0-2-3`?
+
+:::answer
+Start from `3`, `2`, `0-2-3`. On the unweighted graph, `0` to `3` is two hops and `0` to `1` is one hop. In BFS, the first time you touch a node is the fewest hops, because the queue walks level by level. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Why does Dijkstra take node `3` out of the queue before node `2`?
+
+:::answer
+Start from `3`, `2`. The weights in this graph are `1` and `4`. The first-pop thinking of this Dijkstra stands on exactly that: when you take the smallest `d` out of the queue and it matches `dist[u]`, you treat that node's distance as final. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Which old entry does the line `d != dist[u]` skip?
+
+:::answer
+Start from `d != dist[u]`. `if (d != dist[u]) continue;` skips the old entry. When a pair is taken out of the queue and its `d` is no longer equal to `dist[u]`, a better distance for that node has already been found later. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. Why do a hop count and Dijkstra say `1` and `4` at node `2`?
+
+:::answer
+Start from `1`, `4`, `2`. Both paths to `3` are two hops, `0-1-3` and `0-2-3`, but the weights are `2` and `5`. A hop-count BFS will treat both as the same distance and stop at the first visit. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

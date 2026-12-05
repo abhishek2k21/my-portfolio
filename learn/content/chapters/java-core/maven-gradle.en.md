@@ -313,15 +313,56 @@ The difference is syntax, and a little of the model. Maven trusts XML and a long
 
 > Remember: a build tool builds the classpath and does compile, test, and package from one command. A coordinate is group:artifact:version. 1.0.0 is a release. 1.0.0-SNAPSHOT is still moving. Maven speaks XML, and Gradle speaks a script. Both use the folder src/main/java.
 
+## Summary
+
+- **1. Why build tools.** The classpath is the list of places where the JVM looks for classes.
+- **2. Maven.** You do not say where `App.java` is, unless you step outside the convention.
+- **3. Gradle.** Gradle also has a build file, often `build.gradle`.
+- a build tool builds the classpath and does compile, test, and package from one command. A coordinate is group:artifact:version. 1.0.0 is a release. 1.0.0-SNAPSHOT is still moving. Maven speaks XML, and Gradle speaks a script. Both use the folder src/main/java.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. Why does a hand-written classpath start to break as soon as a new library arrives?
+
+:::answer
+Start from the sample in the question. So far you have run `javac File.java` and `java File`. As soon as a second library arrives, the command grows long. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. What are the names of the three parts of `com.learn:notes:1.0.0`?
+
+:::answer
+Start from `com.learn:notes:1.0.0`. A coordinate is an address in three parts: `groupId`, `artifactId`, and `version`. `groupId` is the family of a company or a project, such as `com.learn`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. How is the promise of version `1.0.0-SNAPSHOT` different from `1.0.0`?
+
+:::answer
+Start from `1.0.0-SNAPSHOT`, `1.0.0`. While you are learning, keep a release version, such as `1.0.0` below and JUnit's `5.11.0`. While you are still changing your own library every day, `SNAPSHOT` names the fact that this is not a firm release yet. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why are `src/main/java` and `src/test/java` separate?
+
+:::answer
+Start from `src/main/java`, `src/test/java`. The first line is the name `main` chose for the project. The build tool shows this output when you run the program. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Why does `mvn -q compile` not run the program and print `learn-app`?
+
+:::answer
+Start from `mvn -q compile`, `learn-app`. A test library should not go into the program's final jar. By hand you would keep two classpaths: one for compile, one for test, one for package. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. What stays out of the final jar when the JUnit dependency has `test` scope?
+
+:::answer
+Start from `test`. A test library should not go into the program's final jar. By hand you would keep two classpaths: one for compile, one for test, one for package. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. Why can a JUnit 5 test stay hidden in Gradle if you forget `useJUnitPlatform()`?
+
+:::answer
+Start from `useJUnitPlatform()`. `useJUnitPlatform()` inside the `test` block is required. Without it, Gradle can look toward the old JUnit 4 runner and quietly say "no tests" about your JUnit 5 tests. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

@@ -264,14 +264,50 @@ An instance `synchronized` method takes a different lock, the `this` of that obj
 
 `Thread.stop` is forbidden here too. If you break a thread in the middle, `count` can be left in a state the other thread reads. Let the loop reach 1000 by itself. Let `join` wait for that finish. The next chapter has a pool, atomic numbers, and deadlock when two locks are taken in opposite order. Today one lock and one `join` are enough.
 
+## Summary
+
+- **1. Thread and Runnable.** Another process does not write that memory directly.
+- **2. join.** `worker.join()` says: stay on this line until the worker is terminated.
+- **3. Shared data.** Two threads can do these three steps at the same time.
+- a new thread is created by start, not by run. Wait for the finish with join. Never call Thread.stop.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. How is a thread different from a process? Why does `count` look like one variable to two threads?
+
+:::answer
+Start from `count`. Objects and static fields live on the heap. That is why `SafeCount.count` is one variable for both threads, not two copies. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. When do `new`, `runnable`, `blocked`, `waiting`, and `terminated` apply in this program?
+
+:::answer
+Start from `new`, `runnable`, `blocked`, `waiting`. | State | When | | --- | --- | | new | after `new Thread`, before `start` | | runnable | after `start`, while the work is running or can run | | blocked | waiting to acquire a `synchronized` lock | | waiting | a wait such as `join`, with no time limit | | terminated | the work is finished | Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. What is the difference between `start` and `run`? Why can the output still show `worker` then `main` when you call `run` directly, and still be wrong?
+
+:::answer
+Start from `start`, `run`, `worker`, `main`. `run` runs on the same thread that called it, here on `main`. The screen can still show `worker` and then `main`, because the call order is that order. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why are the lines of `JoinDemo` not fixed without `join`? Why is `sleep` not a substitute for that wait?
+
+:::answer
+Start from `JoinDemo`, `join`, `sleep`. Without `join`, `main` might print before the worker, after the worker, or in between. On a tiny print you will often see the "right" order and think everything is fine. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. How is an update lost on `count = count + 1`? Why does `volatile` not save it?
+
+:::answer
+Start from `count = count + 1`, `volatile`. `volatile` does not save this lost update. It helps the latest value become visible to threads. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why does `SafeCount` print 2000 when `synchronized` and both `join` calls are together? Why is `Thread.stop` forbidden?
+
+:::answer
+Start from `SafeCount`, `synchronized`, `join`, `Thread.stop`. That is 2000 calls, one after another inside the lock. `join` is necessary because the lock alone does not stop the print. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

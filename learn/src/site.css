@@ -664,6 +664,20 @@ main,
 
 .qa__a { padding-bottom: 0.85rem; }
 
+.answer {
+  border: 1px solid var(--line);
+  background: var(--bg-raise);
+  border-radius: 12px;
+  padding: 0.35rem 0.95rem 0.15rem;
+  margin: 0.35rem 0 0.85rem;
+}
+.answer summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--accent);
+  padding: 0.45rem 0;
+}
+
 .pager {
   display: grid;
   grid-template-columns: 1fr 1fr;

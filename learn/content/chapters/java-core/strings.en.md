@@ -255,15 +255,56 @@ Bengaluru
 
 A system like Zomato's could grow a dish line in one buffer: a short start, then `append` for the rest. A loop that uses `+` would copy the whole line on every pass. The builder changes one buffer. Call `toString()` once when a real `String` is required.
 
+## Summary
+
+- **1. String is an object.** When the type is a class, the value does not sit directly in the box.
+- **2. Comparing text.** The question is whether you are comparing letters, or whether both variables point at one object.
+- **3. Building text.** Joining a name, joining a path, and joining a log line are everyday work.
+- Read the trace again, including the empty input and the one-item case.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. Call `raw.trim()` and then print `raw`. Why do the spaces remain? Where did the result go?
+
+:::answer
+Start from `raw.trim()`, `raw`. That is why `raw.trim()` followed by a print of `raw` still shows the spaces. You never stored the result of `trim` in a variable. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. On `"Abhishek"`, why is `substring(0, 3)` equal to `"Abh"`? Why is index `3` left out?
+
+:::answer
+Start from `"Abhishek"`, `substring(0, 3)`, `"Abh"`, `3`. `substring(0, 8)` gives the whole `"Abhishek"`, because the end is allowed to equal the length. `substring(0, 9)` crashes with `StringIndexOutOfBoundsException`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. `length()` wants parentheses, and an array's `length` leaves them off. What is the difference?
+
+:::answer
+Start from `length()`, `length`. `length()` is a method, so it has parentheses. A space counts only when it is inside the string. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Build `new String("java")` twice. Why is `==` false, and why is `equals` true?
+
+:::answer
+Start from `new String("java")`, `==`, `equals`. Same characters, same order, and same length give `true`. When you want to ignore case, take a new string from `toLowerCase()` first, then call `equals`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Why should the string pool stay out of your comparison rule?
+
+:::answer
+Start from the sample in the question. The idea of a pool arrives here, lightly. When you write `String x = "java";` without `new`, Java can keep that literal in a pool. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why does `line = line + i` inside a loop build a new object on every pass?
+
+:::answer
+Start from `line = line + i`. Writing `first + " " + last` once is fine. Three pieces, a few small objects, and the work is done. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. How is `StringBuilder` mutable, and why does `append` leave the old `String` unedited?
+
+:::answer
+Start from `StringBuilder`, `append`, `String`. Why is a `String` immutable, and why does `trim` leave the old text untouched? Why do `equals` and `==` ask different questions? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

@@ -166,7 +166,7 @@ public class TreeWalks {
         in(n.right, sb);
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         TreeNode root = new TreeNode(1);
         root.left = new TreeNode(2);
         root.right = new TreeNode(3);
@@ -274,7 +274,7 @@ class TNode {
 }
 public class LevelOrder {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         TNode root = new TNode(1);
         root.left = new TNode(2);
         root.right = new TNode(3);
@@ -328,15 +328,56 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 5. [Invert Binary Tree](https://leetcode.com/problems/invert-binary-tree/). Har node ek baar `O(n)`. Khali tree null rehta hai.
 6. [Diameter of Binary Tree](https://leetcode.com/problems/diameter-of-binary-tree/). Har node pe height `O(n)` total, agar height dobara se na nikalo. Edge count node count se alag hai.
 7. [Path Sum](https://leetcode.com/problems/path-sum/). DFS `O(n)`. Leaf pe hi target check karo. Negative values ho sakti hain.
+## Summary
+
+- **1. A binary tree.** Binary tree mein har node ke paas ek value hoti hai, aur zyada se zyada do children: left aur right.
+- **2. Depth-first walks.** Depth-first ka matlab hai ek raaste pe neeche tak jao, ant aane ke baad hi doosra raasta shuru karo.
+- **3. Level order.** Level un nodes ki line hai jo root se same steps door hain.
+- null ka matlab koi child nahi. Zero ek number ho sakta hai. Null ek khaali reference hai. Walk null pe return karti hai, null ko print nahi karti.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. Is tree ka root kaun hai, aur 4 ka parent kaun hai?
+
+:::answer
+Sawal ke sample se shuru karo. Binary tree mein root aur children ka matlab kya hai, aur null ka matlab khaali seat kyun hai? Depth-first walk mein preorder aur inorder ka print order alag kyun hota hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. 2 ka right child null hai. Null aur value 0 mein farak kya hai?
+
+:::answer
+Sawal ke sample se shuru karo. Null ka matlab hai reference kisi node ko point nahi karta. Iska matlab "right child ki value zero hai" mat lena. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. Preorder `1 2 4 3` kyun hai? 4, 3 se pehle kyun aata hai?
+
+:::answer
+`1 2 4 3` se shuru karo. Binary tree mein root aur children ka matlab kya hai, aur null ka matlab khaali seat kyun hai? Depth-first walk mein preorder aur inorder ka print order alag kyun hota hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. Inorder mein 4 sabse pehle kyun print hota hai?
+
+:::answer
+Sawal ke sample se shuru karo. Binary tree mein root aur children ka matlab kya hai, aur null ka matlab khaali seat kyun hai? Depth-first walk mein preorder aur inorder ka print order alag kyun hota hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. Level order mein 3, 4 se pehle kyun aata hai?
+
+:::answer
+Sawal ke sample se shuru karo. Binary tree mein root aur children ka matlab kya hai, aur null ka matlab khaali seat kyun hai? Depth-first walk mein preorder aur inorder ka print order alag kyun hota hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `if (n == null) return;` hata den to `pre` kis jagah gir sakta hai?
+
+:::answer
+`if (n == null) return;`, `pre` se shuru karo. Null ka matlab hai reference kisi node ko point nahi karta. Iska matlab "right child ki value zero hai" mat lena. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. Queue mein left se pehle right daaloge to level order ki line kya banegi?
+
+:::answer
+Sawal ke sample se shuru karo. Agar left aur right ka order ulat do, matlab pehle right queue mein jaaye, phir left, to line `1 3 2 4` banegi. 1 ke baad pehle 3 niklega, phir 2, aur 4 tab judega jab 2 niklega. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

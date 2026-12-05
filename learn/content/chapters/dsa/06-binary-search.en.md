@@ -144,7 +144,7 @@ public class BinarySearchDemo {
         return -1;
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {1, 3, 5, 7, 9};
         System.out.println(search(a, 7));
         System.out.println(search(a, 4));
@@ -243,7 +243,7 @@ public class LowerBound {
         return lo;
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {1, 2, 2, 4};
         System.out.println(lower(a, 2));
         System.out.println(lower(a, 3));
@@ -290,14 +290,50 @@ The problems below are public, and they have this chapter's shape. The link open
 5. [Search in Rotated Sorted Array](https://leetcode.com/problems/search-in-rotated-sorted-array/). First decide which half is sorted. The time is `O(log n)` without duplicates.
 6. [Sqrt(x)](https://leetcode.com/problems/sqrtx/). Binary search on the answer is `O(log x)`. `mid * mid` overflows, so compare with division.
 7. [Koko Eating Bananas](https://leetcode.com/problems/koko-eating-bananas/). Binary search on the speed. Each check is `O(n)`, so the total is `O(n log m)`.
+## Summary
+
+- **1. Half the array.** The window is the indexes where the answer can still live.
+- **2. Find the value.** The job of an exact search is: at which index is this value?
+- **3. Lower bound.** A lower bound does not ask for any index of the exact value.
+- binary search tells the truth only on a sorted array. An exact miss is `-1`. In a lower bound, `hi` starts at the length, because the fit can also sit after the end.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. If the array is unsorted, why can throwing away the left from the middle be wrong? Think of one small counterexample.
+
+:::answer
+Start from the sample in the question. If the array were `7, 1, 9, 3, 5`, the middle would be `9`. In an unsorted line the smaller number also sits on the right. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Why is `lo + (hi - lo) / 2` kept different from `(lo + hi) / 2`, when they are the same on a short list?
+
+:::answer
+Start from `lo + (hi - lo) / 2`, `(lo + hi) / 2`. Why is throwing away half true only on a sorted array, and how do `lo`, `mid`, and `hi` shrink the window? When the exact value is found, why do we return the index, and why `-1` when it is missing? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. On target `7`, why does the first `mid` see `5`, and why is `lo` equal to `3` after that?
+
+:::answer
+Start from `7`, `mid`, `5`, `lo`. A lower bound does not ask for any index of the exact value. It asks for the first index whose value is not smaller than the target. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why is `-1` the answer for the missing `4`? Why does returning the nearest `3` break the promise?
+
+:::answer
+Start from `-1`, `4`, `3`. So the first step is to ask: is there a promise of order? If the problem writes "sorted," go ahead. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. In `1, 2, 2, 4`, why is the lower bound of target `2` not index `2`?
+
+:::answer
+Start from `1, 2, 2, 4`, `2`, `2`. --- title: Binary Search slug: binary-search section: dsa description: Search a sorted array, and the first index that is not smaller than the target. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why does the lower bound's `hi` start at `length`? What can `lo <= hi` break in this version?
+
+:::answer
+Start from `hi`, `length`, `lo <= hi`. Why is throwing away half true only on a sorted array, and how do `lo`, `mid`, and `hi` shrink the window? When the exact value is found, why do we return the index, and why `-1` when it is missing? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

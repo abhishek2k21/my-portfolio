@@ -260,15 +260,56 @@ Clean Code (400)
 
 A system like Paytm's could fill a new wallet in the constructor, with `this.owner` and `this.balance` storing the arguments on the wallet being built. Later, `deposit` would see that same wallet as `this` when the call is written on the left of the dot. One class, many wallets, and `this` always means the wallet of this call.
 
+## Summary
+
+- **1. Class and object.** It says which fields will exist and which methods will exist.
+- **2. Fields and methods.**
+- **3. Constructors and this.** Leave the object unfinished and the later calls have nothing solid to stand on.
+- Read the trace again, including the empty input and the one-item case.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. Why is a class different from an object? After you write `BankAccount`, when does an account actually get built?
+
+:::answer
+Start from `BankAccount`. Sharing happens when you forget the second `new`. `BankAccount second = first;` does not run a constructor. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Is the variable `first` the object itself, or a reference? What does `new` return?
+
+:::answer
+Start from `first`, `new`. `new BankAccount("Abhishek", 100)` does three jobs. The constructor sets that object's fields. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. After `BankAccount second = first`, why does a deposit show up under both names?
+
+:::answer
+Start from `BankAccount second = first`. Sharing happens when you forget the second `new`. `BankAccount second = first;` does not run a constructor. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why does `static int balance` mix the money of two accounts?
+
+:::answer
+Start from `static int balance`. In backend work, every request lands on some object. If two objects accidentally share one balance, one customer's money shows up in another customer's account. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. If `void` is written in front of a constructor, why does `new` refuse to call it?
+
+:::answer
+Start from `void`, `new`. A constructor's name matches the class name. `BankAccount(String owner, int balance)` is a constructor. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. In `this.owner = owner`, why are the left side and the right side different?
+
+:::answer
+Start from `this.owner = owner`. The fields in this chapter are package-visible. `private` is not written in front of them. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. During `first.deposit(40)`, which object is `this`?
+
+:::answer
+Start from `first.deposit(40)`, `this`. `main` is `static`, so it has no `this` account of its own. It builds accounts and calls methods on them. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

@@ -172,7 +172,7 @@ public class TreeWalks {
         in(n.right, sb);
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         TreeNode root = new TreeNode(1);
         root.left = new TreeNode(2);
         root.right = new TreeNode(3);
@@ -282,7 +282,7 @@ class TNode {
 }
 public class LevelOrder {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         TNode root = new TNode(1);
         root.left = new TNode(2);
         root.right = new TNode(3);
@@ -336,15 +336,56 @@ The problems below are public, and they have this chapter's shape. The link open
 5. [Invert Binary Tree](https://leetcode.com/problems/invert-binary-tree/). Each node once, `O(n)`. An empty tree stays null.
 6. [Diameter of Binary Tree](https://leetcode.com/problems/diameter-of-binary-tree/). Height at each node is `O(n)` total, if you do not recompute height from scratch. The edge count is not the node count.
 7. [Path Sum](https://leetcode.com/problems/path-sum/). DFS is `O(n)`. Check the target only at a leaf. Values can be negative.
+## Summary
+
+- **1. A binary tree.** In a binary tree every node has one value, and at most two children: left and right.
+- **2. Depth-first walks.** Depth-first means you go down one path to the end, and you start the other path only after that end has arrived.
+- **3. Level order.** A level is the line of nodes that are the same number of steps away from the root.
+- null means there is no child. Zero can be a number. Null is an empty reference. A walk returns at null. It does not print null.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. Who is the root of this tree, and who is the parent of 4?
+
+:::answer
+Start from the sample in the question. The left child of 1 is 2, and the right child of 1 is 3. This drawing has no edge that climbs from a child back to a parent. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. The right child of 2 is null. What is the difference between null and the value 0?
+
+:::answer
+Start from the sample in the question. In a binary tree every node has one value, and at most two children: left and right. That limit is what the word binary means here. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Why is preorder `1 2 4 3`? Why does 4 come before 3?
+
+:::answer
+Start from `1 2 4 3`. The root came first because preorder writes a node before its children. 4 came before 3 because 4 lies on the left path, and the right path does not start until the whole left path is finished. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why is 4 printed first in inorder?
+
+:::answer
+Start from the sample in the question. In a binary tree, what do the root and the children mean, and why does null mean an empty seat? In a depth-first walk, why do preorder and inorder print different orders? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Why does 3 come before 4 in level order?
+
+:::answer
+Start from the sample in the question. Whoever entered the line first leaves first. A stack does the reverse: whoever arrived later leaves first. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. If you remove `if (n == null) return;`, where can `pre` fall?
+
+:::answer
+Start from `if (n == null) return;`, `pre`. If you do, the program falls with a `NullPointerException`. Both depth-first methods begin with `if (n == null) return;`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. If you put the right child into the queue before the left child, what level-order line do you get?
+
+:::answer
+Start from the sample in the question. `LevelOrder` starts by putting only the root into the queue. Each time it takes one node from the front, writes its value, then attaches its left at the back if the left is not null, then the right. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

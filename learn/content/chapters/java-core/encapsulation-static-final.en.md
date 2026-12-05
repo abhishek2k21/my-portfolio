@@ -279,15 +279,56 @@ Remember a small map of three places. A `final` variable is one assignment. A `f
 
 > Remember this: a private field does not open from the outside, a static count is one shared number for all objects, and a final value is set once.
 
+## Summary
+
+- **1. Encapsulation.** A `private` field is visible only to code in that same class.
+- **2. static.** A `static` field lives once with the class.
+- **3. final.** A `final` variable receives a value once.
+- Read the trace again, including the empty input and the one-item case.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. `Locker`'s `pin` is private. Why can `main` not print the PIN directly, and why can `open`?
+
+:::answer
+Start from `Locker`, `pin`, `main`, `open`. A `private` field is visible only to code in that same class. Another class, even `main` in the same file, cannot read that field with a dot and cannot write it. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Why is `open(1234)` true and `open(1111)` false? Is the PIN being returned, or only a decision?
+
+:::answer
+Start from `open(1234)`, `open(1111)`. The constructor stores `1234` in `this.pin`. The parameter is also named `pin`, so `this` is required, otherwise you would store the parameter into the same parameter. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. `lockers` is static. If there is one more `new Locker`, where does the count grow: only on the new object, or in the shared number everyone sees?
+
+:::answer
+Start from `lockers`, `new Locker`. `Locker`'s count is static because the question is: how many lockers were created. `open` is not static because the try is matched against one particular locker's PIN. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why is `Locker.count()` written with the class name? Why will `this.pin` not work inside `count`?
+
+:::answer
+Start from `Locker.count()`, `this.pin`, `count`. `Locker.count()` is the right call, because the work belongs to the class. `locker.count()` will also compile, but a reader will think the count belongs to this one locker. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Why will changing `static final int MAX_TRIES = 3` to 4 in the middle of the program fail to compile?
+
+:::answer
+Start from `static final int MAX_TRIES = 3`. After `final int fee = 10` inside a method, `fee = 12` does not compile. A parameter can also be final, so the method does not change that argument in the middle. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why is `withTax(50)` 59? Where does integer division take the fraction?
+
+:::answer
+Start from `withTax(50)`. In `withTax(100)`, `100 * 18` is 1800, divided by `100` is 18. In `withTax(50)`, `50 * 18` is 900, divided by 100 is 9, and `50 + 9` is 59. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. What do a final method and a final class close for a child class?
+
+:::answer
+Start from the sample in the question. A child class cannot override a `final` method. If the locker's `open` were final, no `class Loose extends Locker` could write its own `open` and remove the PIN check. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

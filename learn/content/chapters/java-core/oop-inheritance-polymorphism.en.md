@@ -262,15 +262,56 @@ manager
 
 `employee` prints when the object really is an `Employee`, from `new Employee()`, or when Manager forgets the override. In this file the object is a `Manager` and `@Override` is present. That body is the one that runs.
 
+## Summary
+
+- **1. extends.** Read `class Bike extends Vehicle`: Bike is a child of Vehicle.
+- **2. Overriding.** A child can give the same method a new meaning.
+- **3. Polymorphism.** The plain meaning of polymorphism here is this: one reference type, many object shapes.
+- Read the trace again, including the empty input and the one-item case.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. If `Bike` does not write `fuel`, what does `new Bike().fuel()` return, and why?
+
+:::answer
+Start from `Bike`, `fuel`, `new Bike().fuel()`. Both programs put this annotation on the method. If you remove the annotation, the output does not change, as long as the signature is correct. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Which body does `super.fuel()` run when it is called from inside Bike?
+
+:::answer
+Start from `super.fuel()`. From the variable's type, Java accepts that `fuel()` is allowed. When it chooses the body, it does not look at the variable. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Why does `fuel(int litres)` not override `fuel()`?
+
+:::answer
+Start from `fuel(int litres)`, `fuel()`. If Bike writes `fuel(int litres)`, that is not an override. That is an overload, or simply a new method. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Overloading is chosen at compile time. When is overriding chosen?
+
+:::answer
+Start from the sample in the question. Overloading is chosen at compile time from the arguments. `area(4)` and `area(4, 5)` worked that way. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. If you remove `@Override` and the name is correct, why does the output stay the same? If the name is wrong, what does the annotation save you from?
+
+:::answer
+Start from `@Override`. Without the annotation, a typo creates a new method. `parked.fuel()` still prints `"unknown"`, because the real `fuel` is the parent's. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. In `Vehicle parked = new Bike()`, why does `parked.fuel()` return `"petrol"` and not `"unknown"`?
+
+:::answer
+Start from `Vehicle parked = new Bike()`, `parked.fuel()`, `"petrol"`, `"unknown"`. `Vehicle`'s `fuel` method returns `"unknown"`. `Bike` has written its own `fuel`, so a call on a Bike returns `"petrol"`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. Why is `parked instanceof Bike` true when the variable's type is `Vehicle`?
+
+:::answer
+Start from `parked instanceof Bike`, `Vehicle`. `parked instanceof Bike` is true, because the heap holds a Bike. The variable is written as `Vehicle`, and that does not make the check false. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

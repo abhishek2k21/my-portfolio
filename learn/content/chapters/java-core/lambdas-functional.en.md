@@ -244,14 +244,50 @@ The first line comes from the lambda. `greet("Abhishek")` joins the name on the 
 
 If `greet` threw a checked exception and `hello` did not handle it, the reference would not fit. This sample has no checked exception. When a file method later enters a lambda, this rule will still be there. For now the greeting is text, and it is not an exception.
 
+## Summary
+
+- **1. The problem lambdas solve.** A behaviour is one question or one change.
+- **2. Lambda syntax.** When there is one parameter and the compiler already knows the type, you can drop both the brackets and the type: `price -> price > 100`.
+- **3. Method references.** Sometimes a lambda only calls an existing method, and it adds nothing else.
+- a lambda fits when the interface has a single abstract method. A method reference is that same lambda when it calls one method directly.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. When does a lambda stand in for a whole class, and when does a class stay the better choice?
+
+:::answer
+Start from the sample in the question. Where does the compiler find the type for the arrow syntax? When is a method reference the short name of that same lambda? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. What identifies a functional interface? Does a default method enter that count?
+
+:::answer
+Start from the sample in the question. A lambda sits in a type only when that type has a single abstract method. That type is called a functional interface. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Why is `costly.test(150)` true, and why is `costly.test(80)` false? Where does the name `test` come from?
+
+:::answer
+Start from `costly.test(150)`, `costly.test(80)`, `test`. You can also write the type: `(Integer price) -> price > 100`. When the compiler already knows the type, writing it is extra. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why does `tenOff.apply(50)` return 40? Why can `apply` and `test` not take each other's place?
+
+:::answer
+Start from `tenOff.apply(50)`, `apply`, `test`. 150 is greater than 100, so the first line is `true`. 80 is smaller, so the second line is `false`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. When is `GreeterDemo::hello` shorter than a lambda? What happens when the method parameters do not match?
+
+:::answer
+Start from `GreeterDemo::hello`. Sometimes a lambda only calls an existing method, and it adds nothing else. `GreeterDemo::hello` means: use the static method `hello` of the class `GreeterDemo`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Does removing `@FunctionalInterface` change the greeting output, or does it remove a compile-time check? Why does a lambda stop when there are two abstract methods?
+
+:::answer
+Start from `@FunctionalInterface`. Default methods and static methods stay out of this count. An interface can have many default methods, and if the abstract method is still one, the lambda will run. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

@@ -485,14 +485,51 @@ Logical order is what the result means. The engine may use an index and do less 
 
 > Keep this: `WHERE` does not keep unknown. Do not write `= NULL`. `AND` drops a row on unknown when the other side is not true. `LIMIT` cuts after the sort.
 
+## Summary
+
+- **1. WHERE and comparisons.** Order on text is alphabetical, so do not store numbers as text or `'9'` can look larger than `'10'`.
+- **2. AND, OR, NOT, and three-valued logic.** `AND` binds before `OR`, the way multiplication binds before addition.
+- **3. IN, BETWEEN, LIKE, and IS NULL.** `city IN ('Delhi','Pune')` means either of those two.
+- **4. DISTINCT, ORDER BY, LIMIT, OFFSET.** `DISTINCT name` collapses two Anand rows into one.
+- **5. Logical order of a query.** The logical order is `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `DISTINCT`, `ORDER BY`, `LIMIT`.
+- `WHERE` does not keep unknown. Do not write `= NULL`. `AND` drops a row on unknown when the other side is not true. `LIMIT` cuts after the sort.
 ## Practice Questions
 
 1. Why is `city = 'Delhi' AND veg = 1` only id 1 in the sample? Why does Spice drop?
+
+:::answer
+Start from `city = 'Delhi' AND veg = 1`. The sample table `place` holds Anand in Delhi with rating 5 and veg 1, Spice in Delhi with rating 3 and veg 0, Coast in Pune with rating NULL and veg 1, and Anand in Pune with rating 4 and veg 1. `city = 'Delhi' AND veg = 1` is only the first row. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Why does `rating > 3 OR city = 'Pune'` keep Coast when the rating is NULL?
+
+:::answer
+Start from `rating > 3 OR city = 'Pune'`. `city IN ('Delhi','Pune')` means either of those two. An empty `IN` list is an error on some engines and a surprise on others. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. What do `1 AND NULL`, `0 AND NULL`, `1 OR NULL`, and `0 OR NULL` return?
+
+:::answer
+Start from `1 AND NULL`, `0 AND NULL`, `1 OR NULL`, `0 OR NULL`. Why is a comparison against NULL unknown? In what order do `AND`, `OR`, and `NOT` run, and how does unknown break them? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Is 4 inside `rating BETWEEN 4 AND 5`? Why is a NULL rating outside?
+
+:::answer
+Start from `rating BETWEEN 4 AND 5`. `city IN ('Delhi','Pune')` means either of those two. An empty `IN` list is an error on some engines and a surprise on others. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Which of `LIKE 'A%'` and `LIKE '%a%'` has a leading wildcard, and what is the default case rule?
+
+:::answer
+Start from `LIKE 'A%'`, `LIKE '%a%'`. In `LIKE 'A%'`, `%` means "anything, including empty". SQLite's default `LIKE` ignores ASCII case, so `a%` can also match Anand. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why does `ORDER BY rating DESC LIMIT 2` return id 1 and 4? Why does the offset query return id 2 and 3?
+
+:::answer
+Start from `ORDER BY rating DESC LIMIT 2`. Why is a comparison against NULL unknown? In what order do `AND`, `OR`, and `NOT` run, and how does unknown break them? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

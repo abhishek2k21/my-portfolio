@@ -88,6 +88,7 @@ function isBlockStart(line) {
     line.trim() === ":::qa" ||
     line.trim() === ":::steps" ||
     line.trim() === ":::company" ||
+    line.trim() === ":::answer" ||
     /^#{1,4}\s+/.test(line) ||
     /^---+$/.test(line.trim()) ||
     /^\*\*\*+$/.test(line.trim()) ||
@@ -151,6 +152,19 @@ function parseBlocks(markdown) {
         question: buf.slice(0, sep).join("\n").trim(),
         answer: buf.slice(sep + 1).join("\n").trim(),
       });
+      continue;
+    }
+
+    if (line.trim() === ":::answer") {
+      const buf = [];
+      i += 1;
+      while (i < lines.length && lines[i].trim() !== ":::") {
+        buf.push(lines[i]);
+        i += 1;
+      }
+      if (i >= lines.length) throw new Error("a :::answer block is not closed with :::");
+      i += 1;
+      blocks.push({ type: "answer", text: buf.join("\n").trim() });
       continue;
     }
 
@@ -610,6 +624,13 @@ function renderBlocks(blocks, options = {}) {
           .join("");
         return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
       }
+      if (block.type === "answer") {
+        const label = lang === "en" ? "Show answer" : "Jawab dikhao";
+        const answerBlocks = parseBlocks(block.text);
+        assignIds(answerBlocks);
+        const answer = renderBlocks(answerBlocks, { lang });
+        return `<details class="answer"><summary>${label}</summary><div class="answer__body prose">${answer}</div></details>`;
+      }
       if (block.type === "qa") {
         const id = `q${qa}`;
         qa += 1;
@@ -639,6 +660,7 @@ function plainText(blocks, options = {}) {
     if (block.type === "heading" || block.type === "p" || block.type === "quote") parts.push(block.text);
     else if (block.type === "ul" || block.type === "ol") parts.push(block.items.join(" "));
     else if (block.type === "qa") parts.push(`${block.question} ${block.answer}`);
+    else if (block.type === "answer") parts.push(block.text);
     else if (block.type === "steps") parts.push([block.title, block.subtitle, ...block.steps.map((step) => `${step.title} ${step.line}`)].join(" "));
     else if (block.type === "company") parts.push(options.skipCompanyHi ? `${block.name} ${block.en}` : `${block.name} ${block.hi} ${block.en}`);
     else if (block.type === "table") parts.push([...block.header, ...block.rows.flat()].join(" "));

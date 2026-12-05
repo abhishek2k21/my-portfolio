@@ -168,7 +168,7 @@ public class BstDemo {
         inorder(n.right, sb);
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         BstNode root = null;
         int[] values = {5, 2, 8, 1};
         for (int v : values) root = insert(root, v);
@@ -457,15 +457,57 @@ The problems below are public, and they have this chapter's shape. The link open
 5. [Kth Smallest Element in a BST](https://leetcode.com/problems/kth-smallest-element-in-a-bst/). Inorder can stop in `O(h + k)`. A full walk is `O(n)`.
 6. [Lowest Common Ancestor of a BST](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/). The split point is `O(h)`. If both are on the left, go left. If one is on each side, this node is the answer.
 7. [Convert Sorted Array to Binary Search Tree](https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree/). Make the middle the root. Time is `O(n)` and the height is `O(log n)`.
+## Summary
+
+- **1. The order rule.** The same rule holds at every node, not only at the root.
+- **2. Insert and search.** Insert is a walk that goes until null, and it builds a new node in place of that null.
+- **3. Inorder and minimum.** Inorder is the same walk as in the previous chapter: left first, then the node, then right.
+- **4. Delete.** After insert and search, the third job is delete.
+- a smaller key goes left. A key that is not smaller goes right. The rule is on every node, not only on the root. The first insert becomes the root and stays the root.
+- a leaf's place becomes null. One child moves up. With two children, copy the minimum value from the right, then delete that successor. A missing key does not change the line. The time is `O(h)`.
 ## Practice Questions
 
 1. After inserting `5, 2, 8, 1`, which node's child is 8, and why?
+
+:::answer
+Start from `5, 2, 8, 1`. An equal key goes right on insert, because `else` means "not smaller". Delete goes right when `v > n.value` and left when `v < n.value`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Search for 3 returns false. Which nodes does the walk look at, and where does it stop?
+
+:::answer
+Start from the sample in the question. How does the order rule split left and right? How do insert and search walk down on that rule, and where does false come from on a missing key? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Search for 5 returns true at which node? Does the walk reach 1?
+
+:::answer
+Start from the sample in the question. Search also walks down, but it does not build a new node. If the value is smaller, it returns the result of the left side. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. If the insert order is `1, 2, 5, 8`, who is the root, and what is the inorder?
+
+:::answer
+Start from `1, 2, 5, 8`. The root is created by the first insert, and later inserts do not remove it. In the first file the first number is 5, so the root stays 5. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Why is the first line of `BstMin` 1 when the root is 7?
+
+:::answer
+Start from `BstMin`. `BstDemo` shows insert, inorder, and two searches. `BstMin` shows the minimum and the root value on a second set of numbers. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. In this code, does an equal key go left or right? Which line makes that decision?
+
+:::answer
+Start from the sample in the question. Change the shape and these same keys still give this same line. Insert order `1, 2, 5, 8` makes the tree one right chain: the right of 1 is 2, the right of 2 is 5, and the right of 5 is 8. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. Why is inorder sorted on a binary search tree, when it was not sorted in the previous chapter?
+
+:::answer
+Start from the sample in the question. If the tree is not a binary search tree, this same method does not give a sorted line. In an interview, when someone says "inorder is sorted," the full answer is this: it is sorted on a binary search tree, because the smaller key is on the left and the larger key is on the right. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

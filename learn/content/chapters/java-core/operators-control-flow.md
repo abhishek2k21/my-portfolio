@@ -317,15 +317,56 @@ public class LoopSum {
 
 Pehli line `for` ki hai. Doosri line `while` ki hai. `sum` aur `count` alag boxes hain. Loop khatam hone ke baad bhi woh boxes zinda hain, kyunki dono `main` mein declare hue hain, loop ke header mein nahi.
 
+## Summary
+
+- **1. Arithmetic operators.** Number pe kaam karne wale operator yahin se shuru hote hain.
+- **2. Decisions.** Decision program ko alag line pe le jaata hai.
+- **3. Loops.** Loop wahi kaam dohrata hai jab tak condition true hai.
+- `int` ko `int` se divide karoge to fraction result mein nahi aata. `5 / 2` ka result `2` hota hai.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `5 / 2` ka result `2` kyun hota hai? Round hoke `3` kyun nahi banta?
+
+:::answer
+`5 / 2`, `2`, `3` se shuru karo. 2, paanch ke andar do poori baar aata hai, kyunki `2 * 2 = 4`. Woh ek `int` result ka hissa nahi ban sakta. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `365 / 10` ko discount maan lo. Kitne rupaye truncate ho jaate hain, aur kyun?
+
+:::answer
+`365 / 10` se shuru karo. Backend code mein yahi lines roz aati hain. Discount ka hisaab, age check, aur retry count, teeno isi chapter ke ideas hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `17 % 5` kya dega? Even number pakadne mein `%` kaise kaam aata hai?
+
+:::answer
+`17 % 5`, `%` se shuru karo. Arithmetic operator number ko kaise badalta hai, aur integer division fraction ko kahan chhod deti hai? `if` aur `switch` program ko branch kaise karte hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `age = 18` ko `if` ki condition mein kyun nahi rakh sakte? `==` wahan kya karta hai?
+
+:::answer
+`age = 18`, `if`, `==` se shuru karo. `while` shuru hone se pehle bhi check karta hai. `n` agar pehle se `0` ho, to body ek baar bhi nahi chalti aur count `0` rehta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `&&` short-circuit kab right side ko chhod deta hai? Ek misaal apne shabdon mein do.
+
+:::answer
+`&&` se shuru karo. `&&` aur `||` do conditions ko jodte hain. `&&` tab true hai jab dono taraf true hon. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `for` mein `i <= 5` aur `i < 5` ka chakkar count alag kyun hai jab `i` `1` se shuru ho?
+
+:::answer
+`for`, `i <= 5`, `i < 5`, `i` se shuru karo. `for` tab saaf hai jab aapko shuru, rukna, aur har chakkar ka step pata ho. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. `while (n > 0)` ke andar `n--` hata do to loop rukta kyun nahi?
+
+:::answer
+`while (n > 0)`, `n--` se shuru karo. Phir `i` `6` hota hai, `6 <= 5` false hai, loop rukta hai. `i` loop ke bahar dikhta nahi, kyunki woh `for` ke andar declare hua hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

@@ -84,7 +84,7 @@ public class TwoSum {
         return "none";
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(find(new int[]{2, 7, 11, 15}, 9));
         System.out.println(find(new int[]{1, 2, 3}, 7));
     }
@@ -156,7 +156,7 @@ import java.util.HashMap;
 import java.util.Map;
 public class FirstUnique {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         String s = "aabbc";
         Map<Character, Integer> count = new HashMap<>();
         for (int i = 0; i < s.length(); i++) {
@@ -365,15 +365,57 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 6. [First Unique Character](https://leetcode.com/problems/first-unique-character-in-a-string/). Do scans `O(n)`. Koi unique na ho to `-1`.
 7. [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/). Set average `O(n)` time `O(n)` space. Sort `O(n log n)` time `O(1)` extra ho sakta hai.
 8. [Design HashMap](https://leetcode.com/problems/design-hashmap/). Chaining khud likho. Collision aur resize ka bill bolo.
+## Summary
+
+- **1. Remember what you saw.** Two sum ka sawal yeh hai: do alag indexes dhoondo jinpe numbers ka sum target ho.
+- **2. Count then scan.** Unique character ka sawal two sum se alag hai.
+- **3. The trade.** Map tez isliye lagta hai kyunki aap poori list dubara nahi chalte.
+- **4. Collisions, load factor, and resize.** Hash ka wada yeh nahi hai ki har key ka bucket alag hoga.
+- HashMap ko seedha print mat karna, order stable nahi hota. Two sum pehle partner dhoondhta hai, phir current number store karta hai, aur indexes `0,1` ki tarah print karta hai. First unique pehle ginti poori karta hai, phir string ke order mein pehla count `1` chunta hai.
+- collision do keys ka ek bucket hai. Chaining list rakhti hai. Open addressing agla khali slot dhundhti hai, aur delete pe tombstone chahiye. Load factor `0.75` pe table double hota hai. Average `O(1)`, worst `O(n)`, resize amortized.
 ## Practice Questions
 
 1. `2, 7, 11, 15` aur target `9` pe `need` pehle kiska `7` banta hai, aur answer `0,1` kab return hota hai?
+
+:::answer
+`2, 7, 11, 15`, `9`, `need`, `7` se shuru karo. Pehle poocho, phir current number ko map mein daalo. Ulta karoge to current number khud ko dhoondh lega. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `put` se pehle `containsKey` kyun hai? Sirf `5` aur target `10` pe ulta order same index ko pair kyun bana deta?
+
+:::answer
+`put`, `containsKey`, `5`, `10` se shuru karo. Pehle poocho, phir current number ko map mein daalo. Ulta karoge to current number khud ko dhoondh lega. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `1, 2, 3` aur target `7` `none` kyun hai? Teenon ka sum `6` is sawal ka answer kyun nahi?
+
+:::answer
+`1, 2, 3`, `7`, `none`, `6` se shuru karo. Pehle poocho, phir current number ko map mein daalo. Ulta karoge to current number khud ko dhoondh lega. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `aabbc` ki pehli scan mein `a` ki value `1` se `2` kaise banti hai, aur `getOrDefault` `0` kyun deta hai?
+
+:::answer
+`aabbc`, `a`, `1`, `2` se shuru karo. `count` ek `Map<Character, Integer>` hai. `getOrDefault(c, 0)` missing key pe `0` deta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. Doosra loop map ki keys pe kyun nahi chalta? String ke order se pehla unique kaise pakka hota hai?
+
+:::answer
+Sawal ke sample se shuru karo. Doosra loop phir string pe left se chalta hai, map ki keys pe nahi. Index `1` pe phir `a`, count `2`, chhodo. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `'?'` output mein kab aata, aur `aabbc` mein woh print kyun nahi hota?
+
+:::answer
+`'?'`, `aabbc` se shuru karo. `count` ek `Map<Character, Integer>` hai. `getOrDefault(c, 0)` missing key pe `0` deta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. Map tez lookup ke badle kaun si extra cheez leta hai, aur use seedha print karna answer ko kyun hila deta hai?
+
+:::answer
+Sawal ke sample se shuru karo. Two sum mein number ko index se kaise yaad rakhte hain, aur partner pehle aa chuka hai ya nahi, yeh kaise poochte hain? Ek string mein har character ki frequency ginne ke baad pehla unique character kaise milta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

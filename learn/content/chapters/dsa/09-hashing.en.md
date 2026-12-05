@@ -84,7 +84,7 @@ public class TwoSum {
         return "none";
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(find(new int[]{2, 7, 11, 15}, 9));
         System.out.println(find(new int[]{1, 2, 3}, 7));
     }
@@ -156,7 +156,7 @@ import java.util.HashMap;
 import java.util.Map;
 public class FirstUnique {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         String s = "aabbc";
         Map<Character, Integer> count = new HashMap<>();
         for (int i = 0; i < s.length(); i++) {
@@ -365,15 +365,56 @@ The problems below are public, and they have this chapter's shape. The link open
 6. [First Unique Character](https://leetcode.com/problems/first-unique-character-in-a-string/). Two scans are `O(n)`. When no character is unique, return `-1`.
 7. [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/). A set is average `O(n)` time and `O(n)` space. A sort is `O(n log n)` time and can be `O(1)` extra.
 8. [Design HashMap](https://leetcode.com/problems/design-hashmap/). Write the chaining yourself. Say the bill for a collision and a resize.
+## Summary
+
+- **1. Remember what you saw.** The two-sum question is this: find two different indexes whose numbers add up to the target.
+- **2. Count then scan.** The unique-character question is different from two sum.
+- **3. The trade.** A map feels fast because you do not walk the whole list again.
+- **4. Collisions, load factor, and resize.** A hash does not promise that every key gets its own bucket.
+- a collision is two keys asking for one bucket. Chaining keeps a list. Open addressing looks for the next free slot, and a delete needs a tombstone. At a load factor of `0.75` the table doubles. Average `O(1)`, worst `O(n)`, and the resize is amortized.
 ## Practice Questions
 
 1. On `2, 7, 11, 15` and target `9`, whose `need` becomes `7` first, and when is the answer `0,1` returned?
+
+:::answer
+Start from `2, 7, 11, 15`, `9`, `need`, `7`. Ask first, then put the current number into the map. Reverse that and the current number will find itself. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Why is `containsKey` before `put`? On a lone `5` and target `10`, why does the reverse order turn the same index into a pair?
+
+:::answer
+Start from `containsKey`, `put`, `5`, `10`. Ask first, then put the current number into the map. Reverse that and the current number will find itself. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Why is `1, 2, 3` with target `7` equal to `none`? Why is the sum of all three, `6`, not the answer to this question?
+
+:::answer
+Start from `1, 2, 3`, `7`, `none`, `6`. Ask first, then put the current number into the map. Reverse that and the current number will find itself. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. In the first scan of `aabbc`, how does the value of `a` go from `1` to `2`, and why does `getOrDefault` return `0`?
+
+:::answer
+Start from `aabbc`, `a`, `1`, `2`. The value is the count of that character. `getOrDefault(c, 0)` returns `0` for a missing key. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Why does the second loop not walk the keys of the map? How does the order of the string make the first unique certain?
+
+:::answer
+Start from the sample in the question. Do not choose "first" by iterating the map. A `HashMap` does not walk its keys in the order of the string. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. When would `'?'` appear in the output, and why is it not printed for `aabbc`?
+
+:::answer
+Start from `'?'`, `aabbc`. If every letter in the whole string appeared two or more times, the second loop never changes `answer`, and `println` writes `?`. The string in this file is `aabbc`, so `c` is found and `?` does not appear in the output. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. What extra thing does a map take in exchange for a fast lookup, and why does printing it directly shake the answer?
+
+:::answer
+Start from the sample in the question. In two sum, how do you remember a number by its index, and how do you ask whether the partner has already appeared? After counting the frequency of every character in a string, how do you find the first unique character? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

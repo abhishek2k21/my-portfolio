@@ -251,7 +251,7 @@ true
 
 `size` prints as a string. `cheese` is a boolean, so `true` prints. The builder replaced the default `"small"` with `"large"`. `build` called the `Pizza` constructor. `main` reads the fields. There is no setter in `main`.
 
-If you run only `new Pizza.Builder().build()`, the size stays `small` and the cheese stays `false`, because those are the defaults. That second run is not on this page. Understand it from the defaults: a step you skip stays on the builder's field initializer. So choose the default with care. A wrong default quietly builds the wrong order.
+If you run only `new Pizza.Builder().build()`, the size stays `small` and the cheese stays `false`, because those are the defaults. Understand it from the defaults: a step you skip stays on the builder's field initializer. So choose the default with care. A wrong default quietly builds the wrong order.
 
 A system like Swiggy could use a Builder for a pizza order, with named steps for size and cheese. The sample's `large` and `true` are lesson values. They are not Swiggy's private menu builder.
 
@@ -314,15 +314,56 @@ Inside `save` there is a loop over the list, and each listener hears a method su
 
 > Remember: Strategy swaps a rule, Builder builds an object with named steps, and an eager Singleton builds one object early and keeps it global. A factory chooses, and an observer tells. If there is only one shape, write the direct code. A pattern is a name, not a force.
 
+## Summary
+
+- **1. Why patterns.** The other says "that thing that applies at the end of the price".
+- **2. Strategy.** The rule changes, and the method that holds the price does not.
+- **3. Builder and Singleton.** The constructor `new Pizza("large", true)` is short, and in this file it is easy to understand.
+- Strategy swaps a rule, Builder builds an object with named steps, and an eager Singleton builds one object early and keeps it global. A factory chooses, and an observer tells. If there is only one shape, write the direct code. A pattern is a name, not a force.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. How does a pattern's name help a team, if the JDK has no `Pattern` class to import?
+
+:::answer
+Start from `Pattern`. When is a pattern's name useful, and when should you not force it? How does Strategy swap a rule through an interface? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Why can Strategy be too much when one discount will always stay?
+
+:::answer
+Start from the sample in the question. A pattern helps in a backend when the team uses the same word. A pattern hurts when four classes are piled on top of one simple method. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. `StrategyDemo` calls `apply(100)` both times. Why are the outputs `85` and `100` different?
+
+:::answer
+Start from `StrategyDemo`, `apply(100)`, `85`, `100`. The person who makes the bill does not rub the stamp. That person tells the stamp: apply your rule to this price. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. What help does Builder `return this` give at the call site?
+
+:::answer
+Start from `return this`. When is a pattern's name useful, and when should you not force it? How does Strategy swap a rule through an interface? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. What are the defaults of `Pizza.Builder`, and how does `PizzaDemo` change them?
+
+:::answer
+Start from `Pizza.Builder`, `PizzaDemo`. The builder gathers values inside and gives the real `Pizza` at `build`. A half pizza does not escape in the middle. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. When does an eager Singleton constructor run, and why does this global get in the way of a test?
+
+:::answer
+Start from the sample in the question. When is a pattern's name useful, and when should you not force it? How does Strategy swap a rule through an interface? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. Of Factory and Observer, which one chooses an object, and which one reports an event?
+
+:::answer
+Start from the sample in the question. When is a pattern's name useful, and when should you not force it? How does Strategy swap a rule through an interface? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

@@ -357,14 +357,51 @@ Is lesson mein trigger ki body nahi hai. Body ke andar semicolon hote hain, aur 
 
 > Yaad rakho: view rows ki copy nahi hai. SQLite view ko modify nahi karti, message `cannot modify delhi because it is a view` hai. `CREATE PROCEDURE` yahan execute nahi hua. Chalta hua cousin H2 alias hai, aur `21` ka duguna `42` hai.
 
+## Summary
+
+- **1. A view is a saved SELECT.** View `delhi` un rows ko rakhti hai jinka `city` Delhi hai, aur select list mein sirf `id` aur `name` hain.
+- **2. An aggregate view.** `city_pay` har city ka `SUM(salary)` rakhti hai.
+- **3. The view sees a base-table change.** Doosri script wahi table aur wahi `delhi` view banati hai.
+- **4. Stored procedures and a running alias.** Stored procedure database ke andar ek saved program hai.
+- **5. Where the logic lives.** Database mein logic data ke paas hota hai.
+- view rows ki copy nahi hai. SQLite view ko modify nahi karti, message `cannot modify delhi because it is a view` hai. `CREATE PROCEDURE` yahan execute nahi hua. Chalta hua cousin H2 alias hai, aur `21` ka duguna `42` hai.
 ## Practice Questions
 
 1. `delhi` view mein salary kyun nahi hai, aur Rahul kyun result mein nahi aata?
+
+:::answer
+`delhi` se shuru karo. View `delhi` un rows ko rakhti hai jinka `city` Delhi hai, aur select list mein sirf `id` aur `name` hain. Matlab salary is result mein aati hi nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `city_pay` mein Delhi `1600` aur Pune `400` kaise bante hain? `ORDER BY city` pehle kaun si city rakhta hai?
+
+:::answer
+`city_pay`, `1600`, `400`, `ORDER BY city` se shuru karo. `city_pay` har city ka `SUM(salary)` rakhti hai. Delhi ki do salaries `900` aur `700` hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `emp` ka naam update karne ke baad `delhi` `Asha K` kyun dikhata hai? Yeh copy hoti to kya hota?
+
+:::answer
+`emp`, `delhi`, `Asha K` se shuru karo. Doosri script wahi table aur wahi `delhi` view banati hai. Phir woh view ko nahi, `emp` ko update karti hai: id `1` ka naam `Asha K` ho jaata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. SQLite `UPDATE delhi` pe kaun sa exact message deti hai, aur woh statement checked script mein kyun nahi hai?
+
+:::answer
+`UPDATE delhi` se shuru karo. Agar statement `UPDATE delhi SET name = 'Asha K' WHERE id = 1` ho, SQLite yeh message deti hai: `cannot modify delhi because it is a view`. Yeh failing `UPDATE` is chapter ke checked script mein nahi hai, kyunki script wahin ruk jaati hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `CREATE PROCEDURE` block ko lesson ne kyun execute nahi kiya, aur `DOUBLE_IT(21)` kya print karta hai?
+
+:::answer
+`CREATE PROCEDURE`, `DOUBLE_IT(21)` se shuru karo. Aggregate view `SUM` ko kaise save karta hai? Base table ka update view mein kyun dikhta hai, aur SQLite view pe `UPDATE` kyun rokta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. Database mein logic rakhne se test aur version mushkil kyun hote hain? Trigger kis write pe chalta hai?
+
+:::answer
+Sawal ke sample se shuru karo. Database mein logic data ke paas hota hai. Har app ek hi rule call karti hai, chahe woh Java ho ya koi aur client. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 
