@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Ek row ki pehchaan — Blog" data-title-en="A row's own identity — Blog" data-desc-hi="Ek row ki apni pehchaan, aur doosri table ka us pe haath." data-desc-en="A row's own identity, and another table's hand on it.">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+    })();
+  </script>
+  <title>Ek row ki pehchaan — Blog</title>
+  <meta name="description" content="Ek row ki apni pehchaan, aur doosri table ka us pe haath.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="alternate" type="application/rss+xml" title="Abhishek Kumar — Daily Blog" href="../feed.xml">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../">Home</a><a href="../../blog/" aria-current="page">Blog</a><a href="../../course/">Course</a><a href="../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../">Home</a></li><li><a href="../../blog/" aria-current="page">Blog</a></li><li><a href="../../course/">Course</a></li><li><a href="../../search/">Search</a></li></ul>
+      <p class="side-label">Course</p><ul class="chapter-nav"><li><a href="../../course/java-core/">Java Core <span class="num">27/27</span></a></li><li><a href="../../course/dsa/">DSA in Java <span class="num">23/23</span></a></li><li><a href="../../course/sql/">SQL &amp; Databases <span class="num">15/15</span></a></li><li><a href="../../course/spring/">Spring Boot <span class="num">0/14</span></a></li><li><a href="../../course/system-design/">System Design <span class="num">0/14</span></a></li><li><a href="../../course/git-devops/">Git, Linux &amp; DevOps <span class="num">0/8</span></a></li><li><a href="../../course/english/">English for Engineers <span class="num">0/10</span></a></li></ul>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <p class="kicker">Blog</p>
+      <h1><span class="lang-hi">Ek row ki pehchaan</span><span class="lang-en">A row's own identity</span></h1>
+      <ul class="meta">
+        <li><time datetime="2026-12-08">8 December 2026</time></li>
+        <li>1 min read</li>
+        <li><a class="tag" href="../../search/?tag=sql">sql</a> <a class="tag" href="../../search/?tag=keys">keys</a></li>
+      </ul>
+      
+      
+      <div class="prose lang-hi"><p>Aaj <a href="../../course/sql/keys-constraints/">Keys and constraints</a>. Primary key ek row ko pakadti hai. Do rows ka id same nahi ho sakta, aur id NULL nahi hota.</p>
+<p>Foreign key doosri table ki primary key ko point karti hai. Child row tab tak nahi ban sakti jab tak parent maujood na ho, jab constraint on ho. <code>ON DELETE CASCADE</code> parent ke saath child ko hata deta hai. <code>ON DELETE SET NULL</code> child ko rakhta hai aur link ko khali kar deta hai.</p>
+<p>Maine H2 pe wahi delete chala kar dekha. Parent 1 hatne ke baad child <code>12|2|3</code> bacha. Yeh print ki hui line nahi thi. Query ne row wapas di.</p>
+<p>Kal main join dubara karunga. Inner join unmatched row chhodta hai. Left join use NULL ke saath rakhta hai.</p></div>
+      <div class="prose lang-en"><p>Today was <a href="../../course/sql/keys-constraints/">Keys and constraints</a>. A primary key holds one row. Two rows cannot share an id, and the id is not NULL.</p>
+<p>A foreign key points at another table's primary key. A child row cannot appear until the parent exists, when the constraint is on. <code>ON DELETE CASCADE</code> removes the child with the parent. <code>ON DELETE SET NULL</code> keeps the child and clears the link.</p>
+<p>I ran that delete on H2. After parent 1 left, the child <code>12|2|3</code> remained. That was not a printed line. The query returned the row.</p>
+<p>Tomorrow I will do joins again. An inner join drops a row that does not match. A left join keeps it with NULL.</p></div>
+      <nav class="pager" aria-label="Adjacent pages"><span></span><a class="pager__next" href="../2026-12-07-mid-is-five/"><span>Older</span><strong>Beech wala number 5 tha</strong></a></nav>
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../">Portfolio</a> · <a href="../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../assets/site.js" defer></script>
+</body>
+</html>

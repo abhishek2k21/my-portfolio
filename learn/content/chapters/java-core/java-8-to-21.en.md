@@ -14,7 +14,7 @@ This chapter asks three questions. What have you already taken from Java 8, and 
 
 The programs run on Java 21 and they finish. A record and a switch share one file. A sealed type is the second file. A text block is the third file. A virtual thread is the fourth file. A full class for lambda, stream, and `Optional` is not repeated here. That work belongs to earlier chapters. Here you only get their place, and the newer tools around them.
 
-A backend job's JDK is often one LTS release. Java 17 stayed for a long time. Java 21 is the LTS that new projects choose now. The examples on this site were checked on Java 21. If you read an old blog you may treat `var` as magic, or treat a record as "just a class". This chapter removes that confusion first.
+A backend job's JDK is often one LTS release. Java 17 stayed for a long time. Java 21 is also an LTS, and since September 2025 Java 25 is the LTS that new projects choose. The examples on this site were checked on Java 21, which is still a supported LTS. If you read an old blog you may treat `var` as magic, or treat a record as "just a class". This chapter removes that confusion first.
 
 A system like LinkedIn could use records and virtual threads in a Java service. The samples show those language features. They are not LinkedIn's private JDK choice, record schema, or thread pool.
 
@@ -303,7 +303,7 @@ step: 3. join | - Use a record for small packets of data, such as . | focus: 2
 step: 4. var city = "Bengaluru" | Keep an ordinary class for a large mutable entity. | focus: 3
 :::
 
-Keep the JDK on Java 21. It is an LTS, and the programs on this site run on it. In code, first use the things you can explain on a whiteboard in a minute.
+For a new project, keep the JDK on Java 25. It has been the current LTS since September 2025. The programs on this site were checked on Java 21, which is still an LTS. In code, first use the things you can explain on a whiteboard in a minute.
 
 - Use a record for small packets of data, such as `Order`. Keep an ordinary class for a large mutable entity.
 - Use a switch expression when you want a result from a few values and you do not want fall-through.

@@ -963,6 +963,16 @@ async function pool(items, limit, task) {
   return results;
 }
 
+async function ensureH2() {
+  const jar = path.join(ROOT, "tools", "h2-2.3.232.jar");
+  if (fs.existsSync(jar)) return;
+  const url = "https://repo1.maven.org/maven2/com/h2database/h2/2.3.232/h2-2.3.232.jar";
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`could not download H2 from ${url} (${response.status})`);
+  fs.mkdirSync(path.dirname(jar), { recursive: true });
+  fs.writeFileSync(jar, Buffer.from(await response.arrayBuffer()));
+}
+
 async function checkJava(jobs) {
   if (!jobs.length) return [];
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "learn-java-"));
@@ -1042,6 +1052,63 @@ async function checkSql(jobs) {
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+}
+
+const SEARCH_STOP = new Set(["vs", "and", "the", "a", "an", "of", "or", "to", "in", "for"]);
+
+function searchTokens(query) {
+  return query.toLowerCase().split(/[^a-z0-9+]+/).filter((word) => word && !SEARCH_STOP.has(word));
+}
+
+function searchWords(text) {
+  return String(text || "").toLowerCase().split(/[^a-z0-9+]+/).filter(Boolean);
+}
+
+function searchHits(token, text) {
+  return searchWords(text).some((word) => word.includes(token));
+}
+
+function searchScore(item, tokens) {
+  const title = item.titleEn || item.title || "";
+  const headings = item.headingsEn || item.headings || "";
+  const body = `${item.summaryEn || item.summary || ""}\n${item.textEn || item.text || ""}`;
+  let matched = 0;
+  let points = 0;
+  for (const token of tokens) {
+    if (searchHits(token, title)) {
+      matched += 1;
+      points += 100;
+    } else if (searchHits(token, headings)) {
+      matched += 1;
+      points += 40;
+    } else if (searchHits(token, body)) {
+      matched += 1;
+      points += 10;
+    }
+  }
+  if (!matched) return -1;
+  return matched * 1000 + points;
+}
+
+function checkSearchRanking(items) {
+  const expect = [
+    ["primary key vs foreign", "keys-constraints"],
+    ["encap", "encapsulation-static-final"],
+    ["binary sea", "binary-search"],
+  ];
+  const errors = [];
+  for (const [query, slug] of expect) {
+    const tokens = searchTokens(query);
+    const ranked = items
+      .map((item) => ({ item, score: searchScore(item, tokens) }))
+      .filter((row) => row.score >= 0)
+      .sort((a, b) => b.score - a.score || String(a.item.title).localeCompare(String(b.item.title)));
+    const top = ranked[0];
+    if (!top || !String(top.item.url || "").includes(slug)) {
+      errors.push(`search ${JSON.stringify(query)} top is ${top ? top.item.url : "nothing"}, expected ${slug}`);
+    }
+  }
+  return errors;
 }
 
 function localLinkErrors() {
@@ -1745,6 +1812,7 @@ async function main() {
   }
 
   if (!errors.length && !SKIP_JAVA) {
+    await ensureH2();
     const javaErrors = await checkJava(jobs);
     errors.push(...javaErrors);
     const sqlErrors = await checkSql(sqlJobs);
@@ -1833,6 +1901,12 @@ async function main() {
     }
   }
   fs.writeFileSync(path.join(ROOT, "search-index.json"), `${JSON.stringify(searchIndex, null, 2)}\n`);
+  const searchErrors = checkSearchRanking(searchIndex);
+  if (searchErrors.length) {
+    console.error(`Learn site build failed (${searchErrors.length} search checks):\n`);
+    for (const error of searchErrors) console.error(`- ${error}\n`);
+    process.exit(1);
+  }
 
   const linkErrors = localLinkErrors();
   if (linkErrors.length) {

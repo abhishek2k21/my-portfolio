@@ -181,6 +181,47 @@
     });
   }
 
+  var STOP = { vs: 1, and: 1, the: 1, a: 1, an: 1, of: 1, or: 1, to: 1, in: 1, for: 1 };
+
+  function tokensOf(query) {
+    return query.toLowerCase().split(/[^a-z0-9+]+/).filter(function (word) {
+      return word && !STOP[word];
+    });
+  }
+
+  function wordsOf(text) {
+    return String(text || "").toLowerCase().split(/[^a-z0-9+]+/).filter(Boolean);
+  }
+
+  function hits(token, text) {
+    return wordsOf(text).some(function (word) {
+      return word.indexOf(token) !== -1;
+    });
+  }
+
+  function scoreItem(item, tokens) {
+    var english = document.documentElement.getAttribute("data-lang") === "en";
+    var title = english ? item.titleEn || item.title : item.title;
+    var headings = english ? item.headingsEn || item.headings : item.headings;
+    var body = (english ? item.summaryEn || item.summary : item.summary || "") + "\n" + (english ? item.textEn || item.text : item.text || "");
+    var matched = 0;
+    var points = 0;
+    tokens.forEach(function (token) {
+      if (hits(token, title)) {
+        matched += 1;
+        points += 100;
+      } else if (hits(token, headings)) {
+        matched += 1;
+        points += 40;
+      } else if (hits(token, body)) {
+        matched += 1;
+        points += 10;
+      }
+    });
+    if (!matched) return -1;
+    return matched * 1000 + points;
+  }
+
   function render(query) {
     var raw = query.trim().toLowerCase();
     var tag = "";
@@ -195,14 +236,10 @@
       });
       if (tag && tags.indexOf(tag) === -1) return false;
       if (!words) return Boolean(tag);
-      var english = document.documentElement.getAttribute("data-lang") === "en";
-      var title = english ? item.titleEn || item.title : item.title;
-      var summary = english ? item.summaryEn || item.summary : item.summary;
-      var body = english ? item.textEn || item.text : item.text;
-      var hay = (title + " " + body + " " + tags.join(" ") + " " + (item.section || "")).toLowerCase();
-      return words.split(/\s+/).every(function (word) {
-        return word && hay.indexOf(word) !== -1;
-      });
+      return scoreItem(item, tokensOf(words)) >= 0;
+    });
+    matched.sort(function (a, b) {
+      return scoreItem(b, tokensOf(words)) - scoreItem(a, tokensOf(words));
     });
 
     if (!raw) {

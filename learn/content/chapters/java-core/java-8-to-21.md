@@ -14,7 +14,7 @@ Is chapter mein teen sawal hain. Java 8 se aap pehle se kya le chuke ho, aur int
 
 Programs Java 21 pe chalte hain aur khatam hote hain. Record aur switch ek file mein hain. Sealed type doosri file mein hai. Text block teesri file mein hai. Virtual thread chauthi file mein hai. Lambda, stream, aur `Optional` ki poori class yahan dobara nahi hai. Woh pehle ke chapters ka kaam hai. Yahan sirf unki jagah aur unke aas paas ke naye tools hain.
 
-Backend job ka JDK aksar ek LTS hota hai. Java 17 lambi der raha. Java 21 ab woh LTS hai jise naye projects chunte hain. Is site ke examples Java 21 pe check hue hain. Aap purana blog padhoge to `var` ko magic samajh loge, ya record ko "sirf ek class" samajh loge. Yeh chapter woh confusion pehle hi hata deta hai.
+Backend job ka JDK aksar ek LTS hota hai. Java 17 lambi der raha. Java 21 bhi LTS hai, aur September 2025 se Java 25 woh LTS hai jise naye projects chunte hain. Is site ke examples Java 21 pe check hue hain, jo ab bhi ek supported LTS hai. Aap purana blog padhoge to `var` ko magic samajh loge, ya record ko "sirf ek class" samajh loge. Yeh chapter woh confusion pehle hi hata deta hai.
 
 ## 1. Java 8 in one sitting
 
@@ -295,7 +295,7 @@ step: 3. join | - Data ke chhote packets ke liye record use karo, jaise . | focu
 step: 4. var city = "Bengaluru" | Badi mutable entity ke liye ordinary class rakho. | focus: 3
 :::
 
-JDK Java 21 rakho. LTS hai, aur is site ke programs usi pe chalte hain. Code mein pehle woh cheezein use karo jinhe aap whiteboard pe ek minute mein samjha sako.
+Naye project ke liye JDK Java 25 rakho. Woh September 2025 se current LTS hai. Is site ke programs Java 21 pe check hue hain, jo ab bhi LTS hai. Code mein pehle woh cheezein use karo jinhe aap whiteboard pe ek minute mein samjha sako.
 
 - Data ke chhote packets ke liye record use karo, jaise `Order`. Badi mutable entity ke liye ordinary class rakho.
 - Switch expression use karo jab kuch values ka result chahiye aur fall-through nahi chahiye.
