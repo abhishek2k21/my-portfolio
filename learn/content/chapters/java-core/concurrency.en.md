@@ -172,7 +172,7 @@ public class AtomicDemo {
 1000
 ```
 
-Every run should print `1000`. `incrementAndGet` stops the race, and `join` holds the print until the end. If you replace the atomic with an ordinary `int` and `count++`, the result can sometimes be less than `1000`. That program is not on this page, because its output is not guaranteed to be the same every time. A running example on this site has to be exact. Remember the idea: if the counter is shared, the update should be atomic, and both workers should be joined before the print.
+Every run should print `1000`. `incrementAndGet` stops the race, and `join` holds the print until the end. If you replace the atomic with an ordinary `int` and `count++`, the result can sometimes be less than `1000`, because that output is not the same on every run. A running example on this site has to be exact. Remember the idea: if the counter is shared, the update should be atomic, and both workers should be joined before the print.
 
 `new AtomicInteger()` starts at zero. `get` reads the current value. A loop of `500` is small, so the program ends quickly. If an interview asks whether atomic is slow, the direct answer is this: for one counter it is the right tool. A whole list or a whole map does not become safe because of one atomic integer. Different structures come in there. One number is enough for now.
 
@@ -258,14 +258,50 @@ Hold a lock for a short time. Do not pick up the pen and walk off to drink tea. 
 
 > Remember: a deadlock is a circle of waits. The circle forms when two threads ask for two locks in opposite order. One written order, on both threads, breaks the circle. The programs that run on this page print and then finish.
 
+## Summary
+
+- **1. A pool of threads.** Hiring a new cook for every customer is expensive, and the customer waits during the hiring.
+- **2. Atomics.** On the machine it is three steps: read the old number, add one, write the new number back.
+- **3. Locks and deadlock.** A lock means: only one thread is inside that part at a time.
+- a deadlock is a circle of waits. The circle forms when two threads ask for two locks in opposite order. One written order, on both threads, breaks the circle. The programs that run on this page print and then finish.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. How is `ExecutorService` different from building a new `Thread` for every task?
+
+:::answer
+Start from `ExecutorService`, `Thread`. Hiring a new cook for every customer is expensive, and the customer waits during the hiring. It is better if two cooks are already standing there, and the orders form one line. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. What does `Future.get` wait for, and why can the process stay alive if you forget `shutdown`?
+
+:::answer
+Start from `Future.get`, `shutdown`. `shutdown` tells the pool: do not take a new task. If you forget `shutdown`, the print can already have appeared and the terminal still does not come back, because the worker keeps waiting for tasks. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. How does `count++` become three steps on the machine?
+
+:::answer
+Start from `count++`. On the machine it is three steps: read the old number, add one, write the new number back. It quietly gives the wrong total, which is worse. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why does removing `join` from `AtomicDemo` remove the guarantee of `1000`?
+
+:::answer
+Start from `join`, `AtomicDemo`, `1000`. public class AtomicDemo { public static void main(String[] args) throws Exception { // Two threads each add 500. AtomicInteger count = new AtomicInteger(); Thread first = new Thread(() -> { for (int i = 0; i < 500; i++) { count.incrementAndGet(); } }); Thread second = new Thread(() -> { for (int i = 0; i < 500; i++) { count.incrementAndGet(); } }); first.start(); second.start(); first.join(); second.join(); System.out.println(count.get()); } } ``` Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. `volatile` shows the latest value. Why is that not enough for a shared counter?
+
+:::answer
+Start from `volatile`. `volatile` is a promise about a field: a value written by one thread will be read as the latest value by another thread, not as an old cached copy. It does not make `count++` atomic, because read, add, and write are still three separate steps, and two threads can still lose an increment in the middle. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Where does the circle form in the two-pen story, and how does the blue-then-red rule break it?
+
+:::answer
+Start from the sample in the question. Write one shared order, and have both friends follow it. The rule is: blue pen first, then red pen. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

@@ -374,15 +374,56 @@ Write-through and write-behind are names only. In write-through the app writes t
 
 > Remember this: a cache can be wrong or empty. `TTL` `-1` means no expiry, and `-2` means a missing key. `allkeys-lru` is one of eight policies. RDB is a snapshot, and AOF is a write log. The picture is cache-aside. On a stampede a lock brings three waiters down to 1 rebuild. TTL is the backstop for invalidation, not the only plan.
 
+## Summary
+
+- **1. Why a cache is a key-value store.** The database on disk is the source of truth.
+- **2. Data types and commands.** On a string, `SET menu:1 dosa` writes the value.
+- **3. TTL and eviction.** When memory is full, Redis applies an eviction policy.
+- **4. Persistence: RDB and AOF.** Persistence means writing data to disk so a restart can load it again.
+- **5. Cache-aside, stampede, and invalidation.** ![Cache-aside: the app checks the cache, then the database on a miss](../../../assets/linkedin/redis-cache-aside.png)
 ## Practice Questions
 
 1. Why is a cache kept in RAM, and why can the value still be wrong after a hit?
+
+:::answer
+Start from the sample in the question. RAM (random access memory) is the fast memory of the process, not the database disk. A read can come from memory instead of disk, so it is fast. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. What does `GET` return after `SET menu:1 dosa`? What is the value after two `INCR views`, and why is the first INCR on a missing key equal to 1?
+
+:::answer
+Start from `GET`, `SET menu:1 dosa`, `INCR views`. The numbers in this chapter are lesson numbers. After `SET menu:1 dosa`, `GET` returns dosa. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. What do `TTL` `-1` and `-2` mean? What does `EXPIRE` do on a missing key? Why does `INCR` fail on dosa?
+
+:::answer
+Start from `TTL`, `-1`, `-2`, `EXPIRE`. The numbers in this chapter are lesson numbers. After `SET menu:1 dosa`, `GET` returns dosa. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. What are the eight eviction policy names? What do LRU, LFU, and volatile mean? If no key has a TTL and the policy is volatile-ttl, what does the write do?
+
+:::answer
+Start from the sample in the question. Why does a cache live in RAM, and why can it be wrong or empty? What do `GET`, `SET`, `INCR`, `EXPIRE`, `TTL`, `LPUSH`, `HSET`, `SADD`, and `ZADD` do on a string, a list, a hash, a set, and a sorted set? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. What can RDB and AOF each lose after a crash? If persistence is off, why are reads misses after a restart?
+
+:::answer
+Start from the sample in the question. Edge case: writes after the RDB snapshot and before a crash are missing on restart. The snapshot is the truth of that moment, not of what came after. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why is the first cache-aside read a `miss` and the second a `hit`? Why is the stampede count `1` with three waiters and a lock, and what would it be without the lock?
+
+:::answer
+Start from `miss`, `hit`, `1`. A cache stampede (also called a thundering herd) is when a popular key expires, many requests miss together, and each request runs the same database query. One request rebuilds, and the others wait or reuse that result. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. If the database city becomes Pune and you only wait for TTL, why do readers keep seeing Delhi?
+
+:::answer
+Start from the sample in the question. Invalidation means: when the database row changes, delete the cache key or overwrite it with the new value. If the city in the database becomes Pune and the cache still holds Delhi, readers keep getting stale Delhi until something removes the key. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

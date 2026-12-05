@@ -83,7 +83,7 @@ A sort can also finish without `- i`. You would compare the tail again. The answ
 ```java BubbleSort.java run
 public class BubbleSort {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {4, 1, 3, 2};
         for (int i = 0; i < a.length; i++) {
             for (int j = 0; j < a.length - 1 - i; j++) {
@@ -200,7 +200,7 @@ public class MergeSortDemo {
         merge(a, l, m, r, tmp);
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {5, 1, 4, 2};
         sort(a, 0, a.length - 1, new int[a.length]);
         System.out.println(a[0]);
@@ -266,7 +266,7 @@ The nodes `9 | 2 | 7` are the raw row before that call. A system like Myntra cou
 import java.util.Arrays;
 public class BuiltInSort {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {9, 2, 7};
         Arrays.sort(a);
         System.out.println(a[0]);
@@ -435,14 +435,51 @@ The problems below are public, and they have this chapter's shape. The link open
 5. [Meeting Rooms](https://leetcode.com/problems/meeting-rooms/). A sort by start time is `O(n log n)`, then one walk. Overlap is against the previous end.
 6. [Sort List](https://leetcode.com/problems/sort-list/). Merge sort on a linked list is `O(n log n)`. There is no random index.
 7. [Relative Sort Array](https://leetcode.com/problems/relative-sort-array/). A count sort when the range is small. Otherwise the library sort.
+## Summary
+
+- **1. Bubble sort.** This `if` does not worry about the rest of the list.
+- **2. Merge sort.** Merge sort does not keep pulling neighbors.
+- **3. The library.**
+- **4. Quick sort.** Quick sort moves one element to its final place and splits the rest into two parts.
+- bubble swaps neighbors and leaves the tail. Merge joins two sorted parts, so it needs `tmp`. On a working `int` array, write `Arrays.sort`.
+- the average is `O(n log n)` when the pivot cuts in half. The worst is `O(n^2)` when the pivot settles at the edge every time, as with sorted input and a last pivot. The space is the stack depth, average `O(log n)`, worst `O(n)`.
 ## Practice Questions
 
 1. What is the array after the first pass of `4, 1, 3, 2`? Why does `4` reach the last slot?
+
+:::answer
+Start from `4, 1, 3, 2`, `4`. After the first pass the last slot is correct. The second pass does not need to play with that slot. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Why does the inner loop go to `a.length - 1 - i`? If you remove `- i`, does the sort become wrong, or only slow?
+
+:::answer
+Start from `a.length - 1 - i`, `- i`. This inner `if` does not need to find the smallest item in the whole list. A pair that is out of order fixes itself. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Why does merge return when `l >= r`? What is left to sort in one element?
+
+:::answer
+Start from `l >= r`. The worst case is when the pivot is always the smallest or the largest value left. On the already sorted `1, 2, 3, 4`, the last element `4` is the pivot. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. What full line do you get if you merge `1, 5` and `2, 4`? Why is `a[1]` missing from the output?
+
+:::answer
+Start from `1, 5`, `2, 4`, `a[1]`. Bubble turns `4, 1, 3, 2` into `1, 2, 3, 4`, and prints indexes `0`, `1`, and `3`. Merge sorts `5, 1, 4, 2` and prints the first `1` and the last `5`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Why is it dangerous to drop `tmp` and write straight into `a`?
+
+:::answer
+Start from `tmp`, `a`. When one part finishes, the remainder of the other part is copied straight across. Then write that range of `tmp` back into `a`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why do you not write bubble in everyday backend code, and why is the `import` required for `Arrays`?
+
+:::answer
+Start from `import`, `Arrays`. If service code wants to sort an `int` array, write `Arrays.sort`. You have already seen that bubble is `O(n^2)`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

@@ -242,14 +242,50 @@ public class ExamDate {
 
 Pehli line mahina hai, ek. Doosri line extra din hai, zero. Teesri line start ki ISO form hai, exam ki nahi. `exam` 2027-01-05 hota, agar usse format karte. Program `start` ko format karta hai. `now` kahin nahi hai, isliye yeh teen lines kal bhi yahi rahengi.
 
+## Summary
+
+- **1. Optional.** `null` ka matlab hai reference kisi object pe nahi hai.
+- **2. Do not overuse Optional.** Class ke andar `Optional<String> city` rakhoge to do tareeke se missing ban jaati hai.
+- **3. java.time.** Jab ghante chahiye hon tab `LocalDateTime` hai.
+- Optional return ke liye hai, field ke liye nahi. Sasta default orElse se do. Mehanga backup orElseGet se tab banao jab box khaali ho.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `cityOf("XXX")` `null` kyun nahi lauti? Khaali optional aur `null` mein farak kya hai caller ke liye?
+
+:::answer
+`cityOf("XXX")`, `null`, `null` se shuru karo. `cityOf` ka kaam sheher ka naam dena hai jab code pata ho. `null` lauta dete to `main` ko har call pe check likhna padta. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `Optional.of(null)` kya karta hai? `empty()` usse alag kyun hai? `ofNullable` kab beech ka raasta hai?
+
+:::answer
+`Optional.of(null)`, `empty()`, `ofNullable` se shuru karo. Khaali box aur `of(null)` ek cheez nahi hain. `Optional.ofNullable(name)` beech ka form hai: name null ho to empty, warna box. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `orElse("unknown")` BLR pe Bengaluru kyun deta hai aur XXX pe unknown kyun? `get()` khaali box pe kya karta hai?
+
+:::answer
+`orElse("unknown")`, `get()` se shuru karo. `cityOf("BLR")` value deta hai, isliye pehli line Bengaluru hai. `cityOf("XXX")` khaali hai, isliye doosri line unknown hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `Optional` field mein rakhna kyun theek nahi maana jaata? Do missing haalat ka matlab kya hai?
+
+:::answer
+`Optional` se shuru karo. Abhishek, ek code `BLR` sheher Bengaluru hai. Bhool se us `null` pe method call ho to `NullPointerException` aata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `orElse(slowLookup())` value maujood hone pe bhi lookup kyun chala sakta hai? `orElseGet` usse kaise bachata hai?
+
+:::answer
+`orElse(slowLookup())`, `orElseGet` se shuru karo. `orElse` ka argument pehle se taiyar hota hai, phir method call hoti hai. Java arguments ko call se pehle evaluate karti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `LocalDate.of` mein month 12 December kyun hai? `Period` ki lines 1 aur 0 kyun hain? `java.util.Date` naye code mein kyun nahi?
+
+:::answer
+`LocalDate.of`, `Period`, `java.util.Date` se shuru karo. `LocalDate.of(2026, 12, 5)` 5 December 2026 hai. Yeh woh farak hai jo purani `Date` aur `Calendar` mein logon ko off-by-one deta tha. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

@@ -85,7 +85,7 @@ public class PairSum {
         return false;
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {1, 2, 4, 7};
         System.out.println(hasPair(a, 6));
         System.out.println(hasPair(a, 10));
@@ -165,7 +165,7 @@ public class PalindromeCheck {
         return true;
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(isPal("level"));
         System.out.println(isPal("java"));
     }
@@ -268,15 +268,56 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 5. [Remove Duplicates from Sorted Array](https://leetcode.com/problems/remove-duplicates-from-sorted-array/). Ek slow pointer `O(n)` time `O(1)` space. Unsorted pe pehle sort alag bill hai.
 6. [Trapping Rain Water](https://leetcode.com/problems/trapping-rain-water/). Do pointers ya do prefix max `O(n)`. Har jodi `O(n^2)` hai.
 7. [Sort Colors](https://leetcode.com/problems/sort-colors/). Teen pointers, ek walk `O(n)` `O(1)`. Sirf teen values.
+## Summary
+
+- **1. Both ends.** Pair sum mein dono pointers array ke do ends se shuru hote hain.
+- **2. Palindrome.** Yahan do characters ki jodi match honi chahiye, aur dono pointers hamesha saath chalte hain.
+- **3. When this fails.** Dono ends ka sum tab ek honest walk hai jab aap har step pe yeh keh sako: left pe bacha hua sabse chhota hai, right pe bacha hua sabse bada hai.
+- pair sum ke two pointers tab sahi chalte hain jab array sorted ho. Left tab badhta hai jab sum chhota ho, right tab ghatta hai jab sum bada ho. Palindrome pe dono ends ke characters milte hain, aur ek mismatch poori string ko false kar deta hai.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. Array `1, 2, 4, 7` aur target `6` pe kaun si values milti hain, aur pointers wahan tak kaise pahunchte hain?
+
+:::answer
+`1, 2, 4, 7`, `6` se shuru karo. Agar sawal sirf haan ya na poochta hai, to pehle sort kar sakte ho, phir yahi pointers chala sakte ho. Sort ke baad yahi numbers `1, 2, 4, 7` ban jaate hain, aur target `6` pe `true` milta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. Target `10` pe `1` ko pehle step ke baad kyun chhod dete hain, jabki `1 + 7` abhi `8` hi hai?
+
+:::answer
+`10`, `1`, `1 + 7`, `8` se shuru karo. Char numbers pe nested loops yeh pairs dekhte hain: `1` ke saath `2`, `4`, aur `7`, phir `2` ke saath `4` aur `7`, phir `4` ke saath `7`. Two pointers har step pe ek index hata dete hain, aur us index ko dobara shuru se scan nahi karte. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. Sum target se bada ho to `j` kyun ghatta hai? `i` ko badhane se us sum ka kya hota, array sorted ho to?
+
+:::answer
+`j`, `i` se shuru karo. Sorted ka matlab hai agla number pichhle se bada hai, ya kam se kam barabar hai. Is order ki wajah se aap har pair khole bina faisla kar sakte ho. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. Unsorted `7, 1, 4, 2` aur target `6` pe ends wala rule `2` ko kyun hata deta hai, jabki `4 + 2` maujood hai?
+
+:::answer
+`7, 1, 4, 2`, `6`, `2`, `4 + 2` se shuru karo. Agar bina sort kiye wahi ends wala code chalao, to `i` value `7` pe hai aur `j` value `2` pe hai. Code right pointer ko left karega, kyunki use lagta hai right end bada number hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `"level"` mein beech ka `v` kisi se compare kyun nahi hota, aur `"java"` pehli check pe hi false kyun hai?
+
+:::answer
+`"level"`, `v`, `"java"` se shuru karo. `java` ki length `4` hai, isliye `j` shuru mein `3` hai. Index `0` pe `j` hai aur index `3` pe `a` hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. Loop `i < j` kyun hai? Ek hi index ko khud se jodna pair kyun nahi maana jaata?
+
+:::answer
+`i < j` se shuru karo. `hasPair` shuru mein `i` ko `0` pe rakhta hai aur `j` ko `a.length - 1` pe. Char slots hain, isliye `j` shuru mein `3` hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. Sirf haan ya na chahiye ho to sort ke baad two pointers theek hain. Original index chahiye ho to sort akela kyun kam padta hai?
+
+:::answer
+Sawal ke sample se shuru karo. Agar sawal sirf haan ya na poochta hai, to pehle sort kar sakte ho, phir yahi pointers chala sakte ho. Sort ke baad yahi numbers `1, 2, 4, 7` ban jaate hain, aur target `6` pe `true` milta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

@@ -168,7 +168,7 @@ public class AtomicDemo {
 1000
 ```
 
-Har run pe `1000` aana chahiye. `incrementAndGet` race ko rokta hai, aur `join` print ko end tak rokta hai. Agar aap atomic ki jagah ordinary `int` aur `count++` likho, to kabhi `1000` se kam aa sakta hai. Woh program is page pe nahi hai, kyunki uska output har baar same hone ki guarantee nahi. Is site ka running example exact hona chahiye. Idea yaad rakho: shared counter ho to atomic update chahiye, aur print se pehle dono workers ka `join` chahiye.
+Har run pe `1000` aana chahiye. `incrementAndGet` race ko rokta hai, aur `join` print ko end tak rokta hai. Agar aap atomic ki jagah ordinary `int` aur `count++` likho, to kabhi `1000` se kam aa sakta hai, kyunki woh output har baar same nahi hota. Is site ka running example exact hona chahiye. Idea yaad rakho: shared counter ho to atomic update chahiye, aur print se pehle dono workers ka `join` chahiye.
 
 `new AtomicInteger()` shuru mein zero hota hai. `get` current value padhta hai. `500` ka loop chhota hai, isliye program jaldi khatam hota hai. Interview mein agar koi pooche ki atomic slow hai kya, to seedha jawab yeh hai: ek counter ke liye yeh theek tool hai. Poori list ya poora map atomic integer se safe nahi ho jaata. Wahan alag structures aate hain. Abhi ek number kaafi hai.
 
@@ -250,14 +250,50 @@ Lock ko kam der pakdo. Pen utha ke chai peene mat chale jao. Kaam khatam, lock c
 
 > Yaad rakho: deadlock wait ka circle hai. Circle tab banta hai jab do threads do locks ko ulta order mein maangte hain. Ek likha hua order, dono threads pe, circle tod deta hai. Jo program is page pe chalta hai, woh print karke khatam hota hai.
 
+## Summary
+
+- **1. A pool of threads.** Har customer ke liye naya cook hire karna mehnga hai, aur hire karte waqt customer wait karta hai.
+- **2. Atomics.** Machine pe yeh teen step hain: purana number padho, usme ek jodo, naya number wapas likho.
+- **3. Locks and deadlock.** Lock ka matlab hai: ek waqt pe ek hi thread us hisse ke andar hai.
+- deadlock wait ka circle hai. Circle tab banta hai jab do threads do locks ko ulta order mein maangte hain. Ek likha hua order, dono threads pe, circle tod deta hai. Jo program is page pe chalta hai, woh print karke khatam hota hai.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `ExecutorService` ek naya `Thread` har task pe banane se kaise alag hai?
+
+:::answer
+`ExecutorService`, `Thread` se shuru karo. Har customer ke liye naya cook hire karna mehnga hai, aur hire karte waqt customer wait karta hai. Behtar yeh hai ki do cook pehle se khade hon, aur orders ki ek line ho. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `Future.get` kya wait karta hai, aur `shutdown` bhoolne pe process kyun zinda reh sakta hai?
+
+:::answer
+`Future.get`, `shutdown` se shuru karo. `shutdown` pool se kehta hai: nayi task mat lena. Pool ka worker ek normal user thread hota hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `count++` machine pe teen step kaise ban jaata hai?
+
+:::answer
+`count++` se shuru karo. Machine pe yeh teen step hain: purana number padho, usme ek jodo, naya number wapas likho. Woh chup chap galat total de deta hai, jo aur bura hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `AtomicDemo` mein `join` hataoge to `1000` ki guarantee kyun hatt jaati hai?
+
+:::answer
+`AtomicDemo`, `join`, `1000` se shuru karo. public class AtomicDemo { public static void main(String[] args) throws Exception { // Two threads each add 500. AtomicInteger count = new AtomicInteger(); Thread first = new Thread(() -> { for (int i = 0; i < 500; i++) { count.incrementAndGet(); } }); Thread second = new Thread(() -> { for (int i = 0; i < 500; i++) { count.incrementAndGet(); } }); first.start(); second.start(); first.join(); second.join(); System.out.println(count.get()); } } ``` Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `volatile` latest value dikha deta hai. Shared counter ke liye woh kaafi kyun nahi?
+
+:::answer
+`volatile` se shuru karo. `volatile` ek field ka wada hai: ek thread jo value likhega, doosra thread woh latest value padhega, purani cached copy nahi. Yeh `count++` ko atomic nahi banata, kyunki padho, jodo, aur likho phir bhi teen alag steps rehte hain, aur do threads beech mein ek increment kho sakte hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. Do pen wali kahani mein circle kahan banta hai, aur blue-then-red rule use kaise todta hai?
+
+:::answer
+Sawal ke sample se shuru karo. Deadlock tab hota hai jab wait ka circle ban jaaye. Dono ko signature ke liye dono pen chahiye. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

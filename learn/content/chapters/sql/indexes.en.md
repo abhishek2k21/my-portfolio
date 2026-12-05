@@ -379,14 +379,51 @@ step: 4. SEARCH | Query Optimization (../query-optimization/) reads the plan and
 
 > Keep this: the left column can search. A function and a leading `%` scan. Default `LIKE 'A%'` also scans until case-sensitive like is on. `SEARCH` on a tiny table is not proof that the planner skipped an index.
 
+## Summary
+
+- **1. A sorted roadside index.** The name B-tree (balanced tree) sounds heavy.
+- **2. Composite index and the leftmost prefix.** ![A left-column index instead of many round trips](../../../assets/linkedin/n-plus-one-indexing.png)
+- **3. When an index is not used.** An index walks the stored value in sorted order.
+- **4. Selectivity and the cost of writes.** Selectivity means how many rows a filter lets through.
+- **5. Many queries beside one lookup.** It is not a private trace from a company.
+- the left column can search. A function and a leading `%` scan. Default `LIKE 'A%'` also scans until case-sensitive like is on. `SEARCH` on a tiny table is not proof that the planner skipped an index.
 ## Practice Questions
 
 1. Why is the primary key an index even though no separate `CREATE INDEX` was written on id?
+
+:::answer
+Start from `CREATE INDEX`. Writing `id INT PRIMARY KEY` already builds a unique index on id. A second `CREATE INDEX` on id is not required. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. On `idx_city_score`, why is city alone a search and score alone a scan?
+
+:::answer
+Start from `idx_city_score`. The first plan is `SEARCH t USING INDEX idx_city_score (city=?)`. Both columns sit from the left, so both take part in the search. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Why does case-sensitive `LIKE 'A%'` show a range, and why does `LIKE '%ha'` scan?
+
+:::answer
+Start from `LIKE 'A%'`, `LIKE '%ha'`. The first plan is `SEARCH t USING INDEX idx_city_score (city=?)`. Both columns sit from the left, so both take part in the search. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why does `UPPER(name) = 'ASHA'` scan when `idx_name` exists?
+
+:::answer
+Start from `UPPER(name) = 'ASHA'`, `idx_name`. SQLite's default `LIKE` ignores the case of ASCII letters. The order inside the index does not ignore case. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Why does default `LIKE 'A%'` scan even on a one-row table?
+
+:::answer
+Start from `LIKE 'A%'`. SQLite's default `LIKE` ignores the case of ASCII letters. The order inside the index does not ignore case. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why does `SEARCH` on a tiny table fail to prove a selectivity skip, and why does the N+1 drawing not remove extra queries with an index?
+
+:::answer
+Start from `SEARCH`. How does the board explain a B-tree, and why is a primary key already an index? Why can the left column of a composite index search on its own, while score alone stays a scan? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

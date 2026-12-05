@@ -399,14 +399,51 @@ wait
 
 > Yaad rakho: SQLite boxes dirty read nahi dikhate. H2 box dikhata hai. Rollback 100 aur 40 lautata hai. Savepoint 70 rakhta hai. Commit ke baad crash ka wada hai, demo nahi. Deadlock do waits ka circle hai.
 
+## Summary
+
+- **1. BEGIN, COMMIT, ROLLBACK, and autocommit.** Jab tak aap `BEGIN` nahi likhte, har statement akeli hai.
+- **2. SAVEPOINT.** `SAVEPOINT sp` khule transaction ke andar ek naam rakhta hai.
+- **3. ACID in plain words.** Atomicity: group poora rahe ya poora mite.
+- **4. Isolation levels and anomalies.** `READ UNCOMMITTED` doosri transaction ka abhi commit na hua likha hua data dikha sakta hai.
+- **5. Locks and deadlock.** Kai transactions ek hi row padh sakti hain.
+- SQLite boxes dirty read nahi dikhate. H2 box dikhata hai. Rollback 100 aur 40 lautata hai. Savepoint 70 rakhta hai. Commit ke baad crash ka wada hai, demo nahi. Deadlock do waits ka circle hai.
 ## Practice Questions
 
 1. Transfer script ke andar dry run 70 aur 70 kyun hai, aur `SELECT` 100 aur 40 kyun dikhata hai?
+
+:::answer
+`SELECT` se shuru karo. Transfer 30 ko id 1 se kaat kar id 2 pe jodta hai. Andar, agar `SELECT` chalta, balances 70 aur 70 hote. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `ROLLBACK TO sp` 10 ko kyun mitaata hai aur 70 ko kyun chhodta hai? Bina `TO` wala `ROLLBACK` kya karta?
+
+:::answer
+`ROLLBACK TO sp`, `TO`, `ROLLBACK` se shuru karo. `SAVEPOINT sp` khule transaction ke andar ek naam rakhta hai. `ROLLBACK TO sp` sirf us naam ke baad ka kaam mitaata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. Atomicity, consistency, isolation, aur durability ko ek ek line mein kya kehte hain? Crash demo kyun nahi hai?
+
+:::answer
+Sawal ke sample se shuru karo. Transfer ka rollback 100 aur 40 kyun lautata hai? Savepoint 70 ko kyun rakhta hai aur 10 ko kyun mitaata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. SQLite ka rollback box dirty read kyun nahi hai?
+
+:::answer
+Sawal ke sample se shuru karo. `ORDER BY id` pehle 1 dikhata hai, phir 2. Andar wale 70 is output mein nahi hain, kyunki rollback unhe commit se pehle mita chuka hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. H2 output mein 40 phir 100, 100 phir 70, 1 phir 2, aur ant mein 90 ka kya matlab hai?
+
+:::answer
+Sawal ke sample se shuru karo. `ORDER BY id` pehle 1 dikhata hai, phir 2. Andar wale 70 is output mein nahi hain, kyunki rollback unhe commit se pehle mita chuka hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. Shared lock aur exclusive lock mein kya farak hai, aur deadlock mein victim kaun ban sakta hai?
+
+:::answer
+Sawal ke sample se shuru karo. Transfer ka rollback 100 aur 40 kyun lautata hai? Savepoint 70 ko kyun rakhta hai aur 10 ko kyun mitaata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

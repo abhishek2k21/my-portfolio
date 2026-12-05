@@ -250,14 +250,50 @@ The first line is the month part, one. The second line is the extra days, zero. 
 
 A system like IRCTC could measure the gap between a booking day and a journey day with `Period`, and print the journey day with `ISO_LOCAL_DATE`. The numbers in this program are the lesson's fixed dates. They are not a private IRCTC statistic.
 
+## Summary
+
+- **1. Optional.** `null` means the reference does not point at an object.
+- **2. Do not overuse Optional.** If a class holds `Optional<String> city`, absence appears in two ways.
+- **3. java.time.** That is enough for an exam date, and it is enough for a journey date that is only a day.
+- Optional is for a return, not for a field. Give a cheap default with orElse. Build an expensive backup with orElseGet only when the box is empty.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. Why does `cityOf("XXX")` not return `null`? What is the difference, for the caller, between an empty optional and `null`?
+
+:::answer
+Start from `cityOf("XXX")`, `null`, `null`. Optional is not a replacement for every null. A local variable you just created with `new` does not need the extra paper of an optional. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. What does `Optional.of(null)` do? Why is `empty()` different? When is `ofNullable` the middle path?
+
+:::answer
+Start from `Optional.of(null)`, `empty()`, `ofNullable`. An empty box and `of(null)` are not the same thing. `Optional.ofNullable(name)` is the middle form: if the name is null the result is empty, otherwise it is a box. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Why does `orElse("unknown")` return Bengaluru for BLR and unknown for XXX? What does `get()` do on an empty box?
+
+:::answer
+Start from `orElse("unknown")`, `get()`. Debug text such as `Optional[Bengaluru]` is not in this program, because the box was opened with `orElse`. A third code would also print unknown, the same way `XXX` does, until you add it to the `if`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why is storing `Optional` in a field considered a poor fit? What do two missing states mean?
+
+:::answer
+Start from `Optional`. If a class holds `Optional<String> city`, absence appears in two ways. The field itself can be `null`, and the optional inside the field can be empty. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Why can `orElse(slowLookup())` run the lookup even when a value is already present? How does `orElseGet` avoid that?
+
+:::answer
+Start from `orElse(slowLookup())`, `orElseGet`. Both methods give a backup when the box is empty. The difference is when the backup is built. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why is month 12 December in `LocalDate.of`? Why are the `Period` lines 1 and 0? Why does new code avoid `java.util.Date`?
+
+:::answer
+Start from `LocalDate.of`, `Period`, `java.util.Date`. `LocalDate.of(2026, 12, 5)` is 5 December 2026. That is the difference that gave people off-by-one bugs in the old `Date` and `Calendar`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

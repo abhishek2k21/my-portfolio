@@ -357,14 +357,51 @@ This lesson does not include a trigger body. Semicolons inside a body become ext
 
 > Keep this: a view is not a copy of rows. SQLite does not modify a view, and the message is `cannot modify delhi because it is a view`. `CREATE PROCEDURE` was not executed here. The running cousin is the H2 alias, and twice `21` is `42`.
 
+## Summary
+
+- **1. A view is a saved SELECT.** The view `delhi` keeps rows whose city is Delhi, and the select list has only `id` and `name`.
+- **2. An aggregate view.** `city_pay` holds `SUM(salary)` for each city.
+- **3. The view sees a base-table change.** The second script builds the same table and the same `delhi` view.
+- **4. Stored procedures and a running alias.** A stored procedure is a saved program inside the database.
+- **5. Where the logic lives.** Logic in the database sits close to the data.
+- a view is not a copy of rows. SQLite does not modify a view, and the message is `cannot modify delhi because it is a view`. `CREATE PROCEDURE` was not executed here. The running cousin is the H2 alias, and twice `21` is `42`.
 ## Practice Questions
 
 1. Why is salary absent from the `delhi` view, and why is Rahul absent from the result?
+
+:::answer
+Start from `delhi`. The view `delhi` keeps rows whose city is Delhi, and the select list has only `id` and `name`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. How do Delhi `1600` and Pune `400` get built in `city_pay`? Which city does `ORDER BY city` put first?
+
+:::answer
+Start from `1600`, `400`, `city_pay`, `ORDER BY city`. `city_pay` holds `SUM(salary)` for each city. Pune has only Rahul, so the total is `400`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Why does `delhi` show `Asha K` after the name update on `emp`? What would a copy have kept?
+
+:::answer
+Start from `delhi`, `Asha K`, `emp`. The second script builds the same table and the same `delhi` view. It then updates `emp`, not the view: the name on id `1` becomes `Asha K`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. What exact message does SQLite return for `UPDATE delhi`, and why is that statement not in a checked script?
+
+:::answer
+Start from `UPDATE delhi`. If the statement is `UPDATE delhi SET name = 'Asha K' WHERE id = 1`, SQLite answers `cannot modify delhi because it is a view`. That failing `UPDATE` is not in a checked script in this chapter, because the script would stop there. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Why did this lesson not execute the `CREATE PROCEDURE` block, and what does `DOUBLE_IT(21)` print?
+
+:::answer
+Start from `CREATE PROCEDURE`, `DOUBLE_IT(21)`. public class AliasFun { public static void main(String[] args) throws Exception { // H2 stored routine. try (Connection c = DriverManager.getConnection("jdbc:h2:mem:alias"); Statement st = c.createStatement()) { st.execute("CREATE ALIAS DOUBLE_IT AS 'int doubleIt(int x) { return x * 2; }'"); try (ResultSet rs = st.executeQuery("SELECT DOUBLE_IT(21)")) { rs.next(); System.out.println(rs.getInt(1)); } } } } ``` Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why are tests and versions harder when logic lives in the database? On which writes does a trigger run?
+
+:::answer
+Start from the sample in the question. Logic in the database sits close to the data. Every app can call the same rule, whether the client is Java or something else. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

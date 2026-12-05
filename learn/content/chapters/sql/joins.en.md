@@ -509,15 +509,57 @@ id|star_n|child_n
 
 > Keep this: inner keeps only matches. Left gives an unmatched left row a NULL pad. `WHERE` cuts that pad and turns left into inner. SQLite sorts a full-outer NULL name first. A one-to-many `COUNT(*)` counts children.
 
+## Summary
+
+- **1. INNER JOIN.** `ON u.id = o.uid` means the user's id equals the order's `uid`.
+- **2. LEFT JOIN and the WHERE trap.** `LEFT JOIN` keeps every row of the left table.
+- **3. RIGHT JOIN and FULL OUTER JOIN.** `RIGHT JOIN` keeps every row of the right table.
+- **4. Self join, CROSS JOIN, and the old comma.** A self join means using one table twice in one query.
+- **5. Row multiplication.** Table `b` holds three rows, and each has `aid` 1.
+- inner keeps only matches. Left gives an unmatched left row a NULL pad. `WHERE` cuts that pad and turns left into inner. SQLite sorts a full-outer NULL name first. A one-to-many `COUNT(*)` counts children.
 ## Practice Questions
 
 1. Why does Asha appear twice in the inner result? Why are Rahul, Neha, and order 12 absent?
+
+:::answer
+Start from the sample in the question. Why does `INNER JOIN` drop Rahul, Neha, and order 12, and why does Asha appear twice? Why does `LEFT JOIN` keep an unmatched user with a NULL order id, and why does `WHERE` cut that NULL and turn the join into an inner join? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. With what value does the left join keep Rahul and Neha? Why is order 12 absent from that result?
+
+:::answer
+Start from the sample in the question. Why does `INNER JOIN` drop Rahul, Neha, and order 12, and why does Asha appear twice? Why does `LEFT JOIN` keep an unmatched user with a NULL order id, and why does `WHERE` cut that NULL and turn the join into an inner join? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. What does `WHERE o.id IS NOT NULL` erase after a left join? Why does `item = 'Dosa'` inside `ON` keep Neha?
+
+:::answer
+Start from `WHERE o.id IS NOT NULL`, `item = 'Dosa'`, `ON`. Why does `INNER JOIN` drop Rahul, Neha, and order 12, and why does Asha appear twice? Why does `LEFT JOIN` keep an unmatched user with a NULL order id, and why does `WHERE` cut that NULL and turn the join into an inner join? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why does the right join match the left join in this sample? Why is the first full-outer line `NULL|12`?
+
+:::answer
+Start from `NULL|12`. The third is left plus `WHERE o.id IS NOT NULL`, which cuts the pads and matches an inner join. The fourth is right, which matches the second set in this sample. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Why is Asha's boss NULL in the self join? Why is Kabir's boss Rahul?
+
+:::answer
+Start from the sample in the question. Why does `INNER JOIN` drop Rahul, Neha, and order 12, and why does Asha appear twice? Why does `LEFT JOIN` keep an unmatched user with a NULL order id, and why does `WHERE` cut that NULL and turn the join into an inner join? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why is `CROSS JOIN` 9? Why is the comma `FROM usr, ord` also 9 when `WHERE` is missing?
+
+:::answer
+Start from `CROSS JOIN`, `FROM usr, ord`, `WHERE`. `FROM usr, ord` with no `WHERE` is a cross join. Add `WHERE u.id = o.uid` and it behaves as an inner join: only Asha's two rows, with order 12 outside. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. Why is id 2 absent from the inner count, and why is id 1's `n` 3? On the left join, why does `COUNT(*)` show 1 for id 2 when `COUNT(b.id)` is 0?
+
+:::answer
+Start from `n`, `COUNT(*)`, `COUNT(b.id)`. `ON u.id = o.uid` means the user's id equals the order's `uid`. When they are not equal, the row is absent from the result. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

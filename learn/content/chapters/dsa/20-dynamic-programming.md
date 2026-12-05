@@ -145,7 +145,7 @@ public class ClimbStairs {
         return b;
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(ways(4));
         System.out.println(ways(2));
     }
@@ -255,7 +255,7 @@ Backward isliye safe hai kyunki `dp[c - weight]` ek chhoti index hai. Chhoti ind
 ```java KnapsackDemo.java run
 public class KnapsackDemo {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] w = {2, 3};
         int[] v = {3, 4};
         int cap = 5;
@@ -514,15 +514,58 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 6. [Unique Paths](https://leetcode.com/problems/unique-paths/). Grid DP `O(m * n)`. Ek row `O(n)` space mein sikod sakte ho.
 7. [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/). Kadane `O(n)` `O(1)`. All-negative aur ek element.
 8. [Edit Distance](https://leetcode.com/problems/edit-distance/). Do strings `O(n * m)` time aur space. Khali string doosri ki lambai hai.
+## Summary
+
+- **1. Reuse a smaller answer.** Overlap ka matlab hai wahi chhota sawal kai branches mein wapas aata hai.
+- **2. Stairs.** `1` phir `2` alag raasta hai, `2` phir `1` alag raasta hai.
+- **3. Knapsack.** Item ki value woh faayda hai jo aap rakhna chahte ho.
+- **4. Memoization and tabulation.** Upar wala stairs code pehle se bottom-up hai, do variables ke saath.
+- **5. Kadane, the third classic.** Kadane wahi DP hai jisme state chhoti hai.
+- capacity ki loop right se left chalti hai, taaki `dp[c - weight]` abhi is item se update na hua ho. Warna wahi item do baar jud jaata hai.
+- memoization recursion ko yaad dilati hai. Tabulation chhote index se table bharti hai. Stairs dono se `5` deti hai. Knapsack memo `7` deta hai, `O(nW)`. Kadane ek walk mein `6` deta hai, space `O(1)`, aur all-negative pe sabse kam bura element.
 ## Practice Questions
 
 1. `ways(1)`, `ways(2)`, `ways(3)`, aur `ways(4)` ki values kya hain? `ways(4)` ke paanch raaste likho.
+
+:::answer
+`ways(1)`, `ways(2)`, `ways(3)`, `ways(4)` se shuru karo. `ways(4)` ka matlab `ways(3) + ways(2)` hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. ClimbStairs mein `a` aur `b` shuru mein `1` aur `2` kyun hain?
+
+:::answer
+`a`, `b`, `1`, `2` se shuru karo. `dp[c]` ka matlab hai: ab tak jo items dekh chuke hain, unse capacity `c` pe best value kya hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `ways(2)` loop mein enter kyun nahi karta?
+
+:::answer
+`ways(2)` se shuru karo. Phir loop `i = 3` se `n` tak `dp[i] = dp[i - 1] + dp[i - 2]`. Jab `i` aata hai, dono chhote answers pehle se table mein hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. Do items, weights `2` aur `3`, values `3` aur `4`, capacity `5`. Sirf pehla, sirf doosra, aur dono ki value kya hai?
+
+:::answer
+`2`, `3`, `3`, `4` se shuru karo. `dp[1]` zero hai, pehla item capacity `1` mein nahi samaata. `4` bada hai purane `3` se, isliye `dp[4] = 4`. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. Pehla item ke baad `dp[4]` `6` kyun nahi hota?
+
+:::answer
+`dp[4]`, `6` se shuru karo. Java mein `new int[cap + 1]` ek array banata hai jiski har jagah `0` hota hai. Knapsack is zero se shuru hota hai, kyunki abhi koi item dekha nahi gaya aur value zero hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. Doosra item `c = 5` pe `dp[2]` ko kaise use karta hai, aur `7` kaun se do values ka jod hai?
+
+:::answer
+`c = 5`, `dp[2]`, `7` se shuru karo. `1` phir `2` alag raasta hai, `2` phir `1` alag raasta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. Left se right loop ek item ko do baar kaise jod deti hai? Weight `2` value `3` wala chhota example apne shabdon mein bolo.
+
+:::answer
+`2`, `3` se shuru karo. Ab wahi pehla item socho, weight `2` value `3`, aur loop ko ulta, left se right, capacity `4` tak. Jab `c = 4` aata hai, `dp[2]` issi round mein badal chuka hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

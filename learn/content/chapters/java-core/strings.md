@@ -249,15 +249,56 @@ Bengaluru
 
 `false` reference ka jawab hai. `true` letters ka jawab hai. `Bengaluru` builder ka buffer hai. Teen line teen sawal hain. Unhe ek result mat samajhna.
 
+## Summary
+
+- **1. String is an object.** Jab type class ho, value seedha box mein nahi baithti.
+- **2. Comparing text.** Sawal yeh hai ki aap letters compare kar rahe ho, ya yeh ki dono variables ek hi object ko point kar rahe hain.
+- **3. Building text.** Naam jodna, path jodna, aur log line jodna roz ka kaam hai.
+- text compare karna ho to `equals` use karo. `==` poochta hai ki reference same object pe hai ya nahi.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `raw.trim()` call karke `raw` ko print karo to spaces kyun rehti hain? Result kahan jaata hai?
+
+:::answer
+`raw.trim()`, `raw` se shuru karo. Isliye `raw.trim()` likh kar `raw` ko print karoge to spaces gayab nahi hoti. `trim` ka result aapne kisi variable mein rakha hi nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `"Abhishek"` pe `substring(0, 3)` `"Abh"` kyun hai? Index `3` include kyun nahi hota?
+
+:::answer
+`"Abhishek"`, `substring(0, 3)`, `"Abh"`, `3` se shuru karo. `length()` ek method hai, isliye parentheses hain. Space count mein tabhi aata hai jab woh string mein ho. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `length()` parentheses maangta hai, array ka `length` nahi. Dono mein farak kya hai?
+
+:::answer
+`length()`, `length` se shuru karo. `length()` ek method hai, isliye parentheses hain. Space count mein tabhi aata hai jab woh string mein ho. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `new String("java")` do baar banane pe `==` false kyun hai aur `equals` true kyun hai?
+
+:::answer
+`new String("java")`, `==`, `equals` se shuru karo. `==` reference compare karta hai jab dono taraf objects hon. Sawal yeh hai: kya dono variables ek hi object ko point karte hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. String pool ko comparison ki rule kyun nahi banana chahiye?
+
+:::answer
+Sawal ke sample se shuru karo. Jab aap bina `new` ke `String x = "java";` likhte ho, Java us literal ko ek pool mein rakh sakti hai. Doosri baar wahi literal likho to ho sakta hai wahi object mil jaaye, aur `==` true ho. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. Loop mein `line = line + i` har chakkar naya object kyun banata hai?
+
+:::answer
+`line = line + i` se shuru karo. `String` immutable hai, isliye `line + i` purane `line` ko lamba nahi karta. Purane saare letters naye object mein copy hote hain, phir naya hissa copy hota hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. `StringBuilder` mutable kaise hai, aur `append` purane `String` ko edit kyun nahi karta?
+
+:::answer
+`StringBuilder`, `append`, `String` se shuru karo. `String` immutable kyun hai, aur `trim` purane text ko chhedta kyun nahi? `equals` aur `==` alag sawal kyun poochte hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

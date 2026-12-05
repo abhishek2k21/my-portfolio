@@ -482,14 +482,53 @@ A boolean on MySQL often shows up as `TINYINT` 0 or 1. Postgres has a real `BOOL
 
 > Keep this: keep the logic the same and change the spelling for the dialect. `LIMIT` and `FETCH` are the first rows. The identity keyword differs. `ILIKE` belongs to Postgres and H2. Do not assume `RETURNING` without a version.
 
+## Summary
+
+- **1. Database and DBMS.** A database is the stored set of those facts.
+- **2. Tables, rows, and columns.** A row is also called a tuple or a record.
+- **3. Why a file ledger breaks.** The first subtracts `30` and writes `70`.
+- **4. Types and NULL.** SQLite is loose about types, but you should still keep a firm meaning for each column.
+- **5. DDL, DML, DCL, and TCL.** DDL (data definition language) changes shape: `CREATE TABLE`, `ALTER TABLE`, `DROP TABLE`.
+- **6. MySQL and Postgres, the dialects a backend meets.** H2 runs the Java programs in this chapter.
+- a schema is the shape, an instance is the rows. Degree is columns. Cardinality is rows. The header row is not part of the cardinality.
+- a database is data, a DBMS is software, and SQL is the language. NULL is unknown. `= NULL` returns no rows. `IS NULL` does.
 ## Practice Questions
 
 1. What is the difference between a database, a DBMS, and SQL? What extra promise does an RDBMS make?
+
+:::answer
+Start from the sample in the question. A DBMS (database management system) is the software that writes that data, reads it, and protects it. An RDBMS (relational DBMS) stores the data in tables. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Why are schema and instance different? What do degree and cardinality count?
+
+:::answer
+Start from the sample in the question. An instance is the rows that are in the table today. Two trains and three columns means degree 3 and cardinality 2. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. If two clerks subtract `30` and `10` from a file balance of `100`, why can the final value become `90`?
+
+:::answer
+Start from `30`, `10`, `100`, `90`. The first subtracts `30` and writes `70`. The second subtracts `10` from the old `100` and writes `90`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why does `seats = NULL` return no row, even though train `12951` has unknown seats?
+
+:::answer
+Start from `seats = NULL`, `12951`. `PRIMARY KEY` means `code` is different on every row and cannot be empty. `seats` does not have that rule, so the second row can store NULL. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Why are NULL, `0`, and `''` three different facts? What is `length('')`?
+
+:::answer
+Start from `0`, `''`, `length('')`. Zero seats means the train is empty, and that fact is known. NULL seats means the fact is not known yet. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Which of DDL and DML changes shape, and which changes rows? Which of `DROP` and `DELETE` leaves the table in place?
+
+:::answer
+Start from `DROP`, `DELETE`. DDL (data definition language) changes shape: `CREATE TABLE`, `ALTER TABLE`, `DROP TABLE`. DML (data manipulation language) changes or reads rows: `INSERT`, `UPDATE`, `DELETE`, `SELECT`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

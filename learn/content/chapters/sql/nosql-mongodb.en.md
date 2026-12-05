@@ -388,15 +388,56 @@ SQL still wins for many-to-many reporting and for strict constraints. Many-to-ma
 
 > Remember this: embed the items that are read with the order. Reference the shared user. `$set` does not wipe the other fields. A compound index needs its leading field. `$lookup` does not create a foreign key.
 
+## Summary
+
+- **1. Document, collection, field, and _id.** In this lesson the fields are `_id`, `user`, `city`, `status`, `amount`, and `items`.
+- **2. Embed or reference.** Embed means the child data sits inside the parent document.
+- **3. CRUD and query operators.** CRUD means create, read, update, and delete.
+- **4. Aggregation pipeline.** An aggregation pipeline is an ordered array of stages.
+- **5. Indexes, and when SQL still wins.** An index is a side structure that leads from a field value to the documents that hold it.
 ## Practice Questions
 
 1. What is the difference between a document and a row, and between a collection and a table?
+
+:::answer
+Start from the sample in the question. It plays a role near a table, but every document does not need the same fields. A field is one name and its value inside a document. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. How is BSON different from JSON, and why should amount not be the string `"100"`?
+
+:::answer
+Start from `"100"`. BSON is different because the type is stored too. A later `$gt` or `$sum` will not treat that string as one hundred. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Asha's items Dosa 80 and Chai 20 are embedded. Why is the total 100, and why is the old price a receipt rather than a bug?
+
+:::answer
+Start from the sample in the question. Embed means the child data sits inside the parent document. Asha's order embeds Dosa and Chai because the screen reads the items with the order. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. What does each of `embed|phone-writes|1`, `reference|phone-writes|1`, and `stale-copies|2` mean on its own?
+
+:::answer
+Start from `embed|phone-writes|1`, `reference|phone-writes|1`, `stale-copies|2`. Edge case: a reference can point at a user that is not there. Embed does not have that hole, because the copy is inside the order, but then you own the stale-copy problem. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. `$set` marks status paid. Why do the other fields stay? What does `updateOne` do on `_id` 9?
+
+:::answer
+Start from `$set`, `updateOne`, `_id`. `{ $set: { status: "paid" } }` on `_id` 1 sets status to paid. User, city, amount, and items stay as they were. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why does `$gt: 50` drop Pune 40? What does an empty `$in` list return? Why does city `delhi` fail to match Delhi?
+
+:::answer
+Start from `$gt: 50`, `$in`, `delhi`. `find` reads documents that match a filter. A find for city Delhi returns only Asha's order. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. Without an index, what does a find by `userId` read? Why does the compound index `{ userId: 1, city: 1 }` fail to serve a city-only query?
+
+:::answer
+Start from `userId`, `{ userId: 1, city: 1 }`. A compound index lists more than one field, in a fixed order. In `createIndex({ userId: 1, city: 1 })` the leading field is `userId`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

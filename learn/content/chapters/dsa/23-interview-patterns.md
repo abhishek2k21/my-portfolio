@@ -129,7 +129,7 @@ Teen windows ke sums `8`, `7`, aur `9` hain. Sabse bada `9` hai. Print `sliding-
 ```java PatternPick.java run
 public class PatternPick {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {1, 2, 4, 7};
         int i = 0, j = a.length - 1, target = 6;
         String pair = "none";
@@ -235,7 +235,7 @@ public class PatternMap {
         return "restate the clue";
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(tool("sorted-pair"));
         System.out.println(tool("prefix-word"));
         System.out.println(tool("shortest-hops"));
@@ -306,15 +306,56 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 6. [Binary Search](https://leetcode.com/problems/binary-search/). Sorted exact value `O(log n)`. Unsorted pe mat lagaana.
 7. [Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/). Count plus heap `O(n log k)`. Clue: top k.
 8. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/). DP `O(n)` `O(1)`. Clue: previous answers add.
+## Summary
+
+- **1. Name the shape first.** Clue woh chhota hissa hai jo sawal ke sentence mein chhupa hai.
+- **2. Two solved sketches.** Do indexes chahiye jinpar values ka jod `6` ho.
+- **3. A pocket list.** PatternMap ki `tool` method chaar clues jaanti hai.
+- pehle clue ka naam, phir tool. Sorted pair pe two pointers. Fixed `k` pe sliding window. Prefix pe trie. Shortest hops pe BFS. Chhota jawab baar baar aaye to dynamic programming. Ek value sorted array mein ho to binary search. Aakhri khula bracket pehle band ho to stack.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. Array `1, 2, 4, 7` aur target `6` pe `i` aur `j` kaun se indexes pe rukte hain? Wahan values kya hain? Print mein `1+2` indexes hain ya values?
+
+:::answer
+`1, 2, 4, 7`, `6`, `i`, `j` se shuru karo. Pehli sketch sorted array `1, 2, 4, 7` hai. Two pointers indexes `1` aur `2` pe rukte hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. Pehla jod `8` hone pe `j` kyun ghatta hai, aur doosra jod `5` hone pe `i` kyun badhta hai?
+
+:::answer
+`8`, `j`, `5`, `i` se shuru karo. Pattern us shape ka naam hai jo aap pehle solve kar chuke ho. Interview mein naya sawal aksar purani shape pe baitha hota hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. Window `2, 1, 5`, phir `1, 5, 1`, phir `5, 1, 3` ke sums kya hain? Best `9` kaun si window hai?
+
+:::answer
+`2, 1, 5`, `1, 5, 1`, `5, 1, 3`, `9` se shuru karo. Pehli sketch sorted array `1, 2, 4, 7` hai. Two pointers indexes `1` aur `2` pe rukte hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `t = 4` pe code kaun sa number jodta hai aur kaun sa ghatata hai?
+
+:::answer
+`t = 4` se shuru karo. Window pe bhi har block ko zero se jod sakte ho. Length `3` ki har window ka sum alag se nikal jaayega. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `tool("sorted-pair")`, `tool("prefix-word")`, aur `tool("shortest-hops")` kya return karte hain?
+
+:::answer
+`tool("sorted-pair")`, `tool("prefix-word")`, `tool("shortest-hops")` se shuru karo. Map teen clues ko teen tools pe le jaata hai. Code mein chautha clue bhi hai, `k-window`, jo sliding window return karta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `k-window` method mein hai. `main` use print kyun nahi karti, aur return text kya hoga agar call kiya jaaye?
+
+:::answer
+`k-window`, `main` se shuru karo. Continuous `k` numbers ka sum, ya us jaisa fixed block. PatternPick ka neeche wala hissa yahi hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. Sorted array mein sirf yeh poochha jaaye ki `4` maujood hai. Two pointers ki jagah kaun sa tool aur kaun sa chapter?
+
+:::answer
+`4` se shuru karo. Clue woh chhota hissa hai jo sawal ke sentence mein chhupa hai. Sorted array aur do numbers ka target sum ho, to clue pair hai, tool two pointers hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

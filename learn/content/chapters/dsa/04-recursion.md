@@ -84,7 +84,7 @@ public class FactorialDemo {
         return n * fact(n - 1);
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(fact(5));
         System.out.println(fact(1));
     }
@@ -240,7 +240,7 @@ public class DigitSum {
         return (n % 10) + sum(n / 10);
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(sum(123));
         System.out.println(sum(9));
     }
@@ -280,14 +280,50 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 5. [Pow(x, n)](https://leetcode.com/problems/powx-n/). Aadha karke `O(log n)`. `n` negative ho to `1 / x` ka dhyan, aur `n` ka sabse chhota int overflow.
 6. [Generate Parentheses](https://leetcode.com/problems/generate-parentheses/). Calls Catalan shape ki hain. Base open aur close ka count hai.
 7. [Subsets](https://leetcode.com/problems/subsets/). Har element take ya skip. Time `O(n * 2^n)` kyunki har subset likhna padta hai.
+## Summary
+
+- **1. Base case.** Base case woh line hai jo dubara call nahi karti.
+- **2. The call stack.** Frame apna `n` yaad rakhta hai, aur yeh bhi yaad rakhta hai ki jawab aane ke baad kya karna hai.
+- **3. Digit sum.** Multiply ki jagah aakhri digit plus bacha hua number.
+- base case ke bina recursion rukti nahi. Har call chhota sawal poochti hai aur stack pe wait karti hai. Digit sum mein aakhri digit `% 10` hai aur baaki `/ 10`.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `fact` base case `0` return kare to `fact(5)` kya banega? Kyun?
+
+:::answer
+`fact`, `0`, `fact(5)` se shuru karo. `fact(1)` hai `1`, kyunki base case wahi return karta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `fact(4)` ke wait ke dauran stack pe kaun kaun se `n` zinda hain?
+
+:::answer
+`fact(4)`, `n` se shuru karo. `fact(5)` multiply nahi kar sakta jab tak `fact(4)` wapas na aaye. Yeh wait khatam nahi hoti jab tak `fact(1)` seedha `1` na de. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `fact(n)` agar `fact(n)` ko hi call kare to base case hone pe bhi rukta kyun nahi?
+
+:::answer
+`fact(n)`, `fact(n)` se shuru karo. `n` ko har call pe chhota karna bhi rukne ka hissa hai. `n - 1` woh raasta hai jo darwaze tak le jaata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `123` pe `n % 10` aur `n / 10` kya dete hain? Agli call kaun si hai?
+
+:::answer
+`123`, `n % 10`, `n / 10` se shuru karo. Jo log seedha `120` likh dete hain, woh stack nahi dekh rahe. Chhote `n` pe poora dher likhna hi practice hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `sum(9)` seedha `9` kyun nahi return karta is code mein? Ant ka number phir `9` hi kyun rehta hai?
+
+:::answer
+`sum(9)`, `9`, `9` se shuru karo. `sum(9)` phir bhi ek recursive call karta hai. Kuch log `n < 10` pe seedha `n` return kar dete hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. Factorial recursion aur digit sum recursion mein base value `1` aur `0` alag kyun hai?
+
+:::answer
+`1`, `0` se shuru karo. Base case ke bina yeh call rukti kyun nahi? Call stack har wait ko kaise yaad rakhti hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

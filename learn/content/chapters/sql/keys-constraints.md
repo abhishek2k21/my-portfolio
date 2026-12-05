@@ -421,14 +421,51 @@ Violation ka matlab hai statement rule todti hai, phir engine use reject karta h
 
 > Yaad rakho: candidate minimal hota hai. Primary chuna hua candidate hai. Alternate baaki candidate hai. `NOT IN` jaisa NULL trap yahan nahi hai. Yahan NULL `UNIQUE` mein kai baar ja sakta hai, isliye key ke saath `NOT NULL` likho. Child bacha ho to `RESTRICT` parent ko nahi hatata.
 
+## Summary
+
+- **1. Super key, candidate key, primary, alternate.** Super key koi bhi column set hai jo row ko unique banaye.
+- **2. NOT NULL, UNIQUE, CHECK, and DEFAULT.** `NOT NULL` ka matlab hai is column mein value honi hi chahiye.
+- **3. Foreign key and ON DELETE CASCADE.** Foreign key ka matlab hai child ka column parent ki key ko point kare.
+- **4. ON DELETE SET NULL and RESTRICT.** `ON DELETE SET NULL` parent ke delete pe child ko nahi hataata.
+- **5. Composite keys and violations.** Composite key ka matlab hai key do ya usse zyada columns ki hai.
+- candidate minimal hota hai. Primary chuna hua candidate hai. Alternate baaki candidate hai. `NOT IN` jaisa NULL trap yahan nahi hai. Yahan NULL `UNIQUE` mein kai baar ja sakta hai, isliye key ke saath `NOT NULL` likho. Child bacha ho to `RESTRICT` parent ko nahi hatata.
 ## Practice Questions
 
 1. `(id)` candidate kyun hai, aur `(id, code)` super key hokar bhi candidate kyun nahi hai?
+
+:::answer
+`(id)`, `(id, code)` se shuru karo. Key ka matlab hai columns ka aisa set jo ek row ko baaki rows se alag pehchane. Constraint ka matlab hai woh rule jo engine likh kar rakhta hai, application ke code se pehle. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `name` alternate key kyun hai? Sirf `UNIQUE` candidate ke liye kaafi kyun nahi hai?
+
+:::answer
+`name`, `UNIQUE` se shuru karo. `NOT NULL` ka matlab hai is column mein value honi hi chahiye. Woh ek value hai, isliye `NOT NULL` use rokta nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. qty na do to kaun si value save hoti hai? qty 0 pe kaun sa message aata hai?
+
+:::answer
+Sawal ke sample se shuru karo. `CHECK (qty > 0)` tab true hona chahiye jab row likhi jaaye. qty 0 ya negative pe message `CHECK constraint failed: qty > 0` aata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. CASCADE se pehle kaun se child Asha pe hain, aur delete ke baad kaun si row bachti hai?
+
+:::answer
+Sawal ke sample se shuru karo. Key ka matlab hai columns ka aisa set jo ek row ko baaki rows se alag pehchane. Constraint ka matlab hai woh rule jo engine likh kar rakhta hai, application ke code se pehle. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `SET NULL` ke baad pid kya hai? `pid` agar `NOT NULL` ho to delete kyun fail hota hai?
+
+:::answer
+`SET NULL`, `pid`, `NOT NULL` se shuru karo. `SET NULL` tabhi chal sakta hai jab `pid` NULL allow kare. Agar `pid` `NOT NULL` ho, to wahi delete fail hota hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `RESTRICT` aur `NO ACTION` ordinary SQLite mein parent delete ko kyun reject karte hain? Parent row rehti hai ya nahi?
+
+:::answer
+`RESTRICT`, `NO ACTION` se shuru karo. `RESTRICT` turant rokta hai, chahe check baad mein likha ho. `NO ACTION` check ke waqt dekhta hai, isliye ek hi transaction mein pehle child hat jaaye to baad mein parent delete ho sakta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

@@ -250,7 +250,7 @@ The first line below is the length of the copy. The second and third lines are t
 ```java SpaceDemo.java run
 public class SpaceDemo {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {1, 2, 3};
         int[] copy = new int[a.length];
         for (int i = 0; i < a.length; i++) copy[i] = a[i];
@@ -307,14 +307,50 @@ The problems below are public, and they have this chapter's shape. The link open
 5. [Valid Anagram](https://leetcode.com/problems/valid-anagram/). A sort is `O(n log n)`. Twenty-six counts are `O(n)` time and `O(1)` space when the alphabet is fixed.
 6. [Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/). A loop per index is `O(n^2)`. A prefix and a suffix are `O(n)` time. The division path breaks on zero.
 7. [Move Zeroes](https://leetcode.com/problems/move-zeroes/). A new array is `O(n)` space. Two pointers in place are `O(n)` time and `O(1)` space.
+## Summary
+
+- **1. Counting the work.** You may think "this loop is small," but the computer does not see your feeling.
+- **2. Big O names.** We ask: when `n` is very large, which term wins?
+- **3. Space.** The caller has already given the input array.
+- Big O is not an exact step count. It is the name of the growth. One loop is `O(n)`. A full nested loop is `O(n^2)`. Fixed variables are `O(1)`.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. On `n = 4`, why does the single loop give `4`, and why does the nested loop not give `8`?
+
+:::answer
+Start from `n = 4`, `4`, `8`. They sit in different variables so that one does not overwrite the other. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. If you set `n` to `10`, what is the nested count? Write the multiplication reason, not only the number.
+
+:::answer
+Start from `n`, `10`. The time is `O(n)`, and the extra space is `O(1)` when you only keep a counter. A nested loop meets every element with every element. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Why does `O(1)` not mean "only one line"? Give one example that does not grow with `n`.
+
+:::answer
+Start from `O(1)`, `n`. `O(1)` does not mean there is only one line. It means the work does not grow with `n`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. In `n^2 + 5n`, which term wins on a large `n`, and why are both visible on a small `n`?
+
+:::answer
+Start from `n^2 + 5n`, `n`, `n`. We ask: when `n` is very large, which term wins? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Why is the space of the extra array `O(n)` when the original array already exists?
+
+:::answer
+Start from `O(n)`. The caller has already given the input array. Extra is what your code asks for on top of the input. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. If you remove `t` from the reverse, which value is lost? Why do `left` and `right` stop when they meet?
+
+:::answer
+Start from `t`, `left`, `right`. There are two indexes, `left` and `right`. There is one temporary `t`, because a swap has to hold one value for a moment. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

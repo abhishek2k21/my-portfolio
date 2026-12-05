@@ -472,14 +472,51 @@ depth
 
 > Keep this: if the `NOT IN` list contains NULL, the result can be empty. `EXISTS` stops at the first match. A correlated subquery runs once per outer row. A window does not fold rows the way `GROUP BY` does.
 
+## Summary
+
+- **1. Scalar subquery, IN, and the NOT IN trap.** A scalar subquery is an inner query used as one value.
+- **2. Correlated subqueries and EXISTS.** A correlated subquery uses a column from the outer row.
+- **3. Subquery in FROM and a CTE.** It runs first, and the outer query reads it as a table.
+- **4. Recursive CTE.** The anchor is the first part, read straight from the table.
+- **5. Window functions.** A window function is a calculation over a set of rows that does not fold those rows into one.
+- if the `NOT IN` list contains NULL, the result can be empty. `EXISTS` stops at the first match. A correlated subquery runs once per outer row. A window does not fold rows the way `GROUP BY` does.
 ## Practice Questions
 
 1. Why does the `IN` query return Asha and Rahul, and why does Neha drop? Is her NULL city the reason?
+
+:::answer
+Start from `IN`. The users are 1 Asha in Delhi, 2 Rahul in Pune, and 3 Neha with a NULL city. The orders are 10 for uid 1 with amount 100, 11 for uid 1 with amount 40, and 12 for uid 2 with amount NULL. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Why does `EXISTS` with `amount > 50` keep only Asha? Why is Rahul's NULL amount unknown?
+
+:::answer
+Start from `EXISTS`, `amount > 50`. It does not need the second row, the one with 40. The inner query finds no row, so `EXISTS` is false. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Why is there no data row from `city NOT IN (SELECT city FROM usr)`? Why does the header still appear?
+
+:::answer
+Start from `city NOT IN (SELECT city FROM usr)`. `city NOT IN (SELECT city FROM usr)` means "different from every value in the city list". If any value in that list is NULL, the whole `NOT IN` is unknown or false for every row. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. How many times does a correlated subquery run, relative to the outer rows? What can `EXISTS` do at the first true row?
+
+:::answer
+Start from `EXISTS`. A subquery is a `SELECT` nested inside another SQL statement. The outer query is the one on the outside. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Who has depth 0, 1, and 2 in the recursive chain? Why does the walk stop, and what can a cycle do?
+
+:::answer
+Start from the sample in the question. A subquery is a `SELECT` nested inside another SQL statement. The outer query is the one on the outside. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why is Delhi's `city_total` 180 and Pune's 80? What do `RANK` and `DENSE_RANK` do on a tie?
+
+:::answer
+Start from `city_total`, `RANK`, `DENSE_RANK`. A subquery is a `SELECT` nested inside another SQL statement. The outer query is the one on the outside. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

@@ -270,15 +270,56 @@ The first `2` is the number of rows. The second `2` is the number of subjects in
 
 A system like Flipkart's could store stock as rows of cells, ask the outer list how many rows exist, and ask one row how many cells it holds. The two lengths answer two questions. A cell such as `marks[1][0]` is one number at the crossing of a row and a column.
 
+## Summary
+
+- **1. What an array is.** The variable holds a reference to that object.
+- **2. Reading and looping.**
+- **3. Two dimensions.** A table makes people think of two indexes: a row and a column.
+- Read the trace again, including the empty input and the one-item case.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. Why can an array's size not change later? What do you have to do when a new day must be added?
+
+:::answer
+Start from the sample in the question. In backend work, an array shows up when the count is known ahead of time: seven days, 24 hours, the fixed columns of one page. Later, an `ArrayList` can change its size. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. `steps` has length `7`. Which indexes are valid, and what does `steps[7]` do?
+
+:::answer
+Start from `steps`, `7`, `steps[7]`. An offset of `0` means zero steps from the start. An offset of `1` is one step away, the second day. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Why is `steps.length` written without parentheses? Why does a `String` use `length()`?
+
+:::answer
+Start from `steps.length`, `String`, `length()`. `length` is a field on the array, and it is a method on a string. You write `steps.length`, and you leave off `steps.length()`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. In a for-each, why does `day = 0` leave the array unchanged?
+
+:::answer
+Start from `day = 0`. Why is an array's size fixed, and why does the index start at `0`? How do you read one slot with brackets, and how does a for-each loop walk the values without an index? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Why is `marks.length` something other than `4`, when the table holds four numbers?
+
+:::answer
+Start from `marks.length`, `4`. When you want the full total, take each row first, then run a loop inside that row. Do not expect one `length` to count all four numbers. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. `marks[0].length` and `marks.length` are fields of which arrays?
+
+:::answer
+Start from `marks[0].length`, `marks.length`. `marks.length` is a field of the outer array. `marks[0].length` is a field of the inner array. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. Why should the index that prints the last day be something other than `steps.length`?
+
+:::answer
+Start from `steps.length`. An offset of `0` means zero steps from the start. An offset of `1` is one step away, the second day. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

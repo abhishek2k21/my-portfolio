@@ -263,15 +263,56 @@ public class MarksTable {
 
 Pehli `2` rows hain. Doosri `2` pehli row ke subjects hain. `90` ek cell hai. Teeno sawal alag hain. Interview mein "2D array ki length" suno to yeh poocho: bahari length chahiye ya ek row ki length?
 
+## Summary
+
+- **1. What an array is.** Variable us object ka reference rakhta hai.
+- **2. Reading and looping.**
+- **3. Two dimensions.** Table chahiye to log do index sochte hain: row aur column.
+- length `7` hai to last valid index `6` hai. `steps[7]` slot nahi hai. Woh line program ko crash karati hai.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. Array ki size baad mein badal kyun nahi sakte? Naya din add karna ho to kya karna padta hai?
+
+:::answer
+Sawal ke sample se shuru karo. Jab aap `int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};` likhte ho, Java saat slots ka ek array banati hai aur values bhar deti hai. Aathwa din aaya to aap usi array mein aathwa slot nahi khol sakte. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `steps` ki length `7` hai. Valid indexes kaun se hain, aur `steps[7]` kya karta hai?
+
+:::answer
+`steps`, `7`, `steps[7]` se shuru karo. Index slot ka offset hai, pehla number nahi. Offset `0` ka matlab hai shuru se zero kadam. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `steps.length` parentheses ke bina kyun likhte hain? `String` pe `length()` kyun hota hai?
+
+:::answer
+`steps.length`, `String`, `length()` se shuru karo. `length` array pe ek field hai, method nahi. Isliye `steps.length` likhte hain, `steps.length()` nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. for-each mein `day = 0` array ko zero kyun nahi karta?
+
+:::answer
+`day = 0` se shuru karo. Array ki size fixed kyun hai, aur index `0` se kyun shuru hota hai? Ek slot ko bracket se kaise padhte hain, aur for-each loop index ke bina kaise chalata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `marks.length` `4` kyun nahi hai, jab table mein chaar numbers hain?
+
+:::answer
+`marks.length`, `4` se shuru karo. Poora total chahiye ho to pehle har row lo, phir us row ke andar loop chalao. Ek `length` se chaaron numbers ka count expect mat karo. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `marks[0].length` aur `marks.length` kis-kis array ki field hain?
+
+:::answer
+`marks[0].length`, `marks.length` se shuru karo. `marks.length` bahari array ki field hai. `marks[0].length` andar wale array ki field hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. Aakhri din print karne ka index `steps.length` kyun nahi hona chahiye?
+
+:::answer
+`steps.length` se shuru karo. `steps[7]` length `7` wale array pe crash karta hai. Java index ko runtime pe check karti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

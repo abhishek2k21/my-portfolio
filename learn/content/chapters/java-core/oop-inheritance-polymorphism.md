@@ -262,15 +262,56 @@ manager
 
 `employee` tab print hota jab object sach mein `Employee` hota, `new Employee()`, ya jab Manager override bhool jaata. Is file mein object `Manager` hai aur `@Override` lagi hai. Body wahi chalti hai.
 
+## Summary
+
+- **1. extends.** `class Bike extends Vehicle` padho: Bike, Vehicle ki child hai.
+- **2. Overriding.** Child same method ko naya matlab de sakti hai.
+- **3. Polymorphism.** Polymorphism ka seedha matlab yahan yeh hai: ek reference type, kai object shapes.
+- variable ka type batata hai kaun si method call kar sakte ho. Object ki class batati hai kaun si body chalegi. Isi ko dynamic dispatch kehte hain.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `Bike` agar `fuel` na likhe to `new Bike().fuel()` kya return karega, aur kyun?
+
+:::answer
+`Bike`, `fuel`, `new Bike().fuel()` se shuru karo. Agar Bike `fuel(int litres)` likhe, to woh override nahi hai. Woh overload hai, ya sirf ek nayi method hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `super.fuel()` Bike ke andar se kaun si body chalata hai?
+
+:::answer
+`super.fuel()` se shuru karo. Method ke andar `super.fuel()` Vehicle wali body chalaata hai, chahe aap Bike ke andar ho. Child agar apna text parent ke text ke saath jodna chahe, to pehle `super` se parent ka jawab lo, phir apna hissa lagao. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `fuel(int litres)` `fuel()` ko override kyun nahi karta?
+
+:::answer
+`fuel(int litres)`, `fuel()` se shuru karo. Agar Bike `fuel(int litres)` likhe, to woh override nahi hai. Woh overload hai, ya sirf ek nayi method hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. Overloading compile time pe choose hoti hai. Overriding kab choose hoti hai?
+
+:::answer
+Sawal ke sample se shuru karo. Overloading compile time pe arguments se choose hoti hai. `area(4)` aur `area(4, 5)` isi tarah the. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `@Override` hataoge aur naam sahi ho to output kyun nahi badalta? Naam galat ho to annotation kya bachata hai?
+
+:::answer
+`@Override` se shuru karo. Bina annotation ke typo ek nayi method bana deta hai. `parked.fuel()` phir bhi `"unknown"` print karti hai, kyunki asli `fuel` parent wali hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `Vehicle parked = new Bike()` mein `parked.fuel()` `"petrol"` kyun deta hai, `"unknown"` kyun nahi?
+
+:::answer
+`Vehicle parked = new Bike()`, `parked.fuel()`, `"petrol"`, `"unknown"` se shuru karo. `Vehicle` ki `fuel` method `"unknown"` return karti hai. `Bike` ne apni `fuel` likhi hai, isliye Bike pe call `"petrol"` deti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. `parked instanceof Bike` true kyun hai jab variable ka type `Vehicle` hai?
+
+:::answer
+`parked instanceof Bike`, `Vehicle` se shuru karo. `parked instanceof Bike` true hai, kyunki heap pe Bike hai. Variable `Vehicle` likha hai, yeh check ko false nahi banata. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

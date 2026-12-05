@@ -143,7 +143,7 @@ public class ReverseList {
         return prev;
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         Node head = new Node(1);
         head.next = new Node(2);
         head.next.next = new Node(3);
@@ -238,7 +238,7 @@ class ListNode {
 }
 public class MiddleNode {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         ListNode head = new ListNode(1);
         ListNode cur = head;
         for (int v = 2; v <= 5; v++) {
@@ -291,15 +291,56 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 5. [Remove Nth Node From End](https://leetcode.com/problems/remove-nth-node-from-end-of-list/). Do pointers `O(n)` ek hi walk. `n` length ke barabar ho to head hat-ta hai.
 6. [Palindrome Linked List](https://leetcode.com/problems/palindrome-linked-list/). Middle, reverse half, compare. Extra array `O(n)` space se aasaan hai. In place `O(1)` space hai.
 7. [Add Two Numbers](https://leetcode.com/problems/add-two-numbers/). Dono lists ek saath `O(n)`. Carry ant mein naya node bana sakta hai.
+## Summary
+
+- **1. Nodes.** Array ki tarah uske slots ka number pehle se fixed nahi hota.
+- **2. Reverse.** Reverse ka matlab values ko naye array mein ulta likhna nahi hai.
+- **3. Slow and fast.** Jab tez wala aage nahi badh sakta, dheema wala beech mein hota hai.
+- reverse se pehle agla node `nxt` mein bacha lo, aur naya head `prev` hai, purana head nahi. Middle pe slow ek kadam leta hai aur fast do, aur `fast.next` tabhi padho jab `fast` null na ho.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. Node ke `value` aur `next` mein kya rehta hai, aur nayi node ka `next` shuru mein null kyun hota hai?
+
+:::answer
+`value`, `next`, `next` se shuru karo. `slow` aur `fast` dono shuru mein `head` pe hain, yaani node `1` pe. Pehle chakkar mein `slow` ek kadam chal kar `2` pe jaata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `head[2]` linked list pe kyun nahi likh sakte? Teesri node tak aap kaise pahunchte ho?
+
+:::answer
+`head[2]` se shuru karo. Node mein `value` aur `next` kya rakhte hain, aur random index kyun nahi milta? Reverse karte waqt teen references kyun chahiye, aur naya head purana head kyun nahi rehta? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. Reverse mein `nxt` bachaye bina `cur.next = prev` karne se baaki list kyun kho jaati hai?
+
+:::answer
+`nxt`, `cur.next = prev` se shuru karo. Isliye list ke beech mein insert karna array ke beech mein insert karne se alag soch maangta hai. Array mein beech ka slot dalne pe right ke slots shift hote hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `1-2-3` ke teesre chakkar ke baad `prev` kaun si node hai, aur `main` purane `head` se print kyun nahi karta?
+
+:::answer
+`1-2-3`, `prev`, `main`, `head` se shuru karo. Method `prev` return karta hai, `head` nahi. Purana `head` variable, jo `main` ke paas hai, ab bhi node `1` ko dikhata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `1-2-3-4-5` pe slow aur fast ke do chakkar kaun si nodes pe khatam hote hain?
+
+:::answer
+`1-2-3-4-5` se shuru karo. Even length is file mein print nahi hoti. Sochne ke liye list `1-2-3-4` lo, wahi loop. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `fast != null && fast.next != null` mein pehli condition false ho to doosri kyun nahi dekhi jaati?
+
+:::answer
+`fast != null && fast.next != null` se shuru karo. Pehli condition false ho to doosri check nahi hoti. `fast` agar `null` hai to `fast.next` padha hi nahi jaata. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. Chaar nodes `1-2-3-4` pe yahi loop `slow` ko `2` pe kyun nahi, `3` pe kyun rokta hai?
+
+:::answer
+`1-2-3-4`, `slow`, `2`, `3` se shuru karo. Even length is file mein print nahi hoti. Sochne ke liye list `1-2-3-4` lo, wahi loop. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

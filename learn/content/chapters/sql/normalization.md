@@ -395,14 +395,51 @@ phone
 
 > Yaad rakho: `Rahul, Neha` 1NF todta hai. Instructor sirf course pe hai, yeh 2NF todta hai. Phone instructor pe hai, yeh 3NF todta hai. BCNF har determinant ko candidate key maangta hai. View copy nahi hai. Summary copy hai, aur use refresh chahiye.
 
+## Summary
+
+- **1. Insert, update, and delete anomalies.** Table `reg` ki key `(student, course)` hai.
+- **2. First normal form.** 1NF ka matlab hai har cell atomic ho, aur repeating group na ho.
+- **3. Second normal form.** 2NF tab sawal hai jab primary key composite ho, yaani do ya zyada columns.
+- **4. Third normal form and BCNF.** 3NF ka matlab hai transitive dependency na ho.
+- **5. Denormalization.** Is chapter ki teen rows pe join dheema nahi hai.
+- `Rahul, Neha` 1NF todta hai. Instructor sirf course pe hai, yeh 2NF todta hai. Phone instructor pe hai, yeh 3NF todta hai. BCNF har determinant ko candidate key maangta hai. View copy nahi hai. Summary copy hai, aur use refresh chahiye.
 ## Practice Questions
 
 1. Meera ka phone output ki kaun si do rows pe hai, aur ek copy badalne se update anomaly kaise banti hai?
+
+:::answer
+Sawal ke sample se shuru karo. Update anomaly: Meera ka phone ek fact hai, do copies mein pada hai. Do SQL rows Meera ke baare mein alag bolengi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. Kabir ko student se pehle insert kyun nahi kar sakte, aur Asha ki Java row delete karne se phone kyun mit ta hai?
+
+:::answer
+Sawal ke sample se shuru karo. Phone store ek baar hua, `instructor` mein. `JOIN` use wapas teen rows pe dikhata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `Rahul, Neha` 1NF kyun todta hai, jabki `reg` script 1NF mein kyun hai?
+
+:::answer
+`Rahul, Neha`, `reg` se shuru karo. Registration table anomalies kaise dikhati hai? 1NF (first normal form) atomic cell kyun maangta hai, aur `Rahul, Neha` do rows kyun bante hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. Instructor course pe depend karta hai, student pe nahi. Yeh partial dependency 2NF ko kaise todti hai?
+
+:::answer
+Sawal ke sample se shuru karo. 2NF tab sawal hai jab primary key composite ho, yaani do ya zyada columns. Partial dependency ka matlab hai koi non-key column key ke sirf ek hisse pe depend kare, poori key pe nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. Phone transitive kyun hai, aur BCNF wali teacher-subject kahani 3NF se alag kahan hai?
+
+:::answer
+Sawal ke sample se shuru karo. Registration table anomalies kaise dikhati hai? 1NF (first normal form) atomic cell kyun maangta hai, aur `Rahul, Neha` do rows kyun bante hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. Summary table aur view mein kaun stored copy hai, aur refresh kyun chahiye?
+
+:::answer
+Sawal ke sample se shuru karo. Registration table anomalies kaise dikhati hai? 1NF (first normal form) atomic cell kyun maangta hai, aur `Rahul, Neha` do rows kyun bante hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

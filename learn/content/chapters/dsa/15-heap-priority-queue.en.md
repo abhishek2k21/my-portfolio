@@ -75,7 +75,7 @@ If you `println` the heap object immediately after `add`, Java's `toString` show
 import java.util.PriorityQueue;
 public class MinHeapDemo {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         PriorityQueue<Integer> heap = new PriorityQueue<>();
         heap.add(5);
         heap.add(1);
@@ -158,7 +158,7 @@ The loop ends. Now there are two polls for the output. On a min-heap the first g
 import java.util.PriorityQueue;
 public class TopK {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {4, 1, 7, 3};
         PriorityQueue<Integer> heap = new PriorityQueue<>();
         for (int v : a) {
@@ -274,15 +274,56 @@ The problems below are public, and they have this chapter's shape. The link open
 5. [Last Stone Weight](https://leetcode.com/problems/last-stone-weight/). A max-heap, each smash `O(log n)`. At the end `0` or `1` stone remains.
 6. [Task Scheduler](https://leetcode.com/problems/task-scheduler/). The max of the frequencies. A heap simulation or a formula. Forgetting the idle count is wrong.
 7. [Merge K Sorted Lists](https://leetcode.com/problems/merge-k-sorted-lists/). A heap of size `k`, time `O(n log k)`. When `k` is 0 the answer is null.
+## Summary
+
+- **1. Min-heap.** A min-heap is a tree in which a parent is smaller than or equal to its children.
+- **2. Top K.** Sometimes you do not want the whole sorted list.
+- **3. Heap versus full sort.** If you sort all of `4, 1, 7, 3`, you get `1, 3, 4, 7`.
+- `PriorityQueue` on integers is a min-heap. `poll` takes out the smallest. For the top K largest values, keep the heap size at K and, when an extra value arrives, throw away that same smallest. Printing the heap directly is not a sorted line.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. In `5, 1, 3`, why is the first poll 1, when 5 was added first?
+
+:::answer
+Start from `5, 1, 3`. Why does the smallest value come out of a min-heap first, and what does `poll` give after `add`? Why does top K keep only K seats, and why is the current smallest thrown away? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Why is the second poll not 5?
+
+:::answer
+Start from the sample in the question. The first program in this chapter inserts `5`, `1`, and `3`, and it polls twice. The second program takes the top 2 largest values from the list `4, 1, 7, 3`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. In the top-K trace, when is 1 polled, and when is 3 polled?
+
+:::answer
+Start from the sample in the question. The min-heap is here because we need to know the weakest member of the group. Weakest means the smallest of these seats. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why does the end print `4` then `7`, and not `7` then `4`?
+
+:::answer
+Start from `4`, `7`, `7`, `4`. If you `println` the heap object immediately after `add`, Java's `toString` shows the layout inside. After `5, 1, 3` that layout is `[1, 5, 3]`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. If you change `heap.size() > 2` to `>= 2`, what happens to the first two values?
+
+:::answer
+Start from `heap.size() > 2`, `>= 2`. The first program in this chapter inserts `5`, `1`, and `3`, and it polls twice. The second program takes the top 2 largest values from the list `4, 1, 7, 3`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why is the heap `toString` `[1, 5, 3]` not sorted?
+
+:::answer
+Start from `toString`, `[1, 5, 3]`. If you `println` the heap object immediately after `add`, Java's `toString` shows the layout inside. After `5, 1, 3` that layout is `[1, 5, 3]`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. In an ordinary queue and in this priority queue, who decides the next number?
+
+:::answer
+Start from the sample in the question. Picture a counter where the smallest token number is called first. When the next number is taken out, the counter calls 1, because 1 is smaller. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

@@ -85,7 +85,7 @@ public class PairSum {
         return false;
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {1, 2, 4, 7};
         System.out.println(hasPair(a, 6));
         System.out.println(hasPair(a, 10));
@@ -165,7 +165,7 @@ public class PalindromeCheck {
         return true;
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(isPal("level"));
         System.out.println(isPal("java"));
     }
@@ -268,15 +268,56 @@ The problems below are public, and they have this chapter's shape. The link open
 5. [Remove Duplicates from Sorted Array](https://leetcode.com/problems/remove-duplicates-from-sorted-array/). One slow pointer is `O(n)` time and `O(1)` space. On unsorted input the sort is a separate bill.
 6. [Trapping Rain Water](https://leetcode.com/problems/trapping-rain-water/). Two pointers or two prefix maximums are `O(n)`. Every pair is `O(n^2)`.
 7. [Sort Colors](https://leetcode.com/problems/sort-colors/). Three pointers, one walk, `O(n)` and `O(1)`. Only three values.
+## Summary
+
+- **1. Both ends.** In a pair sum both pointers start at the two ends of the array.
+- **2. Palindrome.** The difference is that no sum is built here.
+- **3. When this fails.** A sum from both ends is an honest walk only when you can say this at every step: the smallest remaining value is on the left, and the largest remaining value is on the right.
+- Read the trace again, including the empty input and the one-item case.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. On the array `1, 2, 4, 7` and target `6`, which values meet, and how do the pointers reach them?
+
+:::answer
+Start from `1, 2, 4, 7`, `6`. Take the array `7, 1, 4, 2` and the target `6`. It contains `4 + 2`, at indexes `2` and `3`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. On target `10`, why is `1` left behind after the first step, even though `1 + 7` is still only `8`?
+
+:::answer
+Start from `10`, `1`, `1 + 7`, `8`. Leaving `1` behind is safe because the largest partner of `1` was `7`, and that sum had already become `8`. The partners that remain with `1` are smaller than `7`, so their sums are smaller than `8` as well. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. When the sum is larger than the target, why does `j` shrink? If the array is sorted, what happens to that sum if you grow `i` instead?
+
+:::answer
+Start from `j`, `i`. Sorted means the next number is larger than the previous one, or at least equal to it. Because of that order you can decide without opening every pair. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. On the unsorted array `7, 1, 4, 2` and target `6`, why does the end rule remove `2`, even though `4 + 2` is present?
+
+:::answer
+Start from `7, 1, 4, 2`, `6`, `2`, `4 + 2`. On a sorted array, how does a pair sum get checked from both ends, and which pointer moves? On a palindrome, how do those same two ends land on characters? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. In `"level"`, why is the middle `v` compared with nobody, and why is `"java"` false on the first check?
+
+:::answer
+Start from `"level"`, `v`, `"java"`. The length of `java` is `4`, so `j` starts at `3`. Index `0` holds `j` and index `3` holds `a`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why is the loop `i < j`? Why is one index added to itself not treated as a pair?
+
+:::answer
+Start from `i < j`. `hasPair` starts by placing `i` at `0` and `j` at `a.length - 1`. There are four slots, so `j` starts at `3`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. When only yes or no is required, two pointers after a sort are fine. When the original index is required, why is a sort by itself not enough?
+
+:::answer
+Start from the sample in the question. If the question only asks yes or no, you can sort first and then run these same pointers. After the sort these numbers become `1, 2, 4, 7`, and target `6` returns `true`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

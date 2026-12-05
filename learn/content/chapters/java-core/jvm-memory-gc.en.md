@@ -12,7 +12,7 @@ A running program means the JVM is using memory. Some values live a short life i
 
 This chapter asks three questions. Why are the stack and the heap different? How does the collector find an unreachable object, and what do young and old mean in simple words? How does memory trouble become `OutOfMemoryError` and `StackOverflowError`, and why is a list that only grows called a leak?
 
-Both programs finish. There is no infinite recursion. No list is filled until the process crashes. `System.gc` is a hint, not a command. We do not call it. A runtime call that asks for the heap size is not on this page either. First decide which line has a short life, then look at the output.
+Both programs finish. There is no infinite recursion. No list is filled until the process crashes. `System.gc` is a hint, not a command. We do not call it. First decide which line has a short life, then look at the output.
 
 In a backend this difference becomes clear when a server slowly eats memory. The request has ended, but the object is still sitting in a static list. The heap fills up. On the other side, a method that calls itself without stopping fills the stack. The two errors are different. The two cures are different. Remembering the name is not enough. You have to remember the place.
 
@@ -255,15 +255,56 @@ Printing a maximum heap number is not the way to learn this chapter. That number
 
 > Remember: local variables live in a stack frame, and objects live on the heap. The collector can remove an unreachable object. System.gc is only a hint. OutOfMemoryError is heap trouble. StackOverflowError is stack trouble. The code on this page stops before either error.
 
+## Summary
+
+- **1. Stack and heap.** Parameters and local variables live inside the frame.
+- **2. Garbage collection.** The rule of garbage collection is direct.
+- **3. Leaks and errors.** A leak in Java does not mean a forgotten `free` the way it does in C.
+- local variables live in a stack frame, and objects live on the heap. The collector can remove an unreachable object. System.gc is only a hint. OutOfMemoryError is heap trouble. StackOverflowError is stack trouble. The code on this page stops before either error.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. Why does `depth(4)` return four, and why is each call's `left` separate?
+
+:::answer
+Start from `depth(4)`, `left`. The frame for `depth(4)` holds `4` while the frame below holds `3`. After the return, the lower frame goes away, and the upper one adds its `1` and returns itself. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Where does the variable `String name` live, and where does the `String` object live?
+
+:::answer
+Start from `String name`, `String`. The heap is the shared area where objects are created. An `ArrayList`, a `String`, and your order object all live on the heap. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. What does unreachable mean, and why does `System.gc` not turn it into a guarantee?
+
+:::answer
+Start from `System.gc`. Why are the stack and the heap different? How does the collector find an unreachable object, and what do young and old mean in simple words? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. What is the difference between the young area and the old area, in simple words?
+
+:::answer
+Start from the sample in the question. Why are the stack and the heap different? How does the collector find an unreachable object, and what do young and old mean in simple words? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Why does the collector not take the objects in a static list that only calls `add`?
+
+:::answer
+Start from `add`. A leak in Java does not mean a forgotten `free` the way it does in C. Here a leak means: you are holding a reference you no longer need. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why does `LeakSketch` print two numbers, `2` then `0`?
+
+:::answer
+Start from `LeakSketch`, `2`, `0`. public class LeakSketch { public static void main(String[] args) { // Local list: add two names, then drop them with clear. List<String> held = new ArrayList<>(); held.add("order-1"); held.add("order-2"); System.out.println(held.size()); held.clear(); System.out.println(held.size()); } } ``` Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. Why do `OutOfMemoryError` and `StackOverflowError` fill different places?
+
+:::answer
+Start from `OutOfMemoryError`, `StackOverflowError`. Why are the stack and the heap different? How does the collector find an unreachable object, and what do young and old mean in simple words? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

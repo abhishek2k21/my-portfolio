@@ -294,15 +294,56 @@ class NotifyTest {
 
 > Remember: a test holds behaviour. In assertEquals, expected comes first, then actual. assertThrows holds the type of the exception. A void fake has no thenReturn. verify says that send("saved") happened. The JUnit and Mockito samples do not run on this page. They need Maven's test dependency.
 
+## Summary
+
+- **1. Why tests.** Running `main` once and seeing `100` is an experiment.
+- **2. JUnit 5.** JUnit 5 is the library that finds test methods and runs them.
+- **3. Mockito.** It needs a `Notifier` that carries a message away.
+- a test holds behaviour. In assertEquals, expected comes first, then actual. assertThrows holds the type of the exception. A void fake has no thenReturn. verify says that send("saved") happened. The JUnit and Mockito samples do not run on this page. They need Maven's test dependency.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. Why does `main` in `PriceCalculator` print `100` and `0`, and not an exception?
+
+:::answer
+Start from `main`, `PriceCalculator`, `100`, `0`. A network, a database, and today's date make a test slow and false. Give it a price and a quantity, and a result comes out. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. How is the intention of a zero quantity different from a negative quantity?
+
+:::answer
+Start from the sample in the question. A negative quantity is a different intention: it is not a number, it is a mistake. The message of `IllegalArgumentException` is `"qty"`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Why does a test hold behaviour instead of a private line?
+
+:::answer
+Start from the sample in the question. Why does a test hold the behaviour, and not a private line? What do JUnit's `@Test`, `assertEquals`, and `assertThrows` say? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why is the first argument of `assertEquals` called expected?
+
+:::answer
+Start from `assertEquals`. The first is expected, and the second is actual. Read `assertEquals(100, PriceCalculator.total(25, 4))` as: the hope is `100`, and what the function gave is the actual. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. When does `assertThrows` fail if the function returns a number?
+
+:::answer
+Start from `assertThrows`. If the function does not throw and returns some number, the test goes red. If a different exception arrives, such as `NullPointerException`, the test goes red. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. `ConsoleNotifier` and `Mockito.mock` are both a `Notifier`. Why does a test choose the fake instead of the print?
+
+:::answer
+Start from `ConsoleNotifier`, `Mockito.mock`, `Notifier`. In a test you can give a different implementation. You can also write a fake by hand: a class that keeps the last message in a field. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. `send` is void, so why is `when(...).thenReturn` not needed, and what does `verify` catch?
+
+:::answer
+Start from `send`, `when(...).thenReturn`, `verify`. `when(...).thenReturn(...)` is needed when a method returns a value and you want that value from the fake. On a void method the fake already does nothing. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

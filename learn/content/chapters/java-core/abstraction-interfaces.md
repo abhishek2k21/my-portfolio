@@ -352,15 +352,56 @@ Ek aur practical rule. Interface ke method ka naam caller ki bhasha mein rakho, 
 
 Jab compile error aaye ki method missing hai, to interface ki poori chain padho. `Note` pe error aaya to sirf `Printable` mat dekho. `Readable` bhi dekho. Jab error aaye ki weaker access, to implementing method pe `public` lagao. Jab error aaye ki class cannot extend more than one class, to doosre parent ko interface banao, ya us parent ka object field banao. Yeh teen errors is chapter ke teen rules ki ulat side hain.
 
+## Summary
+
+- **1. Abstraction.** Aap decide karte ho ki bahar wale code ko kaun sa naam dikhega, aur kaun sa hisaab andar rahega.
+- **2. Interfaces in Java.** Usme aap method ka naam, parameters, aur return type likhte ho.
+- **3. Inheritance in interfaces.** Interface doosre interface ko extend kar sakta hai.
+- abstract class ka object nahi banta. Variable us type ka ho sakta hai. Asal object us child ka hota hai jisne adhoore method ka body likha hai.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `ShapeDemo` mein `Shape shape = new Square(6)` allowed hai, aur `new Shape()` allowed kyun nahi hai?
+
+:::answer
+`ShapeDemo`, `Shape shape = new Square(6)`, `new Shape()` se shuru karo. `new Shape()` is file mein allowed nahi hai. Aap yeh line soch ke dekh sakte ho, compiler rok dega. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `Square` ka `area` 6 side pe 36 kyun deta hai? Formula kis class ke andar hai?
+
+:::answer
+`Square`, `area` se shuru karo. Aap decide karte ho ki bahar wale code ko kaun sa naam dikhega, aur kaun sa hisaab andar rahega. Yeh hisaab `Square` ke andar rehna chahiye. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. Interface ke method pe `public` aur `abstract` na likho to compiler unhe kaun sa access aur kaun sa type de deta hai?
+
+:::answer
+`public`, `abstract` se shuru karo. Interface ke method pe aap `public` aur `abstract` na bhi likho, compiler unhe laga deta hai. Bina body wala method public hota hai aur abstract hota hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. Interface ka field ordinary instance field kyun nahi hota? `public static final` ka matlab apne shabdon mein likho.
+
+:::answer
+`public static final` se shuru karo. Interface ke field pe bhi default hota hai. Woh ek constant hai, har object ki alag copy nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `Checkout` mein pehla print 200 hai aur doosra 210. Variable ka type dono baar `Payment` hai, phir result alag kyun hai?
+
+:::answer
+`Checkout`, `Payment` se shuru karo. Pehli line `Upi` banati hai aur use `Payment` variable mein rakhti hai. `charge(200)` UPI wala body chalta hai, jo amount ko waise ka waisa return karta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `Note` sirf `Printable` implement karta hai, phir bhi `read` kyun likhna padta hai?
+
+:::answer
+`Note`, `Printable`, `read` se shuru karo. `Note` sirf `Printable` implement karta hai. Phir bhi uske paas `read` bhi hai aur `print` bhi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. Ek class do classes extend kyun nahi kar sakti, aur do interfaces implement kaise kar sakti hai?
+
+:::answer
+Sawal ke sample se shuru karo. | Sawal | Abstract class | Interface | | --- | --- | --- | | Object `new` se | nahi banta | nahi banta | | Class ka relation | ek class extend | kai interfaces implement | | Interface ka relation | class use implement kar sakti hai | kai interfaces extend | | Fields | instance fields allowed | public static final | | Methods | abstract ya ordinary | bina body wale public abstract | | Constructor | ho sakta hai | nahi hota | Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

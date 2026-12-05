@@ -78,7 +78,7 @@ Kyun yeh ek step hai? Bina prefix ke `1 + 3 + 4` ke liye teen jod chahiye. Range
 ```java PrefixSum.java run
 public class PrefixSum {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {2, 1, 3, 4};
         int[] pre = new int[a.length];
         pre[0] = a[0];
@@ -163,7 +163,7 @@ Ek se zyada kadam right ghumana isi idea ka bada bhai hai. Naya index `(purana i
 ```java RotateRight.java run
 public class RotateRight {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {1, 2, 3, 4};
         int last = a[a.length - 1];
         for (int i = a.length - 1; i > 0; i--) a[i] = a[i - 1];
@@ -384,14 +384,51 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 6. [Move Zeroes](https://leetcode.com/problems/move-zeroes/). In place `O(n)` time `O(1)` space. Order of non-zero values mat todo.
 7. [Plus One](https://leetcode.com/problems/plus-one/). Aakhri se pehla walk `O(n)`. `999` nayi length maangta hai.
 8. [Find Pivot Index](https://leetcode.com/problems/find-pivot-index/). Total ek baar `O(n)`, phir left sum `O(n)`. Na mile to `-1`.
+## Summary
+
+- **1. Prefix sums.** Har baar range ko shuru se jodna mehnga ho jaata hai.
+- **2. Rotate.** Right rotate by one ka matlab hai har value ek index aage chali jaaye.
+- **3. Habits.** Yeh dono programs naye syntax nahi sikhate.
+- **4. Kadane's algorithm.** Kadane ek array ke andar woh lagatar hissa dhoondhta hai jiska sum sabse bada ho.
+- index `0` se shuru hota hai. Range se pehle ka total `pre[L - 1]` hai, `pre[L]` nahi. Rotate mein last value pehle bachaao, aur shift ko end se shuru karo.
+- har index pe ya to purana sum jodo, ya yahin se naya hissa shuru karo. `best` kabhi chhote `cur` ki wajah se neeche nahi aata. Khali array pe `a[0]` mat padhna.
 ## Practice Questions
 
 1. Array `2, 1, 3, 4` pe `pre[2]` kitna hai, aur woh kaun se indexes ka sum hai?
+
+:::answer
+`2, 1, 3, 4`, `pre[2]` se shuru karo. Examples chhote hain, taaki aap ungli pe gino. Right by one ke baad woh `4, 1, 2, 3` banega. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. Indexes `1` se `3` ka sum `pre[3] - pre[0]` kyun hai? `pre[3] - pre[1]` galat kyun hai?
+
+:::answer
+`1`, `3`, `pre[3] - pre[0]`, `pre[3] - pre[1]` se shuru karo. Prefix sum ek baar jod ke baad range ko subtraction kyun bana deta hai? Right rotate mein last value pehle kyun bachani padti hai, aur index kis disha mein chalna chahiye? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. Prefix ka loop `i = 0` se kyun nahi chalna chahiye?
+
+:::answer
+`i = 0` se shuru karo. Prefix sum ek baar jod ke baad range ko subtraction kyun bana deta hai? Right rotate mein last value pehle kyun bachani padti hai, aur index kis disha mein chalna chahiye? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `1, 2, 3, 4` ko right by one karo to poori line kya banegi? Output mein `2` kyun nahi dikhta?
+
+:::answer
+`1, 2, 3, 4`, `2` se shuru karo. Slot, index, aur `length` jaan liye hain. "Is range ka sum kya hai?" aur "poori line ko ek kadam right khiska do." Dono sawal naye array rules nahi maangte. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. Rotate ka loop left se right chale to kaun si value pehle mit-ti hai?
+
+:::answer
+Sawal ke sample se shuru karo. Har slot apne left neighbor ko apne andar le leta hai. Left slot abhi purana pada hai, jab tak loop us tak na pahunche. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. Length `4` wale array pe last valid index kya hai? `a[4]` kya karta hai?
+
+:::answer
+`4`, `a[4]` se shuru karo. | Kaam | Time | Space | Kyun | | --- | --- | --- | --- | | Build the prefix | `O(n)` | `O(n)` | Ek loop, naya array. `pre[0]` pehle element ke barabar shuru hota hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

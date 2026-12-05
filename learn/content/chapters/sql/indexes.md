@@ -379,14 +379,51 @@ step: 4. SEARCH | Query Optimization (../query-optimization/) plan ko aur dheere
 
 > Yaad rakho: left column search karta hai. Function aur leading `%` scan karte hain. Default `LIKE 'A%'` bhi scan hai jab tak case-sensitive like on na ho. Chhoti table ka `SEARCH` yeh proof nahi ki planner ne index chhod diya.
 
+## Summary
+
+- **1. A sorted roadside index.** B-tree (balanced tree) ka naam darawna lagta hai.
+- **2. Composite index and the leftmost prefix.** ![Left column index se kai round trips kam](../../../assets/linkedin/n-plus-one-indexing.png)
+- **3. When an index is not used.** `UPPER(name) = 'ASHA'` column ko pehle badal kar compare karta hai.
+- **4. Selectivity and the cost of writes.** Selectivity ka matlab hai filter kitni rows chhodta hai.
+- **5. Many queries beside one lookup.** Neeche wali drawing ek lesson ki drawing hai.
+- left column search karta hai. Function aur leading `%` scan karte hain. Default `LIKE 'A%'` bhi scan hai jab tak case-sensitive like on na ho. Chhoti table ka `SEARCH` yeh proof nahi ki planner ne index chhod diya.
 ## Practice Questions
 
 1. Primary key index kyun hai, jab `CREATE INDEX` alag se id pe nahi likha?
+
+:::answer
+`CREATE INDEX` se shuru karo. `id INT PRIMARY KEY` likhte hi id pe ek unique index ban jaata hai. Isliye id ke liye doosra `CREATE INDEX` likhne ki zaroorat nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `idx_city_score` pe city akeli search kyun hai aur score akela scan kyun hai?
+
+:::answer
+`idx_city_score` se shuru karo. Pehla plan `SEARCH t USING INDEX idx_city_score (city=?)` hai. Dono columns left se lage hain, isliye dono search mein aate hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. Case-sensitive `LIKE 'A%'` ka plan range kyun dikhta hai, aur `LIKE '%ha'` scan kyun hai?
+
+:::answer
+`LIKE 'A%'`, `LIKE '%ha'` se shuru karo. Iska matlab pehle kuch bhi ho sakta hai, khali bhi, ya lamba bhi. Case-sensitive like on ho to engine isse range bana deti hai, isliye plan `SEARCH t USING INDEX idx_name (name>? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `UPPER(name) = 'ASHA'` scan kyun hai jab `idx_name` maujood hai?
+
+:::answer
+`UPPER(name) = 'ASHA'`, `idx_name` se shuru karo. static String kind(Connection c, String sql) throws Exception { try (PreparedStatement ps = c.prepareStatement("EXPLAIN " + sql); ResultSet rs = ps.executeQuery()) { StringBuilder plan = new StringBuilder(); while (rs.next()) plan.append(rs.getString(1)).append('\n'); return plan.indexOf("tableScan") >= 0 ? "scan" : "search"; } } public static void main(String[] args) throws Exception { // H2 EXPLAIN: an index comment is search, tableScan is scan try (Connection c = open(); Statement st = c.createStatement()) { st.execute("CREATE TABLE t (id INT PRIMARY KEY, city VARCHAR(20), score INT, name VARCHAR(20))"); st.execute("CREATE INDEX idx_city_score ON t(city, score)"); st.execute("CREATE INDEX idx_name ON t(name)"); st.execute("INSERT INTO t VALUES (1,'Delhi',90,'Asha'),(2,'Pune',10,'Neha')"); String[] queries = { "SELECT * FROM t WHERE city = 'Delhi'", "SELECT * FROM t WHERE city = 'Delhi' AND score = 90", "SELECT * FROM t WHERE score = 90", "SELECT * FROM t WHERE name LIKE 'A%'", "SELECT * FROM t WHERE name LIKE '%ha'", "SELECT * FROM t WHERE UPPER(name) = 'ASHA'" }; for (String sql : queries) System.out.println(kind(c, sql)); } } Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. Default `LIKE 'A%'` ek row ki table pe bhi scan kyun hai?
+
+:::answer
+`LIKE 'A%'` se shuru karo. SQLite ka default `LIKE` ASCII letters ka case ignore karta hai. `A%` aur `a%` dono Asha ko maan sakte hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. Chhoti table ka `SEARCH` selectivity wale skip ko kyun prove nahi karta, aur N+1 drawing index se extra queries kyun nahi mitati?
+
+:::answer
+`SEARCH` se shuru karo. Board B-tree ko kaise batata hai, aur primary key pehle se index kyun hai? Composite index ka left column akela search kyun karta hai, aur score akela scan kyun rehta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

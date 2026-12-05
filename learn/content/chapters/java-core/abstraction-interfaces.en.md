@@ -353,15 +353,56 @@ One more practical rule. Put the interface method's name in the caller's languag
 
 When a compile error says a method is missing, read the full chain of the interface. If the error is on `Note`, do not look only at `Printable`. Look at `Readable` too. When the error says weaker access, add `public` on the implementing method. When the error says a class cannot extend more than one class, turn the second parent into an interface, or make that parent an object field. These three errors are the reverse side of the three rules in this chapter.
 
+## Summary
+
+- **1. Abstraction.** It is a thought first, and a keyword later.
+- **2. Interfaces in Java.** In it you write the method name, the parameters, and the return type.
+- **3. Inheritance in interfaces.** An interface can extend another interface.
+- Read the trace again, including the empty input and the one-item case.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. In `ShapeDemo`, why is `Shape shape = new Square(6)` allowed, and why is `new Shape()` not allowed?
+
+:::answer
+Start from `ShapeDemo`, `Shape shape = new Square(6)`, `new Shape()`. public class ShapeDemo { public static void main(String[] args) { // you cannot new Shape(); the variable can still hold a Square Shape shape = new Square(6); System.out.println(shape.area()); } } ``` Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Why does `Square`'s `area` return 36 for a side of 6? Which class holds the formula?
+
+:::answer
+Start from `Square`, `area`. It is a thought first, and a keyword later. You decide which name the outside code will see, and which calculation will stay inside. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. If you do not write `public` and `abstract` on an interface method, which access and which kind does the compiler give it?
+
+:::answer
+Start from `public`, `abstract`. Even if you do not write `public` and `abstract` on an interface method, the compiler adds them. A method without a body is public and abstract. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why is an interface field not an ordinary instance field? Explain `public static final` in your own words.
+
+:::answer
+Start from `public static final`. | Question | Abstract class | Interface | | --- | --- | --- | | Object from `new` | not created | not created | | Class relation | one class extends | many interfaces implemented | | Interface relation | a class may implement it | many interfaces extend | | Fields | instance fields allowed | public static final | | Methods | abstract or ordinary | public abstract, no body | | Constructor | allowed | not present | Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. In `Checkout` the first print is 200 and the second is 210. The variable's type is `Payment` both times, so why is the result different?
+
+:::answer
+Start from `Checkout`, `Payment`. The first line creates a `Upi` and stores it in a `Payment` variable. `charge(200)` runs the UPI body, which returns the amount as it is. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. `Note` implements only `Printable`, so why must it still write `read`?
+
+:::answer
+Start from `Note`, `Printable`, `read`. Both bodies are in `Note`, both are public, and both return a short word. The first output line is `read`, and the second line is `print`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. Why can one class not extend two classes, and how can it implement two interfaces?
+
+:::answer
+Start from the sample in the question. `Printable` is now the union of three things: its own methods, `Readable`'s methods, and `Sharable`'s methods. The class that implements `Printable` will write the full list. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

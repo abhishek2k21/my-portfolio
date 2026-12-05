@@ -242,15 +242,56 @@ Variable `Set<String>` hai. `main` `LinkedHashSet` ke khaas methods pe depend na
 
 > Yaad rakho: List order aur duplicate rakhti hai. Set duplicate hata deti hai. HashSet ka order wada nahi hai. LinkedHashSet pehli add ka order rakhti hai. Apne object ka set equals aur hashCode ke bina identity se chalta hai.
 
+## Summary
+
+- **1. The collection idea.** Jo pehle `add` hua, woh chhote index pe rehta hai, jab tak aap beech mein hataao ya daalo nahi.
+- **2. List.** `ArrayList` andar ek array rakhti hai jo bharne pe badi array mein copy ho jaata hai.
+- **3. Set.** `add` value ka `hashCode` se bucket chunta hai, phir us bucket mein `equals` se dekhta hai ki wahi value pehle se hai ya nahi.
+- List order aur duplicate rakhti hai. Set duplicate hata deti hai. HashSet ka order wada nahi hai. LinkedHashSet pehli add ka order rakhti hai. Apne object ka set equals aur hashCode ke bina identity se chalta hai.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `Playlist` size 3 kyun hai jab `"Asha"` do baar hai? `List` duplicate ko kyun nahi hatati?
+
+:::answer
+`Playlist`, `"Asha"`, `List` se shuru karo. Jo pehle `add` hua, woh chhote index pe rehta hai, jab tak aap beech mein hataao ya daalo nahi. Wahi value do baar add ho to list do baar rakhti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `get(1)` `Raga` kyun hai? `remove(0)` ke baad `get(0)` phir `Raga` kyun hai, doosri `Asha` kyun nahi?
+
+:::answer
+`get(1)`, `Raga`, `remove(0)`, `get(0)` se shuru karo. Teen `add` ke baad andar `Asha`, `Raga`, `Asha` hai. Log yeh soch ke atak jaate hain ki remove kaam nahi kara, kyunki `Raga` phir se dikha. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `remove(0)` index hataata hai ya value `"0"`? `List<Integer>` pe yeh farak kyun aur bada hai?
+
+:::answer
+`remove(0)`, `"0"`, `List<Integer>` se shuru karo. `remove("Asha")` object hai, isliye pehli matching value hatt jaati hai. `songs.remove(0)` gaane ka naam `"0"` nahi dhoondhta. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `LinkedList` ko roz ki playlist ya order list ka default kyun nahi banana chahiye?
+
+:::answer
+`LinkedList` se shuru karo. Pehle `List` aur `Set` ka idea, bina kisi lambi class ke. Phir `ArrayList`: `add`, `get`, `remove`, aur yeh baat ki `LinkedList` roz ki list ka default kyun nahi hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `Tags` mein `add("java")` do baar hai aur size 2 kyun hai? `contains("sql")` kya poochhta hai?
+
+:::answer
+`Tags`, `add("java")`, `contains("sql")` se shuru karo. Doosri baar wahi value `add` karo to set waise ka waisa rehta hai, aur `add` false return karta hai. `Tags` mein `"java"` do baar aata hai aur size 2 hai, kyunki doosri `"java"` new item nahi bani. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `HashSet` hota to size aur `contains` kya rehte, aur `String.join` ki line ka order kyun wada nahi hota?
+
+:::answer
+`HashSet`, `contains`, `String.join` se shuru karo. Teesri line order dikhati hai: pehle `java`, phir `sql`. `HashSet` hota to pehli do lines yahi rehti, teesri line ka order wada nahi hota. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. `UpiHandle` bina `equals` aur `hashCode` ke same text pe set size 2 kyun rakhegi?
+
+:::answer
+`UpiHandle`, `equals`, `hashCode` se shuru karo. Khud ka class is contract ke bina identity se chalta hai. Socho ek `UpiHandle` jisme sirf `String value` hai, aur aap `equals` aur `hashCode` nahi likhte. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

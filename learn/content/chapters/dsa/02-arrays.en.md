@@ -82,7 +82,7 @@ Why is this one step? Without a prefix, `1 + 3 + 4` needs three additions. A lon
 ```java PrefixSum.java run
 public class PrefixSum {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {2, 1, 3, 4};
         int[] pre = new int[a.length];
         pre[0] = a[0];
@@ -169,7 +169,7 @@ Turning more than one step to the right is the older sibling of this idea. The n
 ```java RotateRight.java run
 public class RotateRight {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {1, 2, 3, 4};
         int last = a[a.length - 1];
         for (int i = a.length - 1; i > 0; i--) a[i] = a[i - 1];
@@ -392,14 +392,51 @@ The problems below are public, and they have this chapter's shape. The link open
 6. [Move Zeroes](https://leetcode.com/problems/move-zeroes/). In place is `O(n)` time and `O(1)` space. Do not break the order of the non-zero values.
 7. [Plus One](https://leetcode.com/problems/plus-one/). A walk from the end is `O(n)`. `999` asks for a new length.
 8. [Find Pivot Index](https://leetcode.com/problems/find-pivot-index/). The total once is `O(n)`, then the left sum is `O(n)`. When nothing fits, return `-1`.
+## Summary
+
+- **1. Prefix sums.** Adding a range from scratch every time becomes expensive.
+- **2. Rotate.** A right rotate by one means every value moves one index forward.
+- **3. Habits.** These two programs do not teach new syntax.
+- **4. Kadane's algorithm.** Kadane finds the contiguous stretch of an array whose sum is the largest.
+- an index starts at `0`. The total before a range is `pre[L - 1]`, not `pre[L]`. In a rotate, save the last value first, and start the shift from the end.
+- at each index, either add the old sum or start a new stretch here. `best` never falls because a later `cur` got smaller. Do not read `a[0]` on an empty array.
 ## Practice Questions
 
 1. On the array `2, 1, 3, 4`, what is `pre[2]`, and which indexes does that sum cover?
+
+:::answer
+Start from `2, 1, 3, 4`, `pre[2]`. You already know the slot, the index, and `length`. In this course an array does not stay a plain box of storage. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Why is the sum from indexes `1` through `3` equal to `pre[3] - pre[0]`? Why is `pre[3] - pre[1]` wrong?
+
+:::answer
+Start from `1`, `3`, `pre[3] - pre[0]`, `pre[3] - pre[1]`. The examples are small so you can count on your fingers. The sum from index `1` through `3` is `8`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Why should the prefix loop not start at `i = 0`?
+
+:::answer
+Start from `i = 0`. Why does a prefix sum turn a range into a subtraction after one pass of addition? In a right rotate, why must the last value be saved first, and which direction should the index walk? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. What full line does `1, 2, 3, 4` become after a right rotate by one? Why does `2` not appear in the output?
+
+:::answer
+Start from `1, 2, 3, 4`, `2`. The examples are small so you can count on your fingers. The sum from index `1` through `3` is `8`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. If the rotate loop walks left to right, which value is erased first?
+
+:::answer
+Start from the sample in the question. Why does a prefix sum turn a range into a subtraction after one pass of addition? In a right rotate, why must the last value be saved first, and which direction should the index walk? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. What is the last valid index of an array whose length is `4`? What does `a[4]` do?
+
+:::answer
+Start from `4`, `a[4]`. You already know the slot, the index, and `length`. In this course an array does not stay a plain box of storage. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

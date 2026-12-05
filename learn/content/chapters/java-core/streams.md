@@ -237,14 +237,50 @@ Agar aap beech ki stream variable mein rakhte ho, jaise filter ke baad wala stre
 
 > Yaad rakho: beech ka step naya stream deta hai, ant ka step result. Uske baad wahi stream dubara mat chalao. Naya kaam ho to source se naya stream() lo.
 
+## Summary
+
+- **1. A pipeline not a collection.** Source woh jagah hai jahan se items aate hain.
+- **2. filter and map.** Pichhle chapter ka `test` yahan chhupa hua hai.
+- **3. flatMap and reuse.** Jab ek item khud ek list ho, to `map(List::stream)` ek stream of streams bana dega.
+- beech ka step naya stream deta hai, ant ka step result. Uske baad wahi stream dubara mat chalao. Naya kaam ho to source se naya stream() lo.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `amounts.stream()` list ki copy kyun nahi hai? Filter ke baad list mein 50 rehta hai ya nahi?
+
+:::answer
+`amounts.stream()` se shuru karo. Filter ka order list ka order hai, jab stream sequential ho. 120 pehle aata hai, 200 baad mein, kyunki list mein 120 pehle hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. Intermediate aur terminal mein farak kya hai? `filter` kis side hai, `sum` kis side?
+
+:::answer
+`filter`, `sum` se shuru karo. Beech ke steps ko intermediate kehte hain. `filter`, `map`, `mapToInt`, `flatMap` beech ke hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. Laziness ka matlab is pipeline mein kya hai? `filter` kab chalta hai?
+
+:::answer
+`filter` se shuru karo. Backend mein yahi pipeline report banati hai. Stream tab padhti hai jab steps ke naam saaf hon: kaun sa filter hai, kaun sa badlav hai, ant mein kya nikalna hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. 100 se upar ke bills kaun se hain? `count` 2 aur `sum` 320 kaise bante hain?
+
+:::answer
+`count`, `sum` se shuru karo. Abhishek, chaar bills hain: 50, 120, 80, aur 200. Aap unme se woh rakhna chahte ho jo 100 ya usse upar hon, unka count chahiye, aur unka total. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `mapToInt` ke bina `sum` is chain pe seedha kyun nahi lagta? `map` aur `filter` ka kaam alag kaise hai?
+
+:::answer
+`mapToInt`, `sum`, `map`, `filter` se shuru karo. `filter` aur `map` beech ke steps hain aur `sum` ant ka step kyun hai? `flatMap` list ke andar ki list ko kaise kholta hai, aur ek stream do baar kyun nahi chalti? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `flatMap` `A-B-C` kaise banata hai? Pehle dash kyun nahi lagta? Spent stream doosri baar `count` kyun nahi de sakti?
+
+:::answer
+`flatMap`, `A-B-C`, `count` se shuru karo. `filter` aur `map` beech ke steps hain aur `sum` ant ka step kyun hai? `flatMap` list ke andar ki list ko kaise kholta hai, aur ek stream do baar kyun nahi chalti? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

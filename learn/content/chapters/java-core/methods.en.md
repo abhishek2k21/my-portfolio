@@ -273,15 +273,56 @@ That is why the next chapter's two accounts stay apart when `new` happens twice.
 
 A system like PhonePe's could pass an amount by copying the number, so the caller's box stays at `10` after a local bump. On a wallet object, a copied reference would still see the same wallet, and a field change would show up for the caller. Reassigning the parameter would leave the caller's variable on the original wallet.
 
+## Summary
+
+- **1. Why methods.** A method is a named block inside a class.
+- **2. Overloading.** Sometimes one English name sits on two related jobs.
+- **3. Pass by value.** When Java passes an argument, it gives a copy of the value.
+- Read the trace again, including the empty input and the one-item case.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. What is the benefit of a small method such as `share`, when the body is only one division?
+
+:::answer
+Start from `share`. In a backend service, a method is a small piece of the service. A name such as `share` gives the reader a contract: give two `int` values, receive one `int`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Why does further code in the same method stay off the path after `return`?
+
+:::answer
+Start from `return`. `return` is the method's answer, and the method ends right there. A line after `return` does not run on that path. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Why can you not assign a `void` method with `int x = bump(score)`?
+
+:::answer
+Start from `void`, `int x = bump(score)`. A method like that does work, and it brings no value back. `int x = bump(score)` will fail to compile, because `bump` has no `int` to give. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Which body does the compiler choose for `area(4)` and for `area(4, 5)`, and when does it choose?
+
+:::answer
+Start from `area(4)`, `area(4, 5)`. Why does a method return a value, and what does `void` mean when no value comes back? How can one name, `area`, live with two parameter lists, and which difference fails to make an overload? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Why does a difference in the return type alone fail to make an overload?
+
+:::answer
+Start from the sample in the question. Why does a method return a value, and what does `void` mean when no value comes back? How can one name, `area`, live with two parameter lists, and which difference fails to make an overload? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why is `score` still `10` after `bump`?
+
+:::answer
+Start from `score`, `10`, `bump`. A system like PhonePe's could pass an amount by copying the number, so the caller's box stays at `10` after a local bump. On a wallet object, a copied reference would still see the same wallet, and a field change would show up for the caller. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. When you pass an object, why does a field change show up for the caller, and why does replacing the parameter with `new` stay invisible to the caller?
+
+:::answer
+Start from `new`. `deposit` goes through the reference and changes `balance`. The caller's account is that same object, so its balance will show the change. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

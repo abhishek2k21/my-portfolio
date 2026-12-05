@@ -241,14 +241,50 @@ Lesson ka `main` `throws Exception` rakhta hai. Compiler khush, aur fail hone pe
 
 Permission aur missing alag hain. Missing pe `exists` false de sakta hai. Permission pe read exception de sakta hai chahe naam maujood ho. Dono ko ek `if` se mat nibaah dena. `exists` false ho to file nahi bani. Exception aaye to kaam adhoora chhoot gaya, use dikhao.
 
+## Summary
+
+- **1. Path and Files.** `java.nio.file` wala package NIO.2 kehte hain.
+- **2. Write and read.** `Files.writeString(path, "java\nsql\n")` poori string disk pe likh deta hai.
+- **3. Missing files.** `Files.exists(path)` poochta hai ki yeh path is waqt ek maujood file hai ya nahi.
+- Path sirf pata hai, bytes write se aate hain. IOException ko khaali catch mein mat chhupana. Lesson ki main throws laga sakti hai. Asli app error pakad kar batati hai.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `Path.of("note.txt")` file kab banata hai? Kab nahi? Working directory ka matlab kya hai?
+
+:::answer
+`Path.of("note.txt")` se shuru karo. `Path.of("note.txt")` ek path banata hai. Yeh sirf ek object hai jiske paas woh relative naam hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `writeString` purani file hone pe naya text kaise rakhta hai? String ke ant ki newline output mein kya karti hai?
+
+:::answer
+`writeString` se shuru karo. `Files.writeString(path, "java\nsql\n")` poori string disk pe likh deta hai. File pehle se ho to uska purana text hata kar yeh naya text rakh deta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `print(text)` aur `println(text)` is note pe alag screen kyun dete? `true` file ke andar likhta hai ya screen pe?
+
+:::answer
+`print(text)`, `println(text)`, `true` se shuru karo. Pehla `note.txt` likhta hai, wahi text padh kar screen pe deta hai, aur `true` print karta hai kyunki file ban chuki hai. Doosra ek aisa naam dekhta hai jo kisi ne likha hi nahi, aur `false` print karta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `writeString` reader kyun nahi maangta, aur `BufferedReader` `try-with-resources` kyun maangta hai?
+
+:::answer
+`writeString`, `BufferedReader`, `try-with-resources` se shuru karo. Jab aap line se padhna chahein, aap `BufferedReader` maangte ho. `Files.newBufferedReader(path)` reader deta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `MissingFile` exception kyun nahi deta? `readString` usi missing path pe kya karega?
+
+:::answer
+`MissingFile`, `readString` se shuru karo. `readString` bytes ko `String` banata hai. File na ho to yeh method `NoSuchFileException` deta hai, jo `IOException` ki family mein hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. Khaali `catch` note save ko jhoot kaise banata hai? `throws Exception` lesson ki `main` pe theek kyun hai aur service method pe dhyaan kyun maangta hai?
+
+:::answer
+`catch`, `throws Exception`, `main` se shuru karo. Lesson ka `main` `throws Exception` rakhta hai. Compiler khush, aur fail hone pe JVM stack trace chhap deta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

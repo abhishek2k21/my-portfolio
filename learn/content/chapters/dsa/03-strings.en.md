@@ -81,7 +81,7 @@ If the word is empty, the loop does not run even once. All three prints stay `0`
 ```java CharFreq.java run
 public class CharFreq {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         String s = "aabbc";
         int[] count = new int[26];
         for (int i = 0; i < s.length(); i++) count[s.charAt(i) - 'a']++;
@@ -183,7 +183,7 @@ public class AnagramCheck {
         return true;
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(isAnagram("listen", "silent"));
         System.out.println(isAnagram("rat", "car"));
     }
@@ -292,14 +292,50 @@ The problems below are public, and they have this chapter's shape. The link open
 5. [Is Subsequence](https://leetcode.com/problems/is-subsequence/). Two pointers are `O(n)`. This is not a substring. Characters in the middle may be skipped.
 6. [Longest Palindrome by concatenating](https://leetcode.com/problems/longest-palindrome/). Counts are `O(n)`. One odd count can sit in the middle.
 7. [Reverse String](https://leetcode.com/problems/reverse-string/). Two pointers in place are `O(n)` time and `O(1)` space.
+## Summary
+
+- **1. A count of letters.** Remember only who arrived how many times.
+- **2. Anagrams.** An anagram means two strings hold the same letters, in the same counts, in any order.
+- **3. Limits.** If the promise breaks, the array goes to the wrong slot, or it falls outright.
+- `letter - 'a'` is only for `a` through `z`. Check the length before an anagram. After plus and minus, every slot must be zero.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. Which index is `'d' - 'a'`? Does `count` store the letter at that index, or the count?
+
+:::answer
+Start from `'d' - 'a'`, `count`. You reach that slot in `O(1)`, because the index comes from arithmetic. If the word length is `n`, the whole count is one loop, `O(n)`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Why is `count[2]` equal to `1` in `aabbc`, and why is `count[3]` not printed?
+
+:::answer
+Start from `count[2]`, `1`, `aabbc`, `count[3]`. Walk the same numbers the section already traced, one step at a time, and write the result before you look back at the output. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. `listen` and `silent` are anagrams. Why does a different position for one letter not spoil the count?
+
+:::answer
+Start from `listen`, `silent`. On `listen` and `silent`, every letter is plus once and minus once. The two strings do not always hold the same letter at the same `i`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. `rat` and `car` have the same length, so why is the result `false`? Which slots are left non-zero?
+
+:::answer
+Start from `rat`, `car`, `false`. In this course the question is often: how many times did each letter appear, and do two words hold the same letters? On a small alphabet there is a cheaper array. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Remove the length check and make `b` shorter. Will the code return a wrong `false`, or can it crash? Why?
+
+:::answer
+Start from `b`, `false`. Different lengths cannot be an anagram, because the total count of letters differs. `isAnagram` returns `false` at the start when `a.length() != b.length()`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why is `"Ab"` unsafe on this 26-slot count? What does a map do differently in that case?
+
+:::answer
+Start from `"Ab"`. If the problem says case does not matter, first turn both strings into lowercase letters, then run this array. The count here will hear case too, and it can fall on a capital. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

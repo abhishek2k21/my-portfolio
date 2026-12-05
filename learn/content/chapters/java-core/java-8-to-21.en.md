@@ -315,15 +315,56 @@ Keep the JDK on Java 21. It is an LTS, and the programs on this site run on it. 
 
 > Remember: Java 8 gave lambda, stream, and Optional. A record is a small class for data. Sealed closes the list. A virtual thread is a light thread for work that waits. If you cannot explain a feature, do not put it in the code yet.
 
+## Summary
+
+- **1. Java 8 in one sitting.** Lambda, stream, and `Optional` already have their own chapters.
+- **2. Java 11 to 17.** `var` arrived in Java 10, and people picked it up on the Java 11 LTS.
+- **3. Java 21.** Before Java 21 every `Thread` was a platform thread, tied to an operating-system thread.
+- Java 8 gave lambda, stream, and Optional. A record is a small class for data. Sealed closes the list. A virtual thread is a light thread for work that waits. If you cannot explain a feature, do not put it in the code yet.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. Which release do lambda, stream, and `Optional` belong to, and why is their full detail not in this chapter?
+
+:::answer
+Start from `Optional`. Lambda, stream, and `Optional` already have their own chapters. Before Java 8, passing a small behaviour meant writing a whole anonymous class. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. How does a default method keep an old implementing class from breaking?
+
+:::answer
+Start from the sample in the question. A default method is a method inside an interface that has a body, and it is marked `default`. An old class that implements the interface still compiles without new code. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. After `var city = "Bengaluru"`, what is the type of `city`, and why does `var` not work on a field?
+
+:::answer
+Start from `var city = "Bengaluru"`, `city`, `var`. It will not work without an initializer, because the compiler has to see what the value is. A local variable reads well with `var` when the type is obvious on the right, such as `new ArrayList<String>()`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why does `ModernJava` print `Order[id=A1, total=90]` on the third line?
+
+:::answer
+Start from `ModernJava`, `Order[id=A1, total=90]`. You write a multi-line string with three double quotes. The opening `"""` ends on that same line. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. How does the switch in a sealed `Result` compile even without `default`?
+
+:::answer
+Start from `Result`, `default`. In the switch below, `case Ok ok` is a pattern. This pattern-matching switch is standard in Java 21. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why does `BlockDemo` print only `hello`?
+
+:::answer
+Start from `BlockDemo`, `hello`. You write a multi-line string with three double quotes. The opening `"""` ends on that same line. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. Why does a virtual thread not speed up a CPU-heavy loop, and why is `join` in the demo?
+
+:::answer
+Start from `join`. This does not make a CPU-heavy loop faster. If the work is calculation, the benefit of a virtual thread is small. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

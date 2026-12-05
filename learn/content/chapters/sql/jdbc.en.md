@@ -353,14 +353,51 @@ SELECT o.id, u.name FROM ord o JOIN usr u ON u.id = o.user_id
 
 > Keep this: the glued name returns two rows, and the placeholder returns `0`. Rollback leaves `100` and `40`. The batch prints `2` and `2`. After `getInt` returns `0`, call `wasNull`. The pool `10` is a lesson default. The loop is four trips, and the join is one.
 
+## Summary
+
+- **1. DriverManager and the URL.** `DriverManager.getConnection` takes a string.
+- **2. Statement and PreparedStatement.** The program glues the name between quotes.
+- **3. ResultSet and transactions.** `ResultSet.next()` moves to the next row.
+- **4. Batch and close order.** ![One round trip, not a loop of statements](../../../assets/linkedin/n-plus-one-indexing.png)
+- **5. Pools and the N plus one loop.** A pool keeps open connections and lends one out.
+- the glued name returns two rows, and the placeholder returns `0`. Rollback leaves `100` and `40`. The batch prints `2` and `2`. After `getInt` returns `0`, call `wasNull`. The pool `10` is a lesson default. The loop is four trips, and the join is one.
 ## Practice Questions
 
 1. What does `mem` mean in `jdbc:h2:mem:inj`, and why is the table created inside the program?
+
+:::answer
+Start from `mem`, `jdbc:h2:mem:inj`. `DriverManager.getConnection` takes a string. `jdbc:h2:mem:inj` means JDBC, engine H2, database in memory, name `inj`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Why does the glued `badName` return Asha and Rahul, and why is the `PreparedStatement` count `0`?
+
+:::answer
+Start from `badName`, `PreparedStatement`, `0`. public class InjectDemo { public static void main(String[] args) throws Exception { // Local H2 only. The bad string is a lesson, not a live attack. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Why call `wasNull` when `getInt` returns `0`? What is the gap between a stored zero and NULL?
+
+:::answer
+Start from `wasNull`, `getInt`, `0`. Why does the bad name return two rows, and why does the placeholder return `0`? Why call `wasNull` when `getInt` returns `0`, and why does rollback leave `100` and `40`? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why does `JdbcTx` create the rows before the updates, and what are the balances after rollback? What would `commit` keep on this same pair?
+
+:::answer
+Start from `JdbcTx`, `commit`. `commit()` on this same pair would keep `70` and `70`. That was checked on a separate run, not in the printed program. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Why is the `executeBatch` array length `2` and the sum `2`? In what order does try-with-resources close?
+
+:::answer
+Start from `executeBatch`, `2`, `2`. Why does the bad name return two rows, and why does the placeholder return `0`? Why call `wasNull` when `getInt` returns `0`, and why does rollback leave `100` and `40`? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. How does a pool reuse a connection, whose number is `10`, and how many trips does the loop make for three orders?
+
+:::answer
+Start from `10`. Why does the bad name return two rows, and why does the placeholder return `0`? Why call `wasNull` when `getInt` returns `0`, and why does rollback leave `100` and `40`? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

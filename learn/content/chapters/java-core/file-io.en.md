@@ -249,14 +249,50 @@ The lesson's `main` keeps `throws Exception`. The compiler is satisfied, and if 
 
 Permission and missing are different. On a missing file, `exists` can return false. On a permission problem, a read can throw even when the name exists. Do not settle both with one `if`. If `exists` is false, the file was not created. If an exception arrives, the work stopped halfway. Show that.
 
+## Summary
+
+- **1. Path and Files.** The package `java.nio.file` is called NIO.2.
+- **2. Write and read.** `Files.writeString(path, "java\nsql\n")` writes the whole string to disk.
+- **3. Missing files.** `Files.exists(path)` asks whether this path is an existing file right now.
+- a Path is only an address, and the bytes come from a write. Do not hide IOException in an empty catch. A lesson main may declare throws. A real app catches the error and reports it.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. When does `Path.of("note.txt")` create a file, and when does it not? What does the working directory mean?
+
+:::answer
+Start from `Path.of("note.txt")`. It is only an object that holds the relative name. Relative means the name is joined to the current working directory. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. How does `writeString` keep new text when an old file is already there? What does the trailing newline in the string do in the output?
+
+:::answer
+Start from `writeString`. `Files.writeString(path, "java\nsql\n")` writes the whole string to disk. If the file already exists, it removes the old text and keeps this new text. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Why do `print(text)` and `println(text)` give different screens for this note? Does `true` get written inside the file, or on the screen?
+
+:::answer
+Start from `print(text)`, `println(text)`, `true`. Use a read, when you need the text and the file must exist. The missing-file program asks only the first question. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why does `writeString` not ask you for a reader, and why does `BufferedReader` ask for `try-with-resources`?
+
+:::answer
+Start from `writeString`, `BufferedReader`, `try-with-resources`. When you want to read line by line, you ask for a `BufferedReader`. `Files.newBufferedReader(path)` returns a reader. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Why does `MissingFile` not throw? What will `readString` do on that same missing path?
+
+:::answer
+Start from `MissingFile`, `readString`. `Files.exists(path)` asks whether this path is an existing file right now. This program never wrote `no-such-note.txt`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. How does an empty `catch` turn a note save into a lie? Why is `throws Exception` fine on a lesson `main`, and why does a service method need more care?
+
+:::answer
+Start from `catch`, `throws Exception`, `main`. Every checked exception can hide in it, not only `IOException`. On a small `main` that is fine, because the whole program is that method. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

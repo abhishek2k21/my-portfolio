@@ -471,14 +471,51 @@ Abhishek
 
 Is program ko compile karke chalao. Phir `paid` ko `false` karke phir chalao. Phir `name` ko `null` karke dekho. Print `null` likhega, crash nahi karega, kyunki `println` null ko handle kar leta hai. Method call `name.length()` crash karega. Dono ko try karna, lekin `length` wali line ko comment mein rakhna jab tak aap exception chapter na padh lo. Comment `//` se shuru hota hai. Compiler us line ko ignore karta hai.
 
+## Summary
+
+- **1. Java program kaise chalta hai.** Class ka naam aur file ka naam same hona chahiye jab class `public` ho.
+- **2. JDK, JRE, aur JVM.** JVM ek program hai jo bytecode chalaati hai.
+- **3. Pehla program: class aur main.** `public class HelloJava` ek type ka naam hai.
+- **4. Variables.** Variable ek naam hai jispe value rakhi hai.
+- **5. Data types.** Primitive type seedha value rakhta hai, object ka address nahi.
+- code likhna hai to JDK. Code sirf chalana hai to runtime kaafi hai. Seekhne wale ke laptop pe JDK hona chahiye.
 ## Practice Questions
 
 1. `.java` file aur `.class` file mein farak kya hai, aur kaun si file JVM chalaati hai?
+
+:::answer
+`.java`, `.class` se shuru karo. Java ek language hai, lekin aapka computer seedha `.java` file nahi padhta. Yeh teen step yaad rakhoge to aage ka confusion kam hoga. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. Aapke laptop pe program likhna hai. JDK chahiye ya sirf JRE? Kyun?
+
+:::answer
+Sawal ke sample se shuru karo. Program start se run tak kaise jaata hai? JDK, JRE, aur JVM alag cheezein kyun hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `int order = 10.5;` compile kyun nahi hota?
+
+:::answer
+`int order = 10.5;` se shuru karo. Iske andar JRE hota hai, aur `javac` bhi hota hai. Debugger aur jar tool bhi isi family mein aate hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. Variable ka naam `2ndOrder` allowed kyun nahi hai? Ek sahi naam likho.
+
+:::answer
+`2ndOrder` se shuru karo. Naam letter, `_`, ya `$` se shuru ho sakta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `String city = null` aur `String city = ""` same kyun nahi hain?
+
+:::answer
+`String city = null`, `String city = ""` se shuru karo. Double quotes use hote hain: `"Abhishek"`. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `java HelloJava` command mein `.class` kyun nahi likhte?
+
+:::answer
+`java HelloJava`, `.class` se shuru karo. `public class HelloJava` ek type ka naam hai. Is chapter mein class ko sirf program ka dabba samjho. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

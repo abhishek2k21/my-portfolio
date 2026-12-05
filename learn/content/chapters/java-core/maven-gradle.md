@@ -305,15 +305,56 @@ Farak syntax ka hai aur thoda model ka. Maven XML aur ek lamba fixed lifecycle m
 
 > Yaad rakho: build tool classpath banata hai aur ek command se compile, test, package karta hai. Coordinate `group:artifact:version` hai. `1.0.0` release hai. `1.0.0-SNAPSHOT` abhi hil raha hai. Maven XML bolta hai, Gradle script. Dono ka folder `src/main/java` hai.
 
+## Summary
+
+- **1. Why build tools.** Classpath woh list hai jahan se JVM classes dhundhti hai.
+- **2. Maven.** Source code `src/main/java` mein hota hai.
+- **3. Gradle.** Gradle mein bhi ek build file hoti hai, aksar `build.gradle`.
+- build tool classpath banata hai aur ek command se compile, test, package karta hai. Coordinate `group:artifact:version` hai. `1.0.0` release hai. `1.0.0-SNAPSHOT` abhi hil raha hai. Maven XML bolta hai, Gradle script. Dono ka folder `src/main/java` hai.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. Ek nayi library aate hi haath se classpath kyun tootne lagti hai?
+
+:::answer
+Sawal ke sample se shuru karo. `junit-jupiter` ek bundle hai jo test likhne ki API aur engine ko saath laata hai. Scope `test` ka matlab hai `src/test/java` ise dekh sakti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `com.learn:notes:1.0.0` ke teen hisson ke naam kya hain?
+
+:::answer
+`com.learn:notes:1.0.0` se shuru karo. Coordinate teen hisson ka pata hai: `groupId`, `artifactId`, aur `version`. `groupId` company ya project ka parivaar hai, jaise `com.learn`. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `1.0.0-SNAPSHOT` aur `1.0.0` mein version ka wada alag kaise hai?
+
+:::answer
+`1.0.0-SNAPSHOT`, `1.0.0` se shuru karo. Classpath dukh kyun deti hai, aur coordinate ka matlab kya hai? Maven folder `src/main/java` ko kaise maanta hai, aur `compile`, `test`, `package` kya karte hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `src/main/java` aur `src/test/java` alag kyun hain?
+
+:::answer
+`src/main/java`, `src/test/java` se shuru karo. Classpath dukh kyun deti hai, aur coordinate ka matlab kya hai? Maven folder `src/main/java` ko kaise maanta hai, aur `compile`, `test`, `package` kya karte hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `mvn -q compile` program ko chala kar `learn-app` kyun nahi print karta?
+
+:::answer
+`mvn -q compile`, `learn-app` se shuru karo. Neeche wala program coordinate ko print karta hai. Yeh sirf teen strings jodta hai, taaki aankh us shape ko pehchaan le. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. JUnit ki dependency pe `test` scope lagane se final jar mein kya nahi jaata?
+
+:::answer
+`test` se shuru karo. Test ki library ko program ke final jar mein nahi jaana chahiye. Haath se aap do classpaths rakhoge: ek compile ke liye, ek test ke liye, ek package ke liye. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. Gradle mein `useJUnitPlatform()` bhoolne se JUnit 5 test chhup kyun sakta hai?
+
+:::answer
+`useJUnitPlatform()` se shuru karo. `test` block mein `useJUnitPlatform()` zaroori hai. Bina iske Gradle purane JUnit 4 runner ki taraf dekh sakta hai aur aapke JUnit 5 tests ko chhup kar "koi test nahi" keh sakta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

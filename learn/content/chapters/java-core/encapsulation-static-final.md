@@ -279,15 +279,56 @@ Teen jagah ka chhota naksah yaad rakho. `final` variable ek assignment. `final` 
 
 > Yaad rakho: private field bahar se nahi khulti, static count sab objects ka ek shared number hai, aur final value ek baar set hoti hai.
 
+## Summary
+
+- **1. Encapsulation.** `private` field sirf usi class ke code se dikhti hai.
+- **2. static.** `static` field class ke paas ek baar rehta hai.
+- **3. final.** `final` variable ko ek baar value milti hai.
+- private field bahar se nahi khulti, static count sab objects ka ek shared number hai, aur final value ek baar set hoti hai.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `Locker` ka `pin` private hai. `main` pin ko seedha print kyun nahi kar sakta, aur `open` kyun kar sakta hai?
+
+:::answer
+`Locker`, `pin`, `main`, `open` se shuru karo. `private` field sirf usi class ke code se dikhti hai. Doosri class, chahe woh same file ke `main` mein ho, us field ko dot se nahi padh sakti aur nahi likh sakti. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `open(1234)` true kyun hai aur `open(1111)` false kyun hai? Pin return ho raha hai ya sirf faisla?
+
+:::answer
+`open(1234)`, `open(1111)` se shuru karo. Method woh gate hai jahan se bahar ka code andar ke data ko chhoo sakta hai. `open` ek `int` try leta hai aur `boolean` deta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `lockers` static hai. Ek aur `new Locker` ho to count kiske paas badlega, sirf naye object ke paas ya sabke shared number mein?
+
+:::answer
+`lockers`, `new Locker` se shuru karo. `lockers = lockers + 1` constructor mein hai. `Locker.count()` woh shared number lautata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `Locker.count()` class ke naam se kyun likha gaya hai? `count` ke andar `this.pin` kyun nahi chalega?
+
+:::answer
+`Locker.count()`, `count`, `this.pin` se shuru karo. JVM object banaye bina `main` chalati hai. Isliye `main` ke andar pehle `new` hota hai, phir object methods chalte hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `static final int MAX_TRIES = 3` ko program ke beech mein 4 karna compile kyun nahi hoga?
+
+:::answer
+`static final int MAX_TRIES = 3` se shuru karo. Method ke andar `final int fee = 10` ke baad `fee = 12` compile nahi hota. Parameter ko bhi final bana sakte ho, taaki method us argument ko beech mein na badle. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `withTax(50)` 59 kyun hai? Integer divide fraction ko kahan le jaata hai?
+
+:::answer
+`withTax(50)` se shuru karo. `withTax(100)` mein `100 * 18` yani 1800, usse `100` se bhaag kar 18. `withTax(50)` mein `50 * 18` yani 900, bhaag 100 se 9, aur `50 + 9` yani 59. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. Final method aur final class child class ke liye kya band karte hain?
+
+:::answer
+Sawal ke sample se shuru karo. Final class ke andar methods ko alag se final likhne ki zaroorat kam padti hai, kyunki class hi extend nahi hoti, to override ka mauka hi nahi. Phir bhi method pe final tab likhte hain jab class khuli hai aur sirf kuch methods band karne hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

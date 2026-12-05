@@ -240,7 +240,7 @@ Neeche pehli line copy ki length hai. Doosri aur teesri line reverse ke baad ke 
 ```java SpaceDemo.java run
 public class SpaceDemo {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {1, 2, 3};
         int[] copy = new int[a.length];
         for (int i = 0; i < a.length; i++) copy[i] = a[i];
@@ -297,14 +297,50 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 5. [Valid Anagram](https://leetcode.com/problems/valid-anagram/). Sort `O(n log n)` hai. 26 counts `O(n)` time aur `O(1)` space hain jab alphabet fixed ho.
 6. [Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/). Har index ka loop `O(n^2)` hai. Prefix aur suffix `O(n)` time hain. Division wala zero alag se tootata hai.
 7. [Move Zeroes](https://leetcode.com/problems/move-zeroes/). Nayi array `O(n)` space hai. Do pointers in place `O(n)` time aur `O(1)` space hain.
+## Summary
+
+- **1. Counting the work.** Aap sochte ho "yeh loop chhota hai", lekin computer ko aapka feeling nahi dikhta.
+- **2. Big O names.** Hum yeh poochte hain: `n` bahut bada ho, to kaun sa term jeetega?
+- **3. Space.** Extra woh hai jo aapka code input ke upar maangta hai.
+- Big O exact step count nahi hai. Yeh growth ka naam hai. Ek loop `O(n)` hai. Poora nested loop `O(n^2)` hai. Fixed variables `O(1)` hain.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `n = 4` pe single loop `4` kyun deta hai, aur nested loop `8` kyun nahi deta?
+
+:::answer
+`n = 4`, `4`, `8` se shuru karo. Kyun count karte hain, seconds kyun nahi? Aapka laptop aur doosra server same loop ko alag time denge. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `n` ko `10` karo to nested count kitna hoga? Sirf number nahi, multiply ka reason bhi likho.
+
+:::answer
+`n`, `10` se shuru karo. Ek loop har element ko ek baar chhuta hai. Time `O(n)` hai, extra space `O(1)` agar sirf ek counter ho. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `O(1)` ka matlab "ek hi line" kyun nahi hai? Ek example do jo `n` ke saath nahi badalti.
+
+:::answer
+`O(1)`, `n` se shuru karo. `O(1)` ka matlab yeh nahi ki sirf ek line hai. Matlab yeh hai ki kaam `n` ke saath nahi badhta. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `n^2 + 5n` mein bade `n` pe kaun sa term jeetta hai, aur chhote `n` pe dono kyun dikhte hain?
+
+:::answer
+`n^2 + 5n`, `n`, `n` se shuru karo. `n = 4` pe square `16` hai aur `5n` bhi `20` hai. `n = 1000` pe square `10` lakh hai aur `5n` sirf `5000` hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. Extra array ki space `O(n)` kyun hai jab original array pehle se maujood hai?
+
+:::answer
+`O(n)` se shuru karo. `new int[a.length]` ek naya array banata hai. Usme utne slots hain jitne original mein hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. Reverse mein `t` hata do to kaun si value kho jaati hai? `left` aur `right` rukte kyun hain jab woh milte hain?
+
+:::answer
+`t`, `left`, `right` se shuru karo. Ek temporary `t` hai, kyunki swap mein ek value ko ek pal ke liye rakhna padta hai. Array lakh ki ho to bhi yeh teen hi rehte hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

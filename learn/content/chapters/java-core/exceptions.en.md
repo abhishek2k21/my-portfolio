@@ -302,15 +302,56 @@ Do not drop a custom exception into an empty catch. `SafeWithdraw` prints the me
 
 > Remember this: throw is not a normal return. Catch the exception you expect, and do not swallow it with an empty catch.
 
+## Summary
+
+- **1. What an exception is.** A normal return is the method's planned answer.
+- **2. try catch finally.** `try` wraps the lines from which an exception can arrive.
+- **3. throw and throws.** `throw` creates an exception and sends it now.
+- Read the trace again, including the empty input and the one-item case.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. Why does `take(100, 40)` return 60, and why is `"ok"` not printed after `take(100, 140)`?
+
+:::answer
+Start from `take(100, 40)`, `"ok"`, `take(100, 140)`. An exception is a message that cuts a method's normal return in the middle. Abhishek, when `take` sees an amount larger than the balance, it does not return a negative balance. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. What is the difference between `Exception` and `Error`? Why do you not keep `OutOfMemoryError` in a business catch?
+
+:::answer
+Start from `Exception`, `Error`, `OutOfMemoryError`. `Exception` is something your program can catch on purpose. `Error` is something that reports the JVM's condition. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Why does `ReadAge` return `-1` on `"ab"`? When will this sentinel break?
+
+:::answer
+Start from `ReadAge`, `-1`, `"ab"`. An exception is a message that cuts a method's normal return in the middle. Abhishek, when `take` sees an amount larger than the balance, it does not return a negative balance. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. An empty `catch` can compile, so why is it still called wrong?
+
+:::answer
+Start from `catch`. `ReadAge` also catches an unchecked exception. `parseInt` does not demand `throws` on `parse`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. How is the work of `throw` different from `throws`? Why is there no `throws` on `Withdraw.take`?
+
+:::answer
+Start from `throw`, `throws`, `throws`, `Withdraw.take`. An exception is a message that cuts a method's normal return in the middle. Abhishek, when `take` sees an amount larger than the balance, it does not return a negative balance. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why is `LowBalance` checked? If `main` removes the try, why does the compile stop?
+
+:::answer
+Start from `LowBalance`, `main`. A checked exception extends `Exception` and does not extend `RuntimeException`. The compiler tells the caller: catch it, or write it in your `throws`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. Where does the second line `low` in `SafeWithdraw` come from, and why is that text missing without `getMessage`?
+
+:::answer
+Start from `low`, `SafeWithdraw`, `getMessage`. The first call prints `80 - 30`, which is 50. The second call sees amount 90 and does `throw new LowBalance("low")`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

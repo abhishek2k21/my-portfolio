@@ -77,7 +77,7 @@ Agar word khali ho, to loop ek baar bhi nahi chalta. Teenon prints `0` rehte. Ye
 ```java CharFreq.java run
 public class CharFreq {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         String s = "aabbc";
         int[] count = new int[26];
         for (int i = 0; i < s.length(); i++) count[s.charAt(i) - 'a']++;
@@ -174,7 +174,7 @@ public class AnagramCheck {
         return true;
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(isAnagram("listen", "silent"));
         System.out.println(isAnagram("rat", "car"));
     }
@@ -281,14 +281,50 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 5. [Is Subsequence](https://leetcode.com/problems/is-subsequence/). Do pointers `O(n)`. Yeh substring nahi hai. Beech ke characters chhoot sakte hain.
 6. [Longest Palindrome by concatenating](https://leetcode.com/problems/longest-palindrome/). Counts `O(n)`. Ek odd count beech mein baith sakta hai.
 7. [Reverse String](https://leetcode.com/problems/reverse-string/). Do pointers in place `O(n)` time `O(1)` space.
+## Summary
+
+- **1. A count of letters.** Sirf yeh yaad rakho kaun kitni baar aaya.
+- **2. Anagrams.** Anagram ka matlab hai do strings mein wahi letters, wahi ginti, order kuch bhi.
+- **3. Limits.** Wada toote to array galat slot pe jaata hai, ya seedha girta hai.
+- `letter - 'a'` sirf `a` se `z` ke liye hai. Anagram se pehle length check karo. Plus aur minus ke baad har slot zero hona chahiye.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `'d' - 'a'` kaun sa index hai? `count` us index pe kya rakhta hai, letter ya ginti?
+
+:::answer
+`'d' - 'a'`, `count` se shuru karo. `O(1)` mein us slot tak pahunchte ho, kyunki index seedha hisaab se milta hai. Word ki length `n` ho to poora count ek loop hai, `O(n)`. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `aabbc` mein `count[2]` `1` kyun hai, aur `count[3]` print kyun nahi hota?
+
+:::answer
+`aabbc`, `count[2]`, `1`, `count[3]` se shuru karo. Yeh count baad mein hashing ka chhota bhai lagega. Fixed alphabet ho to array seedha aur tez hota hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `listen` aur `silent` anagram hain. Ek letter ki position alag hone se count kyun nahi bigadta?
+
+:::answer
+`listen`, `silent` se shuru karo. `listen` aur `silent` ko alag order mein padho. Dono mein `l, i, s, t, e, n` ek-ek baar hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `rat` aur `car` same length hain, phir bhi `false` kyun hai? Kaun se slots zero nahi bachte?
+
+:::answer
+`rat`, `car`, `false` se shuru karo. Khali string do ho to length same hai, loop nahi chalta, saare slots zero hain, jawab `true` hai. Yeh edge case method ke rule se nikalta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. Length check hata do aur `b` ko chhota kar do. Code galat `false` dega, ya gir sakta hai? Kyun?
+
+:::answer
+`b`, `false` se shuru karo. Alag length ho to anagram ho hi nahi sakta, kyunki letters ki kul ginti alag hai. `isAnagram` shuru mein `a.length() != b.length()` pe `false` lautata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `"Ab"` is `26` slot wale count pe kyun unsafe hai? Map us case mein kya alag karta hai?
+
+:::answer
+`"Ab"`, `26` se shuru karo. Agar problem bole ki case matter nahi karta, to pehle dono strings ko chhote letters mein badlo, phir yeh array chalao. Yahan count bhi case sunega, aur capital pe gir bhi sakta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

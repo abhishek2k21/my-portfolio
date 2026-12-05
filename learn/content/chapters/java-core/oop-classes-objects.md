@@ -254,15 +254,56 @@ Clean Code (400)
 
 `label` ne title ya pages nahi badle. Usne ek naya `String` diya. Print usi string ka hai. Parentheses output mein hain kyunki woh return value ka hissa hain, method call ke parentheses nahi.
 
+## Summary
+
+- **1. Class and object.** Usme likha hai kaun se fields honge aur kaun se methods honge.
+- **2. Fields and methods.**
+- **3. Constructors and this.** Constructor woh method jaisa block hai jo `new` ke waqt chalta hai aur fields ko shuru ki value deta hai.
+- do accounts chahiye to do baar `new` karo. `second = first` ek hi object ko do naam de deta hai, aur balance share ho jaata hai.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. Class object kyun nahi hai? `BankAccount` likhne ke baad account kab banta hai?
+
+:::answer
+`BankAccount` se shuru karo. `new BankAccount("Abhishek", 100)` teen kaam karta hai. Constructor us object ki fields set karta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `first` variable object khud hai ya reference? `new` kya return karta hai?
+
+:::answer
+`first`, `new` se shuru karo. `new BankAccount("Abhishek", 100)` teen kaam karta hai. Constructor us object ki fields set karta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `BankAccount second = first` ke baad deposit dono naam pe kyun dikhta hai?
+
+:::answer
+`BankAccount second = first` se shuru karo. Share tab ho jaata hai jab aap doosra `new` bhool jaate ho. `BankAccount second = first;` constructor nahi chalaata. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `static int balance` do accounts ka paisa mix kyun kar deta hai?
+
+:::answer
+`static int balance` se shuru karo. Backend mein har request kisi na kisi object pe aati hai. Agar do objects galti se ek hi balance share kar lein, to ek customer ka paisa doosre ke account mein dikhega. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. Constructor ke aage `void` lag jaaye to `new` use kyun nahi bulata?
+
+:::answer
+`void`, `new` se shuru karo. Constructor ka naam class ke naam jaisa hota hai. `BankAccount(String owner, int balance)` constructor hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `this.owner = owner` mein left side aur right side alag kyun hain?
+
+:::answer
+`this.owner = owner` se shuru karo. Class aur object alag kyun hain, aur do `new` do alag balance kyun banate hain? Field state kyun hai aur method behaviour kyun hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. `first.deposit(40)` ke dauran `this` kaun sa object hai?
+
+:::answer
+`first.deposit(40)`, `this` se shuru karo. Method call pe `this` woh object hai jo dot ke left mein hai. `first.deposit(40)` ke dauran `this` aur `first` ek hi object hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

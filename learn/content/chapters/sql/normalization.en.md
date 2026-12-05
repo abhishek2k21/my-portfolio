@@ -395,14 +395,51 @@ phone
 
 > Keep this: `Rahul, Neha` breaks 1NF. An instructor who depends only on the course breaks 2NF. A phone that depends on the instructor breaks 3NF. BCNF wants every determinant to be a candidate key. A view is not a copy. A summary is a copy, and it must be refreshed.
 
+## Summary
+
+- **1. Insert, update, and delete anomalies.** The key of table `reg` is `(student, course)`.
+- **2. First normal form.** 1NF means every cell is atomic, and there is no repeating group.
+- **3. Second normal form.** 2NF is a question only when the primary key is composite, meaning two or more columns.
+- **4. Third normal form and BCNF.** 3NF means there is no transitive dependency.
+- **5. Denormalization.** On the three rows in this chapter, the join is not slow.
+- `Rahul, Neha` breaks 1NF. An instructor who depends only on the course breaks 2NF. A phone that depends on the instructor breaks 3NF. BCNF wants every determinant to be a candidate key. A view is not a copy. A summary is a copy, and it must be refreshed.
 ## Practice Questions
 
 1. Which two output rows hold Meera's phone, and how does changing one copy become an update anomaly?
+
+:::answer
+Start from the sample in the question. Update anomaly: Meera's phone is one fact, stored as two copies. The two SQL rows will disagree about Meera. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Why can Kabir not be inserted before a student, and why does deleting Asha's Java row remove the phone?
+
+:::answer
+Start from the sample in the question. The phone is stored once, in `instructor`. The `JOIN` shows it again on the three rows. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Why does `Rahul, Neha` break 1NF, while the `reg` script is already in 1NF?
+
+:::answer
+Start from `Rahul, Neha`, `reg`. Each cell is one student, one course, one instructor, or one phone. The 1NF break is a separate example, told in words. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Instructor depends on course, not on student. How does that partial dependency break 2NF?
+
+:::answer
+Start from the sample in the question. 2NF is a question only when the primary key is composite, meaning two or more columns. A partial dependency means a non-key column depends on only part of the key, not on the whole key. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Why is the phone transitive, and where does the BCNF teacher-subject story differ from 3NF?
+
+:::answer
+Start from the sample in the question. How does the registration table show the anomalies? Why does 1NF (first normal form) want an atomic cell, and why must `Rahul, Neha` become two rows? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Which of a summary table and a view is a stored copy, and why does a refresh matter?
+
+:::answer
+Start from the sample in the question. When you read it, the engine runs the join. [Views & Stored Procedures](../views-stored-procedures/) opens the view. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

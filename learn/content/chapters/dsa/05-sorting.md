@@ -79,7 +79,7 @@ Bina `- i` ke bhi sort ho sakta hai. Aap tail ko dobara compare karoge. Jawab sa
 ```java BubbleSort.java run
 public class BubbleSort {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {4, 1, 3, 2};
         for (int i = 0; i < a.length; i++) {
             for (int j = 0; j < a.length - 1 - i; j++) {
@@ -194,7 +194,7 @@ public class MergeSortDemo {
         merge(a, l, m, r, tmp);
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {5, 1, 4, 2};
         sort(a, 0, a.length - 1, new int[a.length]);
         System.out.println(a[0]);
@@ -258,7 +258,7 @@ Andar kaun sa algorithm hai, yeh JDK ke version ka detail hai. `int` array pe ye
 import java.util.Arrays;
 public class BuiltInSort {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {9, 2, 7};
         Arrays.sort(a);
         System.out.println(a[0]);
@@ -427,14 +427,51 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 5. [Meeting Rooms](https://leetcode.com/problems/meeting-rooms/). Start time se sort `O(n log n)`, phir ek walk. Overlap pichhle end se.
 6. [Sort List](https://leetcode.com/problems/sort-list/). Linked list pe merge sort `O(n log n)`. Random index nahi hota.
 7. [Relative Sort Array](https://leetcode.com/problems/relative-sort-array/). Count sort tab jab range chhoti ho. Warna library sort.
+## Summary
+
+- **1. Bubble sort.** Baaki list ki chinta is `if` ko nahi hai.
+- **2. Merge sort.** Merge sort padosi ko baar baar nahi khinchta.
+- **3. The library.**
+- **4. Quick sort.** Quick sort ek element ko uski final jagah pe pahunchata hai, aur baaki list ko do hisse mein baant deta hai.
+- bubble padosi swap karta hai aur tail ko chhod deta hai. Merge do sorted hisse jodta hai, isliye `tmp` chahiye. Kaam ke `int` array pe `Arrays.sort` likho.
+- average `O(n log n)` hai jab pivot aadha kaate. Worst `O(n^2)` hai jab pivot har baar kinare pe settle ho, jaise sorted input aur last pivot. Space stack ki gehrai hai, average `O(log n)`, worst `O(n)`.
 ## Practice Questions
 
 1. `4, 1, 3, 2` ke pehle pass ke baad array kya hai? `4` aakhri slot pe kyun pahunchta hai?
+
+:::answer
+`4, 1, 3, 2`, `4` se shuru karo. Dusre pass ko us slot se khelne ki zaroorat nahi. Inner loop tab tak chalta hai jab `j < a.length - 1 - i`. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. Inner loop `a.length - 1 - i` tak kyun hai? `- i` hata do to sort galat hoga ya sirf slow?
+
+:::answer
+`a.length - 1 - i`, `- i` se shuru karo. Aapko poori list ka sabse chhota dhundhne ki zaroorat nahi is inner `if` mein. Galat order wala pair khud sudhar jaata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. Merge `l >= r` pe kyun return karta hai? Ek element ko sort karne ko kya bacha hai?
+
+:::answer
+`l >= r` se shuru karo. Bubble sort padosi ko swap karke aakhri tail ko sorted kyun chhod deta hai? Merge sort list ko aadha kyun karta hai, aur do sorted hisse ko kaise jodta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `1, 5` aur `2, 4` ko merge karo to poori line kya banegi? `a[1]` output mein kyun nahi hai?
+
+:::answer
+`1, 5`, `2, 4`, `a[1]` se shuru karo. Chhota number seedha `a` mein likhoge to koi aisi value mit sakti hai jo doosre hisse ko abhi chahiye. Alag tray pe merged line likhna saaf hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `tmp` hata kar seedha `a` mein likhna kyun khatarnak hai?
+
+:::answer
+`tmp`, `a` se shuru karo. Chhota number seedha `a` mein likhoge to koi aisi value mit sakti hai jo doosre hisse ko abhi chahiye. Alag tray pe merged line likhna saaf hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. Roz ke backend code mein bubble kyun nahi likhte, aur `import` `Arrays` pe kyun zaroori hai?
+
+:::answer
+`import`, `Arrays` se shuru karo. `System` aur `String` `java.lang` se aate hain, isliye unka import nahi likhte. `Arrays` ke liye `import java.util.Arrays;` zaroori hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

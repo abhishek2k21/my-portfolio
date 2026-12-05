@@ -78,7 +78,7 @@ Think of the bits of `1` as `0001`. One move left makes `0010`, which is `2`. Th
 ```java BitOps.java run
 public class BitOps {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(5 & 3);
         System.out.println(5 | 3);
         System.out.println(5 ^ 3);
@@ -248,7 +248,7 @@ public class BitCount {
         return n > 0 && (n & (n - 1)) == 0;
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(bits(13));
         System.out.println(powerOfTwo(8));
         System.out.println(powerOfTwo(6));
@@ -294,15 +294,56 @@ The problems below are public, and they have this chapter's shape. The link open
 5. [Reverse Bits](https://leetcode.com/problems/reverse-bits/). Thirty-two steps, `O(1)`. The order flips. Leading zeros matter.
 6. [Missing Number](https://leetcode.com/problems/missing-number/). XOR or a sum is `O(n)` time and `O(1)` space. The range is `0` through `n`, and one number is missing.
 7. [Sum of Two Integers](https://leetcode.com/problems/sum-of-two-integers/). XOR is the sum without carry, AND shifted is the carry. The bit loop is `O(1)`.
+## Summary
+
+- **1. Bitwise ops.** The bit value of `4` is `100`, and the bit value of `1` is `001`.
+- **2. Count set bits.** From the left: `8` is on, `4` is on, `2` is off, and `1` is on.
+- **3. Power of two.** A power of two is a positive number you can build by doubling `1`.
+- Read the trace again, including the empty input and the one-item case.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. The bits of `5` are `101` and the bits of `3` are `011`. What are the decimal answers of `&`, `|`, and `^`?
+
+:::answer
+Start from `5`, `101`, `3`, `011`. Until now you have treated an `int` as a whole number and added or subtracted it. In this chapter the line inside that number becomes visible. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Write the three moves of `1 << 3`: from `1` to `2`, then which numbers, and what is the final value?
+
+:::answer
+Start from `1 << 3`, `1`, `2`. An `int` has more bits, and in this pair those extra bits are `0`. From these two lines the value of `AND` becomes `1`, the value of `OR` becomes `7`, and the value of `XOR` becomes `6`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Why are the bits of `13` equal to `1101`? Which place values are on?
+
+:::answer
+Start from `13`, `1101`. The bits of `13` are `1101`, so the count of set bits is `3`. A power-of-two number has only one bit equal to `1`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. How does the `bits` method turn the count on `13` into `1`, then `1`, then `2`, then `3`?
+
+:::answer
+Start from `bits`, `13`, `1`, `1`. When `n` becomes zero, no set bit is left. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. What does `n >>= 1` do to the last bit? After `13`, what does `n` become?
+
+:::answer
+Start from `n >>= 1`, `13`, `n`. `AND` keeps alive only the column where both sides are `1`. In the other columns the bit of `1` is `0`, so those columns are cut away. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why is the `AND` of `8` and `7` zero? Why is the `AND` of `6` and `5` not zero?
+
+:::answer
+Start from `AND`, `8`, `7`, `AND`. When `n` becomes zero, no set bit is left. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. Why does `powerOfTwo` require `n > 0`? What should `0` be in this test?
+
+:::answer
+Start from `powerOfTwo`, `n > 0`, `0`. The bits of `13` are `1101`, so the count of set bits is `3`. A power-of-two number has only one bit equal to `1`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

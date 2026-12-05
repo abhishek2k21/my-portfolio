@@ -143,7 +143,7 @@ public class ReverseList {
         return prev;
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         Node head = new Node(1);
         head.next = new Node(2);
         head.next.next = new Node(3);
@@ -238,7 +238,7 @@ class ListNode {
 }
 public class MiddleNode {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         ListNode head = new ListNode(1);
         ListNode cur = head;
         for (int v = 2; v <= 5; v++) {
@@ -291,15 +291,56 @@ The problems below are public, and they have this chapter's shape. The link open
 5. [Remove Nth Node From End](https://leetcode.com/problems/remove-nth-node-from-end-of-list/). Two pointers are `O(n)` in one walk. When `n` equals the length, the head is removed.
 6. [Palindrome Linked List](https://leetcode.com/problems/palindrome-linked-list/). Find the middle, reverse the half, compare. An extra array is easier and uses `O(n)` space. In place is `O(1)` space.
 7. [Add Two Numbers](https://leetcode.com/problems/add-two-numbers/). Both lists together are `O(n)`. A final carry can build one new node.
+## Summary
+
+- **1. Nodes.** Unlike an array, the number of its slots is not fixed in advance.
+- **2. Reverse.** Reverse does not mean writing the values backward into a new array.
+- **3. Slow and fast.** When the fast one cannot move forward, the slow one is in the middle.
+- Read the trace again, including the empty input and the one-item case.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. What stays in `value` and `next` of a node, and why is `next` of a new node null at the start?
+
+:::answer
+Start from `value`, `next`, `next`. `slow` and `fast` both start on `head`, which is node `1`. On the first lap `slow` takes one step and goes to `2`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Why can you not write `head[2]` on a linked list? How do you reach the third node?
+
+:::answer
+Start from `head[2]`. In an array the slots sit in a line and they are cheap, and `a[2]` takes you straight to the third slot. A linked list does not give you that box. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. In a reverse, why is the rest of the list lost if you do `cur.next = prev` without saving `nxt`?
+
+:::answer
+Start from `cur.next = prev`, `nxt`. Inserting in the middle of a list asks for a different way of thinking from inserting in the middle of an array. In an array, putting a slot in the middle shifts the slots on the right. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. After the third lap of `1-2-3`, which node is `prev`, and why does `main` not print from the old `head`?
+
+:::answer
+Start from `1-2-3`, `prev`, `main`, `head`. The old `head` variable, which `main` still holds, still points at node `1`. Node `1` is now the tail, and its `next` is `null`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. On `1-2-3-4-5`, which nodes do the two laps of slow and fast end on?
+
+:::answer
+Start from `1-2-3-4-5`. An even length is not printed in this file. For thinking, take the list `1-2-3-4` and the same loop. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. In `fast != null && fast.next != null`, why is the second condition not looked at when the first is false?
+
+:::answer
+Start from `fast != null && fast.next != null`. The line for two steps is `fast = fast.next.next`. The second `next` is the node after that. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. On four nodes `1-2-3-4`, why does this loop stop `slow` on `3` and not on `2`?
+
+:::answer
+Start from `1-2-3-4`, `slow`, `3`, `2`. An even length is not printed in this file. For thinking, take the list `1-2-3-4` and the same loop. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

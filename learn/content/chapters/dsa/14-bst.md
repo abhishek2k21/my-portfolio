@@ -165,7 +165,7 @@ public class BstDemo {
         inorder(n.right, sb);
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         BstNode root = null;
         int[] values = {5, 2, 8, 1};
         for (int v : values) root = insert(root, v);
@@ -452,15 +452,57 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 5. [Kth Smallest Element in a BST](https://leetcode.com/problems/kth-smallest-element-in-a-bst/). Inorder `O(h + k)` ruk sakta hai. Poora walk `O(n)`.
 6. [Lowest Common Ancestor of a BST](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/). Split point `O(h)`. Dono left hon to left jao. Ek left ek right hon to yahi node.
 7. [Convert Sorted Array to Binary Search Tree](https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree/). Beech ko root banao. Time `O(n)`, height `O(log n)`.
+## Summary
+
+- **1. The order rule.** Har node pe wahi rule hota hai, sirf root pe nahi.
+- **2. Insert and search.** Insert ek walk hai jo null tak jaati hai, aur null ki jagah naya node bana deti hai.
+- **3. Inorder and minimum.** Inorder wahi walk hai jo pichhle chapter mein thi: pehle left, phir node, phir right.
+- **4. Delete.** Insert aur search ke baad teesra kaam delete hai.
+- chhota key left jaata hai. Jo chhota nahi, woh right jaata hai. Rule har node pe hai, sirf root pe nahi. Pehla insert root ban kar rehta hai.
+- leaf ki jagah null. Ek child upar aa jaata hai. Do children pe right ka minimum value copy hoti hai, phir woh successor delete hota hai. Missing key line nahi badalti. Time `O(h)`.
 ## Practice Questions
 
 1. `5, 2, 8, 1` insert ke baad 8 kis node ka child hai, aur kyun?
+
+:::answer
+`5, 2, 8, 1` se shuru karo. Order rule left aur right ko kaise baantta hai? Insert aur search us rule pe neeche kaise chalte hain, aur missing key pe false kahan se aata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. Search 3 false deta hai. Walk kaun se nodes ko dekhti hai, aur kahan rukti hai?
+
+:::answer
+Sawal ke sample se shuru karo. Is chapter mein do chhote trees hain, dono insert se bante hain. Pehla tree keys `5, 2, 8, 1` se banta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. Search 5 true kis node pe milta hai? Kya walk 1 tak jaati hai?
+
+:::answer
+Sawal ke sample se shuru karo. Search bhi neeche chalti hai, lekin naya node nahi banati. `search(root, 8)` root 5 pe 8 ko chhota nahi paati, right jaati hai, 8 milta hai, true. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. Agar insert order `1, 2, 5, 8` ho, to root kaun hoga, aur inorder kya hoga?
+
+:::answer
+`1, 2, 5, 8` se shuru karo. Root pehle insert se banta hai aur baad ke insert use hataate nahi. Pehli file mein pehla number 5 hai, isliye root 5 rehta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `BstMin` ki pehli line 1 kyun hai jab root 7 hai?
+
+:::answer
+`BstMin` se shuru karo. Root pehle insert se banta hai aur baad ke insert use hataate nahi. Pehli file mein pehla number 5 hai, isliye root 5 rehta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. Is code mein barabar key left jayegi ya right? Kaun si line yeh faisla karti hai?
+
+:::answer
+Sawal ke sample se shuru karo. Backend mein yahi idea index ka cousin hai. Chhota id left partition mein, bada id right partition mein. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. Inorder BST pe sorted kyun hota hai, jab pichhle chapter mein sorted nahi tha?
+
+:::answer
+Sawal ke sample se shuru karo. Agar tree BST na ho, yahi method sorted line nahi deti. Interview mein jab koi kahe "inorder sorted hota hai", us sawal ka poora jawab yeh hai: BST pe hota hai, kyunki chhota left mein hai aur bada right mein. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

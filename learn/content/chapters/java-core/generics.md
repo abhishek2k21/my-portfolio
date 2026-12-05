@@ -256,15 +256,56 @@ Wildcard `?` ka matlab hai "koi type, jiska naam main nahi le raha". `List<?>` e
 
 > Yaad rakho: Box<T> type ka wada compiler check karta hai. new T() erasure ki wajah se nahi banta. Bound mein extends likhte hain, chahe seema ek interface ho.
 
+## Summary
+
+- **1. Why generics.** Generics se pehle collections `Object` rakhte the.
+- **2. A generic class.** Class ke naam ke baad `<T>` likhte hi class ke andar `T` ek type ki tarah chalta hai.
+- **3. Bounds.** `<T extends Comparable<T>>` ka matlab hai: `T` aisa type ho jo apne jaise type se compare ho sake.
+- Box<T> type ka wada compiler check karta hai. new T() erasure ki wajah se nahi banta. Bound mein extends likhte hain, chahe seema ek interface ho.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. Raw `Box` type ke saath `get` ka type kyun kho jaata hai? Galat cast runtime pe kya exception deti hai?
+
+:::answer
+`Box`, `get` se shuru karo. JVM ko runtime pe `Box<String>` aur `Box<Integer>` aksar ek hi `Box` dikhte hain. Compiler brackets ka use karke galat assignment rokta hai, phir bytecode mein woh extra type hata deta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `Box<String>` ko `Box<Object>` ki jagah pass karna compiler kyun rokta hai?
+
+:::answer
+`Box<String>`, `Box<Object>` se shuru karo. `Box<String>` ko `Box<Object>` ki jagah nahi diya ja sakta. Dono ka rishta "String ek Object hai" se aage nahi badhta. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `BoxDemo` mein `name.get()` `Abhishek` kyun deta hai, aur `score` ke `10` ko `Integer` kaun banata hai?
+
+:::answer
+`BoxDemo`, `name.get()`, `Abhishek`, `score` se shuru karo. public class BoxDemo { public static void main(String[] args) { // same Box class, two different type arguments Box<String> name = new Box<>("Abhishek"); Box<Integer> score = new Box<>(10); System.out.println(name.get()); System.out.println(score.get()); } } ``` Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. Diamond `new Box<>("Abhishek")` baayi side ke type ko kaise padhta hai? Khaali `Box` bina brackets ke kya ban jaata hai?
+
+:::answer
+`new Box<>("Abhishek")`, `Box` se shuru karo. `new Box<>("Abhishek")` mein dahine side brackets khaali hain. Compiler baayi side se `String` padh leta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `new T()` generic class ke andar compile kyun nahi hota? `Box` naya value kaise paata hai?
+
+:::answer
+`new T()`, `Box` se shuru karo. Yeh line generic class ke andar allowed nahi hai. `Box` is problem se bachi hai, kyunki woh naya `T` banati hi nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. Bound mein `Comparable` interface hai, phir bhi `extends` kyun likha hai? `bigger(3, 8)` `8` kyun deta hai?
+
+:::answer
+`Comparable`, `extends`, `bigger(3, 8)`, `8` se shuru karo. `<T extends Comparable<T>>` ka matlab hai: `T` aisa type ho jo apne jaise type se compare ho sake. Generic bound mein phir bhi `extends` likhte hain, `implements` nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. `"java"` aur `"jdk"` mein `bigger` `"jdk"` kyun chunta hai? `compareTo` pehla alag character kahan dekhta hai?
+
+:::answer
+`"java"`, `"jdk"`, `bigger`, `"jdk"` se shuru karo. `bigger(3, 8)` mein `3` aur `8` `Integer` ban jaate hain, kyunki `Integer` `Comparable<Integer>` hai. `3.compareTo(8)` negative hai, isliye method `8` return karta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

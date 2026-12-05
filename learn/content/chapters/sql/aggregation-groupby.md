@@ -474,15 +474,57 @@ Group ki condition `WHERE` mein hai to error `misuse of aggregate: SUM()` aata h
 
 > Yaad rakho: `COUNT(*)` rows ginnta hai, `COUNT(column)` NULL chhodta hai. `SUM` aur `AVG` NULL ko zero nahi maante. `WHERE` pehle rows kaatta hai. `HAVING` baad mein groups kaatta hai. `SUM` `WHERE` mein nahi likhte.
 
+## Summary
+
+- **1. COUNT, SUM, AVG, MIN, and MAX.** Teen roop hain, aur teenon ka matlab alag hai.
+- **2. GROUP BY.** `GROUP BY` rows ko groups mein baantta hai.
+- **3. WHERE before the group, HAVING after.** Jo row yahan girti hai, woh kisi bucket mein nahi jaati, aur uska amount kisi `SUM` mein nahi jaata.
+- **4. What the SELECT list may hold.** Jab `GROUP BY` ho, to list mein sirf woh columns hon jo `GROUP BY` mein hain, ya aggregate hon.
+- **5. Logical order of a grouped query.** Logical order yeh hai: `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `DISTINCT`, `ORDER BY`, `LIMIT`.
+- `COUNT(*)` rows ginnta hai, `COUNT(column)` NULL chhodta hai. `SUM` aur `AVG` NULL ko zero nahi maante. `WHERE` pehle rows kaatta hai. `HAVING` baad mein groups kaatta hai. `SUM` `WHERE` mein nahi likhte.
 ## Practice Questions
 
 1. `pay` mein chaar rows hain. `COUNT(*)` 4 kyun hai aur `COUNT(amount)` 3 kyun hai? Kaun si row farak banati hai?
+
+:::answer
+`pay`, `COUNT(*)`, `COUNT(amount)` se shuru karo. `COUNT(*)`, `COUNT(amount)`, aur `COUNT(DISTINCT user_name)` ek hi table pe alag kyun hain? `SUM`, `AVG`, `MIN`, aur `MAX` NULL ko kyun chhodte hain, aur 200 ko 3 se baantne pe `ROUND` 66.67 kyun dikhata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `SUM(amount)` 200 kyun hai? `AVG` 50 kyun nahi hai, aur `ROUND` 66.67 kyun dikhata hai?
+
+:::answer
+`SUM(amount)`, `AVG`, `ROUND` se shuru karo. `COUNT(*)`, `COUNT(amount)`, aur `COUNT(DISTINCT user_name)` ek hi table pe alag kyun hain? `SUM`, `AVG`, `MIN`, aur `MAX` NULL ko kyun chhodte hain, aur 200 ko 3 se baantne pe `ROUND` 66.67 kyun dikhata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `MIN(amount)` 40 kyun hai, NULL kyun nahi? `MAX` 100 kyun hai?
+
+:::answer
+`MIN(amount)`, `MAX` se shuru karo. `COUNT(*)`, `COUNT(amount)`, aur `COUNT(DISTINCT user_name)` ek hi table pe alag kyun hain? `SUM`, `AVG`, `MIN`, aur `MAX` NULL ko kyun chhodte hain, aur 200 ko 3 se baantne pe `ROUND` 66.67 kyun dikhata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. Pehli grouped query mein Delhi ka `n` 2 hai. `WHERE amount >= 50` ke baad Delhi ka `n` 1 kyun ho jaata hai?
+
+:::answer
+`n`, `WHERE amount >= 50`, `n` se shuru karo. `COUNT(*)`, `COUNT(amount)`, aur `COUNT(DISTINCT user_name)` ek hi table pe alag kyun hain? `SUM`, `AVG`, `MIN`, aur `MAX` NULL ko kyun chhodte hain, aur 200 ko 3 se baantne pe `ROUND` 66.67 kyun dikhata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. Dono cities ka `SUM` 100 hai. `HAVING SUM(amount) >= 100` dono ko kyun rakhta hai?
+
+:::answer
+`SUM`, `HAVING SUM(amount) >= 100` se shuru karo. `COUNT(*)`, `COUNT(amount)`, aur `COUNT(DISTINCT user_name)` ek hi table pe alag kyun hain? `SUM`, `AVG`, `MIN`, aur `MAX` NULL ko kyun chhodte hain, aur 200 ko 3 se baantne pe `ROUND` 66.67 kyun dikhata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `WHERE SUM(amount) >= 100` success script mein kyun nahi hai? SQLite ka error text kya hai?
+
+:::answer
+`WHERE SUM(amount) >= 100` se shuru karo. `WHERE SUM(amount) >= 100` likhna galat jagah hai. `WHERE` tab chalta hai jab groups abhi bane hi nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. `GROUP BY city` ke saath `SELECT` mein `user_name` kyun dangerous hai, chahe SQLite ek naam dikha de?
+
+:::answer
+`GROUP BY city`, `SELECT`, `user_name` se shuru karo. `COUNT(*)`, `COUNT(amount)`, aur `COUNT(DISTINCT user_name)` ek hi table pe alag kyun hain? `SUM`, `AVG`, `MIN`, aur `MAX` NULL ko kyun chhodte hain, aur 200 ko 3 se baantne pe `ROUND` 66.67 kyun dikhata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

@@ -158,7 +158,7 @@ public class TrieDemo {
         return true;
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         TrieNode root = new TrieNode();
         insert(root, "cat");
         insert(root, "car");
@@ -329,15 +329,56 @@ The problems below are public, and they have this chapter's shape. The link open
 5. [Longest Word in Dictionary](https://leetcode.com/problems/longest-word-in-dictionary/). Every prefix must also be a word. On a tie, take the lexicographically smaller one.
 6. [Map Sum Pairs](https://leetcode.com/problems/map-sum-pairs/). Insert of a value is `O(L)`. The prefix sum is a walk below, or a running sum on the node.
 7. [Design Add and Search Words](https://leetcode.com/problems/design-add-and-search-words-data-structure/). A dot can be any letter. The worst branch looks like `O(26^L)`. A normal word is `O(L)`.
+## Summary
+
+- **1. A tree of letters.** `TrieNode[] next = new TrieNode[26]` and `boolean end`.
+- **2. Search versus prefix.** The walk is like insert, with this difference: a missing child does not build a new node.
+- **3. Count under a prefix.** The second file inserts three words: `cat`, `car`, and `dog`.
+- Read the trace again, including the empty input and the one-item case.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. Which part do `cat` and `car` share in the trie, and on which nodes is `end` true?
+
+:::answer
+Start from `cat`, `car`, `end`. A trie is a tree in which every step is one letter. Words that start with the same letters share that path in the tree. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Why is the index of `'c' - 'a'` equal to `2`? What is the index of `a`?
+
+:::answer
+Start from `'c' - 'a'`, `2`, `a`. The index of `a` is `0`, the index of `b` is `1`, and the index of `c` is `2`. A capital letter does not land directly in this array. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Why is `search("ca")` false when the nodes for both `c` and `a` exist?
+
+:::answer
+Start from `search("ca")`, `c`, `a`. The false end mark in the middle is useful later. Search will ask "did a word end here?" A prefix question will ask "did the nodes exist up to here?" Both questions start with the same walk and split on the last line. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why is `starts("ca")` true, and why is `starts("dog")` false in the first file?
+
+:::answer
+Start from `starts("ca")`, `starts("dog")`. The first file shows `ca` as false in search and true in starts. The second file counts the two words under that same `ca`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Which three words does PrefixCount insert? What are the counts for `ca`, `d`, and `z`?
+
+:::answer
+Start from `ca`, `d`, `z`. The first file shows `ca` as false in search and true in starts. The second file counts the two words under that same `ca`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. What does `countEnds` do on a null node, and which number does a node with `end == false` start from?
+
+:::answer
+Start from `countEnds`, `end == false`. The walk is like insert, with this difference: a missing child does not build a new node. If `cur.next[c]` is null, the method returns `false` at once. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. If the word `ca` is also inserted, what does the count for the prefix `ca` change from `2` into, and why?
+
+:::answer
+Start from `ca`, `ca`, `2`. `countEnds` also counts the node you are standing on, if its `end` is true. That is why a whole word that equals the prefix is included in the count. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

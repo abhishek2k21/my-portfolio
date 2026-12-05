@@ -322,15 +322,56 @@ The first line belongs to `for`. The second line belongs to `while`. `sum` and `
 
 A system like Swiggy's could walk a line of orders with `for` when the count is known, and count remaining orders with `while` until none are left. The loop stops because the condition becomes false. A missing update is how a delivery counter would spin forever.
 
+## Summary
+
+- **1. Arithmetic operators.** The operators that work on numbers start here.
+- **2. Decisions.** A decision sends the program to a different line.
+- **3. Loops.** A loop repeats the same work while a condition is true.
+- Read the trace again, including the empty input and the one-item case.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. Why does `5 / 2` give `2`? Why does it refuse to round up to `3`?
+
+:::answer
+Start from `5 / 2`, `2`, `3`. Two fits into five two whole times, because `2 * 2 = 4`. That one cannot become part of an `int` result. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Treat `365 / 10` as a discount. How many rupees are truncated, and why?
+
+:::answer
+Start from `365 / 10`. Backend code meets these lines every day. A discount calculation, an age check, and a retry count are all ideas from this chapter. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. What does `17 % 5` give? How does `%` help you catch an even number?
+
+:::answer
+Start from `17 % 5`, `%`. How does an arithmetic operator change a number, and where does integer division drop the fraction? How do `if` and `switch` send the program down a branch? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why can you not put `age = 18` in the condition of an `if`? What does `==` do there?
+
+:::answer
+Start from `age = 18`, `if`, `==`. `if` is a good fit when the condition is a range, such as an age under `18`. When one number has several exact cases, `switch` goes straight to those cases. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. When does `&&` short-circuit and skip the right side? Give one example in your own words.
+
+:::answer
+Start from `&&`. `||` is true when at least one side is true. In `&&`, a false left side means the right side never runs. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. In a `for` that starts `i` at `1`, why do `i <= 5` and `i < 5` run a different number of passes?
+
+:::answer
+Start from `for`, `i`, `1`, `i <= 5`. Two fits into five two whole times, because `2 * 2 = 4`. That one cannot become part of an `int` result. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. Remove `n--` from inside `while (n > 0)`. Why does the loop refuse to stop?
+
+:::answer
+Start from `n--`, `while (n > 0)`. How does an arithmetic operator change a number, and where does integer division drop the fraction? How do `if` and `switch` send the program down a branch? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

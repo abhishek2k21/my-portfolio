@@ -286,15 +286,56 @@ class NotifyTest {
 
 > Yaad rakho: test behaviour pakadta hai. `assertEquals` mein pehle expected, phir actual. `assertThrows` exception ka type pakadta hai. Void fake pe `thenReturn` nahi hota. `verify` batata hai ki `send("saved")` hua. JUnit aur Mockito ke samples is page pe chalte nahi. Unhe Maven ki test dependency chahiye.
 
+## Summary
+
+- **1. Why tests.** Ek baar `main` chala kar `100` dekh lena ek experiment hai.
+- **2. JUnit 5.** JUnit 5 woh library hai jo test methods dhundhti hai aur unhe chalati hai.
+- **3. Mockito.** Use ek `Notifier` chahiye jo message le jaaye.
+- test behaviour pakadta hai. `assertEquals` mein pehle expected, phir actual. `assertThrows` exception ka type pakadta hai. Void fake pe `thenReturn` nahi hota. `verify` batata hai ki `send("saved")` hua. JUnit aur Mockito ke samples is page pe chalte nahi. Unhe Maven ki test dependency chahiye.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `PriceCalculator` ki `main` `100` aur `0` kyun print karti hai, exception kyun nahi?
+
+:::answer
+`PriceCalculator`, `main`, `100`, `0` se shuru karo. Network, database, aur aaj ki date test ko dheela aur jhootha bana dete hain. Price aur quantity do, result bahar aata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. Zero quantity aur negative quantity ka iraada alag kaise hai?
+
+:::answer
+Sawal ke sample se shuru karo. Negative quantity alag iraada hai: woh number nahi, galti hai. `IllegalArgumentException` ka message `"qty"` hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. Test private line ki jagah behaviour ko kyun pakadta hai?
+
+:::answer
+Sawal ke sample se shuru karo. Test behaviour ko kyun pakadta hai, private line ko kyun nahi? JUnit ka `@Test`, `assertEquals`, aur `assertThrows` kya kehte hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `assertEquals` ke pehle argument ko expected kyun kehte hain?
+
+:::answer
+`assertEquals` se shuru karo. Test behaviour ko kyun pakadta hai, private line ko kyun nahi? JUnit ka `@Test`, `assertEquals`, aur `assertThrows` kya kehte hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `assertThrows` tab fail kab hota hai jab function koi number de de?
+
+:::answer
+`assertThrows` se shuru karo. Agar function exception na phenke aur koi number de de, to test laal hota hai. Agar koi doosri exception aaye, jaise `NullPointerException`, to test laal hota hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `ConsoleNotifier` aur `Mockito.mock` dono `Notifier` hain. Test print ki jagah fake kyun chunta hai?
+
+:::answer
+`ConsoleNotifier`, `Mockito.mock`, `Notifier` se shuru karo. Test mein aap doosri implementation de sakte ho. Haath se bhi fake likh sakte ho: ek class jo last message ek field mein rakh le. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. `send` void hai to `when(...).thenReturn` kyun nahi chahiye, aur `verify` kya pakadta hai?
+
+:::answer
+`send`, `when(...).thenReturn`, `verify` se shuru karo. `when(...).thenReturn(...)` tab chahiye jab method koi value deti hai aur aap woh value fake se chahte ho. Void method pe fake pehle se kuch nahi karta. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

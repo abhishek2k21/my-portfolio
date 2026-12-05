@@ -88,7 +88,7 @@ public class FactorialDemo {
         return n * fact(n - 1);
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(fact(5));
         System.out.println(fact(1));
     }
@@ -248,7 +248,7 @@ public class DigitSum {
         return (n % 10) + sum(n / 10);
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(sum(123));
         System.out.println(sum(9));
     }
@@ -288,14 +288,50 @@ The problems below are public, and they have this chapter's shape. The link open
 5. [Pow(x, n)](https://leetcode.com/problems/powx-n/). Halving is `O(log n)`. When `n` is negative, watch `1 / x`, and the smallest int can overflow.
 6. [Generate Parentheses](https://leetcode.com/problems/generate-parentheses/). The calls follow a Catalan shape. The base is the open count and the close count.
 7. [Subsets](https://leetcode.com/problems/subsets/). Each element is take or skip. The time is `O(n * 2^n)` because every subset has to be written.
+## Summary
+
+- **1. Base case.** The base case is the line that does not call again.
+- **2. The call stack.** The frame remembers its own `n`, and it also remembers what to do after the answer arrives.
+- **3. Digit sum.** Digit sum is the same shape, with a different combine.
+- without a base case, recursion does not stop. Each call asks a smaller question and waits on the stack. In a digit sum the last digit is `% 10` and the rest is `/ 10`.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. If the `fact` base case returns `0`, what does `fact(5)` become? Why?
+
+:::answer
+Start from `fact`, `0`, `fact(5)`. Making `n` smaller on every call is also part of stopping. `n - 1` is the path that leads to the door. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. While `fact(4)` is waiting, which values of `n` are alive on the stack?
+
+:::answer
+Start from `fact(4)`, `n`. `fact(5)` cannot multiply until `fact(4)` comes back. This wait does not end until `fact(1)` gives `1` directly. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. If `fact(n)` calls `fact(n)` itself, why does it still not stop even with a base case?
+
+:::answer
+Start from `fact(n)`, `fact(n)`. Making `n` smaller on every call is also part of stopping. `n - 1` is the path that leads to the door. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. On `123`, what do `n % 10` and `n / 10` give? Which call is next?
+
+:::answer
+Start from `123`, `n % 10`, `n / 10`. The frame remembers its own `n`, and it also remembers what to do after the answer arrives. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Why does `sum(9)` not return `9` directly in this code? Why does the final number stay `9` anyway?
+
+:::answer
+Start from `sum(9)`, `9`, `9`. In `fact`, that line is `if (n <= 1) return 1`. When `n` is one or smaller, the method returns `1`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why are the base values `1` and `0` different in factorial recursion and digit-sum recursion?
+
+:::answer
+Start from `1`, `0`. | Operation | Time | Space | Why | | --- | --- | --- | --- | | Factorial recursion | `O(n)` | `O(n)` | One frame per call. | | Factorial loop | `O(n)` | `O(1)` | The same multiply, one frame. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

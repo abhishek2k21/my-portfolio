@@ -422,14 +422,51 @@ When `ON DELETE RESTRICT` fails, the parent row stays. `SET NULL` on a column th
 
 > Keep this: a candidate is minimal. The primary key is the candidate you chose. An alternate key is a remaining candidate. Several NULLs can sit in a `UNIQUE` column, so write `NOT NULL` on a key. While a child remains, `RESTRICT` does not remove the parent.
 
+## Summary
+
+- **1. Super key, candidate key, primary, alternate.** A super key is any set of columns that makes a row unique.
+- **2. NOT NULL, UNIQUE, CHECK, and DEFAULT.** `NOT NULL` means the column must hold a value.
+- **3. Foreign key and ON DELETE CASCADE.** A foreign key means a child column points at a parent key.
+- **4. ON DELETE SET NULL and RESTRICT.** `ON DELETE SET NULL` does not remove the child when the parent is deleted.
+- **5. Composite keys and violations.** A composite key is a key made of two or more columns.
+- a candidate is minimal. The primary key is the candidate you chose. An alternate key is a remaining candidate. Several NULLs can sit in a `UNIQUE` column, so write `NOT NULL` on a key. While a child remains, `RESTRICT` does not remove the parent.
 ## Practice Questions
 
 1. Why is `(id)` a candidate, and why is `(id, code)` a super key but not a candidate?
+
+:::answer
+Start from `(id)`, `(id, code)`. A key is a set of columns that picks one row out from the others. A constraint is a rule the engine stores, before application code runs. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Why is `name` an alternate key? Why is `UNIQUE` alone not enough for a candidate?
+
+:::answer
+Start from `name`, `UNIQUE`. A primary key is the candidate you chose as the identity of the table. `name` is `UNIQUE NOT NULL`, so `name` is a candidate too. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Which value is stored when qty is omitted? Which message appears for qty 0?
+
+:::answer
+Start from the sample in the question. A duplicate primary key and a duplicate `UNIQUE` value both say `UNIQUE constraint failed`. `CHECK` and a foreign key use a different line, covered below. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Which children point at Asha before CASCADE, and which row remains after the delete?
+
+:::answer
+Start from the sample in the question. Before the delete there are three children. Child 10 has pid 1 and qty 2, which is Asha. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. What is pid after `SET NULL`? Why does the delete fail if `pid` is `NOT NULL`?
+
+:::answer
+Start from `SET NULL`, `pid`, `NOT NULL`. A key is a set of columns that picks one row out from the others. A constraint is a rule the engine stores, before application code runs. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why do `RESTRICT` and `NO ACTION` reject a parent delete in ordinary SQLite? Does the parent row stay?
+
+:::answer
+Start from `RESTRICT`, `NO ACTION`. `ON DELETE RESTRICT` and `ON DELETE NO ACTION` do not allow a parent delete while a child still points at that parent. With `PRAGMA foreign_keys = ON`, both reject the delete. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

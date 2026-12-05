@@ -128,7 +128,7 @@ The three chosen meetings are `(1,3)`, `(3,5)`, and `(5,7)`. The one left out is
 ```java ActivityPick.java run
 public class ActivityPick {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[][] a = {{1, 3}, {2, 4}, {3, 5}, {5, 7}};
         int count = 1;
         int end = a[0][1];
@@ -225,7 +225,7 @@ The leftover line is printed so you can see that the rule was able to finish the
 ```java CoinGreedy.java run
 public class CoinGreedy {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] coins = {10, 5, 1};
         int amount = 16;
         int used = 0;
@@ -274,15 +274,56 @@ The problems below are public, and they have this chapter's shape. The link open
 5. [Partition Labels](https://leetcode.com/problems/partition-labels/). The last index of each letter is `O(n)`. Cut when the window reaches that last index.
 6. [Hand of Straights](https://leetcode.com/problems/hand-of-straights/). A sort or a map. Group size `k`. A leftover card is false.
 7. [Assign Cookies](https://leetcode.com/problems/assign-cookies/). Sort both in `O(n log n)`, then two pointers. The smallest child who is satisfied.
+## Summary
+
+- **1. A local rule.** In greedy you do not try the whole future at once.
+- **2. Activities.** The array in the file is `{1, 3}`, `{2, 4}`, `{3, 5}`, `{5, 7}`.
+- **3. Coins.** `CoinGreedy` makes the amount `16` from the coins `10`, `5`, and `1`.
+- greedy is a local rule that does not open a choice again. Keep a rule only when it does not spoil the best answer. A meeting that starts early, and an arbitrary coin set, are both unsafe examples. The two rules in this chapter are safe on their own data.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. Why is `(2,4)` skipped when `(3,5)` is chosen?
+
+:::answer
+Start from `(2,4)`, `(3,5)`. In the previous chapters you were walking a graph. Take the choice that looks best right now by the rule, and do not go back and change it. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Why does `count` not start at `0`?
+
+:::answer
+Start from `count`, `0`. On `10`, `5`, and `1`, largest-first gives the best count. If you break a larger coin into smaller coins, the coin count grows. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. If you replace `>=` with `>`, which meetings fall out?
+
+:::answer
+Start from `>=`, `>`. Picture one meeting room and one cashier. The person with the room does not have to walk the whole calendar every minute. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why does the file not sort the activities? What order does it assume the array is in?
+
+:::answer
+Start from the sample in the question. The array in the file is `{1, 3}`, `{2, 4}`, `{3, 5}`, `{5, 7}`. The end times are `3`, `4`, `5`, and `7`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. How many times are `10`, `5`, and `1` used on `16`? Write the three division steps.
+
+:::answer
+Start from `10`, `5`, `1`, `16`. A coin in the middle can also be used zero times. Picture the amount `23`, with the same coins. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why is the `5` coin used zero times on the amount `23`?
+
+:::answer
+Start from `5`, `23`. A coin in the middle can also be used zero times. Picture the amount `23`, with the same coins. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. On coins `4`, `3`, `1` and the amount `6`, why does largest-first count three coins, when two `3` coins are enough?
+
+:::answer
+Start from `4`, `3`, `1`, `6`. On `10`, `5`, and `1`, largest-first gives the best count. If you break a larger coin into smaller coins, the coin count grows. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

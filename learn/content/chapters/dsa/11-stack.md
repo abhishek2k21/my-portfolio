@@ -86,7 +86,7 @@ public class ValidParens {
         return stack.isEmpty();
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(ok("(())"));
         System.out.println(ok("(()"));
     }
@@ -161,7 +161,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 public class NextGreater {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {2, 1, 3};
         int[] ans = new int[a.length];
         Deque<Integer> stack = new ArrayDeque<>();
@@ -280,15 +280,56 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 5. [Evaluate Reverse Polish Notation](https://leetcode.com/problems/evaluate-reverse-polish-notation/). Ek stack `O(n)`. Operator do pop maangta hai. Divide zero alag se.
 6. [Largest Rectangle in Histogram](https://leetcode.com/problems/largest-rectangle-in-histogram/). Monotonic stack `O(n)`. Sentinel `0` ant mein bache bars nikalta hai.
 7. [Decode String](https://leetcode.com/problems/decode-string/). Stack `O(n)`. Nested `3[a2[c]]` andar se bahar khulta hai.
+## Summary
+
+- **1. Last in first out.** Parentheses is rule pe baithe hain, kyunki sabse baad wala open sabse pehle close hona chahiye.
+- **2. Next greater.** Agle sawal mein stack characters nahi, numbers rakhta hai.
+- **3. Empty stack.**
+- parentheses mein end pe khali stack success hai, aur close aate waqt khali stack failure hai. Next greater mein khali stack ka matlab `-1` hai. `2, 1, 3` ke jawab `3`, `3`, aur `-1` hain.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `(())` mein push aur pop kis order mein hote hain, aur end pe stack khali kyun hai?
+
+:::answer
+`(())` se shuru karo. Parentheses mein `(` push kyun hota hai aur `)` pop kyun hota hai? Next greater element right se scan kyun hota hai, aur chhote candidates stack se kyun girte hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `(()` end pe `false` kyun hai, jabki ek `)` ne pop kar liya?
+
+:::answer
+`(()`, `false`, `)` se shuru karo. | Kaam | Time | Space | Kyun | | --- | --- | --- | --- | | Push, pop, peek | `O(1) amortized` | `O(n)` | Ant pe kaam. | | Valid parentheses | `O(n)` | `O(n)` | Har char ek baar. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. Khali stack pe `)` aaye to `pop` se pehle `isEmpty` kyun dekhte hain?
+
+:::answer
+`)`, `pop`, `isEmpty` se shuru karo. Java mein stack ke liye yeh files `ArrayDeque` use karti hain. `ArrayDeque` ek deque hai, lekin `push` aur `pop` use ek side se stack bana dete hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `2, 1, 3` ko right se scan karo. `3` ka answer `-1` kyun hai, aur woh stack pe kab push hota hai?
+
+:::answer
+`2, 1, 3`, `3`, `-1` se shuru karo. Parentheses mein `(` push kyun hota hai aur `)` pop kyun hota hai? Next greater element right se scan kyun hota hai, aur chhote candidates stack se kyun girte hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. Index `0` pe value `2` aati hai to `1` stack se kyun nikalta hai, aur `3` kyun reh jaata hai?
+
+:::answer
+`0`, `2`, `1`, `3` se shuru karo. Parentheses mein `(` push kyun hota hai aur `)` pop kyun hota hai? Next greater element right se scan kyun hota hai, aur chhote candidates stack se kyun girte hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `<=` barabar candidate ko bhi kyun hataata hai, jabki sample mein barabar numbers hain hi nahi?
+
+:::answer
+`<=` se shuru karo. `while` tab tak pop karta hai jab tak stack khali na ho aur upar wala number `a[i]` se chhota ya barabar ho. `<=` ka matlab hai yeh candidate strictly bada nahi hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. Parentheses ka khali stack aur next greater ka khali stack same shabd hokar bhi alag faisla kyun dete hain?
+
+:::answer
+Sawal ke sample se shuru karo. Parentheses mein `(` push kyun hota hai aur `)` pop kyun hota hai? Next greater element right se scan kyun hota hai, aur chhote candidates stack se kyun girte hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

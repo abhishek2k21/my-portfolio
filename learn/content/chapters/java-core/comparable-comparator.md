@@ -266,14 +266,50 @@ Comparator ke saath wahi salah hai. Jo comparator aap `TreeSet` ke constructor m
 
 > Yaad rakho: Comparable class ke andar ek natural order hai. Comparator bahar se doosra order hai. TreeSet zero compare ko duplicate maanta hai.
 
+## Summary
+
+- **1. Comparable.** `Comparable<Product>` ka matlab hai: is class ka ek natural order hai, aur woh `compareTo` mein likha hai.
+- **2. Comparator.** Kal teesra screen weight se sort maange, to teesra comparator likhoge.
+- **3. Sorted sets.** `TreeSet` ek set hai jo items ko sorted rakhta hai.
+- Comparable class ke andar ek natural order hai. Comparator bahar se doosra order hai. TreeSet zero compare ko duplicate maanta hai.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `compareTo` negative, zero, aur positive hone ka matlab kya hai? Book aur pen ki price pe sign kya hoga?
+
+:::answer
+`compareTo` se shuru karo. Price wale order mein book 10 aur pen 20 hain. Book se pen ko compare karo to negative aana chahiye, kyunki 10 chhota hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `Integer.compare` ko minus se better kyun maana gaya, jab sample ki prices chhoti hain?
+
+:::answer
+`Integer.compare` se shuru karo. `Integer.compare(this.price, other.price)` yeh sign sahi deta hai. `this.price - other.price` chhoti prices pe aksar chal jaata hai, lekin bade `int` pe subtraction overflow kar sakta hai aur sign ulta ho sakta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. Pehli output line `book` kyun hai? Doosri line `apple` kyun hai? List nayi banti hai ya wahi reorder hoti hai?
+
+:::answer
+`book`, `apple` se shuru karo. `Collections.sort` list ko usi jagah reorder karta hai. Pen wahi object rehta hai, uski jagah badalti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `Collections.sort(items)` comparator kyun nahi maangta, aur `items.sort(...)` kyun maangta hai?
+
+:::answer
+`Collections.sort(items)`, `items.sort(...)` se shuru karo. `Collections.sort(items)` bina comparator ke natural order maangta hai, isliye `Product` ko `Comparable` hona pada. Doosra sort pehle wale order ko mita deta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `ScoreSet` mein `add(40)` do baar hai aur `size` 2 kyun hai? `first` 10 kyun hai jab 40 pehle add hua?
+
+:::answer
+`ScoreSet`, `add(40)`, `size`, `first` se shuru karo. Integer ka natural order number line hai. `add(40)` pehli baar set mein 40 rakhta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. Do products ki price same ho aur naam alag, to list sort aur `TreeSet` alag vyavhaar kyun karte hain?
+
+:::answer
+`TreeSet` se shuru karo. `compareTo` zero de to `equals` bhi true ho, aur `equals` true ho to `compareTo` zero ho. Ise lightly samjho: order ka "same" aur object ka "same" ek baat hon. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

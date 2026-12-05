@@ -242,15 +242,56 @@ The variable is `Set<String>`. `main` does not depend on methods that belong onl
 
 > Remember: a list keeps order and a duplicate. A set removes a duplicate. HashSet makes no promise about order. LinkedHashSet keeps the order of the first add. A set of your own object runs on identity until equals and hashCode exist.
 
+## Summary
+
+- **1. The collection idea.** Whatever was `add`ed first stays at the smaller index, until you remove or insert in the middle.
+- **2. List.** An `ArrayList` keeps an array inside, and when that array fills it is copied into a larger array.
+- **3. Set.** `add` picks a bucket from the value's `hashCode`, then uses `equals` inside that bucket to see whether the same value is already there.
+- a list keeps order and a duplicate. A set removes a duplicate. HashSet makes no promise about order. LinkedHashSet keeps the order of the first add. A set of your own object runs on identity until equals and hashCode exist.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. Why is the `Playlist` size 3 when `"Asha"` appears twice? Why does a `List` leave a duplicate in place?
+
+:::answer
+Start from `Playlist`, `"Asha"`, `List`. Whatever was `add`ed first stays at the smaller index, until you remove or insert in the middle. Add the same value twice and the list keeps it twice. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Why is `get(1)` equal to `Raga`? After `remove(0)`, why is `get(0)` `Raga` again, and why is it the second `Asha` only at the next index?
+
+:::answer
+Start from `get(1)`, `Raga`, `remove(0)`, `get(0)`. After three `add` calls the inside is `Asha`, `Raga`, `Asha`. That is the first remaining song, and it is the second `Asha` only after you move one index further. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Does `remove(0)` remove an index or the value `"0"`? Why is this difference larger on a `List<Integer>`?
+
+:::answer
+Start from `remove(0)`, `"0"`, `List<Integer>`. `remove(0)` is an int, so it is an index. `remove("Asha")` is an object, so the first matching value is removed. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why should `LinkedList` stay off the default path for an everyday playlist or an order list?
+
+:::answer
+Start from `LinkedList`. First the idea of `List` and `Set`, without a long class. Then `ArrayList`: `add`, `get`, `remove`, and the reason `LinkedList` is the wrong default for an everyday list. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. In `Tags`, `add("java")` happens twice and the size is 2. Why? What does `contains("sql")` ask?
+
+:::answer
+Start from `Tags`, `add("java")`, `contains("sql")`. Add the same value a second time and the set stays as it was, and `add` returns false. In `Tags`, `"java"` arrives twice and the size is 2, because the second `"java"` never became a new item. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. If this were a `HashSet`, what would stay the same for size and `contains`, and why would the order of the `String.join` line have no promise?
+
+:::answer
+Start from `HashSet`, `contains`, `String.join`. The third line shows the order: `java` first, then `sql`. With a `HashSet` the first two lines would stay the same, and the order of the third line would have no promise. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. Why would a `UpiHandle` without `equals` and `hashCode` keep size 2 for the same text?
+
+:::answer
+Start from `UpiHandle`, `equals`, `hashCode`. Your own class runs on identity until it has this contract. Picture a `UpiHandle` that holds only a `String value`, and you never write `equals` and `hashCode`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

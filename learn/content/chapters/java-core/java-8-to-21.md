@@ -307,15 +307,56 @@ JDK Java 21 rakho. LTS hai, aur is site ke programs usi pe chalte hain. Code mei
 
 > Yaad rakho: Java 8 ne lambda, stream, aur `Optional` diye. Record data ka chhota class hai. Sealed list ko band karta hai. Virtual thread wait wale kaam ke liye halka thread hai. Jo feature aap explain nahi kar sakte, use abhi code mein mat daalo.
 
+## Summary
+
+- **1. Java 8 in one sitting.** Lambda, stream, aur `Optional` pehle ke chapters mein hain.
+- **2. Java 11 to 17.** `var` Java 10 mein aaya, aur logon ne use Java 11 LTS pe pakda.
+- **3. Java 21.** Java 21 se pehle har `Thread` ek platform thread thi, operating system ke thread se judi hui.
+- Java 8 ne lambda, stream, aur `Optional` diye. Record data ka chhota class hai. Sealed list ko band karta hai. Virtual thread wait wale kaam ke liye halka thread hai. Jo feature aap explain nahi kar sakte, use abhi code mein mat daalo.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. Lambda, stream, aur `Optional` kis release ke hain, aur unki poori detail is chapter mein kyun nahi hai?
+
+:::answer
+`Optional` se shuru karo. Lambda, stream, aur `Optional` pehle ke chapters mein hain. Java 8 se pehle ek chhota behaviour pass karne ke liye poori anonymous class likhni padti thi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. Default method purani implementing class ko tootne se kaise bachata hai?
+
+:::answer
+Sawal ke sample se shuru karo. Java 8 se pehle interface mein method ka body nahi hota tha. `List` jaise purane interfaces pe naye methods chahiye the, jaise stream se judi madad. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `var city = "Bengaluru"` ke baad `city` ka type kya hai, aur `var` field pe kyun nahi chalta?
+
+:::answer
+`var city = "Bengaluru"`, `city`, `var` se shuru karo. `var` Java 10 mein aaya, aur logon ne use Java 11 LTS pe pakda. Compiler right side dekh kar type nikaalta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `ModernJava` teesri line `Order[id=A1, total=90]` kyun print karta hai?
+
+:::answer
+`ModernJava`, `Order[id=A1, total=90]` se shuru karo. Switch expression ne purane switch ko ek value bana diya. `case 90 -> 1` ka matlab hai: agar total `90` hai to result `1` hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. Sealed `Result` mein `default` na hone ke baad bhi switch compile kaise ho jaata hai?
+
+:::answer
+`Result`, `default` se shuru karo. Java 8 se aap pehle se kya le chuke ho, aur interface pe default method ka matlab kya hai? Java 11 se 17 ke beech `var`, text block, switch, record, aur sealed type roz ke code mein kaise dikhte hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. `BlockDemo` sirf `hello` kyun print karta hai?
+
+:::answer
+`BlockDemo`, `hello` se shuru karo. `main` khatam ho jaaye aur sirf virtual thread bachi ho, to JVM ruk sakti hai. `join` tab tak wait karta hai jab tak worker print na kar de. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. Virtual thread CPU ke bhaari loop ko tez kyun nahi karta, aur demo mein `join` kyun hai?
+
+:::answer
+`join` se shuru karo. Yeh CPU ke bhaari loop ko tez nahi karta. Agar kaam calculation hai, to virtual thread ka faayda chhota hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

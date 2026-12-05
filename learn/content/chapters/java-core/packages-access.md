@@ -323,15 +323,56 @@ Chunte waqt is order mein socho. Field almost hamesha private. Package ke andar 
 
 > Yaad rakho: package ka naam folder hai, class ka naam file hai. private class tak, default package tak, protected package aur subclass tak, public har us jagah tak jahan class khud dikhti ho.
 
+## Summary
+
+- **1. Packages in Java.** Bina package ke saari classes ek hi unnamed default package mein padti hain.
+- **2. API built-in packages.** `java.lang` Java ki buniyaadi library hai.
+- **3. Organizing your packages.** Apna package ka naam kaam se rakho, company ke slogan se nahi.
+- **4. Access modifiers.** Member sirf usi class ke andar dikhta hai.
+- package ka naam folder hai, class ka naam file hai. private class tak, default package tak, protected package aur subclass tak, public har us jagah tak jahan class khud dikhti ho.
 ## Practice Questions
 
 1. `package shop.orders;` ke baad class file kis folder mein honi chahiye, aur `java` command pe poora naam kya likhoge?
+
+:::answer
+`package shop.orders;`, `java` se shuru karo. Class file ko package ke folder mein hona chahiye, tabhi `java` command use dhoondhti hai. OrderId.java` compiler se kehta hai: `.class` ko is directory ke neeche package wale folder mein likho. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 2. `javac -d . OrderId.java` `-d` ke bina wali compile se alag kya karta hai?
+
+:::answer
+`javac -d . OrderId.java`, `-d` se shuru karo. Bina package ke saari classes ek hi unnamed default package mein padti hain. Chhoti file, jaise `AccessDemo`, seekhne ke liye wahan reh sakti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 3. `OrderId` `String` use karta hai, phir bhi `import` kyun nahi hai? `ArrayList` pe import kyun hoga?
+
+:::answer
+`OrderId`, `String`, `import`, `ArrayList` se shuru karo. `"ORD-17"` print hota hai, phir `startsWith("ORD")` true deta hai, kyunki text usi prefix se shuru hota hai. `String` yahan bina import ke milta hai, kyunki woh `java.lang` mein hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 4. `import java.util.*` `java.util.concurrent` ki class kyun nahi laata?
+
+:::answer
+`import java.util.*`, `java.util.concurrent` se shuru karo. `import java.util.*;` us package ki saari types laata hai, subpackages nahi. Star import se naam ki takkar ho sakti hai jab do packages mein same class naam ho. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 5. `AccessDemo` `secret.code` kyun nahi padh sakta, aur `secret.open()` 7 kyun de sakta hai?
+
+:::answer
+`AccessDemo`, `secret.code`, `secret.open()` se shuru karo. Member sirf usi class ke andar dikhta hai. Doosri class same package mein ho tab bhi `private` field nahi dikhti. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 6. Default access aur `protected` mein farak kya hai jab subclass doosre package mein ho?
+
+:::answer
+`protected` se shuru karo. `Gift` ke paas apna `size` field likha nahi hai. Yeh file ek hi default package mein hai, isliye subclass wala rasta saaf dikhta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
+
 7. Ek file mein public class kaun si hai, `Secret` ya `AccessDemo`, aur file ka naam usse kaise judta hai?
+
+:::answer
+`Secret`, `AccessDemo` se shuru karo. Local variable `code` jaisa access modifier nahi leta. Modifier fields, methods, aur constructors pe lagta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+:::
 
 ## Assignment
 

@@ -246,15 +246,56 @@ Autobox passes through this cache, because autobox is `valueOf`. `Integer a = 10
 
 > Remember this: the Integer cache runs from -128 to 127. Outside that range, == can call two wrappers different, even when the number is the same. For a number, use equals.
 
+## Summary
+
+- **1. Why wrappers.** `Integer age = Integer.valueOf(24)` is an object of that same number.
+- **2. Boxing.** Autoboxing is the conversion in which the compiler turns a primitive into a wrapper.
+- **3. Parsing and cache.** `Integer.parseInt(String)` returns a primitive `int`.
+- Read the trace again, including the empty input and the one-item case.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. Why can `int` not be `null`, and why can `Integer`? Which type is better for an empty age on a form?
+
+:::answer
+Start from `int`, `null`, `Integer`. It has no method, and it cannot be `null`. In many places Java wants an object: a collection, a generic type, and an API that keeps `null` to show "the value is missing." A wrapper class is the object form of that primitive. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Why does `ArrayList<int>` not compile? If you want to keep a number in a list, what type will you write?
+
+:::answer
+Start from `ArrayList<int>`. Collections such as `ArrayList` hold objects. A primitive is not allowed inside a generic type. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Which method does the compiler insert on `Integer boxed = age`? Which method on `int again = boxed`?
+
+:::answer
+Start from `Integer boxed = age`, `int again = boxed`. Autoboxing is the conversion in which the compiler turns a primitive into a wrapper. Unboxing is the reverse: from wrapper to primitive. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why does `UnboxTrap` print `"null unbox"`? Does `String.valueOf(value)` run before that crash, or not?
+
+:::answer
+Start from `UnboxTrap`, `"null unbox"`, `String.valueOf(value)`. The program never reaches `String.valueOf(value)`. The catch catches `NullPointerException` and gives `result` the text `"null unbox"`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. How is the return type of `parseInt` different from `valueOf`? What is built from `"24"` on each?
+
+:::answer
+Start from `parseInt`, `valueOf`, `"24"`. `FormAge` called `parseInt` on the string, then boxed through assignment. You could also have written `Integer.valueOf(typed)` and taken the object directly. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why is `valueOf(127) == valueOf(127)` true, and why is `valueOf(200) == valueOf(200)` false?
+
+:::answer
+Start from `valueOf(127) == valueOf(127)`, `valueOf(200) == valueOf(200)`. Both lines use `==`, which looks at the reference on an `Integer`. 127 is the same object because of the cache. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. Two card amounts are `Integer` and both are 200. Why is comparing them with `==` a bad idea?
+
+:::answer
+Start from `Integer`, `==`. Abhishek, in payment code this trap does direct damage. Two `Integer` objects can both be 200, and `==` can say false. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

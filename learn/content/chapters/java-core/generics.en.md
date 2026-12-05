@@ -255,15 +255,56 @@ The wildcard `?` means "some type, and I am not naming it." `List<?>` is a list 
 
 > Remember: the compiler checks the promise in Box<T>. new T() cannot be built because of erasure. In a bound you write extends, even when the limit is an interface.
 
+## Summary
+
+- **1. Why generics.** Before generics, collections held `Object`.
+- **2. A generic class.** Write `<T>` after the class name and, inside the class, `T` behaves as a type.
+- **3. Bounds.** A bound puts a limit on the type parameter.
+- the compiler checks the promise in Box<T>. new T() cannot be built because of erasure. In a bound you write extends, even when the limit is an interface.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. Why does the type of `get` disappear with a raw `Box`? What exception does a wrong cast throw at runtime?
+
+:::answer
+Start from `get`, `Box`. Generics ask the compiler for a promise about a type. Abhishek, a box that sometimes stores a name and sometimes a score, with no label, falls over later on a bad cast. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. Why does the compiler stop you from passing a `Box<String>` in place of a `Box<Object>`?
+
+:::answer
+Start from `Box<String>`, `Box<Object>`. On this line the compiler does not know that a `String` sits inside. `get` gives you a loose result in the shape of `Object`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. In `BoxDemo`, why does `name.get()` return `Abhishek`, and who turns the `10` in `score` into an `Integer`?
+
+:::answer
+Start from `BoxDemo`, `name.get()`, `Abhishek`, `10`. public class BoxDemo { public static void main(String[] args) { // same Box class, two different type arguments Box<String> name = new Box<>("Abhishek"); Box<Integer> score = new Box<>(10); System.out.println(name.get()); System.out.println(score.get()); } } ``` Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. How does the diamond `new Box<>("Abhishek")` read the type on the left? What does a bare `Box` without brackets become?
+
+:::answer
+Start from `new Box<>("Abhishek")`, `Box`. In `new Box<>("Abhishek")` the brackets on the right are empty. The compiler reads `String` from the left side. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Why does `new T()` fail to compile inside a generic class? How does `Box` receive a new value?
+
+:::answer
+Start from `new T()`, `Box`. This line is not allowed inside a generic class. `Box` avoids the problem because it never builds a new `T`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why is `extends` written when the bound is the `Comparable` interface? Why does `bigger(3, 8)` return `8`?
+
+:::answer
+Start from `extends`, `Comparable`, `bigger(3, 8)`, `8`. First, what happens when a type is lost, and what the compiler checks. Then a generic class, `Box<T>`, and the reason `new T()` is not a simple line. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 7. Why does `bigger` choose `"jdk"` between `"java"` and `"jdk"`? Where does `compareTo` look at the first character that differs?
+
+:::answer
+Start from `bigger`, `"jdk"`, `"java"`, `"jdk"`. In `bigger(3, 8)`, `3` and `8` become `Integer`, because `Integer` is `Comparable<Integer>`. `3.compareTo(8)` is negative, so the method returns `8`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 

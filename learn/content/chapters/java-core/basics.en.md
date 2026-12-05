@@ -479,14 +479,50 @@ Compile this program and run it. Then set `paid` to `false` and run it again. Th
 
 The eight primitive lines and the name line are eight different boxes plus one reference. Changing `paid` changes only the flag. Changing `name` changes only the text. The other boxes keep the values you gave them. That is the whole point of giving each value its own type and its own name.
 
+## Summary
+
+- **1. How a Java program runs.** When the class is `public`, the class name and the file name must match.
+- **2. The JDK, the JRE, and the JVM.** Java's large promise is this: compile once, then run wherever a JVM is present.
+- **3. The first program: class and main.** `public class HelloJava` is the name of a type.
+- **4. Variables.** State the type first, then the name, then the value.
+- **5. Data types.** A primitive type holds the value directly.
 ## Practice Questions
 
 1. What is the difference between a `.java` file and a `.class` file, and which file does the JVM run?
+
+:::answer
+Start from `.java`, `.class`. Java is a language, but your computer does not read a `.java` file directly. Hold those three steps in mind and the later chapters stay much clearer. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 2. You want to write a program on your laptop. Do you need the JDK, or is a JRE enough? Why?
+
+:::answer
+Start from the sample in the question. Java's large promise is this: compile once, then run wherever a JVM is present. People call that promise "write once, run anywhere". Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 3. Why does `int order = 10.5;` fail to compile?
+
+:::answer
+Start from `int order = 10.5;`. In the terminal the commands go in this order. On the run command, write only the class name. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 4. Why is the variable name `2ndOrder` disallowed? Write one legal name.
+
+:::answer
+Start from `2ndOrder`. You can write that file in Notepad, in VS Code, or in IntelliJ. Inside the file there are words Java already understands: `class`, `public`, `static`, `void`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 5. Why are `String city = null` and `String city = ""` different values?
+
+:::answer
+Start from `String city = null`, `String city = ""`. `String` is a class, so it is outside the primitive list. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
+
 6. Why do you leave `.class` off the command `java HelloJava`?
+
+:::answer
+Start from `.class`, `java HelloJava`. It takes the `.class` file and runs those instructions on your operating system. The command `java HelloJava` tells the JVM to start the `main` method of that class. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+:::
 
 ## Assignment
 
