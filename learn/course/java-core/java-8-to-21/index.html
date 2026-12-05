@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <title>Java 8 to 21 Features — Java Core</title>
+  <meta name="description" content="A short map from lambdas to records, switch expressions, text blocks, and virtual threads.">
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">Java Core</p><ol class="chapter-nav"><li><a href="../../../course/java-core/basics/"><span class="num">01</span>Basics</a></li><li><a href="../../../course/java-core/operators-control-flow/"><span class="num">02</span>Operators &amp; Control Flow</a></li><li><a href="../../../course/java-core/arrays/"><span class="num">03</span>Arrays</a></li><li><a href="../../../course/java-core/strings/"><span class="num">04</span>Strings</a></li><li><a href="../../../course/java-core/methods/"><span class="num">05</span>Methods</a></li><li><a href="../../../course/java-core/oop-classes-objects/"><span class="num">06</span>OOP Classes &amp; Objects</a></li><li><a href="../../../course/java-core/oop-inheritance-polymorphism/"><span class="num">07</span>OOP Inheritance &amp; Polymorphism</a></li><li><a href="../../../course/java-core/abstraction-interfaces/"><span class="num">08</span>Abstraction &amp; Interfaces</a></li><li><a href="../../../course/java-core/encapsulation-static-final/"><span class="num">09</span>Encapsulation/Static/Final</a></li><li><a href="../../../course/java-core/packages-access/"><span class="num">10</span>Packages &amp; Access Modifiers</a></li><li><a href="../../../course/java-core/exceptions/"><span class="num">11</span>Exceptions</a></li><li><a href="../../../course/java-core/wrapper-classes/"><span class="num">12</span>Wrapper Classes</a></li><li><a href="../../../course/java-core/generics/"><span class="num">13</span>Generics</a></li><li><a href="../../../course/java-core/collections-list-set/"><span class="num">14</span>Collections List &amp; Set</a></li><li><a href="../../../course/java-core/collections-map/"><span class="num">15</span>Collections Map</a></li><li><a href="../../../course/java-core/comparable-comparator/"><span class="num">16</span>Comparable &amp; Comparator</a></li><li><a href="../../../course/java-core/lambdas-functional/"><span class="num">17</span>Lambdas &amp; Functional Interfaces</a></li><li><a href="../../../course/java-core/streams/"><span class="num">18</span>Streams API</a></li><li><a href="../../../course/java-core/optional-datetime/"><span class="num">19</span>Optional &amp; Date-Time</a></li><li><a href="../../../course/java-core/file-io/"><span class="num">20</span>File IO</a></li><li><a href="../../../course/java-core/multithreading/"><span class="num">21</span>Multithreading</a></li><li><a href="../../../course/java-core/concurrency/"><span class="num">22</span>Concurrency</a></li><li><a href="../../../course/java-core/jvm-memory-gc/"><span class="num">23</span>JVM Memory &amp; GC</a></li><li><a href="../../../course/java-core/java-8-to-21/" aria-current="page"><span class="num">24</span>Java 8 to 21 Features</a></li><li><a href="../../../course/java-core/design-patterns/"><span class="num">25</span>Design Patterns</a></li><li><a href="../../../course/java-core/maven-gradle/"><span class="num">26</span>Maven &amp; Gradle</a></li><li><a href="../../../course/java-core/junit-mockito/"><span class="num">27</span>JUnit &amp; Mockito</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 24 of 27</p>
+      <h1>Java 8 to 21 Features</h1>
+      <p class="lede">A short map from lambdas to records, switch expressions, text blocks, and virtual threads.</p>
+      <ul class="meta">
+        <li>15 min read</li>
+        <li><a class="tag" href="../../../search/?tag=java8">java8</a> <a class="tag" href="../../../search/?tag=records">records</a> <a class="tag" href="../../../search/?tag=virtual-threads">virtual-threads</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#introduction">Introduction</a></li><li><a href="#1-java-8-in-one-sitting">1. Java 8 in one sitting</a><ol><li><a href="#11-lambda-stream-and-optional">1.1 Lambda, stream, and Optional</a></li><li><a href="#12-default-methods-on-interfaces">1.2 Default methods on interfaces</a></li></ol></li><li><a href="#2-java-11-to-17">2. Java 11 to 17</a><ol><li><a href="#21-var-text-blocks-switch">2.1 var, text blocks, switch</a></li><li><a href="#22-records-and-sealed">2.2 records and sealed</a></li></ol></li><li><a href="#3-java-21">3. Java 21</a><ol><li><a href="#31-virtual-threads">3.1 Virtual threads</a></li><li><a href="#32-what-a-beginner-should-actually-use">3.2 What a beginner should actually use</a></li></ol></li><li><a href="#practice-questions">Practice Questions</a></li><li><a href="#assignment">Assignment</a></li><li><a href="#q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="introduction"><a href="#introduction">Introduction</a></h2>
+<p>Java ek hi din mein poori nahi badli. Java 8 ne lambdas, streams, aur <code>Optional</code> diye. Uske baad <code>var</code>, text blocks, switch expressions, records, aur sealed types aaye. Java 21 ne virtual threads ko standard banaya. Yeh chapter har release ka changelog nahi hai. Yeh ek nakshe hai, taaki aap feature ka naam suno to uski jagah timeline pe bata sako.</p>
+<p>Is chapter mein teen sawal hain. Java 8 se aap pehle se kya le chuke ho, aur interface pe default method ka matlab kya hai? Java 11 se 17 ke beech <code>var</code>, text block, switch, record, aur sealed type roz ke code mein kaise dikhte hain? Java 21 ka virtual thread kya hai, aur beginner ko in sab mein se kaun sa tool abhi use karna chahiye?</p>
+<p>Programs Java 21 pe chalte hain aur khatam hote hain. Record aur switch ek file mein hain. Sealed type doosri file mein hai. Text block teesri file mein hai. Virtual thread chauthi file mein hai. Lambda, stream, aur <code>Optional</code> ki poori class yahan dobara nahi hai. Woh pehle ke chapters ka kaam hai. Yahan sirf unki jagah aur unke aas paas ke naye tools hain.</p>
+<p>Backend job ka JDK aksar ek LTS hota hai. Java 17 lambi der raha. Java 21 ab woh LTS hai jise naye projects chunte hain. Is site ke examples Java 21 pe check hue hain. Aap purana blog padhoge to <code>var</code> ko magic samajh loge, ya record ko &quot;sirf ek class&quot; samajh loge. Yeh chapter woh confusion pehle hi hata deta hai.</p>
+<h2 id="1-java-8-in-one-sitting"><a href="#1-java-8-in-one-sitting">1. Java 8 in one sitting</a></h2>
+<h3 id="11-lambda-stream-and-optional"><a href="#11-lambda-stream-and-optional">1.1 Lambda, stream, and Optional</a></h3>
+<p>Lambda, stream, aur <code>Optional</code> pehle ke chapters mein hain. Yahan unhe dobara seekhna nahi hai. Sirf timeline pe unki jagah rakho. Java 8 se pehle ek chhota behaviour pass karne ke liye poori anonymous class likhni padti thi. Lambda ne us behaviour ko ek chhote function jaisa bana diya. <code>PoolDemo</code> mein <code>() -&gt; 21</code> wahi shape hai. Detail us chapter mein hai jahan functional interfaces hain.</p>
+<p>Stream ek collection ke upar pipeline hai: filter, map, collect. Loop galat nahi ho jaata. Stream tab padhta hai jab steps ki line seedhi ho. Agar pipeline padhte waqt aap khud atak jao, to ordinary loop likho. Dono tools aapke paas hain. Java 8 ne stream ko standard library mein rakha, taaki har project apni alag library na dhundhe.</p>
+<p><code>Optional</code> ek box hai jo value rakh sakta hai ya khali ho sakta hai. Woh <code>null</code> ki jagah ek clearly naam wala result hai, jab method &quot;shayad kuch nahi&quot; kehna chahe. Har field ko <code>Optional</code> mat bana dena. Box tab use hota hai jab gayab hona result ka hissa ho. <code>null</code> check, empty box, aur exception, teenon alag iraade hain. Poori pehchaan us chapter mein hai. Yahan yaad itna hai: yeh teeno Java 8 ke hain, Java 21 ke naye chamatkar nahi.</p>
+<p>Java 8 ne <code>java.time</code> bhi diya. Date ka purana <code>Date</code> aur <code>Calendar</code> ab naye code ki pehli choice nahi. Woh bhi pehle ke chapter ka topic hai. Is nakshe mein unhe ek line se yaad rakho, taaki aap &quot;Java 8 matlab sirf lambda&quot; na keh do. Release badi thi. Aapko roz teen cheezein dikhengi: lambda, stream, aur time ki nayi classes.</p>
+<h3 id="12-default-methods-on-interfaces"><a href="#12-default-methods-on-interfaces">1.2 Default methods on interfaces</a></h3>
+<p>Java 8 se pehle interface mein method ka body nahi hota tha. Sirf naam hota tha. Phir library ko ek problem aayi. <code>List</code> jaise purane interfaces pe naye methods chahiye the, jaise stream se judi madad. Agar nayi method bina body ke add hoti, to duniya ki har purani class toot jaati. Default method ne yeh bandh khol diya.</p>
+<p>Default method interface ke andar ek method hai jiske paas body hai, aur uspe <code>default</code> likha hai. Purani class jo interface implement karti hai, bina naye code ke compile rehti hai. Use default body mil jaati hai. Agar class ko alag behaviour chahiye, to woh method override kar deti hai. Naya code todta nahi. Purana code ek samajhdaar default se chalta rehta hai.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>interface Notifier {
+    void send(String message);
+
+    default void sendTwice(String message) {
+        send(message);
+        send(message);
+    }
+}</code></pre></figure>
+<p>Yeh sketch hai, running file nahi. <code>send</code> ab bhi implementer ki zimmedari hai. <code>sendTwice</code> default hai: do baar <code>send</code> bulao. <code>ConsoleNotifier</code> jo sirf <code>send</code> likhe, use <code>sendTwice</code> apne aap mil jaata hai. Yeh inheritance ka naya ped nahi hai. Yeh interface ko aage badhane ka ek safe rasta hai.</p>
+<p>Default method se interface ko ek chhoti utility de sakte ho. Use ek poori class mat bana dena. Fields aur constructor interface ka kaam nahi. Agar state chahiye, to class likho. Default method tab sahi hai jab woh doosri methods ko ek saaf tareeke se jodti hai, aur purane implementers ko majboor nahi karti.</p>
+<h2 id="2-java-11-to-17"><a href="#2-java-11-to-17">2. Java 11 to 17</a></h2>
+<h3 id="21-var-text-blocks-switch"><a href="#21-var-text-blocks-switch">2.1 var, text blocks, switch</a></h3>
+<p><code>var</code> Java 10 mein aaya, aur logon ne use Java 11 LTS pe pakda. Yeh local variable ke liye hai. Compiler right side dekh kar type nikaalta hai. <code>var city = &quot;Bengaluru&quot;</code> ek <code>String</code> hai. Baad mein usi variable mein number nahi daal sakte. <code>var</code> dynamic typing nahi hai. Java phir bhi compile time pe type jaanti hai. Sirf aapne left side pe naam do baar nahi likha.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>var city = &quot;Bengaluru&quot;;</code></pre></figure>
+<p><code>var</code> field pe nahi chalega. Bina initializer ke nahi chalega, kyunki compiler ko dekhna hai value kya hai. Method ke parameter pe nahi likhte. Wahan type ka naam hi contract hai. Local variable tab <code>var</code> se padhta hai jab right side pe type saaf dikhe, jaise <code>new ArrayList&lt;String&gt;()</code>. Agar right side <code>method()</code> hai aur naam se type nahi khulti, to type likh dena behtar hai. Padhne wale ko guess nahi karna chahiye.</p>
+<p>Switch expression ne purane switch ko ek value bana diya. Arrow form mein fall-through nahi hota. <code>case 90 -&gt; 1</code> ka matlab hai: agar total <code>90</code> hai to result <code>1</code> hai. <code>default</code> int ke liye chahiye, kyunki int ki saari values aapne likhi nahi. Neeche wali file record bhi dikhati hai. Record ki poori baat agle subsection mein hai. Yahan switch dekho: <code>90</code> band <code>1</code> banta hai, aur program teen line print karta hai.</p>
+<p>Text block Java 15 ka hai. Teen double quotes se multi-line string likhte ho. Opening <code>&quot;&quot;&quot;</code> usi line pe khatam hota hai. Text agli line se shuru hota hai. Closing quotes indentation batati hain. <code>strip</code> aage piche ka whitespace hata deta hai, isliye beech ki newline print mein extra khali line nahi banati. Poori running file is chapter ki teesri file hai. Pehle switch wali file akeli apna output dikhaye, phir sealed, phir text block. Shape abhi yaad rakho.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>String text = &quot;&quot;&quot;
+        hello
+        &quot;&quot;&quot;;</code></pre></figure>
+<figure class="code"><figcaption><span>ModernJava.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ModernJava {
+    <span class="tok-k">record</span> Order(String id, <span class="tok-k">int</span> total) {}
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Record plus a switch expression. 90 lands in band 1.</span>
+        Order order = <span class="tok-k">new</span> Order(<span class="tok-s">&quot;A1&quot;</span>, <span class="tok-n">90</span>);
+        <span class="tok-k">int</span> band = <span class="tok-k">switch</span> (order.total()) {
+            <span class="tok-k">case</span> <span class="tok-n">90</span> -&gt; <span class="tok-n">1</span>;
+            <span class="tok-k">case</span> <span class="tok-n">100</span> -&gt; <span class="tok-n">2</span>;
+            <span class="tok-k">default</span> -&gt; <span class="tok-n">0</span>;
+        };
+        System.out.println(order.id());
+        System.out.println(band);
+        System.out.println(order);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>A1
+1
+Order[id=A1, total=90]</code></pre></figure>
+<p>Pehli line record ka <code>id()</code> hai. Getter ka purana naam <code>getId</code> yahan nahi hai. Record accessor component ka naam hota hai, parentheses ke saath. Doosri line switch ka result hai. <code>90</code> case <code>1</code> deta hai. <code>100</code> hota to <code>2</code> hota. Koi aur total hota to <code>0</code> hota. Teesri line record ka <code>toString</code> hai. Compiler yeh shape khud banata hai: <code>Order[id=A1, total=90]</code>. Aapne <code>toString</code> likha nahi.</p>
+<p><code>Order</code> is file ke andar nested record hai. Chhoti misaal ke liye yeh kaafi hai. Badi service mein record aksar apni file mein hota hai. Fields <code>id</code> aur <code>total</code> constructor se aate hain. <code>new Order(&quot;A1&quot;, 90)</code> wahi order hai. Baad mein total badalne ka setter nahi milta. Record data ko pakad ke rakhta hai. Badlaav chahiye to naya record banao.</p>
+<h3 id="22-records-and-sealed"><a href="#22-records-and-sealed">2.2 records and sealed</a></h3>
+<p>Record ek class hai jiska kaam data rakhna hai. Java 16 se yeh standard hai. Compiler constructor, accessors, <code>equals</code>, <code>hashCode</code>, aur <code>toString</code> bana deta hai. Aap yeh sab haath se likh sakte ho, aur likhte waqt ek field bhool sakte ho. Record mein component list hi contract hai. <code>Order</code> ke do components hain, isliye barabari bhi un do pe hoti hai. Do orders tab equal hain jab id aur total dono match karein.</p>
+<p>Record tab chuno jab object ek value hai: id, total, naam, page number. Record mat chuno jab object ka behaviour bada hai, ya fields method ke dauran badalti rehti hain. Entity jisme aap status update karte ho, ordinary class reh sakti hai. Record ko &quot;har class ki jagah&quot; mat laga dena. Woh form hai, naya OOP nahi.</p>
+<p>Sealed type Java 17 ka hai. <code>sealed</code> kehta hai: is type ko sirf yeh classes implement kar sakti hain. <code>permits</code> unka naam likhta hai. <code>Result</code> sirf <code>Ok</code> ya <code>Err</code> ho sakta hai. Koi teesri class doosri file mein <code>implements Result</code> nahi likh sakti. Compiler list jaanta hai. Yahi list switch ko poora hone deti hai.</p>
+<p>Neeche wale switch mein <code>case Ok ok</code> ek pattern hai. Yeh pattern matching switch Java 21 mein standard hai. Sealed ka idea 17 ka hai. Pattern wala switch is course ke JDK 21 pe bina preview flag ke chalta hai. Isliye file yahan hai. <code>Ok</code> ke andar <code>value()</code> milta hai. <code>Err</code> ke andar message hota, lekin is run mein result <code>Ok(7)</code> hai, isliye message wali line chalti nahi.</p>
+<figure class="code"><figcaption><span>SealedDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SealedDemo {
+    <span class="tok-k">sealed</span> <span class="tok-k">interface</span> Result <span class="tok-k">permits</span> Ok, Err {}
+
+    <span class="tok-k">record</span> Ok(<span class="tok-k">int</span> value) <span class="tok-k">implements</span> Result {}
+
+    <span class="tok-k">record</span> Err(String message) <span class="tok-k">implements</span> Result {}
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Sealed switch knows Ok and Err. This value is Ok.</span>
+        Result result = <span class="tok-k">new</span> Ok(<span class="tok-n">7</span>);
+        String kind = <span class="tok-k">switch</span> (result) {
+            <span class="tok-k">case</span> Ok ok -&gt; <span class="tok-s">&quot;ok &quot;</span> + ok.value();
+            <span class="tok-k">case</span> Err err -&gt; <span class="tok-s">&quot;err&quot;</span>;
+        };
+        System.out.println(kind);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>ok 7</code></pre></figure>
+<p>Output <code>ok 7</code> hai. <code>7</code> record ke andar ka value hai. Switch ne <code>Ok</code> pehchana, uske component ko <code>ok</code> naam diya, aur string jod di. <code>default</code> yahan nahi hai, kyunki <code>permits</code> mein sirf do naam hain aur dono cases likhe hain. Agar kal aap <code>permits</code> mein teesra type jodoge, to yeh switch tab tak compile nahi hoga jab tak aap teesra case na likho. Yahi sealed ka faayda hai. Gayab case chup chap <code>default</code> mein nahi girta.</p>
+<p>Text block wapas. Section 2.1 mein shape thi. Ab poori file chalti hai. Yeh is chapter ka teesra running program hai. String mein <code>hello</code> hai. <code>strip</code> kinaare ka whitespace hata deta hai. <code>println</code> ek line likhta hai.</p>
+<figure class="code"><figcaption><span>BlockDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BlockDemo {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// strip removes the leftover newline around the text block.</span>
+        String text = <span class="tok-s">&quot;&quot;&quot;
+                hello
+                &quot;&quot;&quot;</span>;
+        System.out.println(text.strip());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>hello</code></pre></figure>
+<p>Agar <code>strip</code> hata doge, to text block ke end ki newline <code>println</code> ki newline ke saath milkar ek khali line bana sakti hai. Is file mein <code>strip</code> hai, isliye output sirf <code>hello</code> hai. Text block tab use karo jab string sach mein kai lines ki ho, jaise ek chhota SQL ya ek sample JSON. Ek word ke liye ordinary quotes hi saaf hain. Yahan <code>hello</code> sirf shape dikhane ke liye hai.</p>
+<h2 id="3-java-21"><a href="#3-java-21">3. Java 21</a></h2>
+<h3 id="31-virtual-threads"><a href="#31-virtual-threads">3.1 Virtual threads</a></h3>
+<p>Java 21 se pehle har <code>Thread</code> ek platform thread thi, operating system ke thread se judi hui. Bahut saari requests jo network ka wait karti hain, utni hi OS threads maang leti hain. OS thread mehnga hai. Virtual thread JVM ka halka thread hai. Bahut saare virtual threads kuch platform threads ke upar chalte hain. Jab virtual thread network pe wait karta hai, JVM us thread ko carrier se hata kar usi carrier pe doosra kaam chala sakti hai.</p>
+<p>Yeh CPU ke bhaari loop ko tez nahi karta. Agar kaam calculation hai, to virtual thread ka faayda chhota hai. Faayda tab hai jab kaam ruk kar bahar ka wait karta hai: database, HTTP, file. Web server ki bahut si requests aisi hi hoti hain. Isliye Java 21 ki badi baat virtual threads hain. Ek chhoti file sirf shape dikhati hai. Woh load test nahi hai.</p>
+<p>Virtual thread daemon hota hai. <code>main</code> khatam ho jaaye aur sirf virtual thread bachi ho, to JVM ruk sakti hai. Isliye neeche <code>join</code> hai. <code>join</code> tab tak wait karta hai jab tak worker print na kar de. Order fixed hai: pehle <code>virtual</code>, phir <code>joined</code>. Bina <code>join</code> ke chhoti <code>main</code> kabhi print se pehle khatam ho sakti hai. Demo mein wait zaroori hai.</p>
+<figure class="code"><figcaption><span>VirtualDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> VirtualDemo {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// ofVirtual starts a light thread. join waits until it prints.</span>
+        Thread worker = Thread.ofVirtual().start(() -&gt; System.out.println(<span class="tok-s">&quot;virtual&quot;</span>));
+        worker.join();
+        System.out.println(<span class="tok-s">&quot;joined&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>virtual
+joined</code></pre></figure>
+<p><code>Thread.ofVirtual().start</code> worker ko chalu karta hai aur <code>Thread</code> reference de deta hai. Lambda ek line print karti hai. <code>join</code> uske baad hi <code>main</code> ko aage badhne deta hai. Doosri line <code>main</code> ki hai. Program band ho jaata hai. Pool wale chapter ka <code>ExecutorService</code> ab bhi zaroori hai jab aap rate limit aur queue chahte ho. Virtual thread ka matlab &quot;pool hata do&quot; nahi hai. Matlab yeh hai ki wait karne wala kaam ab sasta thread le sakta hai.</p>
+<p><code>Executors.newVirtualThreadPerTaskExecutor()</code> baad mein padh lena. Har task ko ek virtual thread milta hai. Is page pe ek <code>start</code> kaafi hai. Pehle ordinary thread aur <code>join</code> samajh lo, phir virtual ko &quot;halka thread jo wait pe carrier chhodta hai&quot; kehna seekho. Naam se aage badhne se pehle yeh ek line explain honi chahiye.</p>
+<h3 id="32-what-a-beginner-should-actually-use"><a href="#32-what-a-beginner-should-actually-use">3.2 What a beginner should actually use</a></h3>
+<p>JDK Java 21 rakho. LTS hai, aur is site ke programs usi pe chalte hain. Code mein pehle woh cheezein use karo jinhe aap whiteboard pe ek minute mein samjha sako.</p>
+<ul><li>Data ke chhote packets ke liye record use karo, jaise <code>Order</code>. Badi mutable entity ke liye ordinary class rakho.</li><li>Switch expression use karo jab kuch values ka result chahiye aur fall-through nahi chahiye.</li><li>Text block tab use karo jab string kai lines ki ho. Ek word ke liye ordinary quotes theek hain.</li><li>Lambda aur stream tab use karo jab line seedhi dikhe. Uljha loop mat chhupao.</li><li><code>Optional</code> return tab karo jab value gayab ho sakti hai. Har field pe box mat lagao.</li><li>Virtual thread tab try karo jab aap ordinary thread, <code>join</code>, aur pool pehle se samjhte ho. CPU loop ko virtual banakar tez mat samajhna.</li><li>Preview flag wale features chhod do jab tak team unhe lena na maane. Interview mein standard feature batao.</li></ul>
+<blockquote><p>Yaad rakho: Java 8 ne lambda, stream, aur <code>Optional</code> diye. Record data ka chhota class hai. Sealed list ko band karta hai. Virtual thread wait wale kaam ke liye halka thread hai. Jo feature aap explain nahi kar sakte, use abhi code mein mat daalo.</p></blockquote>
+<h2 id="practice-questions"><a href="#practice-questions">Practice Questions</a></h2>
+<ol><li>Lambda, stream, aur <code>Optional</code> kis release ke hain, aur unki poori detail is chapter mein kyun nahi hai?</li><li>Default method purani implementing class ko tootne se kaise bachata hai?</li><li><code>var city = &quot;Bengaluru&quot;</code> ke baad <code>city</code> ka type kya hai, aur <code>var</code> field pe kyun nahi chalta?</li><li><code>ModernJava</code> teesri line <code>Order[id=A1, total=90]</code> kyun print karta hai?</li><li>Sealed <code>Result</code> mein <code>default</code> na hone ke baad bhi switch compile kaise ho jaata hai?</li><li><code>BlockDemo</code> sirf <code>hello</code> kyun print karta hai?</li><li>Virtual thread CPU ke bhaari loop ko tez kyun nahi karta, aur demo mein <code>join</code> kyun hai?</li></ol>
+<h2 id="assignment"><a href="#assignment">Assignment</a></h2>
+<p><code>BookNote.java</code> likho. Andar ek record <code>Book</code> ho, components <code>String title</code> aur <code>int pages</code>. <code>main</code> mein ek book banao, title <code>&quot;Notes&quot;</code> aur pages <code>120</code>. Ek switch expression pages pe likho: <code>120</code> ho to <code>&quot;short&quot;</code> return karo, <code>300</code> ho to <code>&quot;long&quot;</code>, baaki pe <code>&quot;other&quot;</code>. Pehle title print karo, phir switch ka result, phir book khud.</p>
+<p>Example shape, quotes output mein nahi aayengi:</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Notes
+short
+Book[title=Notes, pages=120]</code></pre></figure>
+<p>Rules:</p>
+<ul><li>Record accessor <code>title()</code> aur <code>pages()</code> use karo. <code>getTitle</code> mat dhundho.</li><li>Switch expression arrow form mein ho, taaki fall-through na ho.</li><li>Virtual thread is assignment mein zaroori nahi. Pehle record aur switch haath se likho.</li><li>Public class ka naam file ke naam se match kare.</li><li>Program teen line de aur khatam ho.</li></ul>
+<p>Bonus: ek text block se <code>&quot;short&quot;</code> ki jagah koi doosri line mat banao. Bonus alag hai. Ek comment mein likho ki <code>Book</code> record Java 16 ka idea hai aur aapka JDK 21 use chalata hai.</p>
+<h2 id="q-and-a"><a href="#q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="q1"><summary>Java 8 se beginner ko kaun se ideas pehle se yaad rakhne hain?</summary><div class="qa__a prose"><p>Lambda ek chhota behaviour hai jo aap method ko de sakte ho. Stream ek pipeline hai collection ke upar. <code>Optional</code> ek box hai jo value rakh sakta hai ya khali ho sakta hai. <code>java.time</code> bhi usi release ki library hai. Poori practice un chapters mein hai. Yahan unhe dobara nahi sikhaya gaya.</p>
+<p>Timeline ka kaam itna hai ki aap inhe Java 21 ka naya chamatkar na samjho. Yeh 2014 ke standard tools hain. Naye code mein inhe tab lo jab sentence seedha ho. Uljha hua loop chhupane ke liye stream mat likho.</p></div></details>
+<details class="qa" id="q2"><summary>Interface pe default method kyun aaya?</summary><div class="qa__a prose"><p>Purane interface pe naya method bina body ke jodoge to har purani class tootegi. Default method ke paas body hoti hai. Jo class override nahi karti, use woh body mil jaati hai. Jo class alag chahti hai, woh override kar leti hai. Library is tarah aage badhti hai.</p>
+<p>Default method state nahi rakhta. Fields aur constructor chahiye to class likho. <code>sendTwice</code> jaise chhote helpers theek hain, kyunki woh <code>send</code> ko do baar bula dete hain. Interface ko ek chhupi hui god class mat bana dena.</p></div></details>
+<details class="qa" id="q3"><summary>var likhne se Java dynamic kyun nahi ban jaata?</summary><div class="qa__a prose"><p><code>var</code> sirf local variable ka left side chhupaata hai. Compiler right side dekh kar type fix kar deta hai. <code>var city = &quot;Bengaluru&quot;</code> ek <code>String</code> hai. Agli line mein number assign karoge to compile error aayega. Type gayab nahi hui. Naam do baar nahi likha.</p>
+<p><code>var</code> field pe nahi chalta, bina value ke nahi chalta, aur parameter pe nahi likha jaata. Wahan padhne wale ko type saaf chahiye. Local jagah pe <code>var</code> tab theek hai jab <code>new</code> se type dikh raha ho. Agar right side dhundhli hai, to type ka naam likh do.</p></div></details>
+<details class="qa" id="q4"><summary>Record ordinary class se alag kya hai?</summary><div class="qa__a prose"><p>Record ke components likhte hi compiler constructor, <code>id()</code> jaise accessors, <code>equals</code>, <code>hashCode</code>, aur <code>toString</code> bana deta hai. <code>ModernJava</code> ki aakhri line <code>Order[id=A1, total=90]</code> yahi generated <code>toString</code> hai. Setter nahi milta. Data badalna ho to naya record banao.</p>
+<p>Record chhote value objects ke liye hai. Jo object apni zindagi mein status badalta hai, use ordinary class rehne do. Har file ko record mat bana dena. <code>equals</code> components pe banta hai, isliye component list ko soch kar chuno. Ek bhooli hui field yahan chhupti nahi, kyunki list hi class ka chehra hai.</p></div></details>
+<details class="qa" id="q5"><summary>Sealed type switch ko kaise poora bana deta hai?</summary><div class="qa__a prose"><p><code>sealed</code> aur <code>permits</code> compiler ko bata dete hain ki <code>Result</code> sirf <code>Ok</code> aur <code>Err</code> hai. Switch un dono cases ko likh de to <code>default</code> ki zaroorat nahi rehti. Teesra type <code>permits</code> ke bina aa hi nahi sakta. <code>SealedDemo</code> <code>Ok(7)</code> pe <code>ok 7</code> print karta hai.</p>
+<p>Pattern wala <code>case Ok ok</code> Java 21 mein standard hai. Sealed type khud Java 17 se standard hai. Is course ka JDK 21 hai, isliye file preview flag ke bina chalti hai. Kal <code>permits</code> mein teesra naam jodoge to switch tab tak nahi chalega jab tak naya case na likho. Gayab case chup chap nahi girta.</p></div></details>
+<details class="qa" id="q6"><summary>Virtual thread aur platform thread mein farak kya hai?</summary><div class="qa__a prose"><p>Platform thread operating system ke thread se juda hai. Bahut saare wait karne wale kaam utne hi OS threads maangte hain, aur woh mehenge hain. Virtual thread JVM ka halka thread hai. Bahut virtual threads kuch carrier platform threads pe chalte hain. Wait pe JVM carrier ko doosre kaam pe laga sakti hai.</p>
+<p>Yeh bhaari calculation ko tez nahi karta. Database aur HTTP jaise wait pe faayda hai. Virtual thread daemon hota hai, isliye <code>VirtualDemo</code> <code>join</code> karta hai. <code>main</code> pehle khatam ho to chhota program print se pehle ruk sakta hai. Output <code>virtual</code> phir <code>joined</code> hai, kyunki wait likha hai. Pool ka idea phir bhi alag hai. Queue aur limit chahiye to <code>ExecutorService</code> yaad rakho.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../jvm-memory-gc/"><span>Previous</span><strong>JVM Memory &amp; GC</strong></a><a class="pager__next" href="../design-patterns/"><span>Next</span><strong>Design Patterns</strong></a></nav>
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

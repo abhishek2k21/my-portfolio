@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <title>Abstraction &amp; Interfaces — Java Core</title>
+  <meta name="description" content="Abstract classes, interfaces, implements, aur interface inheritance.">
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">Java Core</p><ol class="chapter-nav"><li><a href="../../../course/java-core/basics/"><span class="num">01</span>Basics</a></li><li><a href="../../../course/java-core/operators-control-flow/"><span class="num">02</span>Operators &amp; Control Flow</a></li><li><a href="../../../course/java-core/arrays/"><span class="num">03</span>Arrays</a></li><li><a href="../../../course/java-core/strings/"><span class="num">04</span>Strings</a></li><li><a href="../../../course/java-core/methods/"><span class="num">05</span>Methods</a></li><li><a href="../../../course/java-core/oop-classes-objects/"><span class="num">06</span>OOP Classes &amp; Objects</a></li><li><a href="../../../course/java-core/oop-inheritance-polymorphism/"><span class="num">07</span>OOP Inheritance &amp; Polymorphism</a></li><li><a href="../../../course/java-core/abstraction-interfaces/" aria-current="page"><span class="num">08</span>Abstraction &amp; Interfaces</a></li><li><a href="../../../course/java-core/encapsulation-static-final/"><span class="num">09</span>Encapsulation/Static/Final</a></li><li><a href="../../../course/java-core/packages-access/"><span class="num">10</span>Packages &amp; Access Modifiers</a></li><li><a href="../../../course/java-core/exceptions/"><span class="num">11</span>Exceptions</a></li><li><a href="../../../course/java-core/wrapper-classes/"><span class="num">12</span>Wrapper Classes</a></li><li><a href="../../../course/java-core/generics/"><span class="num">13</span>Generics</a></li><li><a href="../../../course/java-core/collections-list-set/"><span class="num">14</span>Collections List &amp; Set</a></li><li><a href="../../../course/java-core/collections-map/"><span class="num">15</span>Collections Map</a></li><li><a href="../../../course/java-core/comparable-comparator/"><span class="num">16</span>Comparable &amp; Comparator</a></li><li><a href="../../../course/java-core/lambdas-functional/"><span class="num">17</span>Lambdas &amp; Functional Interfaces</a></li><li><a href="../../../course/java-core/streams/"><span class="num">18</span>Streams API</a></li><li><a href="../../../course/java-core/optional-datetime/"><span class="num">19</span>Optional &amp; Date-Time</a></li><li><a href="../../../course/java-core/file-io/"><span class="num">20</span>File IO</a></li><li><a href="../../../course/java-core/multithreading/"><span class="num">21</span>Multithreading</a></li><li><a href="../../../course/java-core/concurrency/"><span class="num">22</span>Concurrency</a></li><li><a href="../../../course/java-core/jvm-memory-gc/"><span class="num">23</span>JVM Memory &amp; GC</a></li><li><a href="../../../course/java-core/java-8-to-21/"><span class="num">24</span>Java 8 to 21 Features</a></li><li><a href="../../../course/java-core/design-patterns/"><span class="num">25</span>Design Patterns</a></li><li><a href="../../../course/java-core/maven-gradle/"><span class="num">26</span>Maven &amp; Gradle</a></li><li><a href="../../../course/java-core/junit-mockito/"><span class="num">27</span>JUnit &amp; Mockito</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 8 of 27</p>
+      <h1>Abstraction &amp; Interfaces</h1>
+      <p class="lede">Abstract classes, interfaces, implements, aur interface inheritance.</p>
+      <ul class="meta">
+        <li>17 min read</li>
+        <li><a class="tag" href="../../../search/?tag=abstract">abstract</a> <a class="tag" href="../../../search/?tag=interface">interface</a> <a class="tag" href="../../../search/?tag=implements">implements</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#introduction">Introduction</a></li><li><a href="#1-abstraction">1. Abstraction</a><ol><li><a href="#11-hide-the-how">1.1 Hide the how</a></li><li><a href="#12-abstract-class">1.2 Abstract class</a></li></ol></li><li><a href="#2-interfaces-in-java">2. Interfaces in Java</a><ol><li><a href="#21-interface-methods">2.1 Interface methods</a></li><li><a href="#22-implements">2.2 implements</a></li></ol></li><li><a href="#3-inheritance-in-interfaces">3. Inheritance in interfaces</a><ol><li><a href="#31-interface-extends-interface">3.1 interface extends interface</a></li><li><a href="#32-abstract-class-versus-interface">3.2 Abstract class versus interface</a></li></ol></li><li><a href="#practice-questions">Practice Questions</a></li><li><a href="#assignment">Assignment</a></li><li><a href="#q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="introduction"><a href="#introduction">Introduction</a></h2>
+<p>Abstraction ka seedha matlab hai: jo use karega, usse kaam dikhao, tareeka chhupa do. Abhishek, jab aap UPI se paise bhejte ho, aap bank ke andar ka ledger nahi dekhte. Aap sirf itna kehte ho ki is amount ka charge ho. Java mein yeh idea do tools se likha jaata hai. Ek tool abstract class hai. Doosra tool interface hai.</p>
+<p>Is chapter mein teen sawal hain. Abstract class kis cheez ko adhoora chhod deti hai, aur child class us adhoore method ko kaise poora karti hai? Interface ek contract kaise banata hai, aur <code>implements</code> us contract ko class se kaise jodta hai? Ek interface doosre interface ko extend kare to class pe kitne methods ka bojh aata hai?</p>
+<p>Backend code mein yeh roz ka faisla hai. Order ka handler ko yeh pata hona chahiye ki payment charge ho sakti hai. Us handler ke andar UPI ka rule aur Card ka fee rule copy mat karo. UPI amount ko waise ka waisa charge karta hai. Card us amount pe flat fee jodta hai. Dono ko ek <code>Payment</code> type ke peeche rakhoge to naya mode aane pe purana caller nahi tutega. Yahi abstraction ki keemat hai.</p>
+<p>Pehle har program ko aise padho jaise aap khud likh rahe ho. Output soch lo. Phir neeche diya hua output se match karo. Sirf definition yaad rakhne se haath ko interface likhna nahi aata.</p>
+<h2 id="1-abstraction"><a href="#1-abstraction">1. Abstraction</a></h2>
+<h3 id="11-hide-the-how"><a href="#11-hide-the-how">1.1 Hide the how</a></h3>
+<p>Abstraction ek design ka faisla hai. Woh pehle soch hai, baad mein keyword. Aap decide karte ho ki bahar wale code ko kaun sa naam dikhega, aur kaun sa hisaab andar rahega. Square ka area <code>side * side</code> hai. Yeh hisaab <code>Square</code> ke andar rehna chahiye. Bahar wala code sirf <code>area()</code> maange. Use side ka formula yaad rakhne ki zaroorat nahi.</p>
+<p>Soch ko ek counter pe le aao. Cashier se aap yeh nahi kehte ki drawer ka kaun sa slot kholo. Aap kehte ho ki 200 ka bill lo. Cashier UPI se le ya Card se le, aapki line wahi hai: charge karo. Card pe 10 rupaye ki fee andar judti hai. Woh fee cashier ka rule hai, customer ki di hui line nahi. Code mein bhi caller ko fee ka formula mat thamao. Caller ko method do.</p>
+<p>Is chhupane se do faayde hain. Pehla, caller chhota rehta hai. Doosra, rule badalne pe aap ek jagah edit karte ho. Card ki fee 10 se 15 ho jaye to <code>Card</code> ka method badlega. Jo lines <code>charge</code> call karti hain, woh nahi badlengi. Backend mein yahi farak ek chhoti class aur ek bikhri hui file mein dikhta hai. Bikhri file mein formula paanch jagah copy hota hai, aur ek jagah purana reh jaata hai.</p>
+<p>Abstraction ka matlab yeh nahi ki aap code ko itna chhupa do ki padhne wala kho jaye. Naam saaf rakho. <code>charge</code> achha naam hai, kyunki woh kaam batata hai. <code>doStuff</code> bura naam hai, kyunki woh kaam chhupa deta hai aur matlab bhi chhupa deta hai. Chhupana andar ke steps ka hai. Naam bahar ke iraade ka hai.</p>
+<h3 id="12-abstract-class"><a href="#12-abstract-class">1.2 Abstract class</a></h3>
+<p>Abstract class ek adhoori class hai. Usme koi method bina body ke ho sakta hai. Us method pe <code>abstract</code> likha hota hai. Class pe bhi <code>abstract</code> likha hota hai. Compiler ka rule seedha hai: jiska method adhoora hai, us class ka object <code>new</code> se nahi banega. Adhoora object chalta nahi, kyunki JVM ko us method ka body nahi milega.</p>
+<p><code>Shape</code> yahi karti hai. <code>area</code> ka body nahi hai, sirf yeh wada hai ki koi number return hoga. <code>Square</code> us class ko extend karta hai aur <code>area</code> ka body likhta hai. <code>side * side</code> yahin rehta hai. <code>Shape</code> ko area ka formula nahi pata, aur hona bhi nahi chahiye, kyunki circle ka formula alag hota, square ka alag.</p>
+<figure class="code"><figcaption><span>ShapeDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">abstract</span> <span class="tok-k">class</span> Shape {
+    <span class="tok-k">abstract</span> <span class="tok-k">int</span> area();
+}
+
+<span class="tok-k">class</span> Square <span class="tok-k">extends</span> Shape {
+    <span class="tok-k">int</span> side;
+
+    Square(<span class="tok-k">int</span> side) {
+        <span class="tok-k">this</span>.side = side;
+    }
+
+    <span class="tok-k">int</span> area() {
+        <span class="tok-k">return</span> side * side;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> ShapeDemo {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// you cannot new Shape(); the variable can still hold a Square</span>
+        Shape shape = <span class="tok-k">new</span> Square(<span class="tok-n">6</span>);
+        System.out.println(shape.area());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>36</code></pre></figure>
+<p><code>main</code> ek <code>Square</code> banata hai jiski side 6 hai. Variable ka type <code>Shape</code> hai. Object asal mein <code>Square</code> hai. <code>shape.area()</code> chalte waqt <code>Square</code> wala body chalta hai, isliye <code>6 * 6</code> yani 36 print hota hai. Variable ka type batata hai ki kaun se methods call ho sakte hain. Object ka class batata hai ki method ka kaun sa body chalega.</p>
+<p><code>new Shape()</code> is file mein allowed nahi hai. Aap yeh line soch ke dekh sakte ho, compiler rok dega.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Shape broken = new Shape();</code></pre></figure>
+<p>Variable phir bhi <code>Shape</code> type ka ho sakta hai, jaise upar hai. Yeh abstract type ko ek handle ki tarah use karta hai. Handle pe <code>area()</code> likha hai. Pakad mein <code>Square</code> hai.</p>
+<p>Abstract method ko child likhe, ya khud bhi abstract rahe. <code>Square</code> abstract nahi hai, isliye usne <code>area</code> likh diya. Agar <code>Square</code> bhi <code>area</code> na likhe, to <code>Square</code> pe bhi <code>abstract</code> lagana padega, aur phir <code>new Square</code> bhi band ho jayega. Chain tab tak chalti hai jab tak koi concrete class body na de.</p>
+<p>Is program mein <code>area</code> pe <code>public</code> nahi hai. Dono classes ek hi file mein hain, ek hi package mein. Abstract class ke method pe access aap khud chunte ho. Woh interface jaisa automatic public nahi hota. <code>private</code> abstract method nahi ban sakta, kyunki child use dekh hi nahi payega. <code>final</code> abstract method bhi nahi ban sakta, kyunki <code>final</code> ka matlab hai override band, aur abstract method ka matlab hai override zaroori.</p>
+<p>Abstract class ke andar ordinary fields, constructor, aur ordinary methods bhi ho sakte hain. <code>Square</code> ka constructor <code>side</code> ko <code>this.side</code> mein rakhta hai. Parent ke paas shared code rakhna tab sahi hai jab saari child classes sach mein woh state use karein. Sirf ek khali wada chahiye ho to agla hissa, interface, zyada seedha hai.</p>
+<blockquote><p>Yaad rakho: abstract class ka object nahi banta. Variable us type ka ho sakta hai. Asal object us child ka hota hai jisne adhoore method ka body likha hai.</p></blockquote>
+<h2 id="2-interfaces-in-java"><a href="#2-interfaces-in-java">2. Interfaces in Java</a></h2>
+<h3 id="21-interface-methods"><a href="#21-interface-methods">2.1 Interface methods</a></h3>
+<p>Interface ek contract hai. Usme aap method ka naam, parameters, aur return type likhte ho. Jo class yeh contract legi, woh body likhegi. <code>Payment</code> ek aisa contract hai. Usme ek hi kaam hai: <code>int charge(int amount)</code>. UPI is kaam ko ek tareeke se karega. Card doosre tareeke se. Dono ko manzoor hai, asal contract same hai.</p>
+<p>Interface ke method pe aap <code>public</code> aur <code>abstract</code> na bhi likho, compiler unhe laga deta hai. Bina body wala method public hota hai aur abstract hota hai. Yeh default hai. Lambi likhai aur chhoti likhai ka matlab same hai.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>int charge(int amount);
+public abstract int charge(int amount);</code></pre></figure>
+<p>Dono lines ek hi wada hain. Is chapter ke programs chhoti likhai use karte hain. Padhte waqt aap <code>public abstract</code> ko maan ke padho, chahe woh screen pe na dikhe.</p>
+<p>Interface ke field pe bhi default hota hai. Field <code>public static final</code> hoti hai. Woh ek constant hai, har object ki alag copy nahi. Aap <code>int FEE = 10</code> likho ya <code>public static final int FEE = 10</code> likho, matlab ek hai. Constant ko baad mein badla nahi ja sakta. Isliye interface mein payment ka changing balance mat rakho. Balance ek object ka data hai. Interface pe fee ka fixed number reh sakta hai, aur woh bhi tab jab woh sach mein constant ho.</p>
+<p>Java 8 ke baad interface mein <code>default</code> method bhi ho sakta hai, jiske paas chhota body hota hai. Yeh tab kaam aata hai jab purane contracts pe naya optional kaam jodna ho. Is chapter ke teeno programs mein methods bina body ke hain. Unka matlab wahi public abstract wada hai. Class ko body dena hi padega. Default method ko baad ke chapter ka topic maan ke aage badho, taaki abhi ka rule dhundhla na ho.</p>
+<p>Interface ka object <code>new Payment()</code> se nahi banta. Interface ka constructor nahi hota. Woh data ka dabba nahi hai. Woh naam ka list hai jo class ko likhna hai.</p>
+<h3 id="22-implements"><a href="#22-implements">2.2 implements</a></h3>
+<p><code>implements</code> woh keyword hai jo class ko interface se jodta hai. <code>class Upi implements Payment</code> padhte hi yeh samajh lo: <code>Upi</code> ne <code>charge</code> likhne ka wada kiya hai. Wada tootega to file compile nahi hogi. Yeh abstract class wale <code>extends</code> se alag keyword hai. Class interface ko extend nahi karti. Woh use implement karti hai.</p>
+<figure class="code"><figcaption><span>Checkout.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">interface</span> Payment {
+    <span class="tok-k">int</span> charge(<span class="tok-k">int</span> amount);
+}
+
+<span class="tok-k">class</span> Upi <span class="tok-k">implements</span> Payment {
+    <span class="tok-k">public</span> <span class="tok-k">int</span> charge(<span class="tok-k">int</span> amount) {
+        <span class="tok-k">return</span> amount;
+    }
+}
+
+<span class="tok-k">class</span> Card <span class="tok-k">implements</span> Payment {
+    <span class="tok-k">public</span> <span class="tok-k">int</span> charge(<span class="tok-k">int</span> amount) {
+        <span class="tok-k">return</span> amount + <span class="tok-n">10</span>;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> Checkout {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// UPI returns the amount, card adds a fee</span>
+        Payment method = <span class="tok-k">new</span> Upi();
+        System.out.println(method.charge(<span class="tok-n">200</span>));
+        method = <span class="tok-k">new</span> Card();
+        System.out.println(method.charge(<span class="tok-n">200</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>200
+210</code></pre></figure>
+<p>Pehli line <code>Upi</code> banati hai aur use <code>Payment</code> variable mein rakhti hai. <code>charge(200)</code> UPI wala body chalta hai, jo amount ko waise ka waisa return karta hai. Print 200 hai. Phir usi variable mein <code>Card</code> aa jaata hai. Ab <code>charge(200)</code> Card wala body chalta hai. <code>200 + 10</code> yani 210 print hota hai. Variable ka type nahi badla. Object badla. Call ka result object ke hisaab se badla.</p>
+<p><code>Upi</code> aur <code>Card</code> dono methods pe <code>public</code> likha hai. Yeh optional sajaawat nahi hai. Interface ka method public hai, chahe aapne interface mein <code>public</code> na likha ho. Class us method ko chhupa nahi sakti. Bina <code>public</code> ke yeh method package-private ban jayega, jo public se kamzor hai. Compiler ise rokta hai. Error ka matlab hota hai: aap contract ki visibility ghata rahe ho. Bahar ka code <code>Payment</code> se <code>charge</code> call kar sake, isliye asal method bhi public hona chahiye.</p>
+<p>Ek class kai interfaces implement kar sakti hai. Java mein yeh allowed hai. Naam comma se likhte ho.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>class Card implements Payment, Receipt {
+}</code></pre></figure>
+<p><code>Card</code> ko <code>Payment</code> ke saare methods bhi likhne padenge aur <code>Receipt</code> ke saare methods bhi. Agar dono interfaces mein <code>charge(int)</code> same signature se ho, to ek hi method dono contracts ko poora kar deta hai. Agar signatures alag hon, to alag methods likho. Yeh tab kaam aata hai jab ek class kai roles nibhati hai: charge karna alag role hai, receipt nikalna alag role hai.</p>
+<p>Java class kai classes extend nahi karti. Ek class ka ek hi parent class hota hai. Yeh line compile nahi hoti.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>class Card extends Upi, Audit {
+}</code></pre></figure>
+<p>Do parent classes mein same naam ke methods aur alag fields ho sakte hain. Language ne yeh jhanjhat class inheritance mein allow nahi ki. Kai contracts chahiye hon to interfaces use karo. Shared state chahiye ho to ek parent class rakho, ya ek object ke andar doosra object rakho. Card ke paas ek alag fee calculator object ho sakta hai. Usse Card ko doosri class ka beta banne ki zaroorat nahi.</p>
+<p><code>Checkout</code> isi rule ka chhota model hai. <code>main</code> ko <code>Upi</code> aur <code>Card</code> ka formula nahi pata. Use <code>Payment</code> pata hai. Kal ko koi <code>NetBank</code> class <code>Payment</code> implement kare, to <code>main</code> ka variable usse bhi pakad sakta hai, bas <code>charge</code> likha hona chahiye.</p>
+<h2 id="3-inheritance-in-interfaces"><a href="#3-inheritance-in-interfaces">3. Inheritance in interfaces</a></h2>
+<h3 id="31-interface-extends-interface"><a href="#31-interface-extends-interface">3.1 interface extends interface</a></h3>
+<p>Interface doosre interface ko extend kar sakta hai. Yahan keyword <code>extends</code> hai, <code>implements</code> nahi. <code>implements</code> class ka kaam hai. <code>Printable extends Readable</code> ka matlab hai: jo <code>Printable</code> hai, woh <code>Readable</code> bhi hai. <code>read</code> ka wada automatically <code>Printable</code> ke saath aa jaata hai, aur <code>print</code> ka naya wada jud jaata hai.</p>
+<figure class="code"><figcaption><span>NoteDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">interface</span> Readable {
+    String read();
+}
+
+<span class="tok-k">interface</span> Printable <span class="tok-k">extends</span> Readable {
+    String print();
+}
+
+<span class="tok-k">class</span> Note <span class="tok-k">implements</span> Printable {
+    <span class="tok-k">public</span> String read() {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;read&quot;</span>;
+    }
+
+    <span class="tok-k">public</span> String print() {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;print&quot;</span>;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> NoteDemo {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Printable extends Readable, so both methods exist</span>
+        Note note = <span class="tok-k">new</span> Note();
+        System.out.println(note.read());
+        System.out.println(note.print());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>read
+print</code></pre></figure>
+<p><code>Note</code> sirf <code>Printable</code> implement karta hai. Phir bhi uske paas <code>read</code> bhi hai aur <code>print</code> bhi. <code>read</code> parent interface se aaya. <code>print</code> <code>Printable</code> ka apna method hai. Dono bodies <code>Note</code> mein hain, dono public hain, aur dono ek short word return karte hain. Output pehli line <code>read</code> hai, doosri line <code>print</code> hai.</p>
+<p>Agar <code>Note</code> sirf <code>print</code> likhe aur <code>read</code> bhool jaye, to compile ruk jayega. Parent contract gayab nahi hota. Yeh bhoolne wali galti tabs aur menus wale code mein hoti hai, jahan ek interface doosre pe chadha hota hai aur class sirf sabse upar wala method likh deti hai.</p>
+<p>Ek interface kai interfaces extend kar sakta hai. Class wali limit yahan nahi hai.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>interface Printable extends Readable, Sharable {
+}</code></pre></figure>
+<p><code>Printable</code> ab teeno ka union hai: apne methods, <code>Readable</code> ke methods, aur <code>Sharable</code> ke methods. Jo class <code>Printable</code> implement karegi, woh poori list likhegi. <code>NoteDemo</code> ek parent se kaam chala ke idea dikhata hai. Interview mein yeh line yaad rakhni hai: class ek class extend karti hai, interface kai interfaces extend kar sakta hai, class kai interfaces implement kar sakti hai.</p>
+<p>Variable ko parent interface pe bhi rakh sakte ho. <code>Readable page = new Note();</code> tab <code>page.read()</code> chalega. <code>page.print()</code> nahi chalega, kyunki <code>Readable</code> ke type pe <code>print</code> dikhta hi nahi. Object ke paas method hai, par variable ka type use chhupa deta hai. Call tabhi likho jab type pe woh method ho. Yeh wahi rule hai jo <code>Shape shape</code> pe <code>area</code> ko allow karta hai, kyunki <code>area</code> <code>Shape</code> pe likha hai.</p>
+<h3 id="32-abstract-class-versus-interface"><a href="#32-abstract-class-versus-interface">3.2 Abstract class versus interface</a></h3>
+<p>Dono tools kaam chhupate hain. Dono ka <code>new</code> seedha object nahi banata. Farak unke iraade mein hai. Abstract class ek family ka parent hai. Interface ek role ka contract hai. <code>Square</code> ek <code>Shape</code> hai, isliye <code>extends</code> theek baithta hai. <code>Upi</code> aur <code>Card</code> ek dusre ke parent nahi hain. Dono sirf charge kar sakte hain, isliye <code>Payment</code> ek interface hai.</p>
+<table><thead><tr><th>Sawal</th><th>Abstract class</th><th>Interface</th></tr></thead><tbody><tr><td>Object <code>new</code> se</td><td>nahi banta</td><td>nahi banta</td></tr><tr><td>Class ka relation</td><td>ek class extend</td><td>kai interfaces implement</td></tr><tr><td>Interface ka relation</td><td>class use implement kar sakti hai</td><td>kai interfaces extend</td></tr><tr><td>Fields</td><td>instance fields allowed</td><td>public static final</td></tr><tr><td>Methods</td><td>abstract ya ordinary</td><td>bina body wale public abstract</td></tr><tr><td>Constructor</td><td>ho sakta hai</td><td>nahi hota</td></tr></tbody></table>
+<p>Abstract class tab chuno jab children ke beech shared state ho. Har shape ke paas naam ho, ya har shape ke paas ek common helper ho jo units badalta ho. Woh helper parent mein ordinary method ban sakta hai, aur <code>area</code> abstract reh sakta hai. Interface tab chuno jab alag families ko ek hi kaam chahiye. UPI ek payment rail hai. Card doosri rail hai. Inka shared object tree banana zabardasti hoga. Contract enough hai.</p>
+<p>Ek class ek saath dono kar sakti hai. Woh ek abstract ya concrete parent extend kare, aur kai interfaces implement kare.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>class Card extends Audit implements Payment, Receipt {
+}</code></pre></figure>
+<p><code>Audit</code> shared logs ka parent ho sakta hai. <code>Payment</code> aur <code>Receipt</code> roles hain. Yeh roz ka backend shape hai: ek parent, kai contracts. Galat shape yeh hai ki aap <code>Payment</code> ko class bana do aur <code>Upi</code> aur <code>Card</code> dono ko uska beta bana do jab unke beech koi shared field hi nahi. Usse tree gehra ho jaata hai aur test mein bekaar parents khade rehte hain.</p>
+<p>Ek aur practical rule. Interface ke method ka naam caller ki bhasha mein rakho, implementation ki bhasha mein nahi. <code>charge</code> theek hai. <code>chargeThroughBankSwitch</code> interface pe bura hai, kyunki doosra implementation bank switch use hi nahi karta. Andar ka tareeka class mein raho. Bahar sirf wada raho.</p>
+<p>Jab compile error aaye ki method missing hai, to interface ki poori chain padho. <code>Note</code> pe error aaya to sirf <code>Printable</code> mat dekho. <code>Readable</code> bhi dekho. Jab error aaye ki weaker access, to implementing method pe <code>public</code> lagao. Jab error aaye ki class cannot extend more than one class, to doosre parent ko interface banao, ya us parent ka object field banao. Yeh teen errors is chapter ke teen rules ki ulat side hain.</p>
+<h2 id="practice-questions"><a href="#practice-questions">Practice Questions</a></h2>
+<ol><li><code>ShapeDemo</code> mein <code>Shape shape = new Square(6)</code> allowed hai, aur <code>new Shape()</code> allowed kyun nahi hai?</li><li><code>Square</code> ka <code>area</code> 6 side pe 36 kyun deta hai? Formula kis class ke andar hai?</li><li>Interface ke method pe <code>public</code> aur <code>abstract</code> na likho to compiler unhe kaun sa access aur kaun sa type de deta hai?</li><li>Interface ka field ordinary instance field kyun nahi hota? <code>public static final</code> ka matlab apne shabdon mein likho.</li><li><code>Checkout</code> mein pehla print 200 hai aur doosra 210. Variable ka type dono baar <code>Payment</code> hai, phir result alag kyun hai?</li><li><code>Note</code> sirf <code>Printable</code> implement karta hai, phir bhi <code>read</code> kyun likhna padta hai?</li><li>Ek class do classes extend kyun nahi kar sakti, aur do interfaces implement kaise kar sakti hai?</li></ol>
+<h2 id="assignment"><a href="#assignment">Assignment</a></h2>
+<p><code>FeeCheck.java</code> likho. Ek interface <code>Payment</code> rakho jiska method <code>int charge(int amount)</code> ho. Do classes banao, <code>Upi</code> aur <code>Card</code>. Dono <code>Payment</code> implement karein. UPI wala <code>charge</code> amount ko waise ka waisa return kare. Card wala <code>charge</code> amount mein ek flat fee jode. Fee ka number aap choose karo, aur use ek hi jagah rakho.</p>
+<p><code>main</code> mein variable ka type <code>Payment</code> rakho. Pehle usme UPI ka object daalo aur 500 pe <code>charge</code> print karo. Phir usi variable mein Card ka object daalo aur 500 pe <code>charge</code> print karo. Card ki line UPI wali line se fee jitni badi honi chahiye.</p>
+<p>Rules:</p>
+<ul><li><code>new Payment()</code> mat likhna. Woh compile nahi hoga, aur assignment ka point bhi yahi hai.</li><li>Implementing methods <code>public</code> rakho.</li><li>Fee ka formula sirf <code>Card</code> ke andar rakho. <code>main</code> ke andar <code>500 + 10</code> jaisa hisaab mat kholo.</li><li>Abstract class se yeh assignment mat badal dena. Yahan interface aur <code>implements</code> ka practice hai.</li><li>Program compile ho, aur do lines print kare.</li></ul>
+<p>Bonus: ek chhota interface <code>Receipt</code> banao jisme <code>String slip()</code> ho, aur <code>Card</code> use bhi implement kare. <code>main</code> mein slip ko tabhi call karna jab variable ka type <code>Receipt</code> ho, ya jab variable <code>Card</code> ho. <code>Payment</code> wale variable pe <code>slip</code> call karke dekho ki compiler kya kehta hai, phir us line ko hata dena.</p>
+<h2 id="q-and-a"><a href="#q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="q1"><summary>Abstract class aur interface mein farak kya hai?</summary><div class="qa__a prose"><p>Abstract class ek parent class hai. Uske paas fields, constructor, ordinary methods, aur abstract methods ho sakte hain. Aap uska object seedha nahi banate. Child class abstract methods ka body likhti hai. <code>Square</code> isliye <code>Shape</code> ko extend karta hai, kyunki square ek shape hai aur area ka formula child ke paas hai.</p>
+<p>Interface ek contract hai. Bina body wale methods public aur abstract hote hain, aur fields public static final hote hain. Class use <code>implements</code> karti hai. UPI aur Card ek dusre ke parent nahi hain, dono <code>Payment</code> ka role nibhate hain. Shared state ho to abstract class socho. Alag types pe ek hi kaam chahiye ho to interface socho.</p></div></details>
+<details class="qa" id="q2"><summary>Interface ke method pe class public kyun lagati hai?</summary><div class="qa__a prose"><p>Interface ka method public hota hai, chahe aap interface mein <code>public</code> likho ya na likho. Yeh compiler ka default hai. Class jab us method ko implement karti hai, woh visibility kam nahi kar sakti. Bina <code>public</code> ke method package-private ban jaata hai, aur woh public contract se chhota hai.</p>
+<p><code>Upi</code> aur <code>Card</code> dono mein <code>public int charge</code> isi wajah se hai. Compiler ki error &quot;weaker access&quot; isi rule ko bolti hai. Field ka default alag hai: interface ka field public static final hota hai, yani constant. Use object ka private balance mat banao.</p></div></details>
+<details class="qa" id="q3"><summary>Ek class kai interfaces implement kar sakti hai. Kai classes extend kyun nahi kar sakti?</summary><div class="qa__a prose"><p>Java mein class ka ek hi parent hota hai. Do parent classes mein same naam ke methods aur alag fields ho sakte hain, aur language us jhanjhat ko class inheritance mein allow nahi karti. Isliye <code>extends</code> ke baad ek hi class ka naam aata hai. <code>Card extends Upi, Audit</code> compile nahi hota.</p>
+<p>Kai roles ke liye interfaces hain. <code>class Card implements Payment, Receipt</code> allowed hai. Card dono contracts ke methods likhega. Interface khud kai interfaces extend kar sakta hai, jaise <code>Printable extends Readable</code>. Rule yeh hai: class pe ek parent class, class pe kai interfaces, interface pe kai parent interfaces.</p></div></details>
+<details class="qa" id="q4"><summary>Abstract class ya interface ka object seedha kyun nahi banta?</summary><div class="qa__a prose"><p>Abstract class mein koi method bina body ke ho sakta hai. Us object pe woh method call ho jaye to JVM ke paas chalane ko kuch nahi hai. Isliye <code>new Shape()</code> band hai. Interface ka object isliye nahi banta kyunki interface data ka dabba nahi hai. Uske paas constructor nahi hota, aur uske methods ka body class mein hota hai.</p>
+<p>Variable phir bhi un types ka ho sakta hai. <code>Shape shape = new Square(6)</code> aur <code>Payment method = new Upi()</code> dono isi pattern ke hain. Type wada dikhata hai. Object wada poora karta hai. <code>main</code> formula nahi jaanta, phir bhi <code>area</code> ya <code>charge</code> call kar sakta hai.</p></div></details>
+<details class="qa" id="q5"><summary>Checkout mein same Payment variable 200 aur 210 kyun print karta hai?</summary><div class="qa__a prose"><p>Pehle variable <code>Upi</code> ko pakadta hai. <code>Upi.charge</code> amount return karta hai, isliye 200 print hota hai. Phir usi variable mein <code>Card</code> daala jaata hai. <code>Card.charge</code> amount mein 10 jodta hai, isliye 210 print hota hai. Type dono baar <code>Payment</code> hai, object badal gaya hai.</p>
+<p>Yahi wajah hai ki fee ka hisaab <code>main</code> mein nahi likha. Kal ko Card ki fee badle, to <code>Card</code> ka method badlega. Jo code <code>Payment</code> pe <code>charge</code> call karta hai, woh nahi badlega. Abstraction yahin dikhti hai: caller ko how nahi pata, what pata hai.</p></div></details>
+<details class="qa" id="q6"><summary>Printable extends Readable ka Note pe kya asar hai?</summary><div class="qa__a prose"><p><code>Note</code> ko <code>Printable</code> implement karte hi <code>print</code> bhi likhna hai aur <code>read</code> bhi. <code>read</code> parent interface ka method hai. Inheritance of interfaces ka matlab hai ki upar wala contract neeche wale contract mein shamil ho jaata hai. Output mein pehle <code>read</code> print hota hai, phir <code>print</code>, kyunki <code>main</code> calls isi order mein hain.</p>
+<p>Agar aap <code>Readable page = new Note()</code> likho, to <code>page.read()</code> chalega aur <code>page.print()</code> compile nahi hoga. Method object ke andar hai, par <code>Readable</code> type use dikhata nahi. Call usi method ki likho jo variable ke type pe maujood ho.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../oop-inheritance-polymorphism/"><span>Previous</span><strong>OOP Inheritance &amp; Polymorphism</strong></a><a class="pager__next" href="../encapsulation-static-final/"><span>Next</span><strong>Encapsulation/Static/Final</strong></a></nav>
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

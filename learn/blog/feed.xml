@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Abhishek Kumar — Daily Blog</title>
+    <link>https://abhishek2k21.github.io/my-portfolio/learn/blog/</link>
+    <description>Daily learning notes in simple Hinglish.</description>
+    <lastBuildDate>Sat, 05 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Welcome — roz ek post, seedha Hinglish mein</title>
+      <link>https://abhishek2k21.github.io/my-portfolio/learn/blog/2026-12-05-welcome/</link>
+      <guid>https://abhishek2k21.github.io/my-portfolio/learn/blog/2026-12-05-welcome/</guid>
+      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Yeh daily blog kyun hai, aur notes ko kaise padhna hai.</description>
+      <category>welcome</category>
+      <category>learning</category>
+      <category>hinglish</category>
+    </item>
+  </channel>
+</rss>

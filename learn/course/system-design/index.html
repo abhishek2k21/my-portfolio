@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <title>System Design — Course</title>
+  <meta name="description" content="Backend interviews ke system design ideas: simple words, phir case studies.">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../">Home</a><a href="../../blog/">Blog</a><a href="../../course/" aria-current="page">Course</a><a href="../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../">Portfolio</a>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../">Home</a></li><li><a href="../../blog/">Blog</a></li><li><a href="../../course/" aria-current="page">Course</a></li><li><a href="../../search/">Search</a></li></ul>
+      <p class="side-label">System Design</p><ol class="chapter-nav"><li><span class="soon"><span class="num">01</span>Basics</span></li><li><span class="soon"><span class="num">02</span>Networking HTTP/DNS</span></li><li><span class="soon"><span class="num">03</span>API Design</span></li><li><span class="soon"><span class="num">04</span>Scalability</span></li><li><span class="soon"><span class="num">05</span>Load Balancing</span></li><li><span class="soon"><span class="num">06</span>Caching</span></li><li><span class="soon"><span class="num">07</span>DB Scaling/Sharding</span></li><li><span class="soon"><span class="num">08</span>CAP/Consistency</span></li><li><span class="soon"><span class="num">09</span>Message Queues</span></li><li><span class="soon"><span class="num">10</span>Microservices Architecture</span></li><li><span class="soon"><span class="num">11</span>Rate Limiting</span></li><li><span class="soon"><span class="num">12</span>Monitoring/Logging</span></li><li><span class="soon"><span class="num">13</span>Low Level Design</span></li><li><span class="soon"><span class="num">14</span>High Level Design Case Studies</span></li></ol>
+    </aside>
+    <main id="main">
+      <header class="page-head">
+      <p class="kicker">Course</p>
+      <h1>System Design</h1>
+      <p class="lede">Backend interviews ke system design ideas: simple words, phir case studies.</p>
+    </header>
+    <ol class="chapter-list"><li><div class="row"><span class="num">01</span><span><strong>Basics</strong><span class="summary">Requirements, clients, servers, aur ek request ka safar.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">02</span><span><strong>Networking HTTP/DNS</strong><span class="summary">HTTP, status codes, DNS, aur TCP ka simple idea.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">03</span><span><strong>API Design</strong><span class="summary">Resources, verbs, pagination, aur errors.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">04</span><span><strong>Scalability</strong><span class="summary">Vertical vs horizontal scale, aur bottlenecks.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">05</span><span><strong>Load Balancing</strong><span class="summary">Load balancer traffic ko kaise baantta hai.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">06</span><span><strong>Caching</strong><span class="summary">Cache hit, miss, TTL, aur invalidation.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">07</span><span><strong>DB Scaling/Sharding</strong><span class="summary">Read replicas, sharding, aur tradeoffs.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">08</span><span><strong>CAP/Consistency</strong><span class="summary">CAP, consistency, aur availability simple words mein.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">09</span><span><strong>Message Queues</strong><span class="summary">Queue se async kaam aur decoupling.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">10</span><span><strong>Microservices Architecture</strong><span class="summary">Service split, data ownership, aur failure.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">11</span><span><strong>Rate Limiting</strong><span class="summary">Ek user ko kitni requests allowed hain.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">12</span><span><strong>Monitoring/Logging</strong><span class="summary">Logs, metrics, traces, aur alerts.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">13</span><span><strong>Low Level Design</strong><span class="summary">Classes, interfaces, aur ek chhota design.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">14</span><span><strong>High Level Design Case Studies</strong><span class="summary">URL shortener aur feed jaise case studies.</span></span><span class="badge">Coming soon</span></div></li></ol>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+      </div>
+      <p><a href="../../../">Portfolio</a> · <a href="../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../assets/site.js" defer></script>
+</body>
+</html>

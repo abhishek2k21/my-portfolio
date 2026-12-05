@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <title>Course — Learn</title>
+  <meta name="description" content="Java backend course notes: Java Core, DSA, SQL, Spring Boot, system design, DevOps, and English.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../">Home</a><a href="../blog/">Blog</a><a href="../course/" aria-current="page">Course</a><a href="../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../">Portfolio</a>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../">Home</a></li><li><a href="../blog/">Blog</a></li><li><a href="../course/" aria-current="page">Course</a></li><li><a href="../search/">Search</a></li></ul>
+      <p class="side-label">Course</p><ul class="chapter-nav"><li><a href="../course/java-core/">Java Core <span class="num">27/27</span></a></li><li><a href="../course/dsa/">DSA in Java <span class="num">0/23</span></a></li><li><a href="../course/sql/">SQL &amp; Databases <span class="num">0/15</span></a></li><li><a href="../course/spring/">Spring Boot <span class="num">0/14</span></a></li><li><a href="../course/system-design/">System Design <span class="num">0/14</span></a></li><li><a href="../course/git-devops/">Git, Linux &amp; DevOps <span class="num">0/8</span></a></li><li><a href="../course/english/">English for Engineers <span class="num">0/10</span></a></li></ul>
+    </aside>
+    <main id="main">
+      <header class="page-head">
+      <p class="kicker">Course</p>
+      <h1>Java backend path</h1>
+      <p class="lede">Pehle Java Core. Phir DSA, SQL, Spring Boot, system design, Git, aur English. Jo chapter abhi nahi likha, uspe Coming soon likha hai.</p>
+    </header>
+    <div class="section-grid"><a class="section-card" href="java-core/">
+        <p class="kicker">1. 27 / 27 ready</p>
+        <h2>Java Core</h2>
+        <p>Java ka base: program kaise chalta hai, OOP, collections, threads, aur woh tools jo backend job mein roz use hote hain.</p>
+      </a><a class="section-card" href="dsa/">
+        <p class="kicker">2. 0 / 23 ready</p>
+        <h2>DSA in Java</h2>
+        <p>Data structures aur algorithms Java mein. Pehle complexity, phir patterns jo interviews mein aate hain.</p>
+      </a><a class="section-card" href="sql/">
+        <p class="kicker">3. 0 / 15 ready</p>
+        <h2>SQL &amp; Databases</h2>
+        <p>Tables, SQL queries, transactions, aur thoda JDBC. Backend ke data ka hissa.</p>
+      </a><a class="section-card" href="spring/">
+        <p class="kicker">4. 0 / 14 ready</p>
+        <h2>Spring Boot</h2>
+        <p>Java backend ka daily stack: Spring Boot, REST, JPA, security, aur deploy.</p>
+      </a><a class="section-card" href="system-design/">
+        <p class="kicker">5. 0 / 14 ready</p>
+        <h2>System Design</h2>
+        <p>Backend interviews ke system design ideas: simple words, phir case studies.</p>
+      </a><a class="section-card" href="git-devops/">
+        <p class="kicker">6. 0 / 8 ready</p>
+        <h2>Git, Linux &amp; DevOps</h2>
+        <p>Code save karna, Linux pe kaam karna, aur app ko build aur deploy karna.</p>
+      </a><a class="section-card" href="english/">
+        <p class="kicker">7. 0 / 10 ready</p>
+        <h2>English for Engineers</h2>
+        <p>Job English: grammar, bolna, likhna, aur office messages. In chapters mein code ki jagah exercises honge.</p>
+      </a></div>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+      </div>
+      <p><a href="../../">Portfolio</a> · <a href="../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <title>Wrapper Classes — Java Core</title>
+  <meta name="description" content="Integer and the other wrappers, autoboxing, parsing, aur the cache trap.">
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">Java Core</p><ol class="chapter-nav"><li><a href="../../../course/java-core/basics/"><span class="num">01</span>Basics</a></li><li><a href="../../../course/java-core/operators-control-flow/"><span class="num">02</span>Operators &amp; Control Flow</a></li><li><a href="../../../course/java-core/arrays/"><span class="num">03</span>Arrays</a></li><li><a href="../../../course/java-core/strings/"><span class="num">04</span>Strings</a></li><li><a href="../../../course/java-core/methods/"><span class="num">05</span>Methods</a></li><li><a href="../../../course/java-core/oop-classes-objects/"><span class="num">06</span>OOP Classes &amp; Objects</a></li><li><a href="../../../course/java-core/oop-inheritance-polymorphism/"><span class="num">07</span>OOP Inheritance &amp; Polymorphism</a></li><li><a href="../../../course/java-core/abstraction-interfaces/"><span class="num">08</span>Abstraction &amp; Interfaces</a></li><li><a href="../../../course/java-core/encapsulation-static-final/"><span class="num">09</span>Encapsulation/Static/Final</a></li><li><a href="../../../course/java-core/packages-access/"><span class="num">10</span>Packages &amp; Access Modifiers</a></li><li><a href="../../../course/java-core/exceptions/"><span class="num">11</span>Exceptions</a></li><li><a href="../../../course/java-core/wrapper-classes/" aria-current="page"><span class="num">12</span>Wrapper Classes</a></li><li><a href="../../../course/java-core/generics/"><span class="num">13</span>Generics</a></li><li><a href="../../../course/java-core/collections-list-set/"><span class="num">14</span>Collections List &amp; Set</a></li><li><a href="../../../course/java-core/collections-map/"><span class="num">15</span>Collections Map</a></li><li><a href="../../../course/java-core/comparable-comparator/"><span class="num">16</span>Comparable &amp; Comparator</a></li><li><a href="../../../course/java-core/lambdas-functional/"><span class="num">17</span>Lambdas &amp; Functional Interfaces</a></li><li><a href="../../../course/java-core/streams/"><span class="num">18</span>Streams API</a></li><li><a href="../../../course/java-core/optional-datetime/"><span class="num">19</span>Optional &amp; Date-Time</a></li><li><a href="../../../course/java-core/file-io/"><span class="num">20</span>File IO</a></li><li><a href="../../../course/java-core/multithreading/"><span class="num">21</span>Multithreading</a></li><li><a href="../../../course/java-core/concurrency/"><span class="num">22</span>Concurrency</a></li><li><a href="../../../course/java-core/jvm-memory-gc/"><span class="num">23</span>JVM Memory &amp; GC</a></li><li><a href="../../../course/java-core/java-8-to-21/"><span class="num">24</span>Java 8 to 21 Features</a></li><li><a href="../../../course/java-core/design-patterns/"><span class="num">25</span>Design Patterns</a></li><li><a href="../../../course/java-core/maven-gradle/"><span class="num">26</span>Maven &amp; Gradle</a></li><li><a href="../../../course/java-core/junit-mockito/"><span class="num">27</span>JUnit &amp; Mockito</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 12 of 27</p>
+      <h1>Wrapper Classes</h1>
+      <p class="lede">Integer and the other wrappers, autoboxing, parsing, aur the cache trap.</p>
+      <ul class="meta">
+        <li>15 min read</li>
+        <li><a class="tag" href="../../../search/?tag=wrapper">wrapper</a> <a class="tag" href="../../../search/?tag=autoboxing">autoboxing</a> <a class="tag" href="../../../search/?tag=integer">integer</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#introduction">Introduction</a></li><li><a href="#1-why-wrappers">1. Why wrappers</a><ol><li><a href="#11-object-form-of-a-primitive">1.1 Object form of a primitive</a></li><li><a href="#12-collections-need-objects">1.2 Collections need objects</a></li></ol></li><li><a href="#2-boxing">2. Boxing</a><ol><li><a href="#21-autobox-and-unbox">2.1 Autobox and unbox</a></li><li><a href="#22-null-unbox-crashes">2.2 null unbox crashes</a></li></ol></li><li><a href="#3-parsing-and-cache">3. Parsing and cache</a><ol><li><a href="#31-parseint-and-valueof">3.1 parseInt and valueOf</a></li><li><a href="#32-integer-cache-from-128-to-127">3.2 Integer cache from -128 to 127</a></li></ol></li><li><a href="#practice-questions">Practice Questions</a></li><li><a href="#assignment">Assignment</a></li><li><a href="#q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="introduction"><a href="#introduction">Introduction</a></h2>
+<p>Primitive type seedha value rakhta hai. <code>int</code> ek number hai, object nahi. Uska koi method nahi, aur woh <code>null</code> nahi ho sakta. Kai jagah Java ko object chahiye: collection, generic type, aur woh API jo &quot;value gayab hai&quot; dikhane ke liye <code>null</code> rakhti hai. Wrapper class us primitive ki object form hai. <code>int</code> ka wrapper <code>Integer</code> hai.</p>
+<p>Is chapter mein teen hisse hain. Pehle wrappers kyun hain, aur collection unhe kyun maangta hai. Phir boxing: compiler primitive aur wrapper ke beech value kaise khiskata hai, aur <code>null</code> ko <code>int</code> banate hi program kyun girta hai. Ant mein <code>parseInt</code>, <code>valueOf</code>, aur <code>Integer</code> ka cache jo <code>-128</code> se <code>127</code> tak <code>==</code> ko jhoot ka sach dikha sakta hai.</p>
+<p>Abhishek, payment code mein yeh trap seedha nuksaan karta hai. Do <code>Integer</code> objects dono 200 hon, aur <code>==</code> false bole. Card ki fee aur UPI ka amount number se same hain, reference se nahi. Compare galat tool se karoge to sahi payment bhi reject ho jayegi. Is chapter ka cache wala program wahi dikhata hai.</p>
+<p><code>java.lang</code> ke wrappers bina import ke milte hain. <code>Integer</code>, <code>Long</code>, <code>Double</code>, <code>Float</code>, <code>Short</code>, <code>Byte</code>, <code>Character</code>, <code>Boolean</code>. Har primitive ka ek wrapper hai. Roz ke code mein <code>Integer</code>, <code>Double</code>, aur <code>Boolean</code> sabse zyada dikhte hain. Baaki ko pehchaan lo, taaki signature padh sako.</p>
+<h2 id="1-why-wrappers"><a href="#1-why-wrappers">1. Why wrappers</a></h2>
+<h3 id="11-object-form-of-a-primitive"><a href="#11-object-form-of-a-primitive">1.1 Object form of a primitive</a></h3>
+<p><code>int age = 24</code> ek primitive hai. <code>Integer age = Integer.valueOf(24)</code> usi number ka object hai. Object ke paas methods hain. Primitive ke paas nahi. <code>Integer.parseInt</code> aur <code>Integer.valueOf</code> class ke static methods hain. <code>int</code> pe aap <code>parseInt</code> nahi likh sakte, kyunki <code>int</code> class nahi hai.</p>
+<p>Wrapper <code>null</code> ho sakta hai. Primitive nahi ho sakta. Form mein umar khali ho to <code>Integer</code> us khali hone ko <code>null</code> se dikha sakta hai. <code>int</code> ko koi na koi number dena hi padta hai. <code>0</code> aur &quot;user ne kuch nahi likha&quot; ek nahi hain. Yahi farak database ke NULL column aur Java ke primitive ke beech baar baar aata hai.</p>
+<p>Har primitive ka ek hi wrapper naam hai. <code>int</code> ka <code>Integer</code>, <code>char</code> ka <code>Character</code>, <code>boolean</code> ka <code>Boolean</code>. Spelling mein <code>int</code> chhota hai aur <code>Integer</code> class hai, isliye bada I. <code>char</code> ka wrapper <code>Char</code> nahi kehlata. <code>Character</code> poora word hai. Galat naam &quot;cannot find symbol&quot; ban jaata hai.</p>
+<p>Wrapper object heap pe rehta hai. Primitive variable apni value khud rakhta hai. Assignment <code>Integer boxed = age</code> ek naya reference banati hai, number ki copying jaisi seedhi baat nahi. Agle section ka autobox yahi kaam compiler se karwata hai. Aap khud <code>valueOf</code> na likho, tab bhi woh call ho sakti hai.</p>
+<p><code>equals</code> wrapper pe number ka compare karta hai. <code>==</code> reference ka compare karta hai, jab dono taraf objects hon. Primitive <code>int</code> pe <code>==</code> number hi compare karta hai, kyunki wahan reference hota hi nahi. Tool us type pe depend karta hai. Wrapper ko primitive samajh ke <code>==</code> lagana is chapter ka sabse bada phanda hai.</p>
+<h3 id="12-collections-need-objects"><a href="#12-collections-need-objects">1.2 Collections need objects</a></h3>
+<p><code>ArrayList</code> jaise collections objects rakhte hain. Generic type ke andar primitive allowed nahi. <code>ArrayList&lt;int&gt;</code> compile nahi hota. <code>ArrayList&lt;Integer&gt;</code> hota hai. Aap <code>add(24)</code> likhte ho, compiler 24 ko <code>Integer</code> bana ke rakhta hai. <code>get</code> se wapas <code>int</code> maangoge to compiler object ko primitive mein khol dega. Yeh kholna tab girta hai jab andar <code>null</code> ho.</p>
+<p>Isliye wrapper &quot;extra class&quot; nahi hai. Woh collection ka ticket hai. Bina ticket ke number list mein baith hi nahi sakta. Aage ke chapters <code>List&lt;Integer&gt;</code> aur <code>Box&lt;Integer&gt;</code> dikhayenge. Wahan <code>int</code> seedha type parameter nahi banega. Yahan se yeh yaad rakho: generic angle brackets ke andar reference type aata hai.</p>
+<p>Collection ke bahar bhi kai APIs <code>Integer</code> return karti hain, taaki missing value <code>null</code> ho sake. Ek query jo optional count deti hai, woh <code>int</code> de to 0 aur missing ek ho jaate hain. <code>Integer</code> de to <code>null</code> ka matlab missing hai, aur <code>0</code> ka matlab ginti zero hai. Unbox karne se pehle <code>null</code> check karo. Check bhoolne ka program agle section mein hai.</p>
+<p>Map ki key bhi object hoti hai. <code>int</code> ko key banana ho to woh <code>Integer</code> ban kar jaata hai. Do keys <code>==</code> se nahi, <code>equals</code> aur <code>hashCode</code> se milti hain. <code>Integer</code> yeh methods theek se likh ke aata hai. Aapka khud ka UPI id class tab tak theek se nahi milega jab tak aap <code>equals</code> na likho. Woh collections wale chapter ka point hai. Yahan itna hai: wrapper ek ready-made object hai jiska number wala <code>equals</code> likha hua hai.</p>
+<h2 id="2-boxing"><a href="#2-boxing">2. Boxing</a></h2>
+<h3 id="21-autobox-and-unbox"><a href="#21-autobox-and-unbox">2.1 Autobox and unbox</a></h3>
+<p>Autoboxing woh conversion hai jisme compiler primitive ko wrapper bana deta hai. Unboxing ulta hai: wrapper se primitive. <code>Integer boxed = age</code> jab <code>age</code> ek <code>int</code> hai, to compiler <code>Integer.valueOf(age)</code> laga deta hai. <code>int again = boxed</code> pe compiler <code>boxed.intValue()</code> laga deta hai. Aapki line chhoti dikhti hai. Bytecode mein method call hoti hai.</p>
+<p><code>FormAge</code> yeh dono conversion, parsing, aur cache ko ek file mein dikhata hai. Pehle do prints parsing aur box-unbox hain. Aakhri do prints cache hain, jinhe agla section kholega. Program ko yahin padh lo, cache ki lines ko abhi note kar lo.</p>
+<figure class="code"><figcaption><span>FormAge.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> FormAge {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 127 stays in the Integer cache, 200 does not</span>
+        String typed = <span class="tok-s">&quot;24&quot;</span>;
+        <span class="tok-k">int</span> age = Integer.parseInt(typed);
+        Integer boxed = age;
+        <span class="tok-k">int</span> again = boxed;
+        System.out.println(age);
+        System.out.println(again);
+        System.out.println(Integer.valueOf(<span class="tok-n">127</span>) == Integer.valueOf(<span class="tok-n">127</span>));
+        System.out.println(Integer.valueOf(<span class="tok-n">200</span>) == Integer.valueOf(<span class="tok-n">200</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>24
+24
+true
+false</code></pre></figure>
+<p><code>typed</code> text hai, number nahi. <code>parseInt</code> use <code>int</code> 24 banata hai. <code>boxed = age</code> autobox hai. <code>again = boxed</code> unbox hai. Dono prints 24 hain, kyunki number bacha hua hai. Wrapper ek chakkar laga ke wapas primitive ban sakta hai, jab tak woh <code>null</code> na ho.</p>
+<p><code>valueOf(127) == valueOf(127)</code> true hai. <code>valueOf(200) == valueOf(200)</code> false hai. Dono lines <code>==</code> use karti hain, jo <code>Integer</code> pe reference dekhta hai. 127 cache ki wajah se same object hai. 200 do alag objects hain. Number dono baar same hai. <code>==</code> ka jawab same nahi. Yeh agle numbered section ka pura topic hai. Yahan se yeh le jao: autobox <code>valueOf</code> se hota hai, isliye cache autobox pe bhi lagta hai.</p>
+<p><code>Integer a = 127; Integer b = 127;</code> bhi isi cache ko chhuta hai, kyunki assignment autobox hai. <code>Integer a = 200; Integer b = 200;</code> pe <code>a == b</code> false ho sakta hai. Payment ka amount 200 is range ke bahar hai. Use <code>==</code> se mat milao. <code>equals</code> use karo, ya dono ko <code>int</code> mein khol ke <code>==</code> karo. Primitive pe <code>==</code> number hai. Wrapper pe <code>==</code> identity hai.</p>
+<h3 id="22-null-unbox-crashes"><a href="#22-null-unbox-crashes">2.2 null unbox crashes</a></h3>
+<p><code>Integer empty = null</code> ek reference hai jo kisi object pe nahi hai. Use <code>int</code> mein daalte hi compiler <code>empty.intValue()</code> likh deta hai. <code>null</code> pe method call <code>NullPointerException</code> hai. Yeh compile time pe nahi rukta, kyunki type <code>Integer</code> hai aur <code>null</code> us type ki valid value hai. Girna runtime pe hota hai.</p>
+<figure class="code"><figcaption><span>UnboxTrap.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> UnboxTrap {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// unboxing a null Integer throws NullPointerException</span>
+        Integer empty = <span class="tok-l">null</span>;
+        String result;
+        <span class="tok-k">try</span> {
+            <span class="tok-k">int</span> value = empty;
+            result = String.valueOf(value);
+        } <span class="tok-k">catch</span> (NullPointerException ex) {
+            result = <span class="tok-s">&quot;null unbox&quot;</span>;
+        }
+        System.out.println(result);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>null unbox</code></pre></figure>
+<p><code>int value = empty</code> hi girta hai. <code>String.valueOf(value)</code> tak program pahunchta nahi. Catch <code>NullPointerException</code> pakadta hai aur <code>result</code> ko <code>&quot;null unbox&quot;</code> de deta hai. Print wahi hai. Exception chapter ka <code>try</code> yahan ek jaani hui crash ko dikhane ke liye hai. Asli code mein <code>null</code> ko pehle check karo, har unbox ko try mein mat daalo.</p>
+<p>Database ka column NULL ho, query <code>Integer</code> de, aur aap use seedha <code>int</code> field mein daal do, to poori request yahin girti hai. UPI ka optional fee, jo kabhi set nahi hua, <code>null</code> ho sakta hai. Card ki required fee <code>int</code> ho sakti hai, kyunki woh hamesha hoti hai. Optional cheez ko unbox karne se pehle <code>if (empty == null)</code> likho. Uske baad hi <code>int</code> banao.</p>
+<p><code>null</code> aur <code>0</code> alag hain. <code>intValue</code> <code>null</code> pe zero nahi deta. Woh girta hai. Koi purani aadat yeh soch sakti hai ki khali ka matlab zero hai. Java ka unbox aisa nahi maanta. Zero chahiye ho to khud likho: null ho to 0, warna <code>intValue</code>. Woh faisla aapka code kare, chup chap conversion nahi.</p>
+<p>List mein <code>null</code> add ho sakta hai jab type <code>Integer</code> ho. Baad mein loop <code>int x = list.get(i)</code> likhega aur beech wale null pe gir jayega. Loop ke bahar ka try poori list ko rok dega. Item ko check karke aage badhna zyada saaf hai. Wrapper ki yeh keemat hai ki <code>null</code> possible hai. Wahi keemat bina check ke nuksaan hai.</p>
+<h2 id="3-parsing-and-cache"><a href="#3-parsing-and-cache">3. Parsing and cache</a></h2>
+<h3 id="31-parseint-and-valueof"><a href="#31-parseint-and-valueof">3.1 parseInt and valueOf</a></h3>
+<p><code>Integer.parseInt(String)</code> primitive <code>int</code> deta hai. Text number na ho to <code>NumberFormatException</code> aati hai, jo unchecked hai. <code>&quot;24&quot;</code> chal jaata hai. <code>&quot;ab&quot;</code> nahi chalta, jaise exception chapter ne <code>-1</code> se dikhaya tha. <code>&quot;24.0&quot;</code> bhi nahi chalta, kyunki point integer format nahi hai. Aage peeche space bhi is method ko pasand nahi. Form ki string ko trim karke do, phir parse karo.</p>
+<p><code>Integer.valueOf(String)</code> <code>Integer</code> object deta hai. Andar woh parse karta hai aur phir box karta hai. <code>Integer.valueOf(int)</code> seedha object deta hai, aur cache wala rasta yahin hai. Naam same hai, parameter alag hai. Overload hai. String wala parse hai. int wala box hai.</p>
+<p><code>FormAge</code> ne string pe <code>parseInt</code> kiya, phir assignment se box kiya. Aap <code>Integer.valueOf(typed)</code> likh ke seedha object bhi le sakte the. Dono tab same number dete hain jab text sahi ho. Farak return type ka hai: <code>parseInt</code> se <code>int</code>, <code>valueOf</code> se <code>Integer</code>. Method agar primitive maange to <code>parseInt</code> seedha baithta hai. Method agar object ya collection maange to <code>valueOf</code> seedha baithta hai.</p>
+<p><code>intValue()</code> woh method hai jo wrapper ko primitive banata hai. Unbox yahi call hai. <code>doubleValue()</code> aur <code>longValue()</code> tab kaam aate hain jab type badalna ho. <code>Integer</code> se <code>double</code> chahiye ho to method saaf dikhta hai. Chup chaap <code>(double) boxed</code> bhi unbox karke convert karta hai. Shuru mein <code>parseInt</code>, <code>valueOf</code>, aur <code>intValue</code> teeno naam alag yaad rakho. Teeno ko &quot;number banao&quot; mat kaho.</p>
+<p>Boolean ka parse <code>Boolean.parseBoolean</code> hai. Woh sirf <code>&quot;true&quot;</code> ko true maanta hai, case ko thoda narmi se, aur baaki text pe false de deta hai, exception nahi. <code>Integer.parseInt</code> itna narm nahi. Kharab text pe throw karta hai. Dono wrappers ko ek hi aadat se mat padho. Jo method exception deta hai, uske aas paas soch ke catch ya validation rakho. Khaali catch se <code>NumberFormatException</code> mat nigalna.</p>
+<h3 id="32-integer-cache-from-128-to-127"><a href="#32-integer-cache-from-128-to-127">3.2 Integer cache from -128 to 127</a></h3>
+<p>Java <code>Integer.valueOf</code> se <code>-128</code> se <code>127</code> tak ke values ke liye same cached objects lauta sakta hai. Yeh range language ka wada hai. <code>127</code> isi mein hai, isliye do <code>valueOf(127)</code> ek hi object hain aur <code>==</code> true hai. <code>200</code> is range ke bahar hai. Do calls do objects bana sakte hain, isliye <code>==</code> false hai. <code>FormAge</code> ki aakhri do lines yahi hain: true, phir false.</p>
+<p><code>equals</code> number dekhta hai. <code>Integer.valueOf(200).equals(Integer.valueOf(200))</code> true hoga, chahe <code>==</code> false ho. Payment, fee, aur age ko wrapper pe <code>equals</code> se milao, ya unbox karke <code>int</code> pe <code>==</code> karo. <code>==</code> ko tabhi chhodo jab aap jaan ke identity poochh rahe ho. Roz ke number pe aap identity nahi poochh rahe.</p>
+<p>Cache se badi range kuch JDK pe ho sakti hai, ek system property se. Uspe bharosa mat karo. Wada <code>-128</code> se <code>127</code> tak hai, dono kinare shamil. <code>128</code> ko <code>127</code> jaisa same object mat maan lena. <code>FormAge</code> ne <code>200</code> isliye chuna kyunki woh wade ke bahar hai aur output false dikhta hai. Aapka Card amount bhi aksar is range se bada hoga. <code>200 == 200</code> wali <code>Integer</code> line ko proof mat banana ki amounts alag hain.</p>
+<p><code>Long</code> ka <code>valueOf</code> bhi ek cache rakhta hai, usi chhoti range ke aas paas. <code>Boolean</code> do objects reuse karta hai, <code>TRUE</code> aur <code>FALSE</code>. <code>Character</code> chhote codes cache karta hai. Rule ek hai: wrapper pe <code>==</code> tab hi stable hai jab aap cache ka wada jaante ho. Na jaano to <code>equals</code> likho. <code>String</code> pe bhi <code>==</code> reference hai aur <code>equals</code> text hai. <code>Integer</code> pe wahi aadat lao.</p>
+<p>Autobox is cache se hota hua jaata hai, kyunki autobox <code>valueOf</code> hai. <code>Integer a = 10; Integer b = 10; a == b</code> true ho sakta hai, aur yahi line aapko galat seekha deti hai. Aap sochte ho <code>==</code> number hai. Phir <code>Integer a = 200</code> pe woh aadat toot jaati hai. <code>FormAge</code> dono cases ek saath dikhata hai taaki aadat na bane. Chhote demo numbers aksar 127 ke andar hote hain. Unpe <code>==</code> true dekh ke production ka 200 mat likh dena.</p>
+<blockquote><p>Yaad rakho: Integer ka cache -128 se 127 tak hai. Us range ke bahar == do wrappers ko alag bol sakta hai, chahe number same ho. Number ke liye equals use karo.</p></blockquote>
+<h2 id="practice-questions"><a href="#practice-questions">Practice Questions</a></h2>
+<ol><li><code>int</code> <code>null</code> kyun nahi ho sakta, aur <code>Integer</code> kyun ho sakta hai? Form ki khali umar pe kaun sa type behtar hai?</li><li><code>ArrayList&lt;int&gt;</code> compile kyun nahi hota? List mein number rakhna ho to type kya likhoge?</li><li><code>Integer boxed = age</code> pe compiler kaun sa method laga deta hai? <code>int again = boxed</code> pe kaun sa?</li><li><code>UnboxTrap</code> <code>&quot;null unbox&quot;</code> kyun print karta hai? <code>String.valueOf(value)</code> us crash se pehle chalta hai ya nahi?</li><li><code>parseInt</code> aur <code>valueOf</code> ka return type alag kaise hai? <code>&quot;24&quot;</code> dono pe kya banta hai?</li><li><code>valueOf(127) == valueOf(127)</code> true kyun hai, aur <code>valueOf(200) == valueOf(200)</code> false kyun hai?</li><li>Do card amounts jo <code>Integer</code> hain aur dono 200 hain, unhe <code>==</code> se compare karna kyun kharab hai?</li></ol>
+<h2 id="assignment"><a href="#assignment">Assignment</a></h2>
+<p><code>AgeCheck.java</code> likho. Teen <code>String</code> variables rakho: <code>&quot;18&quot;</code>, <code>&quot;ab&quot;</code>, aur <code>&quot;127&quot;</code>. Har ek pe <code>Integer.parseInt</code> try karo. Sahi text ko ek <code>ArrayList&lt;Integer&gt;</code> mein daalo. <code>ArrayList</code> abhi naya lage to teen <code>Integer</code> variables bhi chalenge, bas list ki zaroorat assignment ke shabd mein hai to import <code>java.util.ArrayList</code> aur <code>java.util.List</code> likhna. Kharab text pe exception ko niglo mat. Ek counter badhao jis ka naam <code>bad</code> ho, aur aage badho.</p>
+<p>Ant mein do <code>Integer</code> banao <code>valueOf(200)</code> se aur <code>equals</code> se compare karke result print karo. <code>==</code> se bhi compare karke dekho, taaki cache trap aapke run mein dikhe. Print mein yeh saaf ho ki <code>equals</code> true hai. <code>==</code> wala result true maan ke aage ka code mat likhna.</p>
+<p>UPI ki ek amount <code>&quot;200&quot;</code> string se parse karke <code>int</code> mein rakho. Card ki fee <code>Integer</code> mein rakho, value 10. Dono ko jodte waqt fee ko tabhi unbox karo jab woh null na ho. Null ho to jod mat banana, ek line <code>missing fee</code> print karna.</p>
+<p>Rules:</p>
+<ul><li><code>==</code> se do <code>Integer</code> values ka business faisla mat lena.</li><li><code>parseInt</code> ki <code>NumberFormatException</code> ko khaali catch mein mat dalna. Counter ya message hona chahiye.</li><li>Null <code>Integer</code> ko seedha <code>int</code> mein mat dalna.</li><li>Poori file ka solution yahan nahi hai. Cases upar hain.</li><li>Program compile ho. <code>&quot;ab&quot;</code> poori run ko na giraaye.</li></ul>
+<h2 id="q-and-a"><a href="#q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="q1"><summary>Wrapper class primitive se alag kya hai?</summary><div class="qa__a prose"><p>Primitive seedha value hai. <code>int</code>, <code>double</code>, <code>boolean</code> null nahi ho sakte aur unpe methods nahi hote. Wrapper us value ka object hai. <code>Integer</code> <code>int</code> ka object hai, <code>Character</code> <code>char</code> ka, <code>Boolean</code> <code>boolean</code> ka. Object null ho sakta hai aur uspe <code>equals</code>, <code>intValue</code>, aur static <code>parseInt</code> jaise methods hote hain.</p>
+<p><code>java.lang</code> mein yeh classes automatic milti hain. Import nahi likhte. Generic aur collection primitive nahi rakhte, isliye <code>ArrayList&lt;Integer&gt;</code> likhte hain, <code>ArrayList&lt;int&gt;</code> nahi. Wrapper woh ticket hai jisse number object wale API mein baithta hai.</p></div></details>
+<details class="qa" id="q2"><summary>Autoboxing aur unboxing kya karte hain?</summary><div class="qa__a prose"><p>Autoboxing primitive ko wrapper bana deta hai. <code>Integer boxed = age</code> ke peeche <code>Integer.valueOf(age)</code> hota hai. Unboxing wrapper ko primitive bana deta hai. <code>int again = boxed</code> ke peeche <code>boxed.intValue()</code> hota hai. <code>FormAge</code> mein dono ke baad print 24 hi rehta hai.</p>
+<p>Yeh conversion tab girti hai jab wrapper null ho. <code>int value = empty</code> null pe <code>intValue</code> call kar baithta hai aur <code>NullPointerException</code> aati hai. <code>UnboxTrap</code> usi crash ko pakad ke <code>null unbox</code> print karta hai. Optional fee ya khali umar ko pehle null check karo, phir unbox karo.</p></div></details>
+<details class="qa" id="q3"><summary>parseInt aur valueOf mein kya farak hai?</summary><div class="qa__a prose"><p><code>Integer.parseInt(&quot;24&quot;)</code> primitive 24 deta hai. Text kharab ho to <code>NumberFormatException</code> aati hai. <code>Integer.valueOf(&quot;24&quot;)</code> <code>Integer</code> object deta hai. <code>Integer.valueOf(24)</code> bhi object deta hai, aur <code>-128</code> se <code>127</code> tak cache use karta hai. Naam ek hai, parameter batata hai ki parse ho raha hai ya box.</p>
+<p>Jo method <code>int</code> maange, use <code>parseInt</code> seedha de sakta hai. Jo collection <code>Integer</code> maange, use <code>valueOf</code> seedha de sakta hai. <code>FormAge</code> parse karke assignment se box karta hai. Dono raaste sahi text pe same number dete hain. Return type alag hai, isliye agla step alag hai.</p></div></details>
+<details class="qa" id="q4"><summary>Integer cache == ko kaise dhoka deta hai?</summary><div class="qa__a prose"><p><code>valueOf</code> <code>-128</code> se <code>127</code> tak same cached object de sakta hai. <code>FormAge</code> mein <code>valueOf(127) == valueOf(127)</code> true hai, kyunki dono references ek object pe hain. <code>valueOf(200) == valueOf(200)</code> false hai, kyunki 200 us wade ke bahar hai aur do alag objects ban sakte hain. Number same hai, <code>==</code> false hai.</p>
+<p><code>equals</code> 200 aur 200 ko true bolta hai. Amount, fee, aur age ko <code>equals</code> se milao, ya <code>int</code> mein khol ke compare karo. Cache kuch JDK pe bada ho sakta hai. Uspe mat ruko. Wada sirf <code>-128</code> se <code>127</code> tak hai. Card ka 200 is wade mein nahi aata.</p></div></details>
+<details class="qa" id="q5"><summary>null ko int mein daalne se kya hota hai?</summary><div class="qa__a prose"><p>Compiler unbox likh deta hai, yani <code>intValue()</code>. <code>null</code> pe woh call <code>NullPointerException</code> hai. <code>UnboxTrap</code> try ke andar yahi karta hai aur catch <code>null unbox</code> rakhta hai. <code>String.valueOf</code> wali line chalti hi nahi, kyunki girna usse pehle ho jaata hai.</p>
+<p><code>null</code> zero nahi hai. Unbox zero nahi bhar deta. Database ka NULL column <code>Integer</code> mein aata hai aur seedha <code>int</code> field mein girta hai. Check likho. Null ho to ek message, jaise missing fee. Value ho to tab <code>int</code> banao. Har unbox ko try-catch mein band karna un boxes ko chhupa deta hai jo aapko dikhne chahiye.</p></div></details>
+<details class="qa" id="q6"><summary>Payment amounts ko Integer pe == se kyun nahi milana chahiye?</summary><div class="qa__a prose"><p><code>==</code> do <code>Integer</code> references ko dekhta hai, unke number ko nahi, jab tak cache unhe ek object na bana de. Chhote demo values 127 ke andar hoti hain, isliye <code>==</code> true dikh ke aadat bana deta hai. 200 pe wahi aadat false de deti hai. <code>FormAge</code> ki aakhri line yahi false hai.</p>
+<p>UPI ka amount aur Card ka amount barabar hain ya nahi, yeh <code>equals</code> ka sawal hai, ya primitive <code>int</code> ka sawal hai. Dono ko <code>int</code> mein khol lo aur <code>==</code> karo, ya <code>equals</code> call karo. Reference compare se sahi payment reject ho sakti hai. Cache ko business rule mat banao.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../exceptions/"><span>Previous</span><strong>Exceptions</strong></a><a class="pager__next" href="../generics/"><span>Next</span><strong>Generics</strong></a></nav>
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

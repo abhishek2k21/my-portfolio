@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <title>SQL &amp; Databases — Course</title>
+  <meta name="description" content="Tables, SQL queries, transactions, aur thoda JDBC. Backend ke data ka hissa.">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../">Home</a><a href="../../blog/">Blog</a><a href="../../course/" aria-current="page">Course</a><a href="../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../">Portfolio</a>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../">Home</a></li><li><a href="../../blog/">Blog</a></li><li><a href="../../course/" aria-current="page">Course</a></li><li><a href="../../search/">Search</a></li></ul>
+      <p class="side-label">SQL &amp; Databases</p><ol class="chapter-nav"><li><span class="soon"><span class="num">01</span>DBMS Basics</span></li><li><span class="soon"><span class="num">02</span>SQL CRUD</span></li><li><span class="soon"><span class="num">03</span>Filtering/Sorting</span></li><li><span class="soon"><span class="num">04</span>Aggregation/GroupBy</span></li><li><span class="soon"><span class="num">05</span>Joins</span></li><li><span class="soon"><span class="num">06</span>Subqueries/CTE</span></li><li><span class="soon"><span class="num">07</span>Keys/Constraints</span></li><li><span class="soon"><span class="num">08</span>Indexes</span></li><li><span class="soon"><span class="num">09</span>Transactions/ACID</span></li><li><span class="soon"><span class="num">10</span>Normalization</span></li><li><span class="soon"><span class="num">11</span>Views/Stored Procedures</span></li><li><span class="soon"><span class="num">12</span>Query Optimization</span></li><li><span class="soon"><span class="num">13</span>JDBC</span></li><li><span class="soon"><span class="num">14</span>NoSQL MongoDB</span></li><li><span class="soon"><span class="num">15</span>Redis</span></li></ol>
+    </aside>
+    <main id="main">
+      <header class="page-head">
+      <p class="kicker">Course</p>
+      <h1>SQL &amp; Databases</h1>
+      <p class="lede">Tables, SQL queries, transactions, aur thoda JDBC. Backend ke data ka hissa.</p>
+    </header>
+    <ol class="chapter-list"><li><div class="row"><span class="num">01</span><span><strong>DBMS Basics</strong><span class="summary">Database, table, row, column, aur DBMS kyun chahiye.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">02</span><span><strong>SQL CRUD</strong><span class="summary">SELECT, INSERT, UPDATE, DELETE.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">03</span><span><strong>Filtering/Sorting</strong><span class="summary">WHERE, AND, OR, LIKE, ORDER BY, LIMIT.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">04</span><span><strong>Aggregation/GroupBy</strong><span class="summary">COUNT, SUM, AVG, GROUP BY, HAVING.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">05</span><span><strong>Joins</strong><span class="summary">INNER, LEFT, RIGHT, aur kab kaun sa join.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">06</span><span><strong>Subqueries/CTE</strong><span class="summary">Nested queries aur WITH common table expressions.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">07</span><span><strong>Keys/Constraints</strong><span class="summary">Primary key, foreign key, unique, not null.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">08</span><span><strong>Indexes</strong><span class="summary">Index kyun query ko tez karta hai, aur kab nahi.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">09</span><span><strong>Transactions/ACID</strong><span class="summary">BEGIN, COMMIT, ROLLBACK, aur ACID.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">10</span><span><strong>Normalization</strong><span class="summary">1NF, 2NF, 3NF simple words mein.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">11</span><span><strong>Views/Stored Procedures</strong><span class="summary">Views aur stored procedures ka basic use.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">12</span><span><strong>Query Optimization</strong><span class="summary">Slow query ko padhna: EXPLAIN, index, aur select *.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">13</span><span><strong>JDBC</strong><span class="summary">Java se database connect karna.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">14</span><span><strong>NoSQL MongoDB</strong><span class="summary">Documents, collections, aur SQL se farak.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">15</span><span><strong>Redis</strong><span class="summary">Key-value cache, TTL, aur simple commands.</span></span><span class="badge">Coming soon</span></div></li></ol>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+      </div>
+      <p><a href="../../../">Portfolio</a> · <a href="../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../assets/site.js" defer></script>
+</body>
+</html>

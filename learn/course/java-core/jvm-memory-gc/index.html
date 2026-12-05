@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <title>JVM Memory &amp; GC — Java Core</title>
+  <meta name="description" content="Stack versus heap, garbage collection, and the errors that mean memory trouble.">
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">Java Core</p><ol class="chapter-nav"><li><a href="../../../course/java-core/basics/"><span class="num">01</span>Basics</a></li><li><a href="../../../course/java-core/operators-control-flow/"><span class="num">02</span>Operators &amp; Control Flow</a></li><li><a href="../../../course/java-core/arrays/"><span class="num">03</span>Arrays</a></li><li><a href="../../../course/java-core/strings/"><span class="num">04</span>Strings</a></li><li><a href="../../../course/java-core/methods/"><span class="num">05</span>Methods</a></li><li><a href="../../../course/java-core/oop-classes-objects/"><span class="num">06</span>OOP Classes &amp; Objects</a></li><li><a href="../../../course/java-core/oop-inheritance-polymorphism/"><span class="num">07</span>OOP Inheritance &amp; Polymorphism</a></li><li><a href="../../../course/java-core/abstraction-interfaces/"><span class="num">08</span>Abstraction &amp; Interfaces</a></li><li><a href="../../../course/java-core/encapsulation-static-final/"><span class="num">09</span>Encapsulation/Static/Final</a></li><li><a href="../../../course/java-core/packages-access/"><span class="num">10</span>Packages &amp; Access Modifiers</a></li><li><a href="../../../course/java-core/exceptions/"><span class="num">11</span>Exceptions</a></li><li><a href="../../../course/java-core/wrapper-classes/"><span class="num">12</span>Wrapper Classes</a></li><li><a href="../../../course/java-core/generics/"><span class="num">13</span>Generics</a></li><li><a href="../../../course/java-core/collections-list-set/"><span class="num">14</span>Collections List &amp; Set</a></li><li><a href="../../../course/java-core/collections-map/"><span class="num">15</span>Collections Map</a></li><li><a href="../../../course/java-core/comparable-comparator/"><span class="num">16</span>Comparable &amp; Comparator</a></li><li><a href="../../../course/java-core/lambdas-functional/"><span class="num">17</span>Lambdas &amp; Functional Interfaces</a></li><li><a href="../../../course/java-core/streams/"><span class="num">18</span>Streams API</a></li><li><a href="../../../course/java-core/optional-datetime/"><span class="num">19</span>Optional &amp; Date-Time</a></li><li><a href="../../../course/java-core/file-io/"><span class="num">20</span>File IO</a></li><li><a href="../../../course/java-core/multithreading/"><span class="num">21</span>Multithreading</a></li><li><a href="../../../course/java-core/concurrency/"><span class="num">22</span>Concurrency</a></li><li><a href="../../../course/java-core/jvm-memory-gc/" aria-current="page"><span class="num">23</span>JVM Memory &amp; GC</a></li><li><a href="../../../course/java-core/java-8-to-21/"><span class="num">24</span>Java 8 to 21 Features</a></li><li><a href="../../../course/java-core/design-patterns/"><span class="num">25</span>Design Patterns</a></li><li><a href="../../../course/java-core/maven-gradle/"><span class="num">26</span>Maven &amp; Gradle</a></li><li><a href="../../../course/java-core/junit-mockito/"><span class="num">27</span>JUnit &amp; Mockito</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 23 of 27</p>
+      <h1>JVM Memory &amp; GC</h1>
+      <p class="lede">Stack versus heap, garbage collection, and the errors that mean memory trouble.</p>
+      <ul class="meta">
+        <li>15 min read</li>
+        <li><a class="tag" href="../../../search/?tag=jvm">jvm</a> <a class="tag" href="../../../search/?tag=heap">heap</a> <a class="tag" href="../../../search/?tag=gc">gc</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#introduction">Introduction</a></li><li><a href="#1-stack-and-heap">1. Stack and heap</a><ol><li><a href="#11-local-variables">1.1 Local variables</a></li><li><a href="#12-objects">1.2 Objects</a></li></ol></li><li><a href="#2-garbage-collection">2. Garbage collection</a><ol><li><a href="#21-unreachable-objects">2.1 Unreachable objects</a></li><li><a href="#22-young-and-old-in-simple-words">2.2 Young and old in simple words</a></li></ol></li><li><a href="#3-leaks-and-errors">3. Leaks and errors</a><ol><li><a href="#31-a-static-list-that-only-grows">3.1 A static list that only grows</a></li><li><a href="#32-outofmemoryerror-versus-stackoverflowerror">3.2 OutOfMemoryError versus StackOverflowError</a></li></ol></li><li><a href="#practice-questions">Practice Questions</a></li><li><a href="#assignment">Assignment</a></li><li><a href="#q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="introduction"><a href="#introduction">Introduction</a></h2>
+<p>Program chal raha hai, iska matlab JVM memory use kar rahi hai. Kuch values method ke andar chhoti zindagi jeeti hain. Kuch objects methods ke beech shared rehte hain. Jab koi object kisi ko nahi chahiye, garbage collector use hata sakta hai. Aap <code>free</code> nahi likhte. Aap reference chhodte ho, collector kaam karta hai.</p>
+<p>Is chapter mein teen sawal hain. Stack aur heap alag kyun hain? Collector unreachable object ko kaise dhundhta hai, aur young aur old ka simple matlab kya hai? Memory ki dikkat <code>OutOfMemoryError</code> aur <code>StackOverflowError</code> mein kaise banti hai, aur ek list jo sirf badhti hai leak kyun kehlaati hai?</p>
+<p>Dono programs khatam hote hain. Koi infinite recursion nahi hai. Koi list ko tab tak nahi bharte jab tak process crash ho. <code>System.gc</code> ek hint hai, command nahi. Hum use call nahi karte. Heap ka size poochhne wala runtime call bhi is page pe nahi hai. Pehle socho har line kiski zindagi chhoti hai, phir output dekho.</p>
+<p>Backend mein yeh farak tab samajh aata hai jab server dheere dheere memory khaata hai. Request khatam ho gayi, lekin object ek static list mein pada rehta hai. Heap bhar jaata hai. Doosri taraf ek method khud ko bina rukhe bulati hai to stack bhar jaata hai. Dono errors alag hain. Dono ka ilaaj alag hai. Isliye naam yaad rakhna kaafi nahi. Jagah yaad rakhni hai.</p>
+<h2 id="1-stack-and-heap"><a href="#1-stack-and-heap">1. Stack and heap</a></h2>
+<h3 id="11-local-variables"><a href="#11-local-variables">1.1 Local variables</a></h3>
+<p>Har thread ki apni stack hoti hai. Method call ek frame push karti hai. Frame ke andar parameters aur local variables rehte hain. Method return karti hai to frame pop ho jaata hai. Agli call naya frame laati hai. Socho bartan ki ek dher, sabse upar wala bartan abhi wala method hai. Kaam khatam, bartan hata do.</p>
+<p><code>depth</code> isi dher ko chhoti si ginti se dikhati hai. <code>depth(4)</code> ek frame banata hai jisme <code>left</code> ki value <code>4</code> hai. Woh <code>depth(3)</code> ko bulata hai. Phir <code>2</code>, phir <code>1</code>, phir <code>0</code>. <code>left == 0</code> pe method <code>0</code> return karti hai. Har caller us result mein <code>1</code> jodta hai. Chaar calls milkar <code>4</code> banate hain. Base case woh rukawat hai. Bina rukawat ke dher badhta rahega.</p>
+<p>Har call ka <code>left</code> alag hai. <code>depth(4)</code> wala frame <code>4</code> rakhta hai jab neeche wala frame <code>3</code> rakhta hai. Woh ek variable share nahi karte. Return ke baad neeche wala frame hatt jaata hai, upar wala apna <code>1 +</code> karke khud return karta hai. Isliye recursion padhte waqt &quot;ek hi left badal raha hai&quot; mat sochna. Har frame ki apni copy hai.</p>
+<p><code>main</code> ke andar <code>String name</code> bhi ek local variable hai. Variable khud us frame mein hai jo <code>main</code> ka hai. <code>&quot;Abhishek&quot;</code> ek <code>String</code> object hai. Object heap pe rehta hai. Variable us object ko point karta hai. <code>println</code> pehle <code>4</code> likhta hai, phir naam. Dono lines isliye aati hain kyunki recursion ruk jaati hai aur <code>main</code> aage badhta hai.</p>
+<figure class="code"><figcaption><span>StackDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StackDemo {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> depth(<span class="tok-k">int</span> left) {
+        <span class="tok-k">if</span> (left == <span class="tok-n">0</span>) {
+            <span class="tok-k">return</span> <span class="tok-n">0</span>;
+        }
+        <span class="tok-k">return</span> <span class="tok-n">1</span> + depth(left - <span class="tok-n">1</span>);
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// four calls, then stop. This is not an infinite recursion.</span>
+        System.out.println(depth(<span class="tok-n">4</span>));
+        String name = <span class="tok-s">&quot;Abhishek&quot;</span>;
+        System.out.println(name);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
+Abhishek</code></pre></figure>
+<p>Pehli line recursion ka result hai. Doosri line local variable ka text hai. Comment file mein likha hai: yeh infinite recursion nahi hai. <code>left</code> har call pe ek kam hota hai aur zero pe ruk jaata hai. Agar base case hata doge to yahi method stack bhar degi. Woh version yahan nahi chalega. Hum crash nahi dikhate. Hum rukawat dikhate hain.</p>
+<p>Stack chhoti hoti hai, heap ke muqable. Frames ke liye woh theek hai. Hazaar objects store karne ki jagah stack nahi hai. Objects heap pe jaate hain. Local variable sirf unka address, ya primitive value, frame mein rakhta hai. <code>int left</code> ki value frame mein hai. <code>name</code> ka address frame mein hai. Characters object mein hain.</p>
+<h3 id="12-objects"><a href="#12-objects">1.2 Objects</a></h3>
+<p>Heap woh shared area hai jahan objects bante hain. <code>new</code> wahan memory maangta hai. <code>ArrayList</code>, <code>String</code>, aapka order object, sab heap pe rehte hain. Saari threads ek hi heap dekhti hain. Stack alag hoti hai har thread ki. Isliye ek thread ka local variable doosri thread seedha nahi padh sakti, jab tak aap reference kisi shared jagah pe na rakh do.</p>
+<p>String literal thodi khaas hoti hai. JVM same text ko dobara use kar sakti hai, string pool se. Pool bhi heap ki duniya mein hai. Isliye <code>name</code> method ke khatam hone pe gayab ho jaata hai, lekin literal <code>&quot;Abhishek&quot;</code> pool ki wajah se turant &quot;kachra&quot; maan lena hamesha sahi nahi. Seekhne ke liye saaf object woh hai jo aap <code>new</code> se banate ho aur jise koi static jagah pakad ke na baithe.</p>
+<p>Jab <code>main</code> return karti hai, uska frame hatt jaata hai. Local references uske saath jaate hain. Agar koi aur reference nahi bacha, to object unreachable ho jaata hai. Collector use baad mein hata sakta hai. &quot;Baad mein&quot; important hai. Reference chhoot te hi memory wapas nahi aati. Collector apne time pe aata hai. Aap us waqt ko business code se control nahi karte.</p>
+<p>Do threads ek hi object ko heap pe dekh sakti hain. Concurrency chapter ka counter isi wajah se careful tha. Object shared hai. Stack shared nahi hai. Jab aap socho &quot;yeh variable private hai&quot;, to poochho: variable local hai, ya object kisi static field ya doosri thread ke haath mein hai? Local hona aur object ka private hona alag baatein hain.</p>
+<h2 id="2-garbage-collection"><a href="#2-garbage-collection">2. Garbage collection</a></h2>
+<h3 id="21-unreachable-objects"><a href="#21-unreachable-objects">2.1 Unreachable objects</a></h3>
+<p>Garbage collection ka rule seedha hai. Jo object kisi zinda reference se pahunch ke bahar hai, use collector hata sakta hai. Zinda shuruaat kuch roots se hoti hai. Method ke local variables roots hain, jab tak frame zinda hai. Static fields bhi roots hain, jab tak class loaded hai. In roots se jo chain ban jaaye, woh objects reachable hain. Baaki unreachable hain.</p>
+<p>Aap object ko free nahi karte. Aap reference hataate ho. Local variable method ke end pe khud hatt jaata hai. List mein se <code>remove</code> ya <code>clear</code> andar ke references hataata hai. <code>null</code> assign karna bhi reference todta hai. Jab aakhri reference ja chuka ho, object unreachable hai. Collector uski memory ko baad ke objects ke liye wapas le sakta hai.</p>
+<p><code>System.gc</code> sirf ek hint hai. Aap JVM se request kar sakte ho ki collector ek baar soche. JVM us request ko maan bhi sakti hai aur ignore bhi kar sakti hai. Yeh memory wapas laane ka button nahi hai. Business method ke end pe <code>System.gc</code> likhna galat aadat hai. Timing slow ho sakti hai, aur leak phir bhi leak rehti hai agar reference aapne khud pakda hua hai. Is chapter ka koi program yeh hint call nahi karta.</p>
+<p>Ek chhoti soch: teen objects bane, method ne unhe ek local list mein rakha, method khatam hui, list local thi. Frame gaya, list gayi, teen objects unreachable ho sakte hain. Collector unhe tab lega jab use jagah chahiye, ya jab uski policy bole. Aapke <code>println</code> ko collector ka wait nahi karna chahiye. Program sahi tab hai jab references sahi hon, na ki jab aapne collector ko aawaz di ho.</p>
+<h3 id="22-young-and-old-in-simple-words"><a href="#22-young-and-old-in-simple-words">2.2 Young and old in simple words</a></h3>
+<p>Zyada tar objects ki zindagi chhoti hoti hai. Request aayi, thodi calculation hui, response gaya, beech ke objects kisiko nahi chahiye. JVM is aadat ko maan kar heap ko generations mein sochti hai. Naye objects young area mein aate hain. Wahan chhoti safai tez hoti hai, kyunki zyada tar naye objects pehle hi marr chuke hote hain. Is chhoti safai ko log minor collection kehte hain.</p>
+<p>Jo object kai chhoti safaaiyon ke baad bhi kisi root se pahunch mein hai, use collector old area ki taraf badha deta hai. Promote ka yahi matlab hai: yeh object lambi zindagi wala lagta hai, isliye use young room se nikaal kar old room mein rakh do. Old area ki safai kam hoti hai. Jab hoti hai, to pause lamba ho sakta hai, kyunki wahan woh objects hain jinhe aapne sambhal ke rakha hai.</p>
+<p>Yeh picture seekhne ke liye kaafi hai. Asli collector, jaise aaj kal ka default G1, regions mein kaam karta hai, lekin young aur old ka idea uske andar bhi maujood hai. Naam aur flags yaad karne ki jaldi nahi. Jaldi yeh hai: chhoti zindagi wale objects saste hain, lambi zindagi wale objects aapki zimmedari hain. Jo cheez aap static list mein hamesha ke liye daalte ho, woh young room mein tik ke nahi rehti. Woh old ki taraf jaati hai aur heap pe baith jaati hai.</p>
+<h2 id="3-leaks-and-errors"><a href="#3-leaks-and-errors">3. Leaks and errors</a></h2>
+<h3 id="31-a-static-list-that-only-grows"><a href="#31-a-static-list-that-only-grows">3.1 A static list that only grows</a></h3>
+<p>Java mein leak ka matlab C wala bhoola hua <code>free</code> nahi hai. Yahan leak ka matlab hai: aap woh reference pakde hue ho jo ab kaam ka nahi. Collector object ko nahi chhu sakta, kyunki aapki chain us tak pahunchti hai. Sabse seedhi kahani ek <code>static</code> list hai jo sirf <code>add</code> karti hai. Static field class ke saath zinda rehta hai. Class tab tak zinda rehti hai jab tak program chalta hai. Har order us list mein chala jaata hai. Koi <code>remove</code> nahi. List badhti rehti hai. Heap bharti rehti hai.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>static List&lt;String&gt; orders = new ArrayList&lt;&gt;();
+orders.add(&quot;order-1&quot;);
+orders.add(&quot;order-2&quot;);</code></pre></figure>
+<p>Yeh sketch padhne ke liye hai. Yeh running file nahi hai. Isme <code>clear</code> nahi hai. Agar har request ek naya id is list mein daalti rahe, aur list static ho, to objects request ke khatam hone ke baad bhi reachable rehte hain. Wohi leak hai. Server crash tab karta hai jab heap aur nahi badh sakti. Hum woh had yahan nahi laate.</p>
+<p>Neeche wala program ulta habit dikhata hai, aur khatam hota hai. List local hai, static nahi. Do strings add hoti hain. Size <code>2</code> print hota hai. <code>clear</code> andar ke references hata deta hai. Size <code>0</code> print hota hai. List object khud <code>main</code> ke frame se reachable rehta hai, jab tak method chalti hai. Andar ke <code>&quot;order-1&quot;</code> aur <code>&quot;order-2&quot;</code> clear ke baad list se jude nahi rehte. Method ke end pe list bhi local hone ki wajah se chhoot sakti hai.</p>
+<figure class="code"><figcaption><span>LeakSketch.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> LeakSketch {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Local list: add two names, then drop them with clear.</span>
+        List&lt;String&gt; held = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        held.add(<span class="tok-s">&quot;order-1&quot;</span>);
+        held.add(<span class="tok-s">&quot;order-2&quot;</span>);
+        System.out.println(held.size());
+        held.clear();
+        System.out.println(held.size());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+0</code></pre></figure>
+<p>Pehli line bataati hai ki do cheezein andar hain. Doosri line bataati hai ki <code>clear</code> ke baad ginti zero hai. Yeh program memory ko bhar kar girta nahi. Yeh dikhata hai ki reference hatana aapke haath mein hai. Collector tab madad kar sakta hai jab aapne chain tod di ho. Static list jo sirf badhti hai, woh chain nahi todti. Local list jo <code>clear</code> ho jaati hai, woh todti hai.</p>
+<p>Cache likhte waqt yahi sawal poochho. Kya is map mein purani entry nikalne ka rasta hai? Kya key request ke baad bhi padi rahegi? Agar jawab &quot;hamesha add, kabhi remove&quot; hai, to aap leak likh rahe ho, chahe class ka naam <code>Cache</code> ho. Naam se memory nahi chhootti. Reference se chhootti hai.</p>
+<h3 id="32-outofmemoryerror-versus-stackoverflowerror"><a href="#32-outofmemoryerror-versus-stackoverflowerror">3.2 OutOfMemoryError versus StackOverflowError</a></h3>
+<p><code>OutOfMemoryError</code> tab aata hai jab JVM nayi memory nahi de paati. Heap wali aam shakal yeh hai: objects itne reachable hain, ya ek allocation itni badi hai, ki young aur old milkar bhi jagah nahi bana paate. Message mein aksar Java heap space dikhta hai. Static list jo sirf badhti hai, woh isi error ki kahani hai, lambi chalane pe. Is page pe hum us had tak list nahi bharte. Error ka naam pehchaan lo. Use jaan boojh kar produce mat karo.</p>
+<p><code>StackOverflowError</code> heap ki kahani nahi hai. Yeh usi thread ki stack ki kahani hai. Frames itne gad gaye ki naya frame nahi ban sakta. Sabse aam wajah recursion hai jiski base case nahi, ya base case tak pahunchne mein bahut saari calls hain. <code>depth</code> is page pe safe hai kyunki <code>left == 0</code> pe woh return karti hai. Char frames ke baad dher kam hota hai. Agar woh <code>if</code> na hota, to yahi method stack error tak jaati.</p>
+<table><thead><tr><th>Error</th><th>Jagah</th><th>Aam wajah</th></tr></thead><tbody><tr><td>OutOfMemoryError</td><td>heap</td><td>reachable objects jo chhoote nahi, ya bahut badi allocation</td></tr><tr><td>StackOverflowError</td><td>ek thread ki stack</td><td>recursion jo rukti nahi</td></tr></tbody></table>
+<p>Dono <code>Error</code> hain. Inhe pakad ke ignore karna ilaaj nahi hai. <code>OutOfMemoryError</code> ke baad process aksar beemar hi rehta hai. <code>StackOverflowError</code> us thread ka stack bataata hai, heap ko khali nahi karta. Log mein stack trace padho. Heap error pe poochho: kaun si collection badh rahi hai? Stack error pe poochho: kaun si method khud ko bula rahi hai?</p>
+<p>Heap ka maximum number print karke seekhna is chapter ka raasta nahi. Woh number aapki machine pe alag hoga, aur woh GC ka rule nahi batata. Rule yeh hai: chhoti zindagi stack frame aur young object mein rakho, lambi zindagi sirf tab rakho jab sach mein chahiye, aur recursion ko ek aisi rukawat do jo zaroor aaye.</p>
+<blockquote><p>Yaad rakho: local variables stack frame mein rehte hain, objects heap pe. Collector unreachable object hata sakta hai. <code>System.gc</code> sirf hint hai. <code>OutOfMemoryError</code> heap ki dikkat hai. <code>StackOverflowError</code> stack ki dikkat hai. Is page ka code dono errors se pehle ruk jaata hai.</p></blockquote>
+<h2 id="practice-questions"><a href="#practice-questions">Practice Questions</a></h2>
+<ol><li><code>depth(4)</code> chaar kyun return karti hai, aur har call ka <code>left</code> alag kyun hai?</li><li><code>String name</code> ka variable kahan rehta hai, aur <code>String</code> object kahan rehta hai?</li><li>Unreachable ka matlab kya hai, aur <code>System.gc</code> use guarantee kyun nahi banata?</li><li>Young area aur old area ka farak simple words mein kya hai?</li><li>Static list jo sirf <code>add</code> karti hai, collector uske objects ko kyun nahi le jaata?</li><li><code>LeakSketch</code> do numbers kyun print karta hai, <code>2</code> phir <code>0</code>?</li><li><code>OutOfMemoryError</code> aur <code>StackOverflowError</code> alag jagah kyun bharte hain?</li></ol>
+<h2 id="assignment"><a href="#assignment">Assignment</a></h2>
+<p><code>FrameNote.java</code> likho. Ek method <code>steps</code> ho jo <code>int left</code> le. <code>left</code> zero ho to <code>0</code> return kare. Warna <code>1 + steps(left - 1)</code> return kare. <code>main</code> mein <code>steps(3)</code> print karo. Uske baad ek local <code>ArrayList</code> banao, usme ek string <code>&quot;note&quot;</code> daalo, size print karo, <code>clear</code> karo, size phir print karo.</p>
+<p>Example shape:</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+1
+0</code></pre></figure>
+<p>Rules:</p>
+<ul><li>Base case hatao mat. Program khatam hona chahiye.</li><li>List ko static mat banana. Local rakho, aur <code>clear</code> se khali karo.</li><li>Heap size poochhne wala runtime call mat likhna.</li><li><code>System.gc</code> mat likhna. Woh sirf hint hai, aur is assignment ka hisaab nahi.</li><li>Public class ka naam file ke naam se match kare.</li><li>Teen line ka output upar wale shape jaisa ho.</li></ul>
+<p>Bonus: ek comment mein likho ki <code>steps</code> ka frame stack pe hai aur list ka object heap pe hai. Comment chalta nahi. Woh aapke liye yaad hai.</p>
+<h2 id="q-and-a"><a href="#q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="q1"><summary>Stack aur heap mein farak kya hai?</summary><div class="qa__a prose"><p>Stack har thread ki apni hoti hai. Method call ek frame rakhti hai. Parameters aur local variables us frame mein rehte hain. Method return karti hai to frame hatt jaata hai. <code>int</code> ki value yahin padti hai. Reference variable ka address bhi yahin padta hai.</p>
+<p>Heap shared hoti hai. <code>new</code> se bana object wahan rehta hai. Saari threads us object ko dekh sakti hain agar unke paas reference ho. Stack chhoti hoti hai aur call ke hisaab se badhti ghatti hai. Heap objects ke hisaab se bharti hai. Dono ko ek memory mat keh dena.</p></div></details>
+<details class="qa" id="q2"><summary>Garbage collector object ko kab hata sakta hai?</summary><div class="qa__a prose"><p>Jab object kisi root se pahunch ke bahar ho. Roots mein zinda method ke local variables aur static fields aate hain. Inse jo chain banti hai, woh objects reachable hain. Jinki chain toot chuki hai, woh unreachable hain. Collector unki memory baad mein reuse kar sakta hai.</p>
+<p>Aap <code>free</code> nahi likhte. Aap reference chhodte ho. <code>clear</code>, <code>remove</code>, ya method ka khatam hona, yeh sab reference hata sakte hain. Hataate hi memory usi millisecond wapas aaye, yeh wada nahi hai. Collector apni policy pe aata hai.</p></div></details>
+<details class="qa" id="q3"><summary>System.gc likhne se memory kyun nahi khali maan leni chahiye?</summary><div class="qa__a prose"><p><code>System.gc</code> JVM ko ek hint deta hai. JVM us hint ko chala bhi sakti hai aur chhod bhi sakti hai. Yeh button nahi hai jo leak ko theek kar de. Agar aapne object ko static list mein pakda hua hai, to collector use chhod nahi sakta, chahe aap hint kitni baar do.</p>
+<p>Is chapter ka koi program yeh call nahi karta. Aadat yeh rakho: reference sahi rakho, collector ko apna time do. Production method ke aakhir mein hint lagana slow aur bekaar dono ho sakta hai. Leak ka ilaaj hint nahi, chhoot hai.</p></div></details>
+<details class="qa" id="q4"><summary>Young aur old generation ka simple matlab kya hai?</summary><div class="qa__a prose"><p>Naye objects young area mein aate hain. Zyada tar ki zindagi chhoti hoti hai, isliye wahan ki safai tez aur aksar hoti hai. Jo object kai safaaiyon ke baad bhi kisi root se juda hai, use old area ki taraf promote kar diya jaata hai.</p>
+<p>Old area kam safa hota hai. Wahan woh data rehta hai jise aap lambi der pakadte ho. Static collection jo sirf badhti hai, wahi objects old ki taraf jaate hain aur heap ko bharte hain. Chhoti zindagi sasti hai. Lambi zindagi aapki zimmedari hai.</p></div></details>
+<details class="qa" id="q5"><summary>Java mein memory leak kaise ho sakta hai jab GC hai?</summary><div class="qa__a prose"><p>Collector sirf unreachable object hata sakta hai. Agar aap reference pakde rehte ho, to object reachable rehta hai. <code>static</code> list jo har request pe <code>add</code> karti hai aur kabhi <code>remove</code> nahi karti, leak ka seedha sample hai. Objects request ke khatam hone ke baad bhi list ki wajah se zinda rehte hain.</p>
+<p><code>LeakSketch</code> yeh leak nahi karta. List local hai. Do items ke baad <code>clear</code> size ko zero kar deta hai. Output <code>2</code> phir <code>0</code> hai. Program crash nahi karta. Asli khatra woh list hai jo program ki poori zindagi badhti rahe. Cache likho to nikalne ka rasta bhi likho.</p></div></details>
+<details class="qa" id="q6"><summary>OutOfMemoryError aur StackOverflowError alag kaise hain?</summary><div class="qa__a prose"><p><code>OutOfMemoryError</code> tab aata hai jab allocation ke liye heap ki jagah nahi banti. Bahut saare reachable objects, ya ek bahut badi allocation, yeh aam wajah hai. Static list jo sirf badhti hai, lambi daud pe isi error ki taraf jaati hai. Hum us had tak program nahi chalate.</p>
+<p><code>StackOverflowError</code> ek thread ki stack bharne pe aata hai. Bina base case ke recursion frames gadte jaati hai. <code>StackDemo</code> safe hai kyunki zero pe rukti hai aur <code>4</code> print karti hai. Dono errors ko catch karke ignore mat karo. Heap error pe growing collection dhundho. Stack error pe woh method dhundho jo khud ko bina rukawat ke bula rahi hai.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../concurrency/"><span>Previous</span><strong>Concurrency</strong></a><a class="pager__next" href="../java-8-to-21/"><span>Next</span><strong>Java 8 to 21 Features</strong></a></nav>
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>
