@@ -19,14 +19,14 @@ The same pipeline builds a report in a backend. Paid orders, their amount, their
 ## 1. A pipeline not a collection
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart orders ko ek rupee amount se upar filter kare aur unka total nikale. Yeh Flipkart ka internal code nahi hai.
-en: A system like Flipkart's could filter orders over a rupee amount and total what remains. This is an analogy, not Flipkart's source.
+name: Google Maps
+hi: Ek system jaise Google Maps orders ko ek rupee amount se upar filter kare aur unka total nikale.
+en: A system like Google Maps's could filter orders over a rupee amount and total what remains.
 :::
 
 :::steps
 title: A line of work
-subtitle: Like Flipkart working along a line of bills and leaving the list intact
+subtitle: Like Google Maps working along a line of bills and leaving the list intact
 nodes: List | Stream | Result
 captions: source | pipeline | terminal
 pill: ok | not a copy
@@ -70,14 +70,14 @@ One stream is finished after one terminal. If you need `count` a second time, bu
 ## 2. filter and map
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart orders ko ek rupee amount se upar filter kare aur unka total nikale. Yeh Flipkart ka internal code nahi hai.
-en: A system like Flipkart's could filter orders over a rupee amount and total what remains. This is an analogy, not Flipkart's source.
+name: Zomato
+hi: Ek system jaise Zomato orders ko ek rupee amount se upar filter kare aur unka total nikale.
+en: A system like Zomato's could filter orders over a rupee amount and total what remains.
 :::
 
 :::steps
 title: Orders over the line
-subtitle: Like Flipkart keeping orders of 100 rupees or more
+subtitle: Like Zomato keeping orders of 100 rupees or more
 nodes: Bill | Filter | Total
 captions: 120 | >= 100 | 320
 pill: ok | kept
@@ -151,14 +151,14 @@ Print the list later and the four numbers will still be there. The filter did no
 ## 3. flatMap and reuse
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart orders ko ek rupee amount se upar filter kare aur unka total nikale. Yeh Flipkart ka internal code nahi hai.
-en: A system like Flipkart's could filter orders over a rupee amount and total what remains. This is an analogy, not Flipkart's source.
+name: Swiggy
+hi: Ek system jaise Swiggy orders ko ek rupee amount se upar filter kare aur unka total nikale.
+en: A system like Swiggy's could filter orders over a rupee amount and total what remains.
 :::
 
 :::steps
 title: Open each group
-subtitle: Like Flipkart opening order groups into one long line
+subtitle: Like Swiggy opening order groups into one long line
 nodes: Groups | Flat | Joined
 captions: A B, C | flatMap | A-B-C
 pill: ok | one pass

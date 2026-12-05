@@ -17,14 +17,14 @@ The SQL scripts below run on SQLite. `node learn/build.mjs` matches their output
 ## 1. Database and DBMS
 
 :::company
-name: IRCTC
-hi: Ek system jaise IRCTC train code se ek row dhoondh sakta hai, kyunki data ek DBMS ke table mein pada hai. Yeh IRCTC ka private schema nahi hai.
-en: A system like IRCTC could look up a train code because the data sits in a DBMS table. This is not IRCTC's private schema.
+name: Swiggy
+hi: Ek system jaise Swiggy train code se ek row dhoondh sakta hai, kyunki data ek DBMS ke table mein pada hai.
+en: A system like Swiggy could look up a train code because the data sits in a DBMS table.
 :::
 
 :::steps
 title: Ask, do not loop
-subtitle: Like IRCTC, ask for a train code instead of scanning a file yourself
+subtitle: Like Swiggy, ask for a train code instead of scanning a file yourself
 nodes: You | SQL | DBMS | Row
 captions: question | language | engine | answer
 pill: ok | one row
@@ -131,14 +131,14 @@ The Java program reads those two rows from H2. The later JDBC chapter opens the 
 ## 2. Tables, rows, and columns
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy ek order ko ek row maan sakta hai aur restaurant id ko ek column. Yeh Swiggy ka order table nahi hai.
-en: A system like Swiggy could treat one order as one row and the restaurant id as one column. This is not Swiggy's order table.
+name: Netflix
+hi: Ek system jaise Netflix ek order ko ek row maan sakta hai aur restaurant id ko ek column.
+en: A system like Netflix could treat one order as one row and the restaurant id as one column.
 :::
 
 :::steps
 title: One order, one row
-subtitle: Like Swiggy keeping one order in one row
+subtitle: Like Netflix keeping one order in one row
 nodes: Row | code | name | seats
 captions: record | key | text | number
 pill: ok | degree 3
@@ -179,14 +179,14 @@ The header row is not data. `code|name|seats` are names. The lines under them ar
 ## 3. Why a file ledger breaks
 
 :::company
-name: Paytm
-hi: Ek system jaise Paytm ek balance ko do logon se ek saath likhwane se rok sakta hai. Yeh Paytm ka ledger code nahi hai.
-en: A system like Paytm could stop two writers from changing one balance at the same time. This is not Paytm's ledger code.
+name: IRCTC
+hi: Ek system jaise IRCTC ek balance ko do logon se ek saath likhwane se rok sakta hai.
+en: A system like IRCTC could stop two writers from changing one balance at the same time.
 :::
 
 :::steps
 title: Two clerks, one notebook
-subtitle: Like Paytm keeping one balance safe from two writers
+subtitle: Like IRCTC keeping one balance safe from two writers
 nodes: Clerk A | File | Clerk B
 captions: writes 70 | torn page | writes 90
 pill: bad | lost write
@@ -226,14 +226,14 @@ Concurrency means many people at once. Isolation means one person does not see a
 ## 4. Types and NULL
 
 :::company
-name: PhonePe
-hi: Ek system jaise PhonePe ek amount ko number rakhe aur ek pending payment ko NULL rakhe, zero nahi. Yeh PhonePe ka balance nahi hai.
-en: A system like PhonePe could store an amount as a number and a pending payment as NULL, not as zero. This is not a PhonePe balance.
+name: Uber
+hi: Ek system jaise Uber ek amount ko number rakhe aur ek pending payment ko NULL rakhe, zero nahi.
+en: A system like Uber could store an amount as a number and a pending payment as NULL, not as zero.
 :::
 
 :::steps
 title: Unknown is not zero
-subtitle: Like PhonePe refusing to store a pending amount as zero
+subtitle: Like Uber refusing to store a pending amount as zero
 nodes: 512 | NULL | ''
 captions: known seats | unknown | empty text
 pill: warn | three meanings
@@ -377,14 +377,14 @@ In Java, `null == null` is true. In SQL, the same comparison is unknown. That ga
 ## 5. DDL, DML, DCL, and TCL
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon pehle table ka shape banaye, phir orders likhe, aur permission alag rakhe. Yeh Amazon ka warehouse schema nahi hai.
-en: A system like Amazon could create the table shape first, write orders second, and keep permissions separate. This is not Amazon's warehouse schema.
+name: Google Maps
+hi: Ek system jaise Google Maps pehle table ka shape banaye, phir orders likhe, aur permission alag rakhe.
+en: A system like Google Maps could create the table shape first, write orders second, and keep permissions separate.
 :::
 
 :::steps
 title: Four families of SQL
-subtitle: Like Amazon keeping shape, rows, permission, and commit apart
+subtitle: Like Google Maps keeping shape, rows, permission, and commit apart
 nodes: DDL | DML | DCL | TCL
 captions: shape | rows | rights | commit
 pill: ok | four jobs
@@ -437,14 +437,14 @@ The client sends SQL. The engine builds a plan, reads data, and returns a result
 ## 6. MySQL and Postgres, the dialects a backend meets
 
 :::company
-name: IRCTC
-hi: Ek system jaise IRCTC wahi sawal MySQL pe aur Postgres pe thode alag likh sakta hai. Table ka matlab same rehta hai. Yeh IRCTC ka database brand nahi hai.
-en: A system like IRCTC could ask the same question on MySQL and on Postgres with a slightly different spelling. The table means the same thing. This is not IRCTC's database brand.
+name: Zomato
+hi: Ek system jaise Zomato wahi sawal MySQL pe aur Postgres pe thode alag likh sakta hai. Table ka matlab same rehta hai.
+en: A system like Zomato could ask the same question on MySQL and on Postgres with a slightly different spelling. The table means the same thing.
 :::
 
 :::steps
 title: Same question, two spellings
-subtitle: Like IRCTC writing a limit in two dialects
+subtitle: Like Zomato writing a limit in two dialects
 nodes: LIMIT | FETCH | IDENTITY
 captions: MySQL | Postgres | both
 pill: ok | dialect

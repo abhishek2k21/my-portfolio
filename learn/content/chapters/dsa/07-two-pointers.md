@@ -19,14 +19,14 @@ Main examples chhote rakhunga, taaki aap ungli se trace kar sako. Array `1, 2, 4
 ## 1. Both ends
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon sorted price list ke do ends se ek chhoti aur ek badi price jod kar pair dhoondh sakta hai. Yeh Amazon ka private price nahi hai.
-en: A system like Amazon could add a small price and a large price from the two ends of a sorted price list. This is an analogy, not Amazon's private price.
+name: Swiggy
+hi: Ek system jaise Swiggy sorted price list ke do ends se ek chhoti aur ek badi price jod kar pair dhoondh sakta hai.
+en: A system like Swiggy could add a small price and a large price from the two ends of a sorted price list.
 :::
 
 :::steps
 title: Sorted price pair
-subtitle: Jaise Amazon ki sorted price list ke do ends
+subtitle: Jaise Swiggy ki sorted price list ke do ends
 nodes: Left 1 | Right 7 | Right 4 | Pair 2+4
 captions: i = 0 | sum 8 | sum 5 | sum 6
 pill: ok | target 6
@@ -105,14 +105,14 @@ Pehli line target `6` hai, isliye `true`. Doosri line target `10` hai, isliye `f
 ## 2. Palindrome
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon ek order code ke do ends ke letters milakar dekhe ki code ulta bhi wahi hai. Yeh Amazon ka asli order id nahi hai.
-en: A system like Amazon could compare letters at both ends of an order code to see if the code reads the same backward. This is not a real Amazon order id.
+name: Netflix
+hi: Ek system jaise Netflix ek order code ke do ends ke letters milakar dekhe ki code ulta bhi wahi hai.
+en: A system like Netflix could compare letters at both ends of an order code to see if the code reads the same backward.
 :::
 
 :::steps
 title: Ends of an order code
-subtitle: Jaise Amazon ke order code ke do ends
+subtitle: Jaise Netflix ke order code ke do ends
 nodes: l at 0 | e at 1 | v in middle
 captions: matches l | matches e | no partner
 pill: ok | level
@@ -184,14 +184,14 @@ Pehli line `level` hai, isliye `true`. Doosri line `java` hai, isliye `false`. `
 ## 3. When this fails
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon unsorted price list pe ends ko min aur max maan le to asli pair chhoot sakta hai. Yeh Amazon ka catalog nahi hai.
-en: A system like Amazon could miss a real pair if unsorted prices are treated as a minimum at the left end and a maximum at the right end. This is not Amazon's catalog.
+name: IRCTC
+hi: Ek system jaise IRCTC unsorted price list pe ends ko min aur max maan le to asli pair chhoot sakta hai.
+en: A system like IRCTC could miss a real pair if unsorted prices are treated as a minimum at the left end and a maximum at the right end.
 :::
 
 :::steps
 title: Unsorted ends miss the pair
-subtitle: Jaise Amazon ki unsorted price list ke ends
+subtitle: Jaise IRCTC ki unsorted price list ke ends
 nodes: 7 left | 2 right | 4+2
 captions: sum 9 | dropped | real pair 6
 pill: warn | false

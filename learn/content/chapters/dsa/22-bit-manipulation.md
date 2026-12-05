@@ -19,14 +19,14 @@ Pehle bits ko paper pe upar neeche likho, phir operator chalao. Decimal yaad kar
 ## 1. Bitwise ops
 
 :::company
-name: Razorpay
-hi: Ek system jaise Razorpay ka payment flags rakh sakta hai, jaise paid aur refunded. Yeh Razorpay ka private bit layout nahi hai.
-en: A system like Razorpay's could keep flags on a payment, such as paid and refunded. This is an analogy, not Razorpay's source code.
+name: Swiggy
+hi: Ek system jaise Swiggy ka payment flags rakh sakta hai, jaise paid aur refunded.
+en: A system like Swiggy's could keep flags on a payment, such as paid and refunded.
 :::
 
 :::steps
 title: Payment flags
-subtitle: Jaise Razorpay paid aur refunded flags rakhe
+subtitle: Jaise Swiggy paid aur refunded flags rakhe
 nodes: Paid | Refunded | Result
 captions: bit | bit | combine
 pill: ok | ready
@@ -101,14 +101,14 @@ Agar aap `5 & 3` ko calculator pe decimal `AND` dhundhoge to atak jaoge. Paper p
 ## 2. Count set bits
 
 :::company
-name: Razorpay
-hi: Ek system jaise Razorpay ka payment kitne flags on hain, yeh ginti nikal sakta hai. Paid aur refunded dono on hon to ginti badhti hai. Yeh Razorpay ka private code nahi hai.
-en: A system like Razorpay's could count how many flags are on for a payment, such as paid and refunded. This is an analogy, not Razorpay's source code.
+name: Netflix
+hi: Ek system jaise Netflix ka payment kitne flags on hain, yeh ginti nikal sakta hai. Paid aur refunded dono on hon to ginti badhti hai.
+en: A system like Netflix's could count how many flags are on for a payment, such as paid and refunded.
 :::
 
 :::steps
 title: Count flags that are on
-subtitle: Jaise Razorpay on flags ki ginti kare
+subtitle: Jaise Netflix on flags ki ginti kare
 nodes: Last | Shift | Count
 captions: bit | right | total
 pill: ok | ready
@@ -164,14 +164,14 @@ Zero pe loop chalti hi nahi, count `0` rehta hai. Zero mein koi set bit nahi. Ne
 ## 3. Power of two
 
 :::company
-name: Razorpay
-hi: Ek system jaise Razorpay ka payment ek hi flag on rakh sakta hai, jaise sirf paid. Do flags on hon to yeh single-flag test fail hota hai. Yeh Razorpay ka private code nahi hai.
-en: A system like Razorpay's could test that only one flag is on, such as paid and not also refunded. This is an analogy, not Razorpay's source code.
+name: IRCTC
+hi: Ek system jaise IRCTC ka payment ek hi flag on rakh sakta hai, jaise sirf paid. Do flags on hon to yeh single-flag test fail hota hai.
+en: A system like IRCTC's could test that only one flag is on, such as paid and not also refunded.
 :::
 
 :::steps
 title: One flag on
-subtitle: Jaise Razorpay ek hi payment flag check kare
+subtitle: Jaise IRCTC ek hi payment flag check kare
 nodes: Flag | Minus | Zero
 captions: one bit | n minus 1 | AND
 pill: ok | ready

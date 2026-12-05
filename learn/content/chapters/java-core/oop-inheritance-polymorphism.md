@@ -19,14 +19,14 @@ Backend mein ek list hoti hai jisme kai roles hote hain. Har object apni body le
 ## 1. extends
 
 :::company
-name: Ola
-hi: Ek system jaise Ola ka bike ko Vehicle se extend karke parent behaviour rakh sakta hai. Yeh Ola ka secret design nahi hai.
-en: A system like Ola's could let a bike extend a vehicle and keep the parent behavior. This is a plausible analogy, not Ola's source code.
+name: IRCTC
+hi: Ek system jaise IRCTC ka bike ko Vehicle se extend karke parent behaviour rakh sakta hai.
+en: A system like IRCTC's could let a bike extend a vehicle and keep the parent behavior.
 :::
 
 :::steps
 title: Child keeps parent
-subtitle: Jaise Ola ek bike ko vehicle family mein rakhe
+subtitle: Jaise IRCTC ek bike ko vehicle family mein rakhe
 nodes: Vehicle | Bike | fuel
 captions: parent | child | shared method
 pill: ok | inherited
@@ -83,14 +83,14 @@ Is sketch mein `fuel` parent ka `"unknown"` hi degi, kyunki body `super.fuel()` 
 ## 2. Overriding
 
 :::company
-name: Ola
-hi: Ek system jaise Ola ka har vehicle type ko apna fuel rule de sakta hai, naam same rakh ke. Yeh Ola ka secret design nahi hai.
-en: A system like Ola's could give each vehicle type its own fuel rule while keeping the same method name. This is a plausible analogy, not Ola's source code.
+name: Uber
+hi: Ek system jaise Uber ka har vehicle type ko apna fuel rule de sakta hai, naam same rakh ke.
+en: A system like Uber's could give each vehicle type its own fuel rule while keeping the same method name.
 :::
 
 :::steps
 title: Same method new body
-subtitle: Jaise Ola bike ka fuel rule car se alag rakhe
+subtitle: Jaise Uber bike ka fuel rule car se alag rakhe
 nodes: Vehicle | Bike | @Override
 captions: old body | new body | compiler check
 pill: ok | overridden
@@ -134,14 +134,14 @@ Dono programs yeh annotation lagate hain. `Bike.fuel` pe bhi, `Manager.role` pe 
 ## 3. Polymorphism
 
 :::company
-name: Ola
-hi: Ek system jaise Ola ka alag vehicle types ko ek parent type se chala sakta hai. Yeh Ola ka secret design nahi hai.
-en: A system like Ola's could treat bikes and cars as one vehicle type. This is a plausible analogy, not Ola's source code.
+name: Google Maps
+hi: Ek system jaise Google Maps ka alag vehicle types ko ek parent type se chala sakta hai.
+en: A system like Google Maps's could treat bikes and cars as one vehicle type.
 :::
 
 :::steps
 title: Parent reference
-subtitle: Jaise Ola ek cab ya bike ko Vehicle maan le
+subtitle: Jaise Google Maps ek cab ya bike ko Vehicle maan le
 nodes: Vehicle | Bike | Car
 captions: parent | child | child
 pill: ok | dispatched

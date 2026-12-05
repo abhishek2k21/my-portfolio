@@ -19,14 +19,14 @@ Backend mein do requests ek saath counter badal sakti hain. Agle chapter mein po
 ## 1. Thread and Runnable
 
 :::company
-name: Flipkart
-hi: Big Billion Days Flipkart ka public sale naam hai. Thread wali tasveer sirf analogy hai. Ek system jaise Flipkart kai workers se kaam baant sakta hai. Yeh Flipkart ka private thread code nahi hai.
-en: Big Billion Days is a public sale name. The threading picture is an analogy. A system like Flipkart could give work to many workers during that sale. This is not Flipkart's private thread code.
+name: Google Maps
+hi: Big Billion Days Google Maps ka public sale naam hai. Thread wali tasveer sirf analogy hai. Ek system jaise Google Maps kai workers se kaam baant sakta hai.
+en: Big Billion Days is a public sale name. The threading picture is an analogy. A system like Google Maps could give work to many workers during that sale.
 :::
 
 :::steps
 title: Many workers
-subtitle: Jaise Flipkart Big Billion Days pe kai workers chalaye
+subtitle: Jaise Google Maps Big Billion Days pe kai workers chalaye
 nodes: Sale | Worker | Task
 captions: public name | thread | Runnable
 pill: ok | analogy
@@ -80,14 +80,14 @@ Ek `Thread` object pe `start` ek baar hota hai. Doosri baar `IllegalThreadStateE
 ## 2. join
 
 :::company
-name: Flipkart
-hi: Big Billion Days Flipkart ka public sale naam hai. Join wali tasveer analogy hai. Ek system jaise Flipkart main ko tab tak rok sake jab tak worker khatam na ho. Yeh Flipkart ka private scheduler nahi hai.
-en: Big Billion Days is a public sale name. The join picture is an analogy. A system like Flipkart could wait until a worker finishes before the main flow continues. This is not Flipkart's private scheduler.
+name: Zomato
+hi: Big Billion Days Zomato ka public sale naam hai. Join wali tasveer analogy hai. Ek system jaise Zomato main ko tab tak rok sake jab tak worker khatam na ho.
+en: Big Billion Days is a public sale name. The join picture is an analogy. A system like Zomato could wait until a worker finishes before the main flow continues.
 :::
 
 :::steps
 title: Wait for the worker
-subtitle: Jaise Flipkart worker ke baad hi aage badhe
+subtitle: Jaise Zomato worker ke baad hi aage badhe
 nodes: Start | Join | Main
 captions: worker | wait | then print
 pill: ok | order held
@@ -159,14 +159,14 @@ Is chapter ke sample mein `sleep` hai hi nahi. Na `JoinDemo` mein, na `SafeCount
 ## 3. Shared data
 
 :::company
-name: Flipkart
-hi: Big Billion Days Flipkart ka public sale naam hai. Shared count ki tasveer analogy hai. Ek system jaise Flipkart ek counter ko synchronized se exact rakhe. Yeh Flipkart ka private counter nahi hai.
-en: Big Billion Days is a public sale name. The shared-count picture is an analogy. A system like Flipkart could keep one counter exact with synchronized. This is not Flipkart's private counter.
+name: Swiggy
+hi: Big Billion Days Swiggy ka public sale naam hai. Shared count ki tasveer analogy hai. Ek system jaise Swiggy ek counter ko synchronized se exact rakhe.
+en: Big Billion Days is a public sale name. The shared-count picture is an analogy. A system like Swiggy could keep one counter exact with synchronized.
 :::
 
 :::steps
 title: One exact count
-subtitle: Jaise Flipkart kai workers se ek count exact rakhe
+subtitle: Jaise Swiggy kai workers se ek count exact rakhe
 nodes: Workers | Lock | Count
 captions: two threads | synchronized | exact total
 pill: ok | no lost update

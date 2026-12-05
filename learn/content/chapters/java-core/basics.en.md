@@ -20,8 +20,8 @@ The same base shows up again and again in backend work. API code still lives ins
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ka har passenger ke liye ek ticket program chala sakta hai. Yeh IRCTC ka private number nahi hai.
-en: A system like IRCTC's could run one ticket flow per passenger. This is not a private fact about IRCTC.
+hi: Ek system jaise IRCTC ka har passenger ke liye ek ticket program chala sakta hai.
+en: A system like IRCTC's could run one ticket flow per passenger.
 :::
 
 :::steps
@@ -108,14 +108,14 @@ When `javac` cannot be found, the JDK is missing, or it is missing from `PATH`. 
 ## 2. The JDK, the JRE, and the JVM
 
 :::company
-name: Google
-hi: Ek system jaise Google ka ek baar compile kiya hua program kai machines pe chal sakta hai, har machine apni runtime laati hai. Yeh Google ka private design nahi hai.
-en: A system like Google's could compile a program once and run it on many machines, each with its own runtime. This is not a private fact about Google.
+name: Uber
+hi: Ek system jaise Uber ka ek baar compile kiya hua program kai machines pe chal sakta hai, har machine apni runtime laati hai.
+en: A system like Uber's could compile a program once and run it on many machines, each with its own runtime.
 :::
 
 :::steps
 title: Write once, run anywhere
-subtitle: Like Google running one build on many machines
+subtitle: Like Uber running one build on many machines
 nodes: Source | Bytecode | Many machines
 captions: write once | one .class | each runtime
 pill: ok | same program
@@ -187,14 +187,14 @@ Java 21 LTS is a solid target. The examples on this site were checked on Java 21
 ## 3. The first program: class and main
 
 :::company
-name: IRCTC
-hi: Ek system jaise IRCTC ka ticket screen ek public class se shuru ho sakta hai, jisme main pehli line chalaaye. Yeh IRCTC ka private code nahi hai.
-en: A system like IRCTC's could start a ticket screen from one public class whose main method prints the first line. This is not a private fact about IRCTC.
+name: Google Maps
+hi: Ek system jaise Google Maps ka ticket screen ek public class se shuru ho sakta hai, jisme main pehli line chalaaye.
+en: A system like Google Maps's could start a ticket screen from one public class whose main method prints the first line.
 :::
 
 :::steps
 title: Class and main
-subtitle: Like IRCTC starting a ticket from main
+subtitle: Like Google Maps starting a ticket from main
 nodes: Public class | main | Printed line
 captions: file name | entry | output
 pill: ok | ticket line
@@ -255,14 +255,14 @@ When the program runs, change one value and compile again. That habit pays off l
 ## 4. Variables
 
 :::company
-name: IRCTC
-hi: Ek system jaise IRCTC ka ticket seats aur fare ko alag named boxes mein rakh sakta hai. Yeh IRCTC ka private number nahi hai.
-en: A system like IRCTC's could keep seats and fare in separate named boxes on one ticket. This is not a private fact about IRCTC.
+name: Zomato
+hi: Ek system jaise Zomato ka ticket seats aur fare ko alag named boxes mein rakh sakta hai.
+en: A system like Zomato's could keep seats and fare in separate named boxes on one ticket.
 :::
 
 :::steps
 title: Named boxes on a ticket
-subtitle: Like IRCTC storing seats and fare apart
+subtitle: Like Zomato storing seats and fare apart
 nodes: Seats | Fare | Total
 captions: int box | int box | product
 pill: ok | total stored
@@ -350,14 +350,14 @@ A local variable lives inside a method. Code outside that method cannot read it.
 ## 5. Data types
 
 :::company
-name: IRCTC
-hi: Ek system jaise IRCTC ka ticket count, naam, aur paid flag alag types mein rakh sakta hai. Yeh IRCTC ka private number nahi hai.
-en: A system like IRCTC's could store a seat count, a passenger name, and a paid flag in different types. This is not a private fact about IRCTC.
+name: Swiggy
+hi: Ek system jaise Swiggy ka ticket count, naam, aur paid flag alag types mein rakh sakta hai.
+en: A system like Swiggy's could store a seat count, a passenger name, and a paid flag in different types.
 :::
 
 :::steps
 title: Types on a ticket
-subtitle: Like IRCTC keeping a count, a name, and a paid flag
+subtitle: Like Swiggy keeping a count, a name, and a paid flag
 nodes: Count | Name | Paid flag
 captions: int | String | boolean
 pill: ok | types fit

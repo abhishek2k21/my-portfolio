@@ -19,14 +19,14 @@ You will see this every day in backend code. The rule of a filter, the change in
 ## 1. The problem lambdas solve
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina. Yeh Amazon ka internal code nahi hai.
-en: A system like Amazon's could write a discount rule as a lambda, without a whole new class. This is an analogy, not Amazon's source.
+name: Google Maps
+hi: Ek system jaise Google Maps ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina.
+en: A system like Google Maps's could write a discount rule as a lambda, without a whole new class.
 :::
 
 :::steps
 title: A small discount rule
-subtitle: Like Amazon writing a price rule as a lambda
+subtitle: Like Google Maps writing a price rule as a lambda
 nodes: Price | Lambda | Answer
 captions: 150 | rule | true
 pill: ok | one method
@@ -70,14 +70,14 @@ The old anonymous class wrote that same one method, `test` inside `new Predicate
 ## 2. Lambda syntax
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina. Yeh Amazon ka internal code nahi hai.
-en: A system like Amazon's could write a discount rule as a lambda, without a whole new class. This is an analogy, not Amazon's source.
+name: Zomato
+hi: Ek system jaise Zomato ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina.
+en: A system like Zomato's could write a discount rule as a lambda, without a whole new class.
 :::
 
 :::steps
 title: Test, then take ten off
-subtitle: Like Amazon asking whether a price is costly and then taking ten rupees off
+subtitle: Like Zomato asking whether a price is costly and then taking ten rupees off
 nodes: Costly | Arrow | Ten off
 captions: test | -> | apply
 pill: ok | typed
@@ -152,14 +152,14 @@ java DiscountRules
 ## 3. Method references
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina. Yeh Amazon ka internal code nahi hai.
-en: A system like Amazon's could write a discount rule as a lambda, without a whole new class. This is an analogy, not Amazon's source.
+name: Swiggy
+hi: Ek system jaise Swiggy ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina.
+en: A system like Swiggy's could write a discount rule as a lambda, without a whole new class.
 :::
 
 :::steps
 title: Greeting by method name
-subtitle: Like Amazon joining a greeting through the name of a method
+subtitle: Like Swiggy joining a greeting through the name of a method
 nodes: Name | Reference | Hello
 captions: Riya | ::hello | text
 pill: ok | same shape

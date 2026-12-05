@@ -21,14 +21,14 @@ A system like Amazon could keep a pool of packers and an atomic counter for pack
 ## 1. A pool of threads
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon packers ka pool rakhe, har order pe naya insaan hire kiye bina. Yeh Amazon ka private pool size nahi hai.
-en: A system like Amazon could keep a pool of packers and reuse them instead of hiring a new one for every order. This is not a private Amazon pool size.
+name: Google Maps
+hi: Ek system jaise Google Maps packers ka pool rakhe, har order pe naya insaan hire kiye bina.
+en: A system like Google Maps could keep a pool of packers and reuse them instead of hiring a new one for every order.
 :::
 
 :::steps
 title: Packer pool
-subtitle: Like Amazon keeping a line of packers
+subtitle: Like Google Maps keeping a line of packers
 nodes: Order | Pool | Packer
 captions: task | queue | reused worker
 pill: ok | reused
@@ -102,14 +102,14 @@ One more point. `get` blocks. If the task never returns, `main` stays on that sa
 ## 2. Atomics
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon packed orders ka shared counter AtomicInteger se badhaye. Yeh Amazon ka private order count nahi hai.
-en: A system like Amazon could raise a shared packed-order counter with AtomicInteger so two packers do not lose an update. This is not a private Amazon order count.
+name: Zomato
+hi: Ek system jaise Zomato packed orders ka shared counter AtomicInteger se badhaye.
+en: A system like Zomato could raise a shared packed-order counter with AtomicInteger so two packers do not lose an update.
 :::
 
 :::steps
 title: Atomic counter
-subtitle: Like Amazon raising a packed count safely
+subtitle: Like Zomato raising a packed count safely
 nodes: Packer | Atomic | Total
 captions: two workers | increment | exact sum
 pill: ok | no lost add
@@ -185,14 +185,14 @@ A system like Amazon could raise a shared packed-order counter with `AtomicInteg
 ## 3. Locks and deadlock
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon do locks ko ek hi order mein le, taaki packers ek doosre ka wait na karte rahein. Yeh Amazon ka private lock protocol nahi hai.
-en: A system like Amazon could take two locks in one shared order so packers do not wait on each other forever. This is not Amazon's private lock protocol.
+name: Swiggy
+hi: Ek system jaise Swiggy do locks ko ek hi order mein le, taaki packers ek doosre ka wait na karte rahein.
+en: A system like Swiggy could take two locks in one shared order so packers do not wait on each other forever.
 :::
 
 :::steps
 title: One lock order
-subtitle: Like Amazon keeping blue then red as one shared order
+subtitle: Like Swiggy keeping blue then red as one shared order
 nodes: Blue | Red | Done
 captions: first lock | second lock | no circle
 pill: warn | opposite order waits

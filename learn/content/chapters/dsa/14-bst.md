@@ -21,14 +21,14 @@ Backend mein yahi idea index ka cousin hai. Chhota id left partition mein, bada 
 ## 1. The order rule
 
 :::company
-name: Zerodha
-hi: Ek system jaise Zerodha prices is tarah rakh sakta hai ki chhoti price left mein ho aur jo chhoti nahi woh right mein. Yeh public BST idea hai, Zerodha ka private number nahi.
-en: A system like Zerodha's could store prices so a smaller price sits to the left and a price that is not smaller sits to the right. This is a public BST idea, not a private Zerodha number.
+name: IRCTC
+hi: Ek system jaise IRCTC prices is tarah rakh sakta hai ki chhoti price left mein ho aur jo chhoti nahi woh right mein.
+en: A system like IRCTC's could store prices so a smaller price sits to the left and a price that is not smaller sits to the right.
 :::
 
 :::steps
 title: Price on the correct side
-subtitle: Jaise Zerodha chhoti price ko left rakhe
+subtitle: Jaise IRCTC chhoti price ko left rakhe
 nodes: Smaller | Price | Larger
 captions: left tree | this node | right tree
 pill: ok | rule
@@ -89,14 +89,14 @@ Yeh rule heap ka rule nahi hai. Heap agle chapter mein aayega. Wahan parent chil
 ## 2. Insert and search
 
 :::company
-name: Zerodha
-hi: Ek system jaise Zerodha ek price dhoondhte waqt poori list na ghum kar left ya right raasta chun sakta hai. Yeh public search idea hai, Zerodha ka private number nahi.
-en: A system like Zerodha's could search for a price by choosing the left path or the right path instead of scanning every stored price. That is a public search idea, not a private Zerodha number.
+name: Uber
+hi: Ek system jaise Uber ek price dhoondhte waqt poori list na ghum kar left ya right raasta chun sakta hai.
+en: A system like Uber's could search for a price by choosing the left path or the right path instead of scanning every stored price. That is a public search idea, not a private Uber number.
 :::
 
 :::steps
 title: Find one price
-subtitle: Jaise Zerodha ek price left ya right se dhoondhe
+subtitle: Jaise Uber ek price left ya right se dhoondhe
 nodes: Price | Left | Right
 captions: compare | smaller | not smaller
 pill: ok | search
@@ -191,14 +191,14 @@ Pehli line inorder hai. Doosri line search 8 hai. Teesri line search 3 hai. `tru
 ## 3. Inorder and minimum
 
 :::company
-name: Zerodha
-hi: Ek system jaise Zerodha inorder walk se prices ko chhote se bade order mein padh sakta hai. Sabse chhoti price leftmost node pe milti hai. Yeh Zerodha ka private number nahi.
-en: A system like Zerodha's could read stored prices from small to large with an inorder walk, and the smallest price would be the leftmost node. This is not a private Zerodha number.
+name: Google Maps
+hi: Ek system jaise Google Maps inorder walk se prices ko chhote se bade order mein padh sakta hai. Sabse chhoti price leftmost node pe milti hai.
+en: A system like Google Maps's could read stored prices from small to large with an inorder walk, and the smallest price would be the leftmost node.
 :::
 
 :::steps
 title: Sorted prices
-subtitle: Jaise Zerodha inorder se sorted prices dikhaye
+subtitle: Jaise Google Maps inorder se sorted prices dikhaye
 nodes: Leftmost | Inorder | Root
 captions: minimum | small to large | first insert
 pill: ok | sorted
@@ -284,8 +284,8 @@ Pehli line leftmost key hai. Doosri line root ki value hai. Insert order `7, 3, 
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato sorted price tree se ek band restaurant hata sakta hai, aur baaki prices ka order na toote. Yeh Zomato ka private tree nahi hai.
-en: A system like Zomato could remove one closed restaurant from a price-sorted tree and keep the remaining prices in order. This is not Zomato's private tree.
+hi: Ek system jaise Zomato sorted price tree se ek band restaurant hata sakta hai, aur baaki prices ka order na toote.
+en: A system like Zomato could remove one closed restaurant from a price-sorted tree and keep the remaining prices in order.
 :::
 
 :::steps

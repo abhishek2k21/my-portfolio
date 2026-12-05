@@ -21,14 +21,14 @@ A system like Amazon can make the picture concrete: a smaller box inside a box, 
 ## 1. Base case
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon ek box ke andar chhota box rakh sakta hai aur sabse chhote box pe ruk jaata hai. Yeh Amazon ka warehouse code nahi hai.
-en: A system like Amazon could pack a smaller box inside a box and stop when it reaches the smallest box. This is not Amazon's warehouse code.
+name: Swiggy
+hi: Ek system jaise Swiggy ek request ko tab rokta hai jab sabse chhota case mil jaaye, aur uske baad aur request na khole.
+en: A system like Swiggy could stop a request when the smallest case is reached, and not open another request after that.
 :::
 
 :::steps
 title: Boxes inside boxes
-subtitle: Like Amazon packing a smaller box inside a box and stopping at the base
+subtitle: Like Swiggy packing a smaller box inside a box and stopping at the base
 nodes: Box 5 | Box 2 | Box 1
 captions: 5 times rest | smaller | stop
 pill: ok | base case
@@ -107,14 +107,14 @@ public class FactorialDemo {
 ## 2. The call stack
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon har khula box stack pe yaad rakhe jab tak andar wala box apna jawab na de de. Yeh Amazon ka call stack nahi hai.
-en: A system like Amazon could remember every open box on a stack until the inner box returns an answer. This is not Amazon's call stack.
+name: Netflix
+hi: Ek system jaise Netflix har khula box stack pe yaad rakhe jab tak andar wala box apna jawab na de de.
+en: A system like Netflix could remember every open box on a stack until the inner box returns an answer.
 :::
 
 :::steps
 title: Open boxes wait
-subtitle: Like Amazon keeping every open box waiting on a stack
+subtitle: Like Netflix keeping every open box waiting on a stack
 nodes: Frame 5 | Frame 3 | Frame 1
 captions: waits | waits | returns 1
 pill: warn | depth n
@@ -170,14 +170,14 @@ The call goes from the top downward. The number comes from the bottom upward. Do
 ## 3. Digit sum
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon parcel id ka aakhri digit alag kare aur bachi hui chhoti id andar ke folder ko de. Yeh Amazon ka tracking code nahi hai.
-en: A system like Amazon could peel the last digit of a parcel id and hand the smaller id to an inner folder. This is not Amazon's tracking code.
+name: IRCTC
+hi: Ek system jaise IRCTC parcel id ka aakhri digit alag kare aur bachi hui chhoti id andar ke folder ko de.
+en: A system like IRCTC could peel the last digit of a parcel id and hand the smaller id to an inner folder.
 :::
 
 :::steps
 title: Peel one digit
-subtitle: Like Amazon peeling the last digit of a parcel id
+subtitle: Like IRCTC peeling the last digit of a parcel id
 nodes: 123 | 12 | 0
 captions: plus 3 | plus 2 | base 0
 pill: ok | digit sum

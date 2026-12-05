@@ -19,14 +19,14 @@ Backend mein naam, email, aur city har request pe `String` hain. `==` se email c
 ## 1. String is an object
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato ka dish name trim karke naya text bana sakta hai, purana naam chhedhe bina. Yeh Zomato ka private store nahi hai.
-en: A system like Zomato's could trim a dish name into new text and leave the old name as it was. This is not a private fact about Zomato.
+name: Swiggy
+hi: Ek system jaise Swiggy ka dish name trim karke naya text bana sakta hai, purana naam chhedhe bina.
+en: A system like Swiggy's could trim a dish name into new text and leave the old name as it was.
 :::
 
 :::steps
 title: Dish name saaf karo
-subtitle: Jaise Zomato dish name ke kinare saaf kare
+subtitle: Jaise Swiggy dish name ke kinare saaf kare
 nodes: Raw name | trim | Clean name
 captions: extra spaces | new object | letters only
 pill: ok | name clean
@@ -99,14 +99,14 @@ Pehli line trimmed text hai, quotes ke bina. Doosri line method `length()` hai. 
 ## 2. Comparing text
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato ka do dish names ko letters se compare kar sakta hai, yeh dekhe bina ki dono ek hi object hain. Yeh Zomato ka private check nahi hai.
-en: A system like Zomato's could compare two dish names by their letters, not by whether both boxes point at one object. This is not a private fact about Zomato.
+name: Netflix
+hi: Ek system jaise Netflix ka do dish names ko letters se compare kar sakta hai, yeh dekhe bina ki dono ek hi object hain.
+en: A system like Netflix's could compare two dish names by their letters, not by whether both boxes point at one object.
 :::
 
 :::steps
 title: Letters ya same object
-subtitle: Jaise Zomato do dish names ko equals se mile
+subtitle: Jaise Netflix do dish names ko equals se mile
 nodes: Dish one | Dish two | Letter match
 captions: new object | new object | equals
 pill: ok | same letters
@@ -157,14 +157,14 @@ boolean sameLetters = a.equals(b);
 ## 3. Building text
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato ka kitchen line dish ke tukde ek StringBuilder buffer mein jod sakta hai. Yeh Zomato ka private buffer nahi hai.
-en: A system like Zomato's could join pieces of a dish line in one StringBuilder buffer. This is not a private fact about Zomato.
+name: IRCTC
+hi: Ek system jaise IRCTC ka kitchen line dish ke tukde ek StringBuilder buffer mein jod sakta hai.
+en: A system like IRCTC's could join pieces of a dish line in one StringBuilder buffer.
 :::
 
 :::steps
 title: Dish line jodo
-subtitle: Jaise Zomato naam ke tukde ek buffer mein jode
+subtitle: Jaise IRCTC naam ke tukde ek buffer mein jode
 nodes: Start text | append | Full line
 captions: Ben | buffer grows | Bengaluru
 pill: ok | line built

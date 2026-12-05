@@ -19,14 +19,14 @@ Chhoti list pe teeno sort ek jaise tez lagenge. Farq bade `n` pe dikhta hai. Bub
 ## 1. Bubble sort
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra padosi prices ko swap karke badi price ko row ke end tak pahuncha sakta hai. Yeh Myntra ka sort code nahi hai.
-en: A system like Myntra could swap neighbouring prices until the larger price sits at the end of the row. This is not Myntra's sort code.
+name: IRCTC
+hi: Ek system jaise IRCTC padosi prices ko swap karke badi price ko row ke end tak pahuncha sakta hai.
+en: A system like IRCTC could swap neighbouring prices until the larger price sits at the end of the row.
 :::
 
 :::steps
 title: Neighbour prices
-subtitle: Jaise Myntra padosi prices swap karke sorted tail banaye
+subtitle: Jaise IRCTC padosi prices swap karke sorted tail banaye
 nodes: 4 | 1 | 3 | 2
 captions: price | price | price | price
 pill: warn | n squared
@@ -110,14 +110,14 @@ Shuru `4, 1, 3, 2` tha. Ant `1, 2, 3, 4` hai. Program `a[0]`, `a[1]`, aur `a[3]`
 ## 2. Merge sort
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra price list ko aadha kare, dono hisse sort kare, phir unhe ek sorted row mein jod de. Yeh Myntra ka catalogue code nahi hai.
-en: A system like Myntra could split a price list in half, sort both parts, and join them into one sorted row. This is not Myntra's catalogue code.
+name: Uber
+hi: Ek system jaise Uber price list ko aadha kare, dono hisse sort kare, phir unhe ek sorted row mein jod de.
+en: A system like Uber could split a price list in half, sort both parts, and join them into one sorted row.
 :::
 
 :::steps
 title: Split then merge
-subtitle: Jaise Myntra price list ko aadha karke sorted row jode
+subtitle: Jaise Uber price list ko aadha karke sorted row jode
 nodes: 1,5 | 2,4 | 1,2,4,5
 captions: left | right | merged
 pill: ok | n log n
@@ -215,14 +215,14 @@ public class MergeSortDemo {
 ## 3. The library
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra roz ki price row ke liye library sort call kare, aur bubble ko seekhne ke sample tak rakhe. Yeh Myntra ka Java stack nahi hai.
-en: A system like Myntra could call a library sort for an everyday price row and keep bubble sort for a learning sample. This is not a claim about Myntra's Java stack.
+name: Google Maps
+hi: Ek system jaise Google Maps roz ki price row ke liye library sort call kare, aur bubble ko seekhne ke sample tak rakhe.
+en: A system like Google Maps could call a library sort for an everyday price row and keep bubble sort for a learning sample.
 :::
 
 :::steps
 title: Library sort
-subtitle: Jaise Myntra Arrays.sort se price row seedhi kare
+subtitle: Jaise Google Maps Arrays.sort se price row seedhi kare
 nodes: 9 | 2 | 7
 captions: raw | raw | raw
 pill: ok | one call
@@ -292,8 +292,8 @@ Chaar numbers ka trace band karo tab hi jab beech ke chhupe slots bhi sahi hon. 
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato delivery time ki list ko ek pivot ke around chhote aur bade hisson mein baant sakta hai. Yeh Zomato ka private sort code nahi hai.
-en: A system like Zomato could split a list of delivery times around one pivot into a smaller side and a larger side. This is not Zomato's private sort code.
+hi: Ek system jaise Zomato delivery time ki list ko ek pivot ke around chhote aur bade hisson mein baant sakta hai.
+en: A system like Zomato could split a list of delivery times around one pivot into a smaller side and a larger side.
 :::
 
 :::steps

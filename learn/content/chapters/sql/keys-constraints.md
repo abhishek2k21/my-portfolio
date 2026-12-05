@@ -15,14 +15,14 @@ Scripts SQLite pe chalti hain. Naam lesson ke hain. Yeh kisi company ka private 
 ## 1. Super key, candidate key, primary, alternate
 
 :::company
-name: Zerodha
-hi: Ek system jaise Zerodha client id ko primary key aur unique client code ko alternate key rakh sakta hai. Yeh Zerodha ka account table nahi hai.
-en: A system like Zerodha could use client id as the primary key and a unique client code as the alternate key. This is not Zerodha's account table.
+name: Google Maps
+hi: Ek system jaise Google Maps client id ko primary key aur unique client code ko alternate key rakh sakta hai.
+en: A system like Google Maps could use client id as the primary key and a unique client code as the alternate key.
 :::
 
 :::steps
 title: Pick the minimal key
-subtitle: Jaise Zerodha id ko primary aur name ko alternate rakhe
+subtitle: Jaise Google Maps id ko primary aur name ko alternate rakhe
 nodes: super | candidate | primary
 captions: unique | minimal | chosen
 pill: ok | two keys
@@ -58,14 +58,14 @@ Standard kehta hai primary key NULL nahi ho sakti, aur duplicate bhi nahi. SQLit
 ## 2. NOT NULL, UNIQUE, CHECK, and DEFAULT
 
 :::company
-name: Paytm
-hi: Ek system jaise Paytm qty ko zero se bada CHECK aur missing qty par DEFAULT 1 rakh sakta hai. Yeh Paytm ka wallet code nahi hai.
-en: A system like Paytm could CHECK that qty is above zero and DEFAULT a missing qty to 1. This is not Paytm's wallet code.
+name: Zomato
+hi: Ek system jaise Zomato qty ko zero se bada CHECK aur missing qty par DEFAULT 1 rakh sakta hai.
+en: A system like Zomato could CHECK that qty is above zero and DEFAULT a missing qty to 1.
 :::
 
 :::steps
 title: Fill, then test
-subtitle: Jaise Paytm missing qty pe 1 bhare aur zero ko roke
+subtitle: Jaise Zomato missing qty pe 1 bhare aur zero ko roke
 nodes: NOT NULL | CHECK | DEFAULT
 captions: required | above 0 | fill 1
 pill: ok | default 1
@@ -119,14 +119,14 @@ id|qty
 ## 3. Foreign key and ON DELETE CASCADE
 
 :::company
-name: IRCTC
-hi: Ek system jaise IRCTC parent booking delete hone par child seat rows CASCADE se hata sakta hai. Yeh IRCTC ka booking code nahi hai.
-en: A system like IRCTC could CASCADE child seat rows when the parent booking row is deleted. This is not IRCTC's booking code.
+name: Swiggy
+hi: Ek system jaise Swiggy parent booking delete hone par child seat rows CASCADE se hata sakta hai.
+en: A system like Swiggy could CASCADE child seat rows when the parent booking row is deleted.
 :::
 
 :::steps
 title: Delete the parent, drop the children
-subtitle: Jaise IRCTC parent delete pe child seats hataaye
+subtitle: Jaise Swiggy parent delete pe child seats hataaye
 nodes: parent 1 | CASCADE | child 12
 captions: Asha | drop 10, 11 | Rahul stays
 pill: ok | one child
@@ -236,14 +236,14 @@ public class CascadeLeft {
 ## 4. ON DELETE SET NULL and RESTRICT
 
 :::company
-name: Ola
-hi: Ek system jaise Ola driver row delete hone par trip row ko SET NULL se rakh sakta hai. Yeh Ola ka trip table nahi hai.
-en: A system like Ola could SET NULL on a trip row when the driver row is deleted. This is not Ola's trip table.
+name: Netflix
+hi: Ek system jaise Netflix driver row delete hone par trip row ko SET NULL se rakh sakta hai.
+en: A system like Netflix could SET NULL on a trip row when the driver row is deleted.
 :::
 
 :::steps
 title: Keep the child, clear the link
-subtitle: Jaise Ola driver delete pe trip row rakhe
+subtitle: Jaise Netflix driver delete pe trip row rakhe
 nodes: delete parent | SET NULL | child stays
 captions: Asha gone | pid NULL | id 10
 pill: warn | delete blocked
@@ -347,14 +347,14 @@ Farq tab hai jab constraint deferred ho. `RESTRICT` turant rokta hai, chahe chec
 ## 5. Composite keys and violations
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart order id aur line number ko milakar composite primary key bana sakta hai. Yeh Flipkart ka order line table nahi hai.
-en: A system like Flipkart could make a composite primary key from order id and line number. This is not Flipkart's order line table.
+name: IRCTC
+hi: Ek system jaise IRCTC order id aur line number ko milakar composite primary key bana sakta hai.
+en: A system like IRCTC could make a composite primary key from order id and line number.
 :::
 
 :::steps
 title: Two columns, one key
-subtitle: Jaise Flipkart order aur line ko ek key banaye
+subtitle: Jaise IRCTC order aur line ko ek key banaye
 nodes: student | course | pair
 captions: may repeat | may repeat | unique
 pill: warn | statement fails

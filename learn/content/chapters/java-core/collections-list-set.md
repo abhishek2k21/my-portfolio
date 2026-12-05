@@ -19,14 +19,14 @@ Programs `java.util` se aate hain, isliye import likha hai. `java.lang` ki tarah
 ## 1. The collection idea
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra ka cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de. Yeh Myntra ka internal code nahi hai.
-en: A system like Myntra's could keep a cart as a list and unique style tags as a set. This is an analogy, not Myntra's source.
+name: Google Maps
+hi: Ek system jaise Google Maps ka cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de.
+en: A system like Google Maps's could keep a cart as a list and unique style tags as a set.
 :::
 
 :::steps
 title: Cart list, tag set
-subtitle: Jaise Myntra cart mein do shirts rakhe aur tag ek baar
+subtitle: Jaise Google Maps cart mein do shirts rakhe aur tag ek baar
 nodes: Cart | Shirt | Tag
 captions: List | order | Set
 pill: ok | choose
@@ -70,14 +70,14 @@ Set tab chuno jab doosri copy ka koi matlab na ho. Tags, unique user ids, ek baa
 ## 2. List
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra ka cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de. Yeh Myntra ka internal code nahi hai.
-en: A system like Myntra's could keep a cart as a list and unique style tags as a set. This is an analogy, not Myntra's source.
+name: Zomato
+hi: Ek system jaise Zomato ka cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de.
+en: A system like Zomato's could keep a cart as a list and unique style tags as a set.
 :::
 
 :::steps
 title: Cart index
-subtitle: Jaise Myntra cart ka pehla item hataye aur baaki khisak jaayein
+subtitle: Jaise Zomato cart ka pehla item hataye aur baaki khisak jaayein
 nodes: First | Middle | Shift
 captions: remove 0 | get | left
 pill: ok | ArrayList
@@ -150,14 +150,14 @@ Playlist, API ki rows, order ki items, saved UPI aur Card methods: in sab mein a
 ## 3. Set
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra ka cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de. Yeh Myntra ka internal code nahi hai.
-en: A system like Myntra's could keep a cart as a list and unique style tags as a set. This is an analogy, not Myntra's source.
+name: Swiggy
+hi: Ek system jaise Swiggy ka cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de.
+en: A system like Swiggy's could keep a cart as a list and unique style tags as a set.
 :::
 
 :::steps
 title: Unique style tags
-subtitle: Jaise Myntra ek style tag ko do baar na dikhaye
+subtitle: Jaise Swiggy ek style tag ko do baar na dikhaye
 nodes: Tag | Equals | Chip
 captions: java | hashCode | once
 pill: ok | unique

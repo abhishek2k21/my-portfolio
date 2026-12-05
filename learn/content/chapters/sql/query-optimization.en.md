@@ -17,14 +17,14 @@ The scripts run on SQLite. Scores and salaries are lesson numbers. [Filtering & 
 ## 1. Read the slow query
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart slow query ka plan padh kar scan aur search alag kar sakta hai. Yeh Flipkart ka planner log nahi hai.
-en: A system like Flipkart could read a slow query plan and separate a scan from a search. This is not Flipkart's planner log.
+name: Google Maps
+hi: Ek system jaise Google Maps slow query ka plan padh kar scan aur search alag kar sakta hai.
+en: A system like Google Maps could read a slow query plan and separate a scan from a search.
 :::
 
 :::steps
 title: Read the plan
-subtitle: Like Flipkart separating a scan from a search in the plan
+subtitle: Like Google Maps separating a scan from a search in the plan
 nodes: SCAN | SEARCH | sort
 captions: whole table | index | temp tree
 pill: ok | idx_city
@@ -84,14 +84,14 @@ SEARCH t USING COVERING INDEX idx_city_id (city=?)
 ## 2. The cost of SELECT *
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra screen ke liye sirf naam maange, poori salary row nahi. Yeh Myntra ka catalog query nahi hai.
-en: A system like Myntra could ask only for the name the screen needs, not every salary column. This is not Myntra's catalog query.
+name: Zomato
+hi: Ek system jaise Zomato screen ke liye sirf naam maange, poori salary row nahi.
+en: A system like Zomato could ask only for the name the screen needs, not every salary column.
 :::
 
 :::steps
 title: Ask for the columns you show
-subtitle: Like Myntra asking only for the name
+subtitle: Like Zomato asking only for the name
 nodes: SELECT * | name | ordinal
 captions: extra columns | screen | position
 pill: warn | salary rides along
@@ -148,14 +148,14 @@ Rahul
 ## 3. N plus one round trips
 
 :::company
-name: LinkedIn
-hi: Ek system jaise LinkedIn teen orders ke users ek join se laa sakta hai. Yeh LinkedIn ka feed query nahi hai.
-en: A system like LinkedIn could load the users for three orders with one join. This is not LinkedIn's feed query.
+name: Swiggy
+hi: Ek system jaise Swiggy teen orders ke users ek join se laa sakta hai.
+en: A system like Swiggy could load the users for three orders with one join.
 :::
 
 :::steps
 title: One join, one trip
-subtitle: Like LinkedIn loading users for three orders with one join
+subtitle: Like Swiggy loading users for three orders with one join
 nodes: 1 list | 3 lookups | 1 join
 captions: orders | per user | together
 pill: bad | 4 trips
@@ -267,14 +267,14 @@ id|name
 ## 4. Do not hide the indexed column
 
 :::company
-name: Uber
-hi: Ek system jaise Uber city column ko function mein lapet kar index chhod sakta hai. Yeh Uber ka search index nahi hai.
-en: A system like Uber could wrap a city column in a function and miss the index. This is not Uber's search index.
+name: Netflix
+hi: Ek system jaise Netflix city column ko function mein lapet kar index chhod sakta hai.
+en: A system like Netflix could wrap a city column in a function and miss the index.
 :::
 
 :::steps
 title: Keep the column bare
-subtitle: Like Uber keeping the indexed column out of a function
+subtitle: Like Netflix keeping the indexed column out of a function
 nodes: bare column | UPPER | %ha
 captions: search | scan | scan
 pill: warn | index missed
@@ -366,8 +366,8 @@ id|name
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC agli page ek id ke baad se shuru kar sakta hai. Yeh IRCTC ka paging code nahi hai.
-en: A system like IRCTC could start the next page after an id. This is not IRCTC's paging code.
+hi: Ek system jaise IRCTC agli page ek id ke baad se shuru kar sakta hai.
+en: A system like IRCTC could start the next page after an id.
 :::
 
 :::steps

@@ -568,7 +568,7 @@ function renderCode(block) {
 
 const COMPANIES = [
   "swiggy", "zomato", "flipkart", "paytm", "phonepe", "irctc", "ola", "zerodha",
-  "razorpay", "myntra", "google", "amazon", "netflix", "uber", "whatsapp", "linkedin",
+  "razorpay", "myntra", "google", "google maps", "amazon", "netflix", "uber", "whatsapp", "linkedin",
 ];
 
 const NODE_COLORS = ["green", "blue", "purple", "amber", "red"];
@@ -1564,6 +1564,7 @@ function renderChapter(section, chapter, index) {
       <h1><span class="lang-hi">${esc(chapter.title)}</span><span class="lang-en">${esc(chapter.enTitle || chapter.title)}</span></h1>
       ${chapterView(section, chapter, index, "hi")}
       ${chapterView(section, chapter, index, "en")}
+      ${(chapter.blocks || []).some((block) => block.type === "company") ? `<p class="disclaimer"><span class="lang-hi">Company box ek aise system ki kahani hai. Yeh us company ka private number ya andar ka design nahi hai.</span><span class="lang-en">A company box is a story about a system like that company. It is not a private number or an internal design.</span></p>` : ""}
     </article>`;
   return layout({
     title: `${chapter.title} — ${section.title}`,

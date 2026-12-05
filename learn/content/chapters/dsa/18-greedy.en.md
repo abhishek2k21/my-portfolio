@@ -21,14 +21,14 @@ A system like IRCTC's could pick the activity that ends first and keep that choi
 ## 1. A local rule
 
 :::company
-name: IRCTC
-hi: Ek system jaise IRCTC woh activity chun sakta hai jo sabse pehle khatam ho, aur us choice ko wapas na khole. Yeh public greedy idea hai, IRCTC ka private number nahi.
-en: A system like IRCTC's could pick the activity that ends first and keep that choice. This is a public greedy idea, not a private IRCTC number.
+name: Google Maps
+hi: Ek system jaise Google Maps woh activity chun sakta hai jo sabse pehle khatam ho, aur us choice ko wapas na khole.
+en: A system like Google Maps's could pick the activity that ends first and keep that choice.
 :::
 
 :::steps
 title: One choice, then move on
-subtitle: Like IRCTC, the activity that ends first is the one you take
+subtitle: Like Google Maps, the activity that ends first is the one you take
 nodes: Choices | Rule | Keep
 captions: what is left | ends first | do not undo
 pill: ok | greedy
@@ -71,14 +71,14 @@ A small way to feel safety is this. In activities, if you choose some other firs
 ## 2. Activities
 
 :::company
-name: IRCTC
-hi: Ek system jaise IRCTC activities ko end time se dekh kar agli woh le jo pehli chuni hui ke end ke baad shuru ho. Yeh public idea hai, IRCTC ka private number nahi.
-en: A system like IRCTC's could order activities by end time and take the next one that starts after the chosen activity ends. This is a public idea, not a private IRCTC number.
+name: Zomato
+hi: Ek system jaise Zomato activities ko end time se dekh kar agli woh le jo pehli chuni hui ke end ke baad shuru ho.
+en: A system like Zomato's could order activities by end time and take the next one that starts after the chosen activity ends.
 :::
 
 :::steps
 title: Pick the early finish
-subtitle: Like IRCTC, the activity that finishes earlier is taken first
+subtitle: Like Zomato, the activity that finishes earlier is taken first
 nodes: End time | Next start | Count
 captions: sort order | start >= end | taken
 pill: ok | activities
@@ -154,14 +154,14 @@ The single line is the count. Names are not printed. Which three were chosen is 
 ## 3. Coins
 
 :::company
-name: Paytm
-hi: Ek system jaise Paytm amount banate waqt sabse bada coin pehle le sakta hai, jab yeh chapter wala set 10, 5, aur 1 ho. Yeh public idea hai, Paytm ka private number nahi.
-en: A system like Paytm's could make an amount by taking the largest coin first when the set is 10, 5, and 1, as in this chapter. This is a public idea, not a private Paytm number.
+name: Swiggy
+hi: Ek system jaise Swiggy amount banate waqt sabse bada coin pehle le sakta hai, jab yeh chapter wala set 10, 5, aur 1 ho.
+en: A system like Swiggy's could make an amount by taking the largest coin first when the set is 10, 5, and 1, as in this chapter.
 :::
 
 :::steps
 title: Largest coin that fits
-subtitle: Like Paytm, the larger coin is used first
+subtitle: Like Swiggy, the larger coin is used first
 nodes: Amount | Largest | Leftover
 captions: what remains | divide | next coin
 pill: ok | coins

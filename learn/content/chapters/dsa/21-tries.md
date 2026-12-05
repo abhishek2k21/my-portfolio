@@ -19,14 +19,14 @@ Code lowercase letters maanta hai. Index `word.charAt(i) - 'a'` hai. `a` ka inde
 ## 1. A tree of letters
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart ka search box prefix se product suggest kar sakta hai. Yeh Flipkart ka private trie nahi hai.
-en: A system like Flipkart's could suggest products from a prefix. This is an analogy, not Flipkart's source code.
+name: Google Maps
+hi: Ek system jaise Google Maps ka search box prefix se product suggest kar sakta hai.
+en: A system like Google Maps's could suggest products from a prefix.
 :::
 
 :::steps
 title: Shared prefix
-subtitle: Jaise Flipkart search box same shuruaat share kare
+subtitle: Jaise Google Maps search box same shuruaat share kare
 nodes: c | a | Split
 captions: shared | shared | t or r
 pill: ok | ready
@@ -77,14 +77,14 @@ Agar baad mein koi word `ca` bhi insert ho, to wahi `a` wala node true ho jaayeg
 ## 2. Search versus prefix
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart ka search box prefix se product suggest kar sakta hai. Yeh Flipkart ka private trie nahi hai.
-en: A system like Flipkart's could suggest products from a prefix. This is an analogy, not Flipkart's source code.
+name: Zomato
+hi: Ek system jaise Zomato ka search box prefix se product suggest kar sakta hai.
+en: A system like Zomato's could suggest products from a prefix.
 :::
 
 :::steps
 title: Word or prefix
-subtitle: Jaise Flipkart poora naam aur prefix alag dekhe
+subtitle: Jaise Zomato poora naam aur prefix alag dekhe
 nodes: Path | End | Suggest
 captions: letters | mark | prefix
 pill: ok | ready
@@ -187,14 +187,14 @@ Insert do baar chalti hai, pehle `cat`, phir `car`. Search aur starts usi root p
 ## 3. Count under a prefix
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart ka search box prefix se product suggest kar sakta hai. Yeh Flipkart ka private trie nahi hai.
-en: A system like Flipkart's could suggest products from a prefix. This is an analogy, not Flipkart's source code.
+name: Swiggy
+hi: Ek system jaise Swiggy ka search box prefix se product suggest kar sakta hai.
+en: A system like Swiggy's could suggest products from a prefix.
 :::
 
 :::steps
 title: Suggestions under a prefix
-subtitle: Jaise Flipkart prefix ke neeche products gine
+subtitle: Jaise Swiggy prefix ke neeche products gine
 nodes: ca | d | z
 captions: two | one | none
 pill: ok | ready

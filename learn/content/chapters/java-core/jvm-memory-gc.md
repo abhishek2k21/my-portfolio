@@ -19,14 +19,14 @@ Backend mein yeh farak tab samajh aata hai jab server dheere dheere memory khaat
 ## 1. Stack and heap
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart order object heap pe rakhe aur method calls stack pe. Yeh Flipkart ka private memory layout nahi hai.
-en: A system like Flipkart could keep order objects on the heap and method calls on the stack. This is not Flipkart's private memory layout.
+name: IRCTC
+hi: Ek system jaise IRCTC order object heap pe rakhe aur method calls stack pe.
+en: A system like IRCTC could keep order objects on the heap and method calls on the stack.
 :::
 
 :::steps
 title: Stack and heap
-subtitle: Jaise Flipkart order heap pe aur call stack pe rakhe
+subtitle: Jaise IRCTC order heap pe aur call stack pe rakhe
 nodes: Call | Stack | Heap
 captions: method | frame | order object
 pill: ok | two places
@@ -99,14 +99,14 @@ Do threads ek hi object ko heap pe dekh sakti hain. Concurrency chapter ka count
 ## 2. Garbage collection
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart un order objects ko chhod de jo kisi reference se nahi milte, aur collector baad mein unhe hata sake. Yeh Flipkart ka private GC setting nahi hai.
-en: A system like Flipkart could drop order objects that no reference can reach, and a collector could reclaim them later. This is not Flipkart's private GC setting.
+name: Uber
+hi: Ek system jaise Uber un order objects ko chhod de jo kisi reference se nahi milte, aur collector baad mein unhe hata sake.
+en: A system like Uber could drop order objects that no reference can reach, and a collector could reclaim them later.
 :::
 
 :::steps
 title: Unreachable order
-subtitle: Jaise Flipkart chhoda hua order baad mein hat sake
+subtitle: Jaise Uber chhoda hua order baad mein hat sake
 nodes: Root | Chain | Object
 captions: live ref | reachable | or gone
 pill: ok | unreachable can go
@@ -148,14 +148,14 @@ Yeh picture seekhne ke liye kaafi hai. Asli collector, jaise aaj kal ka default 
 ## 3. Leaks and errors
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart static list mein har order hamesha add kare to woh leak ban sakti hai. Yeh Flipkart ka private bug nahi hai.
-en: A system like Flipkart could leak memory if a static list only adds order objects and never drops them. This is not a claim about a Flipkart bug.
+name: Google Maps
+hi: Ek system jaise Google Maps static list mein har order hamesha add kare to woh leak ban sakti hai.
+en: A system like Google Maps could leak memory if a static list only adds order objects and never drops them.
 :::
 
 :::steps
 title: Growing order list
-subtitle: Jaise Flipkart list sirf badhe to heap bhare
+subtitle: Jaise Google Maps list sirf badhe to heap bhare
 nodes: Static | Add | Heap
 captions: always live | no remove | stays full
 pill: bad | leak if only add

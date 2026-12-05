@@ -19,14 +19,14 @@ Programs chhote hain. Pehle soch ke chalao, phir output match karo. Integer pe l
 ## 1. Encapsulation
 
 :::company
-name: Zerodha
-hi: Ek system jaise Zerodha ka PIN ko private rakh sakta hai aur bahar se sirf haan ya na de sakta hai. Yeh Zerodha ka secret design nahi hai.
-en: A system like Zerodha's could keep a PIN private and answer only yes or no from the outside. This is a plausible analogy, not Zerodha's source code.
+name: IRCTC
+hi: Ek system jaise IRCTC ka PIN ko private rakh sakta hai aur bahar se sirf haan ya na de sakta hai.
+en: A system like IRCTC's could keep a PIN private and answer only yes or no from the outside.
 :::
 
 :::steps
 title: Private PIN
-subtitle: Jaise Zerodha PIN ko open method ke peeche rakhe
+subtitle: Jaise IRCTC PIN ko open method ke peeche rakhe
 nodes: PIN | open | Caller
 captions: private field | gate | outside
 pill: ok | hidden
@@ -121,14 +121,14 @@ Agar `main` pin ko seedha padhna chahe, to woh nahi padh sakta. Gate `open` hai.
 ## 2. static
 
 :::company
-name: Zerodha
-hi: Ek system jaise Zerodha ka order count sab orders ke beech ek shared static number rakh sakta hai. Yeh Zerodha ka secret design nahi hai.
-en: A system like Zerodha's could keep one shared static order count across orders. This is a plausible analogy, not Zerodha's source code.
+name: Uber
+hi: Ek system jaise Uber ka order count sab orders ke beech ek shared static number rakh sakta hai.
+en: A system like Uber's could keep one shared static order count across orders.
 :::
 
 :::steps
 title: Shared order count
-subtitle: Jaise Zerodha har naye order pe ek class count badhaye
+subtitle: Jaise Uber har naye order pe ek class count badhaye
 nodes: Order | count | Class
 captions: new object | static field | one number
 pill: ok | shared
@@ -175,14 +175,14 @@ Ek aur smell: static method jo andar hi andar kai objects banata hai aur unpe fa
 ## 3. final
 
 :::company
-name: Zerodha
-hi: Ek system jaise Zerodha ka tax percent ko static final rakh sakta hai taaki beech request mein woh na badle. Yeh Zerodha ka secret design nahi hai.
-en: A system like Zerodha's could keep a tax percent static and final so a request cannot change it. This is a plausible analogy, not Zerodha's source code.
+name: Google Maps
+hi: Ek system jaise Google Maps ka tax percent ko static final rakh sakta hai taaki beech request mein woh na badle.
+en: A system like Google Maps's could keep a tax percent static and final so a request cannot change it.
 :::
 
 :::steps
 title: Final tax percent
-subtitle: Jaise Zerodha GST percent ko ek baar lock kare
+subtitle: Jaise Google Maps GST percent ko ek baar lock kare
 nodes: GST_PERCENT | 18 | withTax
 captions: constant name | final value | helper
 pill: ok | locked

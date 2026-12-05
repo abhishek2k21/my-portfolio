@@ -17,14 +17,14 @@ The scripts run on SQLite. `8888` and `9999` are lesson digits, not real phones.
 ## 1. Insert, update, and delete anomalies
 
 :::company
-name: LinkedIn
-hi: Ek system jaise LinkedIn student, course, instructor, aur phone ek hi row mein rakh sakta hai, aur phone do baar likh sakta hai. Yeh LinkedIn ka schema nahi hai.
-en: A system like LinkedIn could store student, course, instructor, and phone on one row, and store the phone twice. This is not LinkedIn's schema.
+name: Swiggy
+hi: Ek system jaise Swiggy student, course, instructor, aur phone ek hi row mein rakh sakta hai, aur phone do baar likh sakta hai.
+en: A system like Swiggy could store student, course, instructor, and phone on one row, and store the phone twice.
 :::
 
 :::steps
 title: One fact, two copies
-subtitle: Like LinkedIn writing Meera's phone on two signup rows
+subtitle: Like Swiggy writing Meera's phone on two signup rows
 nodes: two phones | update | delete
 captions: copy | drift | gone
 pill: bad | copied
@@ -131,14 +131,14 @@ phone
 ## 2. First normal form
 
 :::company
-name: Google
-hi: Ek system jaise Google ek cell mein do naam Rahul, Neha rakh sakta hai, jo 1NF todta hai kyunki cell atomic nahi rehta. Yeh Google ka sheet nahi hai.
-en: A system like Google could store two names in one cell as Rahul, Neha, which breaks 1NF because the cell is not atomic. This is not Google's sheet.
+name: Netflix
+hi: Ek system jaise Netflix ek cell mein do naam Rahul, Neha rakh sakta hai, jo 1NF todta hai kyunki cell atomic nahi rehta.
+en: A system like Netflix could store two names in one cell as Rahul, Neha, which breaks 1NF because the cell is not atomic.
 :::
 
 :::steps
 title: One cell, one value
-subtitle: Like Google refusing to keep two students in one cell
+subtitle: Like Netflix refusing to keep two students in one cell
 nodes: Rahul, Neha | two rows | one value
 captions: list | split | atomic
 pill: warn | 1NF
@@ -174,14 +174,14 @@ The `reg` table above is in 1NF. Each cell is one student, one course, one instr
 ## 3. Second normal form
 
 :::company
-name: Netflix
-hi: Ek system jaise Netflix signup ko viewer aur title se key kare, jabki host sirf title pe depend kare. Yeh partial dependency hai. Yeh Netflix ka table nahi hai.
-en: A system like Netflix could key a signup by viewer and title while the host depends only on the title. That is a partial dependency. This is not Netflix's table.
+name: IRCTC
+hi: Ek system jaise IRCTC signup ko viewer aur title se key kare, jabki host sirf title pe depend kare. Yeh partial dependency hai.
+en: A system like IRCTC could key a signup by viewer and title while the host depends only on the title. That is a partial dependency.
 :::
 
 :::steps
 title: The key is two columns
-subtitle: Like Netflix knowing the host from the title, not from the viewer
+subtitle: Like IRCTC knowing the host from the title, not from the viewer
 nodes: student | course | instructor
 captions: part | part | only course
 pill: warn | 2NF
@@ -217,14 +217,14 @@ The phone is still in the wrong place if it stays stuck to the course, because t
 ## 4. Third normal form and BCNF
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato phone ko instructor pe latka sakta hai, course pe seedha nahi. Yeh transitive dependency hai. Yeh Zomato ka class table nahi hai.
-en: A system like Zomato could hang the phone off the instructor rather than off the course. That is a transitive dependency. This is not Zomato's class table.
+name: Uber
+hi: Ek system jaise Uber phone ko instructor pe latka sakta hai, course pe seedha nahi. Yeh transitive dependency hai.
+en: A system like Uber could hang the phone off the instructor rather than off the course. That is a transitive dependency.
 :::
 
 :::steps
 title: Phone follows the instructor
-subtitle: Like Zomato keeping the phone on one instructor row
+subtitle: Like Uber keeping the phone on one instructor row
 nodes: key | instructor | phone
 captions: enroll | course | once
 pill: ok | one phone
@@ -297,14 +297,14 @@ Teacher fixes subject. Teacher is not a candidate key, because two students can 
 ## 5. Denormalization
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart report ke liye ek stored total rakh sakta hai jab join dheema ho, aur us copy ko refresh karna pade. Yeh Flipkart ka warehouse nahi hai.
-en: A system like Flipkart could keep a stored total for a report when the join is too slow, and that copy must be refreshed. This is not Flipkart's warehouse.
+name: Google Maps
+hi: Ek system jaise Google Maps report ke liye ek stored total rakh sakta hai jab join dheema ho, aur us copy ko refresh karna pade.
+en: A system like Google Maps could keep a stored total for a report when the join is too slow, and that copy must be refreshed.
 :::
 
 :::steps
 title: A copy you must refresh
-subtitle: Like Flipkart storing a total when the join is too slow
+subtitle: Like Google Maps storing a total when the join is too slow
 nodes: join | summary | refresh
 captions: once | faster read | stale risk
 pill: warn | copy

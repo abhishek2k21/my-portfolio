@@ -20,8 +20,8 @@ Backend job mein yahi base baar baar aata hai. API ka code bhi class mein hota h
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ka har passenger ke liye ek ticket program chala sakta hai. Yeh IRCTC ka private number nahi hai.
-en: A system like IRCTC's could run one ticket flow per passenger. This is not a private fact about IRCTC.
+hi: Ek system jaise IRCTC ka har passenger ke liye ek ticket program chala sakta hai.
+en: A system like IRCTC's could run one ticket flow per passenger.
 :::
 
 :::steps
@@ -108,14 +108,14 @@ Agar `javac` nahi milta, to JDK install nahi hai, ya PATH mein nahi hai. Agle se
 ## 2. JDK, JRE, aur JVM
 
 :::company
-name: Google
-hi: Ek system jaise Google ka ek baar compile kiya hua program kai machines pe chal sakta hai, har machine apni runtime laati hai. Yeh Google ka private design nahi hai.
-en: A system like Google's could compile a program once and run it on many machines, each with its own runtime. This is not a private fact about Google.
+name: Uber
+hi: Ek system jaise Uber ka ek baar compile kiya hua program kai machines pe chal sakta hai, har machine apni runtime laati hai.
+en: A system like Uber's could compile a program once and run it on many machines, each with its own runtime.
 :::
 
 :::steps
 title: Ek baar likho, kahin bhi chalao
-subtitle: Jaise Google ek build ko kai machines pe chalaaye
+subtitle: Jaise Uber ek build ko kai machines pe chalaaye
 nodes: Source | Bytecode | Kai machines
 captions: JDK compile | same .class | har JVM
 pill: ok | same program
@@ -185,14 +185,14 @@ Java 21 LTS ek accha target hai. Is site ke examples Java 21 pe check hue hain. 
 ## 3. Pehla program: class aur main
 
 :::company
-name: IRCTC
-hi: Ek system jaise IRCTC ka ticket screen ek public class se shuru ho sakta hai, jisme main pehli line chalaaye. Yeh IRCTC ka private code nahi hai.
-en: A system like IRCTC's could start a ticket screen from one public class whose main method prints the first line. This is not a private fact about IRCTC.
+name: Google Maps
+hi: Ek system jaise Google Maps ka ticket screen ek public class se shuru ho sakta hai, jisme main pehli line chalaaye.
+en: A system like Google Maps's could start a ticket screen from one public class whose main method prints the first line.
 :::
 
 :::steps
 title: Class aur main
-subtitle: Jaise IRCTC ticket class ka main chalaaye
+subtitle: Jaise Google Maps ticket class ka main chalaaye
 nodes: Public class | main | Printed line
 captions: file name | entry | output
 pill: ok | line printed
@@ -251,14 +251,14 @@ Jab program chal jaye, tab ek value badal kar phir se compile karo. Yeh habit aa
 ## 4. Variables
 
 :::company
-name: IRCTC
-hi: Ek system jaise IRCTC ka ticket seats aur fare ko alag named boxes mein rakh sakta hai. Yeh IRCTC ka private number nahi hai.
-en: A system like IRCTC's could keep seats and fare in separate named boxes on one ticket. This is not a private fact about IRCTC.
+name: Zomato
+hi: Ek system jaise Zomato ka ticket seats aur fare ko alag named boxes mein rakh sakta hai.
+en: A system like Zomato's could keep seats and fare in separate named boxes on one ticket.
 :::
 
 :::steps
 title: Ticket ke named boxes
-subtitle: Jaise IRCTC seats aur fare alag boxes mein rakhe
+subtitle: Jaise Zomato seats aur fare alag boxes mein rakhe
 nodes: Seats | Fare | Total
 captions: int box | int box | product
 pill: ok | total stored
@@ -346,14 +346,14 @@ Local variable method ke andar hota hai. Usse method ke bahar nahi padh sakte. `
 ## 5. Data types
 
 :::company
-name: IRCTC
-hi: Ek system jaise IRCTC ka ticket count, naam, aur paid flag alag types mein rakh sakta hai. Yeh IRCTC ka private number nahi hai.
-en: A system like IRCTC's could store a seat count, a passenger name, and a paid flag in different types. This is not a private fact about IRCTC.
+name: Swiggy
+hi: Ek system jaise Swiggy ka ticket count, naam, aur paid flag alag types mein rakh sakta hai.
+en: A system like Swiggy's could store a seat count, a passenger name, and a paid flag in different types.
 :::
 
 :::steps
 title: Ticket pe alag types
-subtitle: Jaise IRCTC count, naam, aur paid flag alag rakhe
+subtitle: Jaise Swiggy count, naam, aur paid flag alag rakhe
 nodes: Count | Name | Paid flag
 captions: int | String | boolean
 pill: ok | types fit

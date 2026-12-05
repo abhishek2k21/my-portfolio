@@ -15,14 +15,14 @@ The scripts run on SQLite. Amounts are lesson numbers. They are not a private co
 ## 1. Scalar subquery, IN, and the NOT IN trap
 
 :::company
-name: PhonePe
-hi: Ek system jaise PhonePe sirf un users ko rakh sakta hai jinka order id list mein hai. Yeh PhonePe ka payment code nahi hai.
-en: A system like PhonePe could keep only the users whose id sits in the order list. This is not PhonePe's payment code.
+name: Google Maps
+hi: Ek system jaise Google Maps sirf un users ko rakh sakta hai jinka order id list mein hai.
+en: A system like Google Maps could keep only the users whose id sits in the order list.
 :::
 
 :::steps
 title: IN keeps a match
-subtitle: Like PhonePe looking up an id in the order list
+subtitle: Like Google Maps looking up an id in the order list
 nodes: outer id | IN list | keep
 captions: user | orders | names
 pill: bad | NULL trap
@@ -138,14 +138,14 @@ grand
 ## 2. Correlated subqueries and EXISTS
 
 :::company
-name: Razorpay
-hi: Ek system jaise Razorpay har user ke liye pooch sakta hai ki koi payment 50 se badi hai. Yeh Razorpay ka live query nahi hai.
-en: A system like Razorpay could ask, for each user, whether any payment is above 50. This is not Razorpay's live query.
+name: Zomato
+hi: Ek system jaise Zomato har user ke liye pooch sakta hai ki koi payment 50 se badi hai.
+en: A system like Zomato could ask, for each user, whether any payment is above 50.
 :::
 
 :::steps
 title: Once per outer row
-subtitle: Like Razorpay checking a payment for each user
+subtitle: Like Zomato checking a payment for each user
 nodes: outer row | inner probe | stop
 captions: user | match | first hit
 pill: ok | EXISTS
@@ -199,14 +199,14 @@ Asha
 ## 3. Subquery in FROM and a CTE
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon pehle per-user total bana kar us table ko bahar se padh sakta hai. Yeh Amazon ka order code nahi hai.
-en: A system like Amazon could build a per-user total first and then read that result as a table. This is not Amazon's order code.
+name: Swiggy
+hi: Ek system jaise Swiggy pehle per-user total bana kar us table ko bahar se padh sakta hai.
+en: A system like Swiggy could build a per-user total first and then read that result as a table.
 :::
 
 :::steps
 title: Name the inner result
-subtitle: Like Amazon reading a total as a table
+subtitle: Like Swiggy reading a total as a table
 nodes: inner SELECT | alias | outer read
 captions: group | per | totals
 pill: ok | one name
@@ -259,14 +259,14 @@ The second query in the next section is this same CTE. The rows are `(1, 100)` a
 ## 4. Recursive CTE
 
 :::company
-name: LinkedIn
-hi: Ek system jaise LinkedIn boss se report tak ki chain depth ke saath bana sakta hai. Yeh LinkedIn ka org chart nahi hai.
-en: A system like LinkedIn could walk a boss-to-report chain and keep a depth on each person. This is not LinkedIn's org chart.
+name: Netflix
+hi: Ek system jaise Netflix boss se report tak ki chain depth ke saath bana sakta hai.
+en: A system like Netflix could walk a boss-to-report chain and keep a depth on each person.
 :::
 
 :::steps
 title: Anchor, then children
-subtitle: Like LinkedIn adding depth from a boss to each report
+subtitle: Like Netflix adding depth from a boss to each report
 nodes: Asha 0 | Rahul 1 | Neha 2
 captions: anchor | child | grandchild
 pill: warn | must stop
@@ -331,14 +331,14 @@ total
 ## 5. Window functions
 
 :::company
-name: Netflix
-hi: Ek system jaise Netflix har city ke andar rank de sakta hai aur city ka total har row pe rakh sakta hai. Yeh Netflix ka ranking code nahi hai.
-en: A system like Netflix could rank rows inside each city and keep the city total on every row. This is not Netflix's ranking code.
+name: IRCTC
+hi: Ek system jaise IRCTC har city ke andar rank de sakta hai aur city ka total har row pe rakh sakta hai.
+en: A system like IRCTC could rank rows inside each city and keep the city total on every row.
 :::
 
 :::steps
 title: Rank, do not collapse
-subtitle: Like Netflix keeping a rank inside each city
+subtitle: Like IRCTC keeping a rank inside each city
 nodes: partition | rank | sum
 captions: city | 1 then 2 | still 4 rows
 pill: ok | windows

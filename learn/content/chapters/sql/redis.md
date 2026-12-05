@@ -19,14 +19,14 @@ Is chapter mein paanch sawal hain. Cache RAM mein kyun hai, aur woh galat ya kha
 ## 1. Why a cache is a key-value store
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato dish ka naam ek chhoti key par memory mein rakhe. Yeh Zomato ka menu cache nahi hai.
-en: A system like Zomato could store a dish name under a short key in memory. This is not Zomato's menu cache.
+name: Swiggy
+hi: Ek system jaise Swiggy dish ka naam ek chhoti key par memory mein rakhe.
+en: A system like Swiggy could store a dish name under a short key in memory.
 :::
 
 :::steps
 title: Tez copy
-subtitle: Jaise Zomato menu:1 par dosa rakhe
+subtitle: Jaise Swiggy menu:1 par dosa rakhe
 nodes: app | cache | database
 captions: read | RAM | source
 pill: ok | khali ho sakta
@@ -64,14 +64,14 @@ Edge case: Redis restart ho aur persistence band ho, to RAM khali ho sakti hai. 
 ## 2. Data types and commands
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy views ko INCR se badhaye aur key par EXPIRE laga de. Yeh Swiggy ka traffic counter nahi hai.
-en: A system like Swiggy could raise a view count with INCR and put an EXPIRE on the key. This is not Swiggy's traffic counter.
+name: Netflix
+hi: Ek system jaise Netflix views ko INCR se badhaye aur key par EXPIRE laga de.
+en: A system like Netflix could raise a view count with INCR and put an EXPIRE on the key.
 :::
 
 :::steps
 title: Paanch types
-subtitle: Jaise Swiggy views ko INCR se badhaye
+subtitle: Jaise Netflix views ko INCR se badhaye
 nodes: string | hash | TTL
 captions: dosa | Delhi | -2
 pill: ok | dosa
@@ -171,14 +171,14 @@ Edge case: hash key maujood ho sakti hai jab field missing ho. `HGET` us field p
 ## 3. TTL and eviction
 
 :::company
-name: Netflix
-hi: Ek system jaise Netflix memory bharne par ek eviction policy se keys hata sakta hai. Yeh Netflix ki setting nahi hai.
-en: A system like Netflix could drop keys with an eviction policy when memory is full. This is not Netflix's setting.
+name: IRCTC
+hi: Ek system jaise IRCTC memory bharne par ek eviction policy se keys hata sakta hai.
+en: A system like IRCTC could drop keys with an eviction policy when memory is full.
 :::
 
 :::steps
 title: Memory full
-subtitle: Jaise Netflix memory full hone par key chune
+subtitle: Jaise IRCTC memory full hone par key chune
 nodes: LRU | LFU | volatile
 captions: purani use | kam use | TTL wali
 pill: warn | aath policies
@@ -233,14 +233,14 @@ Edge case: `EXPIRE` ke baad key mar jaaye to `GET` khali hai aur `TTL` `-2` hai,
 ## 4. Persistence: RDB and AOF
 
 :::company
-name: Razorpay
-hi: Ek system jaise Razorpay cache ka snapshot ya write log rakhe, aur database ko source of truth maane. Yeh Razorpay ka ledger nahi hai.
-en: A system like Razorpay could keep a cache snapshot or a write log, and still treat the database as the source of truth. This is not Razorpay's ledger.
+name: Uber
+hi: Ek system jaise Uber cache ka snapshot ya write log rakhe, aur database ko source of truth maane.
+en: A system like Uber could keep a cache snapshot or a write log, and still treat the database as the source of truth.
 :::
 
 :::steps
 title: Snapshot ya log
-subtitle: Jaise Razorpay snapshot aur write log alag rakhe
+subtitle: Jaise Uber snapshot aur write log alag rakhe
 nodes: RDB | AOF | restart
 captions: snapshot | write log | replay ya gap
 pill: warn | crash gap
@@ -280,14 +280,14 @@ Edge case: write-behind, jo agle section mein sirf naam se hai, crash se pehle d
 ## 5. Cache-aside, stampede, and invalidation
 
 :::company
-name: LinkedIn
-hi: Ek system jaise LinkedIn pehle cache padhe aur miss par database se city laaye. Yeh LinkedIn ka profile cache nahi hai.
-en: A system like LinkedIn could read the cache first and load the city from the database on a miss. This is not LinkedIn's profile cache.
+name: Google Maps
+hi: Ek system jaise Google Maps pehle cache padhe aur miss par database se city laaye.
+en: A system like Google Maps could read the cache first and load the city from the database on a miss.
 :::
 
 :::steps
 title: Pehle cache
-subtitle: Jaise LinkedIn pehle cache dekhe, phir database
+subtitle: Jaise Google Maps pehle cache dekhe, phir database
 nodes: miss | database | hit
 captions: khali | Delhi | store
 pill: bad | herd

@@ -19,14 +19,14 @@ Yeh count baad mein hashing ka chhota bhai lagega. Abhi `HashMap` ki zaroorat na
 ## 1. A count of letters
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato dish name ke letters ki ginti 26 slots mein rakh sakta hai aur order ko bhool sakta hai. Yeh Zomato ka search code nahi hai.
-en: A system like Zomato could count the letters in a dish name with 26 slots and ignore the order of those letters. This is not Zomato's search code.
+name: Google Maps
+hi: Ek system jaise Google Maps dish name ke letters ki ginti 26 slots mein rakh sakta hai aur order ko bhool sakta hai.
+en: A system like Google Maps could count the letters in a dish name with 26 slots and ignore the order of those letters.
 :::
 
 :::steps
 title: Letter counts
-subtitle: Jaise Zomato dish name ke har letter ki ginti rakhe
+subtitle: Jaise Google Maps dish name ke har letter ki ginti rakhe
 nodes: a | b | c
 captions: 2 | 2 | 1
 pill: ok | 26 slots
@@ -102,8 +102,8 @@ Word `aabbc` hai. `count[0]` letter `a` hai, do baar. `count[1]` letter `b` hai,
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato do dish names ko same maan sakta hai jab letter counts match karein, chahe spelling ka order alag ho. Yeh Zomato ka menu rule nahi hai.
-en: A system like Zomato could treat two dish names as the same letters when the counts match, even if the order of letters differs. This is not a Zomato menu rule.
+hi: Ek system jaise Zomato do dish names ko same maan sakta hai jab letter counts match karein, chahe spelling ka order alag ho.
+en: A system like Zomato could treat two dish names as the same letters when the counts match, even if the order of letters differs.
 :::
 
 :::steps
@@ -193,14 +193,14 @@ Pehli line `listen` aur `silent` hai. Same letters, same ginti. Anagram hai. Doo
 ## 3. Limits
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato sirf a se z ke dish letters pe 26 slots use kare, aur mixed text pe map safer maan le. Yeh Zomato ka text stack nahi hai.
-en: A system like Zomato could use 26 slots only for dish letters from a to z, and a map when the name mixes other characters. This is not Zomato's text stack.
+name: Swiggy
+hi: Ek system jaise Swiggy sirf a se z ke dish letters pe 26 slots use kare, aur mixed text pe map safer maan le.
+en: A system like Swiggy could use 26 slots only for dish letters from a to z, and a map when the name mixes other characters.
 :::
 
 :::steps
 title: Alphabet promise
-subtitle: Jaise Zomato a se z pe array rakhe aur baaki pe map
+subtitle: Jaise Swiggy a se z pe array rakhe aur baaki pe map
 nodes: a–z | A | map
 captions: 26 slots | out of range | any key
 pill: warn | lowercase

@@ -17,14 +17,14 @@ The scripts run on SQLite. Ratings and prices are lesson numbers. [SQL CRUD](../
 ## 1. WHERE and comparisons
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato sirf Delhi ke veg kitchens dikha sakta hai. Yeh Zomato ka filter code nahi hai.
-en: A system like Zomato could show only the veg kitchens in Delhi. This is not Zomato's filter code.
+name: IRCTC
+hi: Ek system jaise IRCTC sirf Delhi ke veg kitchens dikha sakta hai.
+en: A system like IRCTC could show only the veg kitchens in Delhi.
 :::
 
 :::steps
 title: Keep the true rows
-subtitle: Like Zomato asking for both Delhi and veg to be true
+subtitle: Like IRCTC asking for both Delhi and veg to be true
 nodes: 4 rows | AND | id 1
 captions: start | both true | kept
 pill: ok | one row
@@ -148,14 +148,14 @@ id
 ## 2. AND, OR, NOT, and three-valued logic
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy ek kitchen ko tab chune jab veg true ho aur band ka flag false ho. Yeh Swiggy ka search code nahi hai.
-en: A system like Swiggy could keep a kitchen only when veg is true and the closed flag is false. This is not Swiggy's search code.
+name: Uber
+hi: Ek system jaise Uber ek kitchen ko tab chune jab veg true ho aur band ka flag false ho.
+en: A system like Uber could keep a kitchen only when veg is true and the closed flag is false.
 :::
 
 :::steps
 title: Unknown is not false
-subtitle: Like Swiggy refusing to treat an unknown rating as true
+subtitle: Like Uber refusing to treat an unknown rating as true
 nodes: true | unknown | false
 captions: keep | drop | drop
 pill: warn | 3 values
@@ -221,14 +221,14 @@ In the second query `rating = NULL` is never true. The rows that remain came onl
 ## 3. IN, BETWEEN, LIKE, and IS NULL
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra ek size range aur ek naam ke prefix se sku chun sakta hai. Yeh Myntra ka catalog search nahi hai.
-en: A system like Myntra could pick a sku by a size range and a name prefix. This is not Myntra's catalog search.
+name: Google Maps
+hi: Ek system jaise Google Maps ek size range aur ek naam ke prefix se sku chun sakta hai.
+en: A system like Google Maps could pick a sku by a size range and a name prefix.
 :::
 
 :::steps
 title: Four filters
-subtitle: Like Myntra keeping a range, a list, a prefix, and unknown apart
+subtitle: Like Google Maps keeping a range, a list, a prefix, and unknown apart
 nodes: IN | BETWEEN | LIKE | IS NULL
 captions: list | range | pattern | unknown
 pill: ok | named tests
@@ -310,14 +310,14 @@ id
 ## 4. DISTINCT, ORDER BY, LIMIT, OFFSET
 
 :::company
-name: Uber
-hi: Ek system jaise Uber cities ki unique list banaye aur sabse unche fare wale do trip dikhaye. Yeh Uber ka trip table nahi hai.
-en: A system like Uber could build a unique city list and show the two highest fares. This is not Uber's trip table.
+name: Zomato
+hi: Ek system jaise Zomato cities ki unique list banaye aur sabse unche fare wale do trip dikhaye.
+en: A system like Zomato could build a unique city list and show the two highest fares.
 :::
 
 :::steps
 title: Sort, then cut
-subtitle: Like Uber sorting first and then cutting to two rows
+subtitle: Like Zomato sorting first and then cutting to two rows
 nodes: DISTINCT | ORDER | LIMIT
 captions: unique | sequence | cut
 pill: ok | top 2
@@ -431,14 +431,14 @@ id
 ## 5. Logical order of a query
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart pehle filter kare, phir heading banaye, phir sort kare. Yeh Flipkart ka SQL engine nahi hai.
-en: A system like Flipkart could filter first, build the heading second, and sort third. This is not Flipkart's SQL engine.
+name: Swiggy
+hi: Ek system jaise Swiggy pehle filter kare, phir heading banaye, phir sort kare.
+en: A system like Swiggy could filter first, build the heading second, and sort third.
 :::
 
 :::steps
 title: Written order is not run order
-subtitle: Like Flipkart running WHERE before SELECT
+subtitle: Like Swiggy running WHERE before SELECT
 nodes: FROM | WHERE | SELECT | ORDER | LIMIT
 captions: rows | keep | headings | sort | cut
 pill: ok | logical

@@ -21,14 +21,14 @@ A system like IRCTC could use the same pair of ideas. A journey needs a date, an
 ## 1. Optional
 
 :::company
-name: IRCTC
-hi: Ek system jaise IRCTC station code se sheher dhoondhe aur missing code pe khaali Optional de. Yeh IRCTC ka private code nahi hai.
-en: A system like IRCTC could look up a city from a station code and return an empty Optional when the code is missing. This is not a claim about IRCTC's private code.
+name: Swiggy
+hi: Ek system jaise Swiggy station code se sheher dhoondhe aur missing code pe khaali Optional de.
+en: A system like Swiggy could look up a city from a station code and return an empty Optional when the code is missing.
 :::
 
 :::steps
 title: Station code lookup
-subtitle: Like IRCTC looking up a city from a code
+subtitle: Like Swiggy looking up a city from a code
 nodes: Code | Optional | City
 captions: BLR or XXX | box | name or unknown
 pill: ok | found or unknown
@@ -105,14 +105,14 @@ After `orElse`, the result is an ordinary `String`. You can take its length. Bef
 ## 2. Do not overuse Optional
 
 :::company
-name: IRCTC
-hi: Ek system jaise IRCTC Optional ko sirf method ke return pe rakhe, ticket ke field pe nahi. Yeh IRCTC ka internal design nahi hai.
-en: A system like IRCTC could keep Optional on a method return and keep a ticket field as a plain value. This is not IRCTC's private design.
+name: Netflix
+hi: Ek system jaise Netflix Optional ko sirf method ke return pe rakhe, ticket ke field pe nahi.
+en: A system like Netflix could keep Optional on a method return and keep a ticket field as a plain value.
 :::
 
 :::steps
 title: Box on the result
-subtitle: Like IRCTC showing a missing city only in the result
+subtitle: Like Netflix showing a missing city only in the result
 nodes: Call | Return | Field
 captions: city code | Optional | plain text
 pill: warn | no box on a field
@@ -159,8 +159,8 @@ Both methods open the box. After either one you have a `String`, not an optional
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC journey date ko LocalDate pe rakhe aur do dinon ka gap Period se nikale. Yeh IRCTC ka private number nahi hai.
-en: A system like IRCTC could store a journey date as a LocalDate and measure the gap with Period. This is not a private IRCTC figure.
+hi: Ek system jaise IRCTC journey date ko LocalDate pe rakhe aur do dinon ka gap Period se nikale.
+en: A system like IRCTC could store a journey date as a LocalDate and measure the gap with Period.
 :::
 
 :::steps

@@ -19,14 +19,14 @@ In a backend these ideas show up in a running total on a bill, and in moving the
 ## 1. Prefix sums
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart cart ki running total pehle se rakh sakta hai, taaki ek price range ek subtraction se nikal aaye. Yeh Flipkart ka checkout code nahi hai.
-en: A system like Flipkart could store a cart's running total so one price range comes out with a subtraction. This is not Flipkart's checkout code.
+name: IRCTC
+hi: Ek system jaise IRCTC cart ki running total pehle se rakh sakta hai, taaki ek price range ek subtraction se nikal aaye.
+en: A system like IRCTC could store a cart's running total so one price range comes out with a subtraction.
 :::
 
 :::steps
 title: Cart prefix
-subtitle: Like Flipkart taking a range bill from cart prefix totals
+subtitle: Like IRCTC taking a range bill from cart prefix totals
 nodes: [2] | [3] | [6] | [10]
 captions: start | so far | so far | all
 pill: ok | one subtract
@@ -106,14 +106,14 @@ The first line is `pre[3]`. `2 + 1 + 3 + 4 = 10`. The second line is `pre[3] - p
 ## 2. Rotate
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart cart ki aakhri item ko front pe la sakta hai aur baaki items ko ek kadam right khiska sakta hai. Yeh Flipkart ka cart engine nahi hai.
-en: A system like Flipkart could move the last cart item to the front and shift every other item one step to the right. This is not Flipkart's cart engine.
+name: Uber
+hi: Ek system jaise Uber cart ki aakhri item ko front pe la sakta hai aur baaki items ko ek kadam right khiska sakta hai.
+en: A system like Uber could move the last cart item to the front and shift every other item one step to the right.
 :::
 
 :::steps
 title: Right by one
-subtitle: Like Flipkart moving the last cart item to the front
+subtitle: Like Uber moving the last cart item to the front
 nodes: 4 | 1 | 2 | 3
 captions: front | shifted | shifted | end
 pill: ok | in place
@@ -194,14 +194,14 @@ The starting line was `1, 2, 3, 4`. After a right rotate by one the line is `4, 
 ## 3. Habits
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart fixed cart mein sirf index 0 se length minus one tak likhe, kyunki ek aage wala slot hai hi nahi. Yeh Flipkart ki memory limit nahi hai.
-en: A system like Flipkart could write a fixed cart only from index 0 through length minus one, because the next slot does not exist. This is not a Flipkart memory limit.
+name: Google Maps
+hi: Ek system jaise Google Maps fixed cart mein sirf index 0 se length minus one tak likhe, kyunki ek aage wala slot hai hi nahi.
+en: A system like Google Maps could write a fixed cart only from index 0 through length minus one, because the next slot does not exist.
 :::
 
 :::steps
 title: Safe slots
-subtitle: Like Flipkart keeping cart indexes from 0 through the last slot
+subtitle: Like Google Maps keeping cart indexes from 0 through the last slot
 nodes: [0] | [1] | [2] | [3]
 captions: ok | ok | ok | last
 pill: bad | no [4]
@@ -250,14 +250,14 @@ Run these mistakes once on paper. Build the prefix of `2, 1, 3, 4` yourself. The
 ## 4. Kadane's algorithm
 
 :::company
-name: Uber
-hi: Ek system jaise Uber roz ke trip profit ki line se sabse bada lagatar hissa nikal sakta hai. Kadane wahi running sum rakhta hai. Yeh Uber ka private profit number nahi hai.
-en: A system like Uber could scan a line of daily trip profit and keep the best consecutive stretch. Kadane keeps that running sum. This is not a private Uber profit figure.
+name: Zomato
+hi: Ek system jaise Zomato roz ke trip profit ki line se sabse bada lagatar hissa nikal sakta hai. Kadane wahi running sum rakhta hai.
+en: A system like Zomato could scan a line of daily trip profit and keep the best consecutive stretch. Kadane keeps that running sum.
 :::
 
 :::steps
 title: Best consecutive profit
-subtitle: Like Uber choosing the best stretch of daily profit
+subtitle: Like Zomato choosing the best stretch of daily profit
 nodes: -2 | 1 | 6 | -1
 captions: start | restart | best window | all negative
 pill: ok | O(n)

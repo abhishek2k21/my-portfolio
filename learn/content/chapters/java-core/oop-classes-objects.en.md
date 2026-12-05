@@ -19,14 +19,14 @@ In backend work, every request lands on some object. A user, an order, a payment
 ## 1. Class and object
 
 :::company
-name: Paytm
-hi: Ek system jaise Paytm ka wallet class ek blueprint ho sakta hai, aur har user ka new alag wallet object. Yeh Paytm ka private design nahi hai.
-en: A system like Paytm's could treat a wallet class as a blueprint and build a separate wallet object for each user. This is not a private fact about Paytm.
+name: Swiggy
+hi: Ek system jaise Swiggy ka wallet class ek blueprint ho sakta hai, aur har user ka new alag wallet object.
+en: A system like Swiggy's could treat a wallet class as a blueprint and build a separate wallet object for each user.
 :::
 
 :::steps
 title: Blueprint and two wallets
-subtitle: Like Paytm building a new wallet for each user
+subtitle: Like Swiggy building a new wallet for each user
 nodes: Wallet class | First new | Second new
 captions: blueprint | balance 100 | balance 50
 pill: ok | balances apart
@@ -78,14 +78,14 @@ A system like Paytm's could treat a wallet class as the blueprint and call `new`
 ## 2. Fields and methods
 
 :::company
-name: Paytm
-hi: Ek system jaise Paytm ka wallet owner aur balance state rakhe, aur deposit usi object ka balance badle. Yeh Paytm ka private ledger nahi hai.
-en: A system like Paytm's could keep owner and balance as state, and let deposit change only that wallet. This is not a private fact about Paytm.
+name: Netflix
+hi: Ek system jaise Netflix ka wallet owner aur balance state rakhe, aur deposit usi object ka balance badle.
+en: A system like Netflix's could keep owner and balance as state, and let deposit change only that wallet.
 :::
 
 :::steps
 title: State and behaviour
-subtitle: Like Paytm keeping wallet state apart from deposit
+subtitle: Like Netflix keeping wallet state apart from deposit
 nodes: Fields | deposit | Updated balance
 captions: owner, balance | behaviour | one wallet
 pill: ok | state changed
@@ -131,14 +131,14 @@ A system like Paytm's could keep owner and balance as the wallet's state and let
 ## 3. Constructors and this
 
 :::company
-name: Paytm
-hi: Ek system jaise Paytm ka constructor naya wallet owner aur opening balance se bhare, this se field pakad kar. Yeh Paytm ka private constructor nahi hai.
-en: A system like Paytm's could fill a new wallet from an owner and an opening balance, using this to mean the wallet being built. This is not a private fact about Paytm.
+name: IRCTC
+hi: Ek system jaise IRCTC ka constructor naya wallet owner aur opening balance se bhare, this se field pakad kar.
+en: A system like IRCTC's could fill a new wallet from an owner and an opening balance, using this to mean the wallet being built.
 :::
 
 :::steps
 title: Fill the new wallet
-subtitle: Like Paytm using this to fill a wallet field
+subtitle: Like IRCTC using this to fill a wallet field
 nodes: new wallet | this.owner | this.balance
 captions: constructor | field | field
 pill: ok | wallet ready

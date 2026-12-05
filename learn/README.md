@@ -94,7 +94,7 @@ step: 3. Menu dikhe | Plate wala node yahi hai | focus: 2
 
 In the English file, `subtitle` starts with `Like ` and names the same company. `title` and `step` lines are English. Keep `hi` and `en` in the company block in both files so the box shows both languages.
 
-Use only these companies: Swiggy, Zomato, Flipkart, Paytm, PhonePe, IRCTC, Ola, Zerodha, Razorpay, Myntra, Google, Amazon, Netflix, Uber, WhatsApp, LinkedIn. Say "a system like X could". Do not invent private numbers, quotes, or internal architecture.
+Use only these companies: Swiggy, Zomato, Flipkart, Paytm, PhonePe, IRCTC, Ola, Zerodha, Razorpay, Myntra, Google, Google Maps, Amazon, Netflix, Uber, WhatsApp, LinkedIn. Say "a system like X could". Do not invent private numbers, quotes, or internal architecture.
 
 `node learn/build.mjs` checks that every numbered section has the company box and the visual, and it checks the English file reads as English.
 

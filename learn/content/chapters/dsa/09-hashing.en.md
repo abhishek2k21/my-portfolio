@@ -19,14 +19,14 @@ The key of a map and the value of a map are different words from the value of an
 ## 1. Remember what you saw
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy restaurant id ko HashMap mein rakh kar partner id seedha poochh sakta hai. Yeh Swiggy ka internal id nahi hai.
-en: A system like Swiggy could store a restaurant id in a HashMap and ask whether the partner id was already seen. This is not Swiggy's internal id.
+name: Google Maps
+hi: Ek system jaise Google Maps restaurant id ko HashMap mein rakh kar partner id seedha poochh sakta hai.
+en: A system like Google Maps could store a restaurant id in a HashMap and ask whether the partner id was already seen.
 :::
 
 :::steps
 title: Restaurant id already seen
-subtitle: Like a Swiggy restaurant-id lookup in a HashMap
+subtitle: Like a Google Maps restaurant-id lookup in a HashMap
 nodes: put 2 at 0 | need 7 | return 0,1
 captions: key 2 | lookup | indexes
 pill: ok | found
@@ -103,14 +103,14 @@ The first line is indexes. `2` and `7` are at indexes `0` and `1`, and their sum
 ## 2. Count then scan
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy pehle har restaurant id ki ginti HashMap mein kare, phir pehli id chune jo ek baar aayi. Yeh Swiggy ka asli count nahi hai.
-en: A system like Swiggy could count each restaurant id in a HashMap, then scan in order for the first id that appears once. This is not a real Swiggy count.
+name: Zomato
+hi: Ek system jaise Zomato pehle har restaurant id ki ginti HashMap mein kare, phir pehli id chune jo ek baar aayi.
+en: A system like Zomato could count each restaurant id in a HashMap, then scan in order for the first id that appears once.
 :::
 
 :::steps
 title: First id that appears once
-subtitle: Like Swiggy counting restaurant ids before the scan
+subtitle: Like Zomato counting restaurant ids before the scan
 nodes: a x2 | b x2 | c x1
 captions: skip | skip | first unique
 pill: ok | answer c
@@ -187,8 +187,8 @@ One character, without quotes. In the string `aabbc`, `a` appears twice, `b` app
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy HashMap se tez restaurant-id lookup le aur uske badle extra memory de. Yeh Swiggy ka server size nahi hai.
-en: A system like Swiggy could trade extra memory for a fast restaurant-id lookup in a HashMap. This is not a claim about Swiggy's servers.
+hi: Ek system jaise Swiggy HashMap se tez restaurant-id lookup le aur uske badle extra memory de.
+en: A system like Swiggy could trade extra memory for a fast restaurant-id lookup in a HashMap.
 :::
 
 :::steps
@@ -237,14 +237,14 @@ Do not hand the map to `System.out.println`. The order is not stable. A test can
 ## 4. Collisions, load factor, and resize
 
 :::company
-name: IRCTC
-hi: Ek system jaise IRCTC ek PNR ko chhote bucket number mein badal sakta hai, aur do PNR ek hi bucket mein ja sakte hain. Yeh IRCTC ka private hash nahi hai.
-en: A system like IRCTC could turn a PNR into a small bucket number, and two PNRs can land in the same bucket. This is not IRCTC's private hash.
+name: Netflix
+hi: Ek system jaise Netflix ek PNR ko chhote bucket number mein badal sakta hai, aur do PNR ek hi bucket mein ja sakte hain.
+en: A system like Netflix could turn a PNR into a small bucket number, and two PNRs can land in the same bucket.
 :::
 
 :::steps
 title: Two keys, one bucket
-subtitle: Like IRCTC placing two PNRs in one bucket
+subtitle: Like Netflix placing two PNRs in one bucket
 nodes: Key 1 | Key 5 | Probe 2 | Size 8
 captions: bucket 1 | same bucket | next free slot | after resize
 pill: ok | load 0.75

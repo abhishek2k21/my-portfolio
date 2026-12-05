@@ -19,14 +19,14 @@ Java mein stack ke liye yeh files `ArrayDeque` use karti hain. Purani `Stack` cl
 ## 1. Last in first out
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato last action pehle undo kare, aur nested offers ko parentheses ki tarah stack pe rakhe. Yeh Zomato ka private button nahi hai.
-en: A system like Zomato could undo the last action first, the same way nested offers close the latest open offer before the outer one. This is not Zomato's private button.
+name: IRCTC
+hi: Ek system jaise IRCTC last action pehle undo kare, aur nested offers ko parentheses ki tarah stack pe rakhe.
+en: A system like IRCTC could undo the last action first, the same way nested offers close the latest open offer before the outer one.
 :::
 
 :::steps
 title: Undo the latest nested offer
-subtitle: Jaise Zomato last action pehle undo kare
+subtitle: Jaise IRCTC last action pehle undo kare
 nodes: push ( | push ( | pop
 captions: first open | latest open | close one
 pill: ok | empty at end
@@ -105,14 +105,14 @@ Pehli line `(())` hai, `true`. Doosri line `(()` hai, `false`. `(())` valid hai 
 ## 2. Next greater
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato amounts ko right se scan kare aur agla bada amount stack pe rakhe, chhota candidate hata de. Yeh Zomato ka bill nahi hai.
-en: A system like Zomato could scan amounts from the right and keep the next greater amount on a stack while smaller candidates drop. This is not a Zomato bill.
+name: Uber
+hi: Ek system jaise Uber amounts ko right se scan kare aur agla bada amount stack pe rakhe, chhota candidate hata de.
+en: A system like Uber could scan amounts from the right and keep the next greater amount on a stack while smaller candidates drop.
 :::
 
 :::steps
 title: Next greater amount
-subtitle: Jaise Zomato right se agla bada amount
+subtitle: Jaise Uber right se agla bada amount
 nodes: 3 | 1 | 2
 captions: ans -1 | ans 3 | pop 1 keep 3
 pill: ok | right to left
@@ -190,14 +190,14 @@ public class NextGreater {
 ## 3. Empty stack
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato khali undo stack ko end pe success maane, aur next greater mein use -1 samjhe. Yeh Zomato ka error code nahi hai.
-en: A system like Zomato could treat an empty undo stack as success at the end of nested offers, and as -1 when no greater amount remains. This is not a Zomato error code.
+name: Google Maps
+hi: Ek system jaise Google Maps khali undo stack ko end pe success maane, aur next greater mein use -1 samjhe.
+en: A system like Google Maps could treat an empty undo stack as success at the end of nested offers, and as -1 when no greater amount remains.
 :::
 
 :::steps
 title: Empty stack, two meanings
-subtitle: Jaise Zomato ki khali undo stack
+subtitle: Jaise Google Maps ki khali undo stack
 nodes: empty | true | -1
 captions: no plate | offers done | no greater
 pill: warn | check before pop

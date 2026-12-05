@@ -19,14 +19,14 @@ A backend job sorts on every list. Products by price, users by name, tickets by 
 ## 1. Comparable
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra pehle price se sort kare, phir wahi items naam se. Yeh Myntra ka internal code nahi hai.
-en: A system like Myntra's could sort items by price, then by name. This is an analogy, not Myntra's source.
+name: IRCTC
+hi: Ek system jaise IRCTC pehle price se sort kare, phir wahi items naam se.
+en: A system like IRCTC's could sort items by price, then by name.
 :::
 
 :::steps
 title: Cheapest first
-subtitle: Like Myntra arranging items from the cheap price toward the costly one
+subtitle: Like IRCTC arranging items from the cheap price toward the costly one
 nodes: Book | Pen | Apple
 captions: 10 | 20 | 30
 pill: ok | compareTo
@@ -79,14 +79,14 @@ The class is not `public`, and the public type of the file is `SortProducts`. `P
 ## 2. Comparator
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra pehle price se sort kare, phir wahi items naam se. Yeh Myntra ka internal code nahi hai.
-en: A system like Myntra's could sort items by price, then by name. This is an analogy, not Myntra's source.
+name: Uber
+hi: Ek system jaise Uber pehle price se sort kare, phir wahi items naam se.
+en: A system like Uber's could sort items by price, then by name.
 :::
 
 :::steps
 title: Then by name
-subtitle: Like Myntra arranging the same items again by name
+subtitle: Like Uber arranging the same items again by name
 nodes: Apple | Book | Pen
 captions: name | a | order
 pill: ok | comparator
@@ -179,14 +179,14 @@ If you change the apple's price to 5, the first line can become apple. Compile a
 ## 3. Sorted sets
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra pehle price se sort kare, phir wahi items naam se. Yeh Myntra ka internal code nahi hai.
-en: A system like Myntra's could sort items by price, then by name. This is an analogy, not Myntra's source.
+name: Google Maps
+hi: Ek system jaise Google Maps pehle price se sort kare, phir wahi items naam se.
+en: A system like Google Maps's could sort items by price, then by name.
 :::
 
 :::steps
 title: One copy when equal
-subtitle: Like Myntra counting a second copy of the same price only once
+subtitle: Like Google Maps counting a second copy of the same price only once
 nodes: Price | Compare | Shelf
 captions: 40 | zero | once
 pill: ok | TreeSet

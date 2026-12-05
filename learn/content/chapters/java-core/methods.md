@@ -19,14 +19,14 @@ Backend mein method hi service ka chhota hissa hota hai. `share` jaise naam se r
 ## 1. Why methods
 
 :::company
-name: PhonePe
-hi: Ek system jaise PhonePe ka bill split ek method mein rakh sakta hai, taaki wahi hisaab dobara chale. Yeh PhonePe ka private formula nahi hai.
-en: A system like PhonePe's could keep a bill split inside one method so the same math can run again. This is not a private fact about PhonePe.
+name: IRCTC
+hi: Ek system jaise IRCTC ka bill split ek method mein rakh sakta hai, taaki wahi hisaab dobara chale.
+en: A system like IRCTC's could keep a bill split inside one method so the same math can run again.
 :::
 
 :::steps
 title: Bill ko method mein baanto
-subtitle: Jaise PhonePe bill ko method mein baante
+subtitle: Jaise IRCTC bill ko method mein baante
 nodes: Total 900 | share() | Each plus tip
 captions: three people | returns 300 | add 20
 pill: ok | 320
@@ -96,14 +96,14 @@ public class BillSplit {
 ## 2. Overloading
 
 :::company
-name: PhonePe
-hi: Ek system jaise PhonePe ka ek hi naam area ek side se ya lambai aur chaudai se chal sakta hai. Yeh PhonePe ka private API nahi hai.
-en: A system like PhonePe's could offer one name, area, that takes one side or takes length and width. This is not a private fact about PhonePe.
+name: Uber
+hi: Ek system jaise Uber ka ek hi naam area ek side se ya lambai aur chaudai se chal sakta hai.
+en: A system like Uber's could offer one name, area, that takes one side or takes length and width.
 :::
 
 :::steps
 title: Ek naam, do lists
-subtitle: Jaise PhonePe area ko do parameter lists de
+subtitle: Jaise Uber area ko do parameter lists de
 nodes: area(side) | Compiler | area(length, width)
 captions: one int | picks a body | two ints
 pill: ok | 16 and 20
@@ -172,14 +172,14 @@ public class OverloadDemo {
 ## 3. Pass by value
 
 :::company
-name: PhonePe
-hi: Ek system jaise PhonePe ka method amount ki copy le sakta hai, bahar wala number khud na badle. Yeh PhonePe ka private wallet rule nahi hai.
-en: A system like PhonePe's could pass a copy of an amount into a method so the caller's number stays as it was. This is not a private fact about PhonePe.
+name: Google Maps
+hi: Ek system jaise Google Maps ka method amount ki copy le sakta hai, bahar wala number khud na badle.
+en: A system like Google Maps's could pass a copy of an amount into a method so the caller's number stays as it was.
 :::
 
 :::steps
 title: Copy jaati hai, box nahi
-subtitle: Jaise PhonePe amount ki copy method ko de
+subtitle: Jaise Google Maps amount ki copy method ko de
 nodes: Caller box 10 | Copy inside | Caller box 10
 captions: score | n becomes 11 | outside same
 pill: ok | outside unchanged

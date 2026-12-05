@@ -23,14 +23,14 @@ A system like Amazon's could keep a catalog in this shape: one root category, th
 ## 1. A binary tree
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon ka category tree ek root se left branch aur right branch mein ja sakta hai. Yeh public tree idea hai, Amazon ka koi private number nahi.
-en: A system like Amazon's could keep a category tree with one root, a left branch, and a right branch. This is a public tree idea, not a private Amazon number.
+name: Swiggy
+hi: Ek system jaise Swiggy ka category tree ek root se left branch aur right branch mein ja sakta hai.
+en: A system like Swiggy's could keep a category tree with one root, a left branch, and a right branch.
 :::
 
 :::steps
 title: Category tree
-subtitle: Like Amazon, a category sits at the root with a left and a right
+subtitle: Like Swiggy, a category sits at the root with a left and a right
 nodes: Root | Left | Right
 captions: top category | one branch | other branch
 pill: ok | tree
@@ -90,14 +90,14 @@ Do not treat this as a small detail you can skip. Later, a binary search tree, a
 ## 2. Depth-first walks
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon ka category tree ek branch ko poora padh kar phir doosri branch shuru kar sakta hai. Yeh depth-first walk hai, Amazon ka private number nahi.
-en: A system like Amazon's could finish one category branch before it starts the next branch. That is a depth-first walk, not a private Amazon number.
+name: Netflix
+hi: Ek system jaise Netflix ka category tree ek branch ko poora padh kar phir doosri branch shuru kar sakta hai.
+en: A system like Netflix's could finish one category branch before it starts the next branch. That is a depth-first walk, not a private Netflix number.
 :::
 
 :::steps
 title: Depth-first categories
-subtitle: Like Amazon, one whole branch is finished first
+subtitle: Like Netflix, one whole branch is finished first
 nodes: Category | Left branch | Right branch
 captions: current | finish this | then the other
 pill: ok | order
@@ -199,14 +199,14 @@ The first line is preorder. The second line is inorder. In the terminal, run `ja
 ## 3. Level order
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon ka category tree ek level ke saare groups pehle dikha sakta hai, phir agla level. Yeh queue wala public idea hai, Amazon ka private number nahi.
-en: A system like Amazon's could show every category on one level before the next level. That uses a queue, and it is not a private Amazon number.
+name: IRCTC
+hi: Ek system jaise IRCTC ka category tree ek level ke saare groups pehle dikha sakta hai, phir agla level.
+en: A system like IRCTC's could show every category on one level before the next level. That uses a queue, and it is not a private IRCTC number.
 :::
 
 :::steps
 title: One level at a time
-subtitle: Like Amazon, every group on one level is shown together
+subtitle: Like IRCTC, every group on one level is shown together
 nodes: Root | Near | Deeper
 captions: first | children | next level
 pill: ok | queue

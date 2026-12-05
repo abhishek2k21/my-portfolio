@@ -19,14 +19,14 @@ This chapter answers five questions. What do document, collection, field, databa
 ## 1. Document, collection, field, and _id
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy ek order ko ek document maan sakta hai, items usi document mein embed karke. Yeh Swiggy ka order store nahi hai.
-en: A system like Swiggy could keep one order as one document, with the items embedded inside it. This is not Swiggy's order store.
+name: IRCTC
+hi: Ek system jaise IRCTC ek order ko ek document maan sakta hai, items usi document mein embed karke.
+en: A system like IRCTC could keep one order as one document, with the items embedded inside it.
 :::
 
 :::steps
 title: One order, one document
-subtitle: Like Swiggy keeping one order inside one document
+subtitle: Like IRCTC keeping one order inside one document
 nodes: database | collection | document | field
 captions: group | orders | _id 1 | Dosa 80
 pill: ok | embedded
@@ -65,14 +65,14 @@ Edge case: a second `insertOne` with `_id` 1 fails with a duplicate key error. T
 ## 2. Embed or reference
 
 :::company
-name: PhonePe
-hi: Ek system jaise PhonePe user ka phone user document par rakhe aur har order par sirf userId rakhe. Yeh PhonePe ka profile store nahi hai.
-en: A system like PhonePe could keep the phone on the user document and store only a userId on each order. This is not PhonePe's profile store.
+name: Uber
+hi: Ek system jaise Uber user ka phone user document par rakhe aur har order par sirf userId rakhe.
+en: A system like Uber could keep the phone on the user document and store only a userId on each order.
 :::
 
 :::steps
 title: Where the phone lives
-subtitle: Like PhonePe changing a phone on the user once
+subtitle: Like Uber changing a phone on the user once
 nodes: embed | reference | stale
 captions: 1 write | 1 write | 2 copies
 pill: warn | 2 copies
@@ -149,14 +149,14 @@ The first line is one embedded order. The second line is the reference. The thir
 ## 3. CRUD and query operators
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato ek order insert kare, use city se dhoondhe, aur status ko paid set kare. Yeh Zomato ka order API nahi hai.
-en: A system like Zomato could insert an order, find it by city, and set the status to paid. This is not Zomato's order API.
+name: Google Maps
+hi: Ek system jaise Google Maps ek order insert kare, use city se dhoondhe, aur status ko paid set kare.
+en: A system like Google Maps could insert an order, find it by city, and set the status to paid.
 :::
 
 :::steps
 title: Create, read, update, delete
-subtitle: Like Zomato inserting an order, finding it, and marking it paid
+subtitle: Like Google Maps inserting an order, finding it, and marking it paid
 nodes: insertOne | find | $set | deleteOne
 captions: create | Delhi | paid | one
 pill: ok | CRUD
@@ -203,14 +203,14 @@ Edge case: a missing amount does not satisfy `$gt`. The document is skipped. Do 
 ## 4. Aggregation pipeline
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon city ke hisaab se amount ka sum ek pipeline se nikaale. Yeh Amazon ki sales report nahi hai.
-en: A system like Amazon could sum order amounts by city with a match, group, and sort pipeline. This is not Amazon's sales report.
+name: Zomato
+hi: Ek system jaise Zomato city ke hisaab se amount ka sum ek pipeline se nikaale.
+en: A system like Zomato could sum order amounts by city with a match, group, and sort pipeline.
 :::
 
 :::steps
 title: Sum by city
-subtitle: Like Amazon adding amounts by city and then sorting
+subtitle: Like Zomato adding amounts by city and then sorting
 nodes: $match | $group | $sort
 captions: keep | sum | order
 pill: ok | two cities
@@ -329,14 +329,14 @@ The first data line is Asha's order after the Delhi find and after status became
 ## 5. Indexes, and when SQL still wins
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart userId par index banaye taaki lookup poori collection na padhe. Yeh Flipkart ka index plan nahi hai.
-en: A system like Flipkart could index userId so a lookup does not scan the whole collection. This is not Flipkart's index plan.
+name: Swiggy
+hi: Ek system jaise Swiggy userId par index banaye taaki lookup poori collection na padhe.
+en: A system like Swiggy could index userId so a lookup does not scan the whole collection.
 :::
 
 :::steps
 title: Leading field
-subtitle: Like Flipkart finding an order from userId without a full scan
+subtitle: Like Swiggy finding an order from userId without a full scan
 nodes: scan | userId | city only
 captions: every doc | jump | no prefix
 pill: warn | leftmost

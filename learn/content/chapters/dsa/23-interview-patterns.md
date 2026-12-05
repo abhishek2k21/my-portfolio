@@ -19,14 +19,14 @@ Map teen clues ko teen tools pe le jaata hai. `sorted-pair` ka tool two pointers
 ## 1. Name the shape first
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy ka restaurant id se menu dhoondh sakta hai. Clue se tool ka naam bhi ek lookup hai. Yeh Swiggy ka private hash nahi hai.
-en: A system like Swiggy's can look up a restaurant by id. A clue-to-tool name is the same kind of lookup. This is not Swiggy's private hash table.
+name: IRCTC
+hi: Ek system jaise IRCTC ka restaurant id se menu dhoondh sakta hai. Clue se tool ka naam bhi ek lookup hai.
+en: A system like IRCTC's can look up a restaurant by id. A clue-to-tool name is the same kind of lookup.
 :::
 
 :::steps
 title: Clue lookup
-subtitle: Jaise Swiggy ek id se kitchen dhundhe
+subtitle: Jaise IRCTC ek id se kitchen dhundhe
 nodes: Clue | Map | Tool
 captions: key | lookup | name
 pill: ok | ready
@@ -70,14 +70,14 @@ Isliye section 2 mein pehle numbers haath se chalte hain, phir poori file aati h
 ## 2. Two solved sketches
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato ka order line purana order hata kar naya order jod sakta hai. Yeh queue jaisa slide hai. Yeh Zomato ka private queue nahi hai.
-en: A system like Zomato's could drop the order that leaves a short line and add the order that arrives. This is a queue-style analogy, not Zomato's source code.
+name: Uber
+hi: Ek system jaise Uber ka order line purana order hata kar naya order jod sakta hai. Yeh queue jaisa slide hai.
+en: A system like Uber's could drop the order that leaves a short line and add the order that arrives.
 :::
 
 :::steps
 title: Order line
-subtitle: Jaise Zomato ki order queue aage sarke
+subtitle: Jaise Uber ki order queue aage sarke
 nodes: Leave | Line | Arrive
 captions: old | window | new
 pill: ok | ready
@@ -167,20 +167,20 @@ File ke upar wala hissa sorted pair hai. Neeche wala hissa window hai. Dono `mai
 ## 3. A pocket list
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart ka search box prefix se product suggest kar sakta hai. Yeh Flipkart ka private trie nahi hai.
-en: A system like Flipkart's could suggest products from a prefix. This is an analogy, not Flipkart's source code.
+name: Google Maps
+hi: Ek system jaise Google Maps ka search box prefix se product suggest kar sakta hai.
+en: A system like Google Maps's could suggest products from a prefix.
 :::
 
 :::company
-name: Ola
-hi: Ek system jaise Ola ka route har sadak ko ek hop maan kar kam se kam hops nikal sakta hai. Yeh Ola ka private graph nahi hai.
-en: A system like Ola's could count each road as one hop and look for the fewest hops. This is an analogy, not Ola's source code.
+name: Zomato
+hi: Ek system jaise Zomato ka route har sadak ko ek hop maan kar kam se kam hops nikal sakta hai.
+en: A system like Zomato's could count each road as one hop and look for the fewest hops.
 :::
 
 :::steps
 title: Prefix and hops
-subtitle: Jaise Flipkart prefix se product suggest kare
+subtitle: Jaise Google Maps prefix se product suggest kare
 nodes: Prefix | Trie | Hops
 captions: ca | words | roads
 pill: ok | ready

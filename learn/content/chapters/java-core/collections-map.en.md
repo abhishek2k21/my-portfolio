@@ -20,8 +20,8 @@ The same table shows up every day in a backend job. A user id to a profile, an i
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai. Yeh Swiggy ka internal code nahi hai.
-en: A system like Swiggy's could look up a kitchen from a restaurant id. That is the same idea as a map. This is an analogy, not Swiggy's source.
+hi: Ek system jaise Swiggy restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai.
+en: A system like Swiggy's could look up a kitchen from a restaurant id. That is the same idea as a map.
 :::
 
 :::steps
@@ -76,14 +76,14 @@ One more habit: do not change a key after it is in the map. A string does not ch
 ## 2. HashMap habits
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai. Yeh Swiggy ka internal code nahi hai.
-en: A system like Swiggy's could look up a kitchen from a restaurant id. That is the same idea as a map. This is an analogy, not Swiggy's source.
+name: Netflix
+hi: Ek system jaise Netflix restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai.
+en: A system like Netflix's could look up a kitchen from a restaurant id. That is the same idea as a map.
 :::
 
 :::steps
 title: Same id, new note
-subtitle: Like Swiggy writing a new kitchen note on the same restaurant id
+subtitle: Like Netflix writing a new kitchen note on the same restaurant id
 nodes: Id | Put | Kitchen
 captions: key | overwrite | last
 pill: ok | replace
@@ -191,14 +191,14 @@ Read and write a `HashMap` from one thread, as far as this chapter goes. If two 
 ## 3. Walking the map
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai. Yeh Swiggy ka internal code nahi hai.
-en: A system like Swiggy's could look up a kitchen from a restaurant id. That is the same idea as a map. This is an analogy, not Swiggy's source.
+name: IRCTC
+hi: Ek system jaise IRCTC restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai.
+en: A system like IRCTC's could look up a kitchen from a restaurant id. That is the same idea as a map.
 :::
 
 :::steps
 title: Walk every pair
-subtitle: Like Swiggy looking at every id and kitchen together
+subtitle: Like IRCTC looking at every id and kitchen together
 nodes: Entry | Id | Kitchen
 captions: entrySet | key | value
 pill: ok | walk

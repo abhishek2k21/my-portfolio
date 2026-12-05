@@ -19,14 +19,14 @@ Both programs use `ArrayDeque`. The previous chapter turned it into a stack with
 ## 1. Queue
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato order queue mein pehle aaye order ko pehle nikaale aur naya order peeche jode. Yeh Zomato ka live kitchen nahi hai.
-en: A system like Zomato could run an order queue where the first order in is the first order served, and a new order joins at the back. This is not Zomato's live kitchen.
+name: Google Maps
+hi: Ek system jaise Google Maps order queue mein pehle aaye order ko pehle nikaale aur naya order peeche jode.
+en: A system like Google Maps could run an order queue where the first order in is the first order served, and a new order joins at the back.
 :::
 
 :::steps
 title: First order out
-subtitle: Like a Zomato order queue serving the first order first
+subtitle: Like a Google Maps order queue serving the first order first
 nodes: 10 | 20 | 30
 captions: removeFirst | still waiting | addLast
 pill: ok | 10 then 20 then 30
@@ -100,8 +100,8 @@ The first line is `10`, which arrived first. The second line is `20`. The third 
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato hot dishes ki window mein indexes rakhe, bahar wala index front se hataaye aur chhoti value peeche se. Yeh Zomato ka menu score nahi hai.
-en: A system like Zomato could keep indexes for a window of hot dishes, drop an index that left the window, and drop a smaller value at the back. This is not a Zomato menu score.
+hi: Ek system jaise Zomato hot dishes ki window mein indexes rakhe, bahar wala index front se hataaye aur chhoti value peeche se.
+en: A system like Zomato could keep indexes for a window of hot dishes, drop an index that left the window, and drop a smaller value at the back.
 :::
 
 :::steps
@@ -152,14 +152,14 @@ At `i = 4`, the value is `4`. The front `3` is inside, because `3 <= 4 - 3` is f
 ## 3. Window maximum
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato har hot-dish window ka max front se padhe aur ek line mein 3 5 5 likhe. Yeh Zomato ka sales number nahi hai.
-en: A system like Zomato could read each hot-dish window maximum from the front of the deque and print those maximums on one line. This is not a Zomato sales number.
+name: Swiggy
+hi: Ek system jaise Swiggy har hot-dish window ka max front se padhe aur ek line mein 3 5 5 likhe.
+en: A system like Swiggy could read each hot-dish window maximum from the front of the deque and print those maximums on one line.
 :::
 
 :::steps
 title: Hottest dish in each window
-subtitle: Like the hottest dish in a Zomato window
+subtitle: Like the hottest dish in a Swiggy window
 nodes: 3 | 5 | 5
 captions: window 1,3,2 | window 3,2,5 | window 2,5,4
 pill: ok | 3 5 5

@@ -17,14 +17,14 @@ Scripts SQLite pe chalti hain. Output boxes wahi hain jo build milata hai. `Dosa
 ## 1. CREATE and INSERT
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy ek nayi dish ko ek INSERT se menu table mein daal sakta hai. Yeh Swiggy ka menu table nahi hai.
-en: A system like Swiggy could add a new dish with one INSERT into a menu table. This is not Swiggy's menu table.
+name: IRCTC
+hi: Ek system jaise IRCTC ek nayi dish ko ek INSERT se menu table mein daal sakta hai.
+en: A system like IRCTC could add a new dish with one INSERT into a menu table.
 :::
 
 :::steps
 title: A row is born
-subtitle: Jaise Swiggy menu mein ek dish ki row likhe
+subtitle: Jaise IRCTC menu mein ek dish ki row likhe
 nodes: CREATE | INSERT | Row
 captions: shape | values | stored
 pill: ok | 3 rows
@@ -157,14 +157,14 @@ id|name|price|city
 ## 2. SELECT and aliases
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato price ko rupees naam se dikha sakta hai, table ka column badle bina. Yeh Zomato ka menu API nahi hai.
-en: A system like Zomato could show price under the name rupees without changing the table column. This is not Zomato's menu API.
+name: Uber
+hi: Ek system jaise Uber price ko rupees naam se dikha sakta hai, table ka column badle bina.
+en: A system like Uber could show price under the name rupees without changing the table column.
 :::
 
 :::steps
 title: Rename the heading
-subtitle: Jaise Zomato price ko rupees ke heading se dikhaye
+subtitle: Jaise Uber price ko rupees ke heading se dikhaye
 nodes: price | AS | rupees
 captions: column | alias | heading
 pill: ok | same 80
@@ -223,14 +223,14 @@ Dosa|80|90
 ## 3. UPDATE and the missing WHERE
 
 :::company
-name: PhonePe
-hi: Ek system jaise PhonePe ek payment ki amount sirf uski id pe badle, saari rows pe nahi. Yeh PhonePe ka ledger nahi hai.
-en: A system like PhonePe could change one payment amount by its id, not every row. This is not PhonePe's ledger.
+name: Google Maps
+hi: Ek system jaise Google Maps ek payment ki amount sirf uski id pe badle, saari rows pe nahi.
+en: A system like Google Maps could change one payment amount by its id, not every row.
 :::
 
 :::steps
 title: One row, or every row
-subtitle: Jaise PhonePe sirf ek payment id ka amount badle
+subtitle: Jaise Google Maps sirf ek payment id ka amount badle
 nodes: WHERE id=1 | price 90 | other rows
 captions: filter | new value | untouched
 pill: warn | no WHERE
@@ -317,8 +317,8 @@ id|price
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato ek band dish ki row hata sakta hai aur menu table ko zinda rakh sakta hai. Yeh Zomato ka delete button nahi hai.
-en: A system like Zomato could remove one closed dish and leave the menu table in place. This is not Zomato's delete button.
+hi: Ek system jaise Zomato ek band dish ki row hata sakta hai aur menu table ko zinda rakh sakta hai.
+en: A system like Zomato could remove one closed dish and leave the menu table in place.
 :::
 
 :::steps
@@ -458,14 +458,14 @@ left
 ## 5. A full CRUD story
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra ek sku banaye, price badle, aur band size ki row hataye. Yeh Myntra ka catalog nahi hai.
-en: A system like Myntra could create a sku, change its price, and remove a closed size. This is not Myntra's catalog.
+name: Swiggy
+hi: Ek system jaise Swiggy ek sku banaye, price badle, aur band size ki row hataye.
+en: A system like Swiggy could create a sku, change its price, and remove a closed size.
 :::
 
 :::steps
 title: One sku, three verbs
-subtitle: Jaise Myntra ek sku likhe, price badle, phir hataye
+subtitle: Jaise Swiggy ek sku likhe, price badle, phir hataye
 nodes: INSERT 500 | UPDATE 450 | DELETE
 captions: created | priced | gone
 pill: ok | final one row

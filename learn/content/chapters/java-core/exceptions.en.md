@@ -19,14 +19,14 @@ Run the programs with your eyes first. Think about which line will print and whi
 ## 1. What an exception is
 
 :::company
-name: Paytm
-hi: Ek system jaise Paytm ka failed payment normal return ki jagah exception throw kar sakta hai. Yeh Paytm ka secret design nahi hai.
-en: A system like Paytm's could throw an exception when a payment fails instead of returning a normal number. This is a plausible analogy, not Paytm's source code.
+name: Google Maps
+hi: Ek system jaise Google Maps ka failed payment normal return ki jagah exception throw kar sakta hai.
+en: A system like Google Maps's could throw an exception when a payment fails instead of returning a normal number.
 :::
 
 :::steps
 title: A failed payment throws
-subtitle: Like Paytm throwing when a payment is larger than the balance
+subtitle: Like Google Maps throwing when a payment is larger than the balance
 nodes: balance | throw | catch
 captions: 100 left | not enough | app handles
 pill: warn | blocked
@@ -101,14 +101,14 @@ Catching `Throwable` is an even larger net, because `Error` falls into it too. L
 ## 2. try catch finally
 
 :::company
-name: Paytm
-hi: Ek system jaise Paytm ka app failed payment ko catch karke user ko blocked dikha sakta hai. Yeh Paytm ka secret design nahi hai.
-en: A system like Paytm's could catch a failed payment and show the user that the payment was blocked. This is a plausible analogy, not Paytm's source code.
+name: Zomato
+hi: Ek system jaise Zomato ka app failed payment ko catch karke user ko blocked dikha sakta hai.
+en: A system like Zomato's could catch a failed payment and show the user that the payment was blocked.
 :::
 
 :::steps
 title: Catch what you expect
-subtitle: Like Paytm catching only the payment exception it expects
+subtitle: Like Zomato catching only the payment exception it expects
 nodes: try | catch | finally
 captions: risky lines | expected type | cleanup
 pill: warn | handled
@@ -202,14 +202,14 @@ In Java, `try-with-resources` is a newer spelling when the resource is `Closeabl
 ## 3. throw and throws
 
 :::company
-name: Paytm
-hi: Ek system jaise Paytm ka method throws se caller ko bata sakta hai ki payment fail ho sakti hai. Yeh Paytm ka secret design nahi hai.
-en: A system like Paytm's could put throws on a method so the caller knows the payment may fail. This is a plausible analogy, not Paytm's source code.
+name: Swiggy
+hi: Ek system jaise Swiggy ka method throws se caller ko bata sakta hai ki payment fail ho sakti hai.
+en: A system like Swiggy's could put throws on a method so the caller knows the payment may fail.
 :::
 
 :::steps
 title: throw versus throws
-subtitle: Like Paytm making a low balance a checked exception
+subtitle: Like Swiggy making a low balance a checked exception
 nodes: throw | throws | LowBalance
 captions: send now | method promise | custom type
 pill: warn | low

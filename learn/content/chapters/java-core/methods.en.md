@@ -19,14 +19,14 @@ In a backend service, a method is a small piece of the service. A name such as `
 ## 1. Why methods
 
 :::company
-name: PhonePe
-hi: Ek system jaise PhonePe ka bill split ek method mein rakh sakta hai, taaki wahi hisaab dobara chale. Yeh PhonePe ka private formula nahi hai.
-en: A system like PhonePe's could keep a bill split inside one method so the same math can run again. This is not a private fact about PhonePe.
+name: IRCTC
+hi: Ek system jaise IRCTC ka bill split ek method mein rakh sakta hai, taaki wahi hisaab dobara chale.
+en: A system like IRCTC's could keep a bill split inside one method so the same math can run again.
 :::
 
 :::steps
 title: Split the bill in a method
-subtitle: Like PhonePe splitting a bill inside a method
+subtitle: Like IRCTC splitting a bill inside a method
 nodes: Total 900 | share() | Each plus tip
 captions: three people | returns 300 | add 20
 pill: ok | 320
@@ -98,14 +98,14 @@ A system like PhonePe's could put a bill split in a method named `share` and a t
 ## 2. Overloading
 
 :::company
-name: PhonePe
-hi: Ek system jaise PhonePe ka ek hi naam area ek side se ya lambai aur chaudai se chal sakta hai. Yeh PhonePe ka private API nahi hai.
-en: A system like PhonePe's could offer one name, area, that takes one side or takes length and width. This is not a private fact about PhonePe.
+name: Uber
+hi: Ek system jaise Uber ka ek hi naam area ek side se ya lambai aur chaudai se chal sakta hai.
+en: A system like Uber's could offer one name, area, that takes one side or takes length and width.
 :::
 
 :::steps
 title: One name, two lists
-subtitle: Like PhonePe giving area two parameter lists
+subtitle: Like Uber giving area two parameter lists
 nodes: area(side) | Compiler | area(length, width)
 captions: one int | picks a body | two ints
 pill: ok | 16 and 20
@@ -176,14 +176,14 @@ A system like PhonePe's could offer one name for a one-number cost and a two-num
 ## 3. Pass by value
 
 :::company
-name: PhonePe
-hi: Ek system jaise PhonePe ka method amount ki copy le sakta hai, bahar wala number khud na badle. Yeh PhonePe ka private wallet rule nahi hai.
-en: A system like PhonePe's could pass a copy of an amount into a method so the caller's number stays as it was. This is not a private fact about PhonePe.
+name: Google Maps
+hi: Ek system jaise Google Maps ka method amount ki copy le sakta hai, bahar wala number khud na badle.
+en: A system like Google Maps's could pass a copy of an amount into a method so the caller's number stays as it was.
 :::
 
 :::steps
 title: A copy goes in
-subtitle: Like PhonePe handing a method a copy of an amount
+subtitle: Like Google Maps handing a method a copy of an amount
 nodes: Caller box 10 | Copy inside | Caller box 10
 captions: score | copy becomes 11 | outside same
 pill: ok | outside unchanged

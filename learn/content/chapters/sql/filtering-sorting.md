@@ -17,14 +17,14 @@ Scripts SQLite pe chalti hain. Rating aur price lesson numbers hain. [SQL CRUD](
 ## 1. WHERE and comparisons
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato sirf Delhi ke veg kitchens dikha sakta hai. Yeh Zomato ka filter code nahi hai.
-en: A system like Zomato could show only the veg kitchens in Delhi. This is not Zomato's filter code.
+name: IRCTC
+hi: Ek system jaise IRCTC sirf Delhi ke veg kitchens dikha sakta hai.
+en: A system like IRCTC could show only the veg kitchens in Delhi.
 :::
 
 :::steps
 title: Keep the true rows
-subtitle: Jaise Zomato Delhi aur veg dono true maange
+subtitle: Jaise IRCTC Delhi aur veg dono true maange
 nodes: 4 rows | AND | id 1
 captions: start | both true | kept
 pill: ok | one row
@@ -148,14 +148,14 @@ id
 ## 2. AND, OR, NOT, and three-valued logic
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy ek kitchen ko tab chune jab veg true ho aur band ka flag false ho. Yeh Swiggy ka search code nahi hai.
-en: A system like Swiggy could keep a kitchen only when veg is true and the closed flag is false. This is not Swiggy's search code.
+name: Uber
+hi: Ek system jaise Uber ek kitchen ko tab chune jab veg true ho aur band ka flag false ho.
+en: A system like Uber could keep a kitchen only when veg is true and the closed flag is false.
 :::
 
 :::steps
 title: Unknown is not false
-subtitle: Jaise Swiggy unknown rating ko true na maane
+subtitle: Jaise Uber unknown rating ko true na maane
 nodes: true | unknown | false
 captions: keep | drop | drop
 pill: warn | 3 values
@@ -222,14 +222,14 @@ Doosri query mein `rating = NULL` kabhi true nahi hota. Jo rows bachi hain woh s
 ## 3. IN, BETWEEN, LIKE, and IS NULL
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra ek size range aur ek naam ke prefix se sku chun sakta hai. Yeh Myntra ka catalog search nahi hai.
-en: A system like Myntra could pick a sku by a size range and a name prefix. This is not Myntra's catalog search.
+name: Google Maps
+hi: Ek system jaise Google Maps ek size range aur ek naam ke prefix se sku chun sakta hai.
+en: A system like Google Maps could pick a sku by a size range and a name prefix.
 :::
 
 :::steps
 title: Four filters
-subtitle: Jaise Myntra range, list, prefix, aur unknown alag rakhe
+subtitle: Jaise Google Maps range, list, prefix, aur unknown alag rakhe
 nodes: IN | BETWEEN | LIKE | IS NULL
 captions: list | range | pattern | unknown
 pill: ok | named tests
@@ -311,14 +311,14 @@ id
 ## 4. DISTINCT, ORDER BY, LIMIT, OFFSET
 
 :::company
-name: Uber
-hi: Ek system jaise Uber cities ki unique list banaye aur sabse unche fare wale do trip dikhaye. Yeh Uber ka trip table nahi hai.
-en: A system like Uber could build a unique city list and show the two highest fares. This is not Uber's trip table.
+name: Zomato
+hi: Ek system jaise Zomato cities ki unique list banaye aur sabse unche fare wale do trip dikhaye.
+en: A system like Zomato could build a unique city list and show the two highest fares.
 :::
 
 :::steps
 title: Sort, then cut
-subtitle: Jaise Uber pehle sort kare, phir do rows kaate
+subtitle: Jaise Zomato pehle sort kare, phir do rows kaate
 nodes: DISTINCT | ORDER | LIMIT
 captions: unique | sequence | cut
 pill: ok | top 2
@@ -432,14 +432,14 @@ id
 ## 5. Logical order of a query
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart pehle filter kare, phir heading banaye, phir sort kare. Yeh Flipkart ka SQL engine nahi hai.
-en: A system like Flipkart could filter first, build the heading second, and sort third. This is not Flipkart's SQL engine.
+name: Swiggy
+hi: Ek system jaise Swiggy pehle filter kare, phir heading banaye, phir sort kare.
+en: A system like Swiggy could filter first, build the heading second, and sort third.
 :::
 
 :::steps
 title: Written order is not run order
-subtitle: Jaise Flipkart WHERE ko SELECT se pehle chalaye
+subtitle: Jaise Swiggy WHERE ko SELECT se pehle chalaye
 nodes: FROM | WHERE | SELECT | ORDER | LIMIT
 captions: rows | keep | headings | sort | cut
 pill: ok | logical

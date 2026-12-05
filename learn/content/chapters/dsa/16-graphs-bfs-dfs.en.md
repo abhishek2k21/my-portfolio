@@ -27,14 +27,14 @@ A system like Ola's could store city roads this way: places are nodes, and a roa
 ## 1. Adjacency list
 
 :::company
-name: Ola
-hi: Ek system jaise Ola shehar ki sadkon ko jagah aur unke connections ki list mein rakh sakta hai. Yeh public graph idea hai, Ola ka private number nahi.
-en: A system like Ola's could store city roads as places and the list of roads that join each place. This is a public graph idea, not a private Ola number.
+name: Swiggy
+hi: Ek system jaise Swiggy shehar ki sadkon ko jagah aur unke connections ki list mein rakh sakta hai.
+en: A system like Swiggy's could store city roads as places and the list of roads that join each place.
 :::
 
 :::steps
 title: City roads as lists
-subtitle: Like Ola, each place keeps a list of its roads
+subtitle: Like Swiggy, each place keeps a list of its roads
 nodes: Place | Roads | Both ways
 captions: node number | neighbours | undirected
 pill: ok | list
@@ -89,14 +89,14 @@ Do not mix the index and the value. `g.get(2)` means the list of node `2`. Insid
 ## 2. DFS
 
 :::company
-name: Ola
-hi: Ek system jaise Ola ek sadak pe gehra chal kar us path ko khatam kar sakta hai, phir agli sadak. Yeh DFS hai, Ola ka private number nahi.
-en: A system like Ola's could follow one city road until that path ends, and only then try the next road. That is DFS, not a private Ola number.
+name: Netflix
+hi: Ek system jaise Netflix ek sadak pe gehra chal kar us path ko khatam kar sakta hai, phir agli sadak.
+en: A system like Netflix's could follow one city road until that path ends, and only then try the next road. That is DFS, not a private Netflix number.
 :::
 
 :::steps
 title: One road, all the way
-subtitle: Like Ola, one road is followed until that path ends
+subtitle: Like Netflix, one road is followed until that path ends
 nodes: Start | Deep | Seen
 captions: place 0 | next road | stop the loop
 pill: ok | dfs
@@ -184,14 +184,14 @@ There is one line. The start node is `0`, and that is the call to `dfs` in `main
 ## 3. BFS
 
 :::company
-name: Ola
-hi: Ek system jaise Ola pehle paas ke junctions ko dekh sakta hai, phir door ke junctions ko. Yeh BFS hai, Ola ka private number nahi.
-en: A system like Ola's could look at nearby junctions before farther junctions. That is BFS, not a private Ola number.
+name: IRCTC
+hi: Ek system jaise IRCTC pehle paas ke junctions ko dekh sakta hai, phir door ke junctions ko.
+en: A system like IRCTC's could look at nearby junctions before farther junctions. That is BFS, not a private IRCTC number.
 :::
 
 :::steps
 title: Nearby junctions first
-subtitle: Like Ola, a nearby road is checked before a far road
+subtitle: Like IRCTC, a nearby road is checked before a far road
 nodes: Start | Near | Far
 captions: queue | one road away | two roads away
 pill: ok | bfs

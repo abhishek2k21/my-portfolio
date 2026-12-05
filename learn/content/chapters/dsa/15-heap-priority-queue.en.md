@@ -21,14 +21,14 @@ A system like Ola's could treat the nearest driver as the smallest distance and 
 ## 1. Min-heap
 
 :::company
-name: Ola
-hi: Ek system jaise Ola nearest driver ko sabse chhoti distance maan kar pehle nikal sakta hai. Uber bhi yahi public idea use kar sakta hai. Yeh Ola ka private number nahi.
-en: A system like Ola's could treat the nearest driver as the smallest distance and take that driver out first. Uber could use the same public idea. This is not a private Ola number.
+name: Google Maps
+hi: Ek system jaise Google Maps nearest driver ko sabse chhoti distance maan kar pehle nikal sakta hai. Uber bhi yahi public idea use kar sakta hai.
+en: A system like Google Maps's could treat the nearest driver as the smallest distance and take that driver out first. Uber could use the same public idea.
 :::
 
 :::steps
 title: Nearest driver
-subtitle: Like Ola, the smallest distance comes out first
+subtitle: Like Google Maps, the smallest distance comes out first
 nodes: Drivers | Smallest | Next
 captions: add | root | poll
 pill: ok | nearest
@@ -98,14 +98,14 @@ The first line is the first poll. The second line is the second poll. 5 stays in
 ## 2. Top K
 
 :::company
-name: Ola
-hi: Ek system jaise Ola har driver ki lambi list ki jagah kuch hi seats rakh sakta hai. Nearest driver phir bhi sabse chhoti distance hai. Uber bhi yahi public idea use kar sakta hai. Yeh Ola ka private number nahi.
-en: A system like Ola's could keep a short list of drivers instead of sorting every driver. The nearest driver is still the smallest distance. Uber could use the same public idea. This is not a private Ola number.
+name: Zomato
+hi: Ek system jaise Zomato har driver ki lambi list ki jagah kuch hi seats rakh sakta hai. Nearest driver phir bhi sabse chhoti distance hai. Uber bhi yahi public idea use kar sakta hai.
+en: A system like Zomato's could keep a short list of drivers instead of sorting every driver. The nearest driver is still the smallest distance. Uber could use the same public idea.
 :::
 
 :::steps
 title: Only K seats
-subtitle: Like Ola, a short list replaces a long list of drivers
+subtitle: Like Zomato, a short list replaces a long list of drivers
 nodes: Add | Size | Drop
 captions: new number | limit K | current smallest
 pill: ok | short list
@@ -185,14 +185,14 @@ The first line is the smaller of the top 2. The second line is the larger one. `
 ## 3. Heap versus full sort
 
 :::company
-name: Ola
-hi: Ek system jaise Ola agla nearest driver poori city ko sort kiye bina nikal sakta hai, kyunki nearest sabse chhoti distance hai. Uber bhi yahi public idea use kar sakta hai. Yeh Ola ka private number nahi.
-en: A system like Ola's could take the next nearest driver without sorting every driver in the city, because the nearest driver is the smallest distance. Uber could use the same public idea. This is not a private Ola number.
+name: Swiggy
+hi: Ek system jaise Swiggy agla nearest driver poori city ko sort kiye bina nikal sakta hai, kyunki nearest sabse chhoti distance hai. Uber bhi yahi public idea use kar sakta hai.
+en: A system like Swiggy's could take the next nearest driver without sorting every driver in the city, because the nearest driver is the smallest distance. Uber could use the same public idea.
 :::
 
 :::steps
 title: Next nearest, not a full sort
-subtitle: Like Ola, the nearest driver comes out without sorting the whole city
+subtitle: Like Swiggy, the nearest driver comes out without sorting the whole city
 nodes: Ask | Heap | Answer
 captions: next driver | smallest distance | poll
 pill: ok | few
