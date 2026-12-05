@@ -17,6 +17,29 @@
 
   paintToggle();
 
+  function paintLang() {
+    var english = root.getAttribute("data-lang") === "en";
+    document.querySelectorAll("[data-lang-set]").forEach(function (button) {
+      var on = button.getAttribute("data-lang-set") === (english ? "en" : "hi");
+      button.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  paintLang();
+  document.querySelectorAll("[data-lang-set]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var next = button.getAttribute("data-lang-set");
+      if (next === "en") root.setAttribute("data-lang", "en");
+      else root.removeAttribute("data-lang");
+      try {
+        localStorage.setItem("learn-lang", next);
+      } catch (error) {
+        /* the toggle still applies for this page */
+      }
+      paintLang();
+    });
+  });
+
   if (toggle) {
     toggle.addEventListener("click", function () {
       var next = isDark() ? "light" : "dark";
@@ -59,6 +82,60 @@
       if (event.key === "Escape") setOpen(false);
     });
   }
+
+  document.querySelectorAll("[data-steps]").forEach(function (figure) {
+    var dataNode = figure.querySelector(".steps-data");
+    if (!dataNode) return;
+    var steps = [];
+    try {
+      steps = JSON.parse(dataNode.textContent);
+    } catch (error) {
+      return;
+    }
+    if (!steps.length) return;
+    var index = 0;
+    var timer = null;
+    var nodes = figure.querySelectorAll("[data-node]");
+    var title = figure.querySelector(".diagram__step");
+    var line = figure.querySelector(".diagram__line");
+    var play = figure.querySelector("[data-step='play']");
+
+    function show(next) {
+      index = (next + steps.length) % steps.length;
+      nodes.forEach(function (node) {
+        node.classList.toggle("is-on", Number(node.getAttribute("data-node")) === index % nodes.length);
+      });
+      if (title) title.textContent = steps[index].title || "";
+      if (line) line.textContent = steps[index].line || "";
+    }
+
+    function stop() {
+      if (timer) window.clearInterval(timer);
+      timer = null;
+      if (play) play.setAttribute("aria-pressed", "false");
+    }
+
+    figure.querySelectorAll("[data-step]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var action = button.getAttribute("data-step");
+        if (action === "prev") {
+          stop();
+          show(index - 1);
+        } else if (action === "next") {
+          stop();
+          show(index + 1);
+        } else if (timer) {
+          stop();
+        } else {
+          if (play) play.setAttribute("aria-pressed", "true");
+          timer = window.setInterval(function () {
+            show(index + 1);
+          }, 1800);
+        }
+      });
+    });
+    show(0);
+  });
 
   document.querySelectorAll("[data-copy]").forEach(function (button) {
     button.addEventListener("click", function () {

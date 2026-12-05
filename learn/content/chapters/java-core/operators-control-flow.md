@@ -18,6 +18,22 @@ Backend code mein yahi lines roz aati hain. Discount ka hisaab, age check, aur r
 
 ## 1. Arithmetic operators
 
+:::company
+name: Swiggy
+hi: Ek system jaise Swiggy ka bill price aur quantity se total nikal sakta hai, phir discount kaat sakta hai. Yeh Swiggy ka private number nahi hai.
+en: A system like Swiggy's could multiply price and quantity into a total, then cut a discount. This is not a private fact about Swiggy.
+:::
+
+:::steps
+title: Bill phir discount
+subtitle: Jaise Swiggy ek order ka bill kaate
+nodes: Price x qty | Total | Payable
+captions: 120 x 3 | divide by 10 | minus off
+pill: ok | 324 payable
+step: 1. Total banta hai | Teen items ka multiply 360 deta hai
+step: 2. Discount girta hai | Integer divide fraction ko chhod deta hai
+:::
+
 Number pe kaam karne wale operator yahin se shuru hote hain. `int` pe inka result bhi `int` hi rehta hai, jab tak aap khud `double` na banao.
 
 ### 1.1 Plus minus multiply
@@ -82,6 +98,22 @@ Trace chhota hai. `price * qty` se `360`. `total / 10` se `36`. `total - discoun
 > Yaad rakho: `int` ko `int` se divide karoge to fraction result mein nahi aata. `5 / 2` ka result `2` hota hai.
 
 ## 2. Decisions
+
+:::company
+name: Swiggy
+hi: Ek system jaise Swiggy ka order age aur din ke hisaab se alag raasta chun sakta hai. Yeh Swiggy ka private rule nahi hai.
+en: A system like Swiggy's could choose a different path from the customer's age and the day of the order. This is not a private fact about Swiggy.
+:::
+
+:::steps
+title: Order ka raasta
+subtitle: Jaise Swiggy age aur din se raasta chune
+nodes: Age check | Day cases | Message
+captions: if else | switch | print
+pill: ok | path chosen
+step: 1. if else | 17 saal pe not allowed wala block chalta hai
+step: 2. switch | Day 3 Wednesday naam pe jaata hai
+:::
 
 Arithmetic naya number banata hai. Decision program ko alag line pe le jaata hai. Condition ek `boolean` honi chahiye: `true` ya `false`.
 
@@ -155,6 +187,22 @@ Wednesday
 `age` ko `18` karke phir chalao. Pehli line `allowed` ho jayegi. `day` ko `9` karke dekho. Doosri line `other` ho jayegi. Dono changes alag hain. Ek decision doosre ko nahi chhedta.
 
 ## 3. Loops
+
+:::company
+name: Swiggy
+hi: Ek system jaise Swiggy ka orders ki line pe loop chala kar sum ya bache hue orders ka count nikal sakta hai. Yeh Swiggy ka private design nahi hai.
+en: A system like Swiggy's could loop over orders to add a sum or count how many are still left. This is not a private fact about Swiggy.
+:::
+
+:::steps
+title: Orders par dohrao
+subtitle: Jaise Swiggy orders par loop chalaaye
+nodes: Order 1 | Later orders | Sum
+captions: add | keep going | stop
+pill: ok | sum ready
+step: 1. for range | 1 se 5 tak har order sum mein judta hai
+step: 2. while bache | Jab tak orders bache, count badhta hai
+:::
 
 Loop wahi kaam dohrata hai jab tak condition true hai. Copy-paste se pandrah line mat likho. Ek loop likho, condition ko boss banao.
 

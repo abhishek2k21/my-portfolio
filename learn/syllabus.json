@@ -4,6 +4,7 @@
       "id": "java-core",
       "title": "Java Core",
       "blurb": "Java ka base: program kaise chalta hai, OOP, collections, threads, aur woh tools jo backend job mein roz use hote hain.",
+      "blurbEn": "The base of Java: how a program runs, OOP, collections, threads, and the tools a backend job uses every day.",
       "chapters": [
         {"slug": "basics", "title": "Basics", "summary": "Java kaise chalta hai, JDK/JRE/JVM, variables, aur data types."},
         {"slug": "operators-control-flow", "title": "Operators & Control Flow", "summary": "Arithmetic, comparison, if, switch, aur loops."},
@@ -38,6 +39,7 @@
       "id": "dsa",
       "title": "DSA in Java",
       "blurb": "Data structures aur algorithms Java mein. Pehle complexity, phir patterns jo interviews mein aate hain.",
+      "blurbEn": "Data structures and algorithms in Java. Complexity first, then the patterns that show up in interviews.",
       "chapters": [
         {"slug": "time-space-complexity", "title": "Time/Space Complexity", "summary": "Big O, time, aur extra space ko simple examples se samajhna."},
         {"slug": "arrays", "title": "Arrays", "summary": "Prefix sums, rotation, aur array interview patterns."},
@@ -68,6 +70,7 @@
       "id": "sql",
       "title": "SQL & Databases",
       "blurb": "Tables, SQL queries, transactions, aur thoda JDBC. Backend ke data ka hissa.",
+      "blurbEn": "Tables, SQL queries, transactions, and a little JDBC. The data side of backend work.",
       "chapters": [
         {"slug": "dbms-basics", "title": "DBMS Basics", "summary": "Database, table, row, column, aur DBMS kyun chahiye."},
         {"slug": "sql-crud", "title": "SQL CRUD", "summary": "SELECT, INSERT, UPDATE, DELETE."},
@@ -90,6 +93,7 @@
       "id": "spring",
       "title": "Spring Boot",
       "blurb": "Java backend ka daily stack: Spring Boot, REST, JPA, security, aur deploy.",
+      "blurbEn": "The daily Java backend stack: Spring Boot, REST, JPA, security, and deploy.",
       "chapters": [
         {"slug": "spring-core-di", "title": "Spring Core DI/IoC", "summary": "Beans, dependency injection, aur IoC container."},
         {"slug": "spring-boot-basics", "title": "Spring Boot Basics", "summary": "Starter project, main class, aur embedded server."},
@@ -111,6 +115,7 @@
       "id": "system-design",
       "title": "System Design",
       "blurb": "Backend interviews ke system design ideas: simple words, phir case studies.",
+      "blurbEn": "System design ideas for backend interviews, in plain words, then case studies.",
       "chapters": [
         {"slug": "basics", "title": "Basics", "summary": "Requirements, clients, servers, aur ek request ka safar."},
         {"slug": "networking-http-dns", "title": "Networking HTTP/DNS", "summary": "HTTP, status codes, DNS, aur TCP ka simple idea."},
@@ -132,6 +137,7 @@
       "id": "git-devops",
       "title": "Git, Linux & DevOps",
       "blurb": "Code save karna, Linux pe kaam karna, aur app ko build aur deploy karna.",
+      "blurbEn": "Saving code, working on Linux, and building and deploying an app.",
       "chapters": [
         {"slug": "git-basics", "title": "Git Basics", "summary": "init, status, add, commit, aur log."},
         {"slug": "branching-merging", "title": "Branching/Merging", "summary": "branch, merge, aur conflicts."},
@@ -147,6 +153,7 @@
       "id": "english",
       "title": "English for Engineers",
       "blurb": "Job English: grammar, bolna, likhna, aur office messages. In chapters mein code ki jagah exercises honge.",
+      "blurbEn": "English for the job: grammar, speaking, writing, and office messages. These chapters use exercises instead of code.",
       "chapters": [
         {"slug": "grammar", "title": "Grammar", "summary": "Tense, articles, aur simple sentence fixes."},
         {"slug": "vocabulary", "title": "Vocabulary", "summary": "Backend job words aur unka simple use."},

@@ -1,0 +1,330 @@
+---
+title: Sorting
+slug: sorting
+section: dsa
+description: Bubble sort, merge sort, and Arrays.sort.
+tags: [sorting, bubble, merge]
+---
+
+## Introduction
+
+Sorting means putting numbers into one order. Here the order is increasing. Small on the left, large on the right. You know loops and arrays. You also know the base case of recursion. A sort puts all three to work on one job.
+
+This chapter asks three questions. Why does bubble sort leave a sorted tail after swapping neighbors? Why does merge sort cut the list in half, and how does it join two sorted parts? When should you write `Arrays.sort`, and when should you write your own sort?
+
+There are three programs. Bubble turns `4, 1, 3, 2` into `1, 2, 3, 4`, and prints indexes `0`, `1`, and `3`. Those lines are `1`, `2`, and `4`. Merge sorts `5, 1, 4, 2` and prints the first `1` and the last `5`. `Arrays.sort` on `9, 2, 7` prints the first `2` and the last `9`. The middle numbers are not gone. They are not printed. Write the full line on paper and run it.
+
+On a short list all three sorts will feel equally fast. The gap shows on a large `n`. Bubble is nested loops. Merge cuts the list in half again and again. The library is that fast path when you do not need to learn, you need the work finished.
+
+A system like Myntra could sort a row of product prices. Neighbor swaps are bubble sort. Splitting the price list and joining sorted halves is merge sort. A library call is what everyday code would use. The numbers in the programs are the chapter samples, not a live catalogue.
+
+## 1. Bubble sort
+
+:::company
+name: Myntra
+hi: Ek system jaise Myntra padosi prices ko swap karke badi price ko row ke end tak pahuncha sakta hai. Yeh Myntra ka sort code nahi hai.
+en: A system like Myntra could swap neighbouring prices until the larger price sits at the end of the row. This is not Myntra's sort code.
+:::
+
+:::steps
+title: Neighbour prices
+subtitle: Like Myntra swapping neighbouring prices to build a sorted tail
+nodes: 4 | 1 | 3 | 2
+captions: price | price | price | price
+pill: warn | n squared
+step: 1. Two neighbours | Swap when the left price is larger
+step: 2. One pass | The largest price arrives at the end
+step: 3. Leave the tail | The next pass does not touch the sorted end
+:::
+
+The rule of bubble is small. Look at two neighbors. If the left one is larger, swap them. This `if` does not worry about the rest of the list. The loops run this rule again and again.
+
+### 1.1 Swap neighbours
+
+The array is `4, 1, 3, 2`. In the first pass, `j` walks the pairs whose slots have not yet fallen into the tail. At `j = 0`, `4 > 1`. Swap. The array is `1, 4, 3, 2`. At `j = 1`, `4 > 3`. Swap. The array is `1, 3, 4, 2`. At `j = 2`, `4 > 2`. Swap. The array is `1, 3, 2, 4`. The largest number, `4`, has reached the last slot. It moved forward one neighbor at a time. It did not take one long jump.
+
+A swap needs `t`. If you replace `a[j]` directly with `a[j + 1]`, the value on the left is erased. `t` holds it for a moment. This is the same three-line swap that the reverse used. Here the pair is neighbors, not the two ends.
+
+```text
+t = a[j]
+a[j] = a[j + 1]
+a[j + 1] = t
+```
+
+Why only neighbors? Because the rule is local. This inner `if` does not need to find the smallest item in the whole list. A pair that is out of order fixes itself. After many passes every pair is fine, so the whole list is fine. This is slow. It is also clear. The first time you see a sort, clear wins.
+
+If the left one is smaller or equal, there is no swap. After the first pass, `1` and `3` meet and stay where they are. We do not touch equal numbers. They are the same. Their order does not change the answer, on integers.
+
+The nodes `4 | 1 | 3 | 2` are that price row before the passes. A system like Myntra could bubble a row of product prices the same way: compare neighbors, and walk the larger price to the end. The prices here are the sample, not a shop listing.
+
+### 1.2 The sorted tail
+
+After the first pass the last slot is correct. `4` is there. The second pass does not need to play with that slot. The inner loop runs while `j < a.length - 1 - i`. The `length - 1` is there because we read both `j` and `j + 1`. If `j` reached the last index, `j + 1` would be outside the array. The `- i` is there because `i` passes have already finished and that many large numbers are already sitting in the tail.
+
+At `i = 1` the array is `1, 3, 2, 4`. `j` only goes to `0` and `1`. At `j = 0`, `1 > 3` is false. At `j = 1`, `3 > 2` is true. Swap. The array is `1, 2, 3, 4`. Now the last two slots `3, 4` are the sorted tail. At `i = 2`, `j` is only `0`. `1 > 2` is false. At `i = 3` the inner limit is zero. `j` also starts at zero, so `j < 0` is false. The inner loop does not run at all. The list is already `1, 2, 3, 4`.
+
+The tail becomes sorted because each pass places the next largest number in the last slot of the unsorted part. That slot is the new start of the tail. Earlier passes have already kept their large numbers further right. The order keeps building.
+
+A sort can also finish without `- i`. You would compare the tail again. The answer would stay correct. The work would be more. The bound is an optimization, and it is also a way to show that the tail is finished. This small saving does not turn `O(n^2)` into `O(n)`. Both loops still grow with the input. This is the square from the complexity chapter. On four numbers the work is as small as `16`. On a thousand numbers this bubble feels slow.
+
+```java BubbleSort.java run
+public class BubbleSort {
+    public static void main(String[] args) {
+        // verified sample for this note
+        int[] a = {4, 1, 3, 2};
+        for (int i = 0; i < a.length; i++) {
+            for (int j = 0; j < a.length - 1 - i; j++) {
+                if (a[j] > a[j + 1]) {
+                    int t = a[j];
+                    a[j] = a[j + 1];
+                    a[j + 1] = t;
+                }
+            }
+        }
+        System.out.println(a[0]);
+        System.out.println(a[1]);
+        System.out.println(a[3]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+4
+```
+
+The start was `4, 1, 3, 2`. The end is `1, 2, 3, 4`. The program prints `a[0]`, `a[1]`, and `a[3]`. Those are `1`, `2`, and `4`. The value at index `2` is `3`. That line is not in the output. Write it in your own trace.
+
+## 2. Merge sort
+
+:::company
+name: Myntra
+hi: Ek system jaise Myntra price list ko aadha kare, dono hisse sort kare, phir unhe ek sorted row mein jod de. Yeh Myntra ka catalogue code nahi hai.
+en: A system like Myntra could split a price list in half, sort both parts, and join them into one sorted row. This is not Myntra's catalogue code.
+:::
+
+:::steps
+title: Split then merge
+subtitle: Like Myntra splitting a price list in half and joining a sorted row
+nodes: 1,5 | 2,4 | 1,2,4,5
+captions: left | right | merged
+pill: ok | n log n
+step: 1. Split in half | Two smaller ranges from the middle
+step: 2. Smaller head | The cheaper price of the two sorted parts
+step: 3. tmp back | Write the merged line into the real array
+:::
+
+Merge sort does not keep pulling neighbors. It breaks the list until one element remains. One element is already sorted. Then it joins two sorted parts.
+
+### 2.1 Split
+
+The `sort` method takes a range, from `l` to `r`. If `l >= r`, stop. One index, or an empty range, is not worth breaking. That is the base case. The stop from the recursion chapter is right here. Without this line you would keep halving and the stack would fall.
+
+Otherwise `m = (l + r) / 2`. The left is from `l` to `m`. The right is from `m + 1` to `r`. Sort the left first. Then the right. Then merge. That is the order. Without sorted halves, the promise of merge breaks. Merge runs on the belief that both parts are increasing inside.
+
+In this sample the array is `5, 1, 4, 2`. The indexes are `0` through `3`. The middle index `(0 + 3) / 2` is `1`. The left indexes are `0` and `1`, values `5, 1`. The right indexes are `2` and `3`, values `4, 2`. The left then splits into two single slots, and comes back as `1, 5`. The right comes back as `2, 4`. Then the merge of those two makes the full list `1, 2, 4, 5`.
+
+`(l + r) / 2` is written directly in this file. The indexes are small, and the sum fits in an `int`. On very large indexes `l + r` can overflow. The binary-search chapter will show a safer way to take the middle: `l + (r - l) / 2`. The sample here is small, so this line is enough. Bring that safer habit to a large index. A wrong middle spoils the range.
+
+The depth here is not `n`. Each call cuts the range about in half. The pile of frames is near `log n`. `fact` reduced by only one on each call, so the depth was `n`. The recursion stack of merge is smaller than that. This is still recursion. The size of the shrink is different.
+
+A system like Myntra could split a price list this way. The nodes `1,5 | 2,4 | 1,2,4,5` are the two sorted halves and the joined row for this sample. They are not a catalogue dump.
+
+### 2.2 Merge two halves
+
+There are two pointers. `i` walks the left part. `j` walks the right part. `tmp[k]` takes the smaller of those two heads. On a tie the code takes the left one, because the condition is `a[i] <= a[j]`. Then the pointer whose number was taken moves forward.
+
+When one part finishes, the remainder of the other part is copied straight across. That part is already sorted. It does not need to be compared again. Just lift it in order. Then write that range of `tmp` back into `a`. The caller looks at `a`, not at `tmp`. The scratch pad must end up in the real array.
+
+`5` and `1` have already become `1, 5`. `4` and `2` have already become `2, 4`. Now the full merge: `1` from `1` and `2`. Then `2` from `5` and `2`. Then `4` from `5` and `4`. `5` remains on the left. The result is `1, 2, 4, 5`. The program prints `a[0]` and `a[3]`. `1` and `5`. The middle `2` and `4` are correct. They are not printed.
+
+```text
+while both halves have items, take the smaller head
+copy what is left in the other half
+write tmp back into a
+```
+
+Why is `tmp` required? Both parts live inside `a`. If you write the smaller number directly into `a`, you can erase a value the other part still needs. Writing the merged line on a separate tray is clear. Then one loop copies it back. The extra space is `O(n)`, because `tmp` keeps one slot per element. An in-place merge is hard. This chapter does not have it. Learn the clear way first.
+
+The shape of the time is different from bubble. Each level copies about `n`. The levels are near `log n`, because you keep halving. On a large `n` this is smaller than `n^2`. On four elements the gap is hidden. Four is enough for a trace. For a cost decision, look at the shape, not at the clock of four.
+
+```java MergeSortDemo.java run
+public class MergeSortDemo {
+    static void merge(int[] a, int l, int m, int r, int[] tmp) {
+        int i = l, j = m + 1, k = l;
+        while (i <= m && j <= r) {
+            if (a[i] <= a[j]) tmp[k++] = a[i++];
+            else tmp[k++] = a[j++];
+        }
+        while (i <= m) tmp[k++] = a[i++];
+        while (j <= r) tmp[k++] = a[j++];
+        for (int t = l; t <= r; t++) a[t] = tmp[t];
+    }
+    static void sort(int[] a, int l, int r, int[] tmp) {
+        if (l >= r) return;
+        int m = (l + r) / 2;
+        sort(a, l, m, tmp);
+        sort(a, m + 1, r, tmp);
+        merge(a, l, m, r, tmp);
+    }
+    public static void main(String[] args) {
+        // verified sample for this note
+        int[] a = {5, 1, 4, 2};
+        sort(a, 0, a.length - 1, new int[a.length]);
+        System.out.println(a[0]);
+        System.out.println(a[3]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+5
+```
+
+After `5, 1, 4, 2` is sorted, it is `1, 2, 4, 5`. The first line is the first slot. The second line is the last slot. `a[1]` is `2`. `a[2]` is `4`. Neither is in the output.
+
+## 3. The library
+
+:::company
+name: Myntra
+hi: Ek system jaise Myntra roz ki price row ke liye library sort call kare, aur bubble ko seekhne ke sample tak rakhe. Yeh Myntra ka Java stack nahi hai.
+en: A system like Myntra could call a library sort for an everyday price row and keep bubble sort for a learning sample. This is not a claim about Myntra's Java stack.
+:::
+
+:::steps
+title: Library sort
+subtitle: Like Myntra straightening a price row with Arrays.sort
+nodes: 9 | 2 | 7
+captions: raw | raw | raw
+pill: ok | one call
+step: 1. Import | It does not compile without java.util.Arrays
+step: 2. One call | Arrays.sort changes that same array
+step: 3. Order | First 2, middle 7, last 9
+:::
+
+Your own sort is for understanding. Everyday code calls the library. Java has `Arrays.sort`.
+
+### 3.1 Arrays.sort
+
+`Arrays` lives in the package `java.util`. `System` and `String` come from `java.lang`, so you do not write their import. `Arrays` needs `import java.util.Arrays;`. That line is the first line of the file. Remove it and the class will not compile. There is no blank line in this file. The class comes immediately after the import. Do not insert a blank line while "cleaning" unless you are formatting on purpose. The program here is as the file has it.
+
+`Arrays.sort(a)` changes that same array. It does not return a new array. After `{9, 2, 7}` the order is `2, 7, 9`. `a[0]` is `2`. `a[2]` is `9`. The middle `7` is not printed. The print comes right after the method call. If you print before the sort, the old order shows.
+
+Which algorithm is inside is a detail of the JDK version. On an `int` array this is a fast library sort. On an object array Java uses a different path. Remembering the name is not the target of this chapter. The target is this: one call, the whole array, increasing order. You do not write nested loops. You do not build `tmp`. The library handles that.
+
+The nodes `9 | 2 | 7` are the raw row before that call. A system like Myntra could hand an everyday price row to a library sort and get `2, 7, 9` back in the same array. That is the call, not a claim about Myntra's Java stack.
+
+```java BuiltInSort.java run
+import java.util.Arrays;
+public class BuiltInSort {
+    public static void main(String[] args) {
+        // verified sample for this note
+        int[] a = {9, 2, 7};
+        Arrays.sort(a);
+        System.out.println(a[0]);
+        System.out.println(a[2]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+9
+```
+
+After `9, 2, 7` is sorted, it is `2, 7, 9`. The first line is the smallest. The second line is the largest. The value at index `1` is `7`. Keep it in the trace.
+
+### 3.2 When to write your own
+
+If service code wants to sort an `int` array, write `Arrays.sort`. Do not stick bubble in there. You have already seen that bubble is `O(n^2)`. The library is better than that shape, and it is more tested on edge cases than your hand. In an interview too, until someone says "do not use the library," `Arrays.sort` is the adult answer.
+
+Write your own sort when you are learning, or when the interviewer asks for a bubble or merge trace. Then the library would hide the work. Also write your own sort when the data is not an array of `int`. A linked structure, or an order you cannot hand straight to `sort`. A comparator will come later. For now this is enough: a plain `int` array, production, the library.
+
+Do not call bubble "wrong." Call it "the sort for learning." Call merge "the fast sort for understanding." Call `Arrays.sort` "the sort for the job." The three have different aims. Do not pile all three onto one question in one file.
+
+> Remember: bubble swaps neighbors and leaves the tail. Merge joins two sorted parts, so it needs `tmp`. On a working `int` array, write `Arrays.sort`.
+
+Close the trace of four numbers only when the hidden middle slots are also correct. The short output lines should not show you half a sort.
+
+## Practice Questions
+
+1. What is the array after the first pass of `4, 1, 3, 2`? Why does `4` reach the last slot?
+2. Why does the inner loop go to `a.length - 1 - i`? If you remove `- i`, does the sort become wrong, or only slow?
+3. Why does merge return when `l >= r`? What is left to sort in one element?
+4. What full line do you get if you merge `1, 5` and `2, 4`? Why is `a[1]` missing from the output?
+5. Why is it dangerous to drop `tmp` and write straight into `a`?
+6. Why do you not write bubble in everyday backend code, and why is the `import` required for `Arrays`?
+
+## Assignment
+
+Write `SortPractice.java`. Run bubble sort on the array `{3, 1, 2}`, with a neighbor swap, and with the inner bound that protects the tail. Print the three slots on three lines. The order should be `1`, then `2`, then `3`.
+
+After that, build a separate array `{8, 8, 1}`. Run `Arrays.sort` on it. Print the first slot and the last slot. The lines should be `1` and `8`. The two `8` values may keep their order relative to each other. You do not need to separate them. Do not forget the import.
+
+Keep the file name and the public class the same. Do not write merge in this assignment. Bubble once by hand, the library once by a call. Write the gap between them in one comment line: which one is for learning, and which one is for the job.
+
+```text
+1
+2
+3
+1
+8
+```
+
+## Q&A
+
+:::qa
+Why is bubble sort called O(n^2) when the tail gets smaller on every pass?
+---
+The saving from the tail drops the constant and the smaller terms. The comparisons are still about `n + (n - 1) + ... + 1`. The large term of that sum is `n^2`. The complexity chapter said the same thing: the term that grows fastest becomes the name.
+
+On four elements this looks small. On a thousand elements the comparisons reach around a hundred thousand. Leaving the tail is part of understanding. It does not turn the square into a line. That is why bubble is not the first choice on large data.
+:::
+
+:::qa
+How does merge sort connect to the recursion chapter?
+---
+`sort` calls itself on two smaller ranges. The base case is `l >= r`, where there is nothing left to break. Each call trusts that the smaller range will come back sorted. Then it merges the two ranges and builds its own answer. This is the same "smaller question, then combine."
+
+The difference is the shrink. Factorial reduces by one. Merge cuts in half. The depth of the stack therefore stays near `log n`, not `n` frames. The base case is still required here. Remove it and the range never stops.
+:::
+
+:::qa
+Why can bubble and merge look different on equal elements?
+---
+Bubble swaps on `>`, not on `>=`. Equal neighbors stay where they are. Merge takes the left one first on `<=`. Both lean toward stable behaviour in this short code. The mutual order of two equal numbers does not change the value of the result.
+
+If you sort objects and you need to keep their original order, the name stable will arrive later. For now, on `int`, `8` and `8` are the same. There is no need to worry about the two `8` values in the assignment. The first is `1`, and the last is `8`.
+:::
+
+:::qa
+Why does Arrays.sort not give a new array?
+---
+This method works like `void` on your array. It changes the values inside. The variable `a` keeps pointing at the same object. You do not receive a new reference. So do not write `a = Arrays.sort(a)`. That will not compile, because no array is being returned for the assignment.
+
+If you also need the old order, build a copy first, then sort the copy. You are asking for that extra `O(n)` space. The library itself does not save the old line. That is what in place means on this call.
+:::
+
+:::qa
+How should a bubble trace be shown in an interview?
+---
+Write the whole array after every swap, not only the final order. From `4, 1, 3, 2` to `1, 4, 3, 2`, then `1, 3, 4, 2`, then `1, 3, 2, 4`. Then the second pass is `1, 2, 3, 4`. Circle the tail separately, so it is visible why the inner loop got smaller.
+
+The three output lines are `1`, `2`, and `4`. Say that index `2` holds `3`, and it was not printed. The person who treats the printed numbers as the whole array loses `3`. A trace is of the full line.
+:::
+
+:::qa
+Does merge have to build a new tmp on every level?
+---
+In this program one `tmp` is passed from `main`, with length equal to the whole array. Each merge uses the part of that same tray that matches its range. Each call does not build its own new array. That keeps the space at `O(n)`.
+
+If every call does `new int[r - l + 1]`, the answer can still be correct. The allocation will be more. The design of this file is one scratch pad. Do not forget to copy it back into `a`. The caller does not read `tmp`.
+:::

@@ -1,5 +1,27 @@
 /* Learn site. Own look: warm paper, serif lessons, forest-green marks.
-   Not the portfolio. System fonts only, so the folder stays self-contained. */
+   Diagrams use self-hosted Plus Jakarta Sans. No Google font hotlink. */
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/plus-jakarta-sans-latin-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/plus-jakarta-sans-latin-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/plus-jakarta-sans-latin-700.woff2") format("woff2");
+}
 
 :root {
   color-scheme: light;
@@ -167,6 +189,32 @@ img { max-width: 100%; }
   align-items: center;
   gap: 0.4rem;
 }
+
+.lang-switch {
+  display: inline-flex;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--bg-raise);
+}
+
+.lang-switch button {
+  font: inherit;
+  font-size: 0.78rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 0.35rem 0.6rem;
+  cursor: pointer;
+}
+
+.lang-switch button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+html:not([data-lang="en"]) .lang-en { display: none; }
+html[data-lang="en"] .lang-hi { display: none; }
 
 .tool,
 .menu-btn {
@@ -711,6 +759,167 @@ main,
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .sidebar { transition: none; }
+}
+
+.company {
+  margin: 1rem 0;
+  padding: 0.85rem 1rem;
+  border-radius: 16px;
+  background: var(--bg-raise);
+  border: 1px solid var(--line-strong);
+}
+
+.company__kicker {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--clay);
+}
+
+.company__name {
+  margin: 0.2rem 0 0.45rem;
+  font-family: "Plus Jakarta Sans", var(--sans);
+  font-size: 1.25rem;
+}
+
+.company__line { margin: 0.35rem 0; }
+.company__tag {
+  display: inline-block;
+  margin-right: 0.35rem;
+  font-family: var(--sans);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.diagram {
+  --navy: #1c2a3a;
+  --dmuted: #66707c;
+  margin: 1.1rem 0 1.3rem;
+  padding: 1rem 0.9rem 0.85rem;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #fcf8f2 0%, #ecf2f7 100%);
+  color: var(--navy);
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  box-shadow: inset 0 0 0 1px rgba(28, 42, 58, 0.06);
+}
+
+[data-theme="dark"] .diagram {
+  box-shadow: none;
+}
+
+.diagram__title {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(1.25rem, 2.4vw, 1.7rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.diagram__sub {
+  margin: 0.25rem 0 0.7rem;
+  text-align: center;
+  color: var(--dmuted);
+}
+
+.diagram__pill {
+  width: fit-content;
+  margin: 0 auto 0.8rem;
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.diagram__pill--ok { color: #1b7a4a; background: #e2f4e9; }
+.diagram__pill--warn { color: #d96010; background: #fff3e0; }
+.diagram__pill--bad { color: #c62828; background: #fde8ea; }
+
+.diagram__nodes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 0.35rem 0.2rem;
+  margin-bottom: 0.9rem;
+}
+
+.node {
+  width: 6.4rem;
+  text-align: center;
+  font-size: 0.82rem;
+}
+
+.node strong, .node span { display: block; }
+.node span { color: var(--dmuted); font-size: 0.72rem; }
+
+.node__orb {
+  width: 3.1rem;
+  height: 3.1rem;
+  margin: 0 auto 0.35rem;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  border: 2px solid transparent;
+}
+
+.node--green .node__orb { background: #e2f4e9; color: #1b7a4a; border-color: #2e965a; }
+.node--blue .node__orb { background: #dbeafc; color: #1962b9; border-color: #1962b9; }
+.node--purple .node__orb { background: #e8e0f8; color: #5e35b1; border-color: #5e35b1; }
+.node--amber .node__orb { background: #fff3e0; color: #d96010; border-color: #d96010; }
+.node--red .node__orb { background: #fde8ea; color: #c62828; border-color: #c62828; }
+
+.node.is-on .node__orb { transform: scale(1.06); box-shadow: 0 0 0 4px rgba(25, 98, 185, 0.15); }
+
+.node__arrow {
+  align-self: center;
+  color: #c8cfd8;
+  font-size: 1.2rem;
+  padding-bottom: 1.4rem;
+}
+
+.diagram__card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 0.75rem 0.9rem;
+  box-shadow: 0 8px 24px rgba(28, 42, 58, 0.06);
+  border-left: 4px solid #c62828;
+}
+
+.diagram__step { display: block; font-size: 1rem; }
+.diagram__line { margin: 0.2rem 0 0; color: #66707c; }
+
+.diagram__controls {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 0.7rem;
+}
+
+.diagram__controls button {
+  font: inherit;
+  font-size: 0.8rem;
+  border-radius: 999px;
+  border: 1px solid #c8cfd8;
+  background: #fff;
+  color: var(--navy);
+  padding: 0.3rem 0.7rem;
+  cursor: pointer;
+}
+
+@media (max-width: 860px) {
+  .brand__sub { display: none; }
+  .lang-switch { flex-shrink: 0; }
+  .top__tools [data-theme-toggle] { padding-inline: 0.55rem; }
+}
+
+@media (max-width: 640px) {
+  .node { width: 5.2rem; }
+  .node__arrow { display: none; }
+  .lang-switch button { padding-inline: 0.5rem; }
 }
 
 @media print {

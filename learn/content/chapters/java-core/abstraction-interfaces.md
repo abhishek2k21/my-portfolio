@@ -18,6 +18,22 @@ Pehle har program ko aise padho jaise aap khud likh rahe ho. Output soch lo. Phi
 
 ## 1. Abstraction
 
+:::company
+name: Razorpay
+hi: Ek system jaise Razorpay ka charge ka naam dikha sakta hai aur fee ka hisaab andar chhupa sakta hai. Yeh Razorpay ka secret design nahi hai.
+en: A system like Razorpay's could show the name charge and hide the fee formula inside. This is a plausible analogy, not Razorpay's source code.
+:::
+
+:::steps
+title: Hide the how
+subtitle: Jaise Razorpay caller ko sirf charge dikhaye
+nodes: Caller | charge | Fee
+captions: outside | method name | hidden rule
+pill: ok | abstracted
+step: 1. Caller charge maange | Side ka formula bahar nahi aata
+step: 2. Fee andar badle | Jo lines charge call karti hain woh nahi badalti
+:::
+
 ### 1.1 Hide the how
 
 Abstraction ek design ka faisla hai. Woh pehle soch hai, baad mein keyword. Aap decide karte ho ki bahar wale code ko kaun sa naam dikhega, aur kaun sa hisaab andar rahega. Square ka area `side * side` hai. Yeh hisaab `Square` ke andar rehna chahiye. Bahar wala code sirf `area()` maange. Use side ka formula yaad rakhne ki zaroorat nahi.
@@ -85,6 +101,22 @@ Abstract class ke andar ordinary fields, constructor, aur ordinary methods bhi h
 > Yaad rakho: abstract class ka object nahi banta. Variable us type ka ho sakta hai. Asal object us child ka hota hai jisne adhoore method ka body likha hai.
 
 ## 2. Interfaces in Java
+
+:::company
+name: Razorpay
+hi: Ek system jaise Razorpay ka UPI aur card ko ek Payment interface ke peeche rakh sakta hai. Yeh Razorpay ka secret design nahi hai.
+en: A system like Razorpay's could keep UPI and card behind one Payment interface. This is a plausible analogy, not Razorpay's source code.
+:::
+
+:::steps
+title: One Payment contract
+subtitle: Jaise Razorpay UPI aur card ko Payment maan le
+nodes: Payment | UPI | Card
+captions: interface | implements | implements
+pill: ok | charged
+step: 1. Dono charge likhte hain | Contract ka naam same hai
+step: 2. Object badalta hai | UPI 200 deta hai aur card 210
+:::
 
 ### 2.1 Interface methods
 
@@ -169,6 +201,22 @@ Do parent classes mein same naam ke methods aur alag fields ho sakte hain. Langu
 `Checkout` isi rule ka chhota model hai. `main` ko `Upi` aur `Card` ka formula nahi pata. Use `Payment` pata hai. Kal ko koi `NetBank` class `Payment` implement kare, to `main` ka variable usse bhi pakad sakta hai, bas `charge` likha hona chahiye.
 
 ## 3. Inheritance in interfaces
+
+:::company
+name: Razorpay
+hi: Ek system jaise Razorpay ka ek payment contract ko doosre contract ke upar chadha sakta hai. Yeh Razorpay ka secret design nahi hai.
+en: A system like Razorpay's could stack one payment contract on top of another contract. This is a plausible analogy, not Razorpay's source code.
+:::
+
+:::steps
+title: Contract on contract
+subtitle: Jaise Razorpay printable slip ko readable contract se jode
+nodes: Readable | Printable | Note
+captions: parent interface | child interface | class
+pill: ok | both
+step: 1. Printable Readable extend kare | read ka wada saath aa jaata hai
+step: 2. Note dono methods likhe | read aur print dono print hote hain
+:::
 
 ### 3.1 interface extends interface
 

@@ -1,0 +1,313 @@
+---
+title: BST
+slug: bst
+section: dsa
+description: Insert, search, inorder, and the minimum key in a binary search tree.
+tags: [bst, insert, search]
+---
+
+## Introduction
+
+The tree in the previous chapter was only a shape. 2 was larger than 1, and it still hung on the left of 1. The walk ran, but the line of numbers was not sorted. A binary search tree puts an order rule on that shape. A smaller key goes left. A key that is not smaller goes right. After that promise, search does not walk the whole tree every time. It chooses one path.
+
+This chapter has two small trees, and both are built by insert. The first tree is built from the keys `5, 2, 8, 1`. Inorder is `1 2 5 8`. Search for `8` returns true. Search for `3` returns false. The second tree is built from the keys `7, 3, 9, 1`. The smallest key is `1`. The root stays `7`.
+
+This chapter asks three questions. How does the order rule split left and right? How do insert and search walk down on that rule, and where does false come from on a missing key? Why does inorder look sorted, and why is the minimum found at the leftmost node?
+
+There are two complete files. `BstDemo` shows insert, inorder, and two searches. `BstMin` shows the minimum and the root value on a second set of numbers. Draw the nodes on paper first, then match them with the output. The helper class has a different name in each file, `BstNode` and `BNode`, so both can compile in one folder.
+
+The same idea is a cousin of an index in a backend. A smaller id sits in the left partition, and a larger id sits in the right partition. The first binary-search-tree question in an interview is the same question: what shape did insert build, and which path did search leave behind? In this chapter the `else` line sends an equal key to the right. The numbers in the samples are all different, and you still have to read that line.
+
+A system like Zerodha's could store prices so that a smaller price sits to the left and a price that is not smaller sits to the right. An inorder walk would then read those prices from small to large. That is a public way to picture a binary search tree. It is not a private Zerodha number.
+
+## 1. The order rule
+
+:::company
+name: Zerodha
+hi: Ek system jaise Zerodha prices is tarah rakh sakta hai ki chhoti price left mein ho aur jo chhoti nahi woh right mein. Yeh public BST idea hai, Zerodha ka private number nahi.
+en: A system like Zerodha's could store prices so a smaller price sits to the left and a price that is not smaller sits to the right. This is a public BST idea, not a private Zerodha number.
+:::
+
+:::steps
+title: Price on the correct side
+subtitle: Like Zerodha, a smaller price is kept on the left
+nodes: Smaller | Price | Larger
+captions: left tree | this node | right tree
+pill: ok | rule
+step: 1. Compare | Ask whether the new price is smaller than the current price
+step: 2. Place | A smaller price goes left, and a price that is not smaller goes right
+:::
+
+### 1.1 Smaller goes left
+
+The same rule holds at every node, not only at the root. A key that is smaller than the node's value will go into the tree of the left child. Whatever is inside the left side follows the same rule on its own children. That means the whole left part stays smaller than the current value. If that promise breaks, the search path starts telling a lie.
+
+The first number in the first file is 5. It becomes the root, because the tree was empty. The next number is 2. 2 is smaller than 5, so it becomes the left of 5. The last number is 1. 1 is smaller than 5, so the walk arrives at 2 on the left. 1 is also smaller than 2, so it becomes the left of 2. The drawing is this.
+
+```text
+      5
+     / \
+    2   8
+   /
+  1
+```
+
+8 is on the right for now. The next subsection is about it. Look at the left part here: 2 and 1 are both smaller than 5. 1 is smaller than 2, so it sits on the left of 2. No larger number is hiding on the left. The previous chapter's shape, with 2 on the left of 1, breaks this rule. On that shape you cannot run a search by saying "if it is smaller, go left."
+
+Picture a reception desk. The desk is labeled 5. A token smaller than 5 is sent down the left corridor. There can be another desk inside the corridor. The desk labeled 2 sends 1 farther left. At every desk you make only one comparison. You do not read a list of the whole building.
+
+A system like Zerodha's could keep a price the same way. A smaller price would be sent left of the price you are looking at. A price that is not smaller would be sent right. You compare once at the current price. You do not scan every stored price. That is a public search-tree idea, not a private Zerodha quote.
+
+### 1.2 Bigger goes right
+
+A key that is not smaller than the current value goes right. In both `insert` and `search` the condition is `v < n.value`. If it is true, go left. The `else` goes right. An equal key also falls into `else`, because equal is not smaller. The samples in this chapter have no two equal keys. Even so, know this while you read the code: if a duplicate arrives, it will go toward the right.
+
+8 is larger than 5, so it becomes the right of 5. 8 has no child. In the second file, 9 is larger than 7, so it becomes the right of 7. 3 is smaller than 7, so it goes left. 1 is also smaller than 3, so it becomes the left of 3. The second drawing is this.
+
+```text
+      7
+     / \
+    3   9
+   /
+  1
+```
+
+The root is created by the first insert, and later inserts do not remove it. In the first file the first number is 5, so the root stays 5. In the second file the first number is 7, so the root stays 7. If you insert the same keys in the reverse order, `1` then `2` then `5` then `8`, the root becomes 1 and everything else becomes one long chain on the right. Inorder is still `1 2 5 8`. The shape depends on the order. The sorted line depends on the set of keys.
+
+> Remember: a smaller key goes left. A key that is not smaller goes right. The rule is on every node, not only on the root. The first insert becomes the root and stays the root.
+
+This rule is not the heap rule. The heap arrives in the next chapter. There a parent is smaller than its children, but left and right do not have to be sorted against each other. In a binary search tree the whole left part is smaller and the whole right part is larger, and in this code an equal key goes right. Do not call both trees by one name.
+
+## 2. Insert and search
+
+:::company
+name: Zerodha
+hi: Ek system jaise Zerodha ek price dhoondhte waqt poori list na ghum kar left ya right raasta chun sakta hai. Yeh public search idea hai, Zerodha ka private number nahi.
+en: A system like Zerodha's could search for a price by choosing the left path or the right path instead of scanning every stored price. That is a public search idea, not a private Zerodha number.
+:::
+
+:::steps
+title: Find one price
+subtitle: Like Zerodha, one price is found by going left or right
+nodes: Price | Left | Right
+captions: compare | smaller | not smaller
+pill: ok | search
+step: 1. Insert | A null seat becomes the new price node
+step: 2. Search | True when the price is found, false when the path ends
+:::
+
+### 2.1 Walk down
+
+Insert is a walk that goes until null, and it builds a new node in place of that null. The first line of `insert` is: if `n` is null, `return new BstNode(v)`. That is the home of the new key. If the node exists and the value is smaller, then `n.left = insert(n.left, v)`. If it is larger or equal, then `n.right = insert(n.right, v)`. At the end the method returns `n`, the same node the call arrived on.
+
+The return matters because the parent needs the link. When the left was null, the recursive call returned a new node, and `n.left = ...` caught it. When the left was already filled, the recursive call returned that same old child, and the assignment wrote the same link again. The root has no parent inside the method. `main` itself writes `root = insert(root, v)`. On the first call the root is null, so the new node becomes the root. The later calls return that same root object, because the walk goes down from the root and `return n` sends the root back up.
+
+Write the walk of `5, 2, 8, 1` by itself. `insert(null, 5)` returns a new node 5. `insert(5, 2)` sees a null left and makes 2 the left child. `insert(5, 8)` sees a null right and makes 8 the right child. `insert(5, 1)` goes left to 2, then sees that the left of 2 is null and makes 1. Four calls, four nodes. No array shift. No scan of a whole list.
+
+Search also walks down, but it does not build a new node. If it meets null, it returns false. If it meets the value, it returns true. If the value is smaller, it returns the result of the left side. Otherwise it returns the result of the right side. `search(root, 8)` does not find 8 smaller than the root 5, so it goes right, finds 8, and returns true. It never looks at 2 or 1. Without the order rule this shortcut would be wrong, because a larger number could have been hiding on the left. The rule is here, so the shortcut is right.
+
+### 2.2 A missing key
+
+`search(root, 3)` also starts at the root 5. 3 is smaller than 5, so it goes left, to node 2. 3 is not smaller than 2, so it goes right. The right of 2 is null. The method returns false. 1 never appears on this walk, because 1 is on the left of 2 and 3 did not go left. 8 does not appear either. A missing key is not a failure of the whole tree. It is the end of one path.
+
+False is a normal answer. It is not an exception. The key is absent, and the program does not crash. `BstDemo` prints this false on the third line. If you read `n.value` on null, the program falls there. The first line of search turns null into false and returns, so the value is never read.
+
+Once the key is found, search does not go below it. At `v == n.value` it returns true at once. In this sample 8 is a leaf, so the question of "below" does not show. Suppose you search for 5. True is found at the root itself. The left 2 and the right 8 are never looked at. That is correct, because the value has already been found.
+
+The first file is below. The loop inserts `5, 2, 8, 1`. Then inorder is one line. Then two searches.
+
+```java BstDemo.java run
+class BstNode {
+    int value;
+    BstNode left, right;
+    BstNode(int value) { this.value = value; }
+}
+public class BstDemo {
+    static BstNode insert(BstNode n, int v) {
+        if (n == null) return new BstNode(v);
+        if (v < n.value) n.left = insert(n.left, v);
+        else n.right = insert(n.right, v);
+        return n;
+    }
+    static boolean search(BstNode n, int v) {
+        if (n == null) return false;
+        if (n.value == v) return true;
+        if (v < n.value) return search(n.left, v);
+        return search(n.right, v);
+    }
+    static void inorder(BstNode n, StringBuilder sb) {
+        if (n == null) return;
+        inorder(n.left, sb);
+        if (sb.length() > 0) sb.append(' ');
+        sb.append(n.value);
+        inorder(n.right, sb);
+    }
+    public static void main(String[] args) {
+        // verified sample for this note
+        BstNode root = null;
+        int[] values = {5, 2, 8, 1};
+        for (int v : values) root = insert(root, v);
+        StringBuilder sb = new StringBuilder();
+        inorder(root, sb);
+        System.out.println(sb);
+        System.out.println(search(root, 8));
+        System.out.println(search(root, 3));
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 2 5 8
+true
+false
+```
+
+The first line is inorder. The second line is the search for 8. The third line is the search for 3. `true` and `false` are the print of a `boolean`, not a `String` you built by hand. We will open inorder in the next section. For now, see that after insert the tree holds those four keys, search says yes to one of them, and search says no to one key that is outside.
+
+## 3. Inorder and minimum
+
+:::company
+name: Zerodha
+hi: Ek system jaise Zerodha inorder walk se prices ko chhote se bade order mein padh sakta hai. Sabse chhoti price leftmost node pe milti hai. Yeh Zerodha ka private number nahi.
+en: A system like Zerodha's could read stored prices from small to large with an inorder walk, and the smallest price would be the leftmost node. This is not a private Zerodha number.
+:::
+
+:::steps
+title: Sorted prices
+subtitle: Like Zerodha, inorder shows the prices in sorted order
+nodes: Leftmost | Inorder | Root
+captions: minimum | small to large | first insert
+pill: ok | sorted
+step: 1. Inorder | Left first, then the price, then the right
+step: 2. Minimum | Keep moving left until no left child remains
+:::
+
+### 3.1 Inorder is sorted
+
+Inorder is the same walk as in the previous chapter: left first, then the node, then right. On a binary search tree this walk writes the keys from small to large. The reason is the rule. The whole left part is printed first, and that part is smaller than the current node. Then the current node. Then the right, which is larger than the current node. The same fact holds at every node, so the whole line is sorted.
+
+The trace on the tree rooted at `5` is short. `inorder(5)` goes left first. `inorder(2)` goes left first. `inorder(1)` sees no left, and writes 1. Then 2 is written. The right of 2 is null. Then 5 is written. Then 8 is written. The line is `1 2 5 8`. No separate sort method ran. The order was already sitting in the tree because of the insert rule. The walk read it.
+
+If the tree is not a binary search tree, this same method does not give a sorted line. The previous chapter produced `4 2 1 3`. The method was not wrong. The promise of the tree was different. In an interview, when someone says "inorder is sorted," the full answer is this: it is sorted on a binary search tree, because the smaller key is on the left and the larger key is on the right.
+
+The space rule of `StringBuilder` is the same. There is no space before the first key. There is one space between keys. That is why the output is `1 2 5 8`, not `1 2 5 8 ` with a trailing space, and not separate lines. One walk, one line.
+
+Change the shape and these same keys still give this same line. Insert order `1, 2, 5, 8` makes the tree one right chain: the right of 1 is 2, the right of 2 is 5, and the right of 5 is 8. Inorder is still left (null), then the node, then the right, so it is `1 2 5 8`. Search also stays correct, but every search walks down a long chain. Being a binary search tree is the promise of a sorted walk. "Every search will be short" is a different promise, and it is strong only when the tree has not become a chain on one side. The sample in this chapter looks a little balanced with root 5. That is an accident of the insert order. The code does not balance the tree.
+
+A system like Zerodha's could read prices with this walk and show them from small to large. The sorted line comes from the placement rule, not from a separate sort call. That is a public idea, not a private Zerodha number.
+
+### 3.2 Leftmost node
+
+The minimum is the key that is the smallest. The smaller key always went left, so the smallest key is at the leftmost node. There is no need to look right. `min` is a loop, not recursion. While `n.left` is not null, `n = n.left`. Then return `n.value`. In the second file the walk goes from `7` to `3`, then from `3` to `1`, then the left of 1 is null. It returns 1.
+
+Inside the loop `n` is a local variable. Shifting it left does not shift the `root` in `main`. Java gives the method a copy of the reference. `n = n.left` takes that copy downward. The root variable still holds the object 7. That is why the second line is `root.value`, and that value is 7. The minimum is 1. The root is 7. Both are true together.
+
+Do not run `min` on an empty tree. If `n` is null, reading `n.left` crashes the program at once. The `main` in this file inserts `7, 3, 9, 1` first, then calls min. The tree is not empty. Search can return false on an empty tree, because its first line handles null. The first line of min runs on the assumption that a node exists.
+
+The largest key would be at the rightmost node, because a larger key goes right. That method is not in this file. On the second tree it would be 9. You can picture `while (n.right != null) n = n.right`. The print here is only the minimum and the root.
+
+```java BstMin.java run
+class BNode {
+    int value;
+    BNode left, right;
+    BNode(int value) { this.value = value; }
+}
+public class BstMin {
+    static BNode insert(BNode n, int v) {
+        if (n == null) return new BNode(v);
+        if (v < n.value) n.left = insert(n.left, v);
+        else n.right = insert(n.right, v);
+        return n;
+    }
+    static int min(BNode n) {
+        while (n.left != null) n = n.left;
+        return n.value;
+    }
+    public static void main(String[] args) {
+        // leftmost node is the smallest key
+        BNode root = null;
+        for (int v : new int[]{7, 3, 9, 1}) root = insert(root, v);
+        System.out.println(min(root));
+        System.out.println(root.value);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+7
+```
+
+The first line is the leftmost key. The second line is the value of the root. The insert order is `7, 3, 9, 1`. 7 arrived first, so the root is 7. 1 arrived last, and it was smaller, so it reached the end of the left path. `min` picked it up from there. The root line is there so you can see that finding the minimum did not change the root.
+
+Compile `BstDemo` with `javac BstDemo.java`, and compile `BstMin` separately. The two `main` methods are separate. The third line of the first file is the answer for a missing key, `false`. The first line of the second file is the answer for the smallest key that is present. Do not turn false and the minimum into one question.
+
+## Practice Questions
+
+1. After inserting `5, 2, 8, 1`, which node's child is 8, and why?
+2. Search for 3 returns false. Which nodes does the walk look at, and where does it stop?
+3. Search for 5 returns true at which node? Does the walk reach 1?
+4. If the insert order is `1, 2, 5, 8`, who is the root, and what is the inorder?
+5. Why is the first line of `BstMin` 1 when the root is 7?
+6. In this code, does an equal key go left or right? Which line makes that decision?
+7. Why is inorder sorted on a binary search tree, when it was not sorted in the previous chapter?
+
+## Assignment
+
+On paper, build a binary search tree. Use the insert order `4, 2, 6, 5`. Apply the rule to every number: smaller goes left, and what is not smaller goes right. Then write the inorder, write the answer of searching for 5, write the answer of searching for 3, and write the minimum. Write separately who the root remains. After that, change the array in `BstDemo` to this order, run it, and match it with your paper. For the minimum you can also build the same tree with the loop from `BstMin`.
+
+Inorder should be `2 4 5 6`. Search for 5 should be true, because 5 is larger than 4 and smaller than 6, so it sits on the left of 6. Search for 3 should be false: it is smaller than 4, so you go to 2, 3 is larger than what is there, and the right of 2 is null. The minimum is 2, because that is the leftmost node. The root stays 4, because 4 was inserted first. If any link is built the wrong way, the next search will scan the wrong path, and this same code can choose the wrong road. Check the rule at every node, not only at the root.
+
+## Q&A
+
+:::qa
+What does the order rule of a binary search tree say?
+---
+At every node, a key smaller than it lives in the left tree. A key that is not smaller lives in the right tree. The same fact is true at the root and at every child. It is not enough to keep only the left of the root smaller, if some larger key inside that left side sits in the wrong seat.
+
+In this code the comparison is `v < n.value`. True means left. `else` means right. An equal key goes right. Neither sample in this chapter has a duplicate, so the output is not built from a duplicate. When you read the rule, do not call `else` "larger." It is "not smaller."
+:::
+
+:::qa
+Why does search not throw an exception for a missing key?
+---
+Search reaches null and returns false. Null means there is no further node on that path. The key is absent, and that is a normal answer. In `BstDemo`, 3 becomes false this way: left from 5, right from 2, and null there. The program never reads `n.value` on that null.
+
+An exception arrives if the null check is missing. The first line of this method is that check. In an interview, do not call false an error. The caller wanted yes or no, and the answer was no. It is a different matter if the tree is empty and a method such as min goes on to read a value from null. Search and min do not treat null the same way in this chapter.
+:::
+
+:::qa
+Why is inorder sorted on a binary search tree?
+---
+Inorder writes the whole left part first, then the node, then the right. In a binary search tree the left part is smaller than the current node and the right part is larger than the current node. That order holds at every node, so smaller keys are written first and larger keys are written later. The line of `5, 2, 8, 1` is `1 2 5 8` for this reason. There is no `sort` call.
+
+Without the order rule, this same method only writes "left, node, right." The line in the previous chapter was not sorted, because a larger number could sit on the left there. Being sorted is not magic in the walk. Being sorted is the result of the tree's promise.
+:::
+
+:::qa
+Why is the minimum found at the leftmost node?
+---
+A smaller key always went left. So the smallest key is at the end of the path where no further left is possible. `min` does exactly that: while the left is not null, go left, then return the value. The right child never enters this loop. In the second sample the walk goes from 7 to 3, then stops at 1.
+
+The root does not change because of this walk. Inside the method, `n = n.left` takes the local reference downward. The `root` in `main` stays on 7. That is why the second line of the output is 7. Finding the minimum and turning the root into the minimum are two different jobs. This file does only the first job.
+:::
+
+:::qa
+Why does the first insert remain the root?
+---
+On an empty tree, insert sees null and returns a new node. `main` stores it in the root. The next insert starts the walk at that same node and attaches a new child somewhere below. At the end the method returns the same node the call arrived on, so the root stays that object. If `5` arrived first, the root is 5. If `7` arrived first, the root is 7.
+
+If the set of keys is the same and the order changes, the root can change. The root of `1, 2, 5, 8` will be 1, and the tree will be one right chain. Inorder will still be `1 2 5 8`, because the sorted line comes from the order rule, not from the shape alone. Search will stay correct, but it can be long on a chain. This code does not balance the tree.
+:::
+
+:::qa
+Why is a binary search tree not the same thing as the binary tree in the previous chapter?
+---
+A binary tree allows every node up to two children. A binary search tree puts an order promise on top of that permission. The previous tree was binary, and it was not a binary search tree, because 2 was on the left of root 1 even though 2 was larger. Preorder and level order can run on it. A search that says "if it is smaller, go left" cannot.
+
+Both files in this chapter keep the same left and right fields. The new part is the comparison, and the new part is that inorder now reads as sorted. When a drawing appears, ask this first: is the left of every node smaller, and is the right larger? If yes, apply the binary-search-tree facts. If no, read it only as a tree.
+:::

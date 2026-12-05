@@ -18,6 +18,22 @@ Backend mein har request kisi na kisi object pe aati hai. User, order, payment. 
 
 ## 1. Class and object
 
+:::company
+name: Paytm
+hi: Ek system jaise Paytm ka wallet class ek blueprint ho sakta hai, aur har user ka new alag wallet object. Yeh Paytm ka private design nahi hai.
+en: A system like Paytm's could treat a wallet class as a blueprint and build a separate wallet object for each user. This is not a private fact about Paytm.
+:::
+
+:::steps
+title: Blueprint aur do wallets
+subtitle: Jaise Paytm har user ka naya wallet banaye
+nodes: Wallet class | First new | Second new
+captions: blueprint | balance 100 | balance 50
+pill: ok | balances apart
+step: 1. Pehla new | Abhishek ka wallet 100 se shuru hota hai
+step: 2. Doosra new | Riya ka wallet 50 pe alag rehta hai
+:::
+
 Class ek form ka design hai. Usme likha hai kaun se fields honge aur kaun se methods honge. Object ek bhara hua form hai. Design ek baar likhte ho. Form jitne log hon utne banate ho.
 
 ### 1.1 Blueprint
@@ -46,6 +62,22 @@ Doosra accident `static` field hai. `static int balance` class pe ek hi box hota
 
 ## 2. Fields and methods
 
+:::company
+name: Paytm
+hi: Ek system jaise Paytm ka wallet owner aur balance state rakhe, aur deposit usi object ka balance badle. Yeh Paytm ka private ledger nahi hai.
+en: A system like Paytm's could keep owner and balance as state, and let deposit change only that wallet. This is not a private fact about Paytm.
+:::
+
+:::steps
+title: State aur behaviour
+subtitle: Jaise Paytm wallet ki state aur deposit alag rakhe
+nodes: Fields | deposit | Updated balance
+captions: owner, balance | behaviour | one wallet
+pill: ok | state changed
+step: 1. State | Naam aur balance usi wallet ke andar rehte hain
+step: 2. Behaviour | deposit usi wallet ka balance badalta hai
+:::
+
 Object do cheezein lekar chalta hai. Jo woh yaad rakhta hai, woh state hai. Jo woh kar sakta hai, woh behaviour hai. Dono class mein likhe hote hain. Values object mein hoti hain.
 
 ### 2.1 State
@@ -67,6 +99,22 @@ Do objects ki state tab mix hoti hai jab field `static` ho, ya jab dono variable
 Behaviour ke andar field ka naam seedha likh sakte ho. `balance = balance + amount` ka `balance` current object ka field hai. Compiler use `this.balance` ki tarah padhta hai jab koi parameter us naam ko chhupa na raha ho. `deposit` ka parameter `amount` hai, `balance` nahi, isliye yahan `this` likhna zaroori nahi. Constructor mein zaroori hai, kyunki wahan naam takraate hain. Agle section mein wahi takraar hai.
 
 ## 3. Constructors and this
+
+:::company
+name: Paytm
+hi: Ek system jaise Paytm ka constructor naya wallet owner aur opening balance se bhare, this se field pakad kar. Yeh Paytm ka private constructor nahi hai.
+en: A system like Paytm's could fill a new wallet from an owner and an opening balance, using this to mean the wallet being built. This is not a private fact about Paytm.
+:::
+
+:::steps
+title: Naya wallet bharo
+subtitle: Jaise Paytm this se wallet ki field bhare
+nodes: new wallet | this.owner | this.balance
+captions: constructor | field | field
+pill: ok | wallet ready
+step: 1. this.owner | Field parameter se alag hai, owner set hota hai
+step: 2. Deposit pe this | Jo wallet dot ke left mein hai, wahi this hai
+:::
 
 Object ko adhoora nahi chhodna. Constructor woh method jaisa block hai jo `new` ke waqt chalta hai aur fields ko shuru ki value deta hai. `this` us object ko kehta hai jo abhi ban raha hai, ya jispe method chal rahi hai.
 

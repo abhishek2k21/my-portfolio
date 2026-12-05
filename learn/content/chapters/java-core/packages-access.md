@@ -18,6 +18,22 @@ Neeche ke programs poori files hain. `OrderId` ki `package` line hataani nahi ha
 
 ## 1. Packages in Java
 
+:::company
+name: Flipkart
+hi: Ek system jaise Flipkart ka orders ko com.flipkart.orders jaisa package folder de sakta hai. Yeh Flipkart ka secret design nahi hai.
+en: A system like Flipkart's could give orders a package folder such as com.flipkart.orders. This is a plausible analogy, not Flipkart's source code.
+:::
+
+:::steps
+title: Package is a folder
+subtitle: Jaise Flipkart orders ko com.flipkart.orders mein rakhe
+nodes: com.flipkart | orders | OrderId
+captions: company root | package | class file
+pill: ok | named
+step: 1. package line folder hai | com.flipkart.orders ka matlab orders folder hai
+step: 2. Class file us folder mein | OrderId.java wahi pe rehti hai
+:::
+
 ### 1.1 Why packages
 
 Bina package ke saari classes ek hi unnamed default package mein padti hain. Chhoti file, jaise `AccessDemo`, seekhne ke liye wahan reh sakti hai. Asli shop ke code mein yeh jaldi toot jaata hai. Do libraries dono `List` naam ki class laa sakti hain. Package unke poore naam alag kar deta hai. `java.util.List` aur kisi aur parivar ka `List` ek saath reh sakte hain.
@@ -62,6 +78,22 @@ Package ka naam chhote letters mein rakho. Words ke beech dot. `shop.orders` the
 
 ## 2. API built-in packages
 
+:::company
+name: Flipkart
+hi: Ek system jaise Flipkart ka String ko java.lang se le sakta hai aur list ko java.util se. Yeh Flipkart ka secret design nahi hai.
+en: A system like Flipkart's could take String from java.lang and a list from java.util. This is a plausible analogy, not Flipkart's source code.
+:::
+
+:::steps
+title: Built-in packages
+subtitle: Jaise Flipkart String bina import ke java.lang se le
+nodes: java.lang | java.util | java.io
+captions: automatic | needs import | streams
+pill: ok | found
+step: 1. String apne aap milta hai | java.lang har file mein maan liya jaata hai
+step: 2. ArrayList import maange | java.util chup chap nahi aata
+:::
+
 ### 2.1 java.lang
 
 `java.lang` Java ki buniyaadi library hai. `String`, `System`, `Integer`, `Math`, `Object`, aur exceptions ka bada hissa yahin rehta hai. Compiler is package ko aapke har file mein khud import maan leta hai. Isliye `OrderId` mein `import java.lang.String` nahi likha. `System.out.println` bhi isi package se aata hai.
@@ -83,6 +115,22 @@ Is package mein kuch classes aisi hain jinhe aap roz bina soche use karte ho. `O
 Ek aur built-in parivar `java.time` hai, dates ke liye. Use `java.util.Date` se alag rakhna. Naya backend code `java.time` pe rehta hai. Purana code `java.util` ki date pe atka ho sakta hai. Package ka naam dekh ke pata chalta hai kaun si peedhi hai. Yahi wajah hai ki poora naam padhna seekho, sirf class ka chhota naam nahi.
 
 ## 3. Organizing your packages
+
+:::company
+name: Flipkart
+hi: Ek system jaise Flipkart ka orders aur payments ko alag package naam de sakta hai. Yeh Flipkart ka secret design nahi hai.
+en: A system like Flipkart's could give orders and payments two different package names. This is a plausible analogy, not Flipkart's source code.
+:::
+
+:::steps
+title: Separate packages
+subtitle: Jaise Flipkart orders aur payments ko alag package de
+nodes: shop.orders | import | shop.payments
+captions: order types | short name | payment types
+pill: ok | linked
+step: 1. Kaam se naam rakho | Order id aur fee alag folders mein hain
+step: 2. Doosre package ko import | Same package bina import dikhta hai
+:::
 
 ### 3.1 A name like shop.orders
 
@@ -107,6 +155,22 @@ Static import alag hai: `import static java.lang.Math.max;`. Usse `max` seedha c
 Import runtime pe code copy nahi karta. Woh sirf compiler ke liye naam hai. Unused import program ko bada nahi banata, par woh jhoot bolta hai ki yeh file us type ko use karti hai. Jo import use nahi ho, use hata do.
 
 ## 4. Access modifiers
+
+:::company
+name: Flipkart
+hi: Ek system jaise Flipkart ka order id ko public rakh sakta hai aur fee field ko private. Yeh Flipkart ka secret design nahi hai.
+en: A system like Flipkart's could keep an order id public and a fee field private. This is a plausible analogy, not Flipkart's source code.
+:::
+
+:::steps
+title: Four doors
+subtitle: Jaise Flipkart private fee ko package ke bahar roke
+nodes: private | default | protected | public
+captions: class | package | subclass | everywhere
+pill: ok | guarded
+step: 1. private sirf class mein | secret.code bahar nahi dikhta
+step: 2. public contract bahar | OrderId doosre package tak ja sakti hai
+:::
 
 ### 4.1 private
 

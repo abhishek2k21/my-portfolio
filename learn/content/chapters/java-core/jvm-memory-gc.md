@@ -18,6 +18,22 @@ Backend mein yeh farak tab samajh aata hai jab server dheere dheere memory khaat
 
 ## 1. Stack and heap
 
+:::company
+name: Flipkart
+hi: Ek system jaise Flipkart order object heap pe rakhe aur method calls stack pe. Yeh Flipkart ka private memory layout nahi hai.
+en: A system like Flipkart could keep order objects on the heap and method calls on the stack. This is not Flipkart's private memory layout.
+:::
+
+:::steps
+title: Stack and heap
+subtitle: Jaise Flipkart order heap pe aur call stack pe rakhe
+nodes: Call | Stack | Heap
+captions: method | frame | order object
+pill: ok | two places
+step: 1. Call aati hai | Frame stack pe push hota hai
+step: 2. Order banta hai | Object heap pe rehta hai
+:::
+
 ### 1.1 Local variables
 
 Har thread ki apni stack hoti hai. Method call ek frame push karti hai. Frame ke andar parameters aur local variables rehte hain. Method return karti hai to frame pop ho jaata hai. Agli call naya frame laati hai. Socho bartan ki ek dher, sabse upar wala bartan abhi wala method hai. Kaam khatam, bartan hata do.
@@ -69,6 +85,22 @@ Do threads ek hi object ko heap pe dekh sakti hain. Concurrency chapter ka count
 
 ## 2. Garbage collection
 
+:::company
+name: Flipkart
+hi: Ek system jaise Flipkart un order objects ko chhod de jo kisi reference se nahi milte, aur collector baad mein unhe hata sake. Yeh Flipkart ka private GC setting nahi hai.
+en: A system like Flipkart could drop order objects that no reference can reach, and a collector could reclaim them later. This is not Flipkart's private GC setting.
+:::
+
+:::steps
+title: Unreachable order
+subtitle: Jaise Flipkart chhoda hua order baad mein hat sake
+nodes: Root | Chain | Object
+captions: live ref | reachable | or gone
+pill: ok | unreachable can go
+step: 1. Reference todo | Order kisi root se nahi milta
+step: 2. Collector aata hai | Memory baad mein reuse ho sakti hai
+:::
+
 ### 2.1 Unreachable objects
 
 Garbage collection ka rule seedha hai. Jo object kisi zinda reference se pahunch ke bahar hai, use collector hata sakta hai. Zinda shuruaat kuch roots se hoti hai. Method ke local variables roots hain, jab tak frame zinda hai. Static fields bhi roots hain, jab tak class loaded hai. In roots se jo chain ban jaaye, woh objects reachable hain. Baaki unreachable hain.
@@ -88,6 +120,22 @@ Jo object kai chhoti safaaiyon ke baad bhi kisi root se pahunch mein hai, use co
 Yeh picture seekhne ke liye kaafi hai. Asli collector, jaise aaj kal ka default G1, regions mein kaam karta hai, lekin young aur old ka idea uske andar bhi maujood hai. Naam aur flags yaad karne ki jaldi nahi. Jaldi yeh hai: chhoti zindagi wale objects saste hain, lambi zindagi wale objects aapki zimmedari hain. Jo cheez aap static list mein hamesha ke liye daalte ho, woh young room mein tik ke nahi rehti. Woh old ki taraf jaati hai aur heap pe baith jaati hai.
 
 ## 3. Leaks and errors
+
+:::company
+name: Flipkart
+hi: Ek system jaise Flipkart static list mein har order hamesha add kare to woh leak ban sakti hai. Yeh Flipkart ka private bug nahi hai.
+en: A system like Flipkart could leak memory if a static list only adds order objects and never drops them. This is not a claim about a Flipkart bug.
+:::
+
+:::steps
+title: Growing order list
+subtitle: Jaise Flipkart list sirf badhe to heap bhare
+nodes: Static | Add | Heap
+captions: always live | no remove | stays full
+pill: bad | leak if only add
+step: 1. Har order add | Static list request ke baad bhi pakdi rehti hai
+step: 2. Clear todo | Local list clear se references chhodti hai
+:::
 
 ### 3.1 A static list that only grows
 

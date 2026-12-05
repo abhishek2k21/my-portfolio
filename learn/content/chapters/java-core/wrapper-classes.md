@@ -18,6 +18,22 @@ Abhishek, payment code mein yeh trap seedha nuksaan karta hai. Do `Integer` obje
 
 ## 1. Why wrappers
 
+:::company
+name: IRCTC
+hi: Ek system jaise IRCTC ka form age ko Integer object bana sakta hai jab list object maange. Yeh IRCTC ka secret design nahi hai.
+en: A system like IRCTC's could turn a form age into an Integer object when a list needs an object. This is a plausible analogy, not IRCTC's source code.
+:::
+
+:::steps
+title: Why a wrapper
+subtitle: Jaise IRCTC age ko list ke liye Integer banaye
+nodes: int | Integer | List
+captions: primitive | object | tickets
+pill: ok | boxed
+step: 1. int null nahi ho sakta | Khali age ke liye Integer null rakh sakta hai
+step: 2. List int nahi leti | Form ki age Integer ban kar baithti hai
+:::
+
 ### 1.1 Object form of a primitive
 
 `int age = 24` ek primitive hai. `Integer age = Integer.valueOf(24)` usi number ka object hai. Object ke paas methods hain. Primitive ke paas nahi. `Integer.parseInt` aur `Integer.valueOf` class ke static methods hain. `int` pe aap `parseInt` nahi likh sakte, kyunki `int` class nahi hai.
@@ -41,6 +57,22 @@ Collection ke bahar bhi kai APIs `Integer` return karti hain, taaki missing valu
 Map ki key bhi object hoti hai. `int` ko key banana ho to woh `Integer` ban kar jaata hai. Do keys `==` se nahi, `equals` aur `hashCode` se milti hain. `Integer` yeh methods theek se likh ke aata hai. Aapka khud ka UPI id class tab tak theek se nahi milega jab tak aap `equals` na likho. Woh collections wale chapter ka point hai. Yahan itna hai: wrapper ek ready-made object hai jiska number wala `equals` likha hua hai.
 
 ## 2. Boxing
+
+:::company
+name: IRCTC
+hi: Ek system jaise IRCTC ka typed age ko box karke baad mein wapas int mein khol sakta hai. Yeh IRCTC ka secret design nahi hai.
+en: A system like IRCTC's could box a typed age and later unbox it back into an int. This is a plausible analogy, not IRCTC's source code.
+:::
+
+:::steps
+title: Box and unbox
+subtitle: Jaise IRCTC age 24 ko box kare aur null pe ruk jaye
+nodes: age | boxed | null
+captions: int 24 | Integer | crash
+pill: warn | unbox
+step: 1. Autobox valueOf lagaye | int again unbox se 24 ban jaata hai
+step: 2. null ko int mein daalo | intValue NullPointerException deta hai
+:::
 
 ### 2.1 Autobox and unbox
 
@@ -115,6 +147,22 @@ Database ka column NULL ho, query `Integer` de, aur aap use seedha `int` field m
 List mein `null` add ho sakta hai jab type `Integer` ho. Baad mein loop `int x = list.get(i)` likhega aur beech wale null pe gir jayega. Loop ke bahar ka try poori list ko rok dega. Item ko check karke aage badhna zyada saaf hai. Wrapper ki yeh keemat hai ki `null` possible hai. Wahi keemat bina check ke nuksaan hai.
 
 ## 3. Parsing and cache
+
+:::company
+name: IRCTC
+hi: Ek system jaise IRCTC ka form text "24" ko parseInt se int bana sakta hai. Yeh IRCTC ka secret design nahi hai.
+en: A system like IRCTC's could parse form text such as "24" into an int. This is a plausible analogy, not IRCTC's source code.
+:::
+
+:::steps
+title: Parse the form text
+subtitle: Jaise IRCTC form text "24" ko int mein parse kare
+nodes: "24" | parseInt | equals
+captions: form text | int 24 | safe compare
+pill: ok | parsed
+step: 1. parseInt "24" ko 24 de | valueOf object de aur cache chhue
+step: 2. 200 cache ke bahar hai | == false ho sakta hai, equals true rahe
+:::
 
 ### 3.1 parseInt and valueOf
 

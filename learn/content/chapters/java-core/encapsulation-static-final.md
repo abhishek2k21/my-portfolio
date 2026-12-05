@@ -18,6 +18,22 @@ Programs chhote hain. Pehle soch ke chalao, phir output match karo. Integer pe l
 
 ## 1. Encapsulation
 
+:::company
+name: Zerodha
+hi: Ek system jaise Zerodha ka PIN ko private rakh sakta hai aur bahar se sirf haan ya na de sakta hai. Yeh Zerodha ka secret design nahi hai.
+en: A system like Zerodha's could keep a PIN private and answer only yes or no from the outside. This is a plausible analogy, not Zerodha's source code.
+:::
+
+:::steps
+title: Private PIN
+subtitle: Jaise Zerodha PIN ko open method ke peeche rakhe
+nodes: PIN | open | Caller
+captions: private field | gate | outside
+pill: ok | hidden
+step: 1. PIN class ke andar hai | main field ko dot se nahi padh sakta
+step: 2. open try check kare | 1234 true deta hai aur 1111 false
+:::
+
 ### 1.1 private fields
 
 `private` ek access modifier hai. `private` field sirf usi class ke code se dikhti hai. Doosri class, chahe woh same file ke `main` mein ho, us field ko dot se nahi padh sakti aur nahi likh sakti. Locker ka `pin` isi liye private hai. Program pin ko print nahi karta. Woh sirf `open` ka result print karta hai.
@@ -91,6 +107,22 @@ Agar `main` pin ko seedha padhna chahe, to woh nahi padh sakta. Gate `open` hai.
 
 ## 2. static
 
+:::company
+name: Zerodha
+hi: Ek system jaise Zerodha ka order count sab orders ke beech ek shared static number rakh sakta hai. Yeh Zerodha ka secret design nahi hai.
+en: A system like Zerodha's could keep one shared static order count across orders. This is a plausible analogy, not Zerodha's source code.
+:::
+
+:::steps
+title: Shared order count
+subtitle: Jaise Zerodha har naye order pe ek class count badhaye
+nodes: Order | count | Class
+captions: new object | static field | one number
+pill: ok | shared
+step: 1. Naya order banta hai | Static count ek se badhta hai
+step: 2. Doosra order wahi number dekhe | Count kisi ek order ka pin nahi hai
+:::
+
 ### 2.1 Class level not object level
 
 `static` field class ke paas ek baar rehta hai. Har `new Locker` uski nayi copy nahi banata. `pin` static nahi hai, isliye har locker ka pin alag ho sakta hai. `lockers` static hai, isliye saare lockers ek hi count dekhte hain. Program mein ek hi `new` hai, isliye count 1 print hota hai.
@@ -114,6 +146,22 @@ Ek aur smell: static method jo andar hi andar kai objects banata hai aur unpe fa
 `Locker` ka count static isliye hai kyunki sawal yeh hai: kitne lockers bane. Yeh kisi ek locker ka pin nahi hai. `open` static nahi hai kyunki try ek khaas locker ke pin se milti hai. Faisla yeh poochh kar karo: kya yeh value har object pe alag honi chahiye? Haan, to instance field. Nahi, aur yeh sach mein sabka shared fact hai, to static. Beech ka rasta, jahan aap static isliye laga dete ho kyunki `new` likhne ka mann nahi, wahi smell hai.
 
 ## 3. final
+
+:::company
+name: Zerodha
+hi: Ek system jaise Zerodha ka tax percent ko static final rakh sakta hai taaki beech request mein woh na badle. Yeh Zerodha ka secret design nahi hai.
+en: A system like Zerodha's could keep a tax percent static and final so a request cannot change it. This is a plausible analogy, not Zerodha's source code.
+:::
+
+:::steps
+title: Final tax percent
+subtitle: Jaise Zerodha GST percent ko ek baar lock kare
+nodes: GST_PERCENT | 18 | withTax
+captions: constant name | final value | helper
+pill: ok | locked
+step: 1. Value ek baar set ho | Compiler doosri assignment rok deta hai
+step: 2. withTax wahi 18 use kare | 100 ka result 118 hota hai
+:::
 
 ### 3.1 final variable
 

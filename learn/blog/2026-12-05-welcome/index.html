@@ -11,6 +11,9 @@
       else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
         document.documentElement.setAttribute("data-theme", "dark");
       }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      if (lang === "en") document.documentElement.setAttribute("data-lang", "en");
     })();
   </script>
   <title>Welcome — roz ek post, seedha Hinglish mein — Blog</title>
@@ -34,6 +37,10 @@
       <nav class="topnav" aria-label="Learn"><a href="../../">Home</a><a href="../../blog/" aria-current="page">Blog</a><a href="../../course/">Course</a><a href="../../search/">Search</a></nav>
       <div class="top__tools">
         <a class="tool portfolio-link" href="../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
         <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
       </div>
@@ -43,7 +50,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../">Home</a></li><li><a href="../../blog/" aria-current="page">Blog</a></li><li><a href="../../course/">Course</a></li><li><a href="../../search/">Search</a></li></ul>
-      <p class="side-label">Course</p><ul class="chapter-nav"><li><a href="../../course/java-core/">Java Core <span class="num">27/27</span></a></li><li><a href="../../course/dsa/">DSA in Java <span class="num">0/23</span></a></li><li><a href="../../course/sql/">SQL &amp; Databases <span class="num">0/15</span></a></li><li><a href="../../course/spring/">Spring Boot <span class="num">0/14</span></a></li><li><a href="../../course/system-design/">System Design <span class="num">0/14</span></a></li><li><a href="../../course/git-devops/">Git, Linux &amp; DevOps <span class="num">0/8</span></a></li><li><a href="../../course/english/">English for Engineers <span class="num">0/10</span></a></li></ul>
+      <p class="side-label">Course</p><ul class="chapter-nav"><li><a href="../../course/java-core/">Java Core <span class="num">27/27</span></a></li><li><a href="../../course/dsa/">DSA in Java <span class="num">23/23</span></a></li><li><a href="../../course/sql/">SQL &amp; Databases <span class="num">0/15</span></a></li><li><a href="../../course/spring/">Spring Boot <span class="num">0/14</span></a></li><li><a href="../../course/system-design/">System Design <span class="num">0/14</span></a></li><li><a href="../../course/git-devops/">Git, Linux &amp; DevOps <span class="num">0/8</span></a></li><li><a href="../../course/english/">English for Engineers <span class="num">0/10</span></a></li></ul>
     </aside>
     <main id="main">
       <article class="doc">

@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      if (lang === "en") document.documentElement.setAttribute("data-lang", "en");
+    })();
+  </script>
+  <title>Tries — DSA in Java</title>
+  <meta name="description" content="Insert words, tell a full word from a prefix, and count words under a prefix.">
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">DSA in Java</p><ol class="chapter-nav"><li><a href="../../../course/dsa/time-space-complexity/"><span class="num">01</span>Time/Space Complexity</a></li><li><a href="../../../course/dsa/arrays/"><span class="num">02</span>Arrays</a></li><li><a href="../../../course/dsa/strings/"><span class="num">03</span>Strings</a></li><li><a href="../../../course/dsa/recursion/"><span class="num">04</span>Recursion</a></li><li><a href="../../../course/dsa/sorting/"><span class="num">05</span>Sorting</a></li><li><a href="../../../course/dsa/binary-search/"><span class="num">06</span>Binary Search</a></li><li><a href="../../../course/dsa/two-pointers/"><span class="num">07</span>Two Pointers</a></li><li><a href="../../../course/dsa/sliding-window/"><span class="num">08</span>Sliding Window</a></li><li><a href="../../../course/dsa/hashing/"><span class="num">09</span>Hashing</a></li><li><a href="../../../course/dsa/linked-list/"><span class="num">10</span>Linked List</a></li><li><a href="../../../course/dsa/stack/"><span class="num">11</span>Stack</a></li><li><a href="../../../course/dsa/queue-deque/"><span class="num">12</span>Queue/Deque</a></li><li><a href="../../../course/dsa/trees/"><span class="num">13</span>Trees</a></li><li><a href="../../../course/dsa/bst/"><span class="num">14</span>BST</a></li><li><a href="../../../course/dsa/heap-priority-queue/"><span class="num">15</span>Heap/Priority Queue</a></li><li><a href="../../../course/dsa/graphs-bfs-dfs/"><span class="num">16</span>Graphs BFS/DFS</a></li><li><a href="../../../course/dsa/shortest-path/"><span class="num">17</span>Shortest Path</a></li><li><a href="../../../course/dsa/greedy/"><span class="num">18</span>Greedy</a></li><li><a href="../../../course/dsa/backtracking/"><span class="num">19</span>Backtracking</a></li><li><a href="../../../course/dsa/dynamic-programming/"><span class="num">20</span>Dynamic Programming</a></li><li><a href="../../../course/dsa/tries/" aria-current="page"><span class="num">21</span>Tries</a></li><li><a href="../../../course/dsa/bit-manipulation/"><span class="num">22</span>Bit Manipulation</a></li><li><a href="../../../course/dsa/interview-patterns/"><span class="num">23</span>Interview Patterns</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">DSA in Java</a> · Chapter 21 of 23</p>
+      <h1>Tries</h1>
+      <p class="lede">Insert words, tell a full word from a prefix, and count words under a prefix.</p>
+      <ul class="meta">
+        <li>15 min read</li>
+        <li><a class="tag" href="../../../search/?tag=trie">trie</a> <a class="tag" href="../../../search/?tag=prefix">prefix</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-a-tree-of-letters">1. A tree of letters</a><ol><li><a href="#hi-11-one-child-per-letter">1.1 One child per letter</a></li><li><a href="#hi-12-the-end-mark">1.2 The end mark</a></li></ol></li><li><a href="#hi-2-search-versus-prefix">2. Search versus prefix</a><ol><li><a href="#hi-21-the-word-must-end">2.1 The word must end</a></li><li><a href="#hi-22-a-prefix-can-stop-early">2.2 A prefix can stop early</a></li></ol></li><li><a href="#hi-3-count-under-a-prefix">3. Count under a prefix</a><ol><li><a href="#hi-31-walk-to-the-prefix">3.1 Walk to the prefix</a></li><li><a href="#hi-32-count-end-marks-below">3.2 Count end marks below</a></li></ol></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+<p>Trie ek tree hai jisme har kadam ek letter hai. Jo words shuru mein same letters rakhte hain, woh tree mein wahi raasta share karte hain. <code>cat</code> aur <code>car</code> dono <code>c</code> se <code>a</code> tak saath chalte hain. Uske baad <code>t</code> ek taraf jaata hai aur <code>r</code> doosri taraf. Alag-alag poori strings rakhne se yeh hissa do baar likhta. Trie use ek baar rakhta hai.</p>
+<p>Abhishek, aap trees dekh chuke ho. Wahan node ke left aur right hote the. Trie mein bachche <code>26</code> hain, kyunki is demo ki english letters <code>a</code> se <code>z</code> hain. Har node pe ek <code>end</code> mark hai. Mark true ho to us node pe ek poora word khatam hota hai. Mark false ho to wahan sirf prefix ka beech hai.</p>
+<p>Is chapter mein do sawal alag hain. Pehla: kya yeh poora word store hai? Doosra: kya yeh prefix kisi store word ki shuruaat hai? <code>ca</code> prefix hai, <code>cat</code> aur <code>car</code> uske neeche hain, lekin <code>ca</code> khud store nahi hai. <code>dog</code> pehli file mein hai hi nahi. Doosri file <code>cat</code>, <code>car</code>, aur <code>dog</code> daalti hai, phir prefix ke neeche words ki ginti karti hai. <code>ca</code> pe <code>2</code>, <code>d</code> pe <code>1</code>, <code>z</code> pe <code>0</code>.</p>
+<p>Code lowercase letters maanta hai. Index <code>word.charAt(i) - 'a'</code> hai. <code>a</code> ka index <code>0</code> hai, <code>b</code> ka <code>1</code>, <code>c</code> ka <code>2</code>. Capital letter is array mein seedha nahi jaata. Demos mein saare words chhote hain. Unhi pe walk karo.</p>
+<h2 id="hi-1-a-tree-of-letters"><a href="#hi-1-a-tree-of-letters">1. A tree of letters</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart ka search box prefix se product suggest kar sakta hai. Yeh Flipkart ka private trie nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart's could suggest products from a prefix. This is an analogy, not Flipkart's source code.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Shared prefix</p><p class="diagram__sub">Jaise Flipkart search box same shuruaat share kare</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>c</strong><span>shared</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>a</strong><span>shared</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Split</strong><span>t or r</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Saath chalo","line":"cat aur car dono c se a tak ek raasta hain"},{"title":"2. Alag ho jao","line":"t ek product hai aur r doosra product hai"}]</script></figure>
+<h3 id="hi-11-one-child-per-letter"><a href="#hi-11-one-child-per-letter">1.1 One child per letter</a></h3>
+<p><code>TrieNode</code> ke paas do cheezein hain. <code>TrieNode[] next = new TrieNode[26]</code> aur <code>boolean end</code>. Array ki har jagah shuru mein <code>null</code> hai. <code>null</code> ka matlab hai us letter ka bachcha abhi bana hi nahi. Jab pehli baar woh letter aata hai, code <code>new TrieNode()</code> karke us jagah rakh deta hai.</p>
+<p>Root khud kisi letter ka node nahi hai. Root khali shuruaat hai. Letter us edge pe hai jo root se bachche tak jaati hai. <code>c</code> ka matlab hai <code>next[2]</code>, kyunki <code>'c' - 'a'</code> ki value <code>2</code> hai. Aap node ke andar character store karte nahi dekhoge. Index hi letter hai.</p>
+<p>Insert ek walk hai. <code>cur</code> root se shuru hota hai. Word ke har character pe index nikalta hai. Agar <code>cur.next[c]</code> null hai, naya node banao. Phir <code>cur</code> us bachche pe move karo. Word khatam hote hi aap us letter pe khade ho jo word ka aakhri letter hai. <code>cat</code> pe walk <code>c</code>, phir <code>a</code>, phir <code>t</code> hai. Teen naye nodes bante hain jab tree khali ho.</p>
+<p><code>car</code> insert karte waqt <code>c</code> pe node pehle se hai, <code>a</code> pe bhi hai. Code unhe dobara nahi banata. <code>r</code> pe <code>a</code> ke neeche null milta hai, isliye naya node sirf <code>r</code> ke liye banta hai. Share hua hissa <code>c</code> aur <code>a</code> hai. Split <code>t</code> aur <code>r</code> pe hai. Yahi trie ka faayda hai. Common prefix ek raasta hai.</p>
+<p>Doosri file mein class ka naam <code>TNode2</code> hai. Fields wahi hain: <code>26</code> bachche aur <code>end</code>. Naam isliye alag hai taaki do demo files ek folder mein compile hon to helper class ki takkar na ho. Idea ek hai. Padhte waqt <code>TNode2</code> ko wahi letter-node samjho.</p>
+<h3 id="hi-12-the-end-mark"><a href="#hi-12-the-end-mark">1.2 The end mark</a></h3>
+<p><code>end</code> batata hai ki is node pe koi word khatam hua hai. Insert ke loop ke baad ek line hai: <code>cur.end = true</code>. Yeh line beech ke letters pe nahi chalti. Sirf us node pe chalti hai jahan word ka aakhri letter hai.</p>
+<p><code>cat</code> ke baad <code>t</code> wala node true hai. <code>c</code> wala node false rehta hai. <code>a</code> wala node bhi false rehta hai, kyunki humne word <code>ca</code> insert nahi kiya. <code>car</code> ke baad <code>r</code> wala node true ho jaata hai. <code>a</code> phir bhi false rehta hai. Do words share karte hain, dono ke end marks alag nodes pe hain.</p>
+<p>Tree ko words mein yahi socho.</p>
+<p>Root ke neeche <code>c</code>. <code>c</code> ke neeche <code>a</code>. <code>a</code> ke <code>end</code> false hai. <code>a</code> ke neeche <code>t</code>, <code>end</code> true, yeh <code>cat</code> hai. <code>a</code> ke neeche <code>r</code>, <code>end</code> true, yeh <code>car</code> hai.</p>
+<p>Beech ka false end mark baad mein kaam aata hai. Search poochega &quot;kya yahan word khatam hua tha?&quot; Prefix poochega &quot;kya yahan tak nodes mile?&quot; Dono sawal same walk se shuru hote hain aur aakhri line pe alag ho jaate hain. End mark wahi aakhri line hai.</p>
+<p>Agar baad mein koi word <code>ca</code> bhi insert ho, to wahi <code>a</code> wala node true ho jaayega. <code>cat</code> aur <code>car</code> uske neeche bane rahenge. Ek node pe end true hona uske bachchon ko nahi mitaata. Word aur uske lamba words saath reh sakte hain. Is demo mein <code>ca</code> insert nahi hua, isliye <code>a.end</code> false hai. Yeh baat agle section ka output samjhati hai.</p>
+<h2 id="hi-2-search-versus-prefix"><a href="#hi-2-search-versus-prefix">2. Search versus prefix</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart ka search box prefix se product suggest kar sakta hai. Yeh Flipkart ka private trie nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart's could suggest products from a prefix. This is an analogy, not Flipkart's source code.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Word or prefix</p><p class="diagram__sub">Jaise Flipkart poora naam aur prefix alag dekhe</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Path</strong><span>letters</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>End</strong><span>mark</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Suggest</strong><span>prefix</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Poora word","line":"cat pe end mark true hai, isliye search true hai"},{"title":"2. Sirf prefix","line":"ca ka path hai par end false hai, starts phir bhi true hai"}]</script></figure>
+<h3 id="hi-21-the-word-must-end"><a href="#hi-21-the-word-must-end">2.1 The word must end</a></h3>
+<p><code>search</code> poora word maangta hai. Walk insert jaisi hai, farq yeh hai ki missing child pe naya node nahi banta. <code>cur.next[c]</code> null ho to method turant <code>false</code> return karti hai. Word ka woh letter tree mein hai hi nahi.</p>
+<p>Agar har letter mil gaya, to loop khatam hoti hai aur method <code>cur.end</code> return karti hai. Path milna kaafi nahi. Aakhri node pe end mark true hona chahiye. <code>cat</code> pe <code>t</code> ka end true hai, isliye <code>search(root, &quot;cat&quot;)</code> ki value <code>true</code> hai.</p>
+<p><code>ca</code> pe walk safal hoti hai. <code>c</code> hai, <code>a</code> hai. Loop khatam. <code>a</code> ka end false hai, kyunki <code>ca</code> kabhi insert nahi hua. <code>search</code> <code>false</code> return karti hai. Path maujood hai aur word store nahi hai. Yeh do baatein saath reh sakti hain. Output ki doosri line yahi <code>false</code> hai.</p>
+<p><code>dog</code> pehli file mein insert nahi hua. Root ke <code>d</code> wale slot pe null hai. <code>starts</code> uspe <code>false</code> dega. <code>search</code> bhi null pe <code>false</code> deti, agar use call kiya jaata. Demo <code>search</code> ko <code>dog</code> nahi poochta. Woh <code>cat</code> aur <code>ca</code> poochta hai, taaki end mark ka farak dikhe.</p>
+<h3 id="hi-22-a-prefix-can-stop-early"><a href="#hi-22-a-prefix-can-stop-early">2.2 A prefix can stop early</a></h3>
+<p><code>starts</code> bhi har letter pe child dhundhti hai. Null mile to <code>false</code>. Farq aakhri line ka hai. Jab prefix ke saare letters mil jaayen, method <code>true</code> return karti hai. Woh <code>cur.end</code> nahi dekhti. Prefix ke liye path kaafi hai. Word wahan khatam hua ho, yeh zaroori nahi.</p>
+<p>Isliye <code>starts(root, &quot;ca&quot;)</code> ki value <code>true</code> hai. Wahi node jiska <code>search</code> ne <code>false</code> diya, prefix ke sawal pe <code>true</code> hai. <code>ca</code> kisi store word ki shuruaat hai. <code>cat</code> bhi usse aage jaata hai, <code>car</code> bhi. Prefix ko poora word hone ki zaroorat nahi.</p>
+<p><code>starts(root, &quot;dog&quot;)</code> <code>false</code> hai. <code>d</code> ka bachcha root pe hai hi nahi. Walk pehle letter pe ruk jaati hai. <code>dog</code> is file mein missing hai. <code>cat</code> aur <code>car</code> ke letters mein <code>d</code>, <code>o</code>, ya <code>g</code> ka raasta nahi bana.</p>
+<p><code>main</code> chaar lines print karti hai, isi order mein. <code>search(&quot;cat&quot;)</code> true. <code>search(&quot;ca&quot;)</code> false. <code>starts(&quot;ca&quot;)</code> true. <code>starts(&quot;dog&quot;)</code> false. Pehli aur teesri line path ke hone ki baat karti hain, alag sawal se. Doosri line end mark ki wajah se false hai. Chauthi line missing branch ki wajah se false hai.</p>
+<figure class="code"><figcaption><span>TrieDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> TrieNode {
+    TrieNode[] next = <span class="tok-k">new</span> TrieNode[<span class="tok-n">26</span>];
+    <span class="tok-k">boolean</span> end;
+}
+<span class="tok-k">public</span> <span class="tok-k">class</span> TrieDemo {
+    <span class="tok-k">static</span> <span class="tok-k">void</span> insert(TrieNode root, String word) {
+        TrieNode cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) cur.next[c] = <span class="tok-k">new</span> TrieNode();
+            cur = cur.next[c];
+        }
+        cur.end = <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> search(TrieNode root, String word) {
+        TrieNode cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+            cur = cur.next[c];
+        }
+        <span class="tok-k">return</span> cur.end;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> starts(TrieNode root, String prefix) {
+        TrieNode cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; prefix.length(); i++) {
+            <span class="tok-k">int</span> c = prefix.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+            cur = cur.next[c];
+        }
+        <span class="tok-k">return</span> <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// verified sample for this note</span>
+        TrieNode root = <span class="tok-k">new</span> TrieNode();
+        insert(root, <span class="tok-s">&quot;cat&quot;</span>);
+        insert(root, <span class="tok-s">&quot;car&quot;</span>);
+        System.out.println(search(root, <span class="tok-s">&quot;cat&quot;</span>));
+        System.out.println(search(root, <span class="tok-s">&quot;ca&quot;</span>));
+        System.out.println(starts(root, <span class="tok-s">&quot;ca&quot;</span>));
+        System.out.println(starts(root, <span class="tok-s">&quot;dog&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false
+true
+false</code></pre></figure>
+<p><code>TrieNode</code> public nahi hai. Public class <code>TrieDemo</code> hai, isliye file ka naam <code>TrieDemo.java</code> hai. Yeh wahi rule hai jo basics mein tha: file ka naam public class se milta hai. Helper class usi file mein reh sakti hai.</p>
+<p>Insert do baar chalti hai, pehle <code>cat</code>, phir <code>car</code>. Search aur starts usi root pe chalte hain. Naya root banaoge to tree khali ho jaayega. Demo ek hi root rakhta hai aur usi mein dono words daalta hai.</p>
+<h2 id="hi-3-count-under-a-prefix"><a href="#hi-3-count-under-a-prefix">3. Count under a prefix</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart ka search box prefix se product suggest kar sakta hai. Yeh Flipkart ka private trie nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart's could suggest products from a prefix. This is an analogy, not Flipkart's source code.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Suggestions under a prefix</p><p class="diagram__sub">Jaise Flipkart prefix ke neeche products gine</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>ca</strong><span>two</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>d</strong><span>one</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>z</strong><span>none</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. ca ke neeche","line":"cat aur car milte hain, ginti 2 hai"},{"title":"2. Missing letter","line":"z ka koi product nahi, ginti 0 hai"}]</script></figure>
+<h3 id="hi-31-walk-to-the-prefix"><a href="#hi-31-walk-to-the-prefix">3.1 Walk to the prefix</a></h3>
+<p>Doosri file teen words daalti hai: <code>cat</code>, <code>car</code>, <code>dog</code>. Ab tree mein do branches hain. <code>c</code> wali branch pe <code>cat</code> aur <code>car</code>. <code>d</code> wali branch pe <code>dog</code>. Root ke do bachche hain, index <code>2</code> pe <code>c</code> aur index <code>3</code> pe <code>d</code>.</p>
+<p><code>withPrefix</code> pehle prefix ke letters pe chalti hai, ginti se pehle. Har letter pe child null ho to method <code>0</code> return karti hai. Wahan se neeche koi word ho hi nahi sakta, kyunki prefix ka raasta toot chuka hai. <code>z</code> isi tarah <code>0</code> deta hai. <code>'z' - 'a'</code> index <code>25</code> hai. Root ke us slot pe null hai. <code>countEnds</code> call hi nahi hoti.</p>
+<p><code>ca</code> pe walk do kadam chalti hai. <code>c</code> milta hai, <code>a</code> milta hai. <code>cur</code> ab <code>a</code> wale node pe hai. Yahan se method <code>countEnds(cur)</code> call karti hai. Prefix khud ek word ho ya na ho, ginti us node se shuru hoti hai jo walk ke end pe hai.</p>
+<p><code>d</code> pe walk ek kadam hai. <code>cur</code> <code>d</code> wale node pe hai. <code>dog</code> uske neeche hai. <code>do</code> ya <code>dog</code> ko poora walk kiye bina bhi <code>d</code> se neeche ka count nikal sakta hai, kyunki count method bachchon ko khud dekhegi.</p>
+<p>Agar prefix <code>cat</code> ho, to walk <code>t</code> tak jaayegi. <code>t</code> ka end true hai aur uske neeche koi aur word nahi. Count <code>1</code> hoga. Demo yeh prefix print nahi karta. <code>ca</code>, <code>d</code>, aur <code>z</code> print hote hain. Unki values <code>2</code>, <code>1</code>, aur <code>0</code> hain.</p>
+<h3 id="hi-32-count-end-marks-below"><a href="#hi-32-count-end-marks-below">3.2 Count end marks below</a></h3>
+<p><code>countEnds</code> recursion hai. Argument null ho to <code>0</code>. Warna shuruaat <code>n.end</code> se hoti hai. End true ho to <code>1</code>, false ho to <code>0</code>. Phir har child pe <code>countEnds</code> judta hai. <code>for (TNode2 child : n.next)</code> saare <code>26</code> slots dekhta hai. Null child <code>0</code> dekar wapas aa jaata hai. Asli nodes apna end aur apne bachche jodte hain.</p>
+<p><code>ca</code> wala node <code>a</code> hai. Uske <code>end</code> false hai, shuruaat <code>0</code>. Bachchon mein <code>t</code> hai aur <code>r</code> hai. <code>t</code> ka end true hai, uske bachche null hain, isliye <code>t</code> se <code>1</code> aata hai. <code>r</code> se bhi <code>1</code> aata hai. Jod <code>2</code> hai. Yeh <code>cat</code> aur <code>car</code> hain. <code>dog</code> is node ke neeche nahi hai, isliye woh is count mein nahi aata.</p>
+<p><code>d</code> wala node ka end false hai. Uske neeche <code>o</code> hai, <code>o</code> ke neeche <code>g</code> hai, <code>g</code> ka end true hai. Jod <code>1</code> hai. Sirf <code>dog</code>. <code>d</code> khud store word nahi hai. Count phir bhi <code>1</code> hai, kyunki neeche ek end mark hai. Prefix ka node khud true ho, to woh <code>1</code> bhi issi shuruaat mein jud jaata. Is demo mein <code>d</code> false hai, isliye woh extra <code>1</code> nahi judta.</p>
+<p><code>z</code> pe ginti hoti hi nahi. Walk <code>0</code> return kar chuki hoti hai. Teen prints isi order mein hain: <code>ca</code> ka <code>2</code>, <code>d</code> ka <code>1</code>, <code>z</code> ka <code>0</code>.</p>
+<figure class="code"><figcaption><span>PrefixCount.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> TNode2 {
+    TNode2[] next = <span class="tok-k">new</span> TNode2[<span class="tok-n">26</span>];
+    <span class="tok-k">boolean</span> end;
+}
+<span class="tok-k">public</span> <span class="tok-k">class</span> PrefixCount {
+    <span class="tok-k">static</span> <span class="tok-k">void</span> insert(TNode2 root, String word) {
+        TNode2 cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) cur.next[c] = <span class="tok-k">new</span> TNode2();
+            cur = cur.next[c];
+        }
+        cur.end = <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> countEnds(TNode2 n) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> c = n.end ? <span class="tok-n">1</span> : <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (TNode2 child : n.next) c += countEnds(child);
+        <span class="tok-k">return</span> c;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> withPrefix(TNode2 root, String prefix) {
+        TNode2 cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; prefix.length(); i++) {
+            <span class="tok-k">int</span> c = prefix.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-n">0</span>;
+            cur = cur.next[c];
+        }
+        <span class="tok-k">return</span> countEnds(cur);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// count stored words that start with a prefix</span>
+        TNode2 root = <span class="tok-k">new</span> TNode2();
+        insert(root, <span class="tok-s">&quot;cat&quot;</span>);
+        insert(root, <span class="tok-s">&quot;car&quot;</span>);
+        insert(root, <span class="tok-s">&quot;dog&quot;</span>);
+        System.out.println(withPrefix(root, <span class="tok-s">&quot;ca&quot;</span>));
+        System.out.println(withPrefix(root, <span class="tok-s">&quot;d&quot;</span>));
+        System.out.println(withPrefix(root, <span class="tok-s">&quot;z&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+1
+0</code></pre></figure>
+<p><code>countEnds</code> us node ko bhi ginti hai jispe aap khade ho, agar uska <code>end</code> true ho. Sirf neeche ke bachche nahi. Isi wajah se ek poora word, jo prefix ke barabar ho, count mein aata hai. <code>ca</code> insert hota to <code>a.end</code> true hota aur <code>ca</code> ka count <code>3</code> ho jaata: <code>ca</code>, <code>cat</code>, <code>car</code>. Abhi <code>ca</code> store nahi hai, isliye <code>2</code> hai.</p>
+<blockquote><p>Yaad rakho: end mark poora word batata hai. Prefix ke liye path kaafi hai. Count us node se neeche jitne end true hain, unki ginti hai, us node ka apna end bhi shamil karke.</p></blockquote>
+<p>Do files ko saath yaad rakho. Pehli file <code>ca</code> ko search mein false aur starts mein true dikhati hai. Doosri file usi <code>ca</code> ke neeche do words ki ginti karti hai. Teeno sawal teen methods hain: <code>search</code>, <code>starts</code>, <code>withPrefix</code>. Insert sabka common pehla kadam hai.</p>
+<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<ol><li><code>cat</code> aur <code>car</code> trie mein kaun sa hissa share karte hain, aur kaun se nodes pe <code>end</code> true hota hai?</li><li><code>'c' - 'a'</code> index <code>2</code> kyun hai? <code>a</code> ka index kya hota hai?</li><li><code>search(&quot;ca&quot;)</code> false kyun hai jab <code>c</code> aur <code>a</code> dono nodes maujood hain?</li><li><code>starts(&quot;ca&quot;)</code> true kyun hai, aur <code>starts(&quot;dog&quot;)</code> pehli file mein false kyun hai?</li><li>PrefixCount kin teen words ko insert karti hai? <code>ca</code>, <code>d</code>, aur <code>z</code> ki ginti kya hai?</li><li><code>countEnds</code> null node pe kya karti hai, aur <code>end == false</code> wale node pe shuruaat kis number se hoti hai?</li><li>Agar word <code>ca</code> bhi insert ho jaye, to prefix <code>ca</code> ki ginti <code>2</code> se badal kar kya ho jaayegi, aur kyun?</li></ol>
+<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
+<p>Paper pe ek trie banao jisme <code>cat</code>, <code>car</code>, aur <code>dog</code> insert ho chuke hon. Root se har letter likho. Jin nodes pe <code>end</code> true ho, unke paas <code>end</code> likh do. <code>c</code>, <code>a</code>, <code>d</code>, aur <code>o</code> pe end false hai. <code>t</code>, <code>r</code>, aur <code>g</code> pe end true hai. Drawing mein <code>a</code> ke do bachche dikhne chahiye, <code>t</code> aur <code>r</code>.</p>
+<p>Us drawing se chaar jawab likho, code chalaye bina. <code>search(&quot;car&quot;)</code> kya dega? <code>search(&quot;do&quot;)</code> kya dega? <code>starts(&quot;do&quot;)</code> kya dega? <code>withPrefix(&quot;c&quot;)</code> kitna dega, aur <code>withPrefix(&quot;do&quot;)</code> kitna dega? Har jawab ke saath ek sentence likho: path kahan tak mili, aur end mark ne faisla badla ya nahi. <code>z</code> jaisa missing letter ho to pehli missing index pe <code>0</code> ya <code>false</code> likho, recursion se pehle. Nayi Java file mat banana. Drawing aur paanch sentences kaafi hain.</p>
+<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="hi-q1"><summary>Trie mein letter node ke andar store hota hai ya edge pe?</summary><div class="qa__a prose"><p>Is code mein node ke andar character ka field nahi hai. <code>next</code> array ka index hi letter hai. <code>0</code> ka matlab <code>a</code> hai, <code>2</code> ka matlab <code>c</code> hai. Root kisi letter pe nahi khada. Root se jo slot bhara hai, woh pehla letter hai.</p>
+<p>Insert us index pe null dekhe to naya node banati hai, phir <code>cur</code> wahan chala jaata hai. Do words ka common prefix same nodes pe chalta hai. <code>car</code> aane pe <code>c</code> aur <code>a</code> dobara nahi bante. Sirf <code>r</code> naya banta hai. Interview mein array of 26 ko &quot;ek bachcha har letter&quot; kaho.</p></div></details>
+<details class="qa" id="hi-q2"><summary>End mark aur path mein farak kya hai?</summary><div class="qa__a prose"><p>Path ka matlab hai letters ke nodes ek ke baad ek mile. <code>ca</code> ka path <code>cat</code> aur <code>car</code> ki wajah se maujood hai. End mark ka matlab hai is node pe insert ne word khatam kiya tha. <code>a</code> pe mark false hai, kyunki <code>ca</code> insert nahi hua. <code>t</code> pe mark true hai, kyunki <code>cat</code> wahan khatam hua.</p>
+<p><code>search</code> path ke baad mark return karti hai. Dono hon to true. Path ho aur mark na ho to false. <code>starts</code> mark dekhti hi nahi. Path poora mil gaya to true. Isliye same <code>ca</code> search mein false hai aur starts mein true hai.</p></div></details>
+<details class="qa" id="hi-q3"><summary>search(&quot;dog&quot;) aur starts(&quot;dog&quot;) pehli file mein dono false kyun honge?</summary><div class="qa__a prose"><p>Pehli file sirf <code>cat</code> aur <code>car</code> daalti hai. Root pe <code>d</code> ka slot null rehta hai. Dono methods pehle letter pe hi null dekhti hain. Null pe woh naya node nahi banati. Insert hi nodes banati hai.</p>
+<p>Dono ka return <code>false</code> hai, lekin yeh <code>ca</code> wala false nahi hai. <code>ca</code> pe path milti hai aur end false hota hai, woh sirf search ka case hai. <code>dog</code> pe path hi nahi milti. Missing branch aur missing end mark alag reasons hain. Output mein <code>starts(&quot;dog&quot;)</code> wahi missing branch dikhata hai.</p></div></details>
+<details class="qa" id="hi-q4"><summary>Prefix ke neeche count kaise nikalti hai?</summary><div class="qa__a prose"><p>Pehle <code>withPrefix</code> prefix ke letters pe chalti hai. Beech mein null mile to <code>0</code>, kyunki us prefix ka koi word hai hi nahi. <code>z</code> yahi karta hai. Letters mil jaayen to <code>cur</code> us aakhri prefix node pe hai.</p>
+<p><code>countEnds</code> us node se recursion karti hai. Apna <code>end</code> true ho to <code>1</code>, warna <code>0</code>. Phir har bachche ka count judta hai. <code>ca</code> pe <code>a</code> ka end false hai, <code>t</code> aur <code>r</code> dono true hain, jod <code>2</code> hai. <code>d</code> pe <code>dog</code> ka <code>g</code> true hai, jod <code>1</code> hai. Null bachche <code>0</code> dekar khatam ho jaate hain.</p></div></details>
+<details class="qa" id="hi-q5"><summary>Agar prefix khud ek stored word ho to count mein aayega?</summary><div class="qa__a prose"><p>Haan. <code>countEnds</code> pehli line mein usi node ka <code>end</code> dekhti hai jispe walk ruki hai. <code>a.end</code> true hota to <code>ca</code> ka count <code>1</code> se shuru hota, phir <code>cat</code> aur <code>car</code> judte. Kul <code>3</code> hota.</p>
+<p>Is demo mein <code>ca</code> insert nahi hua, isliye shuruaat <code>0</code> hai aur neeche se <code>2</code> aata hai. Rule yaad rakho: prefix wala node bhi ek possible word hai. Use sirf bachchon tak mat gino. Code ki pehli line <code>n.end ? 1 : 0</code> yahi kaam karti hai.</p></div></details>
+<details class="qa" id="hi-q6"><summary>Yeh trie capital letters ya unicode kyun assume nahi karta?</summary><div class="qa__a prose"><p>Index <code>char - 'a'</code> tab sahi hai jab character <code>a</code> se <code>z</code> ke beech ho. <code>c</code> se <code>a</code> ghatao to <code>2</code>, jo array ke andar hai. Capital <code>C</code> ka code chhota hai. Ghataane pe index negative ho sakta hai, aur array uspe toot jaati hai.</p>
+<p>Demo ke words <code>cat</code>, <code>car</code>, aur <code>dog</code> hain. Unpe index safe hai. Bada character set chahiye ho to <code>26</code> wala array badalna padega. Is chapter ka kaam woh nahi hai. Yahan end mark, prefix, aur count dekhna hai. Letters lowercase rakho, phir walk haath se chala sakte ho.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../dynamic-programming/"><span>Pichla</span><strong>Dynamic Programming</strong></a><a class="pager__next" href="../bit-manipulation/"><span>Agla</span><strong>Bit Manipulation</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">DSA in Java</a> · Chapter 21 of 23</p>
+      <h1>Tries</h1>
+      <p class="lede">Insert words, tell a full word from a prefix, and count words under a prefix.</p>
+      <ul class="meta">
+        <li>16 min read</li>
+        <li><a class="tag" href="../../../search/?tag=trie">trie</a> <a class="tag" href="../../../search/?tag=prefix">prefix</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-a-tree-of-letters">1. A tree of letters</a><ol><li><a href="#en-11-one-child-per-letter">1.1 One child per letter</a></li><li><a href="#en-12-the-end-mark">1.2 The end mark</a></li></ol></li><li><a href="#en-2-search-versus-prefix">2. Search versus prefix</a><ol><li><a href="#en-21-the-word-must-end">2.1 The word must end</a></li><li><a href="#en-22-a-prefix-can-stop-early">2.2 A prefix can stop early</a></li></ol></li><li><a href="#en-3-count-under-a-prefix">3. Count under a prefix</a><ol><li><a href="#en-31-walk-to-the-prefix">3.1 Walk to the prefix</a></li><li><a href="#en-32-count-end-marks-below">3.2 Count end marks below</a></li></ol></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+<p>A trie is a tree in which every step is one letter. Words that start with the same letters share that path in the tree. <code>cat</code> and <code>car</code> walk together from <code>c</code> through <code>a</code>. After that, <code>t</code> goes one way and <code>r</code> goes the other. If you stored the full strings separately, that shared part would be written twice. A trie keeps it once.</p>
+<p>Abhishek, you have already seen trees. There a node had a left child and a right child. In this trie a node has <code>26</code> children, because the English letters in this demo run from <code>a</code> to <code>z</code>. Each node has an <code>end</code> mark. If the mark is true, a whole word ends on that node. If the mark is false, that place is only the middle of a prefix.</p>
+<p>This chapter separates two questions. First: is this whole word stored? Second: is this prefix the start of some stored word? <code>ca</code> is a prefix. <code>cat</code> and <code>car</code> sit under it, but <code>ca</code> itself is not stored. <code>dog</code> is not in the first file at all. The second file inserts <code>cat</code>, <code>car</code>, and <code>dog</code>, then counts the words under a prefix. At <code>ca</code> the count is <code>2</code>, at <code>d</code> it is <code>1</code>, and at <code>z</code> it is <code>0</code>.</p>
+<p>The code expects lowercase letters. The index is <code>word.charAt(i) - 'a'</code>. The index of <code>a</code> is <code>0</code>, the index of <code>b</code> is <code>1</code>, and the index of <code>c</code> is <code>2</code>. A capital letter does not land directly in this array. Every word in the demos is lowercase. Walk those words.</p>
+<h2 id="en-1-a-tree-of-letters"><a href="#en-1-a-tree-of-letters">1. A tree of letters</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart ka search box prefix se product suggest kar sakta hai. Yeh Flipkart ka private trie nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart's could suggest products from a prefix. This is an analogy, not Flipkart's source code.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Shared prefix</p><p class="diagram__sub">Like Flipkart sharing the start of a search</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>c</strong><span>shared</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>a</strong><span>shared</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Split</strong><span>t or r</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Walk together","line":"cat and car share one path from c through a"},{"title":"2. Split","line":"t is one product and r is another product"}]</script></figure>
+<h3 id="en-11-one-child-per-letter"><a href="#en-11-one-child-per-letter">1.1 One child per letter</a></h3>
+<p>A <code>TrieNode</code> has two things. <code>TrieNode[] next = new TrieNode[26]</code> and <code>boolean end</code>. Every slot of the array starts as <code>null</code>. <code>null</code> means the child for that letter has not been built yet. The first time that letter arrives, the code builds <code>new TrieNode()</code> and stores it in that slot.</p>
+<p>The root itself is not the node of any letter. The root is only the start. The letter lives on the edge that goes from the root to a child. <code>c</code> means <code>next[2]</code>, because the value of <code>'c' - 'a'</code> is <code>2</code>. You will not see a character stored inside the node. The index is the letter.</p>
+<p>Insert is a walk. <code>cur</code> starts at the root. For each character of the word, an index is computed. If <code>cur.next[c]</code> is null, build a new node. Then move <code>cur</code> onto that child. When the word ends, you are standing on the letter that is the last letter of the word. For <code>cat</code> the walk is <code>c</code>, then <code>a</code>, then <code>t</code>. Three new nodes are built when the tree is empty.</p>
+<p>While inserting <code>car</code>, the node at <code>c</code> already exists, and the node at <code>a</code> already exists. The code does not build them again. Under <code>a</code>, the slot for <code>r</code> is null, so a new node is built only for <code>r</code>. The shared part is <code>c</code> and <code>a</code>. The split is at <code>t</code> and <code>r</code>. That is the benefit of a trie. A common prefix is one path.</p>
+<p>In the second file the class name is <code>TNode2</code>. The fields are the same: <code>26</code> children and <code>end</code>. The name is different so that two demo files can compile in one folder without a clash of helper classes. The idea is one idea. While you read, treat <code>TNode2</code> as the same letter node.</p>
+<h3 id="en-12-the-end-mark"><a href="#en-12-the-end-mark">1.2 The end mark</a></h3>
+<p><code>end</code> says that some word finished on this node. After the insert loop there is one line: <code>cur.end = true</code>. This line does not run on the letters in the middle. It runs only on the node where the last letter of the word is.</p>
+<p>After <code>cat</code>, the node for <code>t</code> is true. The node for <code>c</code> stays false. The node for <code>a</code> also stays false, because we did not insert the word <code>ca</code>. After <code>car</code>, the node for <code>r</code> becomes true. <code>a</code> is still false. Two words share a path, and their end marks sit on different nodes.</p>
+<p>Think of the tree as words in this shape.</p>
+<p>Under the root is <code>c</code>. Under <code>c</code> is <code>a</code>. The <code>end</code> of <code>a</code> is false. Under <code>a</code> is <code>t</code>, with <code>end</code> true, and that is <code>cat</code>. Under <code>a</code> is <code>r</code>, with <code>end</code> true, and that is <code>car</code>.</p>
+<p>The false end mark in the middle is useful later. Search will ask &quot;did a word end here?&quot; A prefix question will ask &quot;did the nodes exist up to here?&quot; Both questions start with the same walk and split on the last line. The end mark is that last line.</p>
+<p>If a word <code>ca</code> is inserted later, that same node for <code>a</code> becomes true. <code>cat</code> and <code>car</code> remain under it. An end mark of true on one node does not erase its children. A word and the longer words under it can live together. In this demo <code>ca</code> was not inserted, so <code>a.end</code> is false. That fact explains the output of the next section.</p>
+<h2 id="en-2-search-versus-prefix"><a href="#en-2-search-versus-prefix">2. Search versus prefix</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart ka search box prefix se product suggest kar sakta hai. Yeh Flipkart ka private trie nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart's could suggest products from a prefix. This is an analogy, not Flipkart's source code.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Word or prefix</p><p class="diagram__sub">Like Flipkart telling a full name from a prefix</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Path</strong><span>letters</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>End</strong><span>mark</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Suggest</strong><span>prefix</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Full word","line":"The end mark on cat is true, so search is true"},{"title":"2. Prefix only","line":"The path for ca exists but the end mark is false, and starts is still true"}]</script></figure>
+<h3 id="en-21-the-word-must-end"><a href="#en-21-the-word-must-end">2.1 The word must end</a></h3>
+<p><code>search</code> asks for a whole word. The walk is like insert, with this difference: a missing child does not build a new node. If <code>cur.next[c]</code> is null, the method returns <code>false</code> at once. That letter of the word is not in the tree.</p>
+<p>If every letter is found, the loop ends and the method returns <code>cur.end</code>. Finding the path is not enough. The end mark on the last node must be true. On <code>cat</code> the end of <code>t</code> is true, so the value of <code>search(root, &quot;cat&quot;)</code> is <code>true</code>.</p>
+<p>On <code>ca</code> the walk succeeds. <code>c</code> exists, and <code>a</code> exists. The loop ends. The end of <code>a</code> is false, because <code>ca</code> was never inserted. <code>search</code> returns <code>false</code>. The path exists and the word is not stored. Those two facts can sit together. The second line of the output is this <code>false</code>.</p>
+<p><code>dog</code> was not inserted in the first file. The slot for <code>d</code> on the root is null. <code>starts</code> will give <code>false</code> there. <code>search</code> would also give <code>false</code> on null, if it were called. The demo does not ask <code>search</code> about <code>dog</code>. It asks about <code>cat</code> and <code>ca</code>, so the difference of the end mark is visible.</p>
+<h3 id="en-22-a-prefix-can-stop-early"><a href="#en-22-a-prefix-can-stop-early">2.2 A prefix can stop early</a></h3>
+<p><code>starts</code> also looks for a child on each letter. If it finds null, it returns <code>false</code>. The difference is the last line. When every letter of the prefix has been found, the method returns <code>true</code>. It does not look at <code>cur.end</code>. For a prefix, the path is enough. The word does not have to end there.</p>
+<p>That is why the value of <code>starts(root, &quot;ca&quot;)</code> is <code>true</code>. The same node whose <code>search</code> returned <code>false</code> is <code>true</code> for the prefix question. <code>ca</code> is the start of some stored word. <code>cat</code> goes further from it, and <code>car</code> does too. A prefix does not have to be a whole word.</p>
+<p><code>starts(root, &quot;dog&quot;)</code> is <code>false</code>. There is no child for <code>d</code> on the root. The walk stops on the first letter. <code>dog</code> is missing from this file. The letters of <code>cat</code> and <code>car</code> never built a path for <code>d</code>, <code>o</code>, or <code>g</code>.</p>
+<p><code>main</code> prints four lines, in this order. <code>search(&quot;cat&quot;)</code> is true. <code>search(&quot;ca&quot;)</code> is false. <code>starts(&quot;ca&quot;)</code> is true. <code>starts(&quot;dog&quot;)</code> is false. The first line and the third line talk about a path existing, from different questions. The second line is false because of the end mark. The fourth line is false because of a missing branch.</p>
+<figure class="code"><figcaption><span>TrieDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> TrieNode {
+    TrieNode[] next = <span class="tok-k">new</span> TrieNode[<span class="tok-n">26</span>];
+    <span class="tok-k">boolean</span> end;
+}
+<span class="tok-k">public</span> <span class="tok-k">class</span> TrieDemo {
+    <span class="tok-k">static</span> <span class="tok-k">void</span> insert(TrieNode root, String word) {
+        TrieNode cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) cur.next[c] = <span class="tok-k">new</span> TrieNode();
+            cur = cur.next[c];
+        }
+        cur.end = <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> search(TrieNode root, String word) {
+        TrieNode cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+            cur = cur.next[c];
+        }
+        <span class="tok-k">return</span> cur.end;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> starts(TrieNode root, String prefix) {
+        TrieNode cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; prefix.length(); i++) {
+            <span class="tok-k">int</span> c = prefix.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+            cur = cur.next[c];
+        }
+        <span class="tok-k">return</span> <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// verified sample for this note</span>
+        TrieNode root = <span class="tok-k">new</span> TrieNode();
+        insert(root, <span class="tok-s">&quot;cat&quot;</span>);
+        insert(root, <span class="tok-s">&quot;car&quot;</span>);
+        System.out.println(search(root, <span class="tok-s">&quot;cat&quot;</span>));
+        System.out.println(search(root, <span class="tok-s">&quot;ca&quot;</span>));
+        System.out.println(starts(root, <span class="tok-s">&quot;ca&quot;</span>));
+        System.out.println(starts(root, <span class="tok-s">&quot;dog&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false
+true
+false</code></pre></figure>
+<p><code>TrieNode</code> is not public. The public class is <code>TrieDemo</code>, so the file name is <code>TrieDemo.java</code>. This is the same rule from the basics chapter: the file name matches the public class. A helper class can stay in the same file.</p>
+<p>Insert runs twice, first <code>cat</code>, then <code>car</code>. Search and starts run on that same root. If you build a new root, the tree becomes empty. The demo keeps one root and puts both words into it.</p>
+<h2 id="en-3-count-under-a-prefix"><a href="#en-3-count-under-a-prefix">3. Count under a prefix</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart ka search box prefix se product suggest kar sakta hai. Yeh Flipkart ka private trie nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart's could suggest products from a prefix. This is an analogy, not Flipkart's source code.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Suggestions under a prefix</p><p class="diagram__sub">Like Flipkart counting products under a prefix</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>ca</strong><span>two</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>d</strong><span>one</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>z</strong><span>none</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Under ca","line":"cat and car are found, and the count is 2"},{"title":"2. Missing letter","line":"z has no product, and the count is 0"}]</script></figure>
+<h3 id="en-31-walk-to-the-prefix"><a href="#en-31-walk-to-the-prefix">3.1 Walk to the prefix</a></h3>
+<p>The second file inserts three words: <code>cat</code>, <code>car</code>, and <code>dog</code>. The tree now has two branches. The <code>c</code> branch holds <code>cat</code> and <code>car</code>. The <code>d</code> branch holds <code>dog</code>. The root has two children, <code>c</code> at index <code>2</code> and <code>d</code> at index <code>3</code>.</p>
+<p><code>withPrefix</code> first walks the letters of the prefix, before any count. If a child is null on any letter, the method returns <code>0</code>. No word can exist below that point, because the path of the prefix has already broken. <code>z</code> returns <code>0</code> in that same way. The index of <code>'z' - 'a'</code> is <code>25</code>. The slot on the root is null. <code>countEnds</code> is never called.</p>
+<p>On <code>ca</code> the walk takes two steps. <code>c</code> is found, and <code>a</code> is found. <code>cur</code> is now on the node for <code>a</code>. From here the method calls <code>countEnds(cur)</code>. Whether the prefix itself is a word or not, the count starts at the node where the walk ended.</p>
+<p>On <code>d</code> the walk is one step. <code>cur</code> is on the node for <code>d</code>. <code>dog</code> is under it. Even without walking all the way through <code>do</code> or <code>dog</code>, the count under <code>d</code> can be found, because the count method looks at the children itself.</p>
+<p>If the prefix were <code>cat</code>, the walk would go as far as <code>t</code>. The end of <code>t</code> is true and there is no other word under it. The count would be <code>1</code>. The demo does not print this prefix. It prints <code>ca</code>, <code>d</code>, and <code>z</code>. Their values are <code>2</code>, <code>1</code>, and <code>0</code>.</p>
+<h3 id="en-32-count-end-marks-below"><a href="#en-32-count-end-marks-below">3.2 Count end marks below</a></h3>
+<p><code>countEnds</code> is recursion. If the argument is null, it returns <code>0</code>. Otherwise it starts from <code>n.end</code>. If end is true, that is <code>1</code>. If end is false, that is <code>0</code>. Then <code>countEnds</code> is added for every child. <code>for (TNode2 child : n.next)</code> looks at all <code>26</code> slots. A null child returns <code>0</code> and comes back. Real nodes add their own end and their own children.</p>
+<p>The node for <code>ca</code> is <code>a</code>. Its <code>end</code> is false, so the start is <code>0</code>. Among the children are <code>t</code> and <code>r</code>. The end of <code>t</code> is true, and its children are null, so <code>1</code> comes from <code>t</code>. <code>1</code> also comes from <code>r</code>. The sum is <code>2</code>. These are <code>cat</code> and <code>car</code>. <code>dog</code> is not under this node, so it is not in this count.</p>
+<p>The end of the node for <code>d</code> is false. Under it is <code>o</code>, under <code>o</code> is <code>g</code>, and the end of <code>g</code> is true. The sum is <code>1</code>. Only <code>dog</code>. <code>d</code> itself is not a stored word. The count is still <code>1</code>, because there is an end mark below. If the prefix node itself were true, that <code>1</code> would be added in this same start. In this demo <code>d</code> is false, so that extra <code>1</code> is not added.</p>
+<p>On <code>z</code> the count never happens. The walk has already returned <code>0</code>. The three prints are in this order: <code>2</code> for <code>ca</code>, <code>1</code> for <code>d</code>, and <code>0</code> for <code>z</code>.</p>
+<figure class="code"><figcaption><span>PrefixCount.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> TNode2 {
+    TNode2[] next = <span class="tok-k">new</span> TNode2[<span class="tok-n">26</span>];
+    <span class="tok-k">boolean</span> end;
+}
+<span class="tok-k">public</span> <span class="tok-k">class</span> PrefixCount {
+    <span class="tok-k">static</span> <span class="tok-k">void</span> insert(TNode2 root, String word) {
+        TNode2 cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) cur.next[c] = <span class="tok-k">new</span> TNode2();
+            cur = cur.next[c];
+        }
+        cur.end = <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> countEnds(TNode2 n) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> c = n.end ? <span class="tok-n">1</span> : <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (TNode2 child : n.next) c += countEnds(child);
+        <span class="tok-k">return</span> c;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> withPrefix(TNode2 root, String prefix) {
+        TNode2 cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; prefix.length(); i++) {
+            <span class="tok-k">int</span> c = prefix.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-n">0</span>;
+            cur = cur.next[c];
+        }
+        <span class="tok-k">return</span> countEnds(cur);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// count stored words that start with a prefix</span>
+        TNode2 root = <span class="tok-k">new</span> TNode2();
+        insert(root, <span class="tok-s">&quot;cat&quot;</span>);
+        insert(root, <span class="tok-s">&quot;car&quot;</span>);
+        insert(root, <span class="tok-s">&quot;dog&quot;</span>);
+        System.out.println(withPrefix(root, <span class="tok-s">&quot;ca&quot;</span>));
+        System.out.println(withPrefix(root, <span class="tok-s">&quot;d&quot;</span>));
+        System.out.println(withPrefix(root, <span class="tok-s">&quot;z&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+1
+0</code></pre></figure>
+<p><code>countEnds</code> also counts the node you are standing on, if its <code>end</code> is true. It is not only the children below. That is why a whole word that equals the prefix is included in the count. If <code>ca</code> were inserted, <code>a.end</code> would be true and the count for <code>ca</code> would become <code>3</code>: <code>ca</code>, <code>cat</code>, and <code>car</code>. Right now <code>ca</code> is not stored, so the count is <code>2</code>.</p>
+<blockquote><p>Remember this: the end mark says a whole word. For a prefix, the path is enough. The count is how many end marks are true from that node downward, including that node's own end.</p></blockquote>
+<p>Keep both files together. The first file shows <code>ca</code> as false in search and true in starts. The second file counts the two words under that same <code>ca</code>. The three questions are three methods: <code>search</code>, <code>starts</code>, and <code>withPrefix</code>. Insert is the shared first step of all of them.</p>
+<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<ol><li>Which part do <code>cat</code> and <code>car</code> share in the trie, and on which nodes is <code>end</code> true?</li><li>Why is the index of <code>'c' - 'a'</code> equal to <code>2</code>? What is the index of <code>a</code>?</li><li>Why is <code>search(&quot;ca&quot;)</code> false when the nodes for both <code>c</code> and <code>a</code> exist?</li><li>Why is <code>starts(&quot;ca&quot;)</code> true, and why is <code>starts(&quot;dog&quot;)</code> false in the first file?</li><li>Which three words does PrefixCount insert? What are the counts for <code>ca</code>, <code>d</code>, and <code>z</code>?</li><li>What does <code>countEnds</code> do on a null node, and which number does a node with <code>end == false</code> start from?</li><li>If the word <code>ca</code> is also inserted, what does the count for the prefix <code>ca</code> change from <code>2</code> into, and why?</li></ol>
+<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
+<p>On paper, draw a trie in which <code>cat</code>, <code>car</code>, and <code>dog</code> have been inserted. Write every letter from the root. Next to the nodes where <code>end</code> is true, write <code>end</code>. On <code>c</code>, <code>a</code>, <code>d</code>, and <code>o</code> the end is false. On <code>t</code>, <code>r</code>, and <code>g</code> the end is true. The drawing should show two children under <code>a</code>: <code>t</code> and <code>r</code>.</p>
+<p>From that drawing, write four answers without running the code. What does <code>search(&quot;car&quot;)</code> return? What does <code>search(&quot;do&quot;)</code> return? What does <code>starts(&quot;do&quot;)</code> return? What does <code>withPrefix(&quot;c&quot;)</code> return, and what does <code>withPrefix(&quot;do&quot;)</code> return? With each answer, write one sentence: how far the path was found, and whether the end mark changed the decision. If a letter is missing, the way <code>z</code> is missing, write <code>0</code> or <code>false</code> at the first missing index, before any recursion. Do not build a new Java file. The drawing and five sentences are enough.</p>
+<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="en-q1"><summary>In a trie, is the letter stored inside the node or on the edge?</summary><div class="qa__a prose"><p>In this code there is no character field inside the node. The index of the <code>next</code> array is the letter. <code>0</code> means <code>a</code>, and <code>2</code> means <code>c</code>. The root does not stand on a letter. The filled slot from the root is the first letter.</p>
+<p>When insert sees null at that index, it builds a new node, then <code>cur</code> moves there. The common prefix of two words walks on the same nodes. When <code>car</code> arrives, <code>c</code> and <code>a</code> are not built again. Only <code>r</code> is new. In an interview, call an array of 26 &quot;one child for each letter.&quot;</p></div></details>
+<details class="qa" id="en-q2"><summary>What is the difference between the end mark and the path?</summary><div class="qa__a prose"><p>A path means the nodes for the letters were found one after another. The path for <code>ca</code> exists because of <code>cat</code> and <code>car</code>. The end mark means insert finished a word on this node. The mark on <code>a</code> is false, because <code>ca</code> was not inserted. The mark on <code>t</code> is true, because <code>cat</code> ended there.</p>
+<p><code>search</code> returns the mark after the path. If both are present, the result is true. If the path exists and the mark does not, the result is false. <code>starts</code> does not look at the mark. If the whole path was found, the result is true. That is why the same <code>ca</code> is false in search and true in starts.</p></div></details>
+<details class="qa" id="en-q3"><summary>Why would search(&quot;dog&quot;) and starts(&quot;dog&quot;) both be false in the first file?</summary><div class="qa__a prose"><p>The first file inserts only <code>cat</code> and <code>car</code>. The slot for <code>d</code> on the root stays null. Both methods see null on the first letter. On null they do not build a new node. Only insert builds nodes.</p>
+<p>Both return <code>false</code>, but this is not the false of <code>ca</code>. On <code>ca</code> the path is found and the end is false, and that is only the search case. On <code>dog</code> the path itself is not found. A missing branch and a missing end mark are different reasons. In the output, <code>starts(&quot;dog&quot;)</code> shows that missing branch.</p></div></details>
+<details class="qa" id="en-q4"><summary>How is the count under a prefix computed?</summary><div class="qa__a prose"><p>First <code>withPrefix</code> walks the letters of the prefix. If it meets null in the middle, it returns <code>0</code>, because there is no word of that prefix. <code>z</code> does exactly that. If the letters are found, <code>cur</code> is on the last prefix node.</p>
+<p><code>countEnds</code> recurses from that node. If its own <code>end</code> is true, it starts from <code>1</code>, otherwise from <code>0</code>. Then the count of each child is added. On <code>ca</code> the end of <code>a</code> is false, both <code>t</code> and <code>r</code> are true, and the sum is <code>2</code>. On <code>d</code> the <code>g</code> of <code>dog</code> is true, and the sum is <code>1</code>. Null children return <code>0</code> and finish.</p></div></details>
+<details class="qa" id="en-q5"><summary>If the prefix itself is a stored word, does it enter the count?</summary><div class="qa__a prose"><p>Yes. On the first line, <code>countEnds</code> looks at the <code>end</code> of the same node where the walk stopped. If <code>a.end</code> were true, the count for <code>ca</code> would start from <code>1</code>, then <code>cat</code> and <code>car</code> would be added. The total would be <code>3</code>.</p>
+<p>In this demo <code>ca</code> was not inserted, so the start is <code>0</code> and <code>2</code> comes from below. Keep the rule: the prefix node is also a possible word. Do not count only as far as the children. The first line of the code, <code>n.end ? 1 : 0</code>, does that job.</p></div></details>
+<details class="qa" id="en-q6"><summary>Why does this trie not assume capital letters or Unicode?</summary><div class="qa__a prose"><p>The index <code>char - 'a'</code> is correct only when the character is between <code>a</code> and <code>z</code>. Subtract <code>a</code> from <code>c</code> and you get <code>2</code>, which is inside the array. The code of capital <code>C</code> is smaller. After the subtraction the index can be negative, and the array breaks on it.</p>
+<p>The words in the demo are <code>cat</code>, <code>car</code>, and <code>dog</code>. On those words the index is safe. If a larger character set is needed, the array of <code>26</code> would have to change. That is not the job of this chapter. Here the job is to see the end mark, the prefix, and the count. Keep the letters lowercase, and then you can walk the tree by hand.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../dynamic-programming/"><span>Previous</span><strong>Dynamic Programming</strong></a><a class="pager__next" href="../bit-manipulation/"><span>Next</span><strong>Bit Manipulation</strong></a></nav>
+    </div>
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

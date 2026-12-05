@@ -1,0 +1,348 @@
+---
+title: Design Patterns
+slug: design-patterns
+section: java-core
+description: Strategy, Builder, and a tiny eager Singleton, plus when not to use a pattern.
+tags: [patterns, strategy, builder]
+---
+
+## Introduction
+
+A design pattern is a written name for a shape that programmers build again and again. Once the name is shared, two people see the same picture. "This is Strategy" means the rule lives in a separate object, and you can swap it. A pattern is not magic code from a library. It is a small design you can write with ordinary classes.
+
+This chapter asks three questions. When is a pattern's name useful, and when should you not force it? How does Strategy swap a rule through an interface? How does Builder build an object with many fields, and what does an eager Singleton cost? Factory and Observer are not running files. Their sketches are in the text, so the names become recognizable.
+
+Both programs finish. The first program applies two rules to one price. The second program sets a pizza's size and cheese through a builder. There is no separate `.java` file for Singleton, because its shape is small and its cost is clearer in prose. First decide whether a rule is changing or data is changing. Then look at the code.
+
+A pattern helps in a backend when the team uses the same word. A pattern hurts when four classes are piled on top of one simple method. That is the stop in this chapter. Learn the name. Look at the shape. If the shape is used in one place and will stay in one place, write the direct code.
+
+A system like Swiggy could use Strategy for discounts and a Builder for a pizza order. The samples are that lesson. They are not Swiggy's private discount code, menu builder, or design document.
+
+## 1. Why patterns
+
+:::company
+name: Swiggy
+hi: Ek system jaise Swiggy discount rule aur pizza order ke liye shared pattern naam use kare. Yeh Swiggy ka private design doc nahi hai.
+en: A system like Swiggy could use a shared pattern name for a discount rule and for a pizza order. This is not Swiggy's private design document.
+:::
+
+:::steps
+title: A shared name
+subtitle: Like Swiggy calling the rule a Strategy
+nodes: Name | Shape | Team
+captions: Strategy | interface | same picture
+pill: ok | name only
+step: 1. Say the name | Both people see the same shape
+step: 2. Do not force it | Extra classes for one rule are noise
+:::
+
+### 1.1 A shared name
+
+Picture two cooks in a tea shop. One says "the stamp discount". The other says "that thing that applies at the end of the price". They are talking about the same code, but the talk gets long. Say Strategy, and both know: there is an interface, several classes implement that rule, and the caller does not need the detail of the concrete class.
+
+Finding a name is the first benefit of a pattern. The second benefit is that the shape has already been thought through. You do not start from zero when you decide where to keep a rule. You already know the rule is an object you can swap. From the name Builder you know the object comes out once, after all the choices, from `build`. A half-built object does not escape in the middle.
+
+A pattern is not a class you `import` from the JDK. The Gang of Four book made some names famous. You do not have to memorize the book. You should be able to write three names by hand: Strategy, Builder, Singleton. Factory and Observer sit nearby. Their code is small. The larger point is that you recognize when the shape is present.
+
+In an interview, say a pattern's name when you can build a small version of its code. Remembering the name alone looks weak. "Strategy means an interface, and the main method calls that interface" is a complete line. "Strategy is very important" is an empty line. The programs in this chapter show that complete line.
+
+A system like Swiggy could use the shared name Strategy for a discount rule and Builder for a pizza order. The names help a team talk. They are not Swiggy's private design document.
+
+### 1.2 Do not force them
+
+There is one discount, and next year there will still be one. Building a `Discount` interface and two classes for that is noise. One method `applyFlat` is enough. A pattern is called for when the change really arrives in more than one shape, or when the object is so large that the constructor line cannot be read.
+
+There are two fields, `size` and `cheese`. A constructor is direct and clear. A builder is better when there are many fields, many of them optional, and `true, false, true` at the call site has lost its meaning. For two arguments a builder is an extra class. An extra class costs reading time. Pay that cost when named steps make the call site clearer.
+
+Think about Singleton only when there really must be one thing, such as one config object for one process. "I do not want to pass a parameter" is not a reason for Singleton. That is a global variable with a prettier name. In a test you cannot swap it without breaking the class. So ask first: are two instances actually wrong? If not, build an ordinary object and pass it.
+
+Factory and Observer pass the same test. If only one class is being `new`ed, a factory method is an extra turn. If only one listener always does the same work, a list of listeners is noise. Write the direct call. Do not bring a pattern in so the file looks "professional". A professional file is one the next person can read in ten minutes.
+
+## 2. Strategy
+
+:::company
+name: Swiggy
+hi: Ek system jaise Swiggy discount ke liye Strategy rakhe, taaki rule badle aur bill wala call same rahe. Yeh Swiggy ka private discount code nahi hai.
+en: A system like Swiggy could use Strategy for discounts so the rule changes while the billing call stays the same. This is not Swiggy's private discount code.
+:::
+
+:::steps
+title: Discount strategy
+subtitle: Like Swiggy swapping a discount rule
+nodes: Price | Strategy | Bill
+captions: amount | rule object | result
+pill: ok | rule swapped
+step: 1. A flat rule | The sample price minus 15 becomes 85
+step: 2. No discount | That same sample price stays 100
+:::
+
+### 2.1 Swap the rule
+
+The price is `100`. Sometimes `15` should come off. Sometimes nothing should come off. The rule changes, and the method that holds the price does not. That is the moment for Strategy. You put `FlatDiscount` in the `discount` variable one time, and `NoDiscount` another time. The call stays `discount.apply(100)`. The object inside is the rule that runs.
+
+An `if` can do this too. `if (flat) return price - 15; else return price;`. For two rules an `if` is small and clear. A third rule arrives, a fourth arrives, and the rules live in separate files. Then the `if` line grows long, and every new rule touches that same method. In Strategy a new rule is a new class. The old `apply` call stays the same.
+
+Picture the tea shop. The person who makes the bill does not rub the stamp. That person tells the stamp: apply your rule to this price. Today the flat stamp is on. Tomorrow there is no stamp. The hand that makes the bill stays the same. The stamp changes. `StrategyDemo` shows that. First flat, and the output is `85`. Then no discount, and the output is `100`.
+
+Do not turn a rule into data until it really is data. You can make `15` a field, so the flat amount can change. In this small file `15` is written inside the method, because the question is not the amount. The question is that a whole rule can change like an object. Changing an amount is changing a number. Changing two different algorithms is Strategy.
+
+A system like Swiggy could use Strategy for discounts so the billing call stays the same while the rule object changes. The sample's 15, 85, and 100 are lesson arithmetic. They are not Swiggy's private discount code.
+
+### 2.2 An interface is the strategy
+
+The heart of Strategy is an interface. `Discount` says: `apply` takes an `int` and returns an `int`. `NoDiscount` returns the price as it was. `FlatDiscount` subtracts `15` from the price. `main` holds a reference of the interface type. The concrete class appears only on the `new` line. After that the code talks to the interface.
+
+This is polymorphism, not a new spell. A reference of the parent type, a child object, and the method call lands on the child. The pattern's name sits on this shape when you deliberately make a place to swap the rule. Not every interface is called Strategy. `List` is an interface, but you call it "the collection's contract". Say Strategy when your purpose is to swap a rule.
+
+`FlatDiscount` can make a negative price if the price is `10`. In this file the price is `100`, so the result is `85`. A real shop would think about `Math.max(0, price - 15)`. That guard is not in the demo, so you can see the subtraction clearly. A pattern does not forgive a business rule. A pattern only gives a place where the rule is written.
+
+```java StrategyDemo.java run
+interface Discount {
+    int apply(int price);
+}
+
+class NoDiscount implements Discount {
+    public int apply(int price) {
+        return price;
+    }
+}
+
+class FlatDiscount implements Discount {
+    public int apply(int price) {
+        return price - 15;
+    }
+}
+
+public class StrategyDemo {
+    public static void main(String[] args) {
+        // Same call, two rules. The variable holds the rule.
+        Discount discount = new FlatDiscount();
+        System.out.println(discount.apply(100));
+        discount = new NoDiscount();
+        System.out.println(discount.apply(100));
+    }
+}
+```
+
+**Expected output**
+
+```output
+85
+100
+```
+
+The first line is `100 - 15`. The second line is that same `100`, because the second rule removes nothing. The variable's type is `Discount` both times. The object changed. The call line did not. That is the swap. If you want a third rule, write a new class that `implements Discount` and put it in the variable. You do not have to touch the `println` line in `main`.
+
+The interface is not a public class outside the file. `Discount`, `NoDiscount`, and `FlatDiscount` are in this file, package-private. The public class is `StrategyDemo`, so the file has that name. One file is enough for a small example. In a large service each rule can have its own file. The shape stays the same: an interface, implementations, and one call site.
+
+## 3. Builder and Singleton
+
+:::company
+name: Swiggy
+hi: Ek system jaise Swiggy pizza order ke liye Builder use kare, size aur cheese naam wale steps se. Yeh Swiggy ka private menu builder nahi hai.
+en: A system like Swiggy could use a Builder for a pizza order, with named steps for size and cheese. This is not Swiggy's private menu builder.
+:::
+
+:::steps
+title: Pizza builder
+subtitle: Like Swiggy building a pizza order with a builder
+nodes: Size | Cheese | Build
+captions: named step | named step | Pizza
+pill: ok | one object
+step: 1. Name the steps | size and cheese are set by name
+step: 2. Build | The real Pizza appears when build runs
+:::
+
+### 3.1 Builder for many fields
+
+The constructor `new Pizza("large", true)` is short, and in this file it is easy to understand. As soon as the fields grow, a line of booleans at the call site goes blind. Which `true` is cheese, which is sauce, which is extra onion? A builder gives every step a name. `size("large")` is readable as size. `cheese(true)` is readable as cheese.
+
+The builder gathers values inside and gives the real `Pizza` at `build`. A half pizza does not escape in the middle. Defaults live here too. In this class the default size is `"small"` and the default cheese is `false`. You call only the step you want to change. A step you do not call stays at the default. `PizzaDemo` calls both steps, so the size is `large` and the cheese is `true`.
+
+`return this` builds the chain. One line holds `size`, then `cheese`, then `build`. Each method returns the builder, and the last method returns the pizza. The call reads like a sentence. You can break a long chain onto separate lines. The result stays the same.
+
+The pizza's fields are `final`. After the builder, the size and cheese inside the pizza do not change. If you want a new combination, run a new builder. This is a cousin of the record idea, but a builder helps more when there are many optional steps and you want to set them by name. In this two-field example a constructor would also have been fine. The builder is here to show the shape.
+
+```java PizzaDemo.java run
+class Pizza {
+    final String size;
+    final boolean cheese;
+
+    Pizza(String size, boolean cheese) {
+        this.size = size;
+        this.cheese = cheese;
+    }
+
+    static class Builder {
+        private String size = "small";
+        private boolean cheese;
+
+        Builder size(String size) {
+            this.size = size;
+            return this;
+        }
+
+        Builder cheese(boolean cheese) {
+            this.cheese = cheese;
+            return this;
+        }
+
+        Pizza build() {
+            return new Pizza(size, cheese);
+        }
+    }
+}
+
+public class PizzaDemo {
+    public static void main(String[] args) {
+        // Builder sets size and cheese, then build returns the Pizza.
+        Pizza pizza = new Pizza.Builder().size("large").cheese(true).build();
+        System.out.println(pizza.size);
+        System.out.println(pizza.cheese);
+    }
+}
+```
+
+**Expected output**
+
+```output
+large
+true
+```
+
+`size` prints as a string. `cheese` is a boolean, so `true` prints. The builder replaced the default `"small"` with `"large"`. `build` called the `Pizza` constructor. `main` reads the fields. There is no setter in `main`.
+
+If you run only `new Pizza.Builder().build()`, the size stays `small` and the cheese stays `false`, because those are the defaults. That second run is not on this page. Understand it from the defaults: a step you skip stays on the builder's field initializer. So choose the default with care. A wrong default quietly builds the wrong order.
+
+A system like Swiggy could use a Builder for a pizza order, with named steps for size and cheese. The sample's `large` and `true` are lesson values. They are not Swiggy's private menu builder.
+
+### 3.2 Eager singleton and its cost
+
+Eager Singleton means: the object is created as soon as the class loads, and it does not wait for the first `getInstance` call. A `static final` field holds that one object. The constructor is private, so a second `new` cannot happen from outside. `getInstance` returns that same one object.
+
+```text
+final class Config {
+    private static final Config INSTANCE = new Config();
+
+    private Config() {}
+
+    static Config getInstance() {
+        return INSTANCE;
+    }
+}
+```
+
+This is a sketch, not a running file. `INSTANCE` is created when the class is first used. Even if you never called `getInstance`, the constructor has already run when the class loads. If the constructor is expensive, reads a file, or touches the network, you pay that cost at a time when you might not need the config at all. That is the cost of eager: early, and always.
+
+The second cost shows up in tests. Every caller writes `Config.getInstance()` directly. You want to give a different config in a test, but the call sites do not take a parameter. A global is hidden there. For a small, cheap thing with no side effect, an eager Singleton can be fine. For a connection, a clock, or anything a test wants to change, build an ordinary object and pass it through the constructor.
+
+Read about lazy Singleton later, when the object should be built on the first call. Mistakes are easy when you write double-checked locking. That code is not in this chapter. The eager shape is clear in the sketch above. Recognize it, and remember its cost: the object is built early, and it becomes global.
+
+A factory sketch is a different question. The caller does not call `new`. One method decides which object to give. A notifier example:
+
+```text
+Notifier make(String kind) {
+    if (kind.equals("console")) {
+        return new ConsoleNotifier();
+    }
+    return new SilentNotifier();
+}
+```
+
+This is a factory method. The `if` is hidden inside, and the call site has `make("console")`. If there is only one concrete class, this method is an extra turn. If there are two or three classes, and choosing them should stay in one place, a factory keeps the call sites away from `new`. The difference from Strategy is this: Strategy runs a rule, and a factory chooses an object. Sometimes both sit together. Keep the names apart.
+
+An observer sketch is about notification. An order is saved. The mailer should know. The audit log should know. The order class does not need the detail of the mail. It has a list of listeners. At save time it tells every listener.
+
+```text
+order.addListener(mailer);
+order.addListener(audit);
+order.save();
+```
+
+Inside `save` there is a loop over the list, and each listener hears a method such as `onSaved`. Adding a new listener does not change the order's `save`. If there is only one listener that always sends mail, writing `mailer.send()` directly is clearer. A list is right when the listeners keep changing and the subject does not need their detail.
+
+> Remember: Strategy swaps a rule, Builder builds an object with named steps, and an eager Singleton builds one object early and keeps it global. A factory chooses, and an observer tells. If there is only one shape, write the direct code. A pattern is a name, not a force.
+
+## Practice Questions
+
+1. How does a pattern's name help a team, if the JDK has no `Pattern` class to import?
+2. Why can Strategy be too much when one discount will always stay?
+3. `StrategyDemo` calls `apply(100)` both times. Why are the outputs `85` and `100` different?
+4. What help does Builder `return this` give at the call site?
+5. What are the defaults of `Pizza.Builder`, and how does `PizzaDemo` change them?
+6. When does an eager Singleton constructor run, and why does this global get in the way of a test?
+7. Of Factory and Observer, which one chooses an object, and which one reports an event?
+
+## Assignment
+
+Write `TeaBill.java`. Give it an interface `Fare` with `int apply(int price)`. Two classes: `FullFare` returns the price, and `StudentFare` subtracts `10` from the price. In `main`, apply the student rule first on price `50`, then the full rule. Print both results.
+
+Example shape:
+
+```text
+40
+50
+```
+
+Rules:
+
+- Keep `apply` the same at the call site. To change the rule, put another object in the variable.
+- A builder is not required in this assignment. Write Strategy by hand.
+- Do not write a Singleton. A global is not useful here.
+- A guard against a negative fare is optional. The price is `50`, so the student result stays `40`.
+- Keep the public class name `TeaBill`, and keep the file name the same.
+- The program should give two lines and then finish.
+
+Bonus: in a comment, write that if the student fare never changes, one method would have been enough without the interface. You are still writing the interface so the swap is in your hands. Let that decision show in the comment.
+
+A system like Swiggy could swap a discount with Strategy the way this fare swaps. Your file prints `40` and `50`. It is not a Swiggy menu price.
+
+## Q&A
+
+:::qa
+Is a design pattern a class or a name?
+---
+A pattern is a name for a shape. There is nothing like `import java.util.Strategy` in the JDK. You write the shape with an ordinary interface and ordinary classes. The name exists so two programmers can call the same picture by one word.
+
+In an interview, say the shape with the name. "Strategy is an interface, a rule class implements it, and the caller calls `apply`." That is enough. Memorizing a list of names does not build code. The two programs in this chapter show that shape in a small form. A system like Swiggy could share those names for a discount and a pizza order. That is not a private design document.
+:::
+
+:::qa
+How do you decide between Strategy and keeping the rule in an if?
+---
+If there are two rules and they read clearly in the same method, an `if` is fine. If the rules keep growing, different people write them, and the call site should not be touched for every new rule, Strategy is right. A new class implements the interface. The old `apply` call stays.
+
+`StrategyDemo` shows that. `FlatDiscount` turns `100` into `85`. `NoDiscount` leaves `100` as it is. The variable's type is `Discount`. There is no `if` in this file, because the rule is inside the object. If one rule is forever, these two classes are too much. Write a direct method. The 15 and 85 are lesson arithmetic, not a private discount.
+:::
+
+:::qa
+When is a Builder better than a constructor?
+---
+When there are many fields and `true, false, true` at the call site has lost its meaning. A builder names every step: `size`, `cheese`, then `build`. Defaults live in the builder's fields. A step you skip stays at the default. The real object arrives after `build`.
+
+A two-field `Pizza` was also clear from a constructor. The file shows a builder so the chain and `return this` are in your hands. Do not pile a builder onto every small class. Named steps help when a long list of arguments has gone blind. A system like Swiggy could build a pizza order this way. The sample is not a private menu builder.
+:::
+
+:::qa
+What does an eager Singleton cost?
+---
+A `static final` field builds the object as soon as the class loads. It does not wait for the first call. If the constructor is expensive, the cost lands at that moment, even if the object is not needed yet. A private constructor stops a second `new`. `getInstance` returns that one reference.
+
+The second cost is that call sites do not take a parameter. Giving a different config in a test becomes hard. This is a global. It is fine for a cheap thing that really needs one copy. If a test wants to change it, pass it through the constructor. Lazy and double-checked locking are not in this chapter.
+:::
+
+:::qa
+How is a factory method different from Strategy?
+---
+A factory chooses an object. `make("console")` decides inside whether to give a `ConsoleNotifier` or a `SilentNotifier`. The caller does not write `new`. The choice stays in one method. If there is only one class, this method is an extra turn.
+
+Strategy runs the rule after the choice. `apply` does not care whether `FlatDiscount` or `NoDiscount` is inside. The two patterns can sit together: a factory builds the strategy object, and the caller runs it. Keep the names apart, so "built" and "ran" do not become one word.
+:::
+
+:::qa
+When is Observer better than a direct method call?
+---
+When several listeners care that one piece of work has finished, and their list keeps changing. An order calls `save` and tells every listener. The mailer and the audit know their own work. The order does not need the detail inside them. Adding a new listener does not change the line of `save`.
+
+If there is only one mailer that always sends, `mailer.send()` is direct and clear. A list of listeners makes that one call longer. Bring Observer in when the listeners really are different and the subject wants to stay free of them.
+:::

@@ -18,6 +18,22 @@ Backend mein array tab aata hai jab count pehle se pata ho: saat din, 24 ghante,
 
 ## 1. What an array is
 
+:::company
+name: Flipkart
+hi: Ek system jaise Flipkart ka cart fixed slots mein items rakh sakta hai, aur pehla slot index 0 hota hai. Yeh Flipkart ka private layout nahi hai.
+en: A system like Flipkart's could keep cart items in fixed slots, with the first slot at index 0. This is not a private fact about Flipkart.
+:::
+
+:::steps
+title: Cart ke slots
+subtitle: Jaise Flipkart cart ke slots index 0 se bhare
+nodes: Slot 0 | Slot 1 | Last slot
+captions: first item | next item | length - 1
+pill: ok | size fixed
+step: 1. Size band hai | Cart banate waqt slots ki ginti fix ho jaati hai
+step: 2. Index 0 | Pehla item offset zero pe baithta hai
+:::
+
 Array ek object hai. Variable us object ka reference rakhta hai. Andar slots ek line mein baithe hain, aur unki ginti banate waqt decide ho jaati hai.
 
 ### 1.1 Fixed size
@@ -47,6 +63,22 @@ Index slot ka offset hai, pehla number nahi. Offset `0` ka matlab hai shuru se z
 Loop likhte waqt condition `i < steps.length` rakho. `i <= steps.length` aakhri chakkar mein wahi galat index chhu lega. `i` zero se chalu karo. Yeh `for` pichhle chapter wala hi hai. Sirf range array ki length se aati hai.
 
 ## 2. Reading and looping
+
+:::company
+name: Flipkart
+hi: Ek system jaise Flipkart ka cart ek slot bracket se padh sakta hai, ya har item par loop chala sakta hai. Yeh Flipkart ka private code nahi hai.
+en: A system like Flipkart's could read one cart slot with brackets, or walk every item in a loop. This is not a private fact about Flipkart.
+:::
+
+:::steps
+title: Cart padhna
+subtitle: Jaise Flipkart ek slot ya poora cart padhe
+nodes: Cart | One slot | Running total
+captions: items | brackets | for-each
+pill: ok | total ready
+step: 1. Ek slot | Bracket se pehla item nikalta hai
+step: 2. Poora cart | for-each har value ko total mein jodta hai
+:::
 
 Slot padhna bracket se hota hai. Saare slots padhna loop se hota hai. Dono alag tools hain. Ek din chahiye to bracket. Poora hafta chahiye to loop.
 
@@ -109,6 +141,22 @@ public class WeeklySteps {
 Pehli line length hai, index nahi. Doosri line index `0` hai, "din number 1" ki value. Teesri line loop ka jod hai. `steps[7]` is file mein kahin nahi hai. Output tabhi milta hai jab program end tak chale.
 
 ## 3. Two dimensions
+
+:::company
+name: Flipkart
+hi: Ek system jaise Flipkart ka stock table rows aur columns mein numbers rakh sakta hai. Yeh Flipkart ka private map nahi hai.
+en: A system like Flipkart's could store stock in rows and columns, where each row is its own line of cells. This is not a private fact about Flipkart.
+:::
+
+:::steps
+title: Row phir cell
+subtitle: Jaise Flipkart ek row ke andar cell chune
+nodes: Row list | Chosen row | Cell
+captions: outer length | row length | value
+pill: ok | cell found
+step: 1. Bahari length | Kitni rows hain, cells ki ginti nahi
+step: 2. Andar ka index | Pehle row chuno, phir us row ka column
+:::
 
 Table chahiye to log do index sochte hain: row aur column. Java mein 2D array ek array hai jiske slot khud arrays hain. Bahari array rows rakhta hai. Andar wala array us row ke numbers rakhta hai.
 

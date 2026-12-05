@@ -18,6 +18,22 @@ Backend mein yahi pipeline report banati hai. Paid orders, unka amount, unki san
 
 ## 1. A pipeline not a collection
 
+:::company
+name: Flipkart
+hi: Ek system jaise Flipkart orders ko ek rupee amount se upar filter kare aur unka total nikale. Yeh Flipkart ka internal code nahi hai.
+en: A system like Flipkart's could filter orders over a rupee amount and total what remains. This is an analogy, not Flipkart's source.
+:::
+
+:::steps
+title: A line of work
+subtitle: Jaise Flipkart bills ki line se kaam kare, list ko kaate bina
+nodes: List | Stream | Result
+captions: source | pipeline | terminal
+pill: ok | not a copy
+step: 1. Source list rehti hai | stream() naya store nahi hai
+step: 2. Ant wala step chalaata hai | Beech ka step result nahi deta
+:::
+
 ### 1.1 Source
 
 Source woh jagah hai jahan se items aate hain. Is chapter mein source ek `List` hai. `amounts.stream()` us list se ek stream banata hai. List apni jagah rehti hai. Stream list ki copy nahi hai jisme aap `add` kar sako. Aap stream pe `add` nahi karte. Aap uspe steps lagate ho.
@@ -39,6 +55,22 @@ Beech ke steps tab chalte hain jab ant wala step unhe maange. Yeh laziness hai. 
 Ek stream ek baar terminal ke baad khatam hai. Doosri baar `count` chahiye to source se naya `stream()` banao. Order wale program mein yahi hai: pehle pipeline `sum` pe khatam, doosri pipeline alag `stream()` se `count` pe. Dono baar list se shuru. Detail section 3 mein hai. Yahan farak yaad rakho: beech wala step stream deta hai, ant wala step result deta hai.
 
 ## 2. filter and map
+
+:::company
+name: Flipkart
+hi: Ek system jaise Flipkart orders ko ek rupee amount se upar filter kare aur unka total nikale. Yeh Flipkart ka internal code nahi hai.
+en: A system like Flipkart's could filter orders over a rupee amount and total what remains. This is an analogy, not Flipkart's source.
+:::
+
+:::steps
+title: Orders over the line
+subtitle: Jaise Flipkart 100 rupaye ya usse upar ke orders rakhe
+nodes: Bill | Filter | Total
+captions: 120 | >= 100 | 320
+pill: ok | kept
+step: 1. 50 aur 80 bahar | Filter list se item nahi hataata
+step: 2. 120 aur 200 judte hain | Count 2 hai aur total 320 hai
+:::
 
 ### 2.1 filter
 
@@ -91,6 +123,22 @@ java OrderStream
 List ko baad mein print karo to chaar numbers wahi rahenge. Filter ne list nahi kaati. Usne sirf pipeline ke andar items chhode. Yeh farak loop wale code se bhi hai jab loop list se `remove` karta hai. Yahan `remove` hai hi nahi.
 
 ## 3. flatMap and reuse
+
+:::company
+name: Flipkart
+hi: Ek system jaise Flipkart orders ko ek rupee amount se upar filter kare aur unka total nikale. Yeh Flipkart ka internal code nahi hai.
+en: A system like Flipkart's could filter orders over a rupee amount and total what remains. This is an analogy, not Flipkart's source.
+:::
+
+:::steps
+title: Open each group
+subtitle: Jaise Flipkart order groups ko ek lambi line mein khole
+nodes: Groups | Flat | Joined
+captions: A B, C | flatMap | A-B-C
+pill: ok | one pass
+step: 1. Andar ki list khulti hai | A, phir B, phir C
+step: 2. Spent stream band hai | Doosra count nayi stream maangta hai
+:::
 
 ### 3.1 flatMap
 

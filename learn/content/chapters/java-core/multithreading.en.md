@@ -1,0 +1,283 @@
+---
+title: Multithreading
+slug: multithreading
+section: java-core
+description: Thread, start versus run, join, and synchronized so a count stays exact.
+tags: [thread, synchronized, join]
+---
+
+## Introduction
+
+Two people can work from the same pot in one kitchen. They are not two separate restaurants. A process is a separate program, with its own memory. A thread is another stream of work inside that same program. Both threads share the heap. That is why both can see the same `count`. Sharing is fast, and it is also a source of mistakes.
+
+This chapter asks three questions. Why does `start` create a new thread, and why is a direct call to `run` not the same thing? Why does `join` stop `main` until the worker is finished? Why can two threads lose updates on the same `count = count + 1`, and why does `synchronized` bring the result to 2000 in the sample?
+
+There are two programs. The first makes a worker print `worker`, calls `join`, then prints `main`. That order stays. The second adds 1000 and 1000 from two threads and prints `2000`. `sleep` is not in this sample. Never call `Thread.stop`.
+
+In a backend, two requests can change a counter at the same time. The next chapter has the larger form: a pool and locks. Here, first see how a new thread starts, how `main` waits for it, and how a shared number stays exact.
+
+Big Billion Days is a public sale name used by Flipkart. The threading picture in this chapter is an analogy. A system like Flipkart could give work to many workers during a busy sale. The samples do not describe Flipkart's private thread code, scheduler, or counters. The numbers 1000 and 2000 belong to the lesson program, not to a sale.
+
+## 1. Thread and Runnable
+
+:::company
+name: Flipkart
+hi: Big Billion Days Flipkart ka public sale naam hai. Thread wali tasveer sirf analogy hai. Ek system jaise Flipkart kai workers se kaam baant sakta hai. Yeh Flipkart ka private thread code nahi hai.
+en: Big Billion Days is a public sale name. The threading picture is an analogy. A system like Flipkart could give work to many workers during that sale. This is not Flipkart's private thread code.
+:::
+
+:::steps
+title: Many workers
+subtitle: Like Flipkart sending work to many workers in an analogy
+nodes: Sale | Worker | Task
+captions: public name | thread | Runnable
+pill: ok | analogy
+step: 1. The sale name | Big Billion Days is a public name
+step: 2. A separate worker | start asks for a new thread, run does not
+:::
+
+### 1.1 A thread is not a process
+
+A process means the whole program. It has its own address space. Another process does not write that memory directly. A thread lives inside that process. `JoinDemo` is one process. A `main` thread is already inside it, because the `main` method runs on a thread. `new Thread(...)` is the preparation for a second thread. Both can see the same `System.out`. Both can see the same static `count`, when that variable exists.
+
+Each thread has its own stack. Method calls go on that stack. The heap is shared. Objects and static fields live on the heap. That is why `SafeCount.count` is one variable for both threads, not two copies. That is also why, without a rule, both can damage the number. A separate process would not share this `count` at all. A separate process also costs more. A thread is lighter because it is not a whole new world of memory. Lighter does not mean lawless.
+
+Remember the names of a Java thread's states. `new`: the object exists, and `start` has not happened yet. `runnable`: `start` has happened, and the thread is running or can run. Java does not show a separate name for "on the CPU right now". That is still called runnable. `blocked`: the thread wants the lock of a `synchronized` block and someone else holds it. `waiting`: the thread is paused with no time limit. `join` without a timeout puts it in that state. `terminated`: `run` has finished. `start` does not happen again on the same object.
+
+| State | When |
+| --- | --- |
+| new | after `new Thread`, before `start` |
+| runnable | after `start`, while the work is running or can run |
+| blocked | waiting to acquire a `synchronized` lock |
+| waiting | a wait such as `join`, with no time limit |
+| terminated | the work is finished |
+
+`sleep` goes into timed waiting. That is a sixth state, waiting with a time. The sample in this chapter does not use `sleep`. The name is here so that later, if a stack trace shows `TIMED_WAITING`, you can recognize `sleep` or a timed `join`. The five names above are the table. Timed waiting is their relative that carries a time.
+
+`Runnable` is an interface, with one method, `run`. The lambda `() -> System.out.println("worker")` is the body of that method, because you have already studied lambdas. The `Thread` constructor takes this `Runnable`. The thread itself is what gets scheduled. `Runnable` only describes the work. Do not call them the same thing. The work is the `Runnable`. The hand that runs it is the `Thread`.
+
+Big Billion Days is a public sale name. Picturing many workers during that sale is an analogy for threads. A system like Flipkart could split work across workers. This section does not claim a private thread model.
+
+### 1.2 start not run
+
+`worker.start()` asks the JVM for a new thread. That thread will call `run`, which reaches your lambda. After `start`, `main` can move to the next line while the worker is still running. Both can be in progress together. In this program the next line is `join`, so `main` does not print further until the worker is finished. `start` itself does not print. The lambda prints, on the new thread.
+
+`worker.run()` is a direct call. No new thread is created. `run` runs on the same thread that called it, here on `main`. The screen can still show `worker` and then `main`, because the call order is that order. You cannot look at the output and say a second thread was created. This is the place where a wrong call gives the right-looking output and you learn the wrong lesson. If you want a new thread, use `start`. Use `run` when you deliberately want the work on this same thread. The sample only calls `start`.
+
+`start` happens once on a `Thread` object. A second time throws `IllegalThreadStateException`. If there is new work, build a new `Thread`. A terminated thread does not start again.
+
+Do not call `Thread.stop`. It is an old method, it is deprecated, and it is unsafe. It can break a thread in the middle of a line. `count` can be left half updated. A lock can be released while the data is still incomplete. Another thread will treat that incomplete number as true. If you need to stop, let the work return. Let the loop finish. In the sample the loop is a fixed 1000, and it stops by itself. There is no `stop` from outside.
+
+## 2. join
+
+:::company
+name: Flipkart
+hi: Big Billion Days Flipkart ka public sale naam hai. Join wali tasveer analogy hai. Ek system jaise Flipkart main ko tab tak rok sake jab tak worker khatam na ho. Yeh Flipkart ka private scheduler nahi hai.
+en: Big Billion Days is a public sale name. The join picture is an analogy. A system like Flipkart could wait until a worker finishes before the main flow continues. This is not Flipkart's private scheduler.
+:::
+
+:::steps
+title: Wait for the worker
+subtitle: Like Flipkart waiting until a worker finishes in an analogy
+nodes: Start | Join | Main
+captions: worker | wait | then print
+pill: ok | order held
+step: 1. The worker starts | After start the worker writes its word
+step: 2. Join waits | main prints only after the worker has finished
+:::
+
+### 2.1 Wait until work finishes
+
+`worker.join()` says: stay on this line until the worker is terminated. The worker's lambda prints `worker`, then the method ends, then the thread is terminated. Then `join` returns. After that, `main` prints `main`. So the first line of output is `worker` and the second is `main`. That order is the promise of `join`, not luck.
+
+Without `join`, `main` might print before the worker, after the worker, or in between. On a tiny print you will often see the "right" order and think everything is fine. On a slow machine the order will change. The lesson's expected output would then be false. That is why the sample keeps `join`. We do not make a running program that prints without `join`, because those lines are not fixed.
+
+`join` can throw the checked `InterruptedException`. If someone interrupts the thread, the wait can break. `main` in the sample says `throws Exception`, so that exception is declared. For a lesson that is enough. `SafeCount` also says `throws Exception` because it has two `join` calls.
+
+`main` is itself a thread. `println` happens on the line where you write it. Reaching the return of the method is not a promise about print order, because the worker can print before or after that. If you need an order, write `join`.
+
+```java JoinDemo.java run
+public class JoinDemo {
+    public static void main(String[] args) throws Exception {
+        Thread worker = new Thread(() -> System.out.println("worker"));
+        worker.start();
+        // main waits here until worker has printed
+        worker.join();
+        System.out.println("main");
+    }
+}
+```
+
+**Expected output**
+
+```output
+worker
+main
+```
+
+Until `new Thread`, the state is new. After `start`, the worker is runnable. During `join`, main is waiting. The worker prints and becomes terminated. Then main writes `main` on the next line. The two lines are in this order because the second line is after `join`.
+
+```bash
+javac JoinDemo.java
+java JoinDemo
+```
+
+The lambda's `println` happens once. A second thread does not write `worker` a second time. If `main` appears first in the output, `join` has been removed or something other than `start` happened. In the sample the order is `start`, then `join`, then print.
+
+The picture of waiting for a worker during Big Billion Days is an analogy. Big Billion Days is a public sale name. A system like Flipkart could wait until a worker finishes before the main flow continues. `JoinDemo` is that lesson. It is not Flipkart's scheduler.
+
+### 2.2 sleep only mentioned
+
+`Thread.sleep` pauses the current thread for some number of milliseconds. That is timed waiting. It does not finish another thread's work. People use it in the hope that "the other thread will have printed by now". On a fast machine the hope comes true. On a slow machine `main` wakes up and the worker is still unfinished. The order is still broken. Do not turn sleep into a bad substitute for join.
+
+`sleep` is not in the samples of this chapter. Not in `JoinDemo`, and not in `SafeCount`. The right method for waiting is `join`, when you are waiting for a thread to finish. Sleep has a separate purpose when you deliberately want to pause for a short time, such as before a retry. That purpose is not here. "Fixing" the output with sleep makes the lesson weak, because the expected lines start to depend on time.
+
+`sleep` can also throw `InterruptedException`. The sample does not use it, so there is no separate catch for that exception. The exception from `join` is covered by `throws Exception`. This is enough here: sleep is a pause, not a promise that work has finished. There is no pause in the sample.
+
+> Remember: a new thread is created by start, not by run. Wait for the finish with join. Never call Thread.stop.
+
+## 3. Shared data
+
+:::company
+name: Flipkart
+hi: Big Billion Days Flipkart ka public sale naam hai. Shared count ki tasveer analogy hai. Ek system jaise Flipkart ek counter ko synchronized se exact rakhe. Yeh Flipkart ka private counter nahi hai.
+en: Big Billion Days is a public sale name. The shared-count picture is an analogy. A system like Flipkart could keep one counter exact with synchronized. This is not Flipkart's private counter.
+:::
+
+:::steps
+title: One exact count
+subtitle: Like Flipkart keeping one count exact across workers in an analogy
+nodes: Workers | Lock | Count
+captions: two threads | synchronized | exact total
+pill: ok | no lost update
+step: 1. Both add | Each add runs inside one lock
+step: 2. After join | The print happens when both loops have finished
+:::
+
+### 3.1 A race in words
+
+`count = count + 1` looks like one line. For the CPU it is three steps. Read the number. Add one. Write it back. Two threads can do these three steps at the same time. Both read 10. Both write 11. Two adds should have happened, and the number grew only once. One update was lost. That is called a race. The result depends on how the steps interleave this time.
+
+In `SafeCount` each thread adds 1000 times. The total should be 2000. Without a lock, several adds can be lost. The print might be 2000, or 1864, or something else on the next run. The number is not fixed, so we do not keep a running sample without `synchronized`. The expected output is written once. A race will not give that same output on every run.
+
+A race exists when both threads write the same variable. Only reading, into separate variables, is not a race. `JoinDemo` has no shared number. Both only print, and `println` writes its line whole. There the problem was order, and `join` settled it. Here the problem is a lost update. Both problems are together in `SafeCount`, so it has a lock and it has `join`.
+
+`volatile` does not save this lost update. It helps the latest value become visible to threads. Read, add, and write are still three steps. Two threads can still read the same 10. The cure in this program is not `volatile`. The cure is that only one thread runs `add` at a time.
+
+The shared-count picture is an analogy. Big Billion Days is a public sale name. A system like Flipkart could keep one counter exact when many workers update it. The sample's 2000 is the lesson's arithmetic, 1000 plus 1000. It is not a Flipkart figure.
+
+### 3.2 synchronized
+
+`static synchronized void add` means: the body of this method is inside a lock, and the lock is the `SafeCount` class object. On a static method the lock is not `this`, because there is no instance. The lock is the class object. The thread that is inside `add` makes the other one wait at the door. Its state can be blocked until the first thread leaves the method. Then the second one enters. The read and the write are not split by the other thread in the middle. Every `+ 1` survives.
+
+Two threads call `add` 1000 times each. That is 2000 calls, one after another inside the lock. Then `main` calls `join` on both. `join` is necessary because the lock alone does not stop the print. Without `join`, `println(count)` can run while the threads are still at 400. The lock will keep those 400 correct, but the total is not 2000 yet. `synchronized` keeps the updates whole. `join` holds the print until both loops are finished. Together they produce `2000`.
+
+```java SafeCount.java run
+public class SafeCount {
+    static int count = 0;
+
+    static synchronized void add() {
+        // Only one thread runs this body at a time
+        count = count + 1;
+    }
+
+    public static void main(String[] args) throws Exception {
+        Thread first = new Thread(() -> {
+            for (int i = 0; i < 1000; i++) {
+                add();
+            }
+        });
+        Thread second = new Thread(() -> {
+            for (int i = 0; i < 1000; i++) {
+                add();
+            }
+        });
+        first.start();
+        second.start();
+        first.join();
+        second.join();
+        System.out.println(count);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2000
+```
+
+`first.start()` and `second.start()` are both new threads. `run()` was not called directly. Both loops pass through `add`. `count` is printed only after both `join` calls. 1000 and 1000 make 2000. That number is this program's promise, not a lucky run.
+
+An instance `synchronized` method takes a different lock, the `this` of that object. A static method's lock is the class. The two locks are different. If you synchronize an instance method and leave static `add` separate, they do not stop each other. In this file only one static method takes the lock, so both threads meet on that one lock. Locking the wrong object, such as a new `Object` on every call, stops nothing. Each thread grabs its own new lock. The sample locks the class object, which is one lock for both.
+
+`Thread.stop` is forbidden here too. If you break a thread in the middle, `count` can be left in a state the other thread reads. Let the loop reach 1000 by itself. Let `join` wait for that finish. The next chapter has a pool, atomic numbers, and deadlock when two locks are taken in opposite order. Today one lock and one `join` are enough.
+
+## Practice Questions
+
+1. How is a thread different from a process? Why does `count` look like one variable to two threads?
+2. When do `new`, `runnable`, `blocked`, `waiting`, and `terminated` apply in this program?
+3. What is the difference between `start` and `run`? Why can the output still show `worker` then `main` when you call `run` directly, and still be wrong?
+4. Why are the lines of `JoinDemo` not fixed without `join`? Why is `sleep` not a substitute for that wait?
+5. How is an update lost on `count = count + 1`? Why does `volatile` not save it?
+6. Why does `SafeCount` print 2000 when `synchronized` and both `join` calls are together? Why is `Thread.stop` forbidden?
+
+## Assignment
+
+Build one thread that prints one word, such as `worker` or `done`. Call `start`, then `join`, then print a second word from `main`. Do not call `run` directly. Do not use `sleep`. Do not write `Thread.stop`. The first line of output should be the worker's word, and the second should be main's word. You may keep `throws Exception` on `main` because `join` can be interrupted.
+
+In a second file, keep a static `count` and a `static synchronized` method that increases it by one. Build two threads, and have each one call that method 1000 times in a loop. `start` both, `join` both, then print `count`. The number should be 2000. Do not put the lock on a new object for every call. `synchronized` on the method is enough.
+
+Bonus: in a comment, write the five state names and one line about which state main is in during `join`. If you want to run a version without the lock and look at the number, do not make that the final file, because that number will not be a stable expected output. Both final files should give the same lines on every run.
+
+The many-workers picture is an analogy. Big Billion Days is a public sale name. A system like Flipkart could keep a shared counter exact with `synchronized` and wait with `join`. Your assignment is that lesson. It is not a Flipkart workload.
+
+## Q&A
+
+:::qa
+What is the difference between a thread and a process?
+---
+A process is the whole program, with its own memory. Another process does not see its `count` directly. A thread is another stream of work inside that same process. The heap is shared, and the stack is separate. That is why two threads see one static `count` and can also damage it.
+
+`main` also runs on a thread. `new Thread` is the preparation for a second one. `Runnable` describes the work, and `Thread` runs it. Being lighter does not mean a shared write is safe without a lock. Sharing is cheaper than a separate process, and it still needs a rule. Big Billion Days is a public sale name, and a picture of many workers there is only an analogy.
+:::
+
+:::qa
+What is the difference between start and run?
+---
+`start` asks for a new thread, and `run` executes on that thread. `main` can move to the next line even while the worker is still working. A direct call to `run` does the work on the same thread that called it. No new thread is created. The screen can show the same order, so the output alone is not proof.
+
+`start` happens once on a thread object. A second time throws. New work needs a new `Thread`. Do not use `Thread.stop`. It breaks the work in the middle and can leave shared data incomplete. Let the work return.
+:::
+
+:::qa
+Why does join make the output worker then main?
+---
+`join` does not return until the worker is terminated. The worker prints first, then finishes. Only after that does `main` run its `println`. The order is a promise. During `join`, main is waiting. The worker goes from runnable to terminated.
+
+Without `join`, `main` can print first. A small race hides many times and shows up once. `sleep` does not make this promise. It only pauses the current thread. There is no sleep in the sample. `join` can throw on interrupt, so `main` declares throws.
+:::
+
+:::qa
+Why is sleep absent from the samples in this chapter?
+---
+`sleep` pauses the current thread for a time. That is timed waiting. It is not proof that another thread has finished. People hope that after sleep the worker will have printed. On a slow run that hope breaks. The expected output starts to depend on time.
+
+Waiting is done with `join`. Sleep can have a separate purpose, such as a retry after a short pause. That is not the purpose of this lesson. Neither running program contains `sleep`. Neither contains `Thread.stop`. A pause and a forced break are both outside this sample.
+:::
+
+:::qa
+How does a race condition happen on count?
+---
+`count = count + 1` is read, add, write. Two threads can read the same number and both write the same next number. One of the two adds is lost. Instead of 2000 you can see a smaller number, and a different one on the next run. That is why a program without a lock is not the running sample here.
+
+`volatile` shows the latest value. It does not make the three steps one step. Threads that only read do not create this race. Threads that write do, when they write the same variable. `JoinDemo` has no such number. There the only issue was print order. The shared-count picture is an analogy, and Big Billion Days is a public sale name.
+:::
+
+:::qa
+Why do synchronized and join together produce 2000?
+---
+The lock of a `static synchronized` method is the class object. One thread is inside `add` at a time. The other can be blocked. Every increment completes. 1000 and 1000 make 2000 calls, and no call writes in the middle of another.
+
+`join` holds the print until both loops have finished. If there is only a lock and no `join`, the print can show a middle number. That number can be correct for that moment, and still not be 2000. You need both. A wrong lock, such as a new object every time, stops nothing. `Thread.stop` in the middle breaks the promise. Do not call it. A system like Flipkart could keep one counter exact this way. The sample's 2000 is lesson arithmetic, not a private counter.
+:::
