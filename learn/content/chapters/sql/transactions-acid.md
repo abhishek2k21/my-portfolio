@@ -28,12 +28,24 @@ subtitle: Jaise Paytm 30 kaate aur 30 jode, phir rollback kare
 nodes: 100 and 40 | 70 and 70 | rollback
 captions: start | inside | restored
 pill: ok | atomic
-step: 1. Autocommit | BEGIN se pehle 100 aur 40 reh chuke hain
-step: 2. Inside | 30 id 1 se id 2 pe jaata, dry run 70 aur 70
-step: 3. ROLLBACK | Dono updates mit te hain, 100 aur 40 wapas
+step: 1. Autocommit | BEGIN se pehle 100 aur 40 reh chuke hain | focus: 0
+step: 2. Inside | 30 id 1 se id 2 pe jaata, dry run 70 aur 70 | focus: 1
+step: 3. ROLLBACK | Dono updates mit te hain, 100 aur 40 wapas | focus: 2
 :::
 
 ### 1.1 Autocommit until BEGIN
+
+:::steps
+title: Autocommit until BEGIN
+subtitle: Jaise Autocommit until BEGIN ko chhote example se trace karo
+nodes: BEGIN | INSERT | UPDATE | COMMIT
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. BEGIN | Jab tak aap nahi likhte, har statement akeli hai. | focus: 0
+step: 2. INSERT | Woh safal hote hi commit ho jaati hai. | focus: 1
+step: 3. UPDATE | Isi ko autocommit kehte hain. | focus: 2
+step: 4. COMMIT | Is chapter ke SQLite runner mein yahi mode hai. | focus: 3
+:::
 
 Jab tak aap `BEGIN` nahi likhte, har statement akeli hai. Woh safal hote hi commit ho jaati hai. Isi ko autocommit kehte hain. Is chapter ke SQLite runner mein yahi mode hai. `INSERT` jo `BEGIN` se pehle hai, woh pehle se rakha hua hai. `BEGIN` group kholta hai. Uske baad ke `UPDATE` tab tak aakhri nahi hain jab tak `COMMIT` na ho. `ROLLBACK` unhe phenk deta hai aur autocommit wapas laata hai.
 
@@ -79,12 +91,26 @@ subtitle: Jaise Razorpay 70 rakhe aur 10 ko savepoint se mita de
 nodes: 100 | 70 | 10 then back
 captions: start | kept | undone
 pill: ok | 70
-step: 1. Set 70 | Yeh step savepoint se pehle hai
-step: 2. SAVEPOINT sp | Bookmark yahin hai, group abhi khula hai
-step: 3. Back from 10 | ROLLBACK TO sp, phir COMMIT 70 rakhta hai
+step: 1. Set 70 | Yeh step savepoint se pehle hai | focus: 1
+step: 2. SAVEPOINT sp | Bookmark yahin hai, group abhi khula hai | focus: 1
+step: 3. Back from 10 | ROLLBACK TO sp, phir COMMIT 70 rakhta hai | focus: 1
+step: 4. 100 | Yeh node 100 hai. Picture mein iska kaam start hai. | focus: 0
+step: 5. 10 then back | Yeh node 10 then back hai. Picture mein iska kaam undone hai. | focus: 2
 :::
 
 ### 2.1 A bookmark is not a second transaction
+
+:::steps
+title: A bookmark is not a second transaction
+subtitle: Jaise A bookmark is not a second transaction ko chhote example se trace karo
+nodes: SAVEPOINT sp | BEGIN | ROLLBACK TO sp | ROLLBACK
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. SAVEPOINT sp | khule transaction ke andar ek naam rakhta hai. | focus: 0
+step: 2. BEGIN | Group abhi wahi ek group hai. | focus: 1
+step: 3. ROLLBACK TO sp | sirf us naam ke baad ka kaam mitaata hai. | focus: 2
+step: 4. ROLLBACK | Usse pehle ka kaam group mein rehta hai. | focus: 3
+:::
 
 `SAVEPOINT sp` khule transaction ke andar ek naam rakhta hai. Yeh doosra `BEGIN` nahi hai. Group abhi wahi ek group hai. `ROLLBACK TO sp` sirf us naam ke baad ka kaam mitaata hai. Usse pehle ka kaam group mein rehta hai. `ROLLBACK` bina `TO` ke poore group ko mitaata, 70 ko bhi. Hum woh nahi karte. `COMMIT` tab group ko band karta hai.
 
@@ -131,12 +157,25 @@ subtitle: Jaise Zerodha group, rule, alag session, aur commit ko alag rakhe
 nodes: A | C | I | D
 captions: all or nothing | rules | hide | kept
 pill: ok | ACID
-step: 1. Atomicity | Transfer ka dono ya kuch nahi
-step: 2. Consistency | Balance NULL nahi, rule toota nahi
-step: 3. Durability | COMMIT ke baad crash pe bhi row dikhe, demo nahi
+step: 1. Atomicity | Transfer ka dono ya kuch nahi | focus: 0
+step: 2. Consistency | Balance NULL nahi, rule toota nahi | focus: 1
+step: 3. Durability | COMMIT ke baad crash pe bhi row dikhe, demo nahi | focus: 2
+step: 4. D | Yeh node D hai. Picture mein iska kaam kept hai. | focus: 3
 :::
 
 ### 3.1 Atomicity and consistency
+
+:::steps
+title: Atomicity and consistency
+subtitle: Jaise Atomicity and consistency ko chhote example se trace karo
+nodes: bal INT NOT NULL | id | CHECK | Atomicity
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. bal INT NOT NULL | Atomicity: group poora rahe ya poora mite. | focus: 0
+step: 2. id | Upar wala transfer yahi hai. | focus: 1
+step: 3. CHECK | Rollback ke baad 100 aur 40 bahar hain. | focus: 2
+step: 4. Atomicity | Beech ka phaada hua pair commit nahi hua. | focus: 3
+:::
 
 ACID chaar wade hain. Atomicity: group poora rahe ya poora mite. Upar wala transfer yahi hai. 70 aur 70 andar the. Rollback ke baad 100 aur 40 bahar hain. Beech ka phaada hua pair commit nahi hua.
 
@@ -162,12 +201,25 @@ subtitle: Jaise Amazon do sessions ko level ke hisaab se row dikhaye
 nodes: dirty | committed | lost
 captions: 40 then 100 | 100 then 70 | 100 to 90
 pill: warn | H2
-step: 1. SQLite | Default lock dirty read nahi dikhata
-step: 2. H2 uncommitted | B 40 dekhta hai, rollback ke baad 100
-step: 3. H2 committed | 100 phir 70, count 1 phir 2, ant 90
+step: 1. SQLite | Default lock dirty read nahi dikhata | focus: 0
+step: 2. H2 uncommitted | B 40 dekhta hai, rollback ke baad 100 | focus: 1
+step: 3. H2 committed | 100 phir 70, count 1 phir 2, ant 90 | focus: 1
+step: 4. lost | Yeh node lost hai. Picture mein iska kaam 100 to 90 hai. | focus: 2
 :::
 
 ### 4.1 Four levels, named plainly
+
+:::steps
+title: Four levels, named plainly
+subtitle: Jaise Four levels, named plainly ko chhote example se trace karo
+nodes: READ UNCOMMITTED | READ COMMITTED | REPEATABLE READ | SERIALIZABLE
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. READ UNCOMMITTED | doosri transaction ka abhi commit na hua likha hua data dikha sakta hai. | focus: 0
+step: 2. READ COMMITTED | Agar writer baad mein rollback kare, to jo aapne dekha woh dirty read tha. | focus: 1
+step: 3. REPEATABLE READ | sirf commit hua data dikhata hai. | focus: 2
+step: 4. SERIALIZABLE | Beech mein doosra commit aa jaye to aapki doosri padhai badal sakti hai. | focus: 3
+:::
 
 `READ UNCOMMITTED` doosri transaction ka abhi commit na hua likha hua data dikha sakta hai. Agar writer baad mein rollback kare, to jo aapne dekha woh dirty read tha. `READ COMMITTED` sirf commit hua data dikhata hai. Beech mein doosra commit aa jaye to aapki doosri padhai badal sakti hai. Woh non-repeatable read hai. `REPEATABLE READ` mein wahi row, do baar padho, wahi value rehti hai. Range mein nayi row phir bhi aa sakti hai. Textbook us nayi row ko phantom read kehta hai. `SERIALIZABLE` ka matlab hai result waisa ho jaise transactions ek ke baad ek chali hon. Phantom aur lost update is level pe chup ke nahi nikalte. Engine zyada lock lagata hai, ya ek transaction ko abort karta hai.
 
@@ -281,18 +333,43 @@ subtitle: Jaise Ola row 1 aur row 2 ko ulta pakde
 nodes: shared | exclusive | wait
 captions: readers | writer | circle
 pill: bad | deadlock
-step: 1. A lock | Row 1 exclusive hai, row 2 chahiye
-step: 2. B lock | Row 2 exclusive hai, row 1 chahiye
-step: 3. Victim | Dono wait karte hain, engine ek ko toda ya timeout
+step: 1. A lock | Row 1 exclusive hai, row 2 chahiye | focus: 1
+step: 2. B lock | Row 2 exclusive hai, row 1 chahiye | focus: 1
+step: 3. Victim | Dono wait karte hain, engine ek ko toda ya timeout | focus: 2
+step: 4. shared | Yeh node shared hai. Picture mein iska kaam readers hai. | focus: 0
 :::
 
 ### 5.1 Shared lock and exclusive lock
+
+:::steps
+title: Shared lock and exclusive lock
+subtitle: Jaise Shared lock and exclusive lock ko chhote example se trace karo
+nodes: Shared | lock | and | exclusive
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Shared | Shared lock ko read lock bhi kehte hain. | focus: 0
+step: 2. lock | Kai transactions ek hi row padh sakti hain. | focus: 1
+step: 3. and | Exclusive lock ko write lock bhi kehte hain. | focus: 2
+step: 4. exclusive | Ek transaction row badlega. | focus: 3
+:::
 
 Shared lock ko read lock bhi kehte hain. Kai transactions ek hi row padh sakti hain. Woh sirf padh rahe hain. Exclusive lock ko write lock bhi kehte hain. Ek transaction row badlega. Jab tak exclusive lock hai, doosra exclusive lock nahi milta. Doosra intezaar karta hai, ya engine use rokta hai. Reader writer ke saath nikal sakta hai ya nahi, yeh engine aur level pe depend karta hai. Naam yaad rakho: shared padhai ke liye, exclusive likhai ke liye.
 
 SQLite ka default lock aksar ek row se chauda hota hai. Upar wala rollback script do row locks ki kahani nahi hai. Woh ek writer ka group hai jo rollback se mit gaya. Row-lock wali kahani neeche model hai, live lock nahi.
 
 ### 5.2 A deadlock is a circle of waits
+
+:::steps
+title: A deadlock is a circle of waits
+subtitle: Jaise A deadlock is a circle of waits ko chhote example se trace karo
+nodes: LOCK_TIMEOUT=3000 | lock | wait | SELECT
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. LOCK_TIMEOUT=3000 | A row 1 pe exclusive lock leta hai, phir row 2 chahta hai. | focus: 0
+step: 2. lock | B row 2 pe exclusive lock leta hai, phir row 1 chahta hai. | focus: 1
+step: 3. wait | A, B ka intezaar karta hai. | focus: 2
+step: 4. SELECT | B, A ka intezaar karta hai. | focus: 3
+:::
 
 Do transactions socho. A row 1 pe exclusive lock leta hai, phir row 2 chahta hai. B row 2 pe exclusive lock leta hai, phir row 1 chahta hai. A, B ka intezaar karta hai. B, A ka intezaar karta hai. Koi aage nahi badh sakta. Engine ek victim chunta hai aur us transaction ko rollback karta hai, ya lock timeout ho jaata hai. H2 URLs mein `LOCK_TIMEOUT=3000` ek alag setting hai. Woh is model program ka hissa nahi hai.
 

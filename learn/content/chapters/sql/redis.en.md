@@ -30,12 +30,24 @@ subtitle: Like Zomato storing dosa under the key menu:1
 nodes: app | cache | database
 captions: read | RAM | source
 pill: ok | can be empty
-step: 1. Key | menu:1 names the value
-step: 2. Hit or miss | RAM can be wrong or empty
-step: 3. Database | The source of truth stays on disk
+step: 1. Key | menu:1 names the value | focus: 0
+step: 2. Hit or miss | RAM can be wrong or empty | focus: 1
+step: 3. Database | The source of truth stays on disk | focus: 2
 :::
 
 ### 1.1 RAM, key, and value
+
+:::steps
+title: RAM, key, and value
+subtitle: Like a worked trace of RAM, key, and value
+nodes: menu:1 | dosa | SET | RAM
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. menu:1 | The app wants a dish name. | focus: 0
+step: 2. dosa | The database on disk is the source of truth. | focus: 1
+step: 3. SET | The source of truth is the store you trust when the cache is wrong or empty. | focus: 2
+step: 4. RAM | If every read goes to disk, the read is slow. | focus: 3
+:::
 
 The app wants a dish name. The database on disk is the source of truth. The source of truth is the store you trust when the cache is wrong or empty. If every read goes to disk, the read is slow. A cache keeps that name in RAM. The key is `menu:1`. The value is `dosa`. The next read can take `dosa` from the cache, for as long as the copy is right.
 
@@ -63,12 +75,24 @@ subtitle: Like Swiggy counting views with INCR and setting a TTL
 nodes: string | hash | TTL
 captions: dosa | Delhi | -2
 pill: ok | dosa
-step: 1. SET and GET | menu:1 returns dosa
-step: 2. INCR | views goes 1, then 2
-step: 3. HSET | user:1 city Delhi
+step: 1. SET and GET | menu:1 returns dosa | focus: 0
+step: 2. INCR | views goes 1, then 2 | focus: 1
+step: 3. HSET | user:1 city Delhi | focus: 2
 :::
 
 ### 2.1 String, list, hash, set, sorted set
+
+:::steps
+title: String, list, hash, set, sorted set
+subtitle: Like a worked trace of String, list, hash, set, sorted set
+nodes: SET menu:1 dosa | GET menu:1 | GET | INCR views
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. SET menu:1 dosa | On a string, writes the value. | focus: 0
+step: 2. GET menu:1 | on a missing key shows nil in the CLI, which means empty. | focus: 1
+step: 3. GET | The app should treat that empty read as a miss, not as a city named "nil". | focus: 2
+step: 4. INCR views | If the key is missing, Redis treats it as 0 and the result is 1. | focus: 3
+:::
 
 On a string, `SET menu:1 dosa` writes the value. `GET menu:1` returns dosa. `GET` on a missing key shows nil in the CLI, which means empty. The app should treat that empty read as a miss, not as a city named "nil".
 
@@ -157,12 +181,24 @@ subtitle: Like Netflix choosing which key to drop when memory is full
 nodes: LRU | LFU | volatile
 captions: least recent | least often | has TTL
 pill: warn | eight policies
-step: 1. -1 and -2 | no expiry, or a missing key
-step: 2. allkeys-lru | any key, least recently used
-step: 3. volatile | only keys that have a TTL
+step: 1. -1 and -2 | no expiry, or a missing key | focus: 0
+step: 2. allkeys-lru | any key, least recently used | focus: 1
+step: 3. volatile | only keys that have a TTL | focus: 2
 :::
 
 ### 3.1 Eight policies
+
+:::steps
+title: Eight policies
+subtitle: Like a worked trace of Eight policies
+nodes: noeviction | allkeys-lru | allkeys-lfu | volatile-lru
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. noeviction | When memory is full, Redis applies an eviction policy. | focus: 0
+step: 2. allkeys-lru | Eviction means removing keys to make room. | focus: 1
+step: 3. allkeys-lfu | The operator sets the memory limit. | focus: 2
+step: 4. volatile-lru | We are not giving a company's byte count. | focus: 3
+:::
 
 When memory is full, Redis applies an eviction policy. Eviction means removing keys to make room. The operator sets the memory limit. We are not giving a company's byte count. The policy names are `noeviction`, `allkeys-lru`, `allkeys-lfu`, `volatile-lru`, `volatile-lfu`, `allkeys-random`, `volatile-random`, and `volatile-ttl`.
 
@@ -207,12 +243,24 @@ subtitle: Like Razorpay keeping a snapshot and a write log as two different tool
 nodes: RDB | AOF | restart
 captions: snapshot | write log | replay or gap
 pill: warn | crash gap
-step: 1. RDB | A point-in-time snapshot
-step: 2. AOF | A log of writes
-step: 3. Cache only | A restart can mean an empty cache
+step: 1. RDB | A point-in-time snapshot | focus: 0
+step: 2. AOF | A log of writes | focus: 1
+step: 3. Cache only | A restart can mean an empty cache | focus: 2
 :::
 
 ### 4.1 Two ways to survive a restart
+
+:::steps
+title: Two ways to survive a restart
+subtitle: Like a worked trace of Two ways to survive a restart
+nodes: Two | ways | survive | restart
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. Two | Persistence means writing data to disk so a restart can load it again. | focus: 0
+step: 2. ways | RDB is a point-in-time snapshot. | focus: 1
+step: 3. survive | Redis writes a compact dump of that moment. | focus: 2
+step: 4. restart | AOF (append-only file) is a log of writes. | focus: 3
+:::
 
 Persistence means writing data to disk so a restart can load it again. Redis has two modes. RDB is a point-in-time snapshot. Redis writes a compact dump of that moment. AOF (append-only file) is a log of writes. On restart Redis replays the log.
 
@@ -242,9 +290,9 @@ subtitle: Like LinkedIn checking the cache before the database
 nodes: miss | database | hit
 captions: empty | Delhi | stored
 pill: bad | herd
-step: 1. Miss | The first read loads Delhi
-step: 2. Set | The cache stores Delhi
-step: 3. Lock | Three waiters, one rebuild
+step: 1. Miss | The first read loads Delhi | focus: 0
+step: 2. Set | The cache stores Delhi | focus: 1
+step: 3. Lock | Three waiters, one rebuild | focus: 2
 :::
 
 ### 5.1 The picture and the two reads
@@ -308,6 +356,9 @@ stampede
 Edge case: if the process dies after the database read and before the cache write, the next read is a miss again. That is slow, and it is safe, because the database was not given a false value. The opposite order is the dangerous one: writing into the cache a value the database rejected.
 
 ### 5.2 Stampede, invalidation, and the other two names
+
+![Cache-aside: on a miss read the database, then fill the cache](../../../assets/linkedin/redis-cache-aside.png)
+
 
 A cache stampede (also called a thundering herd) is when a popular key expires, many requests miss together, and each request runs the same database query. There are three mitigations. First: a lock, or single flight. One request rebuilds, and the others wait or reuse that result. The Java `1` is that case. Second: early expiry with jitter. If the life is 30 seconds, refresh a few seconds before 30, and add a random offset of a second or two, so many keys do not die on the same second. Jitter is that random offset. Third: do not let every request rebuild. If a rebuild is already running, the others should not all go to the database.
 

@@ -28,12 +28,25 @@ subtitle: Jaise IRCTC se train code poochho, file khud mat ghumao
 nodes: You | SQL | DBMS | Row
 captions: question | language | engine | answer
 pill: ok | one row
-step: 1. Sawal | Code 12301 chahiye
-step: 2. SQL | SELECT woh sawal likhta hai
-step: 3. DBMS | Engine row laata hai
+step: 1. Sawal | Code 12301 chahiye | focus: 0
+step: 2. SQL | SELECT woh sawal likhta hai | focus: 1
+step: 3. DBMS | Engine row laata hai | focus: 2
+step: 4. Row | Yeh node Row hai. Picture mein iska kaam answer hai. | focus: 3
 :::
 
 ### 1.1 Three words people mix up
+
+:::steps
+title: Three words people mix up
+subtitle: Jaise Three words people mix up ko chhote example se trace karo
+nodes: 12301 | Howrah Rajdhani | Three | words
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 12301 | Database un facts ka rakha hua set hai. | focus: 0
+step: 2. Howrah Rajdhani | DBMS woh program hai jo database ko sambhalta hai. | focus: 1
+step: 3. Three | SQLite, MySQL, aur PostgreSQL teen DBMS hain. | focus: 2
+step: 4. words | Unke andar jo file ya disk block pada hai, woh database hai. | focus: 3
+:::
 
 Data facts hain. `12301` aur `Howrah Rajdhani` data hain. Database un facts ka rakha hua set hai. DBMS woh program hai jo database ko sambhalta hai. SQLite, MySQL, aur PostgreSQL teen DBMS hain. Unke andar jo file ya disk block pada hai, woh database hai. Dono ko ek naam mat do.
 
@@ -109,12 +122,25 @@ subtitle: Jaise Swiggy ek order ko ek row mein rakhe
 nodes: Row | code | name | seats
 captions: record | key | text | number
 pill: ok | degree 3
-step: 1. Row | Ek train ka poora record
-step: 2. Column | Har fact ka apna slot
-step: 3. Cell | Ek row aur ek column ka cross
+step: 1. Row | Ek train ka poora record | focus: 0
+step: 2. Column | Har fact ka apna slot | focus: 1
+step: 3. Cell | Ek row aur ek column ka cross | focus: 2
+step: 4. seats | Yeh node seats hai. Picture mein iska kaam number hai. | focus: 3
 :::
 
 ### 2.1 Words for the same idea
+
+:::steps
+title: Words for the same idea
+subtitle: Jaise Words for the same idea ko chhote example se trace karo
+nodes: 12301 | SELECT | SELECT name, code | SELECT *
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 12301 | Table ko relation bhi kehte hain. | focus: 0
+step: 2. SELECT | Row ko tuple ya record kehte hain. | focus: 1
+step: 3. SELECT name, code | Column ko attribute ya field kehte hain. | focus: 2
+step: 4. SELECT * | Cell ek row aur ek column ka meeting point hai. | focus: 3
+:::
 
 Table ko relation bhi kehte hain. Row ko tuple ya record kehte hain. Column ko attribute ya field kehte hain. Cell ek row aur ek column ka meeting point hai. Interview mein yeh chaar naam ghoomte hain. Matlab ek hi hai.
 
@@ -144,12 +170,24 @@ subtitle: Jaise Paytm ek balance ko do likhai se bachaye
 nodes: Clerk A | File | Clerk B
 captions: writes 70 | torn page | writes 90
 pill: bad | lost write
-step: 1. Dono padhte hain | Dono ko balance 100 dikhta hai
-step: 2. Dono likhte hain | Aakhri likhai jeet ti hai
-step: 3. DBMS | Transaction ek likhai ko poora ya rollback karta hai
+step: 1. Dono padhte hain | Dono ko balance 100 dikhta hai | focus: 0
+step: 2. Dono likhte hain | Aakhri likhai jeet ti hai | focus: 1
+step: 3. DBMS | Transaction ek likhai ko poora ya rollback karta hai | focus: 2
 :::
 
 ### 3.1 What a notebook cannot promise
+
+:::steps
+title: What a notebook cannot promise
+subtitle: Jaise What a notebook cannot promise ko chhote example se trace karo
+nodes: 100 | 30 | 70 | 10
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 100 | Do clerks ek hi file kholte hain. | focus: 0
+step: 2. 30 | Pehla kaat ke likhta hai. | focus: 1
+step: 3. 70 | Doosra purane se kaat ke likhta hai. | focus: 2
+step: 4. 10 | Isse lost update kehte hain. | focus: 3
+:::
 
 Socho balance `100` hai. Do clerks ek hi file kholte hain. Dono `100` padhte hain. Pehla `30` kaat ke `70` likhta hai. Doosra purane `100` se `10` kaat ke `90` likhta hai. File mein `90` bachega. Pehli katoti gayab hai. Isse lost update kehte hain. Transactions chapter ise lock aur ACID se pakdega. Yahan masla yeh hai ki file ko pata hi nahi ki do likhai ek dusre ko kaat rahi hain.
 
@@ -179,12 +217,24 @@ subtitle: Jaise PhonePe pending amount ko zero na likhe
 nodes: 512 | NULL | ''
 captions: known seats | unknown | empty text
 pill: warn | three meanings
-step: 1. 512 | Seats pata hain
-step: 2. NULL | Seats pata nahi, zero nahi
-step: 3. Empty text | Text hai, lambai zero, unknown nahi
+step: 1. 512 | Seats pata hain | focus: 0
+step: 2. NULL | Seats pata nahi, zero nahi | focus: 1
+step: 3. Empty text | Text hai, lambai zero, unknown nahi | focus: 2
 :::
 
 ### 4.1 Common types
+
+:::steps
+title: Common types
+subtitle: Jaise Common types ko chhote example se trace karo
+nodes: INT | INTEGER | TEXT | VARCHAR(n)
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. INT | kai engines mein maximum length hai. | focus: 0
+step: 2. INTEGER | SQLite type ko loosely rakhta hai, lekin aap ko column ka matlab pakka rakhna chahiye. | focus: 1
+step: 3. TEXT | decimal jaisa point wala number hai. | focus: 2
+step: 4. VARCHAR(n) | Paise ko mein mat rakho agar aapko exact paise chahiye, kyunki binary fraction ko thoda tedha rakh sakta hai. | focus: 3
+:::
 
 `INT` ya `INTEGER` poora number hai. `TEXT` ya `VARCHAR(n)` text hai. `n` kai engines mein maximum length hai. SQLite type ko loosely rakhta hai, lekin aap ko column ka matlab pakka rakhna chahiye. `REAL` decimal jaisa point wala number hai. Paise ko `REAL` mein mat rakho agar aapko exact paise chahiye, kyunki binary fraction `0.1` ko thoda tedha rakh sakta hai. Lesson mein seats integer hain, isliye yeh masla yahan nahi khulta. Production mein paise ko integer paise (rupee ka sauwa hissa) ya ek exact decimal type mein rakho.
 
@@ -295,12 +345,25 @@ subtitle: Jaise Amazon shape, rows, permission, aur commit alag rakhe
 nodes: DDL | DML | DCL | TCL
 captions: shape | rows | rights | commit
 pill: ok | four jobs
-step: 1. DDL | CREATE aur DROP shape badalte hain
-step: 2. DML | INSERT, UPDATE, DELETE, SELECT rows
-step: 3. DCL aur TCL | Rights, aur COMMIT ya ROLLBACK
+step: 1. DDL | CREATE aur DROP shape badalte hain | focus: 0
+step: 2. DML | INSERT, UPDATE, DELETE, SELECT rows | focus: 1
+step: 3. DCL aur TCL | Rights, aur COMMIT ya ROLLBACK | focus: 3
+step: 4. DCL | Yeh node DCL hai. Picture mein iska kaam rights hai. | focus: 2
 :::
 
 ### 5.1 What each family touches
+
+:::steps
+title: What each family touches
+subtitle: Jaise What each family touches ko chhote example se trace karo
+nodes: CREATE TABLE | ALTER TABLE | DROP TABLE | INSERT
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. CREATE TABLE | DDL (data definition language) shape badalta hai: , , . | focus: 0
+step: 2. ALTER TABLE | DML (data manipulation language) rows badalta ya padhta hai: , , , . | focus: 1
+step: 3. DROP TABLE | Kuch log ko alag query language kehte hain. | focus: 2
+step: 4. INSERT | Rozmarra mein use DML ke saath hi padhte hain. | focus: 3
+:::
 
 DDL (data definition language) shape badalta hai: `CREATE TABLE`, `ALTER TABLE`, `DROP TABLE`. DML (data manipulation language) rows badalta ya padhta hai: `INSERT`, `UPDATE`, `DELETE`, `SELECT`. Kuch log `SELECT` ko alag query language kehte hain. Rozmarra mein use DML ke saath hi padhte hain. DCL (data control language) haq deta hai: `GRANT`, `REVOKE`. TCL (transaction control language) kaam ko pakka ya radd karta hai: `BEGIN`, `COMMIT`, `ROLLBACK`.
 
@@ -309,6 +372,18 @@ DDL (data definition language) shape badalta hai: `CREATE TABLE`, `ALTER TABLE`,
 `ALTER TABLE` column jod sakta hai. Purani rows mein naye column ki value aksar NULL hoti hai, jab tak `DEFAULT` na ho. Isliye NULL sirf "bhool" nahi hota. Woh naya column bhi hota hai jab tak aap backfill na karo.
 
 ### 5.2 Who runs which statement
+
+:::steps
+title: Who runs which statement
+subtitle: Jaise Who runs which statement ko chhote example se trace karo
+nodes: DROP | SELECT | INSERT | = NULL
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. DROP | Ek application user ko roz nahi dena chahiye. | focus: 0
+step: 2. SELECT | Uske paas aur limited ho sakta hai. | focus: 1
+step: 3. INSERT | Admin ke paas DDL hota hai. | focus: 2
+step: 4. = NULL | Yeh separation baad mein production ko bachati hai. | focus: 3
+:::
 
 Ek application user ko roz `DROP` nahi dena chahiye. Uske paas `SELECT` aur limited `INSERT` ho sakta hai. Admin ke paas DDL hota hai. Yeh separation baad mein production ko bachati hai. Lesson scripts ek hi connection se sab chalati hain, taaki example chhota rahe. Asal service mein login alag hote hain.
 

@@ -30,13 +30,26 @@ subtitle: Jaise Zomato dish name ke kinare saaf kare
 nodes: Raw name | trim | Clean name
 captions: extra spaces | new object | letters only
 pill: ok | name clean
-step: 1. Purana object | Spaces wala naam wahi ka wahi rehta hai
-step: 2. Naya object | trim naya String return karta hai
+step: 1. Purana object | Spaces wala naam wahi ka wahi rehta hai | focus: 0
+step: 2. Naya object | trim naya String return karta hai | focus: 1
+step: 3. Clean name | Yeh node Clean name hai. Picture mein iska kaam letters only hai. | focus: 2
 :::
 
 Jab type class ho, value seedha box mein nahi baithti. Box mein reference hota hai. Reference batata hai object kahan hai. Do variables ek hi object ko point kar sakte hain. Do variables same letters ke do alag objects ko bhi point kar sakte hain. Yeh farak aage `==` mein kaam aayega.
 
 ### 1.1 Immutability
+
+:::steps
+title: Immutability
+subtitle: Jaise Immutability ko chhote example se trace karo
+nodes: trim | toLowerCase | substring | String
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. trim | Immutable ka matlab hai: object banne ke baad uske andar ke letters badalte nahi. | focus: 0
+step: 2. toLowerCase | , , aur purane ko edit nahi karte. | focus: 1
+step: 3. substring | Woh naya return karte hain. | focus: 2
+step: 4. String | Aap naya reference pakad ke rakhte ho. | focus: 3
+:::
 
 Immutable ka matlab hai: object banne ke baad uske andar ke letters badalte nahi. `trim`, `toLowerCase`, aur `substring` purane `String` ko edit nahi karte. Woh naya `String` return karte hain. Aap naya reference pakad ke rakhte ho. Purana reference purane object pe hi rehta hai.
 
@@ -97,13 +110,26 @@ subtitle: Jaise Zomato do dish names ko equals se mile
 nodes: Dish one | Dish two | Letter match
 captions: new object | new object | equals
 pill: ok | same letters
-step: 1. == poochta hai | Dono boxes ek hi object pe hain ya nahi
-step: 2. equals poochta hai | Letters same hon to true milta hai
+step: 1. == poochta hai | Dono boxes ek hi object pe hain ya nahi | focus: 0
+step: 2. equals poochta hai | Letters same hon to true milta hai | focus: 1
+step: 3. Letter match | Yeh node Letter match hai. Picture mein iska kaam equals hai. | focus: 2
 :::
 
 Do naam same dikhte hain. Sawal yeh hai ki aap letters compare kar rahe ho, ya yeh ki dono variables ek hi object ko point kar rahe hain. Java mein yeh do alag operators aur methods hain.
 
 ### 2.1 equals
+
+:::steps
+title: equals
+subtitle: Jaise equals ko chhote example se trace karo
+nodes: equals | String | true | false
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. equals | usme letters compare karta hai. | focus: 0
+step: 2. String | Same characters, same order, same length ho to result hota hai. | focus: 1
+step: 3. true | Case bhi matter karta hai. | focus: 2
+step: 4. false | Case hatana ho to pehle se naya string lo, phir karo. | focus: 3
+:::
 
 `equals` ek method hai. `String` usme letters compare karta hai. Same characters, same order, same length ho to result `true` hota hai. Ek letter alag ho to `false`. Case bhi matter karta hai. `"Java".equals("java")` false hai. Case hatana ho to pehle `toLowerCase()` se naya string lo, phir `equals` karo.
 
@@ -142,13 +168,26 @@ subtitle: Jaise Zomato naam ke tukde ek buffer mein jode
 nodes: Start text | append | Full line
 captions: Ben | buffer grows | Bengaluru
 pill: ok | line built
-step: 1. Loop mein plus | Har jod naya String copy karta hai
-step: 2. Builder | append usi buffer mein letters rakhta hai
+step: 1. Loop mein plus | Har jod naya String copy karta hai | focus: 0
+step: 2. Builder | append usi buffer mein letters rakhta hai | focus: 1
+step: 3. Full line | Yeh node Full line hai. Picture mein iska kaam Bengaluru hai. | focus: 2
 :::
 
 Naam jodna, path jodna, aur log line jodna roz ka kaam hai. Chhoti jagah `+` theek hai. Loop mein wahi `+` naye objects ki line laga deta hai.
 
 ### 3.1 Why + in a loop is costly
+
+:::steps
+title: Why + in a loop is costly
+subtitle: Jaise Why + in a loop is costly ko chhote example se trace karo
+nodes: String | line + i | line | first + " " + last
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. String | immutable hai, isliye purane ko lamba nahi karta. | focus: 0
+step: 2. line + i | Purane saare letters naye object mein copy hote hain, phir naya hissa copy hota hai. | focus: 1
+step: 3. line | Purana object peeche chhoot jaata hai. | focus: 2
+step: 4. first + " " + last | Ek baar likhna theek hai. | focus: 3
+:::
 
 `String` immutable hai, isliye `line + i` purane `line` ko lamba nahi karta. Woh naya `String` banata hai. Purane saare letters naye object mein copy hote hain, phir naya hissa copy hota hai. Purana object peeche chhoot jaata hai.
 
@@ -164,6 +203,18 @@ for (int i = 0; i < 1000; i++) {
 Yeh sketch hai, poori file nahi. Har `+` naya `String` hai. `line` har baar naye object ko point karta hai. Purane objects baad mein garbage ho jaate hain. Result sahi hai. Raasta mehnga hai.
 
 ### 3.2 StringBuilder
+
+:::steps
+title: StringBuilder
+subtitle: Jaise StringBuilder ko chhote example se trace karo
+nodes: StringBuilder | append | String | "Ben"
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. StringBuilder | Uska buffer badal sakta hai. | focus: 0
+step: 2. append | usi builder mein letters jodta hai. | focus: 1
+step: 3. String | Har jod pe poora purana text naye mein copy nahi hota. | focus: 2
+step: 4. "Ben" | Sheher ke program mein builder se shuru hota hai. | focus: 3
+:::
 
 `StringBuilder` mutable hai. Uska buffer badal sakta hai. `append` usi builder mein letters jodta hai. Har jod pe poora purana text naye `String` mein copy nahi hota. Sheher ke program mein builder `"Ben"` se shuru hota hai. `append("galuru")` usi buffer mein baaki letters rakh deta hai. Print `Bengaluru` dikhata hai.
 

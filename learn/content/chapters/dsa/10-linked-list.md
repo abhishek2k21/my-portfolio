@@ -30,13 +30,26 @@ subtitle: Jaise Myntra ke recently viewed items ki chain
 nodes: 1 | 2 | 3
 captions: head | next | next is null
 pill: ok | no index
-step: 1. Pehli node | value 1 hai, next shuru mein null hai
-step: 2. Chain judti hai | 1 ka next 2 hai, 2 ka next 3 hai, 3 ka next null hai
+step: 1. Pehli node | value 1 hai, next shuru mein null hai | focus: 0
+step: 2. Chain judti hai | 1 ka next 2 hai, 2 ka next 3 hai, 3 ka next null hai | focus: 2
+step: 3. 2 | Yeh node 2 hai. Picture mein iska kaam next hai. | focus: 1
 :::
 
 Node ek chhota object hai. Array ki tarah uske slots ka number pehle se fixed nahi hota. Nayi node `new` se banti hai, aur purani node ke `next` mein uska reference daal diya jaata hai.
 
 ### 1.1 value and next
+
+:::steps
+title: value and next
+subtitle: Jaise value and next ko chhote example se trace karo
+nodes: ReverseList | Node | value | int
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. ReverseList | ek hai, yahi coach ka number hai. | focus: 0
+step: 2. Node | ek hai, yahi agle coach ka reference hai. | focus: 1
+step: 3. value | Constructor sirf set karta hai. | focus: 2
+step: 4. int | us waqt rehta hai, kyunki aapne use diya nahi. | focus: 3
+:::
 
 `ReverseList` ki helper class `Node` hai. Uske do fields hain. `value` ek `int` hai, yahi coach ka number hai. `next` ek `Node` hai, yahi agle coach ka reference hai. Constructor sirf `value` set karta hai. `next` us waqt `null` rehta hai, kyunki aapne use diya nahi. `null` ka matlab hai agla coach abhi nahi hai. List ka end yahi dikhta hai.
 
@@ -70,13 +83,26 @@ subtitle: Jaise Myntra ki viewed chain palat jaaye
 nodes: nxt | prev | head 3
 captions: save next | turned link | returned
 pill: ok | 3 then 2 then 1
-step: 1. Agla bacha lo | cur 1 hai to nxt 2 hai, phir 1 ka next null ho jaata hai
-step: 2. Naya head | teesre chakkar ke baad prev node 3 hai, purana head tail hai
+step: 1. Agla bacha lo | cur 1 hai to nxt 2 hai, phir 1 ka next null ho jaata hai | focus: 0
+step: 2. Naya head | teesre chakkar ke baad prev node 3 hai, purana head tail hai | focus: 1
+step: 3. head 3 | Yeh node head 3 hai. Picture mein iska kaam returned hai. | focus: 2
 :::
 
 Reverse ka matlab values ko naye array mein ulta likhna nahi hai. Matlab har node ka `next` pichhli node ki taraf mod dena hai. Purani aage wali kadi todne se pehle use yaad rakhna padta hai, warna baaki train kho jaati hai.
 
 ### 2.1 Three references
+
+:::steps
+title: Three references
+subtitle: Jaise Three references ko chhote example se trace karo
+nodes: prev | null | cur | head
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. prev | Method teen local variables rakhta hai. | focus: 0
+step: 2. null | Yeh woh hissa hai jo palat chuka hai. | focus: 1
+step: 3. cur | Shuru mein palta hua hissa khali hai, isliye . | focus: 2
+step: 4. head | shuru mein hai, yaani jo node abhi palatni hai. | focus: 3
+:::
 
 Method teen local variables rakhta hai. `prev` shuru mein `null` hai. Yeh woh hissa hai jo palat chuka hai. Shuru mein palta hua hissa khali hai, isliye `null`. `cur` shuru mein `head` hai, yaani jo node abhi palatni hai. `nxt` loop ke andar banta hai. Yeh agla node hai, jise `cur.next` badalne se pehle bachana hai.
 
@@ -153,13 +179,26 @@ subtitle: Jaise Myntra ki chain ka beech slow aur fast se
 nodes: slow 2 | fast 3 | slow 3
 captions: lap 1 | fast at 3 | lap 2 middle
 pill: ok | value 3
-step: 1. Pehla lap | slow 1 se 2, fast 1 se 3, dono head se saath chale
-step: 2. Doosra lap | slow 3 pe, fast 5 pe, fast.next null hai, print 3
+step: 1. Pehla lap | slow 1 se 2, fast 1 se 3, dono head se saath chale | focus: 0
+step: 2. Doosra lap | slow 3 pe, fast 5 pe, fast.next null hai, print 3 | focus: 2
+step: 3. fast 3 | Yeh node fast 3 hai. Picture mein iska kaam fast at 3 hai. | focus: 1
 :::
 
 Beech nikalne ke liye do pointers hain. Dono ek hi node se chalte hain. Ek dheema hai, ek tez. Tez wala do kadam leta hai. Jab tez wala aage nahi badh sakta, dheema wala beech mein hota hai.
 
 ### 3.1 Middle
+
+:::steps
+title: Middle
+subtitle: Jaise Middle ko chhote example se trace karo
+nodes: 1-2-3-4-5 | slow | fast | head
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 1-2-3-4-5 | aur dono shuru mein pe hain, yaani node pe. | focus: 0
+step: 2. slow | Pehle chakkar mein ek kadam chal kar pe jaata hai. | focus: 1
+step: 3. fast | do kadam chal kar pe jaata hai. | focus: 2
+step: 4. head | Doosre chakkar mein pe jaata hai. | focus: 3
+:::
 
 List `1-2-3-4-5` hai. `slow` aur `fast` dono shuru mein `head` pe hain, yaani node `1` pe. Pehle chakkar mein `slow` ek kadam chal kar `2` pe jaata hai. `fast` do kadam chal kar `3` pe jaata hai. Doosre chakkar mein `slow` `3` pe jaata hai. `fast` do kadam chal kar `5` pe jaata hai. Ab `fast.next` `null` hai. Loop rukta hai. `slow.value` `3` hai. Wahi print hota hai.
 
@@ -170,6 +209,18 @@ Even length is file mein print nahi hoti. Sochne ke liye list `1-2-3-4` lo, wahi
 `main` middle nikalne se pehle list loop se banata hai. `head` value `1` hai. `cur` usi se start hokar `2`, `3`, `4`, `5` latkata hai. Phir `slow` aur `fast` ko `head` pe wapas rakha jaata hai. `cur` us waqt aakhri node pe hai. Use middle ke liye use nahi karte. Naye pointers isliye hain taaki walk shuru se ho, beech se nahi.
 
 ### 3.2 Fast takes two steps
+
+:::steps
+title: Fast takes two steps
+subtitle: Jaise Fast takes two steps ko chhote example se trace karo
+nodes: fast = fast.next.next | next | fast | null
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. fast = fast.next.next | Doosra uske baad wala node hai. | focus: 0
+step: 2. next | Yeh tabhi safe hai jab na ho aur bhi na ho. | focus: 1
+step: 3. fast | Warna doosra ek pe method call hai, aur program crash karta hai. | focus: 2
+step: 4. null | Loop ki condition yahi do checks hai: . | focus: 3
+:::
 
 Do kadam ki line `fast = fast.next.next` hai. Pehla `next` agla node hai. Doosra `next` uske baad wala node hai. Yeh tabhi safe hai jab `fast` `null` na ho aur `fast.next` bhi `null` na ho. Warna doosra `next` ek `null` pe method call hai, aur program crash karta hai. Loop ki condition yahi do checks hai: `fast != null && fast.next != null`.
 

@@ -26,12 +26,24 @@ subtitle: Like PhonePe looking up an id in the order list
 nodes: outer id | IN list | keep
 captions: user | orders | names
 pill: bad | NULL trap
-step: 1. IN | Ids 1 and 2 are in the orders, so Asha and Rahul stay
-step: 2. NOT IN | The city list contains NULL, so no data row remains
-step: 3. SUM | A NULL amount is skipped, so 100+40 = 140
+step: 1. IN | Ids 1 and 2 are in the orders, so Asha and Rahul stay | focus: 0
+step: 2. NOT IN | The city list contains NULL, so no data row remains | focus: 1
+step: 3. SUM | A NULL amount is skipped, so 100+40 = 140 | focus: 2
 :::
 
 ### 1.1 One value, or a list
+
+:::steps
+title: One value, or a list
+subtitle: Like a worked trace of One value, or a list
+nodes: SUM | WHERE | IN | id IN (SELECT uid FROM ord)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. SUM | A scalar subquery is an inner query used as one value. | focus: 0
+step: 2. WHERE | Two columns make SQLite raise . | focus: 1
+step: 3. IN | More than one row does not raise in SQLite. | focus: 2
+step: 4. id IN (SELECT uid FROM ord) | The engine picks one row and does not promise which row. | focus: 3
+:::
 
 A scalar subquery is an inner query used as one value. It must be one column. Two columns make SQLite raise `sub-select returns 2 columns - expected 1`. Zero rows become NULL. More than one row does not raise in SQLite. The engine picks one row and does not promise which row. Do not depend on that pick. `SUM`, or a `WHERE` on a primary key, keeps the inner query to one row.
 
@@ -112,12 +124,25 @@ subtitle: Like Razorpay checking a payment for each user
 nodes: outer row | inner probe | stop
 captions: user | match | first hit
 pill: ok | EXISTS
-step: 1. Asha | 100 > 50 is true, so stop at the first match
-step: 2. Rahul | NULL > 50 is unknown, so there is no row
-step: 3. Neha | There is no order, so EXISTS is false
+step: 1. Asha | 100 > 50 is true, so stop at the first match | focus: 2
+step: 2. Rahul | NULL > 50 is unknown, so there is no row | focus: 1
+step: 3. Neha | There is no order, so EXISTS is false | focus: 2
+step: 4. outer row | This node is outer row. Its role in the picture is user. | focus: 0
 :::
 
 ### 2.1 The inner query sees the outer row
+
+:::steps
+title: The inner query sees the outer row
+subtitle: Like a worked trace of The inner query sees the outer row
+nodes: EXISTS | o.uid = u.id | u | u.id
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. EXISTS | A correlated subquery uses a column from the outer row. | focus: 0
+step: 2. o.uid = u.id | In the query, points at the outer alias . | focus: 1
+step: 3. u | That inner query cannot run alone, because is known only when an outer row is in hand. | focus: 2
+step: 4. u.id | There are three users, so the inner query runs once per outer row. | focus: 3
+:::
 
 A correlated subquery uses a column from the outer row. In the `EXISTS` query, `o.uid = u.id` points at the outer alias `u`. That inner query cannot run alone, because `u.id` is known only when an outer row is in hand. There are three users, so the inner query runs once per outer row.
 
@@ -160,12 +185,24 @@ subtitle: Like Amazon reading a total as a table
 nodes: inner SELECT | alias | outer read
 captions: group | per | totals
 pill: ok | one name
-step: 1. Group | Uid 1 totals 140, and uid 2 totals NULL
-step: 2. Alias | The derived table is named per
-step: 3. WITH | A CTE gives that result a name at the top
+step: 1. Group | Uid 1 totals 140, and uid 2 totals NULL | focus: 0
+step: 2. Alias | The derived table is named per | focus: 1
+step: 3. WITH | A CTE gives that result a name at the top | focus: 2
 :::
 
 ### 3.1 The inner query becomes a table
+
+:::steps
+title: The inner query becomes a table
+subtitle: Like a worked trace of The inner query becomes a table
+nodes: FROM | SUM | per | uid
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. FROM | A subquery in is a derived table. | focus: 0
+step: 2. SUM | It runs first, and the outer query reads it as a table. | focus: 1
+step: 3. per | In this sample the groups are uid 1 with 100+40 = 140, and uid 2 with a row whose amount is NULL. | focus: 2
+step: 4. uid | skips NULL, and when no number remains the total is NULL, not zero. | focus: 3
+:::
 
 A subquery in `FROM` is a derived table. It runs first, and the outer query reads it as a table. In this sample the groups are uid 1 with 100+40 = 140, and uid 2 with a row whose amount is NULL. `SUM` skips NULL, and when no number remains the total is NULL, not zero. The alias `per` is the name of that table. SQLite also accepts this shape with no alias. PostgreSQL requires the alias. Write the alias so the query stays clear on another engine.
 
@@ -208,12 +245,24 @@ subtitle: Like LinkedIn adding depth from a boss to each report
 nodes: Asha 0 | Rahul 1 | Neha 2
 captions: anchor | child | grandchild
 pill: warn | must stop
-step: 1. Anchor | boss_id is NULL, so Asha has depth 0
-step: 2. Join | Rahul reports to Asha, then Neha reports to Rahul
-step: 3. Stop | The walk ends when a round finds no child
+step: 1. Anchor | boss_id is NULL, so Asha has depth 0 | focus: 0
+step: 2. Join | Rahul reports to Asha, then Neha reports to Rahul | focus: 1
+step: 3. Stop | The walk ends when a round finds no child | focus: 2
 :::
 
 ### 4.1 Walk the chain
+
+:::steps
+title: Walk the chain
+subtitle: Like a worked trace of Walk the chain
+nodes: emp | WHERE boss_id IS NULL | chain | boss_id
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. emp | 1 is Asha, and her boss is NULL. | focus: 0
+step: 2. WHERE boss_id IS NULL | 2 is Rahul, and his boss is 1. | focus: 1
+step: 3. chain | 3 is Neha, and her boss is 2. | focus: 2
+step: 4. boss_id | A recursive CTE has two parts. | focus: 3
+:::
 
 `emp` holds three people. 1 is Asha, and her boss is NULL. 2 is Rahul, and his boss is 1. 3 is Neha, and her boss is 2. A recursive CTE has two parts. The anchor is the first part, read straight from the table. `WHERE boss_id IS NULL` returns only Asha, at depth 0. That row goes into the result and also into `chain` for the next round.
 
@@ -268,12 +317,24 @@ subtitle: Like Netflix keeping a rank inside each city
 nodes: partition | rank | sum
 captions: city | 1 then 2 | still 4 rows
 pill: ok | windows
-step: 1. Delhi | 100 then 80, and the total is 180
-step: 2. Pune | 80 then NULL, and SUM skips NULL
-step: 3. Tie | This sample has no tie, so the three ranks match
+step: 1. Delhi | 100 then 80, and the total is 180 | focus: 0
+step: 2. Pune | 80 then NULL, and SUM skips NULL | focus: 1
+step: 3. Tie | This sample has no tie, so the three ranks match | focus: 2
 :::
 
 ### 5.1 ROW_NUMBER, RANK, and DENSE_RANK
+
+:::steps
+title: ROW_NUMBER, RANK, and DENSE_RANK
+subtitle: Like a worked trace of ROW_NUMBER, RANK, and DENSE_RANK
+nodes: PARTITION BY city | GROUP BY | ORDER BY amount DESC | DESC
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. PARTITION BY city | A window function is a calculation over a set of rows that does not fold those rows into one. | focus: 0
+step: 2. GROUP BY | builds two groups, Delhi and Pune. | focus: 1
+step: 3. ORDER BY amount DESC | would turn them into two rows. | focus: 2
+step: 4. DESC | Four input rows stay four output rows. | focus: 3
+:::
 
 A window function is a calculation over a set of rows that does not fold those rows into one. `PARTITION BY city` builds two groups, Delhi and Pune. `GROUP BY` would turn them into two rows. A window does not. Four input rows stay four output rows.
 
@@ -282,6 +343,18 @@ A window function is a calculation over a set of rows that does not fold those r
 `ROW_NUMBER` gives 1, 2, 3. It never ties. `RANK` gives the same number to a tie and skips the next number. Two people at 80 would both be rank 1, and the next would be 3. `DENSE_RANK` does not skip. Both would be 1, and the next would be 2. This sample has no tie inside a city, so `rn`, `rnk`, and `dr` match: 1 then 2. A tie would split the three. `ROW_NUMBER` would still be unique, but which row is 1 is fixed only when `ORDER BY` has a second column, such as name.
 
 ### 5.2 SUM OVER keeps every row
+
+:::steps
+title: SUM OVER keeps every row
+subtitle: Like a worked trace of SUM OVER keeps every row
+nodes: SUM(amount) OVER (PARTITION  | SUM | city_total | ORDER BY name
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. SUM(amount) OVER (PARTITION | writes the city total on every row. | focus: 0
+step: 2. SUM | That total sits on both Asha and Rahul. | focus: 1
+step: 3. city_total | Pune is 80+NULL = 80, because does not add NULL. | focus: 2
+step: 4. ORDER BY name | Kabir's own amount stays NULL. | focus: 3
+:::
 
 `SUM(amount) OVER (PARTITION BY city)` writes the city total on every row. Delhi is 100+80 = 180. That total sits on both Asha and Rahul. Pune is 80+NULL = 80, because `SUM` does not add NULL. Kabir's own amount stays NULL. His `city_total` is 80, the city sum, not his amount. `ORDER BY name` returns Asha, Kabir, Neha, Rahul.
 

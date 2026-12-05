@@ -32,14 +32,27 @@ subtitle: Like Myntra swapping neighbouring prices to build a sorted tail
 nodes: 4 | 1 | 3 | 2
 captions: price | price | price | price
 pill: warn | n squared
-step: 1. Two neighbours | Swap when the left price is larger
-step: 2. One pass | The largest price arrives at the end
-step: 3. Leave the tail | The next pass does not touch the sorted end
+step: 1. Two neighbours | Swap when the left price is larger | focus: 0
+step: 2. One pass | The largest price arrives at the end | focus: 1
+step: 3. Leave the tail | The next pass does not touch the sorted end | focus: 2
+step: 4. 2 | This node is 2. Its role in the picture is price. | focus: 3
 :::
 
 The rule of bubble is small. Look at two neighbors. If the left one is larger, swap them. This `if` does not worry about the rest of the list. The loops run this rule again and again.
 
 ### 1.1 Swap neighbours
+
+:::steps
+title: Swap neighbours
+subtitle: Like a worked trace of Swap neighbours
+nodes: 4, 1, 3, 2 | j | j = 0 | 4 > 1
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 4, 1, 3, 2 | In the first pass, walks the pairs whose slots have not yet fallen into the tail. | focus: 0
+step: 2. j | The largest number, , has reached the last slot. | focus: 1
+step: 3. j = 0 | It moved forward one neighbor at a time. | focus: 2
+step: 4. 4 > 1 | It did not take one long jump. | focus: 3
+:::
 
 The array is `4, 1, 3, 2`. In the first pass, `j` walks the pairs whose slots have not yet fallen into the tail. At `j = 0`, `4 > 1`. Swap. The array is `1, 4, 3, 2`. At `j = 1`, `4 > 3`. Swap. The array is `1, 3, 4, 2`. At `j = 2`, `4 > 2`. Swap. The array is `1, 3, 2, 4`. The largest number, `4`, has reached the last slot. It moved forward one neighbor at a time. It did not take one long jump.
 
@@ -112,14 +125,26 @@ subtitle: Like Myntra splitting a price list in half and joining a sorted row
 nodes: 1,5 | 2,4 | 1,2,4,5
 captions: left | right | merged
 pill: ok | n log n
-step: 1. Split in half | Two smaller ranges from the middle
-step: 2. Smaller head | The cheaper price of the two sorted parts
-step: 3. tmp back | Write the merged line into the real array
+step: 1. Split in half | Two smaller ranges from the middle | focus: 0
+step: 2. Smaller head | The cheaper price of the two sorted parts | focus: 1
+step: 3. tmp back | Write the merged line into the real array | focus: 2
 :::
 
 Merge sort does not keep pulling neighbors. It breaks the list until one element remains. One element is already sorted. Then it joins two sorted parts.
 
 ### 2.1 Split
+
+:::steps
+title: Split
+subtitle: Like a worked trace of Split
+nodes: sort | l | r | l >= r
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. sort | The method takes a range, from to . | focus: 0
+step: 2. l | One index, or an empty range, is not worth breaking. | focus: 1
+step: 3. r | The stop from the recursion chapter is right here. | focus: 2
+step: 4. l >= r | Without this line you would keep halving and the stack would fall. | focus: 3
+:::
 
 The `sort` method takes a range, from `l` to `r`. If `l >= r`, stop. One index, or an empty range, is not worth breaking. That is the base case. The stop from the recursion chapter is right here. Without this line you would keep halving and the stack would fall.
 
@@ -207,14 +232,27 @@ subtitle: Like Myntra straightening a price row with Arrays.sort
 nodes: 9 | 2 | 7
 captions: raw | raw | raw
 pill: ok | one call
-step: 1. Import | It does not compile without java.util.Arrays
-step: 2. One call | Arrays.sort changes that same array
-step: 3. Order | First 2, middle 7, last 9
+step: 1. Import | It does not compile without java.util.Arrays | focus: 0
+step: 2. One call | Arrays.sort changes that same array | focus: 1
+step: 3. Order | First 2, middle 7, last 9 | focus: 0
+step: 4. 7 | This node is 7. Its role in the picture is raw. | focus: 2
 :::
 
 Your own sort is for understanding. Everyday code calls the library. Java has `Arrays.sort`.
 
 ### 3.1 Arrays.sort
+
+:::steps
+title: Arrays.sort
+subtitle: Like a worked trace of Arrays.sort
+nodes: Arrays | java.util | System | String
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. Arrays | and come from , so you do not write their import. | focus: 0
+step: 2. java.util | That line is the first line of the file. | focus: 1
+step: 3. System | Remove it and the class will not compile. | focus: 2
+step: 4. String | There is no blank line in this file. | focus: 3
+:::
 
 `Arrays` lives in the package `java.util`. `System` and `String` come from `java.lang`, so you do not write their import. `Arrays` needs `import java.util.Arrays;`. That line is the first line of the file. Remove it and the class will not compile. There is no blank line in this file. The class comes immediately after the import. Do not insert a blank line while "cleaning" unless you are formatting on purpose. The program here is as the file has it.
 
@@ -272,14 +310,26 @@ subtitle: Like Zomato splitting delivery times around one pivot
 nodes: 5,1,4,2,8 | Pivot 8 | 1,2,4,5,8
 captions: mixed | last element | sorted
 pill: ok | average n log n
-step: 1. Mixed row | 5, 1, 4, 2, 8 is not in order yet
-step: 2. Pivot | The last element 8 moves to its final place
-step: 3. Sorted | First is 1, middle is 4, last is 8
+step: 1. Mixed row | 5, 1, 4, 2, 8 is not in order yet | focus: 0
+step: 2. Pivot | The last element 8 moves to its final place | focus: 1
+step: 3. Sorted | First is 1, middle is 4, last is 8 | focus: 2
 :::
 
 Quick sort moves one element to its final place and splits the rest into two parts. Values that are smaller than or equal to the pivot go to the left. Values that are larger stay on the right. The same work then runs on both parts. Bubble keeps looking at neighbours. Quick sort settles one pivot on each round.
 
 ### 4.1 Partition
+
+:::steps
+title: Partition
+subtitle: Like a worked trace of Partition
+nodes: 5, 1, 4, 2, 8 | 8 | i | j
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 5, 1, 4, 2, 8 | The pivot in this file is the last element of the range. | focus: 0
+step: 2. 8 | The pivot of the first call is . | focus: 1
+step: 3. i | also walks from the left, up to the slot before the pivot. | focus: 2
+step: 4. j | When is smaller than or equal to the pivot, swap it with the slot at and move forward. | focus: 3
+:::
 
 The pivot in this file is the last element of the range. The sample is `5, 1, 4, 2, 8`. The pivot of the first call is `8`. `i` walks from the left. `j` also walks from the left, up to the slot before the pivot. When `a[j]` is smaller than or equal to the pivot, swap it with the slot at `i` and move `i` forward. At the end, swap the pivot into `i`. Everything on the left of the pivot is now smaller or equal, and everything on the right is larger. `8` was already the largest, so it settles at the end. Then the left part `5, 1, 4, 2` is sorted.
 
@@ -288,6 +338,18 @@ The program does not print the whole sorted array. It prints `a[0]`, `a[2]`, and
 Equal values go to the left, because the condition is `<=`. The old order of two equal keys can flip. Do not call this sort stable. Stable means equal keys keep their old order. Say that difference in an interview. `Arrays.sort` on objects has a separate promise. This hand-written quick sort does not make that promise.
 
 ### 4.2 Average and the worst case
+
+:::steps
+title: Average and the worst case
+subtitle: Like a worked trace of Average and the worst case
+nodes: n | log n | O(n log n) | 1, 2, 3, 4
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. n | The average case is when the pivot cuts the list near the middle. | focus: 0
+step: 2. log n | Each level does about comparisons, because every element meets a pivot once. | focus: 1
+step: 3. O(n log n) | The levels are near , because the part keeps getting cut in half. | focus: 2
+step: 4. 1, 2, 3, 4 | That is the number the sorting card is asking for from quick sort. | focus: 3
+:::
 
 The average case is when the pivot cuts the list near the middle. Each level does about `n` comparisons, because every element meets a pivot once. The levels are near `log n`, because the part keeps getting cut in half. The time is `O(n log n)`. That is the number the sorting card is asking for from quick sort. The promise is not for every input. It is the promise of a good pivot.
 

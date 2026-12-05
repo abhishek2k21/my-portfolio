@@ -30,11 +30,24 @@ subtitle: Jaise Ola sabse chhoti distance pehle nikale
 nodes: Drivers | Smallest | Next
 captions: add | root | poll
 pill: ok | nearest
-step: 1. Add | Nayi distance heap mein jaati hai
-step: 2. Poll | Sabse chhoti distance pehle nikalati hai
+step: 1. Add | Nayi distance heap mein jaati hai | focus: 0
+step: 2. Poll | Sabse chhoti distance pehle nikalati hai | focus: 1
+step: 3. Next | Yeh node Next hai. Picture mein iska kaam poll hai. | focus: 2
 :::
 
 ### 1.1 Smallest comes out first
+
+:::steps
+title: Smallest comes out first
+subtitle: Jaise Smallest comes out first ko chhote example se trace karo
+nodes: PriorityQueue<Integer> | add | Smallest | comes
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. PriorityQueue<Integer> | Min-heap ek tree hai jisme parent apne children se chhota ya barabar hota hai. | focus: 0
+step: 2. add | Isliye root sabse chhota hota hai. | focus: 1
+step: 3. Smallest | Left child right child se bada ho sakta hai. | focus: 2
+step: 4. comes | Dono children parent se bade ya barabar rehte hain. | focus: 3
+:::
 
 Min-heap ek tree hai jisme parent apne children se chhota ya barabar hota hai. Isliye root sabse chhota hota hai. Left child right child se bada ho sakta hai. Dono children parent se bade ya barabar rehte hain. Yeh BST ka rule nahi hai. BST poore left hissa ko chhota maanta hai. Heap sirf parent aur child ka rishta rakhta hai.
 
@@ -92,11 +105,24 @@ subtitle: Jaise Ola lambi list ki jagah chhoti list rakhe
 nodes: Add | Size | Drop
 captions: new number | limit K | current smallest
 pill: ok | short list
-step: 1. Add the number | Naya number heap mein jaata hai
-step: 2. Past K | Size K se badi ho to abhi ka sabse chhota poll hota hai
+step: 1. Add the number | Naya number heap mein jaata hai | focus: 0
+step: 2. Past K | Size K se badi ho to abhi ka sabse chhota poll hota hai | focus: 1
+step: 3. Drop | Yeh node Drop hai. Picture mein iska kaam current smallest hai. | focus: 2
 :::
 
 ### 2.1 Keep only K
+
+:::steps
+title: Keep only K
+subtitle: Jaise Keep only K ko chhote example se trace karo
+nodes: 2 | 4, 1, 7, 3 | poll | heap.add(v)
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 2 | Kabhi aapko poori sorted list nahi chahiye. | focus: 0
+step: 2. 4, 1, 7, 3 | Aapko sirf K sabse bade chahiye. | focus: 1
+step: 3. poll | Is file mein K hai, list hai. | focus: 2
+step: 4. heap.add(v) | Idea yeh hai ki heap mein K se zyada numbers na rahein. | focus: 3
+:::
 
 Kabhi aapko poori sorted list nahi chahiye. Aapko sirf K sabse bade chahiye. Is file mein K `2` hai, list `4, 1, 7, 3` hai. Idea yeh hai ki heap mein K se zyada numbers na rahein. Jo numbers ant tak seats pe bache, wahi top 2 hain.
 
@@ -164,11 +190,24 @@ subtitle: Jaise Ola poori city sort kiye bina nearest driver nikale
 nodes: Ask | Heap | Answer
 captions: next driver | smallest distance | poll
 pill: ok | few
-step: 1. Need one driver | Sabse chhoti distance kaafi hai
-step: 2. Skip the full sort | Poori sorted line tab chahiye jab har number ka order chahiye
+step: 1. Need one driver | Sabse chhoti distance kaafi hai | focus: 0
+step: 2. Skip the full sort | Poori sorted line tab chahiye jab har number ka order chahiye | focus: 1
+step: 3. Answer | Yeh node Answer hai. Picture mein iska kaam poll hai. | focus: 2
 :::
 
 ### 3.1 You need a few values
+
+:::steps
+title: You need a few values
+subtitle: Jaise You need a few values ko chhote example se trace karo
+nodes: 4, 1, 7, 3 | 1, 3, 4, 7 | MinHeapDemo | 2
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 4, 1, 7, 3 | ko poora sort karoge to milega. | focus: 0
+step: 2. 1, 3, 4, 7 | Ant ke do numbers top 2 hain, bas unka order ulta dikhega agar sort chhota-se-bada hai. | focus: 1
+step: 3. MinHeapDemo | Char numbers pe farak chhota hai. | focus: 2
+step: 4. 2 | Farak tab dikhta hai jab list lakh numbers ki ho aur aapko 2, ya 10, sabse bade chahiye. | focus: 3
+:::
 
 `4, 1, 7, 3` ko poora sort karoge to `1, 3, 4, 7` milega. Ant ke do numbers top 2 hain, bas unka order ulta dikhega agar sort chhota-se-bada hai. Char numbers pe farak chhota hai. Farak tab dikhta hai jab list lakh numbers ki ho aur aapko 2, ya 10, sabse bade chahiye. Heap us waqt sirf K seats pakadta hai. Poori list ka naya sorted copy nahi banata.
 
@@ -179,6 +218,18 @@ Top K wali file K ko `2` hard code karti hai. `size() > 2` wahi jagah hai. K bad
 Interview mein yeh line yaad rakho. "Sabse bade K chahiye, heap min-heap hai, size K hai, kyunki poll sabse kamzor ko hataata hai." Ulta bol doge to code bhi ulta ho jayega. Max-heap of size K sabse chhote K nikalne ke kaam aati hai, kyunki usme poll sabse bade ko hataata hai. Is chapter ka sawal largest ka hai, isliye heap min hai.
 
 ### 3.2 The heap is not a sorted print
+
+:::steps
+title: The heap is not a sorted print
+subtitle: Jaise The heap is not a sorted print ko chhote example se trace karo
+nodes: poll | 5, 1, 3 | [1, 5, 3] | 1
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. poll | Heap ka wada sirf root ka hai: agla sabse chhota dega. | focus: 0
+step: 2. 5, 1, 3 | Woh yeh wada nahi karta ki object ko print karoge to poori line sorted dikhegi. | focus: 1
+step: 3. [1, 5, 3] | aur children hain, aur woh aapas mein sorted nahi hain. | focus: 2
+step: 4. 1 | left mein hai, right mein, chhota hai. | focus: 3
+:::
 
 Heap ka wada sirf root ka hai: agla `poll` sabse chhota dega. Woh yeh wada nahi karta ki object ko print karoge to poori line sorted dikhegi. `5, 1, 3` ke baad layout `[1, 5, 3]` hai. `1` sahi jagah root pe hai. `5` aur `3` children hain, aur woh aapas mein sorted nahi hain. `5` left mein hai, `3` right mein, `3` chhota hai. BST hota to yeh shape rule todti. Heap ke liye yeh theek hai, kyunki dono children parent `1` se bade hain.
 

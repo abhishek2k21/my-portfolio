@@ -26,12 +26,24 @@ subtitle: Like Zerodha keeping id as primary and name as alternate
 nodes: super | candidate | primary
 captions: unique | minimal | chosen
 pill: ok | two keys
-step: 1. Super | id is unique, so id plus code is unique too
-step: 2. Candidate | Remove the extra column and the row is still identified
-step: 3. Alternate | name is UNIQUE NOT NULL and was not chosen as primary
+step: 1. Super | id is unique, so id plus code is unique too | focus: 0
+step: 2. Candidate | Remove the extra column and the row is still identified | focus: 1
+step: 3. Alternate | name is UNIQUE NOT NULL and was not chosen as primary | focus: 2
 :::
 
 ### 1.1 Super key and candidate key
+
+:::steps
+title: Super key and candidate key
+subtitle: Like a worked trace of Super key and candidate key
+nodes: parent | id | (id) | (id, code)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. parent | A super key is any set of columns that makes a row unique. | focus: 0
+step: 2. id | In , is unique, so is a super key. | focus: 1
+step: 3. (id) | is a super key too, because was already unique. | focus: 2
+step: 4. (id, code) | An extra column does not break uniqueness. | focus: 3
+:::
 
 A super key is any set of columns that makes a row unique. In `parent`, `id` is unique, so `(id)` is a super key. `(id, code)` is a super key too, because `id` was already unique. An extra column does not break uniqueness. `code` alone is not a super key. Two people can both have a NULL code, or the same text. `NULL = NULL` is not true, so "the same" is not a safe claim either.
 
@@ -57,12 +69,24 @@ subtitle: Like Paytm filling a missing qty with 1 and blocking zero
 nodes: NOT NULL | CHECK | DEFAULT
 captions: required | above 0 | fill 1
 pill: ok | default 1
-step: 1. NOT NULL | The column cannot be left empty
-step: 2. CHECK | qty > 0 must be true, and 0 fails
-step: 3. DEFAULT | Omit qty and the engine writes 1
+step: 1. NOT NULL | The column cannot be left empty | focus: 0
+step: 2. CHECK | qty > 0 must be true, and 0 fails | focus: 1
+step: 3. DEFAULT | Omit qty and the engine writes 1 | focus: 2
 :::
 
 ### 2.1 NOT NULL and UNIQUE
+
+:::steps
+title: NOT NULL and UNIQUE
+subtitle: Like a worked trace of NOT NULL and UNIQUE
+nodes: NOT NULL | '' | UNIQUE | UNIQUE NOT NULL
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. NOT NULL | means the column must hold a value. | focus: 0
+step: 2. '' | An insert of NULL fails the statement. | focus: 1
+step: 3. UNIQUE | The empty string is not NULL. | focus: 2
+step: 4. UNIQUE NOT NULL | It is a value, so does not block it. | focus: 3
+:::
 
 `NOT NULL` means the column must hold a value. An insert of NULL fails the statement. The empty string `''` is not NULL. It is a value, so `NOT NULL` does not block it. `UNIQUE` means two rows cannot hold the same value. SQLite allows several NULLs in a `UNIQUE` column, because NULL is not equal to NULL. That is why `UNIQUE` alone does not make a candidate key. A candidate needs `UNIQUE NOT NULL`, the way `name` is written.
 
@@ -106,12 +130,24 @@ subtitle: Like IRCTC removing child seats when the parent is deleted
 nodes: parent 1 | CASCADE | child 12
 captions: Asha | drop 10, 11 | Rahul stays
 pill: ok | one child
-step: 1. Before | Children 10 and 11 point at Asha, and 12 points at Rahul
-step: 2. Delete | Parent id 1 goes, and its children go with it
-step: 3. After | Only 12|2|3 remains
+step: 1. Before | Children 10 and 11 point at Asha, and 12 points at Rahul | focus: 0
+step: 2. Delete | Parent id 1 goes, and its children go with it | focus: 1
+step: 3. After | Only 12 | focus: 2
 :::
 
 ### 3.1 The parent row must exist
+
+:::steps
+title: The parent row must exist
+subtitle: Like a worked trace of The parent row must exist
+nodes: child.pid | parent.id | PRAGMA foreign_keys = ON | pid
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. child.pid | A foreign key means a child column points at a parent key. | focus: 0
+step: 2. parent.id | tells SQLite to honor that rule. | focus: 1
+step: 3. PRAGMA foreign_keys = ON | Without the pragma, the sqlite shell can ignore foreign keys, and a child can store a parent id that does not exist. | focus: 2
+step: 4. pid | The runner in this folder already turns the pragma on. | focus: 3
+:::
 
 A foreign key means a child column points at a parent key. Here `child.pid` points at `parent.id`. `PRAGMA foreign_keys = ON` tells SQLite to honor that rule. Without the pragma, the sqlite shell can ignore foreign keys, and a child can store a parent id that does not exist. The runner in this folder already turns the pragma on. The line is in the script so you can see it, and so a paste into the shell keeps the rule on.
 
@@ -180,12 +216,25 @@ subtitle: Like Ola keeping the trip row when the driver is deleted
 nodes: delete parent | SET NULL | child stays
 captions: Asha gone | pid NULL | id 10
 pill: warn | delete blocked
-step: 1. SET NULL | Child 10 stays, and pid becomes NULL
-step: 2. Nullable | If pid is NOT NULL, SET NULL fails
-step: 3. RESTRICT | While a child remains, the parent delete does not happen
+step: 1. SET NULL | Child 10 stays, and pid becomes NULL | focus: 1
+step: 2. Nullable | If pid is NOT NULL, SET NULL fails | focus: 1
+step: 3. RESTRICT | While a child remains, the parent delete does not happen | focus: 2
+step: 4. delete parent | This node is delete parent. Its role in the picture is Asha gone. | focus: 0
 :::
 
 ### 4.1 SET NULL keeps the row
+
+:::steps
+title: SET NULL keeps the row
+subtitle: Like a worked trace of SET NULL keeps the row
+nodes: ON DELETE SET NULL | pid | 10/NULL | SET NULL
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. ON DELETE SET NULL | does not remove the child when the parent is deleted. | focus: 0
+step: 2. pid | In this script parent 1 is Asha, and child 10 points at her. | focus: 1
+step: 3. 10/NULL | After the delete, the child id is still 10 and pid is NULL. | focus: 2
+step: 4. SET NULL | The link is gone, and the row remains. | focus: 3
+:::
 
 `ON DELETE SET NULL` does not remove the child when the parent is deleted. It writes NULL into `pid`. In this script parent 1 is Asha, and child 10 points at her. After the delete, the child id is still 10 and pid is NULL. The output is `10|NULL`. The link is gone, and the row remains.
 
@@ -246,12 +295,25 @@ subtitle: Like Flipkart making one key from an order and a line
 nodes: student | course | pair
 captions: may repeat | may repeat | unique
 pill: warn | statement fails
-step: 1. Pair | Asha plus SQL is once, and Asha plus Java is different
-step: 2. Super | The pair plus mark is unique too, but it is not minimal
-step: 3. Fail | A duplicate pair, a CHECK, or a foreign key stops the statement
+step: 1. Pair | Asha plus SQL is once, and Asha plus Java is different | focus: 0
+step: 2. Super | The pair plus mark is unique too, but it is not minimal | focus: 2
+step: 3. Fail | A duplicate pair, a CHECK, or a foreign key stops the statement | focus: 2
+step: 4. course | This node is course. Its role in the picture is may repeat. | focus: 1
 :::
 
 ### 5.1 A key made of two columns
+
+:::steps
+title: A key made of two columns
+subtitle: Like a worked trace of A key made of two columns
+nodes: PRIMARY KEY (student, course | student | course | ORDER BY student, course
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. PRIMARY KEY (student, course | A composite key is a key made of two or more columns. | focus: 0
+step: 2. student | means the pair is unique. | focus: 1
+step: 3. course | Below, Asha appears twice, because the courses Java and SQL differ. | focus: 2
+step: 4. ORDER BY student, course | SQL appears twice, because the students Asha and Rahul differ. | focus: 3
+:::
 
 A composite key is a key made of two or more columns. `PRIMARY KEY (student, course)` means the pair is unique. `student` alone can repeat. `course` alone can repeat. The pair cannot repeat. Below, Asha appears twice, because the courses Java and SQL differ. SQL appears twice, because the students Asha and Rahul differ. `ORDER BY student, course` puts Java before SQL, so Asha Java comes first.
 
@@ -278,6 +340,18 @@ Rahul|SQL|75
 ```
 
 ### 5.2 What a violation does
+
+:::steps
+title: What a violation does
+subtitle: Like a worked trace of What a violation does
+nodes: UNIQUE constraint failed | CHECK | CHECK constraint failed | pid
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. UNIQUE constraint failed | A violation means the statement breaks a rule, and the engine rejects it. | focus: 0
+step: 2. CHECK | The bad row is not stored. | focus: 1
+step: 3. CHECK constraint failed | What was already valid stays. | focus: 2
+step: 4. pid | A duplicate primary key reports . | focus: 3
+:::
 
 A violation means the statement breaks a rule, and the engine rejects it. The bad row is not stored. What was already valid stays. A duplicate primary key reports `UNIQUE constraint failed`. `CHECK` reports `CHECK constraint failed`. A foreign key, whether the `pid` is missing or `ON DELETE RESTRICT` tries to remove a parent that still has a child, reports `FOREIGN KEY constraint failed`. All three contain the words "constraint failed". The `UNIQUE` line starts differently.
 

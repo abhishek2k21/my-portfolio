@@ -26,12 +26,24 @@ subtitle: Jaise Zerodha id ko primary aur name ko alternate rakhe
 nodes: super | candidate | primary
 captions: unique | minimal | chosen
 pill: ok | two keys
-step: 1. Super | id unique hai, isliye id plus code bhi unique hai
-step: 2. Candidate | Extra column hatao, tab bhi row pehchaani jaaye
-step: 3. Alternate | name UNIQUE NOT NULL hai, primary nahi chuna gaya
+step: 1. Super | id unique hai, isliye id plus code bhi unique hai | focus: 0
+step: 2. Candidate | Extra column hatao, tab bhi row pehchaani jaaye | focus: 1
+step: 3. Alternate | name UNIQUE NOT NULL hai, primary nahi chuna gaya | focus: 2
 :::
 
 ### 1.1 Super key and candidate key
+
+:::steps
+title: Super key and candidate key
+subtitle: Jaise Super key and candidate key ko chhote example se trace karo
+nodes: parent | id | (id) | (id, code)
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. parent | Super key koi bhi column set hai jo row ko unique banaye. | focus: 0
+step: 2. id | mein unique hai, isliye super key hai. | focus: 1
+step: 3. (id) | bhi super key hai, kyunki id pehle se unique hai. | focus: 2
+step: 4. (id, code) | Extra column uniqueness ko nahi todta. | focus: 3
+:::
 
 Super key koi bhi column set hai jo row ko unique banaye. `parent` mein `id` unique hai, isliye `(id)` super key hai. `(id, code)` bhi super key hai, kyunki id pehle se unique hai. Extra column uniqueness ko nahi todta. `code` akela super key nahi hai. Do logon ka code NULL ho sakta hai, ya same text ho sakta hai. NULL `=` NULL true nahi hota, isliye "same" bhi pakka nahi kehte.
 
@@ -57,12 +69,24 @@ subtitle: Jaise Paytm missing qty pe 1 bhare aur zero ko roke
 nodes: NOT NULL | CHECK | DEFAULT
 captions: required | above 0 | fill 1
 pill: ok | default 1
-step: 1. NOT NULL | Column khali nahi reh sakta
-step: 2. CHECK | qty > 0 true hona chahiye, 0 fail hai
-step: 3. DEFAULT | Qty na do to engine 1 likhta hai
+step: 1. NOT NULL | Column khali nahi reh sakta | focus: 0
+step: 2. CHECK | qty > 0 true hona chahiye, 0 fail hai | focus: 1
+step: 3. DEFAULT | Qty na do to engine 1 likhta hai | focus: 2
 :::
 
 ### 2.1 NOT NULL and UNIQUE
+
+:::steps
+title: NOT NULL and UNIQUE
+subtitle: Jaise NOT NULL and UNIQUE ko chhote example se trace karo
+nodes: NOT NULL | '' | UNIQUE | UNIQUE NOT NULL
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. NOT NULL | ka matlab hai is column mein value honi hi chahiye. | focus: 0
+step: 2. '' | NULL insert pe statement fail hoti hai. | focus: 1
+step: 3. UNIQUE | Khaali string NULL nahi hai. | focus: 2
+step: 4. UNIQUE NOT NULL | Woh ek value hai, isliye use rokta nahi. | focus: 3
+:::
 
 `NOT NULL` ka matlab hai is column mein value honi hi chahiye. NULL insert pe statement fail hoti hai. Khaali string `''` NULL nahi hai. Woh ek value hai, isliye `NOT NULL` use rokta nahi. `UNIQUE` ka matlab hai do rows mein same value na ho. SQLite `UNIQUE` column mein kai NULL jaane deta hai, kyunki NULL NULL ke barabar nahi hota. Isliye sirf `UNIQUE` candidate key nahi banata. Candidate ke liye `UNIQUE NOT NULL` chahiye, jaise `name` pe hai.
 
@@ -106,12 +130,24 @@ subtitle: Jaise IRCTC parent delete pe child seats hataaye
 nodes: parent 1 | CASCADE | child 12
 captions: Asha | drop 10, 11 | Rahul stays
 pill: ok | one child
-step: 1. Before | Child 10 aur 11 Asha pe hain, 12 Rahul pe hai
-step: 2. Delete | Parent id 1 jaata hai, uske child saath jaate hain
-step: 3. After | Sirf 12|2|3 bachta hai
+step: 1. Before | Child 10 aur 11 Asha pe hain, 12 Rahul pe hai | focus: 0
+step: 2. Delete | Parent id 1 jaata hai, uske child saath jaate hain | focus: 1
+step: 3. After | Sirf 12 | focus: 2
 :::
 
 ### 3.1 The parent row must exist
+
+:::steps
+title: The parent row must exist
+subtitle: Jaise The parent row must exist ko chhote example se trace karo
+nodes: child.pid | parent.id | PRAGMA foreign_keys = ON | pid
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. child.pid | Foreign key ka matlab hai child ka column parent ki key ko point kare. | focus: 0
+step: 2. parent.id | Yahan ko point karta hai. | focus: 1
+step: 3. PRAGMA foreign_keys = ON | SQLite se yeh rule lagwata hai. | focus: 2
+step: 4. pid | Bina pragma ke sqlite shell foreign key ko ignore kar sakta hai, aur child aisi parent id rakh sakta hai jo hai hi nahi. | focus: 3
+:::
 
 Foreign key ka matlab hai child ka column parent ki key ko point kare. Yahan `child.pid` `parent.id` ko point karta hai. `PRAGMA foreign_keys = ON` SQLite se yeh rule lagwata hai. Bina pragma ke sqlite shell foreign key ko ignore kar sakta hai, aur child aisi parent id rakh sakta hai jo hai hi nahi. Is folder ka runner pragma pehle se on karta hai. Script mein line isliye hai taaki aap use dekho, aur shell mein paste karo to rule on rahe.
 
@@ -180,12 +216,25 @@ subtitle: Jaise Ola driver delete pe trip row rakhe
 nodes: delete parent | SET NULL | child stays
 captions: Asha gone | pid NULL | id 10
 pill: warn | delete blocked
-step: 1. SET NULL | Child 10 rehta hai, pid NULL ho jaata hai
-step: 2. Nullable | pid NOT NULL ho to SET NULL fail hota hai
-step: 3. RESTRICT | Child bacha ho to parent delete nahi hota
+step: 1. SET NULL | Child 10 rehta hai, pid NULL ho jaata hai | focus: 1
+step: 2. Nullable | pid NOT NULL ho to SET NULL fail hota hai | focus: 1
+step: 3. RESTRICT | Child bacha ho to parent delete nahi hota | focus: 2
+step: 4. delete parent | Yeh node delete parent hai. Picture mein iska kaam Asha gone hai. | focus: 0
 :::
 
 ### 4.1 SET NULL keeps the row
+
+:::steps
+title: SET NULL keeps the row
+subtitle: Jaise SET NULL keeps the row ko chhote example se trace karo
+nodes: ON DELETE SET NULL | pid | 10/NULL | SET NULL
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. ON DELETE SET NULL | parent ke delete pe child ko nahi hataata. | focus: 0
+step: 2. pid | Woh mein NULL likh deta hai. | focus: 1
+step: 3. 10/NULL | Is script mein parent 1 Asha hai, child 10 usi ko point karta hai. | focus: 2
+step: 4. SET NULL | Delete ke baad child ki id 10 rehti hai aur pid NULL hai. | focus: 3
+:::
 
 `ON DELETE SET NULL` parent ke delete pe child ko nahi hataata. Woh `pid` mein NULL likh deta hai. Is script mein parent 1 Asha hai, child 10 usi ko point karta hai. Delete ke baad child ki id 10 rehti hai aur pid NULL hai. Output `10|NULL` hai. Link toot gaya, row bachi.
 
@@ -246,12 +295,24 @@ subtitle: Jaise Flipkart order aur line ko ek key banaye
 nodes: student | course | pair
 captions: may repeat | may repeat | unique
 pill: warn | statement fails
-step: 1. Pair | Asha SQL ek baar hai, Asha Java alag hai
-step: 2. Super | Pair plus mark bhi unique hai, par minimal nahi
-step: 3. Fail | Duplicate pair ya CHECK ya foreign key statement rokta hai
+step: 1. Pair | Asha SQL ek baar hai, Asha Java alag hai | focus: 0
+step: 2. Super | Pair plus mark bhi unique hai, par minimal nahi | focus: 1
+step: 3. Fail | Duplicate pair ya CHECK ya foreign key statement rokta hai | focus: 2
 :::
 
 ### 5.1 A key made of two columns
+
+:::steps
+title: A key made of two columns
+subtitle: Jaise A key made of two columns ko chhote example se trace karo
+nodes: PRIMARY KEY (student, course | student | course | ORDER BY student, course
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. PRIMARY KEY (student, course | Composite key ka matlab hai key do ya usse zyada columns ki hai. | focus: 0
+step: 2. student | ka matlab hai yeh pair unique hai. | focus: 1
+step: 3. course | akela repeat ho sakta hai. | focus: 2
+step: 4. ORDER BY student, course | akela repeat ho sakta hai. | focus: 3
+:::
 
 Composite key ka matlab hai key do ya usse zyada columns ki hai. `PRIMARY KEY (student, course)` ka matlab hai yeh pair unique hai. `student` akela repeat ho sakta hai. `course` akela repeat ho sakta hai. Pair repeat nahi ho sakta. Neeche Asha do baar hai, kyunki course Java aur SQL alag hain. SQL do baar hai, kyunki student Asha aur Rahul alag hain. `ORDER BY student, course` Java ko SQL se pehle rakhta hai, isliye Asha Java pehle aati hai.
 
@@ -278,6 +339,18 @@ Rahul|SQL|75
 ```
 
 ### 5.2 What a violation does
+
+:::steps
+title: What a violation does
+subtitle: Jaise What a violation does ko chhote example se trace karo
+nodes: UNIQUE constraint failed | CHECK | CHECK constraint failed | pid
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. UNIQUE constraint failed | Violation ka matlab hai statement rule todti hai, phir engine use reject karta hai. | focus: 0
+step: 2. CHECK | Galat row save nahi hoti. | focus: 1
+step: 3. CHECK constraint failed | Jo pehle se sahi tha, woh rehta hai. | focus: 2
+step: 4. pid | Duplicate primary key pe message aata hai. | focus: 3
+:::
 
 Violation ka matlab hai statement rule todti hai, phir engine use reject karta hai. Galat row save nahi hoti. Jo pehle se sahi tha, woh rehta hai. Duplicate primary key pe message `UNIQUE constraint failed` aata hai. `CHECK` pe `CHECK constraint failed` aata hai. Foreign key pe, chahe galat `pid` ho ya `ON DELETE RESTRICT` parent ko child ke rehte hataaye, message `FOREIGN KEY constraint failed` aata hai. In teeno mein "constraint failed" shabd hai. `UNIQUE` wali line alag shuru hoti hai.
 

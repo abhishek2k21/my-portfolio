@@ -30,13 +30,26 @@ subtitle: Like Zomato trimming the edges of a dish name
 nodes: Raw name | trim | Clean name
 captions: extra spaces | new object | letters only
 pill: ok | name clean
-step: 1. Old object | The name with spaces stays as it was
-step: 2. New object | trim returns a new String
+step: 1. Old object | The name with spaces stays as it was | focus: 0
+step: 2. New object | trim returns a new String | focus: 1
+step: 3. Clean name | This node is Clean name. Its role in the picture is letters only. | focus: 2
 :::
 
 When the type is a class, the value does not sit directly in the box. The box holds a reference. The reference says where the object is. Two variables can point at one object. Two variables can also point at two separate objects that hold the same letters. That difference will matter later for `==`.
 
 ### 1.1 Immutability
+
+:::steps
+title: Immutability
+subtitle: Like a worked trace of Immutability
+nodes: trim | toLowerCase | substring | String
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. trim | Immutable means this: after the object is built, the letters inside it stay as they are. | focus: 0
+step: 2. toLowerCase | , , and leave the old unedited. | focus: 1
+step: 3. substring | You keep the new reference. | focus: 2
+step: 4. String | The old reference still points at the old object. | focus: 3
+:::
 
 Immutable means this: after the object is built, the letters inside it stay as they are. `trim`, `toLowerCase`, and `substring` leave the old `String` unedited. They return a new `String`. You keep the new reference. The old reference still points at the old object.
 
@@ -99,13 +112,26 @@ subtitle: Like Zomato matching two dish names with equals
 nodes: Dish one | Dish two | Letter match
 captions: new object | new object | equals
 pill: ok | same letters
-step: 1. == asks one question | Do both boxes point at one object
-step: 2. equals asks another | Same letters give true
+step: 1. == asks one question | Do both boxes point at one object | focus: 0
+step: 2. equals asks another | Same letters give true | focus: 1
+step: 3. Letter match | This node is Letter match. Its role in the picture is equals. | focus: 2
 :::
 
 Two names can look the same. The question is whether you are comparing letters, or whether both variables point at one object. In Java those are two different tools.
 
 ### 2.1 equals
+
+:::steps
+title: equals
+subtitle: Like a worked trace of equals
+nodes: equals | String | true | false
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. equals | uses it to compare letters. | focus: 0
+step: 2. String | Same characters, same order, and same length give . | focus: 1
+step: 3. true | One different letter gives . | focus: 2
+step: 4. false | When you want to ignore case, take a new string from first, then call . | focus: 3
+:::
 
 `equals` is a method. `String` uses it to compare letters. Same characters, same order, and same length give `true`. One different letter gives `false`. Case matters too. `"Java".equals("java")` is false. When you want to ignore case, take a new string from `toLowerCase()` first, then call `equals`.
 
@@ -146,13 +172,26 @@ subtitle: Like Zomato joining name pieces in one buffer
 nodes: Start text | append | Full line
 captions: Ben | buffer grows | Bengaluru
 pill: ok | line built
-step: 1. Plus in a loop | Each join copies into a new String
-step: 2. Builder | append keeps the letters in the same buffer
+step: 1. Plus in a loop | Each join copies into a new String | focus: 0
+step: 2. Builder | append keeps the letters in the same buffer | focus: 1
+step: 3. Full line | This node is Full line. Its role in the picture is Bengaluru. | focus: 2
 :::
 
 Joining a name, joining a path, and joining a log line are everyday work. In a small place, `+` is fine. Inside a loop, that same `+` lines up a series of new objects.
 
 ### 3.1 Why + in a loop is costly
+
+:::steps
+title: Why + in a loop is costly
+subtitle: Like a worked trace of Why + in a loop is costly
+nodes: String | line + i | line | first + " " + last
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. String | A is immutable, so leaves the old at its old length. | focus: 0
+step: 2. line + i | Every old letter is copied into the new object, and then the new piece is copied too. | focus: 1
+step: 3. line | The old object is left behind. | focus: 2
+step: 4. first + " " + last | Three pieces, a few small objects, and the work is done. | focus: 3
+:::
 
 A `String` is immutable, so `line + i` leaves the old `line` at its old length. It builds a new `String`. Every old letter is copied into the new object, and then the new piece is copied too. The old object is left behind.
 
@@ -168,6 +207,18 @@ for (int i = 0; i < 1000; i++) {
 This is a sketch. The chapter keeps it out of a runnable file. Each `+` is a new `String`. `line` points at the new object every time. The old objects later become garbage. The result is correct. The path is expensive.
 
 ### 3.2 StringBuilder
+
+:::steps
+title: StringBuilder
+subtitle: Like a worked trace of StringBuilder
+nodes: StringBuilder | append | String | "Ben"
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. StringBuilder | joins letters into that same builder. | focus: 0
+step: 2. append | Each join skips the full copy of the old text into a new . | focus: 1
+step: 3. String | In the city program the builder starts as . | focus: 2
+step: 4. "Ben" | puts the remaining letters into that same buffer. | focus: 3
+:::
 
 `StringBuilder` is mutable. Its buffer can change. `append` joins letters into that same builder. Each join skips the full copy of the old text into a new `String`. In the city program the builder starts as `"Ben"`. `append("galuru")` puts the remaining letters into that same buffer. The print shows `Bengaluru`.
 

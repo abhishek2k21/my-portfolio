@@ -30,14 +30,27 @@ subtitle: Like Amazon prices at both ends of a sorted list
 nodes: Left 1 | Right 7 | Right 4 | Pair 2+4
 captions: i = 0 | sum 8 | sum 5 | sum 6
 pill: ok | target 6
-step: 1. First pair | 1 and 7 sum to 8, so the right end moves from 7 to 4
-step: 2. Left moves | 1 and 4 sum to 5, so the left end moves from 1 to 2
-step: 3. Pair found | 2 and 4 sum to 6, and the walk stops there
+step: 1. First pair | 1 and 7 sum to 8, so the right end moves from 7 to 4 | focus: 0
+step: 2. Left moves | 1 and 4 sum to 5, so the left end moves from 1 to 2 | focus: 1
+step: 3. Pair found | 2 and 4 sum to 6, and the walk stops there | focus: 2
+step: 4. Pair 2+4 | This node is Pair 2+4. Its role in the picture is sum 6. | focus: 3
 :::
 
 In a pair sum both pointers start at the two ends of the array. The middle indexes stay hidden until one end walks toward them.
 
 ### 1.1 Sorted array
+
+:::steps
+title: Sorted array
+subtitle: Like a worked trace of Sorted array
+nodes: 1, 2, 4, 7 | 1 | 2 | 4
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 1, 2, 4, 7 | Sorted means the next number is larger than the previous one, or at least equal to it. | focus: 0
+step: 2. 1 | Because of that order you can decide without opening every pair. | focus: 1
+step: 3. 2 | The index under the left pointer is the smallest number in the part that is still left. | focus: 2
+step: 4. 4 | The index under the right pointer is the largest number in that same part. | focus: 3
+:::
 
 Sorted means the next number is larger than the previous one, or at least equal to it. `1, 2, 4, 7` stands in that order. Because of that order you can decide without opening every pair. The index under the left pointer is the smallest number in the part that is still left. The index under the right pointer is the largest number in that same part. Only a sorted array gives you those two facts. In an unsorted array the end is only the last slot. It is the largest number only when the order says so.
 
@@ -103,13 +116,26 @@ subtitle: Like Amazon order-code letters checked from both ends
 nodes: l at 0 | e at 1 | v in middle
 captions: matches l | matches e | no partner
 pill: ok | level
-step: 1. First pair | The l at index 0 matches the l at index 4, and both pointers move inward
-step: 2. Middle alone | e matches e, and the middle v of an odd length has no partner
+step: 1. First pair | The l at index 0 matches the l at index 4, and both pointers move inward | focus: 0
+step: 2. Middle alone | e matches e, and the middle v of an odd length has no partner | focus: 1
+step: 3. v in middle | This node is v in middle. Its role in the picture is no partner. | focus: 2
 :::
 
 A palindrome also has two ends. The difference is that no sum is built here. A pair of characters has to match, and both pointers always move together.
 
 ### 2.1 Compare chars
+
+:::steps
+title: Compare chars
+subtitle: Like a worked trace of Compare chars
+nodes: level | l | e | v
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. level | A palindrome means that reading the string forward or backward brings the characters in the same order. | focus: 0
+step: 2. l | Backward it is the same five characters. | focus: 1
+step: 3. e | starts with forward and starts with backward. | focus: 2
+step: 4. v | The first pair is already different. | focus: 3
+:::
 
 A palindrome means that reading the string forward or backward brings the characters in the same order. `level` forward is `l`, `e`, `v`, `e`, `l`. Backward it is the same five characters. `java` starts with `j` forward and starts with `a` backward. The first pair is already different.
 
@@ -169,13 +195,26 @@ subtitle: Like Amazon prices when the list is not sorted
 nodes: 7 left | 2 right | 4+2
 captions: sum 9 | dropped | real pair 6
 pill: warn | false
-step: 1. Right end drops | 7 and 2 sum to 9, and the rule removes the right end 2
-step: 2. Pair missed | 4 and 2 were the target 6, because the right end was not the largest
+step: 1. Right end drops | 7 and 2 sum to 9, and the rule removes the right end 2 | focus: 0
+step: 2. Pair missed | 4 and 2 were the target 6, because the right end was not the largest | focus: 1
+step: 3. 4+2 | This node is 4+2. Its role in the picture is real pair 6. | focus: 2
 :::
 
 A sum from both ends is an honest walk only when you can say this at every step: the smallest remaining value is on the left, and the largest remaining value is on the right. That sentence belongs to a sorted array. Without it, the same `if` retires the wrong index.
 
 ### 3.1 Unsorted data
+
+:::steps
+title: Unsorted data
+subtitle: Like a worked trace of Unsorted data
+nodes: 7, 1, 4, 2 | 6 | 4 + 2 | 2
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 7, 1, 4, 2 | Take the array and the target . | focus: 0
+step: 2. 6 | It contains , at indexes and . | focus: 1
+step: 3. 4 + 2 | If you run the same end-based code without sorting, holds and holds . | focus: 2
+step: 4. 2 | The sum is , larger than the target. | focus: 3
+:::
 
 Take the array `7, 1, 4, 2` and the target `6`. It contains `4 + 2`, at indexes `2` and `3`. If you run the same end-based code without sorting, `i` holds `7` and `j` holds `2`. The sum is `9`, larger than the target. The code moves the right pointer left, because it believes the right end is a large number. `2` leaves. The next step is `7 + 4 = 11`, still larger, and the right pointer moves left again. Then `7 + 1 = 8`, still larger. The pointers meet and the method says `false`. The pair was in the array. The rule threw it away.
 
@@ -184,6 +223,18 @@ The mistake was not the addition. The mistake was the belief that the right end 
 If the question only asks yes or no, you can sort first and then run these same pointers. After the sort these numbers become `1, 2, 4, 7`, and target `6` returns `true`. A sort changes the order of the values. If the question asks for the original place, such as which indexes they were, sorting alone erases that place. `4` does not stay in its old slot after the sort unless you save the old index with the value. A yes-or-no program does not need the original index, so `PairSum` does not print indexes at all. It returns `true` or `false`.
 
 ### 3.2 Use a map instead
+
+:::steps
+title: Use a map instead
+subtitle: Like a worked trace of Use a map instead
+nodes: 1, 2, 4, 7 | n | O(n) | O(1)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 1, 2, 4, 7 | When the original index is required and moving the array is not allowed, a map keeps that memory. | focus: 0
+step: 2. n | Store the index of each number you have already seen. | focus: 1
+step: 3. O(n) | At the next number ask: has target minus this number already appeared? | focus: 2
+step: 4. O(1) | If it has, the pair is found, and the map gives the older index. | focus: 3
+:::
 
 When the original index is required and moving the array is not allowed, a map keeps that memory. Walk from left to right. Store the index of each number you have already seen. At the next number ask: has target minus this number already appeared? If it has, the pair is found, and the map gives the older index. The order of the array stays as it was. That work belongs to the next hashing chapter. Here, see only this much: two pointers are not the tool for every pair question. The tool fits when the meaning of the ends is clear.
 

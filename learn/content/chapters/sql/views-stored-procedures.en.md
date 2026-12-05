@@ -28,12 +28,24 @@ subtitle: Like Swiggy showing Delhi names and hiding salary
 nodes: emp | delhi view | names
 captions: all rows | saved SELECT | no salary
 pill: ok | names only
-step: 1. Table | Three rows, and salary is in the table
-step: 2. View | The SELECT keeps only id and name
-step: 3. Read | Asha and Neha come back
+step: 1. Table | Three rows, and salary is in the table | focus: 0
+step: 2. View | The SELECT keeps only id and name | focus: 1
+step: 3. Read | Asha and Neha come back | focus: 2
 :::
 
 ### 1.1 The select list is the screen
+
+:::steps
+title: The select list is the screen
+subtitle: Like a worked trace of The select list is the screen
+nodes: emp | 900 | 400 | 700
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. emp | The table has three rows. | focus: 0
+step: 2. 900 | Asha is in Delhi with salary . | focus: 1
+step: 3. 400 | Rahul is in Pune with salary . | focus: 2
+step: 4. 700 | Neha is in Delhi with salary . | focus: 3
+:::
 
 The table `emp` has three rows. Asha is in Delhi with salary `900`. Rahul is in Pune with salary `400`. Neha is in Delhi with salary `700`. The view `delhi` keeps rows whose city is Delhi, and the select list has only `id` and `name`. Salary is not in that result. Rahul is out because his city is Pune.
 
@@ -80,12 +92,24 @@ subtitle: Like Zomato showing each city total from one view
 nodes: rows | GROUP BY | total
 captions: salaries | one city | sum
 pill: ok | lesson totals
-step: 1. Group | Delhi is one row, Pune is one row
-step: 2. Sum | 900 and 700 add up to 1600
-step: 3. Read | ORDER BY city puts Delhi first
+step: 1. Group | Delhi is one row, Pune is one row | focus: 0
+step: 2. Sum | 900 and 700 add up to 1600 | focus: 1
+step: 3. Read | ORDER BY city puts Delhi first | focus: 2
 :::
 
 ### 2.1 One row per city
+
+:::steps
+title: One row per city
+subtitle: Like a worked trace of One row per city
+nodes: city_pay | SUM(salary) | total | 900
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. city_pay | Delhi has two salaries, and . | focus: 0
+step: 2. SUM(salary) | Pune has only Rahul, so the total is . | focus: 1
+step: 3. total | puts Delhi first and Pune after it. | focus: 2
+step: 4. 900 | This is not an employee list. | focus: 3
+:::
 
 `city_pay` holds `SUM(salary)` for each city. The column name is `total`. Delhi has two salaries, `900` and `700`. Their sum is `1600`. Pune has only Rahul, so the total is `400`. `ORDER BY city` puts Delhi first and Pune after it. This is not an employee list. It is a grouped result. Each city is one row.
 
@@ -130,12 +154,25 @@ subtitle: Like PhonePe showing a new name after the base row changes
 nodes: emp update | delhi view | Asha K
 captions: base row | same SELECT | new name
 pill: ok | not a copy
-step: 1. Update emp | The name on id 1 becomes Asha K
-step: 2. Read view | The SELECT runs again
-step: 3. No copy | The old name does not stay in the view
+step: 1. Update emp | The name on id 1 becomes Asha K | focus: 2
+step: 2. Read view | The SELECT runs again | focus: 1
+step: 3. No copy | The old name does not stay in the view | focus: 2
+step: 4. emp update | This node is emp update. Its role in the picture is base row. | focus: 0
 :::
 
 ### 3.1 Update emp, then read delhi
+
+:::steps
+title: Update emp, then read delhi
+subtitle: Like a worked trace of Update emp, then read delhi
+nodes: delhi | emp | 1 | Asha K
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. delhi | The second script builds the same table and the same view. | focus: 0
+step: 2. emp | It then updates , not the view: the name on id becomes . | focus: 1
+step: 3. 1 | The view had not kept a copy of the old name. | focus: 2
+step: 4. Asha K | The base row changed, and the saved shows the new name. | focus: 3
+:::
 
 The second script builds the same table and the same `delhi` view. It then updates `emp`, not the view: the name on id `1` becomes `Asha K`. After that, `SELECT name FROM delhi ORDER BY id` runs. The output is `Asha K` and `Neha`. The view had not kept a copy of the old name. The base row changed, and the saved `SELECT` shows the new name. Rahul is still in Pune, so he is still outside the view.
 
@@ -177,12 +214,24 @@ subtitle: Like Razorpay keeping a small calculation next to the data
 nodes: MySQL text | not run | H2 alias
 captions: illustrative | skipped | 42
 pill: warn | not SQLite
-step: 1. Procedure | CREATE PROCEDURE is not executed here
-step: 2. Alias | H2 DOUBLE_IT does run
-step: 3. Result | Twice 21 is 42
+step: 1. Procedure | CREATE PROCEDURE is not executed here | focus: 0
+step: 2. Alias | H2 DOUBLE_IT does run | focus: 1
+step: 3. Result | Twice 21 is 42 | focus: 2
 :::
 
 ### 4.1 The MySQL block was not executed
+
+:::steps
+title: The MySQL block was not executed
+subtitle: Like a worked trace of The MySQL block was not executed
+nodes: SELECT | CREATE PROCEDURE | IN | OUT
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. SELECT | A stored procedure is a saved program inside the database. | focus: 0
+step: 2. CREATE PROCEDURE | The caller uses its name instead of repeating a whole . | focus: 1
+step: 3. IN | is the input, is the output, and the body builds the value with . | focus: 2
+step: 4. OUT | That syntax is not SQLite. | focus: 3
+:::
 
 A stored procedure is a saved program inside the database. The caller uses its name instead of repeating a whole `SELECT`. MySQL writes `CREATE PROCEDURE`. `IN` is the input, `OUT` is the output, and the body builds the value with `SET`. That syntax is not SQLite. SQLite does not run this statement as a procedure.
 
@@ -242,18 +291,42 @@ subtitle: Like Amazon shipping the rule with the app
 nodes: database | app | release
 captions: near data | near tests | one deploy
 pill: ok | ship with app
-step: 1. In the database | Close to the data, harder to test
-step: 2. In the app | Versioned with the service
-step: 3. Trigger | It runs on insert, update, or delete
+step: 1. In the database | Close to the data, harder to test | focus: 0
+step: 2. In the app | Versioned with the service | focus: 1
+step: 3. Trigger | It runs on insert, update, or delete | focus: 2
 :::
 
 ### 5.1 Close to the data, or close to the service
+
+:::steps
+title: Close to the data, or close to the service
+subtitle: Like a worked trace of Close to the data, or close to the service
+nodes: DOUBLE_IT | SELECT | GROUP BY | Close
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. DOUBLE_IT | Logic in the database sits close to the data. | focus: 0
+step: 2. SELECT | Every app can call the same rule, whether the client is Java or something else. | focus: 1
+step: 3. GROUP BY | is a small model of that idea: the calculation sits next to the SQL. | focus: 2
+step: 4. Close | The cost is that the rule is not versioned with the service release. | focus: 3
+:::
 
 Logic in the database sits close to the data. Every app can call the same rule, whether the client is Java or something else. `DOUBLE_IT` is a small model of that idea: the calculation sits next to the SQL. The cost is that the rule is not versioned with the service release. Tests are harder too, because you need a database, and the procedure diff shows up in git only when someone saves it on purpose. Two services can see an old rule and a new rule at the same time, and it is unclear which one is running.
 
 Shipping the logic in the app is direct. The code, the tests, and the release live in one place. The database stays for rows, keys, and constraints. A view is a good fit when it is only a saved `SELECT`: hide a column, or hand every caller the same `GROUP BY`. A procedure gets heavy when a business rule hides inside it and the app tests never touch it. The small doubling is shown here as an alias so the shape is clear. In production a calculation that small usually stays in the app, not next to the data.
 
 ### 5.2 One sentence on triggers
+
+:::steps
+title: One sentence on triggers
+subtitle: Like a worked trace of One sentence on triggers
+nodes: SELECT | cannot modify delhi because  | CREATE PROCEDURE | 21
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. SELECT | A trigger runs on insert, update, or delete. | focus: 0
+step: 2. cannot modify delhi because | This lesson does not include a trigger body. | focus: 1
+step: 3. CREATE PROCEDURE | Semicolons inside a body become extra statements in the middle of a checked script. | focus: 2
+step: 4. 21 | Only the timing is here: the database fires it on a write. | focus: 3
+:::
 
 A trigger runs on insert, update, or delete.
 

@@ -30,13 +30,26 @@ subtitle: Jaise Flipkart cart ke slots index 0 se bhare
 nodes: Slot 0 | Slot 1 | Last slot
 captions: first item | next item | length - 1
 pill: ok | size fixed
-step: 1. Size band hai | Cart banate waqt slots ki ginti fix ho jaati hai
-step: 2. Index 0 | Pehla item offset zero pe baithta hai
+step: 1. Size band hai | Cart banate waqt slots ki ginti fix ho jaati hai | focus: 0
+step: 2. Index 0 | Pehla item offset zero pe baithta hai | focus: 1
+step: 3. Last slot | Yeh node Last slot hai. Picture mein iska kaam length - 1 hai. | focus: 2
 :::
 
 Array ek object hai. Variable us object ka reference rakhta hai. Andar slots ek line mein baithe hain, aur unki ginti banate waqt decide ho jaati hai.
 
 ### 1.1 Fixed size
+
+:::steps
+title: Fixed size
+subtitle: Jaise Fixed size ko chhote example se trace karo
+nodes: 7 | new int[7] | int | 0
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 7 | Jab aap likhte ho, Java saat slots ka ek array banati hai aur values bhar deti hai. | focus: 0
+step: 2. new int[7] | Size us object ka hissa hai. | focus: 1
+step: 3. int | Aathwa din aaya to aap usi array mein aathwa slot nahi khol sakte. | focus: 2
+step: 4. 0 | Naya array banana padta hai, purane values copy karni padti hain. | focus: 3
+:::
 
 Jab aap `int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};` likhte ho, Java saat slots ka ek array banati hai aur values bhar deti hai. Size `7` us object ka hissa hai. Aathwa din aaya to aap usi array mein aathwa slot nahi khol sakte. Naya array banana padta hai, purane values copy karni padti hain. Yeh limit bug nahi hai. Yeh design hai. Memory ek block mein milti hai, isliye length pehle se pata hoti hai.
 
@@ -76,13 +89,26 @@ subtitle: Jaise Flipkart ek slot ya poora cart padhe
 nodes: Cart | One slot | Running total
 captions: items | brackets | for-each
 pill: ok | total ready
-step: 1. Ek slot | Bracket se pehla item nikalta hai
-step: 2. Poora cart | for-each har value ko total mein jodta hai
+step: 1. Ek slot | Bracket se pehla item nikalta hai | focus: 0
+step: 2. Poora cart | for-each har value ko total mein jodta hai | focus: 1
+step: 3. Running total | Yeh node Running total hai. Picture mein iska kaam for-each hai. | focus: 2
 :::
 
 Slot padhna bracket se hota hai. Saare slots padhna loop se hota hai. Dono alag tools hain. Ek din chahiye to bracket. Poora hafta chahiye to loop.
 
 ### 2.1 Bracket access
+
+:::steps
+title: Bracket access
+subtitle: Jaise Bracket access ko chhote example se trace karo
+nodes: steps[0] | int | i + 1 | length
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. steps[0] | Woh us slot ki value deta hai. | focus: 0
+step: 2. int | Use print kar sakte ho, kisi variable mein rakh sakte ho, ya sum mein jod sakte ho. | focus: 1
+step: 3. i + 1 | Bracket ke andar koi bhi expression chalega: ek number, ek variable, ya . | focus: 2
+step: 4. length | Result wahi index hona chahiye jo array ke andar ho. | focus: 3
+:::
 
 `steps[0]` ek expression hai. Woh us slot ki value deta hai. Use print kar sakte ho, kisi variable mein rakh sakte ho, ya sum mein jod sakte ho. Bracket ke andar koi bhi `int` expression chalega: ek number, ek variable, ya `i + 1`. Result wahi index hona chahiye jo array ke andar ho.
 
@@ -154,13 +180,26 @@ subtitle: Jaise Flipkart ek row ke andar cell chune
 nodes: Row list | Chosen row | Cell
 captions: outer length | row length | value
 pill: ok | cell found
-step: 1. Bahari length | Kitni rows hain, cells ki ginti nahi
-step: 2. Andar ka index | Pehle row chuno, phir us row ka column
+step: 1. Bahari length | Kitni rows hain, cells ki ginti nahi | focus: 0
+step: 2. Andar ka index | Pehle row chuno, phir us row ka column | focus: 1
+step: 3. Cell | Yeh node Cell hai. Picture mein iska kaam value hai. | focus: 2
 :::
 
 Table chahiye to log do index sochte hain: row aur column. Java mein 2D array ek array hai jiske slot khud arrays hain. Bahari array rows rakhta hai. Andar wala array us row ke numbers rakhta hai.
 
 ### 3.1 Rows and columns
+
+:::steps
+title: Rows and columns
+subtitle: Jaise Rows and columns ko chhote example se trace karo
+nodes: {70, 80} | {90, 85} | marks[0] | marks[1]
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. {70, 80} | Marks wale program mein do rows hain. | focus: 0
+step: 2. {90, 85} | pehli row ka reference hai. | focus: 1
+step: 3. marks[0] | doosri row ka reference hai. | focus: 2
+step: 4. marks[1] | ka matlab hai: pehle row lo, phir us row ka index . | focus: 3
+:::
 
 Marks wale program mein do rows hain. Pehli row `{70, 80}` hai. Doosri row `{90, 85}` hai. `marks[0]` pehli row ka reference hai. `marks[1]` doosri row ka reference hai. `marks[1][0]` ka matlab hai: pehle row `1` lo, phir us row ka index `0`. Woh value `90` hai.
 
@@ -178,6 +217,18 @@ Saare numbers gino to chaar hain. `marks.length` phir bhi `2` hai. Bahari length
 Rows ki length same honi zaroori nahi. Is table mein dono rows ki length `2` hai, isliye yeh rectangle dikhta hai. Java jagged array allow karti hai: ek row mein do numbers, doosri mein chaar. Tab "column 3" har row mein ho, yeh maan ke mat chalo. Har row se uski apni length poocho.
 
 ### 3.2 Length of a row
+
+:::steps
+title: Length of a row
+subtitle: Jaise Length of a row ko chhote example se trace karo
+nodes: marks.length | marks[0].length | length | marks[0]
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. marks.length | bahari array ki field hai. | focus: 0
+step: 2. marks[0].length | andar wale array ki field hai. | focus: 1
+step: 3. length | Dono hain, dono fields hain, method calls nahi. | focus: 2
+step: 4. marks[0] | khud ek hai, isliye uske paas bhi field hai. | focus: 3
+:::
 
 `marks.length` bahari array ki field hai. `marks[0].length` andar wale array ki field hai. Dono `length` hain, dono fields hain, method calls nahi. Parentheses mat lagana. `marks[0]` khud ek `int[]` hai, isliye uske paas bhi `length` field hai.
 

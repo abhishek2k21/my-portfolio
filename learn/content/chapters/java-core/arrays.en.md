@@ -30,13 +30,26 @@ subtitle: Like Flipkart filling cart slots from index 0
 nodes: Slot 0 | Slot 1 | Last slot
 captions: first item | next item | length - 1
 pill: ok | size fixed
-step: 1. Size is fixed | The number of slots is chosen when the cart is created
-step: 2. Index 0 | The first item sits at offset zero
+step: 1. Size is fixed | The number of slots is chosen when the cart is created | focus: 0
+step: 2. Index 0 | The first item sits at offset zero | focus: 1
+step: 3. Last slot | This node is Last slot. Its role in the picture is length - 1. | focus: 2
 :::
 
 An array is an object. The variable holds a reference to that object. Inside, the slots sit in a line, and their count is decided when the array is created.
 
 ### 1.1 Fixed size
+
+:::steps
+title: Fixed size
+subtitle: Like a worked trace of Fixed size
+nodes: 7 | new int[7] | int | 0
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 7 | When you write , Java builds an array of seven slots and fills in the values. | focus: 0
+step: 2. new int[7] | The size is part of that object. | focus: 1
+step: 3. int | An eighth day arrives and you still cannot open an eighth slot in the same array. | focus: 2
+step: 4. 0 | You have to build a new array and copy the old values. | focus: 3
+:::
 
 When you write `int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};`, Java builds an array of seven slots and fills in the values. The size `7` is part of that object. An eighth day arrives and you still cannot open an eighth slot in the same array. You have to build a new array and copy the old values. That limit is the design. Memory arrives as one block, so the length is known ahead of time.
 
@@ -78,13 +91,27 @@ subtitle: Like Flipkart reading one slot or the whole cart
 nodes: Cart | One slot | Running total
 captions: items | brackets | for-each
 pill: ok | total ready
-step: 1. One slot | Brackets pull out the first item
-step: 2. Whole cart | for-each adds every value into the total
+step: 1. One slot | Brackets pull out the first item | focus: 1
+step: 2. Whole cart | for-each adds every value into the total | focus: 1
+step: 3. Cart | This node is Cart. Its role in the picture is items. | focus: 0
+step: 4. Running total | This node is Running total. Its role in the picture is for-each. | focus: 2
 :::
 
 Reading a slot uses brackets. Reading every slot uses a loop. They are two different tools. One day needs brackets. A whole week needs a loop.
 
 ### 2.1 Bracket access
+
+:::steps
+title: Bracket access
+subtitle: Like a worked trace of Bracket access
+nodes: steps[0] | int | i + 1 | length
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. steps[0] | It gives the value in that slot. | focus: 0
+step: 2. int | You can print it, store it in a variable, or add it into a sum. | focus: 1
+step: 3. i + 1 | Any expression can sit inside the brackets: a number, a variable, or . | focus: 2
+step: 4. length | The result has to be an index that lives inside the array. | focus: 3
+:::
 
 `steps[0]` is an expression. It gives the value in that slot. You can print it, store it in a variable, or add it into a sum. Any `int` expression can sit inside the brackets: a number, a variable, or `i + 1`. The result has to be an index that lives inside the array.
 
@@ -158,13 +185,26 @@ subtitle: Like Flipkart choosing a cell inside a row
 nodes: Row list | Chosen row | Cell
 captions: outer length | row length | value
 pill: ok | cell found
-step: 1. Outer length | How many rows exist, which is separate from the cell count
-step: 2. Inner index | Choose the row, then choose the column inside that row
+step: 1. Outer length | How many rows exist, which is separate from the cell count | focus: 0
+step: 2. Inner index | Choose the row, then choose the column inside that row | focus: 1
+step: 3. Cell | This node is Cell. Its role in the picture is value. | focus: 2
 :::
 
 A table makes people think of two indexes: a row and a column. In Java a 2D array is an array whose slots are themselves arrays. The outer array holds the rows. The inner array holds the numbers of that row.
 
 ### 3.1 Rows and columns
+
+:::steps
+title: Rows and columns
+subtitle: Like a worked trace of Rows and columns
+nodes: {70, 80} | {90, 85} | marks[0] | marks[1]
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. {70, 80} | The marks program has two rows. | focus: 0
+step: 2. {90, 85} | is a reference to the first row. | focus: 1
+step: 3. marks[0] | is a reference to the second row. | focus: 2
+step: 4. marks[1] | means: first take row , then take index of that row. | focus: 3
+:::
 
 The marks program has two rows. The first row is `{70, 80}`. The second row is `{90, 85}`. `marks[0]` is a reference to the first row. `marks[1]` is a reference to the second row. `marks[1][0]` means: first take row `1`, then take index `0` of that row. That value is `90`.
 
@@ -182,6 +222,18 @@ Count every number and there are four. `marks.length` is still `2`. The outer le
 Rows do not have to share a length. In this table both rows have length `2`, so it looks like a rectangle. Java allows a jagged array: two numbers in one row, four in the next. Then "column 3" is a claim you should check on each row. Ask each row for its own length.
 
 ### 3.2 The length of a row
+
+:::steps
+title: The length of a row
+subtitle: Like a worked trace of The length of a row
+nodes: marks.length | marks[0].length | length | marks[0]
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. marks.length | is a field of the outer array. | focus: 0
+step: 2. marks[0].length | is a field of the inner array. | focus: 1
+step: 3. length | Both are , both are fields, and neither is a method call. | focus: 2
+step: 4. marks[0] | Leave the parentheses off. | focus: 3
+:::
 
 `marks.length` is a field of the outer array. `marks[0].length` is a field of the inner array. Both are `length`, both are fields, and neither is a method call. Leave the parentheses off. `marks[0]` is itself an `int[]`, so it has a `length` field of its own.
 

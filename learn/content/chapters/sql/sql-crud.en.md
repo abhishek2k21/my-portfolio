@@ -28,12 +28,24 @@ subtitle: Like Swiggy writing one dish row into the menu
 nodes: CREATE | INSERT | Row
 captions: shape | values | stored
 pill: ok | 3 rows
-step: 1. Shape | id, name, price, city
-step: 2. Values | Dosa, Idli, Chai
-step: 3. Missing city | Idli's city is NULL
+step: 1. Shape | id, name, price, city | focus: 0
+step: 2. Values | Dosa, Idli, Chai | focus: 1
+step: 3. Missing city | Idli's city is NULL | focus: 2
 :::
 
 ### 1.1 Shape first
+
+:::steps
+title: Shape first
+subtitle: Like a worked trace of Shape first
+nodes: CREATE TABLE | id INT PRIMARY KEY | name TEXT NOT NULL | price INT NOT NULL
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. CREATE TABLE | writes the columns, the types, and the rules. | focus: 0
+step: 2. id INT PRIMARY KEY | makes each id distinct and required. | focus: 1
+step: 3. name TEXT NOT NULL | leaves city optional, so NULL is allowed. | focus: 2
+step: 4. price INT NOT NULL | A string literal uses single quotes: . | focus: 3
+:::
 
 `CREATE TABLE` writes the columns, the types, and the rules. `id INT PRIMARY KEY` makes each id distinct and required. `name TEXT NOT NULL` blocks an empty name. `price INT NOT NULL` requires a price. `city TEXT` leaves city optional, so NULL is allowed.
 
@@ -124,12 +136,25 @@ subtitle: Like Zomato showing price under a rupees heading
 nodes: price | AS | rupees
 captions: column | alias | heading
 pill: ok | same 80
-step: 1. Column | The value of price is 80
-step: 2. AS | The heading becomes rupees
-step: 3. Table | On disk the column is still price
+step: 1. Column | The value of price is 80 | focus: 0
+step: 2. AS | The heading becomes rupees | focus: 1
+step: 3. Table | On disk the column is still price | focus: 0
+step: 4. rupees | This node is rupees. Its role in the picture is heading. | focus: 2
 :::
 
 ### 2.1 A list, not a star
+
+:::steps
+title: A list, not a star
+subtitle: Like a worked trace of A list, not a star
+nodes: SELECT name, price | SELECT * | WHERE id = 1 | WHERE
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. SELECT name, price | brings only those two columns. | focus: 0
+step: 2. SELECT * | A star is fine for looking around in a lesson. | focus: 1
+step: 3. WHERE id = 1 | In a service, write the names, so a new column does not shift your column numbers. | focus: 2
+step: 4. WHERE | The next chapter goes deeper on . | focus: 3
+:::
 
 `SELECT name, price` brings only those two columns. `SELECT *` brings every column. A star is fine for looking around in a lesson. In a service, write the names, so a new column does not shift your column numbers. `WHERE id = 1` keeps only one row. The next chapter goes deeper on `WHERE`. An equality test is enough here.
 
@@ -177,12 +202,25 @@ subtitle: Like PhonePe changing the amount of only one payment id
 nodes: WHERE id=1 | price 90 | other rows
 captions: filter | new value | untouched
 pill: warn | no WHERE
-step: 1. With WHERE | Only id 1 has price 90
-step: 2. No match | id 99 changes nothing
-step: 3. No WHERE | Every price becomes 10
+step: 1. With WHERE | Only id 1 has price 90 | focus: 1
+step: 2. No match | id 99 changes nothing | focus: 1
+step: 3. No WHERE | Every price becomes 10 | focus: 2
+step: 4. WHERE id=1 | This node is WHERE id=1. Its role in the picture is filter. | focus: 0
 :::
 
 ### 3.1 A precise update
+
+:::steps
+title: A precise update
+subtitle: Like a worked trace of A precise update
+nodes: UPDATE dish SET price = 90 W | SET | WHERE | AND
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. UPDATE dish SET price = 90 W | does not sit between them. | focus: 0
+step: 2. SET | This is an assignment, not a comparison. | focus: 1
+step: 3. WHERE | means "make it 90", not "check that it is 90". | focus: 2
+step: 4. AND | If matches no row, the statement quietly changes 0 rows. | focus: 3
+:::
 
 `UPDATE dish SET price = 90 WHERE id = 1` touches only id 1. `SET` is the new value. `WHERE` chooses the rows. `AND` does not sit between them. This is an assignment, not a comparison. `SET price = 90` means "make it 90", not "check that it is 90".
 
@@ -257,12 +295,25 @@ subtitle: Like Zomato removing one dish and keeping the menu table
 nodes: DELETE | empty | DROP
 captions: one row | zero rows | no table
 pill: bad | shape gone
-step: 1. DELETE WHERE | Only id 3 goes
-step: 2. DELETE all | Rows 0, the table stays
-step: 3. DROP | No table remains in the catalog
+step: 1. DELETE WHERE | Only id 3 goes | focus: 0
+step: 2. DELETE all | Rows 0, the table stays | focus: 0
+step: 3. DROP | No table remains in the catalog | focus: 2
+step: 4. empty | This node is empty. Its role in the picture is zero rows. | focus: 1
 :::
 
 ### 4.1 Delete is a row filter
+
+:::steps
+title: Delete is a row filter
+subtitle: Like a worked trace of Delete is a row filter
+nodes: DELETE FROM dish WHERE id =  | DELETE | UPDATE ... SET city = NULL | DELETE FROM dish
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. DELETE FROM dish WHERE id = | Clearing one column is , which is a different statement from delete. | focus: 0
+step: 2. DELETE | without removes every row. | focus: 1
+step: 3. UPDATE ... SET city = NULL | The table is still there. | focus: 2
+step: 4. DELETE FROM dish | You can insert a new row. | focus: 3
+:::
 
 `DELETE FROM dish WHERE id = 3` removes only Chai. Dosa and Idli stay. `DELETE` has no column list. The whole row goes. Clearing one column is `UPDATE ... SET city = NULL`, which is a different statement from delete.
 
@@ -353,18 +404,42 @@ subtitle: Like Myntra writing a sku, changing the price, then removing it
 nodes: INSERT 500 | UPDATE 450 | DELETE
 captions: created | priced | gone
 pill: ok | final one row
-step: 1. Insert | Kurta starts at 500
-step: 2. Update | Id 1 is now 450
-step: 3. Delete | Id 2 is gone, id 1 remains
+step: 1. Insert | Kurta starts at 500 | focus: 0
+step: 2. Update | Id 1 is now 450 | focus: 1
+step: 3. Delete | Id 2 is gone, id 1 remains | focus: 2
 :::
 
 ### 5.1 Before and after on paper
+
+:::steps
+title: Before and after on paper
+subtitle: Like a worked trace of Before and after on paper
+nodes: id | Before | and | after
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. id | After the insert there are two rows: Kurta at 500 and Shirt at 700. | focus: 0
+step: 2. Before | The update sets id 1 to 450. | focus: 1
+step: 3. and | The final table holds only Kurta at 450. | focus: 2
+step: 4. after | Write the whole table after each verb. | focus: 3
+:::
 
 The table starts empty. After the insert there are two rows: Kurta at 500 and Shirt at 700. The update sets id 1 to 450. Shirt stays at 700. The delete removes id 2. The final table holds only Kurta at 450. Write the whole table after each verb. The output shows only the end. The middle states are yours to track, so you do not memorize only the last line.
 
 `id` is the primary key, so the update and the delete pick by that key. Updating by name is dangerous when two rows share a name. Both rows would change. Picking by the key promises one row, as long as the key is truly unique.
 
 ### 5.2 What this chapter did not do
+
+:::steps
+title: What this chapter did not do
+subtitle: Like a worked trace of What this chapter did not do
+nodes: WHERE | = | AND | LIKE
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. WHERE | , , and are in the next chapter. | focus: 0
+step: 2. = | connects two tables later. | focus: 1
+step: 3. AND | One does not join two tables directly in SQLite the way some engines offer . | focus: 2
+step: 4. LIKE | When two tables must change, first pull the ids with a select, then update, and keep the work in a transaction. | focus: 3
+:::
 
 Here `WHERE` is only `=`. `AND`, `LIKE`, and `IS NULL` are in the next chapter. `JOIN` connects two tables later. One `UPDATE` does not join two tables directly in SQLite the way some engines offer `UPDATE ... FROM`. When two tables must change, first pull the ids with a select, then update, and keep the work in a transaction.
 

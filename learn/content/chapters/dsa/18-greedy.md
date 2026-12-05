@@ -30,11 +30,23 @@ subtitle: Jaise IRCTC sabse pehle khatam hone wali activity le
 nodes: Choices | Rule | Keep
 captions: what is left | ends first | do not undo
 pill: ok | greedy
-step: 1. Pick now | Jo rule abhi sabse achhi choice de, use lo
-step: 2. Do not undo | Agla faisla bachi hui jagah pe hota hai
+step: 1. Pick now | Jo rule abhi sabse achhi choice de, use lo | focus: 0
+step: 2. Do not undo | Agla faisla bachi hui jagah pe hota hai | focus: 1
+step: 3. Keep | Yeh node Keep hai. Picture mein iska kaam do not undo hai. | focus: 2
 :::
 
 ### 1.1 One choice now
+
+:::steps
+title: One choice now
+subtitle: Jaise One choice now ko chhote example se trace karo
+nodes: One | choice | now
+captions: shuru | check | result
+pill: ok | trace
+step: 1. One | Greedy mein aap poore future ko ek saath try nahi karte. | focus: 0
+step: 2. choice | Aap ek rule likhte ho jo abhi ki choice de. | focus: 1
+step: 3. now | Activities mein rule yeh hai: jo meeting sabse pehle khatam hoti hai, use room do. | focus: 2
+:::
 
 Greedy mein aap poore future ko ek saath try nahi karte. Aap ek rule likhte ho jo abhi ki choice de. Activities mein rule yeh hai: jo meeting sabse pehle khatam hoti hai, use room do. Coins mein rule yeh hai: jo sabse bada coin amount mein fit ho jaye, utne lo. Choice ho jaane ke baad use undo nahi karte. Agla faisla us choice ke baad ki bachi hui jagah pe hota hai.
 
@@ -66,11 +78,24 @@ subtitle: Jaise IRCTC jaldi khatam hone wali activity pehle le
 nodes: End time | Next start | Count
 captions: sort order | start >= end | taken
 pill: ok | activities
-step: 1. Earliest finish | Pehli activity woh hai jo sabse pehle khatam ho
-step: 2. Next start | Start end ke barabar ya baad ho to use lo
+step: 1. Earliest finish | Pehli activity woh hai jo sabse pehle khatam ho | focus: 0
+step: 2. Next start | Start end ke barabar ya baad ho to use lo | focus: 1
+step: 3. Count | Yeh node Count hai. Picture mein iska kaam taken hai. | focus: 2
 :::
 
 ### 2.1 Sort by end time
+
+:::steps
+title: Sort by end time
+subtitle: Jaise Sort by end time ko chhote example se trace karo
+nodes: a[i][0] | a[i][1] | {1, 3} | {2, 4}
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. a[i][0] | Activity ek pair hai: start aur end. | focus: 0
+step: 2. a[i][1] | File ka array yeh hai: , , , . | focus: 1
+step: 3. {1, 3} | Yeh pehle se badhte hue hain. | focus: 2
+step: 4. {2, 4} | Agar aap pairs ko bigad kar daaloge, loop galat pehli meeting utha lega, kyunki woh index ko hi sabse pehle khatam hone wali maanti hai. | focus: 3
+:::
 
 Activity ek pair hai: start aur end. `a[i][0]` start hai. `a[i][1]` end hai. File ka array yeh hai: `{1, 3}`, `{2, 4}`, `{3, 5}`, `{5, 7}`. End times `3`, `4`, `5`, `7` hain. Yeh pehle se badhte hue hain. `ActivityPick` `sort` call nahi karti. Agar aap pairs ko bigad kar daaloge, loop galat pehli meeting utha lega, kyunki woh index `0` ko hi sabse pehle khatam hone wali maanti hai.
 
@@ -134,11 +159,24 @@ subtitle: Jaise Paytm bada coin pehle use kare
 nodes: Amount | Largest | Leftover
 captions: what remains | divide | next coin
 pill: ok | coins
-step: 1. How many fit | Amount ko coin se divide karo
-step: 2. Remainder | Bacha hua amount agle coin pe jaata hai
+step: 1. How many fit | Amount ko coin se divide karo | focus: 0
+step: 2. Remainder | Bacha hua amount agle coin pe jaata hai | focus: 1
+step: 3. Leftover | Yeh node Leftover hai. Picture mein iska kaam next coin hai. | focus: 2
 :::
 
 ### 3.1 Largest coin first
+
+:::steps
+title: Largest coin first
+subtitle: Jaise Largest coin first ko chhote example se trace karo
+nodes: CoinGreedy | 16 | 10 | 5
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. CoinGreedy | amount ko coins , , se banata hai. | focus: 0
+step: 2. 16 | Array ka order hi rule hai: bada pehle. | focus: 1
+step: 3. 10 | ko pehle likh doge to loop pehle se poora amount bhar dega, solah coins, aur kabhi kaam nahi aayega. | focus: 2
+step: 4. 5 | Order bada-se-chhota isliye likha hai. | focus: 3
+:::
 
 `CoinGreedy` amount `16` ko coins `10`, `5`, `1` se banata hai. Array ka order hi rule hai: bada pehle. Loop sort nahi karta. `1` ko pehle likh doge to loop pehle `1` se poora amount bhar dega, solah coins, aur `10` kabhi kaam nahi aayega. Order bada-se-chhota isliye likha hai.
 
@@ -157,6 +195,18 @@ Print `used` hai `3`. Print bacha hua `amount` hai `0`. Teen coins `10 + 5 + 1` 
 Beech ka coin zero baar bhi lag sakta hai. Amount `23` socho, yahi coins. Do `10` se `20`, leftover `3`. `3 / 5 = 0`, `used` nahi badalta, leftover `3` rehta hai. Phir teen `1`. Total paanch coins, leftover `0`. `5` ka note is amount mein fit nahi hua. Loop use skip karne ke liye alag `if` nahi maangta. Division ka `0` hi skip hai.
 
 ### 3.2 This coin set is safe
+
+:::steps
+title: This coin set is safe
+subtitle: Jaise This coin set is safe ko chhote example se trace karo
+nodes: 10 | 5 | 1 | 0
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 10 | , , aur pe largest-first best count deta hai. | focus: 0
+step: 2. 5 | ek ka multiple hai, do guna. | focus: 1
+step: 3. 1 | Bada coin tod kar chhote coins se banoge to coin count badhega, ghatenga nahi. | focus: 2
+step: 4. 0 | Isliye jo bada coin abhi fit ho raha hai, use chhod kar chhote se shuru karna behtar nahi hota. | focus: 3
+:::
 
 `10`, `5`, aur `1` pe largest-first best count deta hai. `10` ek `5` ka multiple hai, do guna. `5` paanch `1` ka multiple hai. Bada coin tod kar chhote coins se banoge to coin count badhega, ghatenga nahi. Isliye jo bada coin abhi fit ho raha hai, use chhod kar chhote se shuru karna behtar nahi hota. `1` ant mein hai, isliye koi positive leftover atakta nahi. Doosri line `0` is set pe har non-negative amount ke baad `0` hi aayegi, jab tak amount shuru mein `0` ya usse bada ho aur coins mein `1` ho.
 

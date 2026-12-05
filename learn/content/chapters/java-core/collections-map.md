@@ -30,11 +30,24 @@ subtitle: Jaise Swiggy ek restaurant id se kitchen dhundhe
 nodes: Id | Map | Kitchen
 captions: key | lookup | value
 pill: ok | one pair
-step: 1. Id key hai | Customer restaurant choose karta hai
-step: 2. Kitchen value hai | Ek id ek kitchen rakhti hai
+step: 1. Id key hai | Customer restaurant choose karta hai | focus: 0
+step: 2. Kitchen value hai | Ek id ek kitchen rakhti hai | focus: 2
+step: 3. Map | Yeh node Map hai. Picture mein iska kaam lookup hai. | focus: 1
 :::
 
 ### 1.1 Not a list
+
+:::steps
+title: Not a list
+subtitle: Jaise Not a list ko chhote example se trace karo
+nodes: get(0) | "Abhishek" | "91111" | "chawal"
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. get(0) | Jagah ka number hota hai: 0, phir 1, phir 2. | focus: 0
+step: 2. "Abhishek" | Aap bolte ho to pehla item milta hai. | focus: 1
+step: 3. "91111" | Agar Riya ka number us line mein kahin hai aur aap index bhool gaye, to aapko har item dekhna padega. | focus: 2
+step: 4. "chawal" | Set mein same value do baar nahi rehti, lekin "Riya ka number kya hai" uska sawal nahi hota. | focus: 3
+:::
 
 List ek line hai. Jagah ka number hota hai: 0, phir 1, phir 2. Aap `get(0)` bolte ho to pehla item milta hai. Agar Riya ka number us line mein kahin hai aur aap index bhool gaye, to aapko har item dekhna padega. Set usse alag hai. Set mein same value do baar nahi rehti, lekin "Riya ka number kya hai" uska sawal nahi hota. Set sirf value rakhta hai.
 
@@ -74,11 +87,24 @@ subtitle: Jaise Swiggy usi restaurant id pe naya kitchen note kare
 nodes: Id | Put | Kitchen
 captions: key | overwrite | last
 pill: ok | replace
-step: 1. Pehli put note karti hai | Id ke saath purana kitchen
-step: 2. Doosri put badal deti hai | Size nahi badhta, value nayi hai
+step: 1. Pehli put note karti hai | Id ke saath purana kitchen | focus: 0
+step: 2. Doosri put badal deti hai | Size nahi badhta, value nayi hai | focus: 1
+step: 3. Kitchen | Yeh node Kitchen hai. Picture mein iska kaam last hai. | focus: 2
 :::
 
 ### 2.1 Same key overwrites
+
+:::steps
+title: Same key overwrites
+subtitle: Jaise Same key overwrites ko chhote example se trace karo
+nodes: put | String | ArrayList.add | size()
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. put | Same key pe doosri baar karoge to purani value hatt jaati hai. | focus: 0
+step: 2. String | Phone book mein pehla Abhishek ko 90000 deta hai. | focus: 1
+step: 3. ArrayList.add | Teesra usi key pe 91111 likh deta hai. | focus: 2
+step: 4. size() | Beech mein Riya ka 80000 apni jagah rehta hai. | focus: 3
+:::
 
 Same key pe doosri baar `put` karoge to purani value hatt jaati hai. Nayi row nahi banti. Phone book mein pehla `put` Abhishek ko 90000 deta hai. Teesra `put` usi key pe 91111 likh deta hai. Beech mein Riya ka 80000 apni jagah rehta hai. Map mein Abhishek ek hi baar hai. Uske paas naya number hai. Purana number kahin save nahi hua. Agar dono numbers chahiye, to value ek list honi chahiye, ya do alag keys. Is program ki value ek `String` hai, isliye ek number jeetta hai: jo last `put` hua.
 
@@ -176,11 +202,24 @@ subtitle: Jaise Swiggy har id aur kitchen ek saath dekhe
 nodes: Entry | Id | Kitchen
 captions: entrySet | key | value
 pill: ok | walk
-step: 1. Entry pair hai | Id aur kitchen ek saath milte hain
-step: 2. Sorted alag choice hai | TreeMap tab jab key order chahiye
+step: 1. Entry pair hai | Id aur kitchen ek saath milte hain | focus: 0
+step: 2. Sorted alag choice hai | TreeMap tab jab key order chahiye | focus: 1
+step: 3. Kitchen | Yeh node Kitchen hai. Picture mein iska kaam value hai. | focus: 2
 :::
 
 ### 3.1 entrySet
+
+:::steps
+title: entrySet
+subtitle: Jaise entrySet ko chhote example se trace karo
+nodes: entrySet | getKey() | getValue() | main
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. entrySet | Kabhi aapko har pair dekhna hota hai, ek jaani hui key nahi. | focus: 0
+step: 2. getKey() | Woh set hai jisme har item ek entry hai. | focus: 1
+step: 3. getValue() | Entry pe naam deta hai aur uske saath wali value. | focus: 2
+step: 4. main | Phone book ho to key dost ka naam hai aur value number. | focus: 3
+:::
 
 Kabhi aapko har pair dekhna hota hai, ek jaani hui key nahi. Uske liye `entrySet` hai. Woh set hai jisme har item ek entry hai. Entry pe `getKey()` naam deta hai aur `getValue()` uske saath wali value. Phone book ho to key dost ka naam hai aur value number. Word count ho to key word hai aur value count.
 
@@ -200,6 +239,18 @@ Agar is loop ke andar `println` laga do aur map `HashMap` ho, to lines ka order 
 `values()` sirf values deta hai, keys ke bina. Phone numbers ki list chahiye aur naam nahi, tab woh kaam aata hai. Count ya pair dekhna ho to `entrySet` zyada useful hai, kyunki key batati hai yeh number kis cheez ka hai.
 
 ### 3.2 TreeMap is sorted keys
+
+:::steps
+title: TreeMap is sorted keys
+subtitle: Jaise TreeMap is sorted keys ko chhote example se trace karo
+nodes: TreeMap | Map | put | get
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. TreeMap | Farak yeh hai ki keys sorted rehti hain. | focus: 0
+step: 2. Map | String keys hon to walk A se Z ki taraf jaata hai. | focus: 1
+step: 3. put | Integer keys hon to chhota number pehle aata hai. | focus: 2
+step: 4. get | Agar phone book hota aur keys Abhishek aur Riya hoti, to walk pehle Abhishek phir Riya deta, spelling ke order mein. | focus: 3
+:::
 
 `TreeMap` bhi `Map` hai. `put` aur `get` uspe bhi hain. Farak yeh hai ki keys sorted rehti hain. String keys hon to walk A se Z ki taraf jaata hai. Integer keys hon to chhota number pehle aata hai. Agar phone book `TreeMap` hota aur keys Abhishek aur Riya hoti, to walk pehle Abhishek phir Riya deta, spelling ke order mein. `HashMap` yeh order nahi maanta.
 

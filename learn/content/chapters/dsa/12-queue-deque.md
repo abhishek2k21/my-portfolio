@@ -30,13 +30,26 @@ subtitle: Jaise Zomato ki order queue
 nodes: 10 | 20 | 30
 captions: removeFirst | still waiting | addLast
 pill: ok | 10 then 20 then 30
-step: 1. Pehla nikalta | 10 aur 20 judte hain, removeFirst 10 deta hai
-step: 2. 30 peeche | 30 addLast se judta hai, phir 20 nikalta hai aur ant mein 30
+step: 1. Pehla nikalta | 10 aur 20 judte hain, removeFirst 10 deta hai | focus: 0
+step: 2. 30 peeche | 30 addLast se judta hai, phir 20 nikalta hai aur ant mein 30 | focus: 2
+step: 3. 20 | Yeh node 20 hai. Picture mein iska kaam still waiting hai. | focus: 1
 :::
 
 Queue ka front woh hai jo sabse pehle aaya aur abhi tak nahi nikla. Back woh hai jahan naya number judta hai.
 
 ### 1.1 First in first out
+
+:::steps
+title: First in first out
+subtitle: Jaise First in first out ko chhote example se trace karo
+nodes: QueueDemo | Deque<Integer> | addLast(10) | 10
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. QueueDemo | Shuru mein woh khali hai. | focus: 0
+step: 2. Deque<Integer> | Ab queue mein sirf hai, wohi front hai aur wohi back hai. | focus: 1
+step: 3. addLast(10) | front hatata hai aur use return karta hai. | focus: 2
+step: 4. 10 | Queue khali ho jaati hai. | focus: 3
+:::
 
 `QueueDemo` ek `Deque<Integer>` banata hai. Shuru mein woh khali hai. `addLast(10)` `10` ko peeche rakhta hai. Ab queue mein sirf `10` hai, wohi front hai aur wohi back hai. `addLast(20)` `20` ko `10` ke peeche rakhta hai. Front ab bhi `10` hai. Back `20` hai. `removeFirst` front hatata hai aur use return karta hai. Pehli `println` `10` likhti hai. Queue mein `20` bacha hai.
 
@@ -97,13 +110,26 @@ subtitle: Jaise Zomato ki hot dishes ki window
 nodes: idx 0 | idx 1 | idx 3
 captions: value 1 dropped | value 3 front | value 5
 pill: ok | values fall to the back
-step: 1. Peeche se chhoti | i = 1 pe value 3, index 0 ki value 1 hatt jaati hai
-step: 2. Naya bada | i = 3 pe value 5, peeche ke 2 aur 3 dono hat jaate hain
+step: 1. Peeche se chhoti | i = 1 pe value 3, index 0 ki value 1 hatt jaati hai | focus: 0
+step: 2. Naya bada | i = 3 pe value 5, peeche ke 2 aur 3 dono hat jaate hain | focus: 1
+step: 3. idx 3 | Yeh node idx 3 hai. Picture mein iska kaam value 5 hai. | focus: 2
 :::
 
 Window maximum mein har size `k` ki lagataar window ka sabse bada number chahiye. Deque values nahi, indexes rakhti hai. Front pe us window ke sabse bade number ka index rehta hai.
 
 ### 2.1 Drop what left the window
+
+:::steps
+title: Drop what left the window
+subtitle: Jaise Drop what left the window ko chhote example se trace karo
+nodes: 1, 3, 2, 5, 4 | k | 3 | 0
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 1, 3, 2, 5, 4 | Pehli window indexes , , hai, values , , . | focus: 0
+step: 2. k | Doosri window indexes , , hai, values , , . | focus: 1
+step: 3. 3 | Teesri window indexes , , hai, values , , . | focus: 2
+step: 4. 0 | Index doosri window mein nahi hai. | focus: 3
+:::
 
 Array `1, 3, 2, 5, 4` hai. `k` `3` hai. Pehli window indexes `0`, `1`, `2` hai, values `1`, `3`, `2`. Maximum `3` hai. Doosri window indexes `1`, `2`, `3` hai, values `3`, `2`, `5`. Maximum `5` hai. Teesri window indexes `2`, `3`, `4` hai, values `2`, `5`, `4`. Maximum `5` hai. Index `0` doosri window mein nahi hai. Index `1` teesri window mein nahi hai. Jo index nikal gaya, uski value answer nahi ban sakti, chahe woh pehle kitni bhi badi ho.
 
@@ -137,13 +163,26 @@ subtitle: Jaise Zomato ki window ka sabse hot dish
 nodes: 3 | 5 | 5
 captions: window 1,3,2 | window 3,2,5 | window 2,5,4
 pill: ok | 3 5 5
-step: 1. Pehli poori window | i = 2 pe front value 3 print hoti hai, space ke bina
-step: 2. Do windows | index 3 ki value 5 front pe rehti hai, line 3 5 5 banti hai
+step: 1. Pehli poori window | i = 2 pe front value 3 print hoti hai, space ke bina | focus: 0
+step: 2. Do windows | index 3 ki value 5 front pe rehti hai, line 3 5 5 banti hai | focus: 2
+step: 3. 5 | Yeh node 5 hai. Picture mein iska kaam window 3,2,5 hai. | focus: 1
 :::
 
 Jab window poori ho, tab front ki value us window ka maximum hai. Use print karo. Front se hatao mat, jab tak woh window chhod na de.
 
 ### 3.1 Front is the answer
+
+:::steps
+title: Front is the answer
+subtitle: Jaise Front is the answer ko chhote example se trace karo
+nodes: i >= k - 1 | k | 3 | i >= 2
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. i >= k - 1 | Print tab hota hai jab ho. | focus: 0
+step: 2. k | Index aur pe window abhi teen ki nahi hui. | focus: 1
+step: 3. 3 | Deque bhar rahi hai, print nahi ho raha. | focus: 2
+step: 4. i >= 2 | pe pehli baar print hota hai. | focus: 3
+:::
 
 Print tab hota hai jab `i >= k - 1` ho. `k` `3` hai, isliye `i >= 2`. Index `0` aur `1` pe window abhi teen ki nahi hui. Deque bhar rahi hai, print nahi ho raha. `i = 2` pe pehli baar print hota hai. Front index `1` hai, `a[1]` `3` hai. Woh pehli window ka max hai. `i = 3` pe front index `3` hai, value `5`. `i = 4` pe front ab bhi index `3` hai, value `5`. Index `4` peeche pada hai aur chhota hai, isliye front nahi badla.
 
@@ -154,6 +193,18 @@ Sum wali sliding window mein purana sum add aur subtract se update ho jaata tha.
 `<=` value wale hatane mein barabar ko bhi hataata hai. Naya barabar index purane jitna bada hai aur zyada der tak andar rahega. Purana barabar max ko badal nahi sakta usse behtar. Is sample mein do barabar max alag indexes pe nahi hain. `5` ek hi baar hai. Rule phir bhi barabar ko naya index rakhne deta hai.
 
 ### 3.2 Read the printed windows
+
+:::steps
+title: Read the printed windows
+subtitle: Jaise Read the printed windows ko chhote example se trace karo
+nodes: StringBuilder | 3 5 5 | println | 3
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. StringBuilder | Program har max ko alag line pe nahi likhta. | focus: 0
+step: 2. 3 5 5 | Woh mein ek hi line banata hai. | focus: 1
+step: 3. println | Pehla number seedha judta hai. | focus: 2
+step: 4. 3 | Uske baad agar builder khali nahi hai, to pehle ek space judta hai, phir number. | focus: 3
+:::
 
 Program har max ko alag line pe nahi likhta. Woh `StringBuilder` mein ek hi line banata hai. Pehla number seedha judta hai. Uske baad agar builder khali nahi hai, to pehle ek space judta hai, phir number. Isliye beech mein space hai aur shuru ya end pe extra space nahi. Teen windows hone ke baad line `3 5 5` hai. Ek `println` us poori line ko likhta hai.
 

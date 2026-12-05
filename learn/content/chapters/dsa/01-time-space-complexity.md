@@ -30,14 +30,26 @@ subtitle: Jaise IRCTC har passenger ke liye har train dekhe
 nodes: Train | Passenger | Check
 captions: outer | inner | step
 pill: warn | n times n
-step: 1. Ek train | Bahar wala loop ek baar
-step: 2. Har passenger | Andar wala loop n baar
-step: 3. Kul kaam | n guna n checks, jod nahi
+step: 1. Ek train | Bahar wala loop ek baar | focus: 0
+step: 2. Har passenger | Andar wala loop n baar | focus: 1
+step: 3. Kul kaam | n guna n checks, jod nahi | focus: 2
 :::
 
 Complexity ek feeling nahi hai. Yeh ek count hai. Aap sochte ho "yeh loop chhota hai", lekin computer ko aapka feeling nahi dikhta. Use yeh dikhta hai ki body kitni baar chali.
 
 ### 1.1 One loop
+
+:::steps
+title: One loop
+subtitle: Jaise One loop ko chhote example se trace karo
+nodes: n | n = 4 | i | 0, 1, 2, 3
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. n | Ek loop tab seedha hota hai jab har element ek baar milta hai. | focus: 0
+step: 2. n = 4 | items hain to body baar chalti hai. | focus: 1
+step: 3. i | Array ka size double ho, to yeh kaam bhi lagbhag double hota hai. | focus: 2
+step: 4. 0, 1, 2, 3 | Isliye hum ise linear kehte hain. | focus: 3
+:::
 
 Ek loop tab seedha hota hai jab har element ek baar milta hai. `n` items hain to body `n` baar chalti hai. Array ka size double ho, to yeh kaam bhi lagbhag double hota hai. Yeh seedha rishta hai. Isliye hum ise linear kehte hain.
 
@@ -111,14 +123,26 @@ subtitle: Jaise IRCTC ek ticket, poori list, ya har jodi alag speed se dekhe
 nodes: Ticket | Coach | Pair
 captions: O(1) | O(n) | O(n^2)
 pill: ok | family name
-step: 1. Ek ticket | Kaam passenger list ke saath nahi badhta
-step: 2. Poori coach | Ek baar padhna seedha O(n) hai
-step: 3. Har jodi | Nested check square O(n^2) hai
+step: 1. Ek ticket | Kaam passenger list ke saath nahi badhta | focus: 0
+step: 2. Poori coach | Ek baar padhna seedha O(n) hai | focus: 1
+step: 3. Har jodi | Nested check square O(n^2) hai | focus: 2
 :::
 
 Count exact ho sakta hai. Naam us family ka hota hai. Big O woh family hai. Hum yeh poochte hain: `n` bahut bada ho, to kaun sa term jeetega?
 
 ### 2.1 O(1) O(n) O(n^2)
+
+:::steps
+title: O(1) O(n) O(n^2)
+subtitle: Jaise O(1) O(n) O(n^2) ko chhote example se trace karo
+nodes: O(1) | n | a[0] | O(n)
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. O(1) | ka matlab yeh nahi ki sirf ek line hai. | focus: 0
+step: 2. n | Matlab yeh hai ki kaam ke saath nahi badhta. | focus: 1
+step: 3. a[0] | Array ka pehla slot padhna hai. | focus: 2
+step: 4. O(n) | Array mein chaar numbers hon ya chaar lakh, woh ek slot hi hai. | focus: 3
+:::
 
 `O(1)` ka matlab yeh nahi ki sirf ek line hai. Matlab yeh hai ki kaam `n` ke saath nahi badhta. Array ka pehla slot padhna `a[0]` hai. Array mein chaar numbers hon ya chaar lakh, woh ek slot hi hai. Teen variables banana bhi `O(1)` hai. Unki ginti fixed hai. Input lambi ho to bhi teen hi rehte hain.
 
@@ -154,14 +178,26 @@ subtitle: Jaise IRCTC list ki copy rakhe ya usi list ke kone badle
 nodes: List | Copy | Swap
 captions: seats | extra | in place
 pill: ok | extra space
-step: 1. Nayi copy | Har seat ka ek aur slot, O(n)
-step: 2. Do kone | Left, right, aur ek temp
-step: 3. Wahi list | Ulta order, doosri tray nahi
+step: 1. Nayi copy | Har seat ka ek aur slot, O(n) | focus: 0
+step: 2. Do kone | Left, right, aur ek temp | focus: 1
+step: 3. Wahi list | Ulta order, doosri tray nahi | focus: 2
 :::
 
 Time steps ka count hai. Space extra memory ka count hai. Input ka array caller de chuka hai. Usse hum aksar extra nahi kehte. Extra woh hai jo aapka code input ke upar maangta hai.
 
 ### 3.1 An extra array
+
+:::steps
+title: An extra array
+subtitle: Jaise An extra array ko chhote example se trace karo
+nodes: new int[a.length] | O(n) | n | copy.length
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. new int[a.length] | ek naya array banata hai. | focus: 0
+step: 2. O(n) | Usme utne slots hain jitne original mein hain. | focus: 1
+step: 3. n | Teen numbers ke liye teen naye slots. | focus: 2
+step: 4. copy.length | Lakh numbers ke liye lakh naye slots. | focus: 3
+:::
 
 `new int[a.length]` ek naya array banata hai. Usme utne slots hain jitne original mein hain. Teen numbers ke liye teen naye slots. Lakh numbers ke liye lakh naye slots. Yeh `O(n)` extra space hai. Copy ka loop bhi `O(n)` time hai. Time aur space dono input ke saath badhte hain.
 
@@ -172,6 +208,18 @@ Kyun copy banate hain? Kabhi purana array safe rakhna hota hai. Doosra method pu
 Copy ke slots shuru mein `0` hote hain. Loop unme `a[i]` daalta hai. Bina loop ke copy khali zeros dikhayegi, original numbers nahi. `new` size deta hai. Values aap bharte ho. Yeh farak space ke saath time bhi jodta hai. Size mil gayi, kaam khatam nahi hua.
 
 ### 3.2 Reverse in place
+
+:::steps
+title: Reverse in place
+subtitle: Jaise Reverse in place ko chhote example se trace karo
+nodes: left | right | t | O(1)
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. left | In-place ka matlab hai nayi tray nahi. | focus: 0
+step: 2. right | Ek temporary hai, kyunki swap mein ek value ko ek pal ke liye rakhna padta hai. | focus: 1
+step: 3. t | Array lakh ki ho to bhi yeh teen hi rehte hain. | focus: 2
+step: 4. O(1) | Pehle swap mein aur jagah badalte hain. | focus: 3
+:::
 
 In-place ka matlab hai nayi tray nahi. Wahi array, ulta order. Do index hain, `left` aur `right`. Ek temporary `t` hai, kyunki swap mein ek value ko ek pal ke liye rakhna padta hai. Teen variables. Array lakh ki ho to bhi yeh teen hi rehte hain. Extra space `O(1)` hai.
 

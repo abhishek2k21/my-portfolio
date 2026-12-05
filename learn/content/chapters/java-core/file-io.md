@@ -30,11 +30,24 @@ subtitle: Jaise Zerodha trade note ka pata alag rakhe
 nodes: Path | Write | Bytes
 captions: note.txt | save | text on disk
 pill: ok | path is not the file
-step: 1. Naam banao | Path.of file khud nahi banata
-step: 2. Bytes likho | Write ke baad hi note disk pe hota hai
+step: 1. Naam banao | Path.of file khud nahi banata | focus: 0
+step: 2. Bytes likho | Write ke baad hi note disk pe hota hai | focus: 2
+step: 3. Write | Yeh node Write hai. Picture mein iska kaam save hai. | focus: 1
 :::
 
 ### 1.1 Modern NIO.2
+
+:::steps
+title: Modern NIO.2
+subtitle: Jaise Modern NIO.2 ko chhote example se trace karo
+nodes: java.nio.file | Path | Files | java.io.File
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. java.nio.file | wala package NIO.2 kehte hain. | focus: 0
+step: 2. Path | us location pe kaam karne wale static methods hain: likho, padho, hai ya nahi. | focus: 1
+step: 3. Files | Purani ab bhi language mein hai. | focus: 2
+step: 4. java.io.File | Purana code usse milta rahega. | focus: 3
+:::
 
 `java.nio.file` wala package NIO.2 kehte hain. `Path` location hai. `Files` us location pe kaam karne wale static methods hain: likho, padho, hai ya nahi. Purani `java.io.File` ab bhi language mein hai. Purana code usse milta rahega. Naya code `Path` aur `Files` se likho. `File` ek hi type mein naam aur kai operations mila deti thi. Naya design naam ko `Path` rakhta hai aur kaam ko `Files` pe.
 
@@ -68,11 +81,24 @@ subtitle: Jaise Zerodha ek note file mein likhe
 nodes: Note | File | Read
 captions: two lines | note.txt | same text
 pill: ok | written
-step: 1. Note likho | java aur sql disk pe chale jaate hain
-step: 2. Wapas padho | Screen wahi text dikhati hai aur exists true hai
+step: 1. Note likho | java aur sql disk pe chale jaate hain | focus: 0
+step: 2. Wapas padho | Screen wahi text dikhati hai aur exists true hai | focus: 1
+step: 3. Read | Yeh node Read hai. Picture mein iska kaam same text hai. | focus: 2
 :::
 
 ### 2.1 writeString and readString
+
+:::steps
+title: writeString and readString
+subtitle: Jaise writeString and readString ko chhote example se trace karo
+nodes: Files.writeString(path, "jav | \n | java | sql
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Files.writeString(path, "jav | poori string disk pe likh deta hai. | focus: 0
+step: 2. \n | File na ho to banata hai. | focus: 1
+step: 3. java | File pehle se ho to uska purana text hata kar yeh naya text rakh deta hai. | focus: 2
+step: 4. sql | Andar do lines hain kyunki newline hai. | focus: 3
+:::
 
 `Files.writeString(path, "java\nsql\n")` poori string disk pe likh deta hai. File na ho to banata hai. File pehle se ho to uska purana text hata kar yeh naya text rakh deta hai. Andar do lines hain kyunki `\n` newline hai. Pehle `java`, phir line khatam, phir `sql`, phir line khatam. Ant ki newline string ka hissa hai.
 
@@ -145,11 +171,24 @@ subtitle: Jaise Zerodha gayab note ko false maane
 nodes: Name | Exists | Result
 captions: never written | check | false
 pill: warn | file missing
-step: 1. Naam poochho | Path ban sakta hai bina file ke
-step: 2. Jawab false | exists exception nahi deta
+step: 1. Naam poochho | Path ban sakta hai bina file ke | focus: 0
+step: 2. Jawab false | exists exception nahi deta | focus: 1
+step: 3. Result | Yeh node Result hai. Picture mein iska kaam false hai. | focus: 2
 :::
 
 ### 3.1 exists
+
+:::steps
+title: exists
+subtitle: Jaise exists ko chhote example se trace karo
+nodes: Files.exists(path) | no-such-note.txt | false | MissingFile
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Files.exists(path) | poochta hai ki yeh path is waqt ek maujood file hai ya nahi. | focus: 0
+step: 2. no-such-note.txt | is program ne kabhi likha nahi. | focus: 1
+step: 3. false | Yeh method missing ko normal jawab maanta hai, error nahi. | focus: 2
+step: 4. MissingFile | missing file pe checked exception nahi phenkta. | focus: 3
+:::
 
 `Files.exists(path)` poochta hai ki yeh path is waqt ek maujood file hai ya nahi. `no-such-note.txt` is program ne kabhi likha nahi. Jawab `false` hai. Exception nahi aati. Yeh method missing ko normal jawab maanta hai, error nahi. Isliye `MissingFile` ke `main` pe `throws` nahi hai. `exists` missing file pe checked exception nahi phenkta.
 
@@ -179,6 +218,18 @@ Agar aap pehle se us naam ki file bana chuke ho usi folder mein, to yeh line `tr
 `NoteFile` write ke baad `exists` isliye `true` hai kyunki write usi path pe ho chuka hai. `MissingFile` write karta hi nahi. Dono programs ka farak yahi hai.
 
 ### 3.2 Do not hide IOException
+
+:::steps
+title: Do not hide IOException
+subtitle: Jaise Do not hide IOException ko chhote example se trace karo
+nodes: writeString | readString | IOException | catch
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. writeString | Disk full ho, folder permission na de, path ek directory ho file ki jagah, ya file beech mein gayab ho jaaye. | focus: 0
+step: 2. readString | Use khaali mein mat daalo. | focus: 1
+step: 3. IOException | Khaali catch ka matlab hai: humne error dekha aur chup ho gaye. | focus: 2
+step: 4. catch | Caller sochta hai note save ho gaya. | focus: 3
+:::
 
 `writeString` aur `readString` fail ho sakte hain. Disk full ho, folder permission na de, path ek directory ho file ki jagah, ya file beech mein gayab ho jaaye. Tab `IOException` aati hai. Use khaali `catch` mein mat daalo. Khaali catch ka matlab hai: humne error dekha aur chup ho gaye. Caller sochta hai note save ho gaya. Disk pe kuch nahi hai. Yeh bug shant rehta hai aur baad mein bada hota hai.
 

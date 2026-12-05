@@ -26,12 +26,24 @@ subtitle: Jaise PhonePe order list mein id dhundhe
 nodes: outer id | IN list | keep
 captions: user | orders | names
 pill: bad | NULL trap
-step: 1. IN | Id 1 aur 2 order mein hain, isliye Asha aur Rahul rehte hain
-step: 2. NOT IN | City list mein NULL hai, isliye koi data row nahi
-step: 3. SUM | NULL amount nahi judta, 100+40 = 140
+step: 1. IN | Id 1 aur 2 order mein hain, isliye Asha aur Rahul rehte hain | focus: 0
+step: 2. NOT IN | City list mein NULL hai, isliye koi data row nahi | focus: 1
+step: 3. SUM | NULL amount nahi judta, 100+40 = 140 | focus: 2
 :::
 
 ### 1.1 One value, or a list
+
+:::steps
+title: One value, or a list
+subtitle: Jaise One value, or a list ko chhote example se trace karo
+nodes: SUM | WHERE | IN | id IN (SELECT uid FROM ord)
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. SUM | Scalar subquery ka matlab hai inner query se ek value. | focus: 0
+step: 2. WHERE | Do columns pe SQLite error deta hai: . | focus: 1
+step: 3. IN | Zero rows ka result NULL hota hai. | focus: 2
+step: 4. id IN (SELECT uid FROM ord) | Ek se zyada rows pe SQLite error nahi deta. | focus: 3
+:::
 
 Scalar subquery ka matlab hai inner query se ek value. Ek column hona chahiye. Do columns pe SQLite error deta hai: `sub-select returns 2 columns - expected 1`. Zero rows ka result NULL hota hai. Ek se zyada rows pe SQLite error nahi deta. Woh ek row utha leta hai, aur yeh nahi batata kaun si. Is pe bharosa mat karo. `SUM`, ya primary key pe `WHERE`, inner query ko ek row par rakhta hai.
 
@@ -112,12 +124,24 @@ subtitle: Jaise Razorpay har user pe payment dekhe
 nodes: outer row | inner probe | stop
 captions: user | match | first hit
 pill: ok | EXISTS
-step: 1. Asha | 100 > 50 true hai, pehli match pe ruk jao
-step: 2. Rahul | NULL > 50 unknown hai, koi row nahi
-step: 3. Neha | Order hai hi nahi, EXISTS false hai
+step: 1. Asha | 100 > 50 true hai, pehli match pe ruk jao | focus: 0
+step: 2. Rahul | NULL > 50 unknown hai, koi row nahi | focus: 1
+step: 3. Neha | Order hai hi nahi, EXISTS false hai | focus: 2
 :::
 
 ### 2.1 The inner query sees the outer row
+
+:::steps
+title: The inner query sees the outer row
+subtitle: Jaise The inner query sees the outer row ko chhote example se trace karo
+nodes: EXISTS | o.uid = u.id | u | u.id
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. EXISTS | Correlated subquery ka matlab hai inner query outer row ka column use karti hai. | focus: 0
+step: 2. o.uid = u.id | Yeh inner query akeli nahi chal sakti, kyunki tab pata chalta hai jab outer row haath mein ho. | focus: 1
+step: 3. u | Teen users hain, isliye inner query teen baar chalti hai. | focus: 2
+step: 4. u.id | Matlab ek baar har outer row pe. | focus: 3
+:::
 
 Correlated subquery ka matlab hai inner query outer row ka column use karti hai. `EXISTS` wali query mein `o.uid = u.id` hai. `u` outer hai. Yeh inner query akeli nahi chal sakti, kyunki `u.id` tab pata chalta hai jab outer row haath mein ho. Teen users hain, isliye inner query teen baar chalti hai. Matlab ek baar har outer row pe.
 
@@ -160,12 +184,24 @@ subtitle: Jaise Amazon total ko table ki tarah padhe
 nodes: inner SELECT | alias | outer read
 captions: group | per | totals
 pill: ok | one name
-step: 1. Group | uid 1 ka total 140 hai, uid 2 ka NULL hai
-step: 2. Alias | Derived table ka naam per hai
-step: 3. WITH | CTE wahi result ko upar naam deti hai
+step: 1. Group | uid 1 ka total 140 hai, uid 2 ka NULL hai | focus: 0
+step: 2. Alias | Derived table ka naam per hai | focus: 1
+step: 3. WITH | CTE wahi result ko upar naam deti hai | focus: 2
 :::
 
 ### 3.1 The inner query becomes a table
+
+:::steps
+title: The inner query becomes a table
+subtitle: Jaise The inner query becomes a table ko chhote example se trace karo
+nodes: FROM | SUM | per | uid
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. FROM | ke andar subquery ko derived table kehte hain. | focus: 0
+step: 2. SUM | Woh pehle chalti hai, phir outer use ek table ki tarah padhta hai. | focus: 1
+step: 3. per | Is sample mein group yeh hai: uid 1 pe 100+40 = 140. | focus: 2
+step: 4. uid | uid 2 ki row hai, lekin amount NULL hai. | focus: 3
+:::
 
 `FROM` ke andar subquery ko derived table kehte hain. Woh pehle chalti hai, phir outer use ek table ki tarah padhta hai. Is sample mein group yeh hai: uid 1 pe 100+40 = 140. uid 2 ki row hai, lekin amount NULL hai. `SUM` NULL ko chhodta hai, aur jab koi number na bache to total NULL hota hai, zero nahi. Alias `per` is table ka naam hai. SQLite bina alias ke bhi yeh shape chala leta hai. PostgreSQL alias maangta hai. Alias likho, taaki query doosre engine pe bhi seedhi rahe.
 
@@ -208,12 +244,24 @@ subtitle: Jaise LinkedIn boss se report tak depth badhaye
 nodes: Asha 0 | Rahul 1 | Neha 2
 captions: anchor | child | grandchild
 pill: warn | must stop
-step: 1. Anchor | boss_id NULL hai, Asha ki depth 0 hai
-step: 2. Join | Rahul ka boss Asha hai, phir Neha ka boss Rahul hai
-step: 3. Stop | Koi child nahi mila to walk rukti hai
+step: 1. Anchor | boss_id NULL hai, Asha ki depth 0 hai | focus: 0
+step: 2. Join | Rahul ka boss Asha hai, phir Neha ka boss Rahul hai | focus: 1
+step: 3. Stop | Koi child nahi mila to walk rukti hai | focus: 2
 :::
 
 ### 4.1 Walk the chain
+
+:::steps
+title: Walk the chain
+subtitle: Jaise Walk the chain ko chhote example se trace karo
+nodes: emp | WHERE boss_id IS NULL | chain | boss_id
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. emp | Recursive CTE do hisse hain. | focus: 0
+step: 2. WHERE boss_id IS NULL | Anchor pehla hissa hai, jo seedha table se aata hai. | focus: 1
+step: 3. chain | sirf Asha deta hai, depth 0. | focus: 2
+step: 4. boss_id | Yeh row result mein bhi jaati hai aur agle round ke liye mein bhi. | focus: 3
+:::
 
 `emp` mein teen log hain. 1 Asha, boss NULL. 2 Rahul, boss 1. 3 Neha, boss 2. Recursive CTE do hisse hain. Anchor pehla hissa hai, jo seedha table se aata hai. `WHERE boss_id IS NULL` sirf Asha deta hai, depth 0. Yeh row result mein bhi jaati hai aur agle round ke liye `chain` mein bhi.
 
@@ -268,12 +316,24 @@ subtitle: Jaise Netflix city ke andar rank rakhe
 nodes: partition | rank | sum
 captions: city | 1 then 2 | still 4 rows
 pill: ok | windows
-step: 1. Delhi | 100 phir 80, total 180 hai
-step: 2. Pune | 80 phir NULL, SUM NULL ko nahi jodta
-step: 3. Tie | Is sample mein tie nahi, isliye teen ranks same hain
+step: 1. Delhi | 100 phir 80, total 180 hai | focus: 0
+step: 2. Pune | 80 phir NULL, SUM NULL ko nahi jodta | focus: 1
+step: 3. Tie | Is sample mein tie nahi, isliye teen ranks same hain | focus: 2
 :::
 
 ### 5.1 ROW_NUMBER, RANK, and DENSE_RANK
+
+:::steps
+title: ROW_NUMBER, RANK, and DENSE_RANK
+subtitle: Jaise ROW_NUMBER, RANK, and DENSE_RANK ko chhote example se trace karo
+nodes: PARTITION BY city | GROUP BY | ORDER BY amount DESC | DESC
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. PARTITION BY city | Window function ka matlab hai hisaab jo rows ke group pe chale, lekin rows ko ek mein na jode. | focus: 0
+step: 2. GROUP BY | do groups banata hai: Delhi aur Pune. | focus: 1
+step: 3. ORDER BY amount DESC | Char input rows, char output rows. | focus: 2
+step: 4. DESC | group ke andar lagta hai. | focus: 3
+:::
 
 Window function ka matlab hai hisaab jo rows ke group pe chale, lekin rows ko ek mein na jode. `PARTITION BY city` do groups banata hai: Delhi aur Pune. `GROUP BY` inhe do rows bana deta. Window nahi. Char input rows, char output rows.
 
@@ -282,6 +342,18 @@ Window function ka matlab hai hisaab jo rows ke group pe chale, lekin rows ko ek
 `ROW_NUMBER` 1, 2, 3 deta hai. Tie nahi hota. `RANK` tie pe same number deta hai, agla number skip karta hai. Do log 80 pe hon to dono rank 1, agla 3. `DENSE_RANK` skip nahi karta. Dono 1, agla 2. Is sample mein ek city ke andar tie nahi hai, isliye `rn`, `rnk`, aur `dr` same hain: 1 phir 2. Tie ho to yeh teen alag ho jaate hain. `ROW_NUMBER` phir bhi unique rehta hai, lekin kaun si row 1 hai yeh tab pakka hai jab `ORDER BY` mein doosra column ho, jaise name.
 
 ### 5.2 SUM OVER keeps every row
+
+:::steps
+title: SUM OVER keeps every row
+subtitle: Jaise SUM OVER keeps every row ko chhote example se trace karo
+nodes: SUM(amount) OVER (PARTITION  | SUM | city_total | ORDER BY name
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. SUM(amount) OVER (PARTITION | city ka total har row pe likhta hai. | focus: 0
+step: 2. SUM | Yeh total Asha aur Rahul dono pe hai. | focus: 1
+step: 3. city_total | Pune 80+NULL = 80, kyunki NULL ko nahi jodta. | focus: 2
+step: 4. ORDER BY name | Kabir ki apni amount NULL rehti hai. | focus: 3
+:::
 
 `SUM(amount) OVER (PARTITION BY city)` city ka total har row pe likhta hai. Delhi 100+80 = 180. Yeh total Asha aur Rahul dono pe hai. Pune 80+NULL = 80, kyunki `SUM` NULL ko nahi jodta. Kabir ki apni amount NULL rehti hai. Uska `city_total` 80 hai, jo city ka sum hai, uski amount nahi. `ORDER BY name` Asha, Kabir, Neha, Rahul deta hai.
 

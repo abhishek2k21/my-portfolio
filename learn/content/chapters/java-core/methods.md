@@ -30,13 +30,26 @@ subtitle: Jaise PhonePe bill ko method mein baante
 nodes: Total 900 | share() | Each plus tip
 captions: three people | returns 300 | add 20
 pill: ok | 320
-step: 1. share return | 900 teen logon mein 300 deta hai
-step: 2. addTip return | Naya number 320 hai, purana each nahi badalta
+step: 1. share return | 900 teen logon mein 300 deta hai | focus: 0
+step: 2. addTip return | Naya number 320 hai, purana each nahi badalta | focus: 1
+step: 3. Each plus tip | Yeh node Each plus tip hai. Picture mein iska kaam add 20 hai. | focus: 2
 :::
 
 Method class ke andar ek named block hai. Abhi yeh `static` hain, kyunki `main` bhi `static` hai aur agla chapter object banayega. `static` ka matlab yahan itna hai: object banaye bina call kar sakte ho. `share(900, 3)` likhna kaafi hai. `BillSplit.share(900, 3)` bhi chalta hai. Same class ke andar chhota naam theek hai.
 
 ### 1.1 A named piece of work
+
+:::steps
+title: A named piece of work
+subtitle: Jaise A named piece of work ko chhote example se trace karo
+nodes: share | total / people | total | people
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. share | ka kaam ek line ka hai, phir bhi uska naam us line se better hai. | focus: 0
+step: 2. total / people | Naam batata hai ki yeh total ko logon mein baant raha hai. | focus: 1
+step: 3. total | padhoge to maths dikhegi, irada nahi. | focus: 2
+step: 4. people | Agli baar wahi baant chaahiye to naam dobara likho. | focus: 3
+:::
 
 `share` ka kaam ek line ka hai, phir bhi uska naam us line se better hai. Naam batata hai ki yeh total ko logon mein baant raha hai. `total / people` padhoge to maths dikhegi, irada nahi. Agli baar wahi baant chaahiye to naam dobara likho. Rule badle, jaise minimum ek rupaya, to ek method badlo. Paanch copy-paste jagah khud nahi sudhrenge.
 
@@ -94,13 +107,26 @@ subtitle: Jaise PhonePe area ko do parameter lists de
 nodes: area(side) | Compiler | area(length, width)
 captions: one int | picks a body | two ints
 pill: ok | 16 and 20
-step: 1. Ek argument | Square wala method 16 return karta hai
-step: 2. Do arguments | Rectangle wala method 20 return karta hai
+step: 1. Ek argument | Square wala method 16 return karta hai | focus: 0
+step: 2. Do arguments | Rectangle wala method 20 return karta hai | focus: 1
+step: 3. area(length, width) | Yeh node area(length, width) hai. Picture mein iska kaam two ints hai. | focus: 2
 :::
 
 Kabhi ek English naam do related kaamon pe baithta hai. Square ka area ek side se banta hai. Rectangle ka area lambai aur chaudai se. Dono ko `area` kehna padhta hai. Java yeh tab allow karti hai jab parameter list alag ho.
 
 ### 2.1 Same name different parameters
+
+:::steps
+title: Same name different parameters
+subtitle: Jaise Same name different parameters ko chhote example se trace karo
+nodes: area(int side) | int | area(int length, int width) | area(4)
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. area(int side) | Overloading ka matlab hai: same class mein same method name, alag parameter list. | focus: 0
+step: 2. int | List ka matlab count, order, aur types hain. | focus: 1
+step: 3. area(int length, int width) | Compiler call dekh kar choose karta hai. | focus: 2
+step: 4. area(4) | ek argument hai, isliye square wala method. | focus: 3
+:::
 
 Overloading ka matlab hai: same class mein same method name, alag parameter list. List ka matlab count, order, aur types hain. `area(int side)` ek `int` leta hai. `area(int length, int width)` do `int` leta hai. Compiler call dekh kar choose karta hai. `area(4)` ek argument hai, isliye square wala method. `area(4, 5)` do arguments hain, isliye rectangle wala method.
 
@@ -157,13 +183,26 @@ subtitle: Jaise PhonePe amount ki copy method ko de
 nodes: Caller box 10 | Copy inside | Caller box 10
 captions: score | n becomes 11 | outside same
 pill: ok | outside unchanged
-step: 1. Copy jaati hai | Method ke andar number 11 ban sakta hai
-step: 2. Box bahar rehta hai | score 10 rehta hai jab tak return assign na ho
+step: 1. Copy jaati hai | Method ke andar number 11 ban sakta hai | focus: 0
+step: 2. Box bahar rehta hai | score 10 rehta hai jab tak return assign na ho | focus: 1
+step: 3. Caller box 10 | Yeh node Caller box 10 hai. Picture mein iska kaam outside same hai. | focus: 2
 :::
 
 Java argument pass karte waqt value ki copy deti hai. Method ko apna variable milta hai. Woh variable caller ke variable ka doosra naam nahi hai. Yahi rule `int` pe saaf dikhta hai. Object pe bhi wahi rule hai, bas value ek reference hoti hai. Woh doosra hissa prose mein hai.
 
 ### 3.1 int does not change outside
+
+:::steps
+title: int does not change outside
+subtitle: Jaise int does not change outside ko chhote example se trace karo
+nodes: score | main | 10 | bump(score)
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. score | us ki copy mein daalta hai. | focus: 0
+step: 2. main | ke andar us copy ko bana deta hai. | focus: 1
+step: 3. 10 | ka box mein pada rehta hai. | focus: 2
+step: 4. bump(score) | Use kisine assign nahi kiya. | focus: 3
+:::
 
 `score` `main` mein `10` hai. `bump(score)` us `10` ki copy `n` mein daalta hai. `bump` ke andar `n = n + 1` us copy ko `11` bana deta hai. `score` ka box `main` mein pada rehta hai. Use kisine assign nahi kiya. Method khatam hoti hai to `n` khatam ho jaata hai. `11` usi ke saath jaata hai. Print `10` hai.
 
@@ -197,6 +236,18 @@ Output `11` hone ki ummeed tod do. `11` method ke andar tha. Bahar wala `score` 
 > Yaad rakho: method ko `int` ki copy milti hai. Andar `n = n + 1` bahar wale `score` ko nahi badalta.
 
 ### 3.2 A reference copy still sees the object
+
+:::steps
+title: A reference copy still sees the object
+subtitle: Jaise A reference copy still sees the object ko chhote example se trace karo
+nodes: PassByValue.java | int | deposit | balance
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. PassByValue.java | Object ka variable reference rakhta hai. | focus: 0
+step: 2. int | Pass by value us reference ki copy banata hai. | focus: 1
+step: 3. deposit | Copy bhi usi object ko point karti hai. | focus: 2
+step: 4. balance | Method agar us object ki field badle, to caller ko bhi badlav dikhega, kyunki object ek hi hai. | focus: 3
+:::
 
 Object ka variable reference rakhta hai. Pass by value us reference ki copy banata hai. Copy bhi usi object ko point karti hai. Method agar us object ki field badle, to caller ko bhi badlav dikhega, kyunki object ek hi hai. Method agar parameter ko naye object pe set kar de, to woh sirf local copy ko modta hai. Caller ka variable purane object pe rehta hai.
 

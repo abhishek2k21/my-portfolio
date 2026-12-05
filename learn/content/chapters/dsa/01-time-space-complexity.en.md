@@ -30,9 +30,9 @@ subtitle: Like IRCTC checking every train for every passenger
 nodes: Train | Passenger | Check
 captions: outer | inner | step
 pill: warn | n times n
-step: 1. One train | The outer loop takes one pass
-step: 2. Every passenger | The inner loop runs n times
-step: 3. Total work | n times n checks, not a sum
+step: 1. One train | The outer loop takes one pass | focus: 0
+step: 2. Every passenger | The inner loop runs n times | focus: 1
+step: 3. Total work | n times n checks, not a sum | focus: 2
 :::
 
 Complexity is not a feeling. It is a count. You may think "this loop is small," but the computer does not see your feeling. It sees how many times the body ran.
@@ -40,6 +40,18 @@ Complexity is not a feeling. It is a count. You may think "this loop is small," 
 A system like IRCTC makes that count easy to picture. One clerk can look at one passenger name. That is a single step. If the clerk then opens every train for that one name, the inner work repeats. Nothing here is a private IRCTC measurement. It is only a picture of one loop against a loop inside it.
 
 ### 1.1 One loop
+
+:::steps
+title: One loop
+subtitle: Like a worked trace of One loop
+nodes: n | n = 4 | i | 0, 1, 2, 3
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. n | A loop is straight when each element is visited once. | focus: 0
+step: 2. n = 4 | If there are items, the body runs times. | focus: 1
+step: 3. i | Double the size of the array, and this work roughly doubles. | focus: 2
+step: 4. 0, 1, 2, 3 | That is a straight relationship. | focus: 3
+:::
 
 A loop is straight when each element is visited once. If there are `n` items, the body runs `n` times. Double the size of the array, and this work roughly doubles. That is a straight relationship. That is why we call it linear.
 
@@ -117,14 +129,26 @@ subtitle: Like IRCTC reading one ticket, a full coach, or every pair
 nodes: Ticket | Coach | Pair
 captions: O(1) | O(n) | O(n^2)
 pill: ok | family name
-step: 1. One ticket | The work does not grow with the list
-step: 2. Full coach | One scan is straight O(n)
-step: 3. Every pair | A nested check is squared O(n^2)
+step: 1. One ticket | The work does not grow with the list | focus: 0
+step: 2. Full coach | One scan is straight O(n) | focus: 1
+step: 3. Every pair | A nested check is squared O(n^2) | focus: 2
 :::
 
 A count can be exact. The name belongs to the family. Big O is that family. We ask: when `n` is very large, which term wins?
 
 ### 2.1 O(1) O(n) O(n^2)
+
+:::steps
+title: O(1) O(n) O(n^2)
+subtitle: Like a worked trace of O(1) O(n) O(n^2)
+nodes: O(1) | n | a[0] | O(n)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. O(1) | does not mean there is only one line. | focus: 0
+step: 2. n | It means the work does not grow with . | focus: 1
+step: 3. a[0] | Reading the first slot of an array, , is one slot whether the array holds four numbers or four hundred thousand. | focus: 2
+step: 4. O(n) | Creating three variables is also . | focus: 3
+:::
 
 `O(1)` does not mean there is only one line. It means the work does not grow with `n`. Reading the first slot of an array, `a[0]`, is one slot whether the array holds four numbers or four hundred thousand. Creating three variables is also `O(1)`. Their count is fixed. A longer input still leaves those three.
 
@@ -162,14 +186,26 @@ subtitle: Like IRCTC keeping a list copy or swapping that same list
 nodes: List | Copy | Swap
 captions: seats | extra | in place
 pill: ok | extra space
-step: 1. New copy | One more slot for every seat, O(n)
-step: 2. Two ends | Left, right, and one temp
-step: 3. Same list | Reversed order, no second tray
+step: 1. New copy | One more slot for every seat, O(n) | focus: 0
+step: 2. Two ends | Left, right, and one temp | focus: 1
+step: 3. Same list | Reversed order, no second tray | focus: 2
 :::
 
 Time is a count of steps. Space is a count of extra memory. The caller has already given the input array. We often do not call that extra. Extra is what your code asks for on top of the input.
 
 ### 3.1 An extra array
+
+:::steps
+title: An extra array
+subtitle: Like a worked trace of An extra array
+nodes: new int[a.length] | O(n) | n | copy.length
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. new int[a.length] | It has as many slots as the original. | focus: 0
+step: 2. O(n) | Three numbers mean three new slots. | focus: 1
+step: 3. n | A hundred thousand numbers mean a hundred thousand new slots. | focus: 2
+step: 4. copy.length | The copy loop is also time. | focus: 3
+:::
 
 `new int[a.length]` builds a new array. It has as many slots as the original. Three numbers mean three new slots. A hundred thousand numbers mean a hundred thousand new slots. That is `O(n)` extra space. The copy loop is also `O(n)` time. Time and space both grow with the input.
 
@@ -182,6 +218,18 @@ The slots of a copy start as `0`. The loop puts `a[i]` into them. Without the lo
 A system like IRCTC could keep a second copy of a waiting list so the original order stays available for another desk. The second list has one slot per passenger. Longer list, longer copy. That is the extra array. It is not a statement about IRCTC storage.
 
 ### 3.2 Reverse in place
+
+:::steps
+title: Reverse in place
+subtitle: Like a worked trace of Reverse in place
+nodes: left | right | t | O(1)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. left | In place means no new tray. | focus: 0
+step: 2. right | The same array, reversed order. | focus: 1
+step: 3. t | There are two indexes, and . | focus: 2
+step: 4. O(1) | There is one temporary , because a swap has to hold one value for a moment. | focus: 3
+:::
 
 In place means no new tray. The same array, reversed order. There are two indexes, `left` and `right`. There is one temporary `t`, because a swap has to hold one value for a moment. Three variables. Even if the array holds a hundred thousand values, these three stay three. The extra space is `O(1)`.
 

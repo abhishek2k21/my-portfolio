@@ -30,11 +30,25 @@ subtitle: Like IRCTC turning an age into an Integer for a list
 nodes: int | Integer | List
 captions: primitive | object | tickets
 pill: ok | boxed
-step: 1. An int cannot be null | An empty age can be a null Integer
-step: 2. A list does not take int | The form age sits there as an Integer
+step: 1. An int cannot be null | An empty age can be a null Integer | focus: 0
+step: 2. A list does not take int | The form age sits there as an Integer | focus: 0
+step: 3. Integer | This node is Integer. Its role in the picture is object. | focus: 1
+step: 4. List | This node is List. Its role in the picture is tickets. | focus: 2
 :::
 
 ### 1.1 Object form of a primitive
+
+:::steps
+title: Object form of a primitive
+subtitle: Like a worked trace of Object form of a primitive
+nodes: int age = 24 | Integer age = Integer.valueO | Integer.parseInt | Integer.valueOf
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. int age = 24 | is an object of that same number. | focus: 0
+step: 2. Integer age = Integer.valueO | and are static methods of the class. | focus: 1
+step: 3. Integer.parseInt | You cannot write on an , because is not a class. | focus: 2
+step: 4. Integer.valueOf | If an age is empty on a form, can show that emptiness with . | focus: 3
+:::
 
 `int age = 24` is a primitive. `Integer age = Integer.valueOf(24)` is an object of that same number. The object has methods. The primitive does not. `Integer.parseInt` and `Integer.valueOf` are static methods of the class. You cannot write `parseInt` on an `int`, because `int` is not a class.
 
@@ -72,11 +86,24 @@ subtitle: Like IRCTC boxing age 24 and stopping on a null age
 nodes: age | boxed | null
 captions: int 24 | Integer | crash
 pill: warn | unbox
-step: 1. Autobox calls valueOf | Unbox turns the object back into 24
-step: 2. A null goes into an int | intValue throws NullPointerException
+step: 1. Autobox calls valueOf | Unbox turns the object back into 24 | focus: 0
+step: 2. A null goes into an int | intValue throws NullPointerException | focus: 2
+step: 3. boxed | This node is boxed. Its role in the picture is Integer. | focus: 1
 :::
 
 ### 2.1 Autobox and unbox
+
+:::steps
+title: Autobox and unbox
+subtitle: Like a worked trace of Autobox and unbox
+nodes: Integer boxed = age | age | int | Integer.valueOf(age)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. Integer boxed = age | Autoboxing is the conversion in which the compiler turns a primitive into a wrapper. | focus: 0
+step: 2. age | Unboxing is the reverse: from wrapper to primitive. | focus: 1
+step: 3. int | When and is an , the compiler inserts . | focus: 2
+step: 4. Integer.valueOf(age) | On , the compiler inserts . | focus: 3
+:::
 
 Autoboxing is the conversion in which the compiler turns a primitive into a wrapper. Unboxing is the reverse: from wrapper to primitive. When `Integer boxed = age` and `age` is an `int`, the compiler inserts `Integer.valueOf(age)`. On `int again = boxed`, the compiler inserts `boxed.intValue()`. Your line looks short. In the bytecode there is a method call.
 
@@ -162,11 +189,24 @@ subtitle: Like IRCTC parsing form text "24" into an int
 nodes: "24" | parseInt | equals
 captions: form text | int 24 | safe compare
 pill: ok | parsed
-step: 1. parseInt turns "24" into 24 | valueOf returns an object and can hit the cache
-step: 2. 200 sits outside the cache | == can be false while equals stays true
+step: 1. parseInt turns "24" into 24 | valueOf returns an object and can hit the cache | focus: 1
+step: 2. 200 sits outside the cache | == can be false while equals stays true | focus: 2
+step: 3. "24" | This node is "24". Its role in the picture is form text. | focus: 0
 :::
 
 ### 3.1 parseInt and valueOf
+
+:::steps
+title: parseInt and valueOf
+subtitle: Like a worked trace of parseInt and valueOf
+nodes: Integer.parseInt(String) | int | NumberFormatException | "24"
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. Integer.parseInt(String) | If the text is not a number, a arrives, and it is unchecked. | focus: 0
+step: 2. int | does not, as the exception chapter showed with . | focus: 1
+step: 3. NumberFormatException | does not work either, because a point is not integer format. | focus: 2
+step: 4. "24" | Spaces at the front or the back are not welcome either. | focus: 3
+:::
 
 `Integer.parseInt(String)` returns a primitive `int`. If the text is not a number, a `NumberFormatException` arrives, and it is unchecked. `"24"` works. `"ab"` does not, as the exception chapter showed with `-1`. `"24.0"` does not work either, because a point is not integer format. Spaces at the front or the back are not welcome either. Trim the form string, then parse it.
 
@@ -181,6 +221,18 @@ Boolean parsing is `Boolean.parseBoolean`. It treats only `"true"` as true, with
 On a passenger form, the age box often holds the characters `2` and `4`. That is text. `parseInt` is the step that turns `"24"` into the int 24. A system like IRCTC's could do that when a form field is submitted as text and the booking rule wants a number. The analogy stops there. It is not a claim about IRCTC's private code.
 
 ### 3.2 Integer cache from -128 to 127
+
+:::steps
+title: Integer cache from -128 to 127
+subtitle: Like a worked trace of Integer cache from -128 to 127
+nodes: Integer.valueOf | -128 | 127 | valueOf(127)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. Integer.valueOf | Java can return the same cached objects from for values from to . | focus: 0
+step: 2. -128 | This range is a promise of the language. | focus: 1
+step: 3. 127 | is inside it, so two calls are one object and is true. | focus: 2
+step: 4. valueOf(127) | Two calls can create two objects, so is false. | focus: 3
+:::
 
 Java can return the same cached objects from `Integer.valueOf` for values from `-128` to `127`. This range is a promise of the language. `127` is inside it, so two `valueOf(127)` calls are one object and `==` is true. `200` is outside this range. Two calls can create two objects, so `==` is false. The last two lines of `FormAge` are exactly this: true, then false.
 

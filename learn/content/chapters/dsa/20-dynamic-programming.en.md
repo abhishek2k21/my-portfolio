@@ -30,11 +30,24 @@ subtitle: Like Google reading a smaller answer again
 nodes: Ask | Store | Read
 captions: overlap | save | reuse
 pill: ok | ready
-step: 1. Same question | The smaller answer comes back in several branches
-step: 2. Read it | A number written once is not computed again next time
+step: 1. Same question | The smaller answer comes back in several branches | focus: 0
+step: 2. Read it | A number written once is not computed again next time | focus: 2
+step: 3. Store | This node is Store. Its role in the picture is save. | focus: 1
 :::
 
 ### 1.1 Overlap
+
+:::steps
+title: Overlap
+subtitle: Like a worked trace of Overlap
+nodes: n | n - 1 | n - 2 | ways(4)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. n | Overlap means the same smaller question comes back in many branches. | focus: 0
+step: 2. n - 1 | The last step that reaches stairs is either one stair or two stairs. | focus: 1
+step: 3. n - 2 | Before a one-stair step you were at . | focus: 2
+step: 4. ways(4) | Before a two-stair step you were at . | focus: 3
+:::
 
 Overlap means the same smaller question comes back in many branches. Think about the stairs. The last step that reaches `n` stairs is either one stair or two stairs. Before a one-stair step you were at `n - 1`. Before a two-stair step you were at `n - 2`. The two groups are different, because the last step is different. That is why their counts are added.
 
@@ -68,11 +81,25 @@ subtitle: Like Google adding the two previous stair counts
 nodes: One | Two | Next
 captions: earlier | previous | sum
 pill: ok | ready
-step: 1. Two older counts | The value of ways(1) is 1 and the value of ways(2) is 2
-step: 2. Add them | ways(4) is the sum of those two previous counts, and the value is 5
+step: 1. Two older counts | The value of ways(1) is 1 and the value of ways(2) is 2 | focus: 1
+step: 2. Add them | ways(4) is the sum of those two previous counts, and the value is 5 | focus: 1
+step: 3. One | This node is One. Its role in the picture is earlier. | focus: 0
+step: 4. Next | This node is Next. Its role in the picture is sum. | focus: 2
 :::
 
 ### 2.1 One step or two
+
+:::steps
+title: One step or two
+subtitle: Like a worked trace of One step or two
+nodes: n | 1 | 2 | ways(1)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. n | The stairs stand in one line. | focus: 0
+step: 2. 1 | One step climbs one stair. | focus: 1
+step: 3. 2 | The other step climbs two stairs. | focus: 2
+step: 4. ways(1) | You must reach from zero. | focus: 3
+:::
 
 The stairs stand in one line. One step climbs one stair. The other step climbs two stairs. You must reach `n` from zero. Order matters. `1` then `2` is a different path from `2` then `1`.
 
@@ -151,11 +178,24 @@ subtitle: Like Flipkart filling a cart up to a budget
 nodes: Item | Budget | Value
 captions: once | capacity | best
 pill: ok | ready
-step: 1. Both items | Weights 2 and 3 fit inside capacity 5
-step: 2. Best value | Values 3 and 4 together make the last slot 7
+step: 1. Both items | Weights 2 and 3 fit inside capacity 5 | focus: 0
+step: 2. Best value | Values 3 and 4 together make the last slot 7 | focus: 1
+step: 3. Value | This node is Value. Its role in the picture is best. | focus: 2
 :::
 
 ### 3.1 Weight and value
+
+:::steps
+title: Weight and value
+subtitle: Like a worked trace of Weight and value
+nodes: 5 | 2 | 3 | 4
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 5 | The weight of an item takes space in the bag. | focus: 0
+step: 2. 2 | The value of an item is the benefit you want to keep. | focus: 1
+step: 3. 3 | In this demo the capacity of the bag is . | focus: 2
+step: 4. 4 | The first has weight and value . | focus: 3
+:::
 
 A knapsack is a bag. The weight of an item takes space in the bag. The value of an item is the benefit you want to keep. In this demo the capacity of the bag is `5`. There are two items. The first has weight `2` and value `3`. The second has weight `3` and value `4`. A fraction of an item is not allowed. Take the whole item, or leave it. This is called 0/1 knapsack. `0` means leave it. `1` means take it once. The same item does not go in twice.
 
@@ -256,15 +296,27 @@ subtitle: Like Netflix storing a small answer and reading it back
 nodes: Ask n | Memo | Table | Read
 captions: top-down | saved | bottom-up | same 5
 pill: ok | two styles
-step: 1. Ask | ways(4) asks for the smaller 3 and 2
-step: 2. Memo | A number written once is not computed again
-step: 3. Table | A loop fills the array from 1 up to n
-step: 4. Read | Both styles give 5 for ways(4)
+step: 1. Ask | ways(4) asks for the smaller 3 and 2 | focus: 0
+step: 2. Memo | A number written once is not computed again | focus: 1
+step: 3. Table | A loop fills the array from 1 up to n | focus: 2
+step: 4. Read | Both styles give 5 for ways(4) | focus: 3
 :::
 
 The stairs code above is already bottom-up, with two variables. The new part of this section is two names. Memoization is top-down: recursion calls the smaller problem, and writes the answer into an array. Tabulation is bottom-up: a loop fills a table from the small index to the large index. Both answers should match. The difference is the order, and the difference is the stack.
 
 ### 4.1 Top-down on the stairs
+
+:::steps
+title: Top-down on the stairs
+subtitle: Like a worked trace of Top-down on the stairs
+nodes: ways(4) | ways(3) | ways(2) | ways(1)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. ways(4) | Without memory, runs separately in two branches. | focus: 0
+step: 2. ways(3) | On a small that stays hidden. | focus: 1
+step: 3. ways(2) | A large asks the same small question again and again. | focus: 2
+step: 4. ways(1) | A memo array stops that repeat. | focus: 3
+:::
 
 `ways(4)` needs `ways(3)` and `ways(2)`. `ways(3)` needs `ways(2)` and `ways(1)`. Without memory, `ways(2)` runs separately in two branches. On a small `n` that stays hidden. A large `n` asks the same small question again and again. A memo array stops that repeat.
 
@@ -364,19 +416,43 @@ subtitle: Like Uber choosing the old sum or a fresh start each day
 nodes: Day -2 | Restart 1 | Window 6 | Best 6
 captions: start | drop the past | 4 to 1 | stays
 pill: ok | O(n)
-step: 1. Start | The first day -2 is both the best and the current sum
-step: 2. Restart | 1 alone is better than joining it to -2
-step: 3. Window | The sum of 4, -1, 2 and 1 is 6
-step: 4. Best | After -5 the best still stays at 6
+step: 1. Start | The first day -2 is both the best and the current sum | focus: 0
+step: 2. Restart | 1 alone is better than joining it to -2 | focus: 1
+step: 3. Window | The sum of 4, -1, 2 and 1 is 6 | focus: 2
+step: 4. Best | After -5 the best still stays at 6 | focus: 3
 :::
 
 ### 5.1 The choice at each index
+
+:::steps
+title: The choice at each index
+subtitle: Like a worked trace of The choice at each index
+nodes: i | -2, 1, -3, 4, -1, 2, 1, -5,  | 4, -1, 2, 1 | 6
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. i | Kadane is the DP whose state is small. | focus: 0
+step: 2. -2, 1, -3, 4, -1, 2, 1, -5, | At index there are two choices. | focus: 1
+step: 3. 4, -1, 2, 1 | Add this element to the old stretch, or start a new stretch here. | focus: 2
+step: 4. 6 | The old stretch is useful only when its sum is larger together with this element. | focus: 3
+:::
 
 Kadane is the DP whose state is small. At index `i` there are two choices. Add this element to the old stretch, or start a new stretch here. The old stretch is useful only when its sum is larger together with this element. On the sample `-2, 1, -3, 4, -1, 2, 1, -5, 4` the best window is `4, -1, 2, 1`, and the sum is `6`.
 
 The same idea can be written top-down: let `best(i)` mean the best sum of a stretch that ends at index `i`. A formula `best(i) = a[i] + max(0, best(i - 1))` refuses to fall below zero, but that is wrong on an all-negative array, because at least one element is required. The code in this file keeps `Math.max(a[i], cur + a[i])`. The all-negative `-3, -1, -2` answers `-1`, not zero.
 
 ### 5.2 Why the space is O(1)
+
+:::steps
+title: Why the space is O(1)
+subtitle: Like a worked trace of Why the space is O(1)
+nodes: dp[i] | cur | best | O(n)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. dp[i] | There is no need to keep a full table , because the next index only needs the previous . | focus: 0
+step: 2. cur | Two variables, and , are enough. | focus: 1
+step: 3. best | It is the same fold as the two stair variables. | focus: 2
+step: 4. O(n) | The difference is that Kadane keeps a max, and the stairs keep a sum. | focus: 3
+:::
 
 There is no need to keep a full table `dp[i]`, because the next index only needs the previous `cur`. Two variables, `cur` and `best`, are enough. The time is `O(n)`, one walk. The space is `O(1)`. It is the same fold as the two stair variables. The difference is that Kadane keeps a max, and the stairs keep a sum.
 

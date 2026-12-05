@@ -32,14 +32,27 @@ subtitle: Like Zomato keeping a count of every letter in a dish name
 nodes: a | b | c
 captions: 2 | 2 | 1
 pill: ok | 26 slots
-step: 1. Slot | letter minus a, and a sits at index 0
-step: 2. aabbc | a twice, b twice, c once
-step: 3. The rest | A letter that never arrived stays at zero
+step: 1. Slot | letter minus a, and a sits at index 0 | focus: 0
+step: 2. aabbc | a twice, b twice, c once | focus: 2
+step: 3. The rest | A letter that never arrived stays at zero | focus: 2
+step: 4. b | This node is b. Its role in the picture is 2. | focus: 1
 :::
 
 Frequency means a count. Forget the order of the letters. Remember only who arrived how many times. Order is not needed later for the anagram either.
 
 ### 1.1 26 slots
+
+:::steps
+title: 26 slots
+subtitle: Like a worked trace of 26 slots
+nodes: 26 | a | z | new int[26]
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 26 | There are lowercase English letters from to . | focus: 0
+step: 2. a | A letter that never arrived keeps a count of . | focus: 1
+step: 3. z | You do not need to fill in advance. | focus: 2
+step: 4. new int[26] | How does the index come from the letter? | focus: 3
+:::
 
 There are `26` lowercase English letters from `a` to `z`. `new int[26]` builds `26` rooms for them. Index `0` means `a`. Index `1` means `b`. Index `25` means `z`. New `int` slots start at `0`. A letter that never arrived keeps a count of `0`. You do not need to fill `0` in advance.
 
@@ -103,14 +116,30 @@ subtitle: Like Zomato matching the letter counts of two dish names
 nodes: l | i | s | t | e | n
 captions: slot | slot | slot | slot | slot | slot
 pill: ok | all zero
-step: 1. First name | Plus one in each letter's slot
-step: 2. Second name | Minus one in that same slot
-step: 3. Anagram | True when every slot is left at zero
+step: 1. First name | Plus one in each letter's slot | focus: 2
+step: 2. Second name | Minus one in that same slot | focus: 1
+step: 3. Anagram | True when every slot is left at zero | focus: 2
+step: 4. l | This node is l. Its role in the picture is slot. | focus: 0
+step: 5. t | This node is t. Its role in the picture is slot. | focus: 3
+step: 6. e | This node is e. Its role in the picture is slot. | focus: 4
+step: 7. n | This node is n. Its role in the picture is slot. | focus: 5
 :::
 
 An anagram means two strings hold the same letters, in the same counts, in any order. Places can change. An extra letter cannot arrive. A letter cannot go missing.
 
 ### 2.1 Same letters
+
+:::steps
+title: Same letters
+subtitle: Like a worked trace of Same letters
+nodes: listen | silent | l, i, s, t, e, n | rat
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. listen | Read and in different orders. | focus: 0
+step: 2. silent | Only the line is shuffled. | focus: 1
+step: 3. l, i, s, t, e, n | In and , and look common. | focus: 2
+step: 4. rat | Length is the first gate. | focus: 3
+:::
 
 Read `listen` and `silent` in different orders. Both have `l, i, s, t, e, n` once each. No double, no absence. Only the line is shuffled. That is an anagram. In `rat` and `car`, `a` and `r` look common. Even so, `rat` has `t` and `car` has `c`. The counts do not match. That is not an anagram.
 
@@ -184,14 +213,26 @@ subtitle: Like Zomato keeping an array for a to z and a map for the rest
 nodes: a–z | A | map
 captions: 26 slots | out of range | any key
 pill: warn | lowercase
-step: 1. Lowercase letter | letter minus a is a direct slot
-step: 2. Capital A | The index falls outside 0 to 25 and the array crashes
-step: 3. Map | An unknown character becomes a new key
+step: 1. Lowercase letter | letter minus a is a direct slot | focus: 0
+step: 2. Capital A | The index falls outside 0 to 25 and the array crashes | focus: 1
+step: 3. Map | An unknown character becomes a new key | focus: 2
 :::
 
 This array stands on a promise. If the promise breaks, the array goes to the wrong slot, or it falls outright. Failing to recognize the promise is the limit of this tool.
 
 ### 3.1 Lowercase only here
+
+:::steps
+title: Lowercase only here
+subtitle: Like a worked trace of Lowercase only here
+nodes: 'A' - 'a' | A | 0 | 25
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 'A' - 'a' | Capital sits before lowercase in the encoding. | focus: 0
+step: 2. A | The difference is negative, or at least outside through . | focus: 1
+step: 3. 0 | The program does not return . | focus: 2
+step: 4. 25 | is not an allowed input for this method. | focus: 3
+:::
 
 `'A' - 'a'` is not zero. Capital `A` sits before lowercase `a` in the encoding. The difference is negative, or at least outside `0` through `25`. `count[negative]` crashes. An `ArrayIndexOutOfBoundsException` arrives. The program does not return `false`. It falls in the middle. `"Listen"` is not an allowed input for this method.
 
@@ -202,6 +243,18 @@ If the problem says case does not matter, first turn both strings into lowercase
 If both strings are empty, the lengths match, the loop does not run, every slot is zero, and the answer is `true`. You can treat two empty strings as an anagram. No letters, so no difference. This edge case comes out of the method's rule. It did not need a separate write-up.
 
 ### 3.2 When a map is safer
+
+:::steps
+title: When a map is safer
+subtitle: Like a worked trace of When a map is safer
+nodes: HashMap | 26 | n | O(n)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. HashMap | Take a map when you do not know which characters will arrive. | focus: 0
+step: 2. 26 | A keeps, as the key, the character that actually appeared. | focus: 1
+step: 3. n | It does not need the promise of . | focus: 2
+step: 4. O(n) | A digit, a space, a letter outside this alphabet, or an emoji, whatever arrives, can become an entry. | focus: 3
+:::
 
 Take a map when you do not know which characters will arrive. A `HashMap` keeps, as the key, the character that actually appeared. It does not need the promise of `26`. A digit, a space, a letter outside this alphabet, or an emoji, whatever arrives, can become an entry. The array falls on those. The map does not. It builds a new key.
 

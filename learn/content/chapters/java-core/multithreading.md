@@ -30,11 +30,24 @@ subtitle: Jaise Flipkart Big Billion Days pe kai workers chalaye
 nodes: Sale | Worker | Task
 captions: public name | thread | Runnable
 pill: ok | analogy
-step: 1. Sale ka naam | Big Billion Days public naam hai
-step: 2. Worker alag | start naya thread maangta hai, run nahi
+step: 1. Sale ka naam | Big Billion Days public naam hai | focus: 0
+step: 2. Worker alag | start naya thread maangta hai, run nahi | focus: 1
+step: 3. Task | Yeh node Task hai. Picture mein iska kaam Runnable hai. | focus: 2
 :::
 
 ### 1.1 A thread is not a process
+
+:::steps
+title: A thread is not a process
+subtitle: Jaise A thread is not a process ko chhote example se trace karo
+nodes: JoinDemo | main | new Thread(...) | System.out
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. JoinDemo | Process ka matlab poora program hai. | focus: 0
+step: 2. main | Uska apna address space hota hai. | focus: 1
+step: 3. new Thread(...) | Doosra process uski memory seedha nahi likhta. | focus: 2
+step: 4. System.out | Thread us process ke andar hota hai. | focus: 3
+:::
 
 Process ka matlab poora program hai. Uska apna address space hota hai. Doosra process uski memory seedha nahi likhta. Thread us process ke andar hota hai. `JoinDemo` ek process hai. Uske andar `main` thread pehle se hai, kyunki `main` method ek thread pe chalta hai. `new Thread(...)` doosra thread banane ki taiyari hai. Dono ek hi `System.out` dekh sakte hain. Dono ek hi static `count` dekh sakte hain, jab woh variable ho.
 
@@ -78,11 +91,24 @@ subtitle: Jaise Flipkart worker ke baad hi aage badhe
 nodes: Start | Join | Main
 captions: worker | wait | then print
 pill: ok | order held
-step: 1. Worker chalu | start ke baad worker apna word likhta hai
-step: 2. Join rukta hai | main tab print hota hai jab worker khatam ho
+step: 1. Worker chalu | start ke baad worker apna word likhta hai | focus: 0
+step: 2. Join rukta hai | main tab print hota hai jab worker khatam ho | focus: 1
+step: 3. Main | Yeh node Main hai. Picture mein iska kaam then print hai. | focus: 2
 :::
 
 ### 2.1 Wait until work finishes
+
+:::steps
+title: Wait until work finishes
+subtitle: Jaise Wait until work finishes ko chhote example se trace karo
+nodes: worker.join() | worker | join | main
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. worker.join() | bolta hai: is line pe tiko jab tak worker terminated na ho. | focus: 0
+step: 2. worker | Worker ka lambda print karta hai, phir method khatam, phir thread terminated. | focus: 1
+step: 3. join | Uske baad print karta hai. | focus: 2
+step: 4. main | Isliye output ki pehli line hai aur doosri . | focus: 3
+:::
 
 `worker.join()` bolta hai: is line pe tiko jab tak worker terminated na ho. Worker ka lambda `worker` print karta hai, phir method khatam, phir thread terminated. Tab `join` return hota hai. Uske baad `main` `main` print karta hai. Isliye output ki pehli line `worker` hai aur doosri `main`. Yeh order `join` ka wada hai, luck nahi.
 
@@ -144,11 +170,24 @@ subtitle: Jaise Flipkart kai workers se ek count exact rakhe
 nodes: Workers | Lock | Count
 captions: two threads | synchronized | exact total
 pill: ok | no lost update
-step: 1. Dono jodte hain | Har add ek lock ke andar chalti hai
-step: 2. Join ke baad | Print tab hota hai jab dono loops khatam hon
+step: 1. Dono jodte hain | Har add ek lock ke andar chalti hai | focus: 0
+step: 2. Join ke baad | Print tab hota hai jab dono loops khatam hon | focus: 1
+step: 3. Count | Yeh node Count hai. Picture mein iska kaam exact total hai. | focus: 2
 :::
 
 ### 3.1 A race in words
+
+:::steps
+title: A race in words
+subtitle: Jaise A race in words ko chhote example se trace karo
+nodes: count = count + 1 | SafeCount | synchronized | JoinDemo
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. count = count + 1 | CPU ke liye yeh teen kadam hain. | focus: 0
+step: 2. SafeCount | Do threads yeh teen kadam ek saath kar sakte hain. | focus: 1
+step: 3. synchronized | Do jod hone chahiye the, number ek hi baar badha. | focus: 2
+step: 4. JoinDemo | Result is baar pe depend karta hai ki kadam kaise ghuse. | focus: 3
+:::
 
 `count = count + 1` ek line dikhti hai. CPU ke liye yeh teen kadam hain. Number padho. Usme ek jodo. Wapas likho. Do threads yeh teen kadam ek saath kar sakte hain. Dono ne 10 padh liya. Dono ne 11 likh diya. Do jod hone chahiye the, number ek hi baar badha. Ek update kho gaya. Ise race kehte hain. Result is baar pe depend karta hai ki kadam kaise ghuse.
 
@@ -159,6 +198,18 @@ Race tabhi hai jab dono threads ek hi variable likhte hain. Sirf padhna, alag va
 `volatile` is kho gaye update ko nahi bachata. Woh latest value ko threads tak dikhane mein madad karta hai. Padhna, jodna, likhna phir bhi teen kadam rehte hain. Do threads phir bhi ek hi 10 padh sakte hain. Is program ka ilaaj `volatile` nahi hai. Ilaaj yeh hai ki ek waqt pe ek thread hi `add` kare.
 
 ### 3.2 synchronized
+
+:::steps
+title: synchronized
+subtitle: Jaise synchronized ko chhote example se trace karo
+nodes: static synchronized void add | SafeCount | this | add
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. static synchronized void add | ka matlab hai: is method ka body ek lock ke andar hai, aur lock class ka object hai. | focus: 0
+step: 2. SafeCount | Static method pe lock nahi hota, kyunki koi instance nahi hai. | focus: 1
+step: 3. this | Jo thread mein hai, doosra ke darwaze pe rukta hai. | focus: 2
+step: 4. add | Uski haalat blocked ho sakti hai jab tak pehla method se bahar na nikle. | focus: 3
+:::
 
 `static synchronized void add` ka matlab hai: is method ka body ek lock ke andar hai, aur lock `SafeCount` class ka object hai. Static method pe lock `this` nahi hota, kyunki `this` koi instance nahi hai. Lock class object hai. Jo thread `add` mein hai, doosra `add` ke darwaze pe rukta hai. Uski haalat blocked ho sakti hai jab tak pehla method se bahar na nikle. Phir doosra andar aata hai. Padhna aur likhna beech mein doosre thread se nahi tukde hota. Har `+ 1` bachta hai.
 

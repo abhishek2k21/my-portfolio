@@ -30,11 +30,25 @@ subtitle: Like Myntra arranging items from the cheap price toward the costly one
 nodes: Book | Pen | Apple
 captions: 10 | 20 | 30
 pill: ok | compareTo
-step: 1. Natural order is price | The smaller price comes first
-step: 2. Book sits at index zero | 10 is the smallest price
+step: 1. Natural order is price | The smaller price comes first | focus: 0
+step: 2. Book sits at index zero | 10 is the smallest price | focus: 0
+step: 3. Pen | This node is Pen. Its role in the picture is 20. | focus: 1
+step: 4. Apple | This node is Apple. Its role in the picture is 30. | focus: 2
 :::
 
 ### 1.1 compareTo contract
+
+:::steps
+title: compareTo contract
+subtitle: Like a worked trace of compareTo contract
+nodes: Comparable<Product> | compareTo | Product | int
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. Comparable<Product> | means: this class has one natural order, and that order is written in . | focus: 0
+step: 2. compareTo | The method takes another and returns an . | focus: 1
+step: 3. Product | The sign of the number tells the order. | focus: 2
+step: 4. int | - A negative number: this one comes first, and the other comes later. | focus: 3
+:::
 
 `Comparable<Product>` means: this class has one natural order, and that order is written in `compareTo`. The method takes another `Product` and returns an `int`. The sign of the number tells the order.
 
@@ -76,11 +90,25 @@ subtitle: Like Myntra arranging the same items again by name
 nodes: Apple | Book | Pen
 captions: name | a | order
 pill: ok | comparator
-step: 1. The class stays as it is | compareTo still looks at price
-step: 2. The outside rule is the name | Apple comes first
+step: 1. The class stays as it is | compareTo still looks at price | focus: 0
+step: 2. The outside rule is the name | Apple comes first | focus: 0
+step: 3. Book | This node is Book. Its role in the picture is a. | focus: 1
+step: 4. Pen | This node is Pen. Its role in the picture is order. | focus: 2
 :::
 
 ### 2.1 Another order without changing the class
+
+:::steps
+title: Another order without changing the class
+subtitle: Like a worked trace of Another order without changing the class
+nodes: Product | Comparator | compareTo | items.sort(...)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. Product | The price order lives inside the class. | focus: 0
+step: 2. Comparator | The name order does not live inside the class. | focus: 1
+step: 3. compareTo | does not need to be disturbed. | focus: 2
+step: 4. items.sort(...) | A is a rule from outside. | focus: 3
+:::
 
 The price order lives inside the class. The name order does not live inside the class. `Product` does not need to be disturbed. A `Comparator` is a rule from outside. You hand it over at sort time. If a third screen tomorrow asks for a sort by weight, you will write a third comparator. `compareTo` stays one.
 
@@ -162,11 +190,24 @@ subtitle: Like Myntra counting a second copy of the same price only once
 nodes: Price | Compare | Shelf
 captions: 40 | zero | once
 pill: ok | TreeSet
-step: 1. Zero means a duplicate | The second same value stays out of the set
-step: 2. First and last | The small value is first and the large value is last
+step: 1. Zero means a duplicate | The second same value stays out of the set | focus: 0
+step: 2. First and last | The small value is first and the large value is last | focus: 1
+step: 3. Shelf | This node is Shelf. Its role in the picture is once. | focus: 2
 :::
 
 ### 3.1 TreeSet
+
+:::steps
+title: TreeSet
+subtitle: Like a worked trace of TreeSet
+nodes: TreeSet | HashSet | compareTo | Integer
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. TreeSet | A is a set that keeps items sorted. | focus: 0
+step: 2. HashSet | A keeps items unique, and it makes no promise about order. | focus: 1
+step: 3. compareTo | A keeps them unique and also keeps an order. | focus: 2
+step: 4. Integer | Uniqueness comes from its compare. | focus: 3
+:::
 
 A `TreeSet` is a set that keeps items sorted. A `HashSet` keeps items unique, and it makes no promise about order. A `TreeSet` keeps them unique and also keeps an order. Uniqueness comes from its compare. If `compareTo` or the comparator returns zero, the second item does not enter the set.
 
@@ -202,6 +243,18 @@ The insertion order was 40, then 10, then 40. The set does not print itself in t
 If you need a list of scores in which 40 appears twice, a `TreeSet` is the wrong box. Take a list. Take a set when the second 40 has no meaning. If you must pull the highest and the lowest of an exam, and a duplicate roll should not exist, a `TreeSet` gives `first` and `last` directly.
 
 ### 3.2 The comparator must agree with equals
+
+:::steps
+title: The comparator must agree with equals
+subtitle: Like a worked trace of The comparator must agree with equals
+nodes: equals | compare | compareTo | Product
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. equals | Keep this point light, and still know it. | focus: 0
+step: 2. compare | A sorted set decides "same" by compare, and it decides "same" by only when the two agree. | focus: 1
+step: 3. compareTo | If or returns zero and returns false, the set treats an object you consider different as a duplicate. | focus: 2
+step: 4. Product | The reverse is also bad: if is true and compare is not zero, the set can keep two copies that you consider one. | focus: 3
+:::
 
 Keep this point light, and still know it. A sorted set decides "same" by compare, and it decides "same" by `equals` only when the two agree. If `compare` or `compareTo` returns zero and `equals` returns false, the set treats an object you consider different as a duplicate. The reverse is also bad: if `equals` is true and compare is not zero, the set can keep two copies that you consider one.
 

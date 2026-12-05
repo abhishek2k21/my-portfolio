@@ -84,9 +84,12 @@ subtitle: Jaise Swiggy ek id se kitchen dhundhe
 nodes: Id | Map | Menu
 captions: key | lookup | plate
 pill: ok | found
-step: 1. Id aati hai | Customer ne restaurant choose kiya
-step: 2. Map jawab deti hai | Id se menu milta hai
+step: 1. Id aati hai | Customer ne restaurant choose kiya | focus: 0
+step: 2. Map jawab deti hai | Id se menu milta hai | focus: 1
+step: 3. Menu dikhe | Plate wala node yahi hai | focus: 2
 :::
+
+`focus` is the node index, starting at 0. Every node must be the focus of at least one step. The build rejects a focus that is missing or out of range.
 ```
 
 In the English file, `subtitle` starts with `Like ` and names the same company. `title` and `step` lines are English. Keep `hi` and `en` in the company block in both files so the box shows both languages.

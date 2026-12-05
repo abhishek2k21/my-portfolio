@@ -28,12 +28,24 @@ subtitle: Like LinkedIn writing Meera's phone on two signup rows
 nodes: two phones | update | delete
 captions: copy | drift | gone
 pill: bad | copied
-step: 1. Update | Change one copy and the other stays old
-step: 2. Insert | Kabir has no row without a student
-step: 3. Delete | The phone leaves with Asha's Java row
+step: 1. Update | Change one copy and the other stays old | focus: 0
+step: 2. Insert | Kabir has no row without a student | focus: 1
+step: 3. Delete | The phone leaves with Asha's Java row | focus: 2
 :::
 
 ### 1.1 The registration table
+
+:::steps
+title: The registration table
+subtitle: Like a worked trace of The registration table
+nodes: reg | (student, course) | ORDER BY course, student | 9999
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. reg | One student sits in one course once. | focus: 0
+step: 2. (student, course) | Instructor and phone live on that same row. | focus: 1
+step: 3. ORDER BY course, student | The insert order is SQL, SQL, then Java. | focus: 2
+step: 4. 9999 | brings Java first, because J comes before S, and inside SQL it brings Asha before Rahul. | focus: 3
+:::
 
 The key of table `reg` is `(student, course)`. One student sits in one course once. Instructor and phone live on that same row. The insert order is SQL, SQL, then Java. `ORDER BY course, student` brings Java first, because J comes before S, and inside SQL it brings Asha before Rahul. The output is that order.
 
@@ -103,12 +115,24 @@ subtitle: Like Google refusing to keep two students in one cell
 nodes: Rahul, Neha | two rows | one value
 captions: list | split | atomic
 pill: warn | 1NF
-step: 1. Cell | Rahul, Neha are two people, not one value
-step: 2. Rows | Each student gets a row
-step: 3. reg | The table above is already in 1NF
+step: 1. Cell | Rahul, Neha are two people, not one value | focus: 0
+step: 2. Rows | Each student gets a row | focus: 1
+step: 3. reg | The table above is already in 1NF | focus: 2
 :::
 
 ### 2.1 Atomic cells
+
+:::steps
+title: Atomic cells
+subtitle: Like a worked trace of Atomic cells
+nodes: phone1 | phone2 | Rahul, Neha | 9999
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. phone1 | 1NF means every cell is atomic, and there is no repeating group. | focus: 0
+step: 2. phone2 | Atomic here means the cell is one value, not a list. | focus: 1
+step: 3. Rahul, Neha | The question "where is Rahul's row" should match by equality. | focus: 2
+step: 4. 9999 | A repeating group means several values of the same kind in one cell, or columns such as and . | focus: 3
+:::
 
 1NF means every cell is atomic, and there is no repeating group. Atomic here means the cell is one value, not a list. The question "where is Rahul's row" should match by equality. A repeating group means several values of the same kind in one cell, or columns such as `phone1` and `phone2`. Both break 1NF.
 
@@ -134,12 +158,24 @@ subtitle: Like Netflix knowing the host from the title, not from the viewer
 nodes: student | course | instructor
 captions: part | part | only course
 pill: warn | 2NF
-step: 1. Whole key | Student and course together identify the row
-step: 2. Part | Course alone tells the instructor
-step: 3. Split | A course table, and an enroll table
+step: 1. Whole key | Student and course together identify the row | focus: 1
+step: 2. Part | Course alone tells the instructor | focus: 2
+step: 3. Split | A course table, and an enroll table | focus: 1
+step: 4. student | This node is student. Its role in the picture is part. | focus: 0
 :::
 
 ### 3.1 Partial dependency
+
+:::steps
+title: Partial dependency
+subtitle: Like a worked trace of Partial dependency
+nodes: (student, course) | Partial | dependency
+captions: start | check | result
+pill: ok | trace
+step: 1. (student, course) | 2NF is a question only when the primary key is composite, meaning two or more columns. | focus: 0
+step: 2. Partial | A partial dependency means a non-key column depends on only part of the key, not on the whole key. | focus: 1
+step: 3. dependency | Instructor depends on course. | focus: 2
+:::
 
 2NF is a question only when the primary key is composite, meaning two or more columns. Here the key is `(student, course)`. A partial dependency means a non-key column depends on only part of the key, not on the whole key. Instructor depends on course. Without knowing the student, course SQL has instructor Meera, and course Java has instructor Kabir. That is the rule in this lesson.
 
@@ -165,12 +201,25 @@ subtitle: Like Zomato keeping the phone on one instructor row
 nodes: key | instructor | phone
 captions: enroll | course | once
 pill: ok | one phone
-step: 1. Transitive | The key tells the instructor, and the instructor tells the phone
-step: 2. Split | The instructor table keeps the phone once
-step: 3. JOIN | The same three facts show up again
+step: 1. Transitive | The key tells the instructor, and the instructor tells the phone | focus: 1
+step: 2. Split | The instructor table keeps the phone once | focus: 1
+step: 3. JOIN | The same three facts show up again | focus: 2
+step: 4. key | This node is key. Its role in the picture is enroll. | focus: 0
 :::
 
 ### 4.1 Transitive dependency, then the same three facts
+
+:::steps
+title: Transitive dependency, then the same three facts
+subtitle: Like a worked trace of Transitive dependency, then the same three facts
+nodes: (student, course) | instructor(name, phone) | course(name, instructor) | enroll(student, course)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. (student, course) | 3NF means there is no transitive dependency. | focus: 0
+step: 2. instructor(name, phone) | Transitive means A tells you B, and B tells you C, so A also tells you C, but C does not sit directly on A. | focus: 1
+step: 3. course(name, instructor) | Here tells you the instructor, and the instructor tells you the phone. | focus: 2
+step: 4. enroll(student, course) | The phone is not directly on the key. | focus: 3
+:::
 
 3NF means there is no transitive dependency. Transitive means A tells you B, and B tells you C, so A also tells you C, but C does not sit directly on A. Here `(student, course)` tells you the instructor, and the instructor tells you the phone. The phone is not directly on the key. It is on the instructor. Meera's phone was stored twice on enrollment rows because Meera teaches SQL to two students.
 
@@ -232,18 +281,42 @@ subtitle: Like Flipkart storing a total when the join is too slow
 nodes: join | summary | refresh
 captions: once | faster read | stale risk
 pill: warn | copy
-step: 1. Careful store | The phone sits on one instructor row
-step: 2. Summary | A report can keep a total in a table
-step: 3. View | A view is a query, not a stored copy
+step: 1. Careful store | The phone sits on one instructor row | focus: 0
+step: 2. Summary | A report can keep a total in a table | focus: 1
+step: 3. View | A view is a query, not a stored copy | focus: 2
 :::
 
 ### 5.1 Faster reads, stale copies
+
+:::steps
+title: Faster reads, stale copies
+subtitle: Like a worked trace of Faster reads, stale copies
+nodes: Faster | reads | stale | copies
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. Faster | The three tables are the careful store. | focus: 0
+step: 2. reads | On the three rows in this chapter, the join is not slow. | focus: 1
+step: 3. stale | Do not treat this script as a slow report. | focus: 2
+step: 4. copies | When a real report's join is too slow, denormalization is the next thought. | focus: 3
+:::
 
 The three tables are the careful store. On the three rows in this chapter, the join is not slow. Do not treat this script as a slow report. When a real report's join is too slow, denormalization is the next thought. Denormalize means keeping a copy on purpose. A summary table can hold course, instructor, phone, and a student count. The read can skip the join and get faster. If Meera's phone changes and the summary is not refreshed, the copy stays old. The refresh is your job.
 
 The tradeoff is direct. The careful tables hold the writes and the truth. The summary holds the report's speed. You do not get both for free. A stale copy can show the wrong phone, which is close to bringing an anomaly back, only this time on purpose.
 
 ### 5.2 A view is not a stored copy
+
+:::steps
+title: A view is not a stored copy
+subtitle: Like a worked trace of A view is not a stored copy
+nodes: SELECT | reg | Rahul, Neha | CopyCount.java
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. SELECT | When you read it, the engine runs the join. | focus: 0
+step: 2. reg | The phone is still stored in one place. | focus: 1
+step: 3. Rahul, Neha | A view is not a denormalized table. | focus: 2
+step: 4. CopyCount.java | A summary table is a stored copy. | focus: 3
+:::
 
 A view is a saved `SELECT`. When you read it, the engine runs the join. The phone is still stored in one place. A view is not a denormalized table. A summary table is a stored copy. Do not swap the names. [Views & Stored Procedures](../views-stored-procedures/) opens the view. The difference to keep here: a view is a fresh join every time, and a summary can stay old until a refresh.
 

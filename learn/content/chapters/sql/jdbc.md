@@ -28,12 +28,24 @@ subtitle: Jaise Paytm URL se connection khole
 nodes: URL | DriverManager | Connection
 captions: engine | lookup | session
 pill: ok | in memory
-step: 1. URL | jdbc:h2:mem naam aur jagah hai
-step: 2. Open | getConnection session deta hai
-step: 3. Close | Try-with-resources connection band karta hai
+step: 1. URL | jdbc:h2:mem naam aur jagah hai | focus: 0
+step: 2. Open | getConnection session deta hai | focus: 1
+step: 3. Close | Try-with-resources connection band karta hai | focus: 2
 :::
 
 ### 1.1 The URL names the engine
+
+:::steps
+title: The URL names the engine
+subtitle: Jaise The URL names the engine ko chhote example se trace karo
+nodes: DriverManager.getConnection | jdbc:h2:mem:inj | inj | try
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. DriverManager.getConnection | ka matlab hai: JDBC, engine H2, database memory mein, naam . | focus: 0
+step: 2. jdbc:h2:mem:inj | Memory database last connection band hote hi gayab ho jaati hai. | focus: 1
+step: 3. inj | Isliye har program apni table usi ke andar banata hai. | focus: 2
+step: 4. try | Lesson file nahi chhodta, isliye hai. | focus: 3
+:::
 
 `DriverManager.getConnection` ek string leta hai. Woh string URL hai. `jdbc:h2:mem:inj` ka matlab hai: JDBC, engine H2, database memory mein, naam `inj`. Memory database last connection band hote hi gayab ho jaati hai. Isliye har program apni table usi `try` ke andar banata hai. File URL disk pe rehti. Lesson file nahi chhodta, isliye `mem` hai.
 
@@ -59,12 +71,24 @@ subtitle: Jaise PhonePe naam ko parameter mein bheje
 nodes: glued text | two names | placeholder
 captions: bad | both rows | count 0
 pill: bad | glued sql
-step: 1. Glue | Quote SQL ka shape badal deta hai
-step: 2. Bad read | Asha aur Rahul dono aate hain
-step: 3. Placeholder | Poori string ek naam hai, count 0 hai
+step: 1. Glue | Quote SQL ka shape badal deta hai | focus: 0
+step: 2. Bad read | Asha aur Rahul dono aate hain | focus: 1
+step: 3. Placeholder | Poori string ek naam hai, count 0 hai | focus: 2
 :::
 
 ### 2.1 The glued string changes the predicate
+
+:::steps
+title: The glued string changes the predicate
+subtitle: Jaise The glued string changes the predicate ko chhote example se trace karo
+nodes: Statement | badName | x' OR '1'='1 | x
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Statement | SQL ko text ki tarah bhejta hai. | focus: 0
+step: 2. badName | Program naam ko quotes ke beech jodta hai. | focus: 1
+step: 3. x' OR '1'='1 | Jodne ke baad text yeh ban jaata hai: name equals , phir . | focus: 2
+step: 4. x | Doosra hissa hamesha true hai. | focus: 3
+:::
 
 `Statement` SQL ko text ki tarah bhejta hai. Program naam ko quotes ke beech jodta hai. Lesson ka `badName` hai `x' OR '1'='1`. Jodne ke baad text yeh ban jaata hai: name equals `x`, phir `OR '1'='1'`. Doosra hissa hamesha true hai. `WHERE` true rows rakhta hai, isliye dono students aate hain: Asha phir Rahul, `ORDER BY id` se. Yeh local H2 lesson hai, live attack nahi. Comment code mein yahi kehta hai.
 
@@ -131,12 +155,24 @@ subtitle: Jaise Razorpay dono updates rollback kare
 nodes: 100 and 40 | minus plus 30 | rollback
 captions: start | uncommitted | still 100 and 40
 pill: warn | not committed
-step: 1. Rows first | Table commit ho chuki hoti hai
-step: 2. Two updates | 30 ek se hat kar doosre pe jaata hai
-step: 3. Rollback | Print 100 phir 40 hai
+step: 1. Rows first | Table commit ho chuki hoti hai | focus: 0
+step: 2. Two updates | 30 ek se hat kar doosre pe jaata hai | focus: 1
+step: 3. Rollback | Print 100 phir 40 hai | focus: 2
 :::
 
 ### 3.1 next, getInt, and wasNull
+
+:::steps
+title: next, getInt, and wasNull
+subtitle: Jaise next, getInt, and wasNull ko chhote example se trace karo
+nodes: ResultSet.next() | true | false | getString(1)
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. ResultSet.next() | Row ho to , khatam ho to . | focus: 0
+step: 2. true | Dono ek jaise dikhte hain. | focus: 1
+step: 3. false | turant us ke baad bataata hai ki value NULL thi ya nahi. | focus: 2
+step: 4. getString(1) | Is lesson ne H2 pe do rows check ki, program alag se chapter mein nahi hai. | focus: 3
+:::
 
 `ResultSet.next()` agli row pe jaata hai. Row ho to `true`, khatam ho to `false`. `getString(1)` pehla column text hai. `getInt(1)` pehla column int hai. `getInt` NULL pe bhi `0` deta hai. Stored `0` bhi `0` hai. Dono ek jaise dikhte hain. `wasNull()` turant us `get` ke baad bataata hai ki value NULL thi ya nahi.
 
@@ -197,12 +233,15 @@ subtitle: Jaise Zomato do dishes ek batch mein bheje
 nodes: addBatch | addBatch | executeBatch
 captions: Dosa | Idli | length 2
 pill: ok | sum 2
-step: 1. First row | id 1 Dosa batch mein jaata hai
-step: 2. Second row | id 2 Idli usi batch mein hai
-step: 3. Execute | Array ki length 2 hai aur sum 2 hai
+step: 1. First row | id 1 Dosa batch mein jaata hai | focus: 0
+step: 2. Second row | id 2 Idli usi batch mein hai | focus: 1
+step: 3. Execute | Array ki length 2 hai aur sum 2 hai | focus: 2
 :::
 
 ### 4.1 One round trip for two inserts
+
+![Ek round trip, loop of statements nahi](../../../assets/linkedin/n-plus-one-indexing.png)
+
 
 `addBatch` statement ko list mein rakhta hai. `executeBatch` us list ko ek saath bhejta hai. Program do inserts karta hai: id `1` Dosa, id `2` Idli. `executeBatch` ek `int[]` deta hai. Lambai `2` hai, kyunki do commands the. H2 is insert pe har success ke liye `1` deta hai, isliye sum bhi `2` hai. Do lines yahi hain: pehle length, phir sum. Comment kehta hai do inserts ek batch mein travel karte hain.
 
@@ -265,12 +304,24 @@ subtitle: Jaise Ola connection pool mein wapas kare
 nodes: pool | borrow | close
 captions: reuse | one session | back in the pool
 pill: ok | lesson size
-step: 1. Pool | Connection dubara banane ke bajaye reuse hota hai
-step: 2. Cap | maximumPoolSize lesson default hai
-step: 3. Return | close connection ko pool mein wapas karta hai
+step: 1. Pool | Connection dubara banane ke bajaye reuse hota hai | focus: 0
+step: 2. Cap | maximumPoolSize lesson default hai | focus: 1
+step: 3. Return | close connection ko pool mein wapas karta hai | focus: 2
 :::
 
 ### 5.1 HikariCP reuses connections
+
+:::steps
+title: HikariCP reuses connections
+subtitle: Jaise HikariCP reuses connections ko chhote example se trace karo
+nodes: maximumPoolSize | connectionTimeout | 10 | 30000
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. maximumPoolSize | Pool khuli connections rakhta hai aur ek ko udhaar deta hai. | focus: 0
+step: 2. connectionTimeout | Har request naya TCP handshake nahi karti. | focus: 1
+step: 3. 10 | HikariCP is kaam ka common library hai. | focus: 2
+step: 4. 30000 | In teen programs mein uska import nahi hai. | focus: 3
+:::
 
 Pool khuli connections rakhta hai aur ek ko udhaar deta hai. Har request naya TCP handshake nahi karti. HikariCP is kaam ka common library hai. In teen programs mein uska import nahi hai. Neeche ka fence text hai, Java class nahi, isliye compile nahi hota. `maximumPoolSize` cap hai. `connectionTimeout` woh wait hai jab saari connections bahar hon. Tutorial aksar chhote fixed size se shuru hota hai, jaise `10`. Yeh `10` lesson default hai, kisi company ki pool setting nahi. `30000` milliseconds bhi lesson default hai, tees second.
 

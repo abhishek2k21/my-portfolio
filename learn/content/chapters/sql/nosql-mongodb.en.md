@@ -30,12 +30,25 @@ subtitle: Like Swiggy keeping one order inside one document
 nodes: database | collection | document | field
 captions: group | orders | _id 1 | Dosa 80
 pill: ok | embedded
-step: 1. Database | A named group of collections
-step: 2. Document | Asha, Dosa 80, and Chai 20
-step: 3. _id | We set 1 so the key is visible
+step: 1. Database | A named group of collections | focus: 0
+step: 2. Document | Asha, Dosa 80, and Chai 20 | focus: 1
+step: 3. _id | We set 1 so the key is visible | focus: 2
+step: 4. field | This node is field. Its role in the picture is Dosa 80. | focus: 3
 :::
 
 ### 1.1 The words
+
+:::steps
+title: The words
+subtitle: Like a worked trace of The words
+nodes: _id | user | city | status
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. _id | A document is the object for one order. | focus: 0
+step: 2. user | In this lesson the fields are , , , , , and . | focus: 1
+step: 3. city | The first item is Dosa with amount 80. | focus: 2
+step: 4. status | The second is Chai with amount 20. | focus: 3
+:::
 
 A document is the object for one order. In this lesson the fields are `_id`, `user`, `city`, `status`, `amount`, and `items`. `items` is an array. The first item is Dosa with amount 80. The second is Chai with amount 20. A SQL row holds that array in one cell only when you use a special type. Otherwise you want a second table. The point of a document is that data you always read together can live together.
 
@@ -63,12 +76,24 @@ subtitle: Like PhonePe changing a phone on the user once
 nodes: embed | reference | stale
 captions: 1 write | 1 write | 2 copies
 pill: warn | 2 copies
-step: 1. Embed | One order holds the phone, one write
-step: 2. Reference | userId points at the user
-step: 3. Stale | Two embedded copies need two writes
+step: 1. Embed | One order holds the phone, one write | focus: 0
+step: 2. Reference | userId points at the user | focus: 1
+step: 3. Stale | Two embedded copies need two writes | focus: 2
 :::
 
 ### 2.1 Snapshot or shared phone
+
+:::steps
+title: Snapshot or shared phone
+subtitle: Like a worked trace of Snapshot or shared phone
+nodes: userId | reference/phone-writes/1 | Snapshot | shared
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. userId | Embed means the child data sits inside the parent document. | focus: 0
+step: 2. reference/phone-writes/1 | Asha's order embeds Dosa and Chai because the screen reads the items with the order. | focus: 1
+step: 3. Snapshot | One read returns the order and both items. | focus: 2
+step: 4. shared | The prices 80 and 20 are a snapshot of what that order cost. | focus: 3
+:::
 
 Embed means the child data sits inside the parent document. Asha's order embeds Dosa and Chai because the screen reads the items with the order. One read returns the order and both items. The prices 80 and 20 are a snapshot of what that order cost. If the menu price changes tomorrow, this old order should still show 80 and 20. That old price is the receipt. It is not a bug.
 
@@ -134,12 +159,25 @@ subtitle: Like Zomato inserting an order, finding it, and marking it paid
 nodes: insertOne | find | $set | deleteOne
 captions: create | Delhi | paid | one
 pill: ok | CRUD
-step: 1. insertOne | Order 1 is Asha, Dosa and Chai
-step: 2. find | city Delhi returns that order
-step: 3. $set | status becomes paid, other fields stay
+step: 1. insertOne | Order 1 is Asha, Dosa and Chai | focus: 0
+step: 2. find | city Delhi returns that order | focus: 1
+step: 3. $set | status becomes paid, other fields stay | focus: 2
+step: 4. deleteOne | This node is deleteOne. Its role in the picture is one. | focus: 3
 :::
 
 ### 3.1 Four verbs
+
+:::steps
+title: Four verbs
+subtitle: Like a worked trace of Four verbs
+nodes: insertOne | open | find | updateOne
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. insertOne | CRUD means create, read, update, and delete. | focus: 0
+step: 2. open | We insert order 1 and order 2. | focus: 1
+step: 3. find | Order 1 has user Asha, city Delhi, a starting status of , amount 100, and items Dosa 80 and Chai 20. | focus: 2
+step: 4. updateOne | Order 2 has user Neel, city Pune, amount 40, and item Idli 40. | focus: 3
+:::
 
 CRUD means create, read, update, and delete.
 
@@ -175,12 +213,24 @@ subtitle: Like Amazon adding amounts by city and then sorting
 nodes: $match | $group | $sort
 captions: keep | sum | order
 pill: ok | two cities
-step: 1. $match | amount greater than 0
-step: 2. $group | Delhi 100 and Pune 40
-step: 3. $sort | Higher total first
+step: 1. $match | amount greater than 0 | focus: 0
+step: 2. $group | Delhi 100 and Pune 40 | focus: 1
+step: 3. $sort | Higher total first | focus: 2
 :::
 
 ### 4.1 Match, group, sort
+
+:::steps
+title: Match, group, sort
+subtitle: Like a worked trace of Match, group, sort
+nodes: $match | { $match: { amount: { $gt: 0 | $gt: 50 | $group
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. $match | An aggregation pipeline is an ordered array of stages. | focus: 0
+step: 2. { $match: { amount: { $gt: 0 | The output of one stage is the input of the next stage. | focus: 1
+step: 3. $gt: 50 | filters, in the same spirit as a find filter. | focus: 2
+step: 4. $group | keeps both lesson orders, because 100 and 40 are both greater than 0. | focus: 3
+:::
 
 An aggregation pipeline is an ordered array of stages. The output of one stage is the input of the next stage.
 
@@ -288,12 +338,25 @@ subtitle: Like Flipkart finding an order from userId without a full scan
 nodes: scan | userId | city only
 captions: every doc | jump | no prefix
 pill: warn | leftmost
-step: 1. No index | find by userId reads the collection
-step: 2. createIndex | userId is the leading field
-step: 3. city only | This compound index does not serve it
+step: 1. No index | find by userId reads the collection | focus: 1
+step: 2. createIndex | userId is the leading field | focus: 1
+step: 3. city only | This compound index does not serve it | focus: 2
+step: 4. scan | This node is scan. Its role in the picture is every doc. | focus: 0
 :::
 
 ### 5.1 createIndex and the leading field
+
+:::steps
+title: createIndex and the leading field
+subtitle: Like a worked trace of createIndex and the leading field
+nodes: find | userId | createIndex({ userId: 1 }) | 1
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. find | An index is a side structure that leads from a field value to the documents that hold it. | focus: 0
+step: 2. userId | Without an index, a by reads every document in the collection. | focus: 1
+step: 3. createIndex({ userId: 1 }) | That is a collection scan. | focus: 2
+step: 4. 1 | The means ascending order. | focus: 3
+:::
 
 An index is a side structure that leads from a field value to the documents that hold it. Without an index, a `find` by `userId` reads every document in the collection. That is a collection scan. `createIndex({ userId: 1 })` builds an index on `userId`. The `1` means ascending order. A find for one user can then jump, instead of reading Neel on the way to Asha.
 
@@ -304,6 +367,18 @@ Edge case: the order of fields inside the query filter does not replace the orde
 Edge case: every insert, and every update of an indexed field, must also update the index. The find gets faster. The write does more work. An index that no query uses is only a cost.
 
 ### 5.2 $lookup is not a join engine
+
+:::steps
+title: $lookup is not a join engine
+subtitle: Like a worked trace of $lookup is not a join engine
+nodes: $lookup | userId | _id | $set
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. $lookup | is a pipeline stage that pulls documents from another collection where a local field matches a foreign field. | focus: 0
+step: 2. userId | It can attach a user onto an order. | focus: 1
+step: 3. _id | That does not make MongoDB a SQL join engine. | focus: 2
+step: 4. $set | Nothing stops an order from storing a that does not exist. | focus: 3
+:::
 
 `$lookup` is a pipeline stage that pulls documents from another collection where a local field matches a foreign field. It can attach a user onto an order. That does not make MongoDB a SQL join engine. There is no foreign key. Nothing stops an order from storing a `userId` that does not exist. Edge case: when the other side is missing, `$lookup` keeps the order and puts an empty array in the joined field. The order is not dropped. That is closer to a left join than to a rule that rejects a bad id.
 

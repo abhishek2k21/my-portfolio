@@ -30,11 +30,24 @@ subtitle: Jaise Amazon packers ki ek line rakhe
 nodes: Order | Pool | Packer
 captions: task | queue | reused worker
 pill: ok | reused
-step: 1. Order aata hai | Task pool ko submit hoti hai
-step: 2. Packer karta hai | Worker khatam karke line pe laut aata hai
+step: 1. Order aata hai | Task pool ko submit hoti hai | focus: 0
+step: 2. Packer karta hai | Worker khatam karke line pe laut aata hai | focus: 2
+step: 3. Pool | Yeh node Pool hai. Picture mein iska kaam queue hai. | focus: 1
 :::
 
 ### 1.1 ExecutorService
+
+:::steps
+title: ExecutorService
+subtitle: Jaise ExecutorService ko chhote example se trace karo
+nodes: ExecutorService | new Thread | Executors.newSingleThreadExe | newFixedThreadPool
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. ExecutorService | Har customer ke liye naya cook hire karna mehnga hai, aur hire karte waqt customer wait karta hai. | focus: 0
+step: 2. new Thread | Behtar yeh hai ki do cook pehle se khade hon, aur orders ki ek line ho. | focus: 1
+step: 3. Executors.newSingleThreadExe | Aap task submit karte ho. | focus: 2
+step: 4. newFixedThreadPool | Pool ke andar thread pehle se zinda hai. | focus: 3
+:::
 
 Socho chai ki dukaan. Har customer ke liye naya cook hire karna mehnga hai, aur hire karte waqt customer wait karta hai. Behtar yeh hai ki do cook pehle se khade hon, aur orders ki ek line ho. `ExecutorService` woh line hai. Aap task submit karte ho. Pool ke andar thread pehle se zinda hai. Woh task uthata hai, karta hai, aur agli task ka wait karta hai.
 
@@ -96,11 +109,24 @@ subtitle: Jaise Amazon ek packed count safe badhaye
 nodes: Packer | Atomic | Total
 captions: two workers | increment | exact sum
 pill: ok | no lost add
-step: 1. Dono badhate hain | incrementAndGet ek step mein likhta hai
-step: 2. Join ke baad | Print tab hota hai jab dono loops khatam hon
+step: 1. Dono badhate hain | incrementAndGet ek step mein likhta hai | focus: 0
+step: 2. Join ke baad | Print tab hota hai jab dono loops khatam hon | focus: 1
+step: 3. Total | Yeh node Total hai. Picture mein iska kaam exact sum hai. | focus: 2
 :::
 
 ### 2.1 incrementAndGet
+
+:::steps
+title: incrementAndGet
+subtitle: Jaise incrementAndGet ko chhote example se trace karo
+nodes: count++ | 10 | 11 | AtomicInteger
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. count++ | Machine pe yeh teen step hain: purana number padho, usme ek jodo, naya number wapas likho. | focus: 0
+step: 2. 10 | Do threads ek saath padh sakte hain. | focus: 1
+step: 3. 11 | Ek increment gayab ho jaata hai. | focus: 2
+step: 4. AtomicInteger | Is lost update ko race kehte hain. | focus: 3
+:::
 
 `count++` dekhne mein ek step hai. Machine pe yeh teen step hain: purana number padho, usme ek jodo, naya number wapas likho. Do threads ek saath padh sakte hain. Dono ko `10` dikhta hai. Dono `11` likhte hain. Ek increment gayab ho jaata hai. Is lost update ko race kehte hain. Program crash nahi karta. Woh chup chap galat total de deta hai, jo aur bura hai.
 
@@ -164,11 +190,24 @@ subtitle: Jaise Amazon blue phir red ek hi order rakhe
 nodes: Blue | Red | Done
 captions: first lock | second lock | no circle
 pill: warn | opposite order waits
-step: 1. Order likho | Dono pehle blue lock maangen
-step: 2. Phir red | Doosra lock tab lo jab pehla mil jaaye
+step: 1. Order likho | Dono pehle blue lock maangen | focus: 0
+step: 2. Phir red | Doosra lock tab lo jab pehla mil jaaye | focus: 1
+step: 3. Done | Yeh node Done hai. Picture mein iska kaam no circle hai. | focus: 2
 :::
 
 ### 3.1 Two locks in opposite order
+
+:::steps
+title: Two locks in opposite order
+subtitle: Jaise Two locks in opposite order ko chhote example se trace karo
+nodes: synchronized | Two | locks | opposite
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. synchronized | Lock ka matlab hai: ek waqt pe ek hi thread us hisse ke andar hai. | focus: 0
+step: 2. Two | ek object ko lock karta hai. | focus: 1
+step: 3. locks | Doosra thread usi object pe aata hai to wait karta hai, jab tak pehla thread lock chhod na de. | focus: 2
+step: 4. opposite | Ek lock aksar kaafi hota hai. | focus: 3
+:::
 
 Lock ka matlab hai: ek waqt pe ek hi thread us hisse ke andar hai. `synchronized` ek object ko lock karta hai. Doosra thread usi object pe aata hai to wait karta hai, jab tak pehla thread lock chhod na de. Ek lock aksar kaafi hota hai. Problem tab shuru hoti hai jab ek thread ko do locks chahiye, aur doosre thread ko wahi do locks ulta order mein chahiye.
 
@@ -186,6 +225,18 @@ doosra dost: lock(red)  phir lock(blue)
 Dono lines akeli dekho to sahi lagti hain. Har dost sochta hai: pehle jo pen paas hai, use utha lo. Saath mein yeh do lines ek circle hain. Blue wala red ka wait kare, red wala blue ka wait kare. Koi aage nahi badhta. Deadlock ka dar asal mein order ka dar hai, pen ka nahi.
 
 ### 3.2 One shared order
+
+:::steps
+title: One shared order
+subtitle: Jaise One shared order ko chhote example se trace karo
+nodes: ExecutorService | Thread | Future.get | shutdown
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. ExecutorService | Ek shared order likh do, aur dono dost usi order ko maanein. | focus: 0
+step: 2. Thread | Rule yeh hai: pehle blue pen, phir red pen. | focus: 1
+step: 3. Future.get | Pehla dost blue utha kar red utha leta hai, signature karta hai, aur dono pen wapas rakh deta hai. | focus: 2
+step: 4. shutdown | Doosra dost blue pe wait karta hai. | focus: 3
+:::
 
 Ilaaj circle todna hai. Ek shared order likh do, aur dono dost usi order ko maanein. Rule yeh hai: pehle blue pen, phir red pen. Pehla dost blue utha kar red utha leta hai, signature karta hai, aur dono pen wapas rakh deta hai. Doosra dost blue pe wait karta hai. Woh red pe tab tak haath nahi dalta jab tak blue uske paas na aa jaaye. Jab pehla dost dono pen chhod deta hai, doosra blue leta hai, phir red. Wait ek line ban jaati hai. Circle nahi banta.
 

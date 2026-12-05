@@ -30,11 +30,25 @@ subtitle: Jaise Myntra saste se mehenge ki taraf rakhe
 nodes: Book | Pen | Apple
 captions: 10 | 20 | 30
 pill: ok | compareTo
-step: 1. Natural order price hai | Chhoti price pehle aati hai
-step: 2. Book index zero pe | 10 sabse chhoti price hai
+step: 1. Natural order price hai | Chhoti price pehle aati hai | focus: 0
+step: 2. Book index zero pe | 10 sabse chhoti price hai | focus: 0
+step: 3. Pen | Yeh node Pen hai. Picture mein iska kaam 20 hai. | focus: 1
+step: 4. Apple | Yeh node Apple hai. Picture mein iska kaam 30 hai. | focus: 2
 :::
 
 ### 1.1 compareTo contract
+
+:::steps
+title: compareTo contract
+subtitle: Jaise compareTo contract ko chhote example se trace karo
+nodes: Comparable<Product> | compareTo | Product | int
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Comparable<Product> | ka matlab hai: is class ka ek natural order hai, aur woh mein likha hai. | focus: 0
+step: 2. compareTo | Method doosra leta hai aur ek deta hai. | focus: 1
+step: 3. Product | Number ka sign order batata hai. | focus: 2
+step: 4. int | - Negative number: yeh wala pehle aaye, doosra baad mein. | focus: 3
+:::
 
 `Comparable<Product>` ka matlab hai: is class ka ek natural order hai, aur woh `compareTo` mein likha hai. Method doosra `Product` leta hai aur ek `int` deta hai. Number ka sign order batata hai.
 
@@ -76,11 +90,25 @@ subtitle: Jaise Myntra wahi items naam se dubara rakhe
 nodes: Apple | Book | Pen
 captions: name | a | order
 pill: ok | comparator
-step: 1. Class wahi rehti hai | compareTo price pe hi hai
-step: 2. Bahar ka rule naam hai | Apple pehle aata hai
+step: 1. Class wahi rehti hai | compareTo price pe hi hai | focus: 0
+step: 2. Bahar ka rule naam hai | Apple pehle aata hai | focus: 0
+step: 3. Book | Yeh node Book hai. Picture mein iska kaam a hai. | focus: 1
+step: 4. Pen | Yeh node Pen hai. Picture mein iska kaam order hai. | focus: 2
 :::
 
 ### 2.1 Another order without changing the class
+
+:::steps
+title: Another order without changing the class
+subtitle: Jaise Another order without changing the class ko chhote example se trace karo
+nodes: Product | Comparator | compareTo | items.sort(...)
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Product | Price wala order class ke andar hai. | focus: 0
+step: 2. Comparator | Naam wala order class ke andar nahi hai. | focus: 1
+step: 3. compareTo | ko chhedne ki zaroorat nahi. | focus: 2
+step: 4. items.sort(...) | Aap use sort ke waqt dete ho. | focus: 3
+:::
 
 Price wala order class ke andar hai. Naam wala order class ke andar nahi hai. `Product` ko chhedne ki zaroorat nahi. `Comparator` bahar ka rule hai. Aap use sort ke waqt dete ho. Kal teesra screen weight se sort maange, to teesra comparator likhoge. `compareTo` ek hi rehta hai.
 
@@ -162,11 +190,24 @@ subtitle: Jaise Myntra same price wali doosri copy na gine
 nodes: Price | Compare | Shelf
 captions: 40 | zero | once
 pill: ok | TreeSet
-step: 1. Zero compare duplicate hai | Doosri same value set mein nahi jaati
-step: 2. First aur last | Chhoti value pehle, badi ant mein
+step: 1. Zero compare duplicate hai | Doosri same value set mein nahi jaati | focus: 0
+step: 2. First aur last | Chhoti value pehle, badi ant mein | focus: 1
+step: 3. Shelf | Yeh node Shelf hai. Picture mein iska kaam once hai. | focus: 2
 :::
 
 ### 3.1 TreeSet
+
+:::steps
+title: TreeSet
+subtitle: Jaise TreeSet ko chhote example se trace karo
+nodes: TreeSet | HashSet | compareTo | add(40)
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. TreeSet | ek set hai jo items ko sorted rakhta hai. | focus: 0
+step: 2. HashSet | unique rakhta hai, order ka wada nahi karta. | focus: 1
+step: 3. compareTo | unique bhi rakhta hai aur order bhi. | focus: 2
+step: 4. add(40) | Uniqueness uske compare se aati hai. | focus: 3
+:::
 
 `TreeSet` ek set hai jo items ko sorted rakhta hai. `HashSet` unique rakhta hai, order ka wada nahi karta. `TreeSet` unique bhi rakhta hai aur order bhi. Uniqueness uske compare se aati hai. `compareTo` ya comparator zero de, to doosra item set mein nahi jaata.
 
@@ -202,6 +243,18 @@ Daalne ka order 40, phir 10, phir 40 tha. Set us order mein nahi chhapta. Woh so
 Scores ki list chahiye ho jisme 40 do baar dikhe, to `TreeSet` galat dabba hai. List lo. Set tab lo jab doosri 40 ka koi matlab nahi. Exam ka highest aur lowest nikalna ho, aur duplicate roll na ho, to `TreeSet` seedha `first` aur `last` de deta hai.
 
 ### 3.2 The comparator must agree with equals
+
+:::steps
+title: The comparator must agree with equals
+subtitle: Jaise The comparator must agree with equals ko chhote example se trace karo
+nodes: equals | compare | compareTo | Product
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. equals | Yeh baat lightly rakho, lekin jano. | focus: 0
+step: 2. compare | Sorted set "same" ka faisla compare se karta hai, se nahi. | focus: 1
+step: 3. compareTo | Agar ya zero deta hai aur false deta hai, to set ek aise object ko duplicate maan leta hai jise aap alag samajhte ho. | focus: 2
+step: 4. Product | Ulta bhi bura hai: true ho aur compare zero na ho, to set do copies rakh sakta hai jinhe aap ek maante ho. | focus: 3
+:::
 
 Yeh baat lightly rakho, lekin jano. Sorted set "same" ka faisla compare se karta hai, `equals` se nahi. Agar `compare` ya `compareTo` zero deta hai aur `equals` false deta hai, to set ek aise object ko duplicate maan leta hai jise aap alag samajhte ho. Ulta bhi bura hai: `equals` true ho aur compare zero na ho, to set do copies rakh sakta hai jinhe aap ek maante ho.
 

@@ -32,11 +32,24 @@ subtitle: Like Zerodha keeping a trade-note path apart from the bytes
 nodes: Path | Write | Bytes
 captions: note.txt | save | text on disk
 pill: ok | path is not the file
-step: 1. Make the name | Path.of does not create the file itself
-step: 2. Write the bytes | The note is on disk only after a successful write
+step: 1. Make the name | Path.of does not create the file itself | focus: 0
+step: 2. Write the bytes | The note is on disk only after a successful write | focus: 1
+step: 3. Bytes | This node is Bytes. Its role in the picture is text on disk. | focus: 2
 :::
 
 ### 1.1 Modern NIO.2
+
+:::steps
+title: Modern NIO.2
+subtitle: Like a worked trace of Modern NIO.2
+nodes: java.nio.file | Path | Files | java.io.File
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. java.nio.file | The package is called NIO.2. | focus: 0
+step: 2. Path | holds the static methods that work on that location: write, read, and ask whether it is there. | focus: 1
+step: 3. Files | The old is still in the language. | focus: 2
+step: 4. java.io.File | Old code will keep meeting it. | focus: 3
+:::
 
 The package `java.nio.file` is called NIO.2. `Path` is a location. `Files` holds the static methods that work on that location: write, read, and ask whether it is there. The old `java.io.File` is still in the language. Old code will keep meeting it. Write new code with `Path` and `Files`. `File` mixed the name and many operations into one type. The newer design keeps the name on `Path` and the work on `Files`.
 
@@ -72,11 +85,24 @@ subtitle: Like Zerodha writing a note into a file
 nodes: Note | File | Read
 captions: two lines | note.txt | same text
 pill: ok | written
-step: 1. Write the note | The two lines go to disk
-step: 2. Read it back | The screen shows the same text and exists is true
+step: 1. Write the note | The two lines go to disk | focus: 0
+step: 2. Read it back | The screen shows the same text and exists is true | focus: 2
+step: 3. File | This node is File. Its role in the picture is note.txt. | focus: 1
 :::
 
 ### 2.1 writeString and readString
+
+:::steps
+title: writeString and readString
+subtitle: Like a worked trace of writeString and readString
+nodes: Files.writeString(path, "jav | \n | java | sql
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. Files.writeString(path, "jav | writes the whole string to disk. | focus: 0
+step: 2. \n | If the file is missing, it creates it. | focus: 1
+step: 3. java | If the file already exists, it removes the old text and keeps this new text. | focus: 2
+step: 4. sql | There are two lines inside because is a newline. | focus: 3
+:::
 
 `Files.writeString(path, "java\nsql\n")` writes the whole string to disk. If the file is missing, it creates it. If the file already exists, it removes the old text and keeps this new text. There are two lines inside because `\n` is a newline. First `java`, then the line ends, then `sql`, then the line ends. The trailing newline is part of the string.
 
@@ -151,11 +177,24 @@ subtitle: Like Zerodha treating a missing note as false
 nodes: Name | Exists | Result
 captions: never written | check | false
 pill: warn | file missing
-step: 1. Ask about the name | A path can exist without a file
-step: 2. The answer is false | exists does not throw for a missing file
+step: 1. Ask about the name | A path can exist without a file | focus: 0
+step: 2. The answer is false | exists does not throw for a missing file | focus: 1
+step: 3. Result | This node is Result. Its role in the picture is false. | focus: 2
 :::
 
 ### 3.1 exists
+
+:::steps
+title: exists
+subtitle: Like a worked trace of exists
+nodes: Files.exists(path) | no-such-note.txt | false | main
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. Files.exists(path) | asks whether this path is an existing file right now. | focus: 0
+step: 2. no-such-note.txt | This program never wrote . | focus: 1
+step: 3. false | This method treats missing as a normal answer, not as an error. | focus: 2
+step: 4. main | does not throw a checked exception for a missing file. | focus: 3
+:::
 
 `Files.exists(path)` asks whether this path is an existing file right now. This program never wrote `no-such-note.txt`. The answer is `false`. No exception is thrown. This method treats missing as a normal answer, not as an error. That is why `main` in `MissingFile` has no `throws`. `exists` does not throw a checked exception for a missing file.
 
@@ -187,6 +226,18 @@ In `NoteFile`, `exists` is `true` after the write because the write already happ
 A system like Zerodha could ask `exists` about a trade note that was never written and get `false`, without treating that as a crash. The name in the sample is a lesson name. It is not a Zerodha filename.
 
 ### 3.2 Do not hide IOException
+
+:::steps
+title: Do not hide IOException
+subtitle: Like a worked trace of Do not hide IOException
+nodes: writeString | readString | IOException | catch
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. writeString | The disk can be full, a folder can refuse permission, the path can be a directory instead of a file, or the file can disappear in the middle. | focus: 0
+step: 2. readString | Do not drop it into an empty . | focus: 1
+step: 3. IOException | An empty catch means: we saw the error and stayed quiet. | focus: 2
+step: 4. catch | The caller thinks the note was saved. | focus: 3
+:::
 
 `writeString` and `readString` can fail. The disk can be full, a folder can refuse permission, the path can be a directory instead of a file, or the file can disappear in the middle. Then `IOException` arrives. Do not drop it into an empty `catch`. An empty catch means: we saw the error and stayed quiet. The caller thinks the note was saved. Nothing is on disk. That bug stays quiet and grows later.
 

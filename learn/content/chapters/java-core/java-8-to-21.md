@@ -30,11 +30,24 @@ subtitle: Jaise LinkedIn ek Java service mein lambda use kare
 nodes: Lambda | Stream | Optional
 captions: small behaviour | pipeline | missing value
 pill: ok | since Java 8
-step: 1. Behaviour do | Lambda chhota function jaisa hai
-step: 2. Missing value | Optional box value ya khaali dikhata hai
+step: 1. Behaviour do | Lambda chhota function jaisa hai | focus: 0
+step: 2. Missing value | Optional box value ya khaali dikhata hai | focus: 2
+step: 3. Stream | Yeh node Stream hai. Picture mein iska kaam pipeline hai. | focus: 1
 :::
 
 ### 1.1 Lambda, stream, and Optional
+
+:::steps
+title: Lambda, stream, and Optional
+subtitle: Jaise Lambda, stream, and Optional ko chhote example se trace karo
+nodes: Optional | PoolDemo | () -> 21 | null
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Optional | Lambda, stream, aur pehle ke chapters mein hain. | focus: 0
+step: 2. PoolDemo | Yahan unhe dobara seekhna nahi hai. | focus: 1
+step: 3. () -> 21 | Sirf timeline pe unki jagah rakho. | focus: 2
+step: 4. null | Java 8 se pehle ek chhota behaviour pass karne ke liye poori anonymous class likhni padti thi. | focus: 3
+:::
 
 Lambda, stream, aur `Optional` pehle ke chapters mein hain. Yahan unhe dobara seekhna nahi hai. Sirf timeline pe unki jagah rakho. Java 8 se pehle ek chhota behaviour pass karne ke liye poori anonymous class likhni padti thi. Lambda ne us behaviour ko ek chhote function jaisa bana diya. `PoolDemo` mein `() -> 21` wahi shape hai. Detail us chapter mein hai jahan functional interfaces hain.
 
@@ -79,11 +92,24 @@ subtitle: Jaise LinkedIn ek Java service record use kare
 nodes: Fields | Record | Switch
 captions: id and total | value object | band
 pill: ok | data held
-step: 1. Record banao | Constructor components se data rakhta hai
-step: 2. Switch chuno | Total ek band number pe map hota hai
+step: 1. Record banao | Constructor components se data rakhta hai | focus: 1
+step: 2. Switch chuno | Total ek band number pe map hota hai | focus: 2
+step: 3. Fields | Yeh node Fields hai. Picture mein iska kaam id and total hai. | focus: 0
 :::
 
 ### 2.1 var, text blocks, switch
+
+:::steps
+title: var, text blocks, switch
+subtitle: Jaise var, text blocks, switch ko chhote example se trace karo
+nodes: var | var city = "Bengaluru" | String | new ArrayList<String>()
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. var | Java 10 mein aaya, aur logon ne use Java 11 LTS pe pakda. | focus: 0
+step: 2. var city = "Bengaluru" | Yeh local variable ke liye hai. | focus: 1
+step: 3. String | Compiler right side dekh kar type nikaalta hai. | focus: 2
+step: 4. new ArrayList<String>() | Baad mein usi variable mein number nahi daal sakte. | focus: 3
+:::
 
 `var` Java 10 mein aaya, aur logon ne use Java 11 LTS pe pakda. Yeh local variable ke liye hai. Compiler right side dekh kar type nikaalta hai. `var city = "Bengaluru"` ek `String` hai. Baad mein usi variable mein number nahi daal sakte. `var` dynamic typing nahi hai. Java phir bhi compile time pe type jaanti hai. Sirf aapne left side pe naam do baar nahi likha.
 
@@ -208,11 +234,24 @@ subtitle: Jaise LinkedIn ek Java service virtual thread use kare
 nodes: Task | Virtual | Carrier
 captions: waiting work | light thread | platform thread
 pill: ok | for waiting work
-step: 1. Halka thread | ofVirtual ek virtual thread start karta hai
-step: 2. Join wait | main tab aage badhta hai jab worker print kar de
+step: 1. Halka thread | ofVirtual ek virtual thread start karta hai | focus: 0
+step: 2. Join wait | main tab aage badhta hai jab worker print kar de | focus: 1
+step: 3. Carrier | Yeh node Carrier hai. Picture mein iska kaam platform thread hai. | focus: 2
 :::
 
 ### 3.1 Virtual threads
+
+:::steps
+title: Virtual threads
+subtitle: Jaise Virtual threads ko chhote example se trace karo
+nodes: Thread | main | join | virtual
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Thread | Java 21 se pehle har ek platform thread thi, operating system ke thread se judi hui. | focus: 0
+step: 2. main | Bahut saari requests jo network ka wait karti hain, utni hi OS threads maang leti hain. | focus: 1
+step: 3. join | Virtual thread JVM ka halka thread hai. | focus: 2
+step: 4. virtual | Bahut saare virtual threads kuch platform threads ke upar chalte hain. | focus: 3
+:::
 
 Java 21 se pehle har `Thread` ek platform thread thi, operating system ke thread se judi hui. Bahut saari requests jo network ka wait karti hain, utni hi OS threads maang leti hain. OS thread mehnga hai. Virtual thread JVM ka halka thread hai. Bahut saare virtual threads kuch platform threads ke upar chalte hain. Jab virtual thread network pe wait karta hai, JVM us thread ko carrier se hata kar usi carrier pe doosra kaam chala sakti hai.
 
@@ -243,6 +282,18 @@ joined
 `Executors.newVirtualThreadPerTaskExecutor()` baad mein padh lena. Har task ko ek virtual thread milta hai. Is page pe ek `start` kaafi hai. Pehle ordinary thread aur `join` samajh lo, phir virtual ko "halka thread jo wait pe carrier chhodta hai" kehna seekho. Naam se aage badhne se pehle yeh ek line explain honi chahiye.
 
 ### 3.2 What a beginner should actually use
+
+:::steps
+title: What a beginner should actually use
+subtitle: Jaise What a beginner should actually use ko chhote example se trace karo
+nodes: Order | Optional | join | var city = "Bengaluru"
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Order | LTS hai, aur is site ke programs usi pe chalte hain. | focus: 0
+step: 2. Optional | Code mein pehle woh cheezein use karo jinhe aap whiteboard pe ek minute mein samjha sako. | focus: 1
+step: 3. join | - Data ke chhote packets ke liye record use karo, jaise . | focus: 2
+step: 4. var city = "Bengaluru" | Badi mutable entity ke liye ordinary class rakho. | focus: 3
+:::
 
 JDK Java 21 rakho. LTS hai, aur is site ke programs usi pe chalte hain. Code mein pehle woh cheezein use karo jinhe aap whiteboard pe ek minute mein samjha sako.
 

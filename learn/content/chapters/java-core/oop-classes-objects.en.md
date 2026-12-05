@@ -30,13 +30,26 @@ subtitle: Like Paytm building a new wallet for each user
 nodes: Wallet class | First new | Second new
 captions: blueprint | balance 100 | balance 50
 pill: ok | balances apart
-step: 1. First new | Abhishek's wallet starts at 100
-step: 2. Second new | Riya's wallet stays apart at 50
+step: 1. First new | Abhishek's wallet starts at 100 | focus: 1
+step: 2. Second new | Riya's wallet stays apart at 50 | focus: 2
+step: 3. Wallet class | This node is Wallet class. Its role in the picture is blueprint. | focus: 0
 :::
 
 A class is the design of a form. It says which fields will exist and which methods will exist. An object is a filled-in form. You write the design once. You build as many forms as there are people.
 
 ### 1.1 Blueprint
+
+:::steps
+title: Blueprint
+subtitle: Like a worked trace of Blueprint
+nodes: BankAccount | String owner | int balance | deposit
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. BankAccount | The class says that every account will have a and an . | focus: 0
+step: 2. String owner | It also says that will add an amount to the balance. | focus: 1
+step: 3. int balance | The class itself is nobody's money. | focus: 2
+step: 4. deposit | Until happens, no owner and no balance exist. | focus: 3
+:::
 
 The `BankAccount` class says that every account will have a `String owner` and an `int balance`. It also says that `deposit` will add an amount to the balance. The class itself is nobody's money. Until `new` happens, no owner and no balance exist. `main` has the design. It has an account only after `new`.
 
@@ -76,13 +89,26 @@ subtitle: Like Paytm keeping wallet state apart from deposit
 nodes: Fields | deposit | Updated balance
 captions: owner, balance | behaviour | one wallet
 pill: ok | state changed
-step: 1. State | The name and the balance live inside that wallet
-step: 2. Behaviour | deposit changes the balance of that same wallet
+step: 1. State | The name and the balance live inside that wallet | focus: 0
+step: 2. Behaviour | deposit changes the balance of that same wallet | focus: 1
+step: 3. Updated balance | This node is Updated balance. Its role in the picture is one wallet. | focus: 2
 :::
 
 An object carries two kinds of things. What it remembers is state. What it can do is behaviour. Both are written in the class. The values live in the object.
 
 ### 2.1 State
+
+:::steps
+title: State
+subtitle: Like a worked trace of State
+nodes: owner | balance | "Abhishek" | 100
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. owner | They are the object's state. | focus: 0
+step: 2. balance | In Abhishek's object the owner is and the balance is at first, then after the deposit. | focus: 1
+step: 3. "Abhishek" | In Riya's object the owner is and the balance is . | focus: 2
+step: 4. 100 | The field names are the same. | focus: 3
+:::
 
 `owner` and `balance` are fields. They are the object's state. In Abhishek's object the owner is `"Abhishek"` and the balance is `100` at first, then `140` after the deposit. In Riya's object the owner is `"Riya"` and the balance is `50`. The field names are the same. The values differ. The name comes from the class. The value comes from the object.
 
@@ -116,13 +142,27 @@ subtitle: Like Paytm using this to fill a wallet field
 nodes: new wallet | this.owner | this.balance
 captions: constructor | field | field
 pill: ok | wallet ready
-step: 1. this.owner | The field is separate from the parameter, and the owner is set
-step: 2. this on deposit | The wallet to the left of the dot is the current this
+step: 1. this.owner | The field is separate from the parameter, and the owner is set | focus: 1
+step: 2. this on deposit | The wallet to the left of the dot is the current this | focus: 1
+step: 3. new wallet | This node is new wallet. Its role in the picture is constructor. | focus: 0
+step: 4. this.balance | This node is this.balance. Its role in the picture is field. | focus: 2
 :::
 
 Leave the object unfinished and the later calls have nothing solid to stand on. A constructor is a block, shaped a bit like a method, that runs at `new` and gives the fields their starting values. `this` means the object that is being built now, or the object the method is running on.
 
 ### 3.1 Constructor
+
+:::steps
+title: Constructor
+subtitle: Like a worked trace of Constructor
+nodes: BankAccount(String owner, in | void BankAccount(...) | void | new
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. BankAccount(String owner, in | A constructor's name matches the class name. | focus: 0
+step: 2. void BankAccount(...) | It has no return type in front of it. | focus: 1
+step: 3. void | is an ordinary method, and the is what makes it ordinary. | focus: 2
+step: 4. new | The fields stay at their defaults: owner , balance . | focus: 3
+:::
 
 A constructor's name matches the class name. It has no return type in front of it. `BankAccount(String owner, int balance)` is a constructor. `void BankAccount(...)` is an ordinary method, and the `void` is what makes it ordinary. `new` will not call it. The fields stay at their defaults: owner `null`, balance `0`. The program can still run, and the first line will print `null`. That is a quiet bug. Remember to leave the return-type slot empty.
 
@@ -131,6 +171,18 @@ A constructor runs when `new` happens, and it stays idle before that. The argume
 If you write no constructor, Java gives you an empty constructor with no parameters. The moment you write one constructor, that empty one disappears. `new BankAccount()` will then fail to compile when your constructor asks for two arguments. That stop is a good stop. An account will not be built without an owner.
 
 ### 3.2 this means the current object
+
+:::steps
+title: this means the current object
+subtitle: Like a worked trace of this means the current object
+nodes: owner | owner = owner | null | this.owner
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. owner | Inside the constructor, could have been two things. | focus: 0
+step: 2. owner = owner | There is a parameter named . | focus: 1
+step: 3. null | Write only and you get the parameter, while the field stays out of that bare name. | focus: 2
+step: 4. this.owner | gives the parameter its own value again. | focus: 3
+:::
 
 Inside the constructor, `owner` could have been two things. There is a parameter named `owner`. There is a field named `owner`. The parameter wins. Write only `owner` and you get the parameter, while the field stays out of that bare name. `owner = owner` gives the parameter its own value again. The field stays `null`. `this.owner` is clearly the field, because `this` is the current object. The `owner` on the right is the parameter. `this.owner = owner` stores the argument in the field. That line is the lesson of this constructor.
 

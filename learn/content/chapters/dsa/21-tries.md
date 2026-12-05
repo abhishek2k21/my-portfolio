@@ -30,11 +30,25 @@ subtitle: Jaise Flipkart search box same shuruaat share kare
 nodes: c | a | Split
 captions: shared | shared | t or r
 pill: ok | ready
-step: 1. Saath chalo | cat aur car dono c se a tak ek raasta hain
-step: 2. Alag ho jao | t ek product hai aur r doosra product hai
+step: 1. Saath chalo | cat aur car dono c se a tak ek raasta hain | focus: 1
+step: 2. Alag ho jao | t ek product hai aur r doosra product hai | focus: 1
+step: 3. c | Yeh node c hai. Picture mein iska kaam shared hai. | focus: 0
+step: 4. Split | Yeh node Split hai. Picture mein iska kaam t or r hai. | focus: 2
 :::
 
 ### 1.1 One child per letter
+
+:::steps
+title: One child per letter
+subtitle: Jaise One child per letter ko chhote example se trace karo
+nodes: TrieNode | TrieNode[] next = new TrieNo | boolean end | null
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. TrieNode | ke paas do cheezein hain. | focus: 0
+step: 2. TrieNode[] next = new TrieNo | Array ki har jagah shuru mein hai. | focus: 1
+step: 3. boolean end | ka matlab hai us letter ka bachcha abhi bana hi nahi. | focus: 2
+step: 4. null | Jab pehli baar woh letter aata hai, code karke us jagah rakh deta hai. | focus: 3
+:::
 
 `TrieNode` ke paas do cheezein hain. `TrieNode[] next = new TrieNode[26]` aur `boolean end`. Array ki har jagah shuru mein `null` hai. `null` ka matlab hai us letter ka bachcha abhi bana hi nahi. Jab pehli baar woh letter aata hai, code `new TrieNode()` karke us jagah rakh deta hai.
 
@@ -74,11 +88,24 @@ subtitle: Jaise Flipkart poora naam aur prefix alag dekhe
 nodes: Path | End | Suggest
 captions: letters | mark | prefix
 pill: ok | ready
-step: 1. Poora word | cat pe end mark true hai, isliye search true hai
-step: 2. Sirf prefix | ca ka path hai par end false hai, starts phir bhi true hai
+step: 1. Poora word | cat pe end mark true hai, isliye search true hai | focus: 0
+step: 2. Sirf prefix | ca ka path hai par end false hai, starts phir bhi true hai | focus: 1
+step: 3. Suggest | Yeh node Suggest hai. Picture mein iska kaam prefix hai. | focus: 2
 :::
 
 ### 2.1 The word must end
+
+:::steps
+title: The word must end
+subtitle: Jaise The word must end ko chhote example se trace karo
+nodes: search | cur.next[c] | false | cur.end
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. search | Walk insert jaisi hai, farq yeh hai ki missing child pe naya node nahi banta. | focus: 0
+step: 2. cur.next[c] | null ho to method turant return karti hai. | focus: 1
+step: 3. false | Word ka woh letter tree mein hai hi nahi. | focus: 2
+step: 4. cur.end | Agar har letter mil gaya, to loop khatam hoti hai aur method return karti hai. | focus: 3
+:::
 
 `search` poora word maangta hai. Walk insert jaisi hai, farq yeh hai ki missing child pe naya node nahi banta. `cur.next[c]` null ho to method turant `false` return karti hai. Word ka woh letter tree mein hai hi nahi.
 
@@ -171,11 +198,24 @@ subtitle: Jaise Flipkart prefix ke neeche products gine
 nodes: ca | d | z
 captions: two | one | none
 pill: ok | ready
-step: 1. ca ke neeche | cat aur car milte hain, ginti 2 hai
-step: 2. Missing letter | z ka koi product nahi, ginti 0 hai
+step: 1. ca ke neeche | cat aur car milte hain, ginti 2 hai | focus: 0
+step: 2. Missing letter | z ka koi product nahi, ginti 0 hai | focus: 2
+step: 3. d | Yeh node d hai. Picture mein iska kaam one hai. | focus: 1
 :::
 
 ### 3.1 Walk to the prefix
+
+:::steps
+title: Walk to the prefix
+subtitle: Jaise Walk to the prefix ko chhote example se trace karo
+nodes: cat | car | dog | c
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. cat | Doosri file teen words daalti hai: , , . | focus: 0
+step: 2. car | Ab tree mein do branches hain. | focus: 1
+step: 3. dog | Root ke do bachche hain, index pe aur index pe . | focus: 2
+step: 4. c | pehle prefix ke letters pe chalti hai, ginti se pehle. | focus: 3
+:::
 
 Doosri file teen words daalti hai: `cat`, `car`, `dog`. Ab tree mein do branches hain. `c` wali branch pe `cat` aur `car`. `d` wali branch pe `dog`. Root ke do bachche hain, index `2` pe `c` aur index `3` pe `d`.
 
@@ -188,6 +228,18 @@ Doosri file teen words daalti hai: `cat`, `car`, `dog`. Ab tree mein do branches
 Agar prefix `cat` ho, to walk `t` tak jaayegi. `t` ka end true hai aur uske neeche koi aur word nahi. Count `1` hoga. Demo yeh prefix print nahi karta. `ca`, `d`, aur `z` print hote hain. Unki values `2`, `1`, aur `0` hain.
 
 ### 3.2 Count end marks below
+
+:::steps
+title: Count end marks below
+subtitle: Jaise Count end marks below ko chhote example se trace karo
+nodes: countEnds | 0 | n.end | 1
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. countEnds | Warna shuruaat se hoti hai. | focus: 0
+step: 2. 0 | End true ho to , false ho to . | focus: 1
+step: 3. n.end | Phir har child pe judta hai. | focus: 2
+step: 4. 1 | Null child dekar wapas aa jaata hai. | focus: 3
+:::
 
 `countEnds` recursion hai. Argument null ho to `0`. Warna shuruaat `n.end` se hoti hai. End true ho to `1`, false ho to `0`. Phir har child pe `countEnds` judta hai. `for (TNode2 child : n.next)` saare `26` slots dekhta hai. Null child `0` dekar wapas aa jaata hai. Asli nodes apna end aur apne bachche jodte hain.
 

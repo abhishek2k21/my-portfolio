@@ -28,12 +28,24 @@ subtitle: Jaise Swiggy menu mein ek dish ki row likhe
 nodes: CREATE | INSERT | Row
 captions: shape | values | stored
 pill: ok | 3 rows
-step: 1. Shape | id, name, price, city
-step: 2. Values | Dosa, Idli, Chai
-step: 3. Missing city | Idli ki city NULL hai
+step: 1. Shape | id, name, price, city | focus: 0
+step: 2. Values | Dosa, Idli, Chai | focus: 1
+step: 3. Missing city | Idli ki city NULL hai | focus: 2
 :::
 
 ### 1.1 Shape first
+
+:::steps
+title: Shape first
+subtitle: Jaise Shape first ko chhote example se trace karo
+nodes: CREATE TABLE | id INT PRIMARY KEY | name TEXT NOT NULL | price INT NOT NULL
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. CREATE TABLE | columns, types, aur rules likhta hai. | focus: 0
+step: 2. id INT PRIMARY KEY | har id ko alag aur zaroori banata hai. | focus: 1
+step: 3. name TEXT NOT NULL | city ko optional chhodta hai, isliye NULL ja sakta hai. | focus: 2
+step: 4. price INT NOT NULL | String literal single quote mein hota hai: . | focus: 3
+:::
 
 `CREATE TABLE` columns, types, aur rules likhta hai. `id INT PRIMARY KEY` har id ko alag aur zaroori banata hai. `name TEXT NOT NULL` khaali naam rokta hai. `price INT NOT NULL` price maangta hai. `city TEXT` city ko optional chhodta hai, isliye NULL ja sakta hai.
 
@@ -124,12 +136,25 @@ subtitle: Jaise Zomato price ko rupees ke heading se dikhaye
 nodes: price | AS | rupees
 captions: column | alias | heading
 pill: ok | same 80
-step: 1. Column | price ki value 80 hai
-step: 2. AS | Heading rupees ban jaati hai
-step: 3. Table | Disk pe column ab bhi price hai
+step: 1. Column | price ki value 80 hai | focus: 0
+step: 2. AS | Heading rupees ban jaati hai | focus: 1
+step: 3. Table | Disk pe column ab bhi price hai | focus: 0
+step: 4. rupees | Yeh node rupees hai. Picture mein iska kaam heading hai. | focus: 2
 :::
 
 ### 2.1 A list, not a star
+
+:::steps
+title: A list, not a star
+subtitle: Jaise A list, not a star ko chhote example se trace karo
+nodes: SELECT name, price | SELECT * | WHERE id = 1 | WHERE
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. SELECT name, price | sirf woh do columns laata hai. | focus: 0
+step: 2. SELECT * | Star lesson mein dekhne ke liye theek hai. | focus: 1
+step: 3. WHERE id = 1 | Service mein naam likho, taaki naya column aapke column number ko na khiska de. | focus: 2
+step: 4. WHERE | Agle chapter mein gehra hoga. | focus: 3
+:::
 
 `SELECT name, price` sirf woh do columns laata hai. `SELECT *` sab laata hai. Star lesson mein dekhne ke liye theek hai. Service mein naam likho, taaki naya column aapke column number ko na khiska de. `WHERE id = 1` sirf ek row rakhta hai. Agle chapter mein `WHERE` gehra hoga. Yahan barabar wala test kaafi hai.
 
@@ -177,12 +202,25 @@ subtitle: Jaise PhonePe sirf ek payment id ka amount badle
 nodes: WHERE id=1 | price 90 | other rows
 captions: filter | new value | untouched
 pill: warn | no WHERE
-step: 1. With WHERE | Sirf id 1 ki price 90
-step: 2. No match | id 99 kuch nahi badalta
-step: 3. No WHERE | Har price 10 ho jaati hai
+step: 1. With WHERE | Sirf id 1 ki price 90 | focus: 1
+step: 2. No match | id 99 kuch nahi badalta | focus: 1
+step: 3. No WHERE | Har price 10 ho jaati hai | focus: 2
+step: 4. WHERE id=1 | Yeh node WHERE id=1 hai. Picture mein iska kaam filter hai. | focus: 0
 :::
 
 ### 3.1 A precise update
+
+:::steps
+title: A precise update
+subtitle: Jaise A precise update ko chhote example se trace karo
+nodes: UPDATE dish SET price = 90 W | SET | WHERE | AND
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. UPDATE dish SET price = 90 W | Yeh assignment hai, comparison nahi. | focus: 0
+step: 2. SET | ka matlab "90 kar do" hai, "check karo 90 hai" nahi. | focus: 1
+step: 3. WHERE | Agar kisi row se na miley, statement chup chaap 0 rows badalti hai. | focus: 2
+step: 4. AND | Id 99 pe update ke baad id 1 ki price 80 hi rehti hai. | focus: 3
+:::
 
 `UPDATE dish SET price = 90 WHERE id = 1` sirf id 1 ko chhuta hai. `SET` nayi value hai. `WHERE` kaun si rows. Dono ke beech `AND` nahi aata. Yeh assignment hai, comparison nahi. `SET price = 90` ka matlab "90 kar do" hai, "check karo 90 hai" nahi.
 
@@ -257,12 +295,25 @@ subtitle: Jaise Zomato ek dish hataye aur menu table rakhe
 nodes: DELETE | empty | DROP
 captions: one row | zero rows | no table
 pill: bad | shape gone
-step: 1. DELETE WHERE | Sirf id 3 jaati hai
-step: 2. DELETE all | Rows 0, table rehti hai
-step: 3. DROP | Catalog mein table nahi bachti
+step: 1. DELETE WHERE | Sirf id 3 jaati hai | focus: 0
+step: 2. DELETE all | Rows 0, table rehti hai | focus: 0
+step: 3. DROP | Catalog mein table nahi bachti | focus: 2
+step: 4. empty | Yeh node empty hai. Picture mein iska kaam zero rows hai. | focus: 1
 :::
 
 ### 4.1 Delete is a row filter
+
+:::steps
+title: Delete is a row filter
+subtitle: Jaise Delete is a row filter ko chhote example se trace karo
+nodes: DELETE FROM dish WHERE id =  | DELETE | UPDATE ... SET city = NULL | WHERE
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. DELETE FROM dish WHERE id = | Dosa aur Idli rehte hain. | focus: 0
+step: 2. DELETE | ka koi column list nahi hota. | focus: 1
+step: 3. UPDATE ... SET city = NULL | Ek column khali karna hai, delete nahi. | focus: 2
+step: 4. WHERE | Bina ke har row hata deta hai. | focus: 3
+:::
 
 `DELETE FROM dish WHERE id = 3` sirf Chai hatati hai. Dosa aur Idli rehte hain. `DELETE` ka koi column list nahi hota. Poori row jaati hai. Ek column khali karna `UPDATE ... SET city = NULL` hai, delete nahi.
 
@@ -353,18 +404,42 @@ subtitle: Jaise Myntra ek sku likhe, price badle, phir hataye
 nodes: INSERT 500 | UPDATE 450 | DELETE
 captions: created | priced | gone
 pill: ok | final one row
-step: 1. Insert | Kurta 500 se shuru
-step: 2. Update | Id 1 ab 450
-step: 3. Delete | Id 2 hat gayi, id 1 bachi
+step: 1. Insert | Kurta 500 se shuru | focus: 0
+step: 2. Update | Id 1 ab 450 | focus: 1
+step: 3. Delete | Id 2 hat gayi, id 1 bachi | focus: 2
 :::
 
 ### 5.1 Before and after on paper
+
+:::steps
+title: Before and after on paper
+subtitle: Jaise Before and after on paper ko chhote example se trace karo
+nodes: id | Before | and | after
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. id | Shuru ki table khali hai. | focus: 0
+step: 2. Before | Insert ke baad do rows: Kurta 500, Shirt 700. | focus: 1
+step: 3. and | Update id 1 ko 450 karta hai. | focus: 2
+step: 4. after | Aakhri table mein sirf Kurta 450 hai. | focus: 3
+:::
 
 Shuru ki table khali hai. Insert ke baad do rows: Kurta 500, Shirt 700. Update id 1 ko 450 karta hai. Shirt 700 rehti hai. Delete id 2 hatata hai. Aakhri table mein sirf Kurta 450 hai. Har verb ke baad poori table likho. Output sirf ant dikhata hai. Beech ki state aapki zimmedari hai, taaki aap sirf last line yaad na kar lo.
 
 `id` primary key hai, isliye update aur delete usi se chunte hain. Naam se update karna tab khatarnak hai jab do rows ka naam milta ho. Dono badal jayengi. Key se chunna ek row ka wada hai, jab tak key sach mein unique ho.
 
 ### 5.2 What this chapter did not do
+
+:::steps
+title: What this chapter did not do
+subtitle: Jaise What this chapter did not do ko chhote example se trace karo
+nodes: WHERE | = | AND | LIKE
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. WHERE | , , aur agle chapter mein hain. | focus: 0
+step: 2. = | do tables ko baad mein jodta hai. | focus: 1
+step: 3. AND | Ek do tables ko SQLite mein seedha nahi jodta us tarah jaise kuch engines dete hain. | focus: 2
+step: 4. LIKE | Jab do tables badalni hon, pehle select se ids nikaalo, phir update karo, aur transaction mein rakho. | focus: 3
+:::
 
 Yahan `WHERE` sirf `=` hai. `AND`, `LIKE`, aur `IS NULL` agle chapter mein hain. `JOIN` do tables ko baad mein jodta hai. Ek `UPDATE` do tables ko SQLite mein seedha nahi jodta us tarah jaise kuch engines `UPDATE ... FROM` dete hain. Jab do tables badalni hon, pehle select se ids nikaalo, phir update karo, aur transaction mein rakho.
 

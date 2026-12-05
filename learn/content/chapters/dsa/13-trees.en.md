@@ -34,11 +34,24 @@ subtitle: Like Amazon, a category sits at the root with a left and a right
 nodes: Root | Left | Right
 captions: top category | one branch | other branch
 pill: ok | tree
-step: 1. Root | The top category has no parent
-step: 2. Two children | Each side holds a category or is null
+step: 1. Root | The top category has no parent | focus: 0
+step: 2. Two children | Each side holds a category or is null | focus: 1
+step: 3. Right | This node is Right. Its role in the picture is other branch. | focus: 2
 :::
 
 ### 1.1 Root and children
+
+:::steps
+title: Root and children
+subtitle: Like a worked trace of Root and children
+nodes: TreeNode | value | left | right
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. TreeNode | In a binary tree every node has one value, and at most two children: left and right. | focus: 0
+step: 2. value | That limit is what the word binary means here. | focus: 1
+step: 3. left | Three children are not allowed in this shape. | focus: 2
+step: 4. right | Zero children are allowed too. | focus: 3
+:::
 
 In a binary tree every node has one value, and at most two children: left and right. That limit is what the word binary means here. Three children are not allowed in this shape. One child is allowed. Zero children are allowed too. A node with zero children can be called a leaf. In this tree, 4 is a leaf, and 3 is a leaf as well.
 
@@ -88,11 +101,24 @@ subtitle: Like Amazon, one whole branch is finished first
 nodes: Category | Left branch | Right branch
 captions: current | finish this | then the other
 pill: ok | order
-step: 1. Preorder | Write the category, then the left branch, then the right branch
-step: 2. Inorder | Finish the left branch, then write the category, then the right branch
+step: 1. Preorder | Write the category, then the left branch, then the right branch | focus: 0
+step: 2. Inorder | Finish the left branch, then write the category, then the right branch | focus: 1
+step: 3. Right branch | This node is Right branch. Its role in the picture is then the other. | focus: 2
 :::
 
 ### 2.1 Preorder
+
+:::steps
+title: Preorder
+subtitle: Like a worked trace of Preorder
+nodes: pre | StringBuilder | pre(n.left, sb) | pre(n.right, sb)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. pre | Depth-first means you go down one path to the end, and you start the other path only after that end has arrived. | focus: 0
+step: 2. StringBuilder | Preorder has three steps. | focus: 1
+step: 3. pre(n.left, sb) | First write the value of the current node. | focus: 2
+step: 4. pre(n.right, sb) | Then the whole left part. | focus: 3
+:::
 
 Depth-first means you go down one path to the end, and you start the other path only after that end has arrived. Preorder has three steps. First write the value of the current node. Then the whole left part. Then the whole right part. The left part is finished only when the left and the right inside it are finished too.
 
@@ -184,11 +210,24 @@ subtitle: Like Amazon, every group on one level is shown together
 nodes: Root | Near | Deeper
 captions: first | children | next level
 pill: ok | queue
-step: 1. Queue | The category that entered the line first leaves first
-step: 2. Left then right | 2 is written before 3, and 4 waits behind them
+step: 1. Queue | The category that entered the line first leaves first | focus: 0
+step: 2. Left then right | 2 is written before 3, and 4 waits behind them | focus: 1
+step: 3. Deeper | This node is Deeper. Its role in the picture is next level. | focus: 2
 :::
 
 ### 3.1 A queue
+
+:::steps
+title: A queue
+subtitle: Like a worked trace of A queue
+nodes: ArrayDeque | add | addLast | removeFirst
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. ArrayDeque | Level order is not depth-first. | focus: 0
+step: 2. add | A level is the line of nodes that are the same number of steps away from the root. | focus: 1
+step: 3. addLast | The question is this: the near nodes first, then the far nodes, and inside one level from left to right. | focus: 2
+step: 4. removeFirst | Whoever entered the line first leaves first. | focus: 3
+:::
 
 Level order is not depth-first. It moves by level. A level is the line of nodes that are the same number of steps away from the root. Level 0 has only 1. Level 1 has 2 and 3. Level 2 has only 4. The question is this: the near nodes first, then the far nodes, and inside one level from left to right.
 
@@ -203,6 +242,18 @@ The depth-first methods did not need a separate queue, because the recursion cal
 A system like Amazon's could show a catalog the same way: the root category first, then the categories one step away, then the categories one step deeper. Nearby groups appear before deeper groups. That is a public level-order idea, not a private Amazon number.
 
 ### 3.2 Left then right
+
+:::steps
+title: Left then right
+subtitle: Like a worked trace of Left then right
+nodes: 1 2 3 4 | 1 3 2 4 | sb.length() > 0 | 1
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 1 2 3 4 | That is why 2 is printed before 3. | focus: 0
+step: 2. 1 3 2 4 | 4 is deeper, but it is attached behind 3 in the queue. | focus: 1
+step: 3. sb.length() > 0 | When 2 is processed, 3 is already standing in the line. | focus: 2
+step: 4. 1 | That is why 3 is printed before 4. | focus: 3
+:::
 
 Left first, right after. That is why 2 is printed before 3. 4 is deeper, but it is attached behind 3 in the queue. When 2 is processed, 3 is already standing in the line. 4 joins behind it. That is why 3 is printed before 4. Preorder was the other way around: 4 before 3, because the whole left lane finishes first there. Both walks are correct. They ask different questions.
 

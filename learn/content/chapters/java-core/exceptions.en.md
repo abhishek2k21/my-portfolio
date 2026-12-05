@@ -30,11 +30,24 @@ subtitle: Like Paytm throwing when a payment is larger than the balance
 nodes: balance | throw | catch
 captions: 100 left | not enough | app handles
 pill: warn | blocked
-step: 1. The amount is above the balance | take throws an exception
-step: 2. The app catches it | ok is skipped and blocked is shown
+step: 1. The amount is above the balance | take throws an exception | focus: 0
+step: 2. The app catches it | ok is skipped and blocked is shown | focus: 1
+step: 3. catch | This node is catch. Its role in the picture is app handles. | focus: 2
 :::
 
 ### 1.1 Not a normal return
+
+:::steps
+title: Not a normal return
+subtitle: Like a worked trace of Not a normal return
+nodes: take(100, 40) | take(100, 140) | -1 | throw
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. take(100, 40) | A normal return is the method's planned answer. | focus: 0
+step: 2. take(100, 140) | returns 60, because 40 can be taken out of 100. | focus: 1
+step: 3. -1 | Returning minus 40 would be the lie that the amount was taken. | focus: 2
+step: 4. throw | A caller can also forget some magic . | focus: 3
+:::
 
 A normal return is the method's planned answer. `take(100, 40)` returns 60, because 40 can be taken out of 100. `take(100, 140)` has no correct number. Returning minus 40 would be the lie that the amount was taken. A caller can also forget some magic `-1`. `throw` closes that path and sends an object upward.
 
@@ -99,11 +112,24 @@ subtitle: Like Paytm catching only the payment exception it expects
 nodes: try | catch | finally
 captions: risky lines | expected type | cleanup
 pill: warn | handled
-step: 1. try wraps the throw | Only the matching catch runs
-step: 2. finally runs on both paths | Close the resource and do not write an empty catch
+step: 1. try wraps the throw | Only the matching catch runs | focus: 0
+step: 2. finally runs on both paths | Close the resource and do not write an empty catch | focus: 2
+step: 3. catch | This node is catch. Its role in the picture is expected type. | focus: 1
 :::
 
 ### 2.1 catch the type you expect
+
+:::steps
+title: catch the type you expect
+subtitle: Like a worked trace of catch the type you expect
+nodes: try | catch | ex | getMessage()
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. try | wraps the lines from which an exception can arrive. | focus: 0
+step: 2. catch | The name, such as , is a variable for that object. | focus: 1
+step: 3. ex | On it you get and the name of the type. | focus: 2
+step: 4. getMessage() | The catch runs only when an exception of that type, or of a child type, arrives inside the try. | focus: 3
+:::
 
 `try` wraps the lines from which an exception can arrive. `catch` names that type. The name, such as `ex`, is a variable for that object. On it you get `getMessage()` and the name of the type. The catch runs only when an exception of that type, or of a child type, arrives inside the try. If no exception arrives, the catch is skipped.
 
@@ -187,11 +213,24 @@ subtitle: Like Paytm making a low balance a checked exception
 nodes: throw | throws | LowBalance
 captions: send now | method promise | custom type
 pill: warn | low
-step: 1. throw sends the object now | The rest of the method does not return
-step: 2. throws sits on the signature | main must catch it or the compile stops
+step: 1. throw sends the object now | The rest of the method does not return | focus: 0
+step: 2. throws sits on the signature | main must catch it or the compile stops | focus: 1
+step: 3. LowBalance | This node is LowBalance. Its role in the picture is custom type. | focus: 2
 :::
 
 ### 3.1 Unchecked
+
+:::steps
+title: Unchecked
+subtitle: Like a worked trace of Unchecked
+nodes: throw | throws | RuntimeException | IllegalArgumentException
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. throw | creates an exception and sends it now. | focus: 0
+step: 2. throws | is written on the method's signature and tells the caller that this method can throw that exception. | focus: 1
+step: 3. RuntimeException | The two spellings sit next to each other. | focus: 2
+step: 4. IllegalArgumentException | is the action of one line. | focus: 3
+:::
 
 `throw` creates an exception and sends it now. `throws` is written on the method's signature and tells the caller that this method can throw that exception. The two spellings sit next to each other. The work is different. `throw` is the action of one line. `throws` is a promise of the whole method.
 
@@ -204,6 +243,18 @@ Unchecked is used for a programmer's mistake or a broken precondition. A negativ
 Keep the message useful. `"not enough"` tells the reader which rule broke. `"error"` or `"exception"` is a useless message, because the type already says this is an exception. The word shown to the user can be different, such as `blocked`. The real message should stay in the log. This program chose `blocked` on the screen. In an interview you can say both layers: a stable line for the user, and the exception's message for the log.
 
 ### 3.2 Checked and a custom exception
+
+:::steps
+title: Checked and a custom exception
+subtitle: Like a worked trace of Checked and a custom exception
+nodes: Exception | RuntimeException | throws | LowBalance
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. Exception | A checked exception extends and does not extend . | focus: 0
+step: 2. RuntimeException | The compiler tells the caller: catch it, or write it in your . | focus: 1
+step: 3. throws | will not compile without a try, unless itself writes . | focus: 2
+step: 4. LowBalance | Expected output The first call prints , which is 50. | focus: 3
+:::
 
 A checked exception extends `Exception` and does not extend `RuntimeException`. The compiler tells the caller: catch it, or write it in your `throws`. `LowBalance` is that kind of class. `take` has `throws LowBalance` written on it. `main` will not compile without a try, unless `main` itself writes `throws LowBalance`.
 

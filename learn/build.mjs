@@ -172,8 +172,16 @@ function parseBlocks(markdown) {
         const key = match[1];
         const value = match[2].trim();
         if (key === "step") {
-          const [head, detail] = value.split("|").map((part) => part.trim());
-          steps.push({ title: head || "", line: detail || "" });
+          const parts = value.split("|").map((part) => part.trim());
+          const head = parts[0] || "";
+          const detail = parts[1] || "";
+          let focus = null;
+          if (parts.length > 2 && parts[2] !== "") {
+            const raw = parts[2].replace(/^focus:\s*/i, "");
+            const parsed = Number(raw);
+            if (Number.isInteger(parsed)) focus = parsed;
+          }
+          steps.push({ title: head, line: detail, focus });
         } else if (key === "nodes" || key === "captions") {
           fields[key] = value.split("|").map((part) => part.trim()).filter(Boolean);
         } else {
@@ -779,6 +787,27 @@ function validateVisuals(blocks) {
   return errors;
 }
 
+function validateDiagramFocus(blocks) {
+  const errors = [];
+  for (const block of blocks) {
+    if (block.type !== "steps") continue;
+    const label = block.title || "diagram";
+    const count = block.nodes.length;
+    const seen = new Set();
+    block.steps.forEach((step, index) => {
+      if (!Number.isInteger(step.focus) || step.focus < 0 || step.focus >= count) {
+        errors.push(`"${label}" step ${index + 1} focus is missing or out of range`);
+      } else {
+        seen.add(step.focus);
+      }
+    });
+    block.nodes.forEach((node, index) => {
+      if (!seen.has(index)) errors.push(`"${label}" node ${index} (${node}) is never focused`);
+    });
+  }
+  return errors;
+}
+
 function validateChapter(file, blocks, exercises, lang = "hi") {
   const errors = [];
   const need = ["introduction", "practice questions", "assignment", "q&a"];
@@ -821,6 +850,7 @@ function validateChapter(file, blocks, exercises, lang = "hi") {
   const prose = plainText(blocks.filter((block) => block.type !== "code"), { skipCompanyHi: lang === "en" });
   if (wordCount(prose) < 700) errors.push(`chapter is too short (${wordCount(prose)} words, need 700)`);
   errors.push(...validateVisuals(blocks));
+  errors.push(...validateDiagramFocus(blocks));
 
   blocks.forEach((block, index) => {
     if (block.type !== "code" || block.lang !== "sql") return;

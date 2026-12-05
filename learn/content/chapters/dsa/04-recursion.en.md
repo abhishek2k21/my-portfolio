@@ -32,14 +32,26 @@ subtitle: Like Amazon packing a smaller box inside a box and stopping at the bas
 nodes: Box 5 | Box 2 | Box 1
 captions: 5 times rest | smaller | stop
 pill: ok | base case
-step: 1. Outer box | Its number times the inner answer
-step: 2. Shrink | Each call opens one smaller box
-step: 3. Smallest box | Return 1, and make no further call
+step: 1. Outer box | Its number times the inner answer | focus: 0
+step: 2. Shrink | Each call opens one smaller box | focus: 1
+step: 3. Smallest box | Return 1, and make no further call | focus: 2
 :::
 
 The base case is the line that does not call again. It gives a direct answer. Without this line, recursion keeps asking the same question forever.
 
 ### 1.1 The stop
+
+:::steps
+title: The stop
+subtitle: Like a worked trace of The stop
+nodes: fact | if (n <= 1) return 1 | n | 1
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. fact | It is like telling a smaller cousin, "work out this slightly smaller sum and hand it back." That cousin says the same thing to an even smaller cousin. | focus: 0
+step: 2. if (n <= 1) return 1 | Someone has to say, "there is nothing smaller now, here is the answer." That cousin is the base case. | focus: 1
+step: 3. n | When is one or smaller, the method returns . | focus: 2
+step: 4. 1 | Stopping is the job of this line. | focus: 3
+:::
 
 It is like telling a smaller cousin, "work out this slightly smaller sum and hand it back." That cousin says the same thing to an even smaller cousin. Someone has to say, "there is nothing smaller now, here is the answer." That cousin is the base case. That cousin stops.
 
@@ -106,14 +118,26 @@ subtitle: Like Amazon keeping every open box waiting on a stack
 nodes: Frame 5 | Frame 3 | Frame 1
 captions: waits | waits | returns 1
 pill: warn | depth n
-step: 1. Outer wait | Frame 5 waits until 4 comes back
-step: 2. Middle | Each frame remembers its own n
-step: 3. Return | Multiply from the bottom back to the top
+step: 1. Outer wait | Frame 5 waits until 4 comes back | focus: 0
+step: 2. Middle | Each frame remembers its own n | focus: 1
+step: 3. Return | Multiply from the bottom back to the top | focus: 2
 :::
 
 Each call is a frame. The frame remembers its own `n`, and it also remembers what to do after the answer arrives. The pile of frames is the stack.
 
 ### 2.1 Each call waits
+
+:::steps
+title: Each call waits
+subtitle: Like a worked trace of Each call waits
+nodes: fact(5) | fact(4) | fact(1) | 1
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. fact(5) | cannot multiply until comes back. | focus: 0
+step: 2. fact(4) | This wait does not end until gives directly. | focus: 1
+step: 3. fact(1) | At that moment five frames are alive. | focus: 2
+step: 4. 1 | The top one, which was built first, still remembers . | focus: 3
+:::
 
 `fact(5)` cannot multiply until `fact(4)` comes back. It waits. `fact(4)` waits too. This wait does not end until `fact(1)` gives `1` directly. At that moment five frames are alive. The top one, which was built first, still remembers `5`. The bottom one is the base.
 
@@ -157,14 +181,26 @@ subtitle: Like Amazon peeling the last digit of a parcel id
 nodes: 123 | 12 | 0
 captions: plus 3 | plus 2 | base 0
 pill: ok | digit sum
-step: 1. Last digit | 3 from 123, and 12 remains
-step: 2. Inner folder | The smaller id brings back its sum
-step: 3. Empty id | The sum of 0 is 0, and there is no further call
+step: 1. Last digit | 3 from 123, and 12 remains | focus: 0
+step: 2. Inner folder | The smaller id brings back its sum | focus: 1
+step: 3. Empty id | The sum of 0 is 0, and there is no further call | focus: 2
 :::
 
 Digit sum is the same shape, with a different combine. Instead of multiply, it is the last digit plus the number that remains. The base is now `0`, because the answer of an empty sum is `0`.
 
 ### 3.1 Last digit
+
+:::steps
+title: Last digit
+subtitle: Like a worked trace of Last digit
+nodes: n % 10 | 123 % 10 | 3 | 9 % 10
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. n % 10 | In a decimal number the last digit is . | focus: 0
+step: 2. 123 % 10 | The remaining number is , integer division. | focus: 1
+step: 3. 3 | Java cuts off the fraction. | focus: 2
+step: 4. 9 % 10 | That is what we want here. | focus: 3
+:::
 
 In a decimal number the last digit is `n % 10`. `123 % 10` is `3`. `9 % 10` is `9`. The remaining number is `n / 10`, integer division. `123 / 10` is `12`. Java cuts off the fraction. That is what we want here. `3` has already been saved apart. It should not remain inside `12`.
 
@@ -175,6 +211,18 @@ In a decimal number the last digit is `n % 10`. `123 % 10` is `3`. `9 % 10` is `
 The nodes `123 | 12 | 0` are that peel. A system like Amazon could treat a parcel id the same way: take the last digit, and hand the smaller id to an inner folder. The folder does not redo the digit you already saved.
 
 ### 3.2 Trust the rest
+
+:::steps
+title: Trust the rest
+subtitle: Like a worked trace of Trust the rest
+nodes: sum(123) | 3 | 1 | 2
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. sum(123) | sees only in its own frame. | focus: 0
+step: 2. 3 | It trusts that will bring their sum back. | focus: 1
+step: 3. 1 | sees only and takes from . | focus: 2
+step: 4. 2 | On the way back: , then , then . | focus: 3
+:::
 
 `sum(123)` sees only `3` in its own frame. It leaves `1` and `2` to `sum(12)`. It trusts that `sum(12)` will bring their sum back. `sum(12)` sees only `2` and trusts `sum(1)`. `sum(1)` sees only `1` and takes `0` from `sum(0)`. On the way back: `1 + 0 = 1`, then `2 + 1 = 3`, then `3 + 3 = 6`. The first line of the program is `6`.
 

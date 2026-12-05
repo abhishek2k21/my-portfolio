@@ -102,8 +102,10 @@
 
     function show(next) {
       index = (next + steps.length) % steps.length;
+      var focus = steps[index].focus;
+      var on = typeof focus === "number" ? focus : index;
       nodes.forEach(function (node) {
-        node.classList.toggle("is-on", Number(node.getAttribute("data-node")) === index % nodes.length);
+        node.classList.toggle("is-on", Number(node.getAttribute("data-node")) === on);
       });
       if (title) title.textContent = steps[index].title || "";
       if (line) line.textContent = steps[index].line || "";

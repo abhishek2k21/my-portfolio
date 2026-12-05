@@ -30,11 +30,24 @@ subtitle: Jaise Amazon price wale rule ko lambda mein likhe
 nodes: Price | Lambda | Answer
 captions: 150 | rule | true
 pill: ok | one method
-step: 1. Rule chhota hai | Poori nayi class ke bina expression
-step: 2. Ek abstract method | Lambda usi method ki body hai
+step: 1. Rule chhota hai | Poori nayi class ke bina expression | focus: 0
+step: 2. Ek abstract method | Lambda usi method ki body hai | focus: 1
+step: 3. Answer | Yeh node Answer hai. Picture mein iska kaam true hai. | focus: 2
 :::
 
 ### 1.1 A tiny behaviour
+
+:::steps
+title: A tiny behaviour
+subtitle: Jaise A tiny behaviour ko chhote example se trace karo
+nodes: true | false | price -> price > 100 | price -> price - 10
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. true | Ek behaviour ek sawal ya ek badlav hai. | focus: 0
+step: 2. false | "Kya yeh price badi hai?" Ek sawal hai, jawab ya . | focus: 1
+step: 3. price -> price > 100 | "Is price mein se 10 hatao." Ek badlav hai, jawab naya number. | focus: 2
+step: 4. price -> price - 10 | "Is naam ko hello bolo." Ek badlav hai, jawab naya text. | focus: 3
+:::
 
 Ek behaviour ek sawal ya ek badlav hai. "Kya yeh price badi hai?" Ek sawal hai, jawab `true` ya `false`. "Is price mein se 10 hatao." Ek badlav hai, jawab naya number. "Is naam ko hello bolo." Ek badlav hai, jawab naya text. In teeno ko ek method mein likh sakte ho. Woh kaafi hai jab aap hi us method ko call karte ho.
 
@@ -68,11 +81,24 @@ subtitle: Jaise Amazon pehle costly pooche, phir das rupaye hataye
 nodes: Costly | Arrow | Ten off
 captions: test | -> | apply
 pill: ok | typed
-step: 1. 150 costly hai | test true deta hai
-step: 2. 50 se das hatao | apply 40 deta hai
+step: 1. 150 costly hai | test true deta hai | focus: 0
+step: 2. 50 se das hatao | apply 40 deta hai | focus: 1
+step: 3. Ten off | Yeh node Ten off hai. Picture mein iska kaam apply hai. | focus: 2
 :::
 
 ### 2.1 Parameters and arrow
+
+:::steps
+title: Parameters and arrow
+subtitle: Jaise Parameters and arrow ko chhote example se trace karo
+nodes: -> | price -> price > 100 | () -> "Hello" | (name) -> "Hello " + name
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. -> | Uske left pe parameter hain. | focus: 0
+step: 2. price -> price > 100 | Ek parameter ho aur type compiler ko pata ho, to bracket aur type dono chhod sakte ho: . | focus: 1
+step: 3. () -> "Hello" | Do parameter hon to bracket chahiye. | focus: 2
+step: 4. (name) -> "Hello " + name | Zero parameter ho to khaali bracket: . | focus: 3
+:::
 
 Arrow `->` hai. Uske left pe parameter hain. Uske right pe kaam hai. Ek parameter ho aur type compiler ko pata ho, to bracket aur type dono chhod sakte ho: `price -> price > 100`. Do parameter hon to bracket chahiye. Zero parameter ho to khaali bracket: `() -> "Hello"`. Sample mein greeting wale lambda pe bracket hain, `(name) -> "Hello " + name`, ek parameter ke saath bhi bracket sahi hain. Dono forms ek parameter pe chalte hain.
 
@@ -137,11 +163,24 @@ subtitle: Jaise Amazon greeting ko method ke naam se jode
 nodes: Name | Reference | Hello
 captions: Riya | ::hello | text
 pill: ok | same shape
-step: 1. Lambda greeting likhe | Hello aur naam judte hain
-step: 2. Reference wahi method hai | Shape mile to :: baithta hai
+step: 1. Lambda greeting likhe | Hello aur naam judte hain | focus: 2
+step: 2. Reference wahi method hai | Shape mile to :: baithta hai | focus: 1
+step: 3. Name | Yeh node Name hai. Picture mein iska kaam Riya hai. | focus: 0
 :::
 
 ### 3.1 Class::method
+
+:::steps
+title: Class::method
+subtitle: Jaise Class::method ko chhote example se trace karo
+nodes: GreeterDemo::hello | GreeterDemo | hello | (name) -> GreeterDemo.hello(
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. GreeterDemo::hello | Kabhi lambda sirf ek maujood method ko call karta hai, aur kuch nahi jodta. | focus: 0
+step: 2. GreeterDemo | Tab method reference chhota hota hai. | focus: 1
+step: 3. hello | ka matlab hai: class ka static method use karo. | focus: 2
+step: 4. (name) -> GreeterDemo.hello( | Reference us lambda ka seedha naam hai jab shapes milte hon. | focus: 3
+:::
 
 Kabhi lambda sirf ek maujood method ko call karta hai, aur kuch nahi jodta. Tab method reference chhota hota hai. `GreeterDemo::hello` ka matlab hai: `GreeterDemo` class ka static method `hello` use karo. Lambda `(name) -> GreeterDemo.hello(name)` wahi kaam karta. Reference us lambda ka seedha naam hai jab shapes milte hon.
 
@@ -152,6 +191,18 @@ Static method pe class ka naam aata hai, phir `::`, phir method ka naam. Object 
 Method reference tab padhta hai jab method ka naam khud behaviour bata de. `hello` greeting hai, isliye reference saaf hai. Jab lambda ke andar thodi aur likhai ho, jaise `"Hello " + name` ko upper case karna, tab reference chhota nahi padta. Lambda rakho. Chhota form tab lo jab woh zyada saaf ho, har jagah nahi.
 
 ### 3.2 Your own @FunctionalInterface
+
+:::steps
+title: Your own @FunctionalInterface
+subtitle: Jaise Your own @FunctionalInterface ko chhote example se trace karo
+nodes: Greeter | greet | @FunctionalInterface | greet("Abhishek")
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Greeter | Aap apna interface likh sakte ho. | focus: 0
+step: 2. greet | compiler se kehta hai: is interface mein abstract method ek hi rehna chahiye. | focus: 1
+step: 3. @FunctionalInterface | Aap kal ek doosra abstract method jod doge to yeh file compile nahi hogi. | focus: 2
+step: 4. greet("Abhishek") | Bina annotation ke doosra method compile ho sakta hai, aur phir lambda baithna band ho jayega, error ka sentence kam saaf hoga. | focus: 3
+:::
 
 Aap apna interface likh sakte ho. `Greeter` mein ek method hai, `greet`. `@FunctionalInterface` compiler se kehta hai: is interface mein abstract method ek hi rehna chahiye. Aap kal ek doosra abstract method jod doge to yeh file compile nahi hogi. Bina annotation ke doosra method compile ho sakta hai, aur phir lambda baithna band ho jayega, error ka sentence kam saaf hoga. Annotation woh galti turant dikhata hai.
 

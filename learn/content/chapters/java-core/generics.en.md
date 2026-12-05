@@ -30,11 +30,25 @@ subtitle: Like Amazon locking a box so it only holds books
 nodes: Box | Book | Count
 captions: T | String | Integer
 pill: ok | type safe
-step: 1. Box of books | The wrong kind of item stays out
-step: 2. Box of counts | An integer lives in a different box
+step: 1. Box of books | The wrong kind of item stays out | focus: 0
+step: 2. Box of counts | An integer lives in a different box | focus: 0
+step: 3. Book | This node is Book. Its role in the picture is String. | focus: 1
+step: 4. Count | This node is Count. Its role in the picture is Integer. | focus: 2
 :::
 
 ### 1.1 Raw types lose the type
+
+:::steps
+title: Raw types lose the type
+subtitle: Like a worked trace of Raw types lose the type
+nodes: Object | String | ClassCastException | Box
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. Object | Before generics, collections held . | focus: 0
+step: 2. String | You put a in, took an out, and cast it yourself. | focus: 1
+step: 3. ClassCastException | A wrong cast throws at runtime. | focus: 2
+step: 4. Box | The program had already compiled. | focus: 3
+:::
 
 Before generics, collections held `Object`. You put a `String` in, took an `Object` out, and cast it yourself. A correct cast runs. A wrong cast throws `ClassCastException` at runtime. The program had already compiled. It fell over on a customer request.
 
@@ -76,11 +90,24 @@ subtitle: Like Amazon receiving the value from the caller instead of building T
 nodes: Caller | Box | Field
 captions: value | T | final
 pill: ok | stored
-step: 1. The caller supplies the value | The string and the integer already exist
-step: 2. The box keeps a reference | new T() does not compile
+step: 1. The caller supplies the value | The string and the integer already exist | focus: 0
+step: 2. The box keeps a reference | new T() does not compile | focus: 1
+step: 3. Field | This node is Field. Its role in the picture is final. | focus: 2
 :::
 
 ### 2.1 Box of T
+
+:::steps
+title: Box of T
+subtitle: Like a worked trace of Box of T
+nodes: T | <T> | Box | String
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. T | Write after the class name and, inside the class, behaves as a type. | focus: 0
+step: 2. <T> | stores it, returns it, and does not know whether is or . | focus: 1
+step: 3. Box | Whoever writes will say which one. | focus: 2
+step: 4. String | The constructor receives . | focus: 3
+:::
 
 `T` is a type parameter. Write `<T>` after the class name and, inside the class, `T` behaves as a type. `Box` stores it, returns it, and does not know whether `T` is `String` or `Integer`. Whoever writes `new` will say which one.
 
@@ -153,11 +180,24 @@ subtitle: Like Amazon choosing the larger of two prices with a bound
 nodes: Left | Bound | Right
 captions: compare | extends | winner
 pill: ok | bounded
-step: 1. The bound opens compare | Only a Comparable type can enter
-step: 2. The larger result comes back | 8 and jdk are the winners
+step: 1. The bound opens compare | Only a Comparable type can enter | focus: 0
+step: 2. The larger result comes back | 8 and jdk are the winners | focus: 1
+step: 3. Right | This node is Right. Its role in the picture is winner. | focus: 2
 :::
 
 ### 3.1 extends Comparable
+
+:::steps
+title: extends Comparable
+subtitle: Like a worked trace of extends Comparable
+nodes: <T extends Comparable<T>> | T | Comparable | extends
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. <T extends Comparable<T>> | A bound puts a limit on the type parameter. | focus: 0
+step: 2. T | means: is a type that can be compared with its own kind. | focus: 1
+step: 3. Comparable | In a generic bound you still write , and you do not write . | focus: 2
+step: 4. extends | returns a negative number when the left side is smaller, zero when the two are equal, and a positive number when the left side is larger. | focus: 3
+:::
 
 A bound puts a limit on the type parameter. `<T extends Comparable<T>>` means: `T` is a type that can be compared with its own kind. `Comparable` is an interface. In a generic bound you still write `extends`, and you do not write `implements`. That is a spelling rule. `implements` will not compile here.
 
@@ -196,6 +236,18 @@ Without the bound, `compareTo` is not available on `T`. The compiler only knows 
 `compareTo` will fall over on `null`. `bigger` does not check for null. Ask the caller for non-null values, or write the check inside the method. Two card fees can be passed to this method as `Integer`. Two UPI ids that are text can take the `String` path. `"java"` and `"jdk"` are a small demo of that text comparison. A different case produces a different order, because `compareTo` looks at character codes.
 
 ### 3.2 A one-line note on wildcards
+
+:::steps
+title: A one-line note on wildcards
+subtitle: Like a worked trace of A one-line note on wildcards
+nodes: ? | List<?> | String | ? extends Number
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. ? | The wildcard means "some type, and I am not naming it." is a list whose item type is unknown. | focus: 0
+step: 2. List<?> | You can ask for the size. | focus: 1
+step: 3. String | You cannot put a in, because the compiler does not know whether is legal in that place. | focus: 2
+step: 4. ? extends Number | means the list is of some subtype of , such as or . | focus: 3
+:::
 
 The wildcard `?` means "some type, and I am not naming it." `List<?>` is a list whose item type is unknown. You can ask for the size. You cannot put a `String` in, because the compiler does not know whether `String` is legal in that place.
 
