@@ -1,0 +1,340 @@
+---
+title: Normalization
+slug: normalization
+section: sql
+description: Anomalies, 1NF, 2NF, 3NF, BCNF, aur denormalize kab karte hain.
+tags: [sql, normalization, 3nf, bcnf, anomaly]
+---
+
+## Introduction
+
+Normalization ka matlab hai ek fact ko ek jagah rakhna. Jab fact do rows pe copy ho, update ek copy ko badal kar doosri ko chhod sakta hai. Insert us fact ko tab tak nahi likh sakta jab tak koi student na aa jaye. Delete signup ke saath instructor ka phone bhi mita sakta hai. In teen ko anomalies kehte hain: update, insert, aur delete.
+
+Is chapter mein paanch sawal hain. Registration table anomalies kaise dikhati hai? 1NF (first normal form) atomic cell kyun maangta hai, aur `Rahul, Neha` do rows kyun bante hain? 2NF (second normal form) partial dependency ko composite key pe kyun rokta hai? 3NF (third normal form) transitive phone ko kyun alag karta hai, aur BCNF (Boyce-Codd normal form) ek chhoti kahani mein kahan alag hai? Denormalize kab padhai tez karta hai, aur view stored copy kyun nahi hai?
+
+Scripts SQLite pe chalti hain. `8888` aur `9999` lesson digits hain, asli phone nahi. Join [Joins](../joins/) mein gehra hai. Foreign key [Keys & Constraints](../keys-constraints/) mein hai. View [Views & Stored Procedures](../views-stored-procedures/) mein hai.
+
+## 1. Insert, update, and delete anomalies
+
+:::company
+name: LinkedIn
+hi: Ek system jaise LinkedIn student, course, instructor, aur phone ek hi row mein rakh sakta hai, aur phone do baar likh sakta hai. Yeh LinkedIn ka schema nahi hai.
+en: A system like LinkedIn could store student, course, instructor, and phone on one row, and store the phone twice. This is not LinkedIn's schema.
+:::
+
+:::steps
+title: One fact, two copies
+subtitle: Jaise LinkedIn Meera ka phone do signup rows pe likhe
+nodes: two phones | update | delete
+captions: copy | drift | gone
+pill: bad | copied
+step: 1. Update | Ek copy badlo, doosri purani reh jaati hai
+step: 2. Insert | Kabir bina student ke row nahi paata
+step: 3. Delete | Asha ki Java row ke saath phone bhi jaata hai
+:::
+
+### 1.1 The registration table
+
+Table `reg` ki key `(student, course)` hai. Ek student ek course mein ek baar hai. Columns instructor aur phone bhi usi row pe hain. Insert order SQL, SQL, Java hai. `ORDER BY course, student` Java ko pehle lata hai, kyunki J, S se pehle aata hai, aur SQL ke andar Asha, Rahul se pehle aata hai. Output wahi order hai.
+
+```sql
+CREATE TABLE reg (
+  student TEXT NOT NULL,
+  course TEXT NOT NULL,
+  instructor TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  PRIMARY KEY (student, course)
+);
+INSERT INTO reg VALUES
+  ('Asha','SQL','Meera','9999'),
+  ('Rahul','SQL','Meera','9999'),
+  ('Asha','Java','Kabir','8888');
+SELECT student, course, instructor, phone FROM reg ORDER BY course, student;
+```
+
+**Expected output**
+
+```output
+student|course|instructor|phone
+Asha|Java|Kabir|8888
+Asha|SQL|Meera|9999
+Rahul|SQL|Meera|9999
+```
+
+Meera ka phone `9999` do rows pe hai: Asha/SQL aur Rahul/SQL. Kabir ka phone `8888` ek row pe hai: Asha/Java. Yeh lesson digits hain. Teen facts hain: Asha SQL padhti hai, Rahul SQL padhta hai, Asha Java padhti hai. Instructor aur phone un facts ke saath chipak gaye hain.
+
+### 1.2 Three ways the copy breaks
+
+Update anomaly: Meera ka phone ek fact hai, do copies mein pada hai. Ek copy badal do aur doosri mat badalna. Do SQL rows Meera ke baare mein alag bolengi. Table jhoot bolne lagegi, error ke bina.
+
+Insert anomaly: Kabir ko tab tak row nahi milti jab tak koi student Java mein na aa jaye. Primary key student aur course dono maangti hai. Instructor akela is table mein ghar nahi hai. Naya instructor, bina class ke, likha hi nahi ja sakta.
+
+Delete anomaly: Asha ki Java row akeli Kabir ko jaanti hai. Woh signup delete karo aur Kabir ka phone bhi mit jaata hai. Aapne enrollment hatayi thi, instructor ka number nahi. Teen anomalies isi ek table se nikalte hain.
+
+```java PhoneCopies.java run
+public class PhoneCopies {
+    public static void main(String[] args) {
+        // Meera's lesson phone is stored on two reg rows before the split
+        int copies = 2;
+        System.out.println("phone");
+        System.out.println(copies);
+    }
+}
+```
+
+**Expected output**
+
+```output
+phone
+2
+```
+
+## 2. First normal form
+
+:::company
+name: Google
+hi: Ek system jaise Google ek cell mein do naam Rahul, Neha rakh sakta hai, jo 1NF todta hai kyunki cell atomic nahi rehta. Yeh Google ka sheet nahi hai.
+en: A system like Google could store two names in one cell as Rahul, Neha, which breaks 1NF because the cell is not atomic. This is not Google's sheet.
+:::
+
+:::steps
+title: One cell, one value
+subtitle: Jaise Google ek cell ko do students mein na baante
+nodes: Rahul, Neha | two rows | one value
+captions: list | split | atomic
+pill: warn | 1NF
+step: 1. Cell | Rahul, Neha do log hain, ek value nahi
+step: 2. Rows | Har student ki apni row
+step: 3. reg | Upar wali table pehle se 1NF mein hai
+:::
+
+### 2.1 Atomic cells
+
+1NF ka matlab hai har cell atomic ho, aur repeating group na ho. Atomic ka matlab yahan yeh hai ki cell ek value hai, list nahi. Sawal "Rahul ki row kahan hai" equality se milna chahiye. Repeating group ka matlab hai ek hi tarah ki kai values ek cell mein, ya `phone1`, `phone2` jaise columns. Dono 1NF todte hain.
+
+Cell `Rahul, Neha` do students hain. Use do rows banana padta hai: ek Rahul ke course ki, ek Neha ke course ki. Comma se juda hua naam ek student nahi hai. Phone `9999` ek value hai, chahe usme chaar digits hon. Digits ka hona list nahi hai. Do naam list hain.
+
+### 2.2 The script is already one value per cell
+
+Upar wali `reg` 1NF mein hai. Har cell ek student, ek course, ek instructor, ya ek phone hai. `Rahul, Neha` us script mein nahi hai. 1NF todne wala example alag hai, shabdon mein. Script 2NF aur 3NF todti hai, jo agle sections hain. Normal forms seedhi seedhi nahi chadhte: 1NF theek ho sakta hai aur 2NF phir bhi toota ho sakta hai. Is table ke saath wahi hua hai.
+
+`ORDER BY` ne teen alag rows dikhayi hain. Koi cell do logon ka naam nahi chhupa raha. Anomaly copy ki wajah se hai, list ki wajah se nahi. Dono problems ko ek naam mat do.
+
+## 3. Second normal form
+
+:::company
+name: Netflix
+hi: Ek system jaise Netflix signup ko viewer aur title se key kare, jabki host sirf title pe depend kare. Yeh partial dependency hai. Yeh Netflix ka table nahi hai.
+en: A system like Netflix could key a signup by viewer and title while the host depends only on the title. That is a partial dependency. This is not Netflix's table.
+:::
+
+:::steps
+title: The key is two columns
+subtitle: Jaise Netflix host ko title se jaane, viewer se nahi
+nodes: student | course | instructor
+captions: part | part | only course
+pill: warn | 2NF
+step: 1. Whole key | Student aur course milkar row pakadte hain
+step: 2. Part | Course akela instructor bata deta hai
+step: 3. Split | Course alag table, enroll alag table
+:::
+
+### 3.1 Partial dependency
+
+2NF tab sawal hai jab primary key composite ho, yaani do ya zyada columns. Yahan key `(student, course)` hai. Partial dependency ka matlab hai koi non-key column key ke sirf ek hisse pe depend kare, poori key pe nahi. Instructor course pe depend karta hai. Student ka naam jaane bina course SQL ka instructor Meera hai, aur course Java ka instructor Kabir hai. Is lesson mein yahi rule hai.
+
+Asha ke do courses hain, do instructors hain. Student akela instructor nahi bataata. Course akela bataata hai. Isliye instructor poori key pe nahi, key ke ek hisse pe hai. Yeh 2NF todta hai. 2NF kehta hai har non-key column poori key pe depend kare.
+
+### 3.2 The shape of the fix, before the phone
+
+Fix ka pehla tukda: `course(name, instructor)` aur `enroll(student, course)`. SQL ka instructor ek baar course row pe likha jaata hai. Asha aur Rahul sirf enroll mein aate hain. Instructor ki copy har student pe nahi hoti.
+
+Phone abhi bhi galat jagah hai agar woh course pe chipka rahe, kyunki phone instructor pe depend karta hai, course pe seedha nahi. Woh 3NF hai, agla section. 2NF sirf itna kehta hai ki instructor ko course ke saath rakho, student ke saath repeat mat karo. Teen tables ka script agle section mein hai, phone ke saath.
+
+## 4. Third normal form and BCNF
+
+:::company
+name: Zomato
+hi: Ek system jaise Zomato phone ko instructor pe latka sakta hai, course pe seedha nahi. Yeh transitive dependency hai. Yeh Zomato ka class table nahi hai.
+en: A system like Zomato could hang the phone off the instructor rather than off the course. That is a transitive dependency. This is not Zomato's class table.
+:::
+
+:::steps
+title: Phone follows the instructor
+subtitle: Jaise Zomato phone ko instructor ki ek row pe rakhe
+nodes: key | instructor | phone
+captions: enroll | course | once
+pill: ok | one phone
+step: 1. Transitive | Key instructor batati hai, instructor phone
+step: 2. Split | instructor table phone ek baar rakhti hai
+step: 3. JOIN | Wahi teen facts wapas dikhte hain
+:::
+
+### 4.1 Transitive dependency, then the same three facts
+
+3NF ka matlab hai transitive dependency na ho. Transitive ka matlab hai A, B ko bataye aur B, C ko bataye, isliye A, C ko bhi bata de, lekin C seedha A pe na ho. Yahan `(student, course)` instructor batata hai, aur instructor phone batata hai. Phone key pe seedha nahi hai. Woh instructor pe hai. Meera ka phone do enrollment rows pe isliye do baar pada, kyunki Meera do students ko SQL padhati hai.
+
+3NF kehta hai non-key column key pe depend kare, poori key pe, aur sirf key pe. Phone instructor pe depend karta hai, jo khud non-key hai is galat table mein. Fix: `instructor(name, phone)`, `course(name, instructor)`, `enroll(student, course)`. Phone ek baar hai. Foreign key course ko instructor se, aur enroll ko course se, jodti hai. `PRAGMA foreign_keys = ON` un joins ko rule banata hai.
+
+```sql
+PRAGMA foreign_keys = ON;
+CREATE TABLE instructor (name TEXT PRIMARY KEY, phone TEXT NOT NULL);
+CREATE TABLE course (
+  name TEXT PRIMARY KEY,
+  instructor TEXT NOT NULL REFERENCES instructor(name)
+);
+CREATE TABLE enroll (
+  student TEXT NOT NULL,
+  course TEXT NOT NULL,
+  PRIMARY KEY (student, course),
+  FOREIGN KEY (course) REFERENCES course(name)
+);
+INSERT INTO instructor VALUES ('Meera','9999'),('Kabir','8888');
+INSERT INTO course VALUES ('SQL','Meera'),('Java','Kabir');
+INSERT INTO enroll VALUES ('Asha','SQL'),('Rahul','SQL'),('Asha','Java');
+SELECT e.student, e.course, c.instructor, i.phone
+FROM enroll e
+JOIN course c ON c.name = e.course
+JOIN instructor i ON i.name = c.instructor
+ORDER BY e.course, e.student;
+```
+
+**Expected output**
+
+```output
+student|course|instructor|phone
+Asha|Java|Kabir|8888
+Asha|SQL|Meera|9999
+Rahul|SQL|Meera|9999
+```
+
+Wahi teen facts hain. Phone store ek baar hua, `instructor` mein. `JOIN` use wapas teen rows pe dikhata hai. Meera ka phone badalna ab ek `UPDATE` hai, instructor row pe. Asha ki Java enrollment delete karne se Kabir ki row nahi mit-ti. Kabir ko insert karne ke liye student ki zaroorat nahi. Teen anomalies band ho gayi. [Joins](../joins/) isi `JOIN` ko alag se padhate hain.
+
+### 4.2 A short BCNF story
+
+BCNF kehta hai har determinant candidate key ho. Determinant ka matlab hai jo column doosre column ko pakka kar de. Candidate key ka matlab hai columns ka sabse chhota set jo ek row pehchaan le.
+
+Chhoti kahani: table mein student, subject, teacher hain. Har subject ka ek teacher hai, aur har teacher ek subject padhata hai. Ek student ke kai subjects ho sakte hain, isliye kai rows. Candidate keys do hain: `(student, subject)` aur `(student, teacher)`. Dono pairs row pakadte hain, kyunki subject aur teacher ek doosre ko fix karte hain.
+
+Teacher, subject ko fix karta hai. Teacher candidate key nahi hai, kyunki do students ka teacher same ho sakta hai. Teacher akela row nahi pehchanta. BCNF toota. 3NF yahan maan sakta hai, kyunki subject ek candidate key ka hissa hai. 3NF determinant ko key ka hissa fix karne deta hai. BCNF nahi deta. Fix: teacher aur subject ki chhoti table, aur student unme se ek ki taraf point kare. Kahani itni hi hai. Iska alag script nahi hai.
+
+## 5. Denormalization
+
+:::company
+name: Flipkart
+hi: Ek system jaise Flipkart report ke liye ek stored total rakh sakta hai jab join dheema ho, aur us copy ko refresh karna pade. Yeh Flipkart ka warehouse nahi hai.
+en: A system like Flipkart could keep a stored total for a report when the join is too slow, and that copy must be refreshed. This is not Flipkart's warehouse.
+:::
+
+:::steps
+title: A copy you must refresh
+subtitle: Jaise Flipkart join dheema ho to total store kare
+nodes: join | summary | refresh
+captions: once | faster read | stale risk
+pill: warn | copy
+step: 1. Careful store | Phone ek instructor row pe hai
+step: 2. Summary | Report total ko table mein rakh sakti hai
+step: 3. View | View stored copy nahi, query hai
+:::
+
+### 5.1 Faster reads, stale copies
+
+Teen tables careful store hain. Is chapter ki teen rows pe join dheema nahi hai. Is script ko slow report mat samajhna. Jab asli report ka join bahut dheema ho, tab denormalize sochte hain. Denormalize ka matlab hai jaan kar copy rakhna. Summary table course, instructor, phone, aur student count rakh sakti hai. Padhai join chhod kar tez ho sakti hai. Meera ka phone badle aur summary refresh na ho, to copy purani reh jaati hai. Refresh tumhara kaam hai.
+
+Tradeoff seedha hai. Likhai aur sachai careful tables mein hai. Report ki raftaar summary mein hai. Dono ek saath muft nahi milte. Stale copy galat phone dikha sakti hai, jo anomaly wapas laane jaisa hai, bas jaan kar.
+
+### 5.2 A view is not a stored copy
+
+View ek bachi hui `SELECT` hai. Use padhte hi engine join chalaati hai. Phone ab bhi ek jagah stored hai. View denormalized table nahi hai. Summary table stored copy hai. Dono ke naam mat badlo. [Views & Stored Procedures](../views-stored-procedures/) view ko kholti hai. Yahan farak yaad rakho: view hamesha taza join hai, summary tab tak purani ho sakti hai jab tak refresh na ho.
+
+Split ke baad Meera ka phone ek instructor row pe hai. Java wahi ginti 1 print karta hai. Pehle section ki ginti 2 thi, `reg` ki do rows.
+
+```java PhoneOnce.java run
+public class PhoneOnce {
+    public static void main(String[] args) {
+        // after the split, Meera's lesson phone lives on one instructor row
+        int copies = 1;
+        System.out.println("phone");
+        System.out.println(copies);
+    }
+}
+```
+
+**Expected output**
+
+```output
+phone
+1
+```
+
+> Yaad rakho: `Rahul, Neha` 1NF todta hai. Instructor sirf course pe hai, yeh 2NF todta hai. Phone instructor pe hai, yeh 3NF todta hai. BCNF har determinant ko candidate key maangta hai. View copy nahi hai. Summary copy hai, aur use refresh chahiye.
+
+## Practice Questions
+
+1. Meera ka phone output ki kaun si do rows pe hai, aur ek copy badalne se update anomaly kaise banti hai?
+2. Kabir ko student se pehle insert kyun nahi kar sakte, aur Asha ki Java row delete karne se phone kyun mit ta hai?
+3. `Rahul, Neha` 1NF kyun todta hai, jabki `reg` script 1NF mein kyun hai?
+4. Instructor course pe depend karta hai, student pe nahi. Yeh partial dependency 2NF ko kaise todti hai?
+5. Phone transitive kyun hai, aur BCNF wali teacher-subject kahani 3NF se alag kahan hai?
+6. Summary table aur view mein kaun stored copy hai, aur refresh kyun chahiye?
+
+## Assignment
+
+`CopyCount.java` likho. Pehle `phone` aur `2` print karo, jo split se pehle Meera ki do rows hain. Phir `phone` aur `1` print karo, jo instructor table ki ek row hai. Public class aur file ka naam same rakho. Input mat padho. Lesson digits `9999` ko asli number mat samajhna.
+
+```text
+phone
+2
+phone
+1
+```
+
+## Q&A
+
+:::qa
+Update anomaly Meera ke phone pe kya karti hai?
+---
+`9999` do rows pe hai, Asha/SQL aur Rahul/SQL. Phone ek fact hai. Ek row ka phone badal do aur doosri row purani reh jaati hai. Dono rows Meera ke baare mein alag bolti hain. Table error nahi deti. Yeh update anomaly hai.
+
+Split ke baad phone `instructor` mein ek baar hai. `JOIN` use dono students pe dikhata hai, lekin store ek hai. Ek `UPDATE` dono dikhti hui rows ko sahi karta hai, kyunki dono wahi ek row padhti hain.
+:::
+
+:::qa
+Insert aur delete anomalies alag kaise hain?
+---
+Insert anomaly: Kabir ki row tab tak nahi ban sakti jab tak koi student Java na le, kyunki key `(student, course)` hai. Instructor ka ghar is table mein nahi hai. Delete anomaly: Asha ki akeli Java row delete karo aur Kabir ka `8888` bhi chala jaata hai. Signup gayi, phone bhi gaya.
+
+Normalized tables mein Kabir `instructor` mein student ke bina reh sakta hai. Asha ki enroll row delete karne se instructor row nahi mit-ti. Dono anomalies band hain. Foreign key course ko ek maujood instructor se jodti hai.
+:::
+
+:::qa
+1NF atomic cell ko kaise pehchanta hai?
+---
+Atomic cell ek value hai. `Rahul, Neha` do students hain, isliye do rows chahiye. Comma wala cell equality se "Rahul" nahi pakadta. `phone1` aur `phone2` bhi repeating group hain. `9999` ek value hai, chahe digits hon.
+
+`reg` script 1NF mein hai, kyunki har cell ek value hai. Woh 2NF aur 3NF todti hai. 1NF theek hone ka matlab agle forms theek hain, aisa nahi hota. Forms alag alag checks hain.
+:::
+
+:::qa
+2NF partial dependency ko rokta kyun hai?
+---
+Key `(student, course)` hai. Instructor sirf course se pata chalta hai. SQL hamesha Meera hai, Java hamesha Kabir, is lesson mein. Student ka hissa key mein hai, lekin instructor us hisse pe depend nahi karta. Yeh partial hai. 2NF kehta hai non-key column poori key pe depend kare.
+
+Fix: course apni row pe instructor rakhe, enroll sirf student aur course rakhe. Phone ka alag sawal 3NF hai. Use course pe chipka kar 2NF poora mat samajh lena.
+:::
+
+:::qa
+3NF aur BCNF mein chhoti kahani kya hai?
+---
+3NF transitive dependency rokta hai. Key instructor batati hai, instructor phone batata hai, phone key pe seedha nahi hai. Isliye phone `instructor` table mein ek baar hai. Join wahi teen output rows lautata hai.
+
+BCNF har determinant ko candidate key maangta hai. Student, subject, teacher wali table mein har subject ka ek teacher hai aur har teacher ek subject padhata hai. Teacher subject ko fix karta hai, lekin teacher candidate key nahi hai. 3NF yahan maan sakta hai, kyunki subject key ka hissa hai. BCNF nahi maanta. Fix chhoti teacher-subject table hai.
+:::
+
+:::qa
+Denormalize kab karte hain, aur view copy kyun nahi hai?
+---
+Jab report ka join bahut dheema ho aur aap stored total maan lo, tab summary table padhai tez karti hai. Copy stale ho sakti hai, isliye refresh chahiye. Is chapter ki teen rows dheemi nahi hain. Unhe slow report mat kaho.
+
+View bachi hui query hai. Padhte hi join chalta hai. Phone ek jagah rehta hai. View stored copy nahi hai. Summary table stored copy hai. Denormalize summary ko kehte hain, view ko nahi.
+:::
