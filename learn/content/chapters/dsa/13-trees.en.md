@@ -261,6 +261,30 @@ public class LevelOrder {
 
 Compile with `javac LevelOrder.java` and run with `java LevelOrder`. The first file printed two lines. This file prints one line. Do not stack the two outputs on top of each other as if they were the same walk. `1 2 4 3` is depth-first preorder. `1 2 3 4` is level order. The difference is only the place of 4 and 3, and that difference is the lesson of this chapter.
 
+## Complexity
+
+On a four-node tree, preorder, inorder, and level order write each node once. The time is `O(n)`. With `n` nodes, none of the `n` values stays hidden. On a null child the method returns at once. Those null calls can outnumber the nodes, and they are still `O(n)`, because each node has two child links.
+
+The space depends on the walk. Preorder and inorder use a recursion stack of the height `h`. On a balanced tree `h` is near `log n`. On a long chain `h = n`, so the stack is `O(n)`. Level order keeps the width of the current level in the queue. A full level can have width `O(n)`. On an empty tree all three walks write an empty line. On a single root all three write that one number.
+
+| Operation | Time | Space | Why |
+| --- | --- | --- | --- |
+| Preorder / inorder | `O(n)` | `O(h)` | Each node once. The stack is the height. A chain is `O(n)`. |
+| Level order | `O(n)` | `O(w)` | The queue keeps the current level. `w` is the width, worst `O(n)`. |
+| Null checks | `O(n)` | `O(1)` | Two links per node. They do not form a bigger class on their own. |
+| Empty tree or one root | `O(1)` | `O(1)` | An empty line, or one number. The loop practically does not run. |
+
+## Interview practice
+
+The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
+
+1. [Binary Tree Inorder Traversal](https://leetcode.com/problems/binary-tree-inorder-traversal/). Recursive is `O(n)` time and `O(h)` space. An empty tree is an empty list.
+2. [Maximum Depth of Binary Tree](https://leetcode.com/problems/maximum-depth-of-binary-tree/). DFS is `O(n)`. An empty tree has depth `0`. One node has depth `1`.
+3. [Binary Tree Level Order Traversal](https://leetcode.com/problems/binary-tree-level-order-traversal/). BFS is `O(n)` time and `O(w)` space. Keep the levels as separate lists.
+4. [Same Tree](https://leetcode.com/problems/same-tree/). Walk both together in `O(n)`. Both the null and the value must match.
+5. [Invert Binary Tree](https://leetcode.com/problems/invert-binary-tree/). Each node once, `O(n)`. An empty tree stays null.
+6. [Diameter of Binary Tree](https://leetcode.com/problems/diameter-of-binary-tree/). Height at each node is `O(n)` total, if you do not recompute height from scratch. The edge count is not the node count.
+7. [Path Sum](https://leetcode.com/problems/path-sum/). DFS is `O(n)`. Check the target only at a leaf. Values can be negative.
 ## Practice Questions
 
 1. Who is the root of this tree, and who is the parent of 4?

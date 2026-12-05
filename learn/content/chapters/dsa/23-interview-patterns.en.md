@@ -232,6 +232,33 @@ Do not paste old code onto a new shape. Do not put a trie on the stairs. There i
 
 The pocket list will keep growing. The four lines of this file are its small version. The other tools join in the same way: one clue, one chapter, and one small number you already know. The `5` of `ways(4)`, the `7` of the knapsack, the `ca` of the trie. The bits chapter is separate. Think about bits when the question says `AND`, a set bit, or a power of two. Do not force it into this map.
 
+## Complexity
+
+The name of the pattern tells you the bill. The sorted pair `1, 2, 4, 7` is two pointers, time `O(n)`, space `O(1)`, and only when the array is sorted. A fixed window slides one sum, time `O(n)`, space `O(1)`. An exact partner on unsorted data is a map, average `O(n)` time and `O(n)` space. "Next greater" is a stack, `O(n)`. "Top k" is a heap, `O(n log k)`. "A sum of smaller answers" is DP: stairs `O(n)`, knapsack `O(nW)`.
+
+The wrong pattern has a different bill and can also be a wrong answer. Two pointers on unsorted data can return a false negative in `O(n)` time. A map on a sorted two sum is correct, and the `O(n)` space is wasted. Clue first, then the tool, then the bill. Empty input is different for each pattern: pointers return false, a window returns `0`, a map stays empty, DP hits the base case. When the clue is new, do not paste `O(n^2)` into the list. Say the shape first.
+
+| Operation | Time | Space | Why |
+| --- | --- | --- | --- |
+| Sorted pair, two pointers | `O(n)` | `O(1)` | The array must be sorted. Unsorted input makes it wrong. |
+| Fixed or growing window | `O(n)` | `O(1) or O(k)` | When start only moves forward, the total is `O(n)`. |
+| Exact key, hash map | `O(n) average` | `O(n)` | A worst chain is `O(n)`. You do not get order. |
+| Next greater, stack | `O(n)` | `O(n)` | Each index is pushed once and popped once. |
+| Top k, heap | `O(n log k)` | `O(k)` | Cheaper than a full sort `O(n log n)` when `k` is small. |
+| Overlapping subproblems, DP | `O(n) or O(nW)` | `O(1) to O(nW)` | Stairs use two variables. Knapsack uses the capacity table. |
+
+## Interview practice
+
+The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
+
+1. [Two Sum](https://leetcode.com/problems/two-sum/). An unsorted exact pair is a map. If it is sorted, use two pointers.
+2. [Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/). A window, `O(n)`. The clue is contiguous and no repeat.
+3. [Number of Islands](https://leetcode.com/problems/number-of-islands/). A grid graph, `O(rows * cols)`. The clue is a connected component.
+4. [Course Schedule](https://leetcode.com/problems/course-schedule/). A directed cycle, `O(V + E)`. The clue is prerequisites.
+5. [Merge Intervals](https://leetcode.com/problems/merge-intervals/). Sort in `O(n log n)` then one walk. The clue is overlap.
+6. [Binary Search](https://leetcode.com/problems/binary-search/). A sorted exact value is `O(log n)`. Do not use it on unsorted data.
+7. [Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/). A count plus a heap is `O(n log k)`. The clue is top k.
+8. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/). DP is `O(n)` and `O(1)`. The clue is that previous answers add.
 ## Practice Questions
 
 1. On the array `1, 2, 4, 7` and target `6`, at which indexes do `i` and `j` stop? What are the values there? In the print, is `1+2` the indexes or the values?

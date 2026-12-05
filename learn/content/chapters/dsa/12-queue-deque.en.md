@@ -197,6 +197,30 @@ There is one line, three maximums, with one space between them. On the array `1,
 
 > Remember this: a queue joins at the back with `addLast` and leaves from the front with `removeFirst`, so `10` then `20` then `30` come out. The deque of a window maximum keeps indexes. An index that is outside leaves from the front, a smaller value leaves from the back, and the value at the front is the max of that window: `3 5 5`.
 
+## Complexity
+
+`addLast` and `removeFirst` on an `ArrayDeque` are amortized `O(1)`. The first element leaves first. The sample queue takes three values out one after another. The space is the elements sitting in the queue, `O(n)` at the worst.
+
+For the window maximum on `1, 3, 2, 5, 4` with `k = 3`, the deque stores indexes. Each index is pushed once at the back and removed once from the front or the back. Time is `O(n)`. Space is `O(k)`, because an index that fell out of the window leaves from the front. Scanning each window from scratch is `O(nk)`. When `k = 1` every element is its own max. When `k = n` there is one window, the max of the whole array. Do not read the front of an empty deque.
+
+| Operation | Time | Space | Why |
+| --- | --- | --- | --- |
+| addLast / removeFirst | `O(1) amortized` | `O(n)` | FIFO. This is an array deque, not a linked-list insert at both ends written by hand. |
+| Window max, deque | `O(n)` | `O(k)` | Each index enters once and leaves once. The answer sits at the front. |
+| Window max, rescan | `O(nk)` | `O(1)` | Correct and slow. The deque removes that repeated work. |
+| Empty deque | `O(1)` | `O(1)` | Read the front only after the window is full, `i >= k - 1`. |
+
+## Interview practice
+
+The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
+
+1. [Implement Queue using Stacks](https://leetcode.com/problems/implement-queue-using-stacks/). Two stacks. Amortized `O(1)` per operation. On one element the order is trivial.
+2. [Sliding Window Maximum](https://leetcode.com/problems/sliding-window-maximum/). A deque is `O(n)`. Drop an index from the front when it is older than `k`.
+3. [Design Circular Queue](https://leetcode.com/problems/design-circular-queue/). A fixed array gives `O(1)` operations. Full and empty must look different.
+4. [Moving Average from Data Stream](https://leetcode.com/problems/moving-average-from-data-stream/). The window sum is `O(1)` per call. Before `k` values arrive, divide by the size you have, not by `k`.
+5. [Number of Recent Calls](https://leetcode.com/problems/number-of-recent-calls/). Drop old timestamps from the queue. Each call is amortized `O(1)`.
+6. [Time Needed to Buy Tickets](https://leetcode.com/problems/time-needed-to-buy-tickets/). A queue simulation is `O(n * tickets)`. A direct formula is also `O(n)`.
+7. [Reveal Cards In Increasing Order](https://leetcode.com/problems/reveal-cards-in-increasing-order/). Simulate the indexes with a deque in `O(n)`. Then place the sorted values on those indexes.
 ## Practice Questions
 
 1. After `10` and `20`, why does the first `removeFirst` not return `20`? Why does `30` still leave last even after joining later?

@@ -212,6 +212,32 @@ The first line is the first fit of target `2`. The first `2` is at index `1`. Th
 
 Do not turn both programs into one template. The start of `hi` is different. The loop condition is different. On an equal match, one returns, and the other pulls `hi` to `mid`. The gap looks small. One `mid - 1` erases the whole first fit.
 
+## Complexity
+
+A straight scan touches every slot. On `n` slots the time is `O(n)` and the space is `O(1)`. Binary search is correct only on a sorted array. Each step asks the middle and throws away half. The sizes are `n, n/2, n/4` until one remains. The steps are `log2(n)`. The time is `O(log n)`, and the extra space is `O(1)` because only `lo`, `mid`, and `hi` exist.
+
+Searching for a missing value in `1, 3, 5, 7, 9` still takes a handful of mids, not five reads. Lower bound is the same `O(log n)`. It returns the first index that is not smaller than the target. When the target is missing it still names a seat. On an unsorted array this code throws away the wrong half. The honest bill there is an `O(n)` scan again.
+
+`mid = (lo + hi) / 2` is fine on small indexes. A very large `lo + hi` can overflow an `int`. The safer form is `lo + (hi - lo) / 2`. The arithmetic matches on small numbers. On an empty array `hi` starts behind `lo`, and the loop never runs.
+
+| Operation | Time | Space | Why |
+| --- | --- | --- | --- |
+| Linear scan | `O(n)` | `O(1)` | Every slot. It does not use the fact that the array is sorted. |
+| Exact binary search | `O(log n)` | `O(1)` | Throw away half. On unsorted input this is wrong. |
+| Lower bound | `O(log n)` | `O(1)` | The first seat that is not smaller than the target. It still stops when the target is missing. |
+| Safer mid | `O(log n)` | `O(1)` | `lo + (hi - lo) / 2` avoids overflow. The number of steps does not change. |
+
+## Interview practice
+
+The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
+
+1. [Binary Search](https://leetcode.com/problems/binary-search/). The array must be sorted. Return `-1` when it is missing. A bad update of `lo` or `hi` can stick the loop.
+2. [Search Insert Position](https://leetcode.com/problems/search-insert-position/). Lower bound is `O(log n)`. The answer can be from `0` through `length`.
+3. [First Bad Version](https://leetcode.com/problems/first-bad-version/). The first true is `O(log n)`. When one call is expensive, do not run a linear scan.
+4. [Find Minimum in Rotated Sorted Array](https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/). One half is sorted. With duplicates the worst case can become `O(n)`.
+5. [Search in Rotated Sorted Array](https://leetcode.com/problems/search-in-rotated-sorted-array/). First decide which half is sorted. The time is `O(log n)` without duplicates.
+6. [Sqrt(x)](https://leetcode.com/problems/sqrtx/). Binary search on the answer is `O(log x)`. `mid * mid` overflows, so compare with division.
+7. [Koko Eating Bananas](https://leetcode.com/problems/koko-eating-bananas/). Binary search on the speed. Each check is `O(n)`, so the total is `O(n log m)`.
 ## Practice Questions
 
 1. If the array is unsorted, why can throwing away the left from the middle be wrong? Think of one small counterexample.

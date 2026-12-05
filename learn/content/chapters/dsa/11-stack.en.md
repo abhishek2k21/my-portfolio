@@ -202,6 +202,32 @@ If you write `0` in place of `-1`, the sample would still look different, but `0
 
 > Remember this: in parentheses an empty stack at the end is success, and an empty stack when a close arrives is failure. In next greater an empty stack means `-1`. The answers for `2, 1, 3` are `3`, `3`, and `-1`.
 
+## Complexity
+
+Push, pop, and peek at the end of an array are `O(1)` while capacity remains. `ArrayDeque` is also amortized `O(1)`. A full copy happens only when the inner array grows, not on every call.
+
+A parentheses string has length `n`. Each character is one push or one pop. Time is `O(n)`. Open brackets sit on the stack. The worst space is `O(n)` when every character is an open, as in `(((` . A close on an empty stack is immediately false. That character is `O(1)` work. An empty stack at the end is true. One open left behind is false.
+
+On next greater for `2, 1, 3`, each index is pushed once and popped once. Time is `O(n)`. Space is `O(n)` in the worst case when the sequence is decreasing. The inner loop does not pop more than `n` times in total, so it is not `O(n^2)`. An empty array has no answer. One element has no next greater, so the answer is `-1`.
+
+| Operation | Time | Space | Why |
+| --- | --- | --- | --- |
+| Push, pop, peek | `O(1) amortized` | `O(n)` | Work at the end. A grow sometimes copies `O(n)`. |
+| Valid parentheses | `O(n)` | `O(n)` | Each character once. A close on an empty stack is false. |
+| Next greater | `O(n)` | `O(n)` | Each index is one push and one pop. A decreasing run fills the stack up to `n`. |
+| Empty check | `O(1)` | `O(1)` | The same check has two meanings: failure in the middle, success at the end. |
+
+## Interview practice
+
+The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
+
+1. [Valid Parentheses](https://leetcode.com/problems/valid-parentheses/). Three kinds of brackets. A wrong order such as `([)]` is false. An empty string is true.
+2. [Min Stack](https://leetcode.com/problems/min-stack/). Get-min is also `O(1)`. A second stack keeps the minimum. Pop on empty is illegal.
+3. [Daily Temperatures](https://leetcode.com/problems/daily-temperatures/). This is the same next-greater `O(n)`. When no warmer day exists the answer is `0`.
+4. [Next Greater Element I](https://leetcode.com/problems/next-greater-element-i/). First build the map of nums2 in `O(n)`, then answer nums1 in `O(m)`.
+5. [Evaluate Reverse Polish Notation](https://leetcode.com/problems/evaluate-reverse-polish-notation/). One stack is `O(n)`. An operator asks for two pops. Division by zero is separate.
+6. [Largest Rectangle in Histogram](https://leetcode.com/problems/largest-rectangle-in-histogram/). A monotonic stack is `O(n)`. A sentinel `0` at the end flushes the bars that remain.
+7. [Decode String](https://leetcode.com/problems/decode-string/). The stack is `O(n)`. A nested `3[a2[c]]` opens from the inside outward.
 ## Practice Questions
 
 1. In `(())`, in what order do push and pop happen, and why is the stack empty at the end?

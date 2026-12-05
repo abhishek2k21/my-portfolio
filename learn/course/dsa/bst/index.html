@@ -17,7 +17,7 @@
     })();
   </script>
   <title>BST — DSA in Java</title>
-  <meta name="description" content="Insert, search, inorder, and the minimum key in a binary search tree.">
+  <meta name="description" content="Insert, search, inorder, minimum, aur delete in a binary search tree.">
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../../assets/site.css">
   
@@ -57,12 +57,12 @@
       <div class="lang-hi">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 14 of 23</p>
       <h1>BST</h1>
-      <p class="lede">Insert, search, inorder, and the minimum key in a binary search tree.</p>
+      <p class="lede">Insert, search, inorder, minimum, aur delete in a binary search tree.</p>
       <ul class="meta">
-        <li>17 min read</li>
+        <li>24 min read</li>
         <li><a class="tag" href="../../../search/?tag=bst">bst</a> <a class="tag" href="../../../search/?tag=insert">insert</a> <a class="tag" href="../../../search/?tag=search">search</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-the-order-rule">1. The order rule</a><ol><li><a href="#hi-11-smaller-goes-left">1.1 Smaller goes left</a></li><li><a href="#hi-12-bigger-goes-right">1.2 Bigger goes right</a></li></ol></li><li><a href="#hi-2-insert-and-search">2. Insert and search</a><ol><li><a href="#hi-21-walk-down">2.1 Walk down</a></li><li><a href="#hi-22-a-missing-key">2.2 A missing key</a></li></ol></li><li><a href="#hi-3-inorder-and-minimum">3. Inorder and minimum</a><ol><li><a href="#hi-31-inorder-is-sorted">3.1 Inorder is sorted</a></li><li><a href="#hi-32-leftmost-node">3.2 Leftmost node</a></li></ol></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-the-order-rule">1. The order rule</a><ol><li><a href="#hi-11-smaller-goes-left">1.1 Smaller goes left</a></li><li><a href="#hi-12-bigger-goes-right">1.2 Bigger goes right</a></li></ol></li><li><a href="#hi-2-insert-and-search">2. Insert and search</a><ol><li><a href="#hi-21-walk-down">2.1 Walk down</a></li><li><a href="#hi-22-a-missing-key">2.2 A missing key</a></li></ol></li><li><a href="#hi-3-inorder-and-minimum">3. Inorder and minimum</a><ol><li><a href="#hi-31-inorder-is-sorted">3.1 Inorder is sorted</a></li><li><a href="#hi-32-leftmost-node">3.2 Leftmost node</a></li></ol></li><li><a href="#hi-4-delete">4. Delete</a><ol><li><a href="#hi-41-a-leaf-and-one-child">4.1 A leaf, and one child</a></li><li><a href="#hi-42-two-children-and-a-missing-key">4.2 Two children, and a missing key</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
 <p>Pichhle chapter ka tree ek shape tha. 2, 1 se bada hote hue bhi 1 ke left pe latka tha. Walk chal gayi, lekin numbers ki line sorted nahi thi. BST us shape pe ek order rule lagata hai. Chhota key left mein jaata hai. Jo chhota nahi, woh right mein jaata hai. Is wade ke baad search poore tree ko har baar nahi ghumti. Woh ek raasta choose karti hai.</p>
 <p>Is chapter mein do chhote trees hain, dono insert se bante hain. Pehla tree keys <code>5, 2, 8, 1</code> se banta hai. Inorder <code>1 2 5 8</code> hai. Search <code>8</code> true deta hai. Search <code>3</code> false deta hai. Doosra tree keys <code>7, 3, 9, 1</code> se banta hai. Sabse chhota key <code>1</code> hai. Root <code>7</code> hi rehta hai.</p>
@@ -191,6 +191,95 @@ false</code></pre></figure>
 7</code></pre></figure>
 <p>Pehli line leftmost key hai. Doosri line root ki value hai. Insert order <code>7, 3, 9, 1</code> hai. 7 pehle aaya, isliye root 7 hai. 1 ant mein aaya, aur woh chhota tha, isliye woh left ke ant tak pahuncha. <code>min</code> ne use wahan se uthaya. Root ki line isliye hai taaki aap dekh sako: minimum dhoondhne se root badla nahi.</p>
 <p><code>BstDemo</code> ko <code>javac BstDemo.java</code> se compile karo, <code>BstMin</code> ko alag se. Dono <code>main</code> alag hain. Pehli file ki teesri line <code>false</code> missing key ka jawab hai. Doosri file ki pehli line maujood sabse chhote key ka jawab hai. False aur minimum ko ek sawal mat bana dena.</p>
+<h2 id="hi-4-delete"><a href="#hi-4-delete">4. Delete</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zomato sorted price tree se ek band restaurant hata sakta hai, aur baaki prices ka order na toote. Yeh Zomato ka private tree nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Zomato could remove one closed restaurant from a price-sorted tree and keep the remaining prices in order. This is not Zomato's private tree.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Remove one key</p><p class="diagram__sub">Jaise Zomato ek band restaurant ko sorted tree se hataye</p><p class="diagram__pill diagram__pill--ok">order holds</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Leaf 1</strong><span>no child</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Node 8</strong><span>successor 9</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Node 2</strong><span>successor 3</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>Missing 4</strong><span>still there</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Leaf","line":"1 ka koi child nahi, uski jagah null aa jaati hai"},{"title":"2. Two children","line":"8 ki jagah right ka sabse chhota, 9, aa jaata hai"},{"title":"3. One child","line":"2 ka left pehle hi hat chuka, isliye 3 upar aa jaata hai"},{"title":"4. Missing","line":"4 tree mein hai hi nahi, line wahi rehti hai"}]</script></figure>
+<p>Insert aur search ke baad teesra kaam delete hai. Key hatani hai, aur jo nodes bachte hain unpe BST ka rule zinda rehna chahiye: chhota left, jo chhota nahi woh right. Teen shapes hain. Leaf, ek child, aur do children. Sample tree insert order <code>5, 2, 8, 1, 3, 7, 9</code> se banta hai.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>      5
+   2     8
+ 1  3   7  9</code></pre></figure>
+<p>Inorder shuru mein <code>1 2 3 5 7 8 9</code> hai. Delete ke baad bhi inorder sorted rehni chahiye. Wahi check hai ki rule toota nahi.</p>
+<h3 id="hi-41-a-leaf-and-one-child"><a href="#hi-41-a-leaf-and-one-child">4.1 A leaf, and one child</a></h3>
+<p>Leaf ka koi child nahi hota. <code>1</code> leaf hai. Use hatane ka matlab uske parent <code>2</code> ka left <code>null</code> kar dena hai. Naya node nahi aata. Inorder <code>2 3 5 7 8 9</code> ho jaati hai. Program pehle poori line print karta hai, phir <code>1</code> delete karke doosri line.</p>
+<p>Ek child wale node pe bacha hua child upar aa jaata hai. Is drawing mein <code>7</code> ka koi child nahi, woh leaf hai. Socho <code>7</code> ke right mein <code>9</code> hota aur left null hota, to <code>7</code> hatane pe <code>8</code> ka left seedha <code>9</code> ho jaata. Code yahi karta hai: left null ho to right return karo, right null ho to left return karo. Parent us return ko apni link mein rakh leta hai. Is sample ka pehla delete leaf hai, taaki line <code>2 3 5 7 8 9</code> seedhi dikhe.</p>
+<p><code>min</code> wali walk yahan kaam aati hai, lekin leaf case mein nahi. Leaf case sirf null return karta hai. Khaali tree pe delete null return karti hai. <code>main</code> us null ko root bana de to tree khatam. Is file ka root <code>5</code> ant tak zinda rehta hai, kyunki <code>5</code> delete nahi hota.</p>
+<h3 id="hi-42-two-children-and-a-missing-key"><a href="#hi-42-two-children-and-a-missing-key">4.2 Two children, and a missing key</a></h3>
+<p>Do children hon to node ko seedha null nahi kar sakte. Left aur right dono ko kahin lagana padega. Rule yeh hai: right subtree ka sabse chhota key, yaani inorder successor, is node ki value ki jagah aa jaata hai. Phir us successor ko right subtree se hata do. Successor ka left hamesha null hota hai, kyunki woh leftmost hai. Isliye uski delete leaf wali ya ek-child wali hai. Do children wala case dobara nahi khulta.</p>
+<p><code>8</code> ke do children hain, <code>7</code> aur <code>9</code>. Right ka minimum <code>9</code> hai. <code>8</code> ki value <code>9</code> ban jaati hai, aur purana <code>9</code> leaf ki tarah hat jaata hai. <code>7</code> ab is naye <code>9</code> ka left rehta hai. Inorder <code>2 3 5 7 9</code> hai. <code>8</code> gayab hai. Program teesri line yahi hai.</p>
+<p>Phir <code>2</code> hatao. <code>2</code> ke children <code>1</code> pehle hi hat chuka hai, isliye ab left null hai aur right <code>3</code> hai. Yeh ab ek-child case hai. Right <code>3</code> upar aa jaata hai. Inorder <code>3 5 7 9</code> hai. Agar <code>1</code> abhi hota, to <code>2</code> ke do children hote, successor <code>3</code> hota, <code>3</code> ki value <code>2</code> ki jagah aati, aur <code>3</code> ka node hat ta. Result ki line phir bhi <code>1 3 5 7 8 9</code> se <code>2</code> ke bina hoti. Successor hamesha agla sorted key hai, isliye inorder mein chhed nahi padta.</p>
+<p>Akhri call <code>4</code> delete karti hai. <code>4</code> tree mein hai hi nahi. Walk <code>5</code> se left <code>3</code> pe jaati hai, <code>3</code> se right null pe girti hai, aur null return karti hai. Koi value nahi badalti. Chauthi aur paanchvi line same hain: <code>3 5 7 9</code>. Missing key exception nahi hai. Search ki tarah, na milna normal jawab hai.</p>
+<p>Time tree ki height hai, <code>O(h)</code>. Balanced tree pe <code>h</code> lagbhag <code>log n</code> hai. Ek lambi chain pe <code>h</code> hai <code>n</code>, jaise insert order <code>1, 2, 3, 4</code>. Space recursion stack bhi <code>O(h)</code> hai. Yeh code tree ko balance nahi karta. Delete ke baad chain ban sakti hai. Interview mein <code>O(log n)</code> tabhi bolo jab balance ka wada ho, jaise ek balanced tree. Is file ka wada sirf BST order hai.</p>
+<figure class="code"><figcaption><span>BstDelete.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> BNode {
+    <span class="tok-k">int</span> value;
+    BNode left, right;
+    BNode(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+}
+<span class="tok-k">public</span> <span class="tok-k">class</span> BstDelete {
+    <span class="tok-k">static</span> BNode insert(BNode n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-k">new</span> BNode(v);
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = insert(n.left, v);
+        <span class="tok-k">else</span> n.right = insert(n.right, v);
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">static</span> BNode minNode(BNode n) {
+        <span class="tok-k">while</span> (n.left != <span class="tok-l">null</span>) n = n.left;
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">static</span> BNode delete(BNode n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">null</span>;
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = delete(n.left, v);
+        <span class="tok-k">else</span> <span class="tok-k">if</span> (v &gt; n.value) n.right = delete(n.right, v);
+        <span class="tok-k">else</span> {
+            <span class="tok-k">if</span> (n.left == <span class="tok-l">null</span>) <span class="tok-k">return</span> n.right;
+            <span class="tok-k">if</span> (n.right == <span class="tok-l">null</span>) <span class="tok-k">return</span> n.left;
+            BNode next = minNode(n.right);
+            n.value = next.value;
+            n.right = delete(n.right, next.value);
+        }
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> inorder(BNode n, StringBuilder sb) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span>;
+        inorder(n.left, sb);
+        <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+        sb.append(n.value);
+        inorder(n.right, sb);
+    }
+    <span class="tok-k">static</span> String line(BNode n) {
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        inorder(n, sb);
+        <span class="tok-k">return</span> sb.toString();
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// delete a leaf, a two-child node, a one-child node, then a missing key</span>
+        BNode root = <span class="tok-l">null</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">5</span>, <span class="tok-n">2</span>, <span class="tok-n">8</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">7</span>, <span class="tok-n">9</span>}) root = insert(root, v);
+        System.out.println(line(root));
+        root = delete(root, <span class="tok-n">1</span>);
+        System.out.println(line(root));
+        root = delete(root, <span class="tok-n">8</span>);
+        System.out.println(line(root));
+        root = delete(root, <span class="tok-n">2</span>);
+        System.out.println(line(root));
+        root = delete(root, <span class="tok-n">4</span>);
+        System.out.println(line(root));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 2 3 5 7 8 9
+2 3 5 7 8 9
+2 3 5 7 9
+3 5 7 9
+3 5 7 9</code></pre></figure>
+<p>Barabar key is insert mein right jaati hai, kyunki <code>else</code> &quot;chhota nahi&quot; hai. Delete <code>v &gt; n.value</code> se right jaati hai aur <code>v &lt; n.value</code> se left. Barabar case hi node ko hatata hai. Is sample mein duplicate hai hi nahi. Do same keys hon to yeh code pehli milne wali ko hatayega, jo right wali chain mein ho sakti hai. Successor copy karte waqt value badalti hai, node ka object hamesha nahi. Parent ki link tab badalti hai jab leaf ya ek child return hota hai.</p>
+<blockquote><p>Yaad rakho: leaf ki jagah null. Ek child upar aa jaata hai. Do children pe right ka minimum value copy hoti hai, phir woh successor delete hota hai. Missing key line nahi badalti. Time <code>O(h)</code>.</p></blockquote>
+<h2 id="hi-complexity"><a href="#hi-complexity">Complexity</a></h2>
+<p>Search aur insert har step pe left ya right chunte hain. Steps height <code>h</code> hain. Time <code>O(h)</code>. Recursive space bhi <code>O(h)</code> hai. Balanced tree pe <code>h</code> lagbhag <code>log n</code> hai, isliye <code>O(log n)</code>. Insert order <code>1, 2, 3, 4</code> ek right chain banati hai, <code>h = n</code>, time <code>O(n)</code>. Yeh code balance nahi karta. Interview mein <code>O(log n)</code> tabhi bolo jab balance ka wada ho.</p>
+<p>Inorder har node ek baar likhta hai, time <code>O(n)</code>, space <code>O(h)</code>. Minimum leftmost tak <code>O(h)</code> hai. Delete bhi <code>O(h)</code> hai: leaf null, ek child upar, do children pe successor copy. Missing key <code>4</code> line nahi badalti, walk phir bhi <code>O(h)</code>. Khali tree pe search false hai. Min khali tree pe crash hai, kyunki null ki value padhte ho. Duplicate is code mein right jaata hai.</p>
+<table><thead><tr><th>Kaam</th><th>Time</th><th>Space</th><th>Kyun</th></tr></thead><tbody><tr><td>Search</td><td><code>O(h)</code></td><td><code>O(h)</code></td><td>Balanced pe <code>O(log n)</code>, chain pe <code>O(n)</code>. Missing pe null, false.</td></tr><tr><td>Insert</td><td><code>O(h)</code></td><td><code>O(h)</code></td><td>Wahi walk, ant mein naya leaf. Pehla insert root hai.</td></tr><tr><td>Minimum</td><td><code>O(h)</code></td><td><code>O(1)</code></td><td>Leftmost. Khali tree pe mat chalana.</td></tr><tr><td>Inorder</td><td><code>O(n)</code></td><td><code>O(h)</code></td><td>Sorted line BST pe. Har node ek baar.</td></tr><tr><td>Delete</td><td><code>O(h)</code></td><td><code>O(h)</code></td><td>Teen cases. Successor right ka min hai. Missing key no-op.</td></tr></tbody></table>
+<h2 id="hi-interview-practice"><a href="#hi-interview-practice">Interview practice</a></h2>
+<p>Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.</p>
+<ol><li><a href="https://leetcode.com/problems/validate-binary-search-tree/" rel="noopener noreferrer" target="_blank">Validate Binary Search Tree</a>. Sirf parent se compare kam hai. Range chahiye. Equal keys is problem mein false hain.</li><li><a href="https://leetcode.com/problems/search-in-a-binary-search-tree/" rel="noopener noreferrer" target="_blank">Search in a Binary Search Tree</a>. <code>O(h)</code>. Na mile to null. Khali tree null.</li><li><a href="https://leetcode.com/problems/insert-into-a-binary-search-tree/" rel="noopener noreferrer" target="_blank">Insert into a Binary Search Tree</a>. <code>O(h)</code>. Duplicate ka rule problem padho. Yahan usually right ya ignore.</li><li><a href="https://leetcode.com/problems/delete-node-in-a-bst/" rel="noopener noreferrer" target="_blank">Delete Node in a BST</a>. Teen cases <code>O(h)</code>. Successor ya predecessor dono chalenge. Missing key root same rehta hai.</li><li><a href="https://leetcode.com/problems/kth-smallest-element-in-a-bst/" rel="noopener noreferrer" target="_blank">Kth Smallest Element in a BST</a>. Inorder <code>O(h + k)</code> ruk sakta hai. Poora walk <code>O(n)</code>.</li><li><a href="https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/" rel="noopener noreferrer" target="_blank">Lowest Common Ancestor of a BST</a>. Split point <code>O(h)</code>. Dono left hon to left jao. Ek left ek right hon to yahi node.</li><li><a href="https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree/" rel="noopener noreferrer" target="_blank">Convert Sorted Array to Binary Search Tree</a>. Beech ko root banao. Time <code>O(n)</code>, height <code>O(log n)</code>.</li></ol>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li><code>5, 2, 8, 1</code> insert ke baad 8 kis node ka child hai, aur kyun?</li><li>Search 3 false deta hai. Walk kaun se nodes ko dekhti hai, aur kahan rukti hai?</li><li>Search 5 true kis node pe milta hai? Kya walk 1 tak jaati hai?</li><li>Agar insert order <code>1, 2, 5, 8</code> ho, to root kaun hoga, aur inorder kya hoga?</li><li><code>BstMin</code> ki pehli line 1 kyun hai jab root 7 hai?</li><li>Is code mein barabar key left jayegi ya right? Kaun si line yeh faisla karti hai?</li><li>Inorder BST pe sorted kyun hota hai, jab pichhle chapter mein sorted nahi tha?</li></ol>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
@@ -214,12 +303,12 @@ false</code></pre></figure>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 14 of 23</p>
       <h1>BST</h1>
-      <p class="lede">Insert, search, inorder, and the minimum key in a binary search tree.</p>
+      <p class="lede">Insert, search, inorder, the minimum, and delete in a binary search tree.</p>
       <ul class="meta">
-        <li>20 min read</li>
+        <li>26 min read</li>
         <li><a class="tag" href="../../../search/?tag=bst">bst</a> <a class="tag" href="../../../search/?tag=insert">insert</a> <a class="tag" href="../../../search/?tag=search">search</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-the-order-rule">1. The order rule</a><ol><li><a href="#en-11-smaller-goes-left">1.1 Smaller goes left</a></li><li><a href="#en-12-bigger-goes-right">1.2 Bigger goes right</a></li></ol></li><li><a href="#en-2-insert-and-search">2. Insert and search</a><ol><li><a href="#en-21-walk-down">2.1 Walk down</a></li><li><a href="#en-22-a-missing-key">2.2 A missing key</a></li></ol></li><li><a href="#en-3-inorder-and-minimum">3. Inorder and minimum</a><ol><li><a href="#en-31-inorder-is-sorted">3.1 Inorder is sorted</a></li><li><a href="#en-32-leftmost-node">3.2 Leftmost node</a></li></ol></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-the-order-rule">1. The order rule</a><ol><li><a href="#en-11-smaller-goes-left">1.1 Smaller goes left</a></li><li><a href="#en-12-bigger-goes-right">1.2 Bigger goes right</a></li></ol></li><li><a href="#en-2-insert-and-search">2. Insert and search</a><ol><li><a href="#en-21-walk-down">2.1 Walk down</a></li><li><a href="#en-22-a-missing-key">2.2 A missing key</a></li></ol></li><li><a href="#en-3-inorder-and-minimum">3. Inorder and minimum</a><ol><li><a href="#en-31-inorder-is-sorted">3.1 Inorder is sorted</a></li><li><a href="#en-32-leftmost-node">3.2 Leftmost node</a></li></ol></li><li><a href="#en-4-delete">4. Delete</a><ol><li><a href="#en-41-a-leaf-and-one-child">4.1 A leaf, and one child</a></li><li><a href="#en-42-two-children-and-a-missing-key">4.2 Two children, and a missing key</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
 <p>The tree in the previous chapter was only a shape. 2 was larger than 1, and it still hung on the left of 1. The walk ran, but the line of numbers was not sorted. A binary search tree puts an order rule on that shape. A smaller key goes left. A key that is not smaller goes right. After that promise, search does not walk the whole tree every time. It chooses one path.</p>
 <p>This chapter has two small trees, and both are built by insert. The first tree is built from the keys <code>5, 2, 8, 1</code>. Inorder is <code>1 2 5 8</code>. Search for <code>8</code> returns true. Search for <code>3</code> returns false. The second tree is built from the keys <code>7, 3, 9, 1</code>. The smallest key is <code>1</code>. The root stays <code>7</code>.</p>
@@ -351,6 +440,95 @@ false</code></pre></figure>
 7</code></pre></figure>
 <p>The first line is the leftmost key. The second line is the value of the root. The insert order is <code>7, 3, 9, 1</code>. 7 arrived first, so the root is 7. 1 arrived last, and it was smaller, so it reached the end of the left path. <code>min</code> picked it up from there. The root line is there so you can see that finding the minimum did not change the root.</p>
 <p>Compile <code>BstDemo</code> with <code>javac BstDemo.java</code>, and compile <code>BstMin</code> separately. The two <code>main</code> methods are separate. The third line of the first file is the answer for a missing key, <code>false</code>. The first line of the second file is the answer for the smallest key that is present. Do not turn false and the minimum into one question.</p>
+<h2 id="en-4-delete"><a href="#en-4-delete">4. Delete</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zomato sorted price tree se ek band restaurant hata sakta hai, aur baaki prices ka order na toote. Yeh Zomato ka private tree nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Zomato could remove one closed restaurant from a price-sorted tree and keep the remaining prices in order. This is not Zomato's private tree.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Remove one key</p><p class="diagram__sub">Like Zomato removing one closed restaurant from a sorted tree</p><p class="diagram__pill diagram__pill--ok">order holds</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Leaf 1</strong><span>no child</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Node 8</strong><span>successor 9</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Node 2</strong><span>successor 3</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>Missing 4</strong><span>still there</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Leaf","line":"1 has no child, so its place becomes null"},{"title":"2. Two children","line":"The smallest key on the right of 8, which is 9, takes its place"},{"title":"3. One child now","line":"3 takes the place of 2"},{"title":"4. Missing","line":"4 was never in the tree, so the line stays"}]</script></figure>
+<p>After insert and search, the third job is delete. The key has to leave, and the nodes that remain must still obey the BST rule: smaller goes left, and what is not smaller goes right. There are three shapes. A leaf, one child, and two children. The sample tree is built from the insert order <code>5, 2, 8, 1, 3, 7, 9</code>.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>      5
+   2     8
+ 1  3   7  9</code></pre></figure>
+<p>The inorder line starts as <code>1 2 3 5 7 8 9</code>. After every delete the inorder line should still be sorted. That is the check that the rule did not break.</p>
+<h3 id="en-41-a-leaf-and-one-child"><a href="#en-41-a-leaf-and-one-child">4.1 A leaf, and one child</a></h3>
+<p>A leaf has no child. <code>1</code> is a leaf. Removing it means setting the left of its parent <code>2</code> to <code>null</code>. No new node arrives. The inorder line becomes <code>2 3 5 7 8 9</code>. The program prints the full line first, then deletes <code>1</code> and prints the second line.</p>
+<p>On a node with one child, the remaining child moves up. In this drawing <code>7</code> has no child, so it is a leaf. Imagine <code>7</code> had <code>9</code> on the right and null on the left. Removing <code>7</code> would make the left of <code>8</code> point straight at <code>9</code>. The code does that: if the left is null, return the right; if the right is null, return the left. The parent stores that return in its link. The first delete in this sample is a leaf, so the line <code>2 3 5 7 8 9</code> is easy to see.</p>
+<p>The <code>min</code> walk is useful later, not in the leaf case. The leaf case only returns null. Delete on an empty tree returns null. If <code>main</code> stores that null as the root, the tree is gone. The root <code>5</code> in this file stays alive until the end, because <code>5</code> is never deleted.</p>
+<h3 id="en-42-two-children-and-a-missing-key"><a href="#en-42-two-children-and-a-missing-key">4.2 Two children, and a missing key</a></h3>
+<p>When there are two children, the node cannot simply become null. Both the left and the right have to land somewhere. The rule is: the smallest key in the right subtree, the inorder successor, takes this node's value. Then remove that successor from the right subtree. The successor's left is always null, because it is the leftmost node. So its delete is the leaf case or the one-child case. The two-child case does not open again.</p>
+<p><code>8</code> has two children, <code>7</code> and <code>9</code>. The minimum of the right is <code>9</code>. The value <code>8</code> becomes <code>9</code>, and the old <code>9</code> is removed as a leaf. <code>7</code> stays as the left of this new <code>9</code>. The inorder line is <code>2 3 5 7 9</code>. <code>8</code> is gone. That is the third line of the program.</p>
+<p>Then remove <code>2</code>. The child <code>1</code> is already gone, so the left is now null and the right is <code>3</code>. This is now a one-child case. The right <code>3</code> moves up. The inorder line is <code>3 5 7 9</code>. If <code>1</code> were still there, <code>2</code> would have two children, the successor would be <code>3</code>, the value <code>3</code> would replace <code>2</code>, and the node <code>3</code> would be removed. The line would still be the old <code>1 3 5 7 8 9</code> without <code>2</code>. The successor is always the next sorted key, so the inorder line does not get a hole.</p>
+<p>The last call deletes <code>4</code>. <code>4</code> is not in the tree. The walk goes left from <code>5</code> to <code>3</code>, falls off the right of <code>3</code> into null, and returns null. No value changes. The fourth and fifth lines are the same: <code>3 5 7 9</code>. A missing key is not an exception. As with search, not finding it is a normal answer.</p>
+<p>The time is the height of the tree, <code>O(h)</code>. On a balanced tree <code>h</code> is near <code>log n</code>. On a long chain <code>h</code> is <code>n</code>, as with the insert order <code>1, 2, 3, 4</code>. The recursion stack is also <code>O(h)</code>. This code does not balance the tree. A chain can appear after deletes. In an interview, say <code>O(log n)</code> only when there is a balance promise, such as a balanced tree. The promise of this file is only the BST order.</p>
+<figure class="code"><figcaption><span>BstDelete.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> BNode {
+    <span class="tok-k">int</span> value;
+    BNode left, right;
+    BNode(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+}
+<span class="tok-k">public</span> <span class="tok-k">class</span> BstDelete {
+    <span class="tok-k">static</span> BNode insert(BNode n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-k">new</span> BNode(v);
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = insert(n.left, v);
+        <span class="tok-k">else</span> n.right = insert(n.right, v);
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">static</span> BNode minNode(BNode n) {
+        <span class="tok-k">while</span> (n.left != <span class="tok-l">null</span>) n = n.left;
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">static</span> BNode delete(BNode n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">null</span>;
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = delete(n.left, v);
+        <span class="tok-k">else</span> <span class="tok-k">if</span> (v &gt; n.value) n.right = delete(n.right, v);
+        <span class="tok-k">else</span> {
+            <span class="tok-k">if</span> (n.left == <span class="tok-l">null</span>) <span class="tok-k">return</span> n.right;
+            <span class="tok-k">if</span> (n.right == <span class="tok-l">null</span>) <span class="tok-k">return</span> n.left;
+            BNode next = minNode(n.right);
+            n.value = next.value;
+            n.right = delete(n.right, next.value);
+        }
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> inorder(BNode n, StringBuilder sb) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span>;
+        inorder(n.left, sb);
+        <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+        sb.append(n.value);
+        inorder(n.right, sb);
+    }
+    <span class="tok-k">static</span> String line(BNode n) {
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        inorder(n, sb);
+        <span class="tok-k">return</span> sb.toString();
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// delete a leaf, a two-child node, a one-child node, then a missing key</span>
+        BNode root = <span class="tok-l">null</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">5</span>, <span class="tok-n">2</span>, <span class="tok-n">8</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">7</span>, <span class="tok-n">9</span>}) root = insert(root, v);
+        System.out.println(line(root));
+        root = delete(root, <span class="tok-n">1</span>);
+        System.out.println(line(root));
+        root = delete(root, <span class="tok-n">8</span>);
+        System.out.println(line(root));
+        root = delete(root, <span class="tok-n">2</span>);
+        System.out.println(line(root));
+        root = delete(root, <span class="tok-n">4</span>);
+        System.out.println(line(root));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 2 3 5 7 8 9
+2 3 5 7 8 9
+2 3 5 7 9
+3 5 7 9
+3 5 7 9</code></pre></figure>
+<p>An equal key goes right on insert, because <code>else</code> means &quot;not smaller&quot;. Delete goes right when <code>v &gt; n.value</code> and left when <code>v &lt; n.value</code>. The equal case is the one that removes the node. This sample has no duplicate. If two keys were equal, this code would remove the first one it meets, which can sit on the right chain. When the successor is copied, the value changes. The node object does not always change. The parent's link changes when a leaf or a one-child node is returned.</p>
+<blockquote><p>Keep this: a leaf's place becomes null. One child moves up. With two children, copy the minimum value from the right, then delete that successor. A missing key does not change the line. The time is <code>O(h)</code>.</p></blockquote>
+<h2 id="en-complexity"><a href="#en-complexity">Complexity</a></h2>
+<p>Search and insert choose left or right at every step. The number of steps is the height <code>h</code>. Time is <code>O(h)</code>. Recursive space is also <code>O(h)</code>. On a balanced tree <code>h</code> is near <code>log n</code>, so people say <code>O(log n)</code>. The insert order <code>1, 2, 3, 4</code> builds a right chain, <code>h = n</code>, time <code>O(n)</code>. This code does not balance. In an interview, say <code>O(log n)</code> only when a balance promise exists.</p>
+<p>Inorder writes each node once, time <code>O(n)</code>, space <code>O(h)</code>. The minimum walks to the leftmost node in <code>O(h)</code>. Delete is also <code>O(h)</code>: a leaf becomes null, one child moves up, two children copy the successor. The missing key <code>4</code> does not change the line, and the walk is still <code>O(h)</code>. Search on an empty tree is false. Min on an empty tree crashes, because you would read the value of null. A duplicate goes right in this code.</p>
+<table><thead><tr><th>Operation</th><th>Time</th><th>Space</th><th>Why</th></tr></thead><tbody><tr><td>Search</td><td><code>O(h)</code></td><td><code>O(h)</code></td><td>On a balanced tree <code>O(log n)</code>, on a chain <code>O(n)</code>. Missing ends at null and returns false.</td></tr><tr><td>Insert</td><td><code>O(h)</code></td><td><code>O(h)</code></td><td>The same walk, then a new leaf. The first insert is the root.</td></tr><tr><td>Minimum</td><td><code>O(h)</code></td><td><code>O(1)</code></td><td>The leftmost node. Do not run it on an empty tree.</td></tr><tr><td>Inorder</td><td><code>O(n)</code></td><td><code>O(h)</code></td><td>A sorted line on a BST. Each node once.</td></tr><tr><td>Delete</td><td><code>O(h)</code></td><td><code>O(h)</code></td><td>Three cases. The successor is the min of the right. A missing key is a no-op.</td></tr></tbody></table>
+<h2 id="en-interview-practice"><a href="#en-interview-practice">Interview practice</a></h2>
+<p>The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.</p>
+<ol><li><a href="https://leetcode.com/problems/validate-binary-search-tree/" rel="noopener noreferrer" target="_blank">Validate Binary Search Tree</a>. Comparing only with the parent is not enough. You need a range. Equal keys are false in this problem.</li><li><a href="https://leetcode.com/problems/search-in-a-binary-search-tree/" rel="noopener noreferrer" target="_blank">Search in a Binary Search Tree</a>. <code>O(h)</code>. Return null when it is missing. An empty tree is null.</li><li><a href="https://leetcode.com/problems/insert-into-a-binary-search-tree/" rel="noopener noreferrer" target="_blank">Insert into a Binary Search Tree</a>. <code>O(h)</code>. Read the rule for a duplicate. Here it is usually the right side, or ignore.</li><li><a href="https://leetcode.com/problems/delete-node-in-a-bst/" rel="noopener noreferrer" target="_blank">Delete Node in a BST</a>. Three cases, <code>O(h)</code>. Either the successor or the predecessor works. A missing key leaves the root as it was.</li><li><a href="https://leetcode.com/problems/kth-smallest-element-in-a-bst/" rel="noopener noreferrer" target="_blank">Kth Smallest Element in a BST</a>. Inorder can stop in <code>O(h + k)</code>. A full walk is <code>O(n)</code>.</li><li><a href="https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/" rel="noopener noreferrer" target="_blank">Lowest Common Ancestor of a BST</a>. The split point is <code>O(h)</code>. If both are on the left, go left. If one is on each side, this node is the answer.</li><li><a href="https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree/" rel="noopener noreferrer" target="_blank">Convert Sorted Array to Binary Search Tree</a>. Make the middle the root. Time is <code>O(n)</code> and the height is <code>O(log n)</code>.</li></ol>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>After inserting <code>5, 2, 8, 1</code>, which node's child is 8, and why?</li><li>Search for 3 returns false. Which nodes does the walk look at, and where does it stop?</li><li>Search for 5 returns true at which node? Does the walk reach 1?</li><li>If the insert order is <code>1, 2, 5, 8</code>, who is the root, and what is the inorder?</li><li>Why is the first line of <code>BstMin</code> 1 when the root is 7?</li><li>In this code, does an equal key go left or right? Which line makes that decision?</li><li>Why is inorder sorted on a binary search tree, when it was not sorted in the previous chapter?</li></ol>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>

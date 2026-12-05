@@ -2,7 +2,7 @@
 title: Hashing
 slug: hashing
 section: dsa
-description: Two sum with a map, aur the first character that appears once.
+description: Two sum with a map, the first unique character, aur hash collisions.
 tags: [hashmap, two-sum, frequency]
 ---
 
@@ -194,6 +194,113 @@ Map ko `System.out.println` mat dena. Order stable nahi hai. Test us line pe fai
 
 > Yaad rakho: HashMap ko seedha print mat karna, order stable nahi hota. Two sum pehle partner dhoondhta hai, phir current number store karta hai, aur indexes `0,1` ki tarah print karta hai. First unique pehle ginti poori karta hai, phir string ke order mein pehla count `1` chunta hai.
 
+## 4. Collisions, load factor, and resize
+
+:::company
+name: IRCTC
+hi: Ek system jaise IRCTC ek PNR ko chhote bucket number mein badal sakta hai, aur do PNR ek hi bucket mein ja sakte hain. Yeh IRCTC ka private hash nahi hai.
+en: A system like IRCTC could turn a PNR into a small bucket number, and two PNRs can land in the same bucket. This is not IRCTC's private hash.
+:::
+
+:::steps
+title: Two keys, one bucket
+subtitle: Jaise IRCTC do PNR ko ek bucket mein rakhe
+nodes: Key 1 | Key 5 | Probe 2 | Size 8
+captions: bucket 1 | same bucket | next free slot | after resize
+pill: ok | load 0.75
+step: 1. Key 1 | 1 % 4 bucket 1 hai
+step: 2. Key 5 and 9 | Dono bhi bucket 1 mein girte hain, chain length 3
+step: 3. Open address | Slot 1 bhara hai, 5 agle khali slot 2 pe jaata hai
+step: 4. Resize | 4 entries se pehle capacity 4 se 8 ho jaati hai
+:::
+
+Hash ka wada yeh nahi hai ki har key ka bucket alag hoga. Bucket kam hain, keys zyada ho sakti hain. Jab do keys ek hi bucket maangein, use collision kehte hain. Collision error nahi hai. Use sambhalne ke do seedhe tareeke hain: chaining, aur open addressing.
+
+### 4.1 Chaining and open addressing
+
+Chhote table ki length `4` rakho. Bucket number `key % 4` hai. Keys `1`, `5`, aur `9` sab `1` dete hain, kyunki `1 % 4`, `5 % 4`, aur `9 % 4` teeno `1` hain. Teen alag keys, ek bucket. Yahi collision hai.
+
+Chaining mein bucket ek list hai, ek akela slot nahi. `1`, phir `5`, phir `9` usi list mein judte hain. Dhoondhne wala code pehle bucket nikalta hai, phir list ke andar `equals` se sahi key pakadta hai. Is sample mein bucket `1` ki lambai `3` hai. Baaki buckets `0` hain. Average mein list chhoti rehti hai jab table bada ho. Worst mein saari keys ek list mein gir sakti hain, aur lookup `O(n)` ho jaata hai. Average `put` aur `get` ko `O(1)` isi liye kehte hain ki achhi hash aur bade table pe list chhoti rehti hai. Woh `O(1)` har bure input ka wada nahi hai.
+
+Open addressing mein list nahi hoti. Har key seedha array ke ek slot mein baithti hai. Agar slot bhara ho, to agla slot dekho. Ise linear probing kehte hain. Sample: pehle key `1` slot `1` pe baith chuki hai. Key `5` bhi slot `1` maangti hai. Slot bhara hai, isliye index `(1 + 1) % 4` yaani `2` dekho. Slot `2` khali hai, `5` wahi baithta hai. Program yahi index `2` print karta hai.
+
+Probe mein ek naya darr hai: delete. Slot ko seedha khali kar doge to baad wali key tak ka rasta toot jaata hai. `5` slot `2` pe isliye pahuncha kyunki slot `1` bhara dikha. Agar `1` ko mitakar slot `1` ko khali mark kar do, agla search `5` ko slot `1` pe ruk kar "nahi mila" keh dega. Isliye open addressing mein delete ko tombstone chahiye, ek nishaan ki "yahan koi tha, aage dekhte raho". Is file mein delete nahi hai. Interview mein tombstone ka naam lo.
+
+Chaining delete seedha hai. List mein se node hatao. Agla bucket nahi toot-ta. Extra memory list ke nodes ki hai. Open addressing extra nodes nahi banati, lekin table jaldi bharne pe probe lambi ho jaati hai. Dono average `O(1)` hain jab load control mein ho. Dono worst `O(n)` hain.
+
+### 4.2 Load factor and how Java's HashMap resizes
+
+Load factor bhare hue slots aur table ki length ka ratio hai. `3` keys aur length `4` ka load `3 / 4` hai, yaani `0.75`. Java `HashMap` ka default load factor bhi `0.75` hai. Yeh number [HashMap ke public javadoc](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html) mein likha hai. Jab entries is ratio se aage badhne wali hon, table bada ho jaata hai.
+
+Is demo ka rule wahi ratio hai, integer mein: agli entry tab resize karti hai jab `(n + 1) * 4 > cap * 3`. `n` hai `3`, `cap` hai `4`. Left `16` hai, right `12` hai. `16 > 12`, isliye capacity `8` ho jaati hai. Program teesri line `8` print karta hai. Double isliye, kyunki `HashMap` ki capacity power of two rehti hai. Nayi table pe har purani key ka bucket dobara nikalta hai. Purane bucket number naye table pe sahi nahi rehte, kyunki `%` ka divisor badal gaya.
+
+Resize `O(n)` kaam hai, kyunki har entry ek baar move hoti hai. Woh har `put` pe nahi hota. Kai `put` ek sasti average cost rakhte hain, aur kabhi-kabhi ek `put` resize ka bill deta hai. Is average ko amortized `O(1)` kehte hain. Amortized ka matlab hai: ek mehngi call ko uske baad ki sasti calls ke saath baant lo. Interview mein "har put O(1) hai" mat kehna jab tak average ya amortized na bolo. Ek bura hash, jaise har key ka `hashCode` zero, chain ko `O(n)` bana deta hai. Java apne andar chaining use karti hai. Yeh file `HashMap` ke private source ko copy nahi karti. Yeh wahi do ideas chhoti ginti pe dikhati hai.
+
+```java CollisionDemo.java run
+public class CollisionDemo {
+    public static void main(String[] args) {
+        // keys 1, 5 and 9 share bucket 1 when the table length is 4
+        int size = 4;
+        int[] chain = new int[size];
+        for (int k : new int[]{1, 5, 9}) chain[k % size]++;
+        System.out.println(chain[1]);
+        int[] slot = new int[size];
+        java.util.Arrays.fill(slot, -1);
+        slot[1] = 1;
+        int key = 5;
+        int i = key % size;
+        while (slot[i] != -1) i = (i + 1) % size;
+        slot[i] = key;
+        System.out.println(i);
+        int n = 3;
+        int cap = 4;
+        if ((n + 1) * 4 > cap * 3) cap = cap * 2;
+        System.out.println(cap);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+2
+8
+```
+
+Pehli line chain ki lambai hai. Doosri line open addressing ka slot hai. Teesri line resize ke baad ki capacity hai. `HashMap` ko `println` mat karna. Uska order stable nahi hota, aur yeh teen numbers uske `toString` se nahi aate. Yeh teen numbers aapke hisaab se aate hain.
+
+> Yaad rakho: collision do keys ka ek bucket hai. Chaining list rakhti hai. Open addressing agla khali slot dhundhti hai, aur delete pe tombstone chahiye. Load factor `0.75` pe table double hota hai. Average `O(1)`, worst `O(n)`, resize amortized.
+
+## Complexity
+
+Two sum `2, 7, 11, 15` target `9` pe har index ek `need` poochta hai aur ek `put` karta hai. Average `HashMap` get aur put `O(1)` hain, isliye poora scan average `O(n)` time hai. Map mein dekhe hue numbers baithte hain, space `O(n)`. Nested scan `O(n^2)` time `O(1)` space hai. `put` se pehle `containsKey` zaroori hai, warna akela `5` target `10` pe jhootha pair ban jaata hai.
+
+`aabbc` ki frequency do scans hai, time `O(n)`. Alag letters `k` hain, yahan `3`, space `O(k)`. Fixed `a` se `z` ho to `26` slots `O(1)` space.
+
+Collision bucket `1` mein `1, 5, 9` ki chain `3` hai. Average chain chhoti hai, lookup `O(1)`. Saari keys ek chain mein hon to lookup `O(n)`. Open addressing agla slot `2` deta hai. Load `0.75` pe capacity `4` se `8` hoti hai. Resize `O(n)` hai, kai puts pe amortized `O(1)`. Public javadoc yahi default likhta hai.
+
+| Kaam | Time | Space | Kyun |
+| --- | --- | --- | --- |
+| Two sum with a map | `O(n) average` | `O(n)` | Ek scan. Worst hash `O(n)` per lookup. |
+| Two sum with loops | `O(n^2)` | `O(1)` | Har jodi. Extra map nahi. |
+| Frequency, then scan | `O(n)` | `O(k)` | Do walks. `k` alag keys. Print map ko seedha mat dena. |
+| Chaining lookup | `O(1) average, O(n) worst` | `O(n)` | List ke nodes. Load control mein ho to list chhoti. |
+| Open addressing | `O(1) average, O(n) worst` | `O(n)` | Probe. Delete pe tombstone, warna aage ki key toot ti hai. |
+| Resize at 0.75 | `O(n), amortized O(1)` | `O(n)` | Capacity double. Purane buckets dobara nikalte hain. |
+
+## Interview practice
+
+Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
+
+1. [Two Sum](https://leetcode.com/problems/two-sum/). Map average `O(n)`. Same index ko pair mat banana. Do copies of one value allowed hain.
+2. [Group Anagrams](https://leetcode.com/problems/group-anagrams/). Count key `O(nk)`. Sort key `O(nk log k)`. Khali string apna group.
+3. [Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/). Counts `O(n)`, phir heap `O(n log k)`. Order of ties alag ho sakta hai.
+4. [Longest Consecutive Sequence](https://leetcode.com/problems/longest-consecutive-sequence/). Set average `O(n)`. Sirf us number se shuru karo jiska `x - 1` missing ho.
+5. [Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/). Prefix sum ki frequency `O(n)`. Zero aur negative prefix ko bhoolna galat count deta hai.
+6. [First Unique Character](https://leetcode.com/problems/first-unique-character-in-a-string/). Do scans `O(n)`. Koi unique na ho to `-1`.
+7. [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/). Set average `O(n)` time `O(n)` space. Sort `O(n log n)` time `O(1)` extra ho sakta hai.
+8. [Design HashMap](https://leetcode.com/problems/design-hashmap/). Chaining khud likho. Collision aur resize ka bill bolo.
 ## Practice Questions
 
 1. `2, 7, 11, 15` aur target `9` pe `need` pehle kiska `7` banta hai, aur answer `0,1` kab return hota hai?

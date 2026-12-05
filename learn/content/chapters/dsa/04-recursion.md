@@ -208,6 +208,30 @@ public class DigitSum {
 
 `123` ke digits `1 + 2 + 3` hain. Sum `6` hai. `9` ka digit sum `9` hai, kyunki ek hi digit hai aur `sum(0)` zero jodta hai. Beech ke calls print nahi hote. Output sirf `main` ki do lines hain.
 
+## Complexity
+
+Factorial `n` se `1` tak ek call ghataata hai. Calls `n` hain, time `O(n)`. Har call stack pe ek frame chhodti hai jab tak base return na ho, space `O(n)`. Wahi kaam ek loop `O(n)` time aur `O(1)` space mein karta hai. Dono ka number same ho sakta hai. Bill ka farq stack hai.
+
+Digit sum har call ek digit hataati hai. Digits `log10(n)` ke kareeb hote hain, isliye time aur stack `O(log n)` hain. Base case `n < 10` ek digit pe rukta hai. Base case hata do to stack `n` ke saath nahi, kabhi khatam hi nahi hoti. `n = 0` pe factorial ka base `1` hai, zero calls aur. Negative pe yeh code rukta nahi agar base sirf zero pe ho. Caller negative ko pehle rokhe.
+
+| Kaam | Time | Space | Kyun |
+| --- | --- | --- | --- |
+| Factorial recursion | `O(n)` | `O(n)` | Ek frame per call. Base `0` ya `1` pe `1` return. |
+| Factorial loop | `O(n)` | `O(1)` | Wahi multiply, ek hi frame. Stack nahi badhti. |
+| Digit sum | `O(log n)` | `O(log n)` | Har call `n / 10`. Digits hi lambai hain. |
+| Missing base case | `unbounded` | `unbounded` | Chhota input nahi banta. Stack overflow tak jaati hai. |
+
+## Interview practice
+
+Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
+
+1. [Fibonacci Number](https://leetcode.com/problems/fibonacci-number/). Seedhi recursion `O(2^n)` hai. Memo ya loop `O(n)` hai. `F(0)` aur `F(1)` base hain.
+2. [Power of Three](https://leetcode.com/problems/power-of-three/). Divide by 3 jab tak `1` na bane. Negative aur `0` false hain.
+3. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/). Recursion bina memo `O(2^n)`. Do variables `O(n)` time `O(1)` space.
+4. [Reverse Linked List recursion](https://leetcode.com/problems/reverse-linked-list/). Stack `O(n)`. Loop wala reverse `O(1)` extra space hai.
+5. [Pow(x, n)](https://leetcode.com/problems/powx-n/). Aadha karke `O(log n)`. `n` negative ho to `1 / x` ka dhyan, aur `n` ka sabse chhota int overflow.
+6. [Generate Parentheses](https://leetcode.com/problems/generate-parentheses/). Calls Catalan shape ki hain. Base open aur close ka count hai.
+7. [Subsets](https://leetcode.com/problems/subsets/). Har element take ya skip. Time `O(n * 2^n)` kyunki har subset likhna padta hai.
 ## Practice Questions
 
 1. `fact` base case `0` return kare to `fact(5)` kya banega? Kyun?

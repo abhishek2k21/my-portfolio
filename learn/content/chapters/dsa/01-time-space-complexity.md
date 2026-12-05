@@ -222,6 +222,33 @@ public class SpaceDemo {
 
 Pehla `3` `copy.length` hai. Copy mein `{1, 2, 3}` pada hai, lekin program use print nahi karta. Woh sirf itna dikhata hai ki extra array bani. Phir `a` ulta hota hai. `a[0]` ab `3` hai. `a[2]` ab `1` hai. Poora array `{3, 2, 1}` hai. Output ki doosri aur teesri line wahi ends hain.
 
+## Complexity
+
+Is section ka kaam naya algorithm nahi hai. Yeh us bill ko ek jagah likhta hai jo upar ke loops ne dikhaya. `n` input ki lambai hai. Extra space ka matlab woh memory hai jo input ke array ke upar aap banate ho. Input khud ko dobara mat gino.
+
+Ek loop har element ko ek baar chhuta hai. Chaar elements pe chaar kadam. Hazaar pe hazaar. Time `O(n)` hai, extra space `O(1)` agar sirf ek counter ho. Nested loop har element ko har element se milata hai. Chaar pe solah ke kareeb. Time `O(n^2)` hai. `2n` ya `n + 10` ko `O(n)` hi likho. Constant aur chhota term gir jaata hai. Yeh galat nahi hai. Yeh bade `n` ka shape hai.
+
+Naya array jitna input lamba hai, space `O(n)` hai. Reverse jo do indexes ko swap kare, extra space `O(1)` hai aur time phir `O(n)` hai. Khali input pe dono loops zero baar chalte hain. Ek element pe nested loop ka andar wala hissa chhota hai, lekin shape `n^2` tab dikhta hai jab `n` bada ho. Clock ko chhote sample pe mat napo.
+
+| Kaam | Time | Space | Kyun |
+| --- | --- | --- | --- |
+| One loop | `O(n)` | `O(1)` | Har element ek baar. Counter ke ilawa kuch nahi banta. |
+| Nested loops | `O(n^2)` | `O(1)` | Har jodi ek baar. Chaar pe lagbhag solah, hazaar pe das lakh. |
+| Drop constants | `O(n)` | `O(1)` | `2n` aur `n + 10` dono `O(n)` hain. Constant shape nahi badalta. |
+| Extra array | `O(n)` | `O(n)` | Nayi tray input jitni lambi hai. Time copy ka bhi `O(n)` hai. |
+| Reverse in place | `O(n)` | `O(1)` | Do pointers swap karte hain. Doosri poori copy nahi banti. |
+
+## Interview practice
+
+Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
+
+1. [Two Sum](https://leetcode.com/problems/two-sum/). Nested loop `O(n^2)` hai. Map se average `O(n)` ho jaata hai. Khali array aur ek element pe pair nahi hota.
+2. [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/). Sort karke padosi `O(n log n)` hai. Set average `O(n)` time aur `O(n)` space hai.
+3. [Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/). Har din ko har pichhle din se milana `O(n^2)` hai. Ek min rakhna `O(n)` hai.
+4. [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/). Har shuru aur ant `O(n^2)` hai. Kadane ek walk `O(n)` hai. Sab negative pe sabse kam bura element.
+5. [Valid Anagram](https://leetcode.com/problems/valid-anagram/). Sort `O(n log n)` hai. 26 counts `O(n)` time aur `O(1)` space hain jab alphabet fixed ho.
+6. [Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/). Har index ka loop `O(n^2)` hai. Prefix aur suffix `O(n)` time hain. Division wala zero alag se tootata hai.
+7. [Move Zeroes](https://leetcode.com/problems/move-zeroes/). Nayi array `O(n)` space hai. Do pointers in place `O(n)` time aur `O(1)` space hain.
 ## Practice Questions
 
 1. `n = 4` pe single loop `4` kyun deta hai, aur nested loop `8` kyun nahi deta?

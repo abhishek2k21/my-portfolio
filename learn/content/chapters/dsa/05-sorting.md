@@ -2,7 +2,7 @@
 title: Sorting
 slug: sorting
 section: dsa
-description: Bubble sort, merge sort, aur Arrays.sort.
+description: Bubble sort, merge sort, quick sort, aur Arrays.sort.
 tags: [sorting, bubble, merge]
 ---
 
@@ -143,7 +143,11 @@ write tmp back into a
 
 `tmp` kyun chahiye? Dono hisse `a` ke andar hi rehte hain. Chhota number seedha `a` mein likhoge to koi aisi value mit sakti hai jo doosre hisse ko abhi chahiye. Alag tray pe merged line likhna saaf hai. Phir ek loop use wapas copy karta hai. Extra space `O(n)` hai, kyunki `tmp` har element ke liye ek slot rakhta hai. In-place merge mushkil hai. Is chapter mein woh nahi hai. Saaf tarika pehle seekho.
 
-Time ka shape bubble se alag hai. Har level pe lagbhag `n` copy hoti hai. Levels `log n` ke kareeb hain, kyunki aadha hote ho. Bade `n` pe yeh `n^2` se chhota hota hai. Chaar elements pe farq chhupa hai. Trace ke liye chaar kaafi hain. Cost ke faisle ke liye shape dekho, chaar ka clock mat dekho.
+Time ka shape bubble se alag hai, aur iska naam `O(n log n)` hai. `n log n` do hisson ka product hai. Pehla hissa `n`: har level pe lagbhag saare elements ek baar copy hote hain. Doosra hissa `log n`: list ko aadha karte jao to kitni baar aadha hoga jab tak ek element na bache. `log2(4)` hai `2`. `log2(8)` hai `3`. `log2(1024)` hai `10`.
+
+Sample `5, 1, 4, 2` pe ungli se gin lo. Sabse neeche level pe chaar single elements hain, copy lagbhag `4`. Uske upar do pairs merge hote hain, `1, 5` aur `2, 4`, phir se lagbhag `4` copies. Sabse upar ek merge poori line `1, 2, 4, 5` likhta hai, phir `4` copies. Teen baar `n` jaisa kaam, aur useful split levels `2` hain kyunki `n = 4`. Bade `n` pe levels `log2(n)` rehte hain aur har level `n` rehta hai. Product `n * log2(n)` hai. `n = 1024` pe yeh lagbhag `1024 * 10` hai. Bubble wahan `1024 * 1024` ke kareeb hai. Fark bada hai. Chaar elements pe `16` aur `8` paas paas dikhte hain, isliye clock mat dekho.
+
+Yeh best, average, aur worst teeno pe same shape hai. Merge hamesha aadha kaatta hai, data sorted ho ya ulta. Quick sort ka worst alag hai. Merge ka extra space `tmp` ki wajah se `O(n)` hai, aur recursion stack `O(log n)` hai kyunki gehrai aadha hone se aati hai.
 
 ```java MergeSortDemo.java run
 public class MergeSortDemo {
@@ -246,6 +250,121 @@ Bubble ko "galat" mat kehna. Use "seekhne ka sort" kehna. Merge ko "samajhne ka 
 
 Chaar numbers ka trace band karo tab hi jab beech ke chhupe slots bhi sahi hon. Output ki kam lines aapko aadha sort na dikha dein.
 
+## 4. Quick sort
+
+:::company
+name: Zomato
+hi: Ek system jaise Zomato delivery time ki list ko ek pivot ke around chhote aur bade hisson mein baant sakta hai. Yeh Zomato ka private sort code nahi hai.
+en: A system like Zomato could split a list of delivery times around one pivot into a smaller side and a larger side. This is not Zomato's private sort code.
+:::
+
+:::steps
+title: Pivot then two sides
+subtitle: Jaise Zomato ek delivery time ke around list baante
+nodes: 5,1,4,2,8 | Pivot 8 | 1,2,4,5,8
+captions: mixed | last element | sorted
+pill: ok | average n log n
+step: 1. Mixed row | 5, 1, 4, 2, 8 abhi order mein nahi hai
+step: 2. Pivot | Aakhri element 8 apni final jagah pe jaata hai
+step: 3. Sorted | Pehla 1, beech 4, aakhri 8
+:::
+
+Quick sort ek element ko uski final jagah pe pahunchata hai, aur baaki list ko do hisse mein baant deta hai. Jo pivot se chhote ya barabar hain, woh left mein jaate hain. Jo bade hain, woh right mein rehte hain. Phir wahi kaam dono hisse pe chalta hai. Bubble har padosi ko baar baar dekhta hai. Quick sort har round mein ek pivot ko settle karta hai.
+
+### 4.1 Partition
+
+Is file ka pivot range ka aakhri element hai. Sample `5, 1, 4, 2, 8` hai. Pehli call ka pivot `8` hai. `i` left se chalta hai. `j` bhi left se pivot se ek pehle tak chalta hai. Jab `a[j]` pivot se chhota ya barabar ho, use `i` wali jagah se swap karo aur `i` aage badhao. Ant mein pivot ko `i` pe swap karo. Ab pivot ki left har value chhoti ya barabar hai, aur right har value badi hai. `8` pehle se sabse bada hai, isliye woh ant pe hi settle hota hai. Phir left hissa `5, 1, 4, 2` sort hota hai.
+
+Doosri useful call left pe hoti hai. Numbers chhote padte hain aur swap hote hain. Program poora sorted array print nahi karta. Woh `a[0]`, `a[2]`, aur `a[4]` print karta hai. Sorted line `1, 2, 4, 5, 8` hai, isliye teeno lines `1`, `4`, aur `8` hain. Chhupe `2` aur `5` trace mein rakho. Agar woh galat hon to beech ke print ke bina bhi sort adhoora hai.
+
+Barabar values left mein jaati hain, kyunki condition `<=` hai. Do same numbers ka order palat sakta hai. Is sort ko stable mat kehna. Stable ka matlab barabar keys apna purana order na toden. Interview mein yeh farq bolo. `Arrays.sort` objects pe alag promise rakhta hai. Yeh haath ka quick sort woh promise nahi deta.
+
+### 4.2 Average and the worst case
+
+Average case tab hai jab pivot list ko lagbhag aadha kaat de. Har level pe lagbhag `n` comparisons hote hain, kyunki har element ek baar pivot se milta hai. Levels `log n` ke kareeb hote hain, kyunki hissa aadha hota jaata hai. Time `O(n log n)` hai. Yahi woh number hai jo sorting card quick sort se maangta hai. Yeh promise har input pe nahi hai. Yeh achhe pivot ka promise hai.
+
+Worst case tab hai jab pivot hamesha sabse chhota ya sabse bada reh jaaye. Already sorted `1, 2, 3, 4` pe aakhri element `4` pivot hai. Teeno bache numbers usse chhote hain, isliye left mein teen elements jaate hain aur right khali rehti hai. Agli call `1, 2, 3` pe wahi hota hai. Comparisons `3 + 2 + 1` hain, yaani `6`. Formula `n * (n - 1) / 2` hai. Yeh `O(n^2)` hai, bubble jaisa shape. Mixed `3, 1, 4, 2` pe program `4` comparisons ginata hai. Chhoti list pe farq chhota hai. Hazaar sorted numbers pe last-pivot quick sort bubble jitna dheema padta hai.
+
+Extra space recursion stack hai. Achhe pivot pe gehrai `O(log n)` hai. Worst pe gehrai `O(n)` hai, kyunki har call sirf ek element hataati hai. `tmp` array nahi banta. Is hisaab se quick sort merge se kam extra memory maangta hai, jab tak stack worst case mein na jaaye. Random pivot, ya pehle array ko shuffle karna, worst case ko roz ke input pe rare bana deta hai. Is file mein shuffle nahi hai, taaki aap worst case ki ginti khud dekh sako.
+
+```java QuickSortDemo.java run
+public class QuickSortDemo {
+    static int compares;
+    static void sort(int[] a, int l, int r) {
+        if (l >= r) return;
+        int pivot = a[r];
+        int i = l;
+        for (int j = l; j < r; j++) {
+            compares++;
+            if (a[j] <= pivot) {
+                int t = a[i];
+                a[i] = a[j];
+                a[j] = t;
+                i++;
+            }
+        }
+        int t = a[i];
+        a[i] = a[r];
+        a[r] = t;
+        sort(a, l, i - 1);
+        sort(a, i + 1, r);
+    }
+    static int run(int[] src) {
+        compares = 0;
+        int[] a = src.clone();
+        sort(a, 0, a.length - 1);
+        return compares;
+    }
+    public static void main(String[] args) {
+        // last element is the pivot; count compares on two shapes
+        int[] mixed = {5, 1, 4, 2, 8};
+        sort(mixed, 0, mixed.length - 1);
+        System.out.println(mixed[0] + " " + mixed[2] + " " + mixed[4]);
+        System.out.println(run(new int[]{1, 2, 3, 4}));
+        System.out.println(run(new int[]{3, 1, 4, 2}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 4 8
+6
+4
+```
+
+Pehli line sorted sample ke teen slots hain. Doosri line sorted input ki `6` comparisons hain, worst shape. Teesri line mixed input ki `4` comparisons hain. `run` copy pe kaam karta hai, isliye pehli array ki ginti teesri line mein nahi milti. `compares` static hai. `run` use har call se pehle zero karti hai. Bina zero ke doosri ginti pehli ke upar jud jaati.
+
+> Yaad rakho: average `O(n log n)` hai jab pivot aadha kaate. Worst `O(n^2)` hai jab pivot har baar kinare pe settle ho, jaise sorted input aur last pivot. Space stack ki gehrai hai, average `O(log n)`, worst `O(n)`.
+
+## Complexity
+
+Bubble har pass mein sabse bada number ant pe pahunchata hai. Do loops hain, time `O(n^2)`, space `O(1)`. Already sorted input pe bhi yeh code poori `n^2` comparisons karta hai, kyunki early stop is file mein nahi hai. Early stop best case ko `O(n)` bana sakta hai. Worst phir bhi `O(n^2)` rehta hai.
+
+Merge sort hamesha aadha kaatta hai. `5, 1, 4, 2` pe pehla level chaar elements copy karta hai, doosra level phir chaar. `log2(4)` hai `2`. Har level `n` kaam, levels `log n`, time `O(n log n)`. Yeh best, average, aur worst teeno pe hai, kyunki split data pe depend nahi karta. Space `tmp` ki `O(n)` hai, stack `O(log n)`.
+
+Quick sort average `O(n log n)` hai jab pivot aadha kaate. Worst `O(n^2)` hai jab pivot kinare pe rahe, jaise sorted `1, 2, 3, 4` aur last pivot, comparisons `6`. Stack average `O(log n)`, worst `O(n)`. `Arrays.sort` library hai. Roz ke `int` array pe wahi likho.
+
+| Kaam | Time | Space | Kyun |
+| --- | --- | --- | --- |
+| Bubble sort | `O(n^2)` | `O(1)` | Do loops. Tail chhoti hoti hai par shape `n^2` rehta hai. |
+| Merge sort | `O(n log n)` | `O(n)` | Har level `n` copy, `log n` levels. Best bhi yahi hai. |
+| Quick sort average | `O(n log n)` | `O(log n)` | Achha pivot aadha kaatta hai. Space stack hai, `tmp` nahi. |
+| Quick sort worst | `O(n^2)` | `O(n)` | Last pivot aur sorted input. Har call ek hi element hatati hai. |
+| Arrays.sort on ints | `library` | `library` | Apna bubble mat chipkao. Object sort ka stable promise alag hai. |
+
+## Interview practice
+
+Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
+
+1. [Sort Colors](https://leetcode.com/problems/sort-colors/). Teen pointers `O(n)` time `O(1)` space. Sirf `0, 1, 2`.
+2. [Merge Sorted Array](https://leetcode.com/problems/merge-sorted-array/). Peeche se merge `O(m + n)` time `O(1)` extra. Aage se likhoge to value mit ti hai.
+3. [Kth Largest Element](https://leetcode.com/problems/kth-largest-element-in-an-array/). Poora sort `O(n log n)`. Quick-select average `O(n)`, worst `O(n^2)`.
+4. [Largest Number](https://leetcode.com/problems/largest-number/). Custom order se sort. `0` ki kai copies ek hi `0` print karen.
+5. [Meeting Rooms](https://leetcode.com/problems/meeting-rooms/). Start time se sort `O(n log n)`, phir ek walk. Overlap pichhle end se.
+6. [Sort List](https://leetcode.com/problems/sort-list/). Linked list pe merge sort `O(n log n)`. Random index nahi hota.
+7. [Relative Sort Array](https://leetcode.com/problems/relative-sort-array/). Count sort tab jab range chhoti ho. Warna library sort.
 ## Practice Questions
 
 1. `4, 1, 3, 2` ke pehle pass ke baad array kya hai? `4` aakhri slot pe kyun pahunchta hai?

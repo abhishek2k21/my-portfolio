@@ -205,6 +205,30 @@ Faisla input ke wade se karo. Problem statement "lowercase English" bole to `26`
 
 Agla chapter recursion hai. Wahan count nahi, call ka dher hai. Yeh `26` slots wahan kaam nahi aayenge. Unhe yahin pe pakka kar lo. Ek word haath se count karo. Phir do words ko plus minus se milao.
 
+## Complexity
+
+`a` se `z` tak `26` slots hain. Word ki lambai `n` ho to count ek loop hai, time `O(n)`. Slots `n` ke saath nahi badhte, isliye space `O(1)` hai jab alphabet fixed ho. Anagram ka plus-then-minus bhi do words pe `O(n)` time hai, wahi tray.
+
+Sort karke compare karna sahi hai, lekin time `O(n log n)` hai. Map tab chahiye jab letter `a` se `z` ke bahar ho. Alag characters `k` hain. Space `O(k)` hai, worst mein `O(n)`. Khali string do khali counts barabar hai, anagram hai. Ek letter ka farq ant mein ek slot non-zero chhodta hai. Case alag ho to pehle ek rule se lower karo, warna `A` aur `a` do slots hain.
+
+| Kaam | Time | Space | Kyun |
+| --- | --- | --- | --- |
+| Count 26 letters | `O(n)` | `O(1)` | Fixed alphabet. Slot seedha index se milta hai. |
+| Plus then minus | `O(n)` | `O(1)` | Pehla word jodta hai, doosra ghataata hai. Ant mein sab zero hona chahiye. |
+| Sort and compare | `O(n log n)` | `O(n)` | Sahi jawab, bada bill. Copy banaoge to space bhi `O(n)` hai. |
+| Map for an open alphabet | `O(n)` | `O(k)` | `k` alag characters. Worst `k = n`. Hash average `O(1)` per update. |
+
+## Interview practice
+
+Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
+
+1. [Valid Anagram](https://leetcode.com/problems/valid-anagram/). Length alag ho to turant false, `O(1)` mein. Counts `O(n)`.
+2. [First Unique Character in a String](https://leetcode.com/problems/first-unique-character-in-a-string/). Do scans `O(n)`. Pehle ginti, phir left se pehla count `1`.
+3. [Ransom Note](https://leetcode.com/problems/ransom-note/). Magazine ki ginti `O(n)`. Note usse zyada maange to false.
+4. [Longest Common Prefix](https://leetcode.com/problems/longest-common-prefix/). Sab strings ke pehle characters. Khali list aur ek string alag hain.
+5. [Is Subsequence](https://leetcode.com/problems/is-subsequence/). Do pointers `O(n)`. Yeh substring nahi hai. Beech ke characters chhoot sakte hain.
+6. [Longest Palindrome by concatenating](https://leetcode.com/problems/longest-palindrome/). Counts `O(n)`. Ek odd count beech mein baith sakta hai.
+7. [Reverse String](https://leetcode.com/problems/reverse-string/). Do pointers in place `O(n)` time `O(1)` space.
 ## Practice Questions
 
 1. `'d' - 'a'` kaun sa index hai? `count` us index pe kya rakhta hai, letter ya ginti?

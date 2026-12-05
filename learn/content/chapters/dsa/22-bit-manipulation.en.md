@@ -219,6 +219,30 @@ false
 
 The loop in `bits` and this test do different jobs. The loop counts the `1` bits. The test asks whether that count is exactly one, and whether the number is positive. On `8` the count is one. On `6` the count is two. On `13` the count is three. Do not call a number with three bits on a power of two. Its three bits are on.
 
+## Complexity
+
+`5` in binary is `101` and `3` is `011`. AND is `001`, which is `1`. OR is `111`, which is `7`. XOR is `110`, which is `6`. `1 << 3` is `8`. These four operations sit on one word. A Java `int` is 32 bits. Time is `O(1)` and space is `O(1)`. A shift so large that the bits fall off can become `0`. Negative numbers are two's complement. `>>` keeps the sign and `>>>` fills with zero. The samples in this chapter are non-negative.
+
+Counting set bits: each time read the last bit with `n & 1`, then shift. Up to 32 bits, so the time is `O(1)` because the width is fixed. `n & (n - 1)` turns off one set bit, so the iterations equal the set bits, still `O(1)` for an int. A power of two has one bit on: `n > 0 && (n & (n - 1)) == 0`. Zero is false. A negative is false. `1` is true, `2` is true, `3` is false.
+
+| Operation | Time | Space | Why |
+| --- | --- | --- | --- |
+| AND, OR, XOR, shift | `O(1)` | `O(1)` | One machine word. `5 & 3 = 1`, `5 | 3 = 7`, `5 ^ 3 = 6`, `1 << 3 = 8`. |
+| Count set bits | `O(1)` | `O(1)` | The width 32 is fixed. `n & (n - 1)` turns off one bit. |
+| Power of two | `O(1)` | `O(1)` | One bit on, and `n > 0`. Zero and negative are false. |
+| Shift off the end | `O(1)` | `O(1)` | If the bits fall off, the value can be `0`. Java masks the shift distance, 5 bits for an `int`. |
+
+## Interview practice
+
+The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
+
+1. [Single Number](https://leetcode.com/problems/single-number/). XOR of all is `O(n)` time and `O(1)` space. Two copies cancel. The problem does not give an empty array.
+2. [Number of 1 Bits](https://leetcode.com/problems/number-of-1-bits/). `O(1)` on a word. Treat it as unsigned, or a negative shift looks strange.
+3. [Power of Two](https://leetcode.com/problems/power-of-two/). `O(1)`. `1` is true, `0` is false, a negative is false.
+4. [Counting Bits](https://leetcode.com/problems/counting-bits/). From `0` through `n` is `O(n)`. `dp[i] = dp[i >> 1] + (i & 1)`.
+5. [Reverse Bits](https://leetcode.com/problems/reverse-bits/). Thirty-two steps, `O(1)`. The order flips. Leading zeros matter.
+6. [Missing Number](https://leetcode.com/problems/missing-number/). XOR or a sum is `O(n)` time and `O(1)` space. The range is `0` through `n`, and one number is missing.
+7. [Sum of Two Integers](https://leetcode.com/problems/sum-of-two-integers/). XOR is the sum without carry, AND shifted is the carry. The bit loop is `O(1)`.
 ## Practice Questions
 
 1. The bits of `5` are `101` and the bits of `3` are `011`. What are the decimal answers of `&`, `|`, and `^`?

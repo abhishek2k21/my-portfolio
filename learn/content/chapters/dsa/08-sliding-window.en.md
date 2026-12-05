@@ -200,6 +200,30 @@ Store the thing that can be updated. A sum can be updated, so a fixed window doe
 
 > Remember this: the width of a fixed window does not change. A new number arrives and the old `a[i - k]` leaves. The start of a window that rejects a repeated letter jumps forward, the end does not move backward, and the answer is a length, not a full copy of the substring.
 
+## Complexity
+
+On the fixed window `2, 1, 5, 1, 3` of size `3`, the first three add to `8`. The next window subtracts the old left from the sum and adds the new right. Each slide is `O(1)`. There are `n - k + 1` windows, so the total time is `O(n)`. Adding each window from scratch would be `O(nk)`. The extra space is `O(1)`, the sum and the best.
+
+The longest unique stretch of `abca` is `3`. Twenty-six slots for the last index are `O(1)` space on a fixed alphabet. Each character moves forward once and `start` only moves forward, so the time is `O(n)`. If you keep a count, `start` may step one by one, and the total is still `O(n)` because `start` never moves more than `n`. An empty string has a best of `0`. When `k` is zero or `k > n`, the fixed-window loop is empty, and the answer should stay `0` instead of crashing.
+
+| Operation | Time | Space | Why |
+| --- | --- | --- | --- |
+| Fixed window sum | `O(n)` | `O(1)` | The first window is `O(k)`, and each later slide is `O(1)`. |
+| Recompute every window | `O(nk)` | `O(1)` | A correct answer with wasted work. The slide removes that work. |
+| Longest unique substring | `O(n)` | `O(1)` | Twenty-six last indexes. Start only moves forward. An open alphabet makes the space `O(k)`. |
+| Window maximum, naive | `O(nk)` | `O(1)` | Each window max is separate. A deque makes this `O(n)`, in the queue chapter. |
+
+## Interview practice
+
+The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
+
+1. [Maximum Average Subarray I](https://leetcode.com/problems/maximum-average-subarray-i/). The fixed-window sum is `O(n)`. Divide the sum by `k` for the average. If `k` is larger than the length, the input is invalid.
+2. [Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/). The last index is `O(n)`. An empty string is `0`. A fully unique string is `n`.
+3. [Minimum Size Subarray Sum](https://leetcode.com/problems/minimum-size-subarray-sum/). Grow and shrink are `O(n)`. If it cannot be built, return `0`. The values are assumed positive.
+4. [Permutation in String](https://leetcode.com/problems/permutation-in-string/). Fixed-window counts are `O(n)`. If the text is shorter than the pattern, return false.
+5. [Fruit Into Baskets](https://leetcode.com/problems/fruit-into-baskets/). A window of two types is `O(n)`. When a third type arrives, start moves forward.
+6. [Longest Repeating Character Replacement](https://leetcode.com/problems/longest-repeating-character-replacement/). The window is `O(n)`. `k` replacements. The max frequency sits inside the window.
+7. [Sliding Window Maximum](https://leetcode.com/problems/sliding-window-maximum/). The naive form is `O(nk)`. A deque of indexes is `O(n)`. When `k` is 1 the array itself is the answer.
 ## Practice Questions
 
 1. On the array `2, 1, 5, 1, 3` and `k = 3`, what is the sum of each of the three windows, and why does `best` become `8` first?

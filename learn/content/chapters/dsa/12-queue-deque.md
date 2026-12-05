@@ -197,6 +197,30 @@ Ek line hai, teen maximum, beech mein ek ek space. Array `1, 3, 2, 5, 4` aur `k 
 
 > Yaad rakho: queue `addLast` se peeche jodti hai aur `removeFirst` se aage nikalti hai, isliye `10` phir `20` phir `30` nikalta hai. Window maximum ki deque indexes rakhti hai. Bahar wala index front se hatta hai, chhoti value back se hatti hai, aur front ki value us window ka max hai: `3 5 5`.
 
+## Complexity
+
+Queue ka addLast aur removeFirst `ArrayDeque` pe amortized `O(1)` hain. Pehla element pehle nikalta hai. Sample line queue ki teen values ek ke baad ek nikalti hain. Space queue mein baithe elements jitni hai, `O(n)` worst.
+
+Window maximum `1, 3, 2, 5, 4` aur `k = 3` pe deque indexes rakhti hai. Har index ek baar peeche se push hota hai aur ek baar front ya back se nikalta hai. Time `O(n)`. Space `O(k)`, kyunki window se bahar ka index front se hat jaata hai. Har window ko alag se scan karna `O(nk)` hai. `k = 1` pe har element khud max hai. `k = n` pe sirf ek window, poore array ka max. Khali deque pe front mat padhna.
+
+| Kaam | Time | Space | Kyun |
+| --- | --- | --- | --- |
+| addLast / removeFirst | `O(1) amortized` | `O(n)` | FIFO. Head insert-delete linked list jaisa nahi, yahan array deque hai. |
+| Window max, deque | `O(n)` | `O(k)` | Har index ek baar andar, ek baar bahar. Answer front pe hai. |
+| Window max, rescan | `O(nk)` | `O(1)` | Sahi, dheema. Deque yahi dohraya kaam hatati hai. |
+| Empty deque | `O(1)` | `O(1)` | Front tab padho jab window bhar chuki ho, `i >= k - 1`. |
+
+## Interview practice
+
+Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
+
+1. [Implement Queue using Stacks](https://leetcode.com/problems/implement-queue-using-stacks/). Do stacks. Amortized `O(1)` per operation. Ek element pe order seedha hai.
+2. [Sliding Window Maximum](https://leetcode.com/problems/sliding-window-maximum/). Deque `O(n)`. `k` window se bada index front se hatao.
+3. [Design Circular Queue](https://leetcode.com/problems/design-circular-queue/). Fixed array `O(1)` operations. Full aur empty alag dikhne chahiye.
+4. [Moving Average from Data Stream](https://leetcode.com/problems/moving-average-from-data-stream/). Window sum `O(1)` per call. Pehle `k` se kam values pe divide size se karo, `k` se nahi.
+5. [Number of Recent Calls](https://leetcode.com/problems/number-of-recent-calls/). Queue se purane timestamps hatao. Har call amortized `O(1)`.
+6. [Time Needed to Buy Tickets](https://leetcode.com/problems/time-needed-to-buy-tickets/). Queue simulation `O(n * tickets)`. Ek formula bhi `O(n)` hai.
+7. [Reveal Cards In Increasing Order](https://leetcode.com/problems/reveal-cards-in-increasing-order/). Deque se index simulation `O(n)`. Phir sort ki hui values un indexes pe.
 ## Practice Questions
 
 1. `10` aur `20` ke baad pehla `removeFirst` `20` kyun nahi deta? `30` baad mein jud kar bhi aakhri kyun nikalta hai?

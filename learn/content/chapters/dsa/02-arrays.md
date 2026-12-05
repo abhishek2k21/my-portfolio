@@ -2,7 +2,7 @@
 title: Arrays
 slug: arrays
 section: dsa
-description: Prefix sums se range sum, aur array ko right rotate karna.
+description: Prefix sums se range sum, right rotate, aur Kadane ka best consecutive sum.
 tags: [arrays, prefix-sum, rotation]
 ---
 
@@ -199,6 +199,125 @@ Rotate mein do kinare hain. `i` ko `length - 1` se shuru karo, `length` se nahi.
 
 In galtiyon ko ek baar paper pe likh ke chalao. `2, 1, 3, 4` ka prefix khud banao. Phir `1, 2, 3, 4` ko ek kadam right ghuma ke chaar slots likho. Jo number program print nahi karta, use bhi likho. Aankh ka trace compiler se tez pakadta hai.
 
+## 4. Kadane's algorithm
+
+:::company
+name: Uber
+hi: Ek system jaise Uber roz ke trip profit ki line se sabse bada lagatar hissa nikal sakta hai. Kadane wahi running sum rakhta hai. Yeh Uber ka private profit number nahi hai.
+en: A system like Uber could scan a line of daily trip profit and keep the best consecutive stretch. Kadane keeps that running sum. This is not a private Uber profit figure.
+:::
+
+:::steps
+title: Best consecutive profit
+subtitle: Jaise Uber roz ke profit ka sabse bada hissa chune
+nodes: -2 | 1 | 6 | -1
+captions: start | restart | best window | all negative
+pill: ok | O(n)
+step: 1. Shuru | Pehla din -2 hai, abhi yahi best hai
+step: 2. Restart | 1, purane -2 mein judne se behtar hai
+step: 3. Best window | 4, -1, 2, 1 milkar 6 banate hain
+step: 4. All negative | -3, -1, -2 mein sabse kam bura -1 hai
+:::
+
+Kadane ek array ke andar woh lagatar hissa dhoondhta hai jiska sum sabse bada ho. Lagatar ka matlab beech mein koi index chhoot nahi sakta. Poori array ka sum alag sawal hai. Yahan aap koi bhi shuru aur koi bhi ant chun sakte ho, bas beech ka hissa poora aana chahiye.
+
+### 4.1 The running sum
+
+Sample yeh hai: `-2, 1, -3, 4, -1, 2, 1, -5, 4`. Do numbers yaad rakho. `cur` abhi wale hisse ka sum hai. `best` ab tak ka sabse bada sum hai. Dono pehle element se shuru hote hain, yahan `-2`.
+
+Har agle index pe ek faisla hai. Purane `cur` mein yeh element jodna behtar hai, ya yeh element akela naya hissa shuru kare? Jo bada ho, wahi naya `cur` hai. Phir `best` ko `cur` se update karo agar `cur` bada ho.
+
+Ungli se chalo.
+
+`1` aata hai. `-2 + 1` hai `-1`. Akela `1` bada hai. `cur` ban ke `1`. `best` bhi `1`. Purana negative hissa chhoot gaya.
+
+`-3` aata hai. `1 + -3` hai `-2`. Akela `-3` usse chhota hai. `cur` ban ke `-2`. `best` `1` pe rukta hai.
+
+`4` aata hai. `-2 + 4` hai `2`. Akela `4` bada hai. `cur` ban ke `4`. `best` ban ke `4`. Naya hissa yahin se shuru hua.
+
+`-1` aata hai. `4 + -1` hai `3`. Akela `-1` chhota hai, isliye hissa toota nahi. `cur` hai `3`. `best` abhi `4` hai.
+
+`2` aata hai. `3 + 2` hai `5`. `cur` aur `best` dono `5`.
+
+`1` aata hai. `5 + 1` hai `6`. `cur` aur `best` dono `6`. Yeh window `4, -1, 2, 1` hai.
+
+`-5` aata hai. `6 + -5` hai `1`. Akela `-5` chhota hai, isliye `cur` `1` rehta hai. `best` `6` pe rukta hai. Window khatam nahi hui ek negative se, kyunki jod abhi positive hai. `best` pehle se bada hai, isliye woh nahi girta.
+
+`4` aata hai. `1 + 4` hai `5`. `cur` hai `5`. `best` `6` se chhota hai, isliye `6` hi rehta hai.
+
+Har index ek baar dikhta hai. Nested loop har shuru aur har ant ki jodi dekhta, woh `O(n^2)` hai. Kadane ek hi walk hai, isliye time `O(n)` hai. Extra memory do variables hain, `cur` aur `best`. Space `O(1)` hai. Input array alag se gina nahi jaata.
+
+Khali array is method ke liye allowed nahi hai. `a[0]` padhte hi program gir jaayega. Caller ko pehle length check karni chahiye. Ek element pe loop chalti hi nahi. Woh element hi best hai, chahe woh negative ho.
+
+### 4.2 All negative, and a zero
+
+Doosra sample `-3, -1, -2` hai. Pehla `cur` aur `best` `-3` hain. `-1` aata hai. `-3 + -1` hai `-4`, jo akela `-1` se chhota hai. `cur` ban ke `-1`. `best` bhi `-1`, kyunki `-1` bada hai `-3` se. `-2` aata hai. `-1 + -2` hai `-3`. Akela `-2` usse chhota hai, `cur` `-2` ho jaata hai. `best` `-1` pe rukta hai.
+
+Yahan "sum zero se neeche gira to hissa chhod do" wala rule adhoora hai. Sab negative hon to khaali hissa zero nahi milta. Sawal kam se kam ek element maangta hai. Sabse kam bura element hi jawab hai. Is sample mein `-1`.
+
+Teesra sample `{0}` hai. Loop nahi chalti. Print `0` hai. Zero ek valid subarray hai. Woh na to positive window ko har baar beat karta hai, na all-negative rule ko todta hai.
+
+```java KadaneDemo.java run
+public class KadaneDemo {
+    static int maxSum(int[] a) {
+        // cur is this stretch, best is the winner so far
+        int best = a[0];
+        int cur = a[0];
+        for (int i = 1; i < a.length; i++) {
+            cur = Math.max(a[i], cur + a[i]);
+            best = Math.max(best, cur);
+        }
+        return best;
+    }
+    public static void main(String[] args) {
+        System.out.println(maxSum(new int[]{-2, 1, -3, 4, -1, 2, 1, -5, 4}));
+        System.out.println(maxSum(new int[]{-3, -1, -2}));
+        System.out.println(maxSum(new int[]{0}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+6
+-1
+0
+```
+
+Pehli line classic window hai. Doosri line all-negative case hai. Teesri line ek zero hai. Index print nahi hote. Agar interviewer start aur end index bhi maange, to jab `best` update ho tab `i` ko end bana ke rakho, aur jab `cur` akela element se restart ho tab start ko `i` bana do. Is file ka sawal sirf sum hai.
+
+> Yaad rakho: har index pe ya to purana sum jodo, ya yahin se naya hissa shuru karo. `best` kabhi chhote `cur` ki wajah se neeche nahi aata. Khali array pe `a[0]` mat padhna.
+
+## Complexity
+
+Prefix `pre` utna hi lamba hai jitna `a`. Sample ke sums ek loop mein bante hain, time `O(n)`, space `O(n)`. Uske baad ek range `pre[right] - pre[left - 1]` hai. Woh ek subtraction hai, `O(1)`, chahe range lambi ho. Bina prefix ke har range apna loop chalaati hai. Sau ranges `O(n)` ko sau se guna kar deti hain.
+
+Right rotate ek `last` variable se `O(n)` time aur `O(1)` extra space hai. Nayi array mein likhna bhi `O(n)` time hai, lekin space `O(n)` ho jaati hai. Fixed size ka matlab `a[length] = x` crash hai. Naya element nayi array maangta hai, copy `O(n)`.
+
+Kadane `-2, 1, -3, 4, -1, 2, 1, -5, 4` pe ek walk mein `6` deta hai. Time `O(n)`, space `O(1)`. Har shuru-ant ki jodi `O(n^2)` hoti. Khali array pe `a[0]` mat padhna. Sab negative pe jawab sabse kam bura element hai, zero nahi.
+
+| Kaam | Time | Space | Kyun |
+| --- | --- | --- | --- |
+| Build the prefix | `O(n)` | `O(n)` | Ek loop, naya array. `pre[0]` pehle element ke barabar shuru hota hai. |
+| One range sum | `O(1)` | `O(1)` | Build ke baad sirf ek subtraction. Left `0` pe koi `left - 1` nahi hota. |
+| Rotate with `last` | `O(n)` | `O(1)` | Har slot ek baar shift. Ek variable aakhri value bachata hai. |
+| Rotate into a new array | `O(n)` | `O(n)` | Result same ho sakta hai. Bill mein poori doosri tray judti hai. |
+| Kadane | `O(n)` | `O(1)` | Har index ek choice. `best` peeche nahi girta. Khali input crash hai. |
+| Append on a fixed array | `O(n)` | `O(n)` | Purani length nahi badalti. Copy nayi length pe hoti hai. |
+
+## Interview practice
+
+Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
+
+1. [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/). Kadane `O(n)`. All-negative aur ek element alag se trace karo.
+2. [Range Sum Query - Immutable](https://leetcode.com/problems/range-sum-query-immutable/). Build `O(n)`, har query `O(1)`. Bina prefix ke har query `O(n)` hai.
+3. [Rotate Array](https://leetcode.com/problems/rotate-array/). `k` bada ho to `k % n` lo. Extra array `O(n)` space hai. Reverse teen baar `O(1)` space hai.
+4. [Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/). Ek min aur ek best `O(n)` time `O(1)` space. Har jodi `O(n^2)` hai.
+5. [Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/). Do prefix walks `O(n)`. Zero ko division se mat kaato.
+6. [Move Zeroes](https://leetcode.com/problems/move-zeroes/). In place `O(n)` time `O(1)` space. Order of non-zero values mat todo.
+7. [Plus One](https://leetcode.com/problems/plus-one/). Aakhri se pehla walk `O(n)`. `999` nayi length maangta hai.
+8. [Find Pivot Index](https://leetcode.com/problems/find-pivot-index/). Total ek baar `O(n)`, phir left sum `O(n)`. Na mile to `-1`.
 ## Practice Questions
 
 1. Array `2, 1, 3, 4` pe `pre[2]` kitna hai, aur woh kaun se indexes ka sum hai?

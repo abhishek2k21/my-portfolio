@@ -2,7 +2,7 @@
 title: Hashing
 slug: hashing
 section: dsa
-description: Two sum with a map, and the first character that appears once.
+description: Two sum with a map, the first unique character, and hash collisions.
 tags: [hashmap, two-sum, frequency]
 ---
 
@@ -194,6 +194,113 @@ Do not hand the map to `System.out.println`. The order is not stable. A test can
 
 > Remember this: do not print a HashMap directly, because the order is not stable. Two sum looks for the partner first, then stores the current number, and prints indexes in the shape `0,1`. First unique finishes the count first, then chooses the first count of `1` in the order of the string.
 
+## 4. Collisions, load factor, and resize
+
+:::company
+name: IRCTC
+hi: Ek system jaise IRCTC ek PNR ko chhote bucket number mein badal sakta hai, aur do PNR ek hi bucket mein ja sakte hain. Yeh IRCTC ka private hash nahi hai.
+en: A system like IRCTC could turn a PNR into a small bucket number, and two PNRs can land in the same bucket. This is not IRCTC's private hash.
+:::
+
+:::steps
+title: Two keys, one bucket
+subtitle: Like IRCTC placing two PNRs in one bucket
+nodes: Key 1 | Key 5 | Probe 2 | Size 8
+captions: bucket 1 | same bucket | next free slot | after resize
+pill: ok | load 0.75
+step: 1. Key 1 | 1 % 4 is bucket 1
+step: 2. Key 5 and 9 | Both also fall in bucket 1, so the chain length is 3
+step: 3. Open address | Slot 1 is full, so 5 takes the next free slot 2
+step: 4. Resize | Before a fourth entry the capacity grows from 4 to 8
+:::
+
+A hash does not promise that every key gets its own bucket. There are few buckets and there can be many keys. When two keys ask for the same bucket, that is a collision. A collision is not an error. Two direct ways to handle it are chaining and open addressing.
+
+### 4.1 Chaining and open addressing
+
+Keep the length of a tiny table at `4`. The bucket number is `key % 4`. The keys `1`, `5`, and `9` all give `1`, because `1 % 4`, `5 % 4`, and `9 % 4` are all `1`. Three different keys, one bucket. That is the collision.
+
+With chaining, a bucket is a list, not a single slot. `1`, then `5`, then `9` join that same list. The lookup code first computes the bucket, then walks the list and uses `equals` to catch the right key. In this sample the length of bucket `1` is `3`. The other buckets are `0`. On average the list stays short when the table is large. In the worst case every key can fall into one list, and a lookup becomes `O(n)`. Average `put` and `get` are called `O(1)` because a good hash and a large table keep the list short. That `O(1)` is not a promise for every bad input.
+
+Open addressing has no list. Each key sits directly in one slot of an array. If the slot is full, look at the next slot. That is called linear probing. Sample: key `1` is already sitting in slot `1`. Key `5` also asks for slot `1`. The slot is full, so look at index `(1 + 1) % 4`, which is `2`. Slot `2` is empty, so `5` sits there. The program prints that index `2`.
+
+Probing has a new danger: delete. If you clear a slot to empty, the path to a later key breaks. `5` reached slot `2` because slot `1` looked full. If you erase `1` and mark slot `1` empty, the next search for `5` stops at slot `1` and says "not found". That is why open addressing needs a tombstone on delete, a mark that says "someone was here, keep looking". This file has no delete. In an interview, say the word tombstone.
+
+Delete with chaining is direct. Remove the node from the list. The next bucket does not break. The extra memory is the list nodes. Open addressing does not build extra nodes, but the probe gets long when the table fills up. Both are average `O(1)` when the load stays under control. Both are worst `O(n)`.
+
+### 4.2 Load factor and how Java's HashMap resizes
+
+The load factor is the ratio of filled entries to the length of the table. Three keys and a length of `4` give a load of `3 / 4`, which is `0.75`. The default load factor of Java's `HashMap` is also `0.75`. That number is written in the [public HashMap javadoc](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html). When the entries are about to pass this ratio, the table grows.
+
+The rule in this demo is that same ratio, written with integers: the next entry resizes when `(n + 1) * 4 > cap * 3`. `n` is `3` and `cap` is `4`. The left side is `16` and the right side is `12`. `16 > 12`, so the capacity becomes `8`. The program prints `8` on the third line. It doubles because a `HashMap` keeps its capacity a power of two. On the new table every old key computes its bucket again. The old bucket numbers are not still correct, because the divisor of `%` changed.
+
+A resize is `O(n)` work, because every entry moves once. It does not happen on every `put`. Many `put` calls keep a cheap average cost, and once in a while one `put` pays the resize bill. That average is called amortized `O(1)`. Amortized means: share one expensive call across the cheap calls that follow it. In an interview, do not say "every put is O(1)" unless you also say average or amortized. A bad hash, such as every key returning a `hashCode` of zero, makes the chain `O(n)`. Java uses chaining inside `HashMap`. This file does not copy the private source of `HashMap`. It shows the same two ideas on small counts.
+
+```java CollisionDemo.java run
+public class CollisionDemo {
+    public static void main(String[] args) {
+        // keys 1, 5 and 9 share bucket 1 when the table length is 4
+        int size = 4;
+        int[] chain = new int[size];
+        for (int k : new int[]{1, 5, 9}) chain[k % size]++;
+        System.out.println(chain[1]);
+        int[] slot = new int[size];
+        java.util.Arrays.fill(slot, -1);
+        slot[1] = 1;
+        int key = 5;
+        int i = key % size;
+        while (slot[i] != -1) i = (i + 1) % size;
+        slot[i] = key;
+        System.out.println(i);
+        int n = 3;
+        int cap = 4;
+        if ((n + 1) * 4 > cap * 3) cap = cap * 2;
+        System.out.println(cap);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+2
+8
+```
+
+The first line is the chain length. The second line is the open-addressing slot. The third line is the capacity after resize. Do not `println` a `HashMap`. Its order is not stable, and these three numbers do not come from its `toString`. These three numbers come from the arithmetic above.
+
+> Keep this: a collision is two keys asking for one bucket. Chaining keeps a list. Open addressing looks for the next free slot, and a delete needs a tombstone. At a load factor of `0.75` the table doubles. Average `O(1)`, worst `O(n)`, and the resize is amortized.
+
+## Complexity
+
+On two sum with `2, 7, 11, 15` and target `9`, each index asks one `need` and does one `put`. Average `HashMap` get and put are `O(1)`, so the whole scan is average `O(n)` time. The numbers you have seen sit in the map, space `O(n)`. A nested scan is `O(n^2)` time and `O(1)` space. `containsKey` before `put` is required, or a lone `5` with target `10` becomes a false pair.
+
+The frequency of `aabbc` is two scans, time `O(n)`. There are `k` distinct letters, here `3`, space `O(k)`. When the alphabet is fixed from `a` to `z`, `26` slots are `O(1)` space.
+
+The collision chain of `1, 5, 9` in bucket `1` has length `3`. The average chain is short, so a lookup is `O(1)`. When every key falls in one chain, a lookup is `O(n)`. Open addressing gives the next slot `2`. At load `0.75` the capacity grows from `4` to `8`. A resize is `O(n)`, and across many puts it is amortized `O(1)`. The public javadoc writes this same default.
+
+| Operation | Time | Space | Why |
+| --- | --- | --- | --- |
+| Two sum with a map | `O(n) average` | `O(n)` | One scan. A worst hash is `O(n)` per lookup. |
+| Two sum with loops | `O(n^2)` | `O(1)` | Every pair. No extra map. |
+| Frequency, then scan | `O(n)` | `O(k)` | Two walks. `k` distinct keys. Do not print the map directly. |
+| Chaining lookup | `O(1) average, O(n) worst` | `O(n)` | The list nodes. The list stays short when the load is under control. |
+| Open addressing | `O(1) average, O(n) worst` | `O(n)` | The probe. A delete needs a tombstone, or a later key breaks. |
+| Resize at 0.75 | `O(n), amortized O(1)` | `O(n)` | The capacity doubles. Old buckets are computed again. |
+
+## Interview practice
+
+The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
+
+1. [Two Sum](https://leetcode.com/problems/two-sum/). A map is average `O(n)`. Do not pair an index with itself. Two copies of one value are allowed.
+2. [Group Anagrams](https://leetcode.com/problems/group-anagrams/). A count key is `O(nk)`. A sort key is `O(nk log k)`. An empty string is its own group.
+3. [Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/). Counts are `O(n)`, then a heap is `O(n log k)`. The order of ties can differ.
+4. [Longest Consecutive Sequence](https://leetcode.com/problems/longest-consecutive-sequence/). A set is average `O(n)`. Start only at a number whose `x - 1` is missing.
+5. [Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/). The frequency of a prefix sum is `O(n)`. Forgetting a zero or a negative prefix gives a wrong count.
+6. [First Unique Character](https://leetcode.com/problems/first-unique-character-in-a-string/). Two scans are `O(n)`. When no character is unique, return `-1`.
+7. [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/). A set is average `O(n)` time and `O(n)` space. A sort is `O(n log n)` time and can be `O(1)` extra.
+8. [Design HashMap](https://leetcode.com/problems/design-hashmap/). Write the chaining yourself. Say the bill for a collision and a resize.
 ## Practice Questions
 
 1. On `2, 7, 11, 15` and target `9`, whose `need` becomes `7` first, and when is the answer `0,1` returned?

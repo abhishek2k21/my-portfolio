@@ -228,6 +228,33 @@ Nayi shape pe purana code mat chipkao. Trie ko stairs pe mat lagao. Stairs mein 
 
 Pocket list lambi hoti jaayegi. Is file ki chaar lines uska chhota version hain. Baaki tools usi tarah judte hain: ek clue, ek chapter, ek chhota number jise aap pehle se jaante ho. `ways(4)` ka `5`, knapsack ka `7`, trie ka `ca`, bits wala chapter alag hai. Bit tab sochna jab sawal `AND`, set bit, ya power of two bole. Use is map mein jabran mat daalo.
 
+## Complexity
+
+Pattern ka naam bill batata hai. Sorted pair `1, 2, 4, 7` two pointers hai, time `O(n)`, space `O(1)`, sirf tab jab array sorted ho. Fixed window ek sum slide karti hai, time `O(n)`, space `O(1)`. Exact partner unsorted ho to map average `O(n)` time `O(n)` space. "Agla bada" stack `O(n)`. "Top k" heap `O(n log k)`. "Chhote answers ka jod" DP, stairs `O(n)`, knapsack `O(nW)`.
+
+Galat pattern ka bill alag hai aur jawab bhi galat ho sakta hai. Unsorted pe two pointers `O(n)` time mein galat false de sakta hai. Sorted two sum pe map sahi hai par `O(n)` space bekar hai. Pehle clue, phir tool, phir bill. Khali input har pattern pe alag hai: pointers false, window `0`, map empty, DP base case. Naya clue aaye to use list mein `O(n^2)` mat likh dena. Pehle shape bolo.
+
+| Kaam | Time | Space | Kyun |
+| --- | --- | --- | --- |
+| Sorted pair, two pointers | `O(n)` | `O(1)` | Sorted zaroori. Unsorted pe galat. |
+| Fixed or growing window | `O(n)` | `O(1) or O(k)` | Start sirf aage badhe to total `O(n)`. |
+| Exact key, hash map | `O(n) average` | `O(n)` | Worst chain `O(n)`. Order nahi milta. |
+| Next greater, stack | `O(n)` | `O(n)` | Har index ek baar push aur pop. |
+| Top k, heap | `O(n log k)` | `O(k)` | Poora sort `O(n log n)` se sasta jab `k` chhota ho. |
+| Overlapping subproblems, DP | `O(n) or O(nW)` | `O(1) to O(nW)` | Stairs do variables. Knapsack capacity wali table. |
+
+## Interview practice
+
+Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
+
+1. [Two Sum](https://leetcode.com/problems/two-sum/). Unsorted exact pair, map. Sorted ho to two pointers.
+2. [Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/). Window `O(n)`. Clue: contiguous, no repeat.
+3. [Number of Islands](https://leetcode.com/problems/number-of-islands/). Grid graph `O(rows * cols)`. Clue: connected component.
+4. [Course Schedule](https://leetcode.com/problems/course-schedule/). Directed cycle `O(V + E)`. Clue: prerequisites.
+5. [Merge Intervals](https://leetcode.com/problems/merge-intervals/). Sort `O(n log n)` phir ek walk. Clue: overlap.
+6. [Binary Search](https://leetcode.com/problems/binary-search/). Sorted exact value `O(log n)`. Unsorted pe mat lagaana.
+7. [Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/). Count plus heap `O(n log k)`. Clue: top k.
+8. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/). DP `O(n)` `O(1)`. Clue: previous answers add.
 ## Practice Questions
 
 1. Array `1, 2, 4, 7` aur target `6` pe `i` aur `j` kaun se indexes pe rukte hain? Wahan values kya hain? Print mein `1+2` indexes hain ya values?

@@ -217,6 +217,30 @@ Look at both programs together now. A subset makes two calls at each index, skip
 
 The practice questions use the numbers from these same two files. Before you write a new file, try to say these traces without looking at the code. If the undo for `BA` gets stuck, run the trace in section 3.2 again with both flags.
 
+## Complexity
+
+Subsets are take-or-skip. With `n` elements there are `2^n` subsets. Writing each subset costs up to `O(n)`, so the time is `O(n * 2^n)`. The recursion depth is `O(n)`. The output itself is that large, so no algorithm that prints every subset is better than `O(2^n)` in the output size.
+
+There are `n!` permutations. Writing each one is `O(n)`, so the time is `O(n * n!)`. The used array is `O(n)` space and the stack is `O(n)`. Without undo, a used slot stays true and later branches go wrong. On `n = 0` there is one empty subset, or one empty permutation. Duplicate inputs repeat the same permutation unless you sort and skip. The samples in this file have no duplicate.
+
+| Operation | Time | Space | Why |
+| --- | --- | --- | --- |
+| Subsets | `O(n * 2^n)` | `O(n)` | Take or skip. The output size is the same class. |
+| Permutations | `O(n * n!)` | `O(n)` | A used flag. Undo is required. `n = 0` is one empty answer. |
+| Choose k of n | `O(k * C(n, k))` | `O(k)` | A slice of subsets. Combinations of length `k`. |
+| No undo | `wrong` | `O(n)` | After a branch the state stays dirty. The bill does not shrink. The answer goes wrong. |
+
+## Interview practice
+
+The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
+
+1. [Subsets](https://leetcode.com/problems/subsets/). `O(n * 2^n)`. An empty input is one empty subset. With duplicates, use Subsets II.
+2. [Permutations](https://leetcode.com/problems/permutations/). `O(n * n!)`. An in-place swap version also works. Undo, or swap back, is required.
+3. [Combination Sum](https://leetcode.com/problems/combination-sum/). The same number may be reused in this problem. Cut the unlimited branch with a sort and a start index.
+4. [Word Search](https://leetcode.com/problems/word-search/). The board is `O(rows * cols * 4^L)`. Undo the visited cell.
+5. [N-Queens](https://leetcode.com/problems/n-queens/). Row by row. Columns and diagonals are `O(n)` space. `n = 1` has one solution.
+6. [Palindrome Partitioning](https://leetcode.com/problems/palindrome-partitioning/). The cuts sit near `O(n * 2^n)`. A palindrome check of the middle substring can be `O(n)`.
+7. [Generate Parentheses](https://leetcode.com/problems/generate-parentheses/). Catalan-shaped calls. The open count must not fall behind the close count. `n = 0` is one empty string.
 ## Practice Questions
 
 1. On `{1, 2}`, in skip-first order, which four subsets appear, and how does the empty subset show on the screen?

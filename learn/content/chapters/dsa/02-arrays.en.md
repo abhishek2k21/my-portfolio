@@ -2,7 +2,7 @@
 title: Arrays
 slug: arrays
 section: dsa
-description: Range sums from prefix totals, and rotating an array one step to the right.
+description: Range sums from prefix totals, a one-step rotate, and Kadane's best consecutive sum.
 tags: [arrays, prefix-sum, rotation]
 ---
 
@@ -207,6 +207,125 @@ The rotate has two edges. Start `i` at `length - 1`, not at `length`. `a[length]
 
 Run these mistakes once on paper. Build the prefix of `2, 1, 3, 4` yourself. Then turn `1, 2, 3, 4` one step right and write all four slots. Also write the number the program does not print. A trace by eye catches the bug faster than the compiler.
 
+## 4. Kadane's algorithm
+
+:::company
+name: Uber
+hi: Ek system jaise Uber roz ke trip profit ki line se sabse bada lagatar hissa nikal sakta hai. Kadane wahi running sum rakhta hai. Yeh Uber ka private profit number nahi hai.
+en: A system like Uber could scan a line of daily trip profit and keep the best consecutive stretch. Kadane keeps that running sum. This is not a private Uber profit figure.
+:::
+
+:::steps
+title: Best consecutive profit
+subtitle: Like Uber choosing the best stretch of daily profit
+nodes: -2 | 1 | 6 | -1
+captions: start | restart | best window | all negative
+pill: ok | O(n)
+step: 1. Start | The first day is -2, and that is the best so far
+step: 2. Restart | 1 is better than joining it to -2
+step: 3. Best window | 4, -1, 2 and 1 add up to 6
+step: 4. All negative | Among -3, -1 and -2 the least bad is -1
+:::
+
+Kadane finds the contiguous stretch of an array whose sum is the largest. Contiguous means no index in the middle may be skipped. The sum of the whole array is a different question. Here you may choose any start and any end, as long as the stretch between them stays whole.
+
+### 4.1 The running sum
+
+The sample is `-2, 1, -3, 4, -1, 2, 1, -5, 4`. Remember two numbers. `cur` is the sum of the stretch you are standing in. `best` is the largest sum seen so far. Both start at the first element, here `-2`.
+
+At every later index there is one choice. Is it better to add this element to the old `cur`, or to start a new stretch at this element alone? The larger of those two becomes the new `cur`. Then update `best` when `cur` is larger.
+
+Walk it with a finger.
+
+`1` arrives. `-2 + 1` is `-1`. Alone, `1` is larger. `cur` becomes `1`. `best` becomes `1`. The old negative stretch is left behind.
+
+`-3` arrives. `1 + -3` is `-2`. Alone, `-3` is smaller. `cur` becomes `-2`. `best` stays at `1`.
+
+`4` arrives. `-2 + 4` is `2`. Alone, `4` is larger. `cur` becomes `4`. `best` becomes `4`. A new stretch starts here.
+
+`-1` arrives. `4 + -1` is `3`. Alone, `-1` is smaller, so the stretch does not break. `cur` is `3`. `best` is still `4`.
+
+`2` arrives. `3 + 2` is `5`. Both `cur` and `best` become `5`.
+
+`1` arrives. `5 + 1` is `6`. Both `cur` and `best` become `6`. That window is `4, -1, 2, 1`.
+
+`-5` arrives. `6 + -5` is `1`. Alone, `-5` is smaller, so `cur` stays `1`. `best` stays at `6`. One negative value does not end the story while the sum is still positive. `best` is already larger, so it does not fall.
+
+`4` arrives. `1 + 4` is `5`. `cur` is `5`. That is smaller than `6`, so `6` remains the answer.
+
+Every index is seen once. A nested loop that tries every start with every end is `O(n^2)`. Kadane is one walk, so the time is `O(n)`. The extra memory is two variables, `cur` and `best`. The space is `O(1)`. The input array is not counted again as extra space.
+
+An empty array is not allowed for this method. Reading `a[0]` would crash. The caller should check the length first. On one element the loop never runs. That element is the best, even when it is negative.
+
+### 4.2 All negative, and a zero
+
+The second sample is `-3, -1, -2`. The first `cur` and `best` are `-3`. `-1` arrives. `-3 + -1` is `-4`, which is smaller than `-1` alone. `cur` becomes `-1`. `best` becomes `-1`, because `-1` is larger than `-3`. `-2` arrives. `-1 + -2` is `-3`. Alone, `-2` is smaller, so `cur` becomes `-2`. `best` stays at `-1`.
+
+The shortcut "if the sum falls below zero, drop the stretch" is incomplete here. When every value is negative, an empty stretch of zero is not on offer. The question asks for at least one element. The least bad element is the answer. In this sample that is `-1`.
+
+The third sample is `{0}`. The loop does not run. The print is `0`. Zero is a valid subarray. It does not beat every positive window, and it does not break the all-negative rule.
+
+```java KadaneDemo.java run
+public class KadaneDemo {
+    static int maxSum(int[] a) {
+        // cur is this stretch, best is the winner so far
+        int best = a[0];
+        int cur = a[0];
+        for (int i = 1; i < a.length; i++) {
+            cur = Math.max(a[i], cur + a[i]);
+            best = Math.max(best, cur);
+        }
+        return best;
+    }
+    public static void main(String[] args) {
+        System.out.println(maxSum(new int[]{-2, 1, -3, 4, -1, 2, 1, -5, 4}));
+        System.out.println(maxSum(new int[]{-3, -1, -2}));
+        System.out.println(maxSum(new int[]{0}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+6
+-1
+0
+```
+
+The first line is the classic window. The second line is the all-negative case. The third line is a single zero. Indexes are not printed. If an interviewer also asks for the start and the end, store `i` as the end whenever `best` updates, and set the start to `i` whenever `cur` restarts on the element alone. This file asks only for the sum.
+
+> Keep this: at each index, either add the old sum or start a new stretch here. `best` never falls because a later `cur` got smaller. Do not read `a[0]` on an empty array.
+
+## Complexity
+
+The prefix `pre` is as long as `a`. The sample sums are built in one loop, time `O(n)`, space `O(n)`. After that a range is `pre[right] - pre[left - 1]`. That is one subtraction, `O(1)`, however long the range is. Without a prefix every range runs its own loop. A hundred ranges multiply the `O(n)` by a hundred.
+
+A right rotate with one `last` variable is `O(n)` time and `O(1)` extra space. Writing into a new array is also `O(n)` time, but the space becomes `O(n)`. Fixed size means `a[length] = x` crashes. A new element asks for a new array, and the copy is `O(n)`.
+
+Kadane returns `6` in one walk on `-2, 1, -3, 4, -1, 2, 1, -5, 4`. The time is `O(n)` and the space is `O(1)`. Every start-end pair would be `O(n^2)`. Do not read `a[0]` on an empty array. On an all-negative line the answer is the least bad element, not zero.
+
+| Operation | Time | Space | Why |
+| --- | --- | --- | --- |
+| Build the prefix | `O(n)` | `O(n)` | One loop, a new array. `pre[0]` starts equal to the first element. |
+| One range sum | `O(1)` | `O(1)` | After the build, only one subtraction. A left of `0` has no `left - 1`. |
+| Rotate with `last` | `O(n)` | `O(1)` | Each slot shifts once. One variable saves the last value. |
+| Rotate into a new array | `O(n)` | `O(n)` | The result can match. The bill adds a whole second tray. |
+| Kadane | `O(n)` | `O(1)` | One choice per index. `best` does not fall backward. Empty input crashes. |
+| Append on a fixed array | `O(n)` | `O(n)` | The old length does not grow. The copy lands on a new length. |
+
+## Interview practice
+
+The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
+
+1. [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/). Kadane is `O(n)`. Trace the all-negative line and the one-element line separately.
+2. [Range Sum Query - Immutable](https://leetcode.com/problems/range-sum-query-immutable/). The build is `O(n)` and each query is `O(1)`. Without a prefix each query is `O(n)`.
+3. [Rotate Array](https://leetcode.com/problems/rotate-array/). When `k` is large, take `k % n`. An extra array is `O(n)` space. Three reverses are `O(1)` space.
+4. [Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/). One minimum and one best are `O(n)` time and `O(1)` space. Every pair is `O(n^2)`.
+5. [Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/). Two prefix walks are `O(n)`. Do not cut a zero out with division.
+6. [Move Zeroes](https://leetcode.com/problems/move-zeroes/). In place is `O(n)` time and `O(1)` space. Do not break the order of the non-zero values.
+7. [Plus One](https://leetcode.com/problems/plus-one/). A walk from the end is `O(n)`. `999` asks for a new length.
+8. [Find Pivot Index](https://leetcode.com/problems/find-pivot-index/). The total once is `O(n)`, then the left sum is `O(n)`. When nothing fits, return `-1`.
 ## Practice Questions
 
 1. On the array `2, 1, 3, 4`, what is `pre[2]`, and which indexes does that sum cover?

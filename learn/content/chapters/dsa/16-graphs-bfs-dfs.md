@@ -239,6 +239,30 @@ DFS ki line `0 1 3 2` thi. BFS ki line `0 1 2 3` hai. Graph same hai. Start same
 
 Agla chapter isi BFS pe distance likhega. Abhi sirf visit order hai. Kitne edges door hai, woh number is output mein nahi. Order se aap andaza laga sakte ho: `1` aur `2` `3` se pehle aaye, isliye woh paas hain. Exact hop agle chapter ka `dist` array hai.
 
+## Complexity
+
+Chaar nodes `0, 1, 2, 3` aur edges `0-1`, `0-2`, `1-3`, `2-3`. Adjacency list har edge ko ek baar (undirected pe do taraf) rakhti hai. Space `O(V + E)` hai. `V` nodes, `E` edges. Matrix `O(V^2)` hoti, chaar nodes pe chhoti, hazar nodes pe mehngi. Is chapter ki list chosen hai.
+
+DFS aur BFS har node ek baar `seen` se, aur har edge ek baar. Time `O(V + E)`. Space `seen` array `O(V)`, plus DFS stack `O(V)` worst, ya BFS queue `O(V)` worst. Neighbours sort karna order stable banata hai. Sort ka extra bill degree pe `log` hai. Cycle pe bina `seen` ke DFS kabhi nahi rukta. Disconnected graph pe ek source se saare nodes nahi milte. Har component ke liye loop chahiye, woh bhi total `O(V + E)` hi rehta hai.
+
+| Kaam | Time | Space | Kyun |
+| --- | --- | --- | --- |
+| Adjacency list | `O(1) per edge add` | `O(V + E)` | Matrix `O(V^2)` space. List sparse graph pe sasti hai. |
+| DFS | `O(V + E)` | `O(V)` | `seen` cycle rokta hai. Stack height chain jitni ho sakti hai. |
+| BFS | `O(V + E)` | `O(V)` | Queue. Pehli visit nearest hop hai, unweighted pe. |
+| Sort neighbours | `O(E log d)` | `O(1) extra` | Order fixed rakhne ke liye. Algorithm ki correctness ispe nahi tikti. |
+
+## Interview practice
+
+Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
+
+1. [Number of Islands](https://leetcode.com/problems/number-of-islands/). Grid DFS/BFS `O(rows * cols)`. Paani aur `seen` dobara mat gino.
+2. [Number of Provinces](https://leetcode.com/problems/number-of-provinces/). Har component `O(V + E)`. Matrix input `O(V^2)` padhni padti hai.
+3. [Clone Graph](https://leetcode.com/problems/clone-graph/). BFS ya DFS `O(V + E)`. Map purane node se naye node tak. Cycle `seen` se.
+4. [Course Schedule](https://leetcode.com/problems/course-schedule/). Cycle detection `O(V + E)`. Indegree wala Kahn bhi yahi bill.
+5. [Pacific Atlantic Water Flow](https://leetcode.com/problems/pacific-atlantic-water-flow/). Do BFS `O(rows * cols)`. Uphill nahi, heights ke hisaab se.
+6. [Rotting Oranges](https://leetcode.com/problems/rotting-oranges/). Multi-source BFS `O(rows * cols)`. Koi fresh bache to `-1`.
+7. [Word Ladder](https://leetcode.com/problems/word-ladder/). BFS `O(n * L^2)` jahan `L` word length hai. Visited word dobara queue mein mat daalo.
 ## Practice Questions
 
 1. Node `0` ki neighbour list kya hai, aur node `3` ki kya hai?

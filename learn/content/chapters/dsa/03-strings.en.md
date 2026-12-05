@@ -215,6 +215,30 @@ The next chapter is recursion. There the pile is calls, not a count. These `26` 
 
 The nodes `a–z`, `A`, and `map` are that choice. A system like Zomato could keep 26 slots for a lowercase dish name and switch to a map when the name mixes other characters. Capital `A` is the crash case for the array.
 
+## Complexity
+
+There are `26` slots from `a` to `z`. If the word length is `n`, the count is one loop, time `O(n)`. The slots do not grow with `n`, so the space is `O(1)` when the alphabet is fixed. Plus-then-minus for an anagram is also `O(n)` time on the two words, on that same tray.
+
+Comparing after a sort is correct, but the time is `O(n log n)`. A map is what you want when a letter sits outside `a` to `z`. There are `k` distinct characters. The space is `O(k)`, and `O(n)` in the worst case. Two empty strings have two empty counts and they match, so they are anagrams. One different letter leaves one slot non-zero at the end. When the case differs, fold to lower case with one rule first, or `A` and `a` are two slots.
+
+| Operation | Time | Space | Why |
+| --- | --- | --- | --- |
+| Count 26 letters | `O(n)` | `O(1)` | A fixed alphabet. The slot comes straight from the index. |
+| Plus then minus | `O(n)` | `O(1)` | The first word adds and the second subtracts. Everything should be zero at the end. |
+| Sort and compare | `O(n log n)` | `O(n)` | A correct answer with a larger bill. A copy makes the space `O(n)` too. |
+| Map for an open alphabet | `O(n)` | `O(k)` | `k` distinct characters. The worst `k` is `n`. A hash update is average `O(1)`. |
+
+## Interview practice
+
+The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
+
+1. [Valid Anagram](https://leetcode.com/problems/valid-anagram/). If the lengths differ, return false at once, in `O(1)`. Counts are `O(n)`.
+2. [First Unique Character in a String](https://leetcode.com/problems/first-unique-character-in-a-string/). Two scans are `O(n)`. Count first, then the first count of `1` from the left.
+3. [Ransom Note](https://leetcode.com/problems/ransom-note/). The magazine count is `O(n)`. If the note asks for more, return false.
+4. [Longest Common Prefix](https://leetcode.com/problems/longest-common-prefix/). The first characters of every string. An empty list and one string are separate cases.
+5. [Is Subsequence](https://leetcode.com/problems/is-subsequence/). Two pointers are `O(n)`. This is not a substring. Characters in the middle may be skipped.
+6. [Longest Palindrome by concatenating](https://leetcode.com/problems/longest-palindrome/). Counts are `O(n)`. One odd count can sit in the middle.
+7. [Reverse String](https://leetcode.com/problems/reverse-string/). Two pointers in place are `O(n)` time and `O(1)` space.
 ## Practice Questions
 
 1. Which index is `'d' - 'a'`? Does `count` store the letter at that index, or the count?
