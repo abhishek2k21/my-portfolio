@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 15 of 27</p>
       <p class="lede">HashMap keys and values, overwrite, aur a small word count.</p>
       <ul class="meta">
-        <li>20 min read</li>
+        <li>25 min read</li>
         <li><a class="tag" href="../../../search/?tag=hashmap">hashmap</a> <a class="tag" href="../../../search/?tag=map">map</a> <a class="tag" href="../../../search/?tag=collections">collections</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-key-and-value">1. Key and value</a><ol><li><a href="#hi-11-not-a-list">1.1 Not a list</a></li><li><a href="#hi-12-put-and-get">1.2 put and get</a></li></ol></li><li><a href="#hi-2-hashmap-habits">2. HashMap habits</a><ol><li><a href="#hi-21-same-key-overwrites">2.1 Same key overwrites</a></li><li><a href="#hi-22-getordefault-and-null">2.2 getOrDefault and null</a></li></ol></li><li><a href="#hi-3-walking-the-map">3. Walking the map</a><ol><li><a href="#hi-31-entryset">3.1 entrySet</a></li><li><a href="#hi-32-treemap-is-sorted-keys">3.2 TreeMap is sorted keys</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -177,17 +177,143 @@ java PhoneBook</code></pre></figure>
 <ul><li><strong>1. Key and value.</strong> Jagah ka number hota hai: 0, phir 1, phir 2.</li><li><strong>2. HashMap habits.</strong> Same key pe doosri baar <code>put</code> karoge to purani value hatt jaati hai.</li><li><strong>3. Walking the map.</strong> Kabhi aapko har pair dekhna hota hai, ek jaani hui key nahi.</li><li>same key pe naya put purani value hata deta hai, aur HashMap ko seedha print mat karna, uska order pakka nahi hota.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Phone book mein <code>put</code> teen baar hota hai aur <code>size</code> 2 kyun hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>put</code>, <code>size</code> se shuru karo. <code>size()</code> keys ginta hai, <code>put</code> ki calls nahi. Teen baar <code>put</code> ho aur do keys hon, to size 2 hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Teen <code>put</code> ke baad size <code>2</code> hai kyunki map rows ko key se ginti hai, call se nahi. Pehla <code>put</code> nayi key <code>Abhishek</code> banata hai. Doosra nayi key <code>Riya</code> banata hai. Teesra <code>put</code> wahi <code>Abhishek</code> key pe value badal deta hai. Nayi row nahi banti, isliye size nahi badhti.</p>
+<p><code>put</code> list ke <code>add</code> jaisa hamesha naya item nahi hai. Nayi key add hai. Purani key replace hai.</p>
+<ol><li><code>put(&quot;Abhishek&quot;, &quot;90000&quot;)</code> size <code>1</code> karta hai.</li><li><code>put(&quot;Riya&quot;, &quot;80000&quot;)</code> size <code>2</code> karta hai.</li><li><code>put(&quot;Abhishek&quot;, &quot;91111&quot;)</code> size <code>2</code> pe chhod deta hai. Pehli line <code>2</code>.</li><li><code>containsKey(&quot;Abhishek&quot;)</code> true hai. Key gayab nahi hui, value badli.</li><li><code>containsKey(&quot;Riya&quot;)</code> true hai. Beech wali key apni jagah hai.</li></ol>
+<p><code>size()</code> se yeh farak dikhta hai. Add pe size badhti hai. Replace pe size wahi rehti hai.</p>
+<figure class="code"><figcaption><span>PhoneSizeAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PhoneSizeAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the third put replaces a key, so size stays 2</span>
+        Map&lt;String, String&gt; book = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        book.put(<span class="tok-s">&quot;Abhishek&quot;</span>, <span class="tok-s">&quot;90000&quot;</span>);
+        book.put(<span class="tok-s">&quot;Riya&quot;</span>, <span class="tok-s">&quot;80000&quot;</span>);
+        book.put(<span class="tok-s">&quot;Abhishek&quot;</span>, <span class="tok-s">&quot;91111&quot;</span>);
+        System.out.println(book.size());
+        System.out.println(book.containsKey(<span class="tok-s">&quot;Abhishek&quot;</span>));
+        System.out.println(book.containsKey(<span class="tok-s">&quot;Riya&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+true
+true</code></pre></figure>
+<p><strong>Edges:</strong> Khali map ka size <code>0</code> hai. Ek hi <code>put</code> size <code>1</code> karta hai. Doosri baar bilkul wahi key aur wahi value ho to size phir bhi nahi badhti. <code>null</code> key <code>HashMap</code> mein ek baar reh sakti hai. Doosri <code>null</code> key replace hai, nayi row nahi. <code>TreeMap</code> null key nahi leta.</p></div></details>
 <ol start="2"><li><code>get(&quot;Abhishek&quot;)</code> 90000 kyun nahi deta? Riya ki value map mein rehti hai ya hatt jaati hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>get(&quot;Abhishek&quot;)</code> se shuru karo. Same key pe doosri baar <code>put</code> karoge to purani value hatt jaati hai. Phone book mein pehla <code>put</code> Abhishek ko 90000 deta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>get(&quot;Abhishek&quot;)</code> <code>90000</code> nahi deta kyunki teesra <code>put</code> usi key pe <code>91111</code> likh chuka hai. Purana number kahin save nahi hota. Riya ki value map mein rehti hai. Uski key alag hai, isliye Abhishek wala replace use nahi chhedta.</p>
+<ol><li>Pehla <code>put</code> Abhishek ko <code>90000</code> deta hai.</li><li>Riya ko <code>80000</code> milta hai. Yeh doosri key hai.</li><li>Teesra <code>put</code> Abhishek ki value <code>91111</code> kar deta hai. <code>90000</code> hatt jaata hai.</li><li><code>get(&quot;Abhishek&quot;)</code> jo last likha gaya wahi deta hai. Pehli line <code>91111</code>.</li><li><code>get(&quot;Riya&quot;)</code> <code>80000</code> hai. Doosri line <code>80000</code>. Size ab bhi <code>2</code> hai, teesri line.</li></ol>
+<p>Dono numbers chahiye hon to value ek list honi chahiye, ya do alag keys. Is program ki value ek <code>String</code> hai, isliye last <code>put</code> jeetta hai.</p>
+<figure class="code"><figcaption><span>KeyReplaceAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> KeyReplaceAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the later number on Abhishek wins; Riya stays</span>
+        Map&lt;String, String&gt; book = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        book.put(<span class="tok-s">&quot;Abhishek&quot;</span>, <span class="tok-s">&quot;90000&quot;</span>);
+        book.put(<span class="tok-s">&quot;Riya&quot;</span>, <span class="tok-s">&quot;80000&quot;</span>);
+        book.put(<span class="tok-s">&quot;Abhishek&quot;</span>, <span class="tok-s">&quot;91111&quot;</span>);
+        System.out.println(book.get(<span class="tok-s">&quot;Abhishek&quot;</span>));
+        System.out.println(book.get(<span class="tok-s">&quot;Riya&quot;</span>));
+        System.out.println(book.size());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>91111
+80000
+2</code></pre></figure>
+<p><strong>Edges:</strong> Key ho hi na, jaise Aman, to <code>get</code> null deta hai. Yeh <code>90000</code> wala masla nahi hai. Ek hi put ke baad <code>get</code> wahi pehli value deta hai. Khali string key <code>&quot;&quot;</code> alag key hai, <code>Abhishek</code> se nahi milti. Doosri baar same number <code>91111</code> likho to <code>get</code> phir <code>91111</code> hi rahega.</p></div></details>
 <ol start="3"><li>Aman ke liye <code>getOrDefault</code> <code>missing</code> kyun likhta hai? Seedha <code>get(&quot;Aman&quot;)</code> kya lautata?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>getOrDefault</code>, <code>missing</code>, <code>get(&quot;Aman&quot;)</code> se shuru karo. <code>System.out.println</code> us <code>null</code> ko word <code>null</code> bana kar dikha deta hai. Crash tab hota hai jab aap us result pe method call kar do, jaise length. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Aman ke liye <code>getOrDefault</code> <code>missing</code> likhta hai kyunki woh key kabhi <code>put</code> nahi hui. Method doosra argument tab deta hai jab key absent ho. Seedha <code>get(&quot;Aman&quot;)</code> <code>null</code> lautata hai. <code>println</code> us null ko word <code>null</code> bana kar dikha deta hai. Crash tab hota hai jab us result pe method call kar do.</p>
+<ol><li>Book mein sirf <code>Abhishek</code> aur <code>Riya</code> hain. Aman ki row nahi hai.</li><li><code>getOrDefault(&quot;Aman&quot;, &quot;missing&quot;)</code> andar dekhta hai: key absent hai. Woh <code>&quot;missing&quot;</code> return karta hai. Pehli line <code>missing</code>.</li><li><code>get(&quot;Aman&quot;)</code> koi value nahi paata aur <code>null</code> return karta hai.</li><li><code>String.valueOf</code> us null ko text <code>null</code> banata hai. Doosri line <code>null</code>.</li><li><code>null.length()</code> likhoge to <code>NullPointerException</code> aayegi. Print khud safe hai. Agli method call safe nahi.</li></ol>
+<p>Default tabhi milta hai jab key gayab ho. Value jaan ke null ho to agla sawal hai.</p>
+<figure class="code"><figcaption><span>MissingKeyAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> MissingKeyAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Aman was never put, so the default stands in for null</span>
+        Map&lt;String, String&gt; book = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        book.put(<span class="tok-s">&quot;Abhishek&quot;</span>, <span class="tok-s">&quot;91111&quot;</span>);
+        book.put(<span class="tok-s">&quot;Riya&quot;</span>, <span class="tok-s">&quot;80000&quot;</span>);
+        System.out.println(book.getOrDefault(<span class="tok-s">&quot;Aman&quot;</span>, <span class="tok-s">&quot;missing&quot;</span>));
+        System.out.println(String.valueOf(book.get(<span class="tok-s">&quot;Aman&quot;</span>)));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>missing
+null</code></pre></figure>
+<p><strong>Edges:</strong> Khali map pe har naam missing hai, default hi milta hai. Ek hi key Aman ho aur value <code>&quot;90000&quot;</code> ho to <code>getOrDefault</code> default nahi deta, value deta hai. <code>containsKey(&quot;Aman&quot;)</code> abhi false hai. Key null ho to <code>HashMap</code> use ek key ki tarah rakh sakta hai. Missing aur null value ko <code>get</code> akela alag nahi kar pata.</p></div></details>
 <ol start="4"><li>Key maujood ho aur value <code>null</code> ho, to <code>getOrDefault</code> default kyun nahi deta?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>null</code>, <code>getOrDefault</code> se shuru karo. Default tabhi milta hai jab key absent ho. Agar key maujood hai aur uski value jaan ke <code>null</code> store ki hai, to <code>getOrDefault</code> bhi <code>null</code> hi dega. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Key maujood ho aur value <code>null</code> ho, to <code>getOrDefault</code> default nahi deta. Woh <code>null</code> hi deta hai. Rule yeh hai: pehle mapping dekho. Mapping hai, chahe value null ho, to result wahi value hai. Default tab aata hai jab key hai hi nahi.</p>
+<ol><li><code>put(&quot;Aman&quot;, null)</code> key ko book mein daalta hai. Value jaan ke null hai.</li><li><code>getOrDefault(&quot;Aman&quot;, &quot;missing&quot;)</code> key paata hai. Woh <code>&quot;missing&quot;</code> pe jaata hi nahi. Pehli line <code>null</code>.</li><li><code>containsKey(&quot;Aman&quot;)</code> true hai. Doosri line <code>true</code>. Key hai, yeh <code>get</code> se alag sawal hai.</li><li><code>remove(&quot;Aman&quot;)</code> mapping hata deta hai.</li><li>Ab key absent hai. <code>getOrDefault</code> <code>&quot;missing&quot;</code> deta hai. Teesri line <code>missing</code>.</li></ol>
+<p><code>get</code> akela null pe yeh nahi batata ki key thi ya nahi. <code>containsKey</code> woh sawal poochta hai.</p>
+<figure class="code"><figcaption><span>NullValueAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> NullValueAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a stored null is a real mapping, so the default stays unused</span>
+        Map&lt;String, String&gt; book = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        book.put(<span class="tok-s">&quot;Aman&quot;</span>, <span class="tok-l">null</span>);
+        System.out.println(String.valueOf(book.getOrDefault(<span class="tok-s">&quot;Aman&quot;</span>, <span class="tok-s">&quot;missing&quot;</span>)));
+        System.out.println(book.containsKey(<span class="tok-s">&quot;Aman&quot;</span>));
+        book.remove(<span class="tok-s">&quot;Aman&quot;</span>);
+        System.out.println(book.getOrDefault(<span class="tok-s">&quot;Aman&quot;</span>, <span class="tok-s">&quot;missing&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>null
+true
+missing</code></pre></figure>
+<p><strong>Edges:</strong> Khali map pe <code>getOrDefault</code> seedha default deta hai, <code>containsKey</code> false hota hai. Ek hi non-null value ho to wahi print hota hai. Doosri baar <code>put(&quot;Aman&quot;, null)</code> phir se null mapping bana deta hai. <code>TreeMap</code> null key pe girta hai. <code>HashMap</code> null value ek key pe rakh leta hai.</p></div></details>
 <ol start="5"><li>Word count mein pehli <code>java</code> ke baad count 1 kyun hota hai, aur doosri <code>java</code> ke baad 2?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>java</code>, <code>java</code> se shuru karo. Naya word pehli baar aata hai to uska count map mein hota hi nahi. Null pe <code>+ 1</code> karoge to crash hoga, kyunki null number nahi hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Pehli <code>java</code> ke baad count <code>1</code> hota hai kyunki key absent thi, <code>getOrDefault</code> ne <code>0</code> diya, aur <code>0 + 1</code> se <code>put</code> ne <code>1</code> likha. Doosri <code>java</code> ke baad count <code>2</code> hota hai kyunki map ab <code>1</code> deta hai, <code>1 + 1</code> banta hai <code>2</code>, aur same key pe naya <code>put</code> purani sankhya hata kar <code>2</code> likh deta hai.</p>
+<ol><li>Array <code>java</code>, <code>sql</code>, <code>java</code> hai. Teen words, loop teen baar.</li><li>Pehli <code>java</code>: key nahi hai, default <code>0</code>, <code>put</code> <code>1</code>. Pehli line <code>java 1</code>.</li><li><code>sql</code>: key nahi hai, default <code>0</code>, <code>put</code> <code>1</code>. Doosri line <code>sql 1</code>.</li><li>Doosri <code>java</code>: <code>getOrDefault</code> ab default nahi, stored <code>1</code> deta hai. <code>1 + 1</code> hai <code>2</code>.</li><li><code>put(&quot;java&quot;, 2)</code> replace hai. Size nahi badhti. Teesri line <code>java 2</code>.</li></ol>
+<p><code>get</code> seedha use karte to pehli baar null aata, aur <code>null + 1</code> compile nahi hota jab tak unbox crash na kare. Default <code>0</code> wahi crash rokta hai.</p>
+<figure class="code"><figcaption><span>MapCountAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> MapCountAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// an absent word starts at 0, then each repeat adds one</span>
+        String[] words = {<span class="tok-s">&quot;java&quot;</span>, <span class="tok-s">&quot;sql&quot;</span>, <span class="tok-s">&quot;java&quot;</span>};
+        Map&lt;String, Integer&gt; counts = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        <span class="tok-k">for</span> (String word : words) {
+            counts.put(word, counts.getOrDefault(word, <span class="tok-n">0</span>) + <span class="tok-n">1</span>);
+            System.out.println(word + <span class="tok-s">&quot; &quot;</span> + counts.get(word));
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>java 1
+sql 1
+java 2</code></pre></figure>
+<p><strong>Edges:</strong> Khali array pe loop ek baar bhi nahi chalta, koi line nahi chhapti. Ek hi word <code>java</code> ho to output sirf <code>java 1</code> hai. Doosri alag spelling, jaise <code>Java</code> bade J se, nayi key hai, kyunki <code>String</code> match case-sensitive hai. <code>null</code> word <code>HashMap</code> ki key ban sakta hai, par <code>getOrDefault</code> se pehle us array entry ko check karo.</p></div></details>
 <ol start="6"><li><code>HashMap</code> ko seedha print karna is chapter ke run program mein kyun nahi hai? Sorted keys chahiye to kaun si map loge?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>HashMap</code> se shuru karo. <code>TreeMap</code> tab lo jab sorted keys us collection ki pehchan hon. Ek screen jo names hamesha A se Z dikhati hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Is chapter ka run program <code>HashMap</code> ko seedha print nahi karta kyunki <code>HashMap</code> ke walk ka order wada nahi hai. Aaj ki line kal doosri ho sakti hai. Programs size aur jaani hui keys <code>get</code> se nikalte hain. Sorted keys chahiye to <code>TreeMap</code> lo. <code>String</code> keys A se Z ki taraf chalti hain.</p>
+<ol><li><code>entrySet</code> har item ko ek pair banata hai. <code>getKey()</code> naam deta hai, <code>getValue()</code> number.</li><li><code>HashMap</code> pe us loop ka print expected output nahi ban sakta, kyunki order fixed nahi.</li><li>Yahan map <code>TreeMap</code> hai. <code>put(&quot;Riya&quot;, &quot;80000&quot;)</code> pehle hota hai, phir Abhishek.</li><li>Walk insertion order nahi dekhti. Woh key ka sort dekhti hai. <code>Abhishek</code> <code>Riya</code> se pehle aata hai.</li><li>Pehli line <code>Abhishek 91111</code>. Doosri line <code>Riya 80000</code>.</li></ol>
+<p><code>LinkedHashMap</code> teesra rasta hai: jis order mein <code>put</code> hua. Sorted aur insertion order alag cheezein hain.</p>
+<figure class="code"><figcaption><span>SortedKeysAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">import</span> java.util.TreeMap;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> SortedKeysAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// TreeMap walks keys in sorted order even if Riya was put first</span>
+        TreeMap&lt;String, String&gt; book = <span class="tok-k">new</span> TreeMap&lt;&gt;();
+        book.put(<span class="tok-s">&quot;Riya&quot;</span>, <span class="tok-s">&quot;80000&quot;</span>);
+        book.put(<span class="tok-s">&quot;Abhishek&quot;</span>, <span class="tok-s">&quot;91111&quot;</span>);
+        <span class="tok-k">for</span> (Map.Entry&lt;String, String&gt; row : book.entrySet()) {
+            System.out.println(row.getKey() + <span class="tok-s">&quot; &quot;</span> + row.getValue());
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Abhishek 91111
+Riya 80000</code></pre></figure>
+<p><strong>Edges:</strong> Khali <code>TreeMap</code> pe <code>firstKey()</code> <code>NoSuchElementException</code> deta hai. Ek hi key ho to walk ek hi line chapti hai. <code>put(null, &quot;90000&quot;)</code> <code>TreeMap</code> pe <code>NullPointerException</code> hai. <code>HashMap</code> ek null key rakh leta hai. Doosri baar same key value replace karti hai, sort us key ko do baar nahi dikhata.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Ek chhoti kirana list banao, apne naam ki file mein. Teen items <code>HashMap</code> mein daalo: aata, chawal, aur tel. Price aap khud choose karo, <code>Integer</code> value rakho. Phir aata ki price doosri baar <code>put</code> karke badal do. Teen cheezein print karo, isi order mein: map ka size, aata ki nayi price, aur ek item jo map mein hai hi nahi uske liye <code>getOrDefault</code> se koi saaf default jaise <code>not stocked</code>. Poora map <code>println</code> mat karna.</p>
 <p>Doosri file mein teen words ki array lo. Ek word do baar aaye, jaise revision list mein <code>java</code> do baar aaya tha. <code>getOrDefault</code> se count badhao. Ant mein sirf un do words ko <code>get</code> se print karo jinhe aap naam se jaante ho. Pehle paper pe likho har <code>put</code> ke baad count kya hoga, phir program chalao aur lines match karo.</p>
@@ -211,7 +337,7 @@ java PhoneBook</code></pre></figure>
       <p class="kicker"><a href="../">Java Core</a> · Chapter 15 of 27</p>
       <p class="lede">HashMap keys and values, overwrite, and a small word count.</p>
       <ul class="meta">
-        <li>21 min read</li>
+        <li>27 min read</li>
         <li><a class="tag" href="../../../search/?tag=hashmap">hashmap</a> <a class="tag" href="../../../search/?tag=map">map</a> <a class="tag" href="../../../search/?tag=collections">collections</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-key-and-value">1. Key and value</a><ol><li><a href="#en-11-not-a-list">1.1 Not a list</a></li><li><a href="#en-12-put-and-get">1.2 put and get</a></li></ol></li><li><a href="#en-2-hashmap-habits">2. HashMap habits</a><ol><li><a href="#en-21-same-key-overwrites">2.1 Same key overwrites</a></li><li><a href="#en-22-getordefault-and-null">2.2 getOrDefault and null</a></li></ol></li><li><a href="#en-3-walking-the-map">3. Walking the map</a><ol><li><a href="#en-31-entryset">3.1 entrySet</a></li><li><a href="#en-32-treemap-is-sorted-keys">3.2 TreeMap is sorted keys</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -317,17 +443,143 @@ java PhoneBook</code></pre></figure>
 <ul><li><strong>1. Key and value.</strong> The place has a number: 0, then 1, then 2.</li><li><strong>2. HashMap habits.</strong> A second <code>put</code> on the same key removes the old value.</li><li><strong>3. Walking the map.</strong> Sometimes you must see every pair, and the pair is not one known key.</li><li>a new put on the same key removes the old value, and do not print a HashMap directly, because its order is not firm.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>In the phone book, <code>put</code> happens three times and <code>size</code> is 2. Why?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>put</code>, <code>size</code>. The phone book calls <code>put</code> three times and two keys remain. The word count counts <code>java</code> twice inside a small list. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> After three <code>put</code> calls the size is <code>2</code> because a map counts keys, not calls. The first <code>put</code> creates the key <code>Abhishek</code>. The second creates the key <code>Riya</code>. The third <code>put</code> changes the value on that same <code>Abhishek</code> key. No new row appears, so the size stays put.</p>
+<p><code>put</code> is not an always-add operation the way a list <code>add</code> is. A new key adds. An old key replaces.</p>
+<ol><li><code>put(&quot;Abhishek&quot;, &quot;90000&quot;)</code> makes the size <code>1</code>.</li><li><code>put(&quot;Riya&quot;, &quot;80000&quot;)</code> makes the size <code>2</code>.</li><li><code>put(&quot;Abhishek&quot;, &quot;91111&quot;)</code> leaves the size at <code>2</code>. The first line is <code>2</code>.</li><li><code>containsKey(&quot;Abhishek&quot;)</code> is true. The key stayed. The value changed.</li><li><code>containsKey(&quot;Riya&quot;)</code> is true. The middle key is still there.</li></ol>
+<p><code>size()</code> is how you see the split. An add grows the size. A replace leaves the size where it was.</p>
+<figure class="code"><figcaption><span>PhoneSizeAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PhoneSizeAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the third put replaces a key, so size stays 2</span>
+        Map&lt;String, String&gt; book = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        book.put(<span class="tok-s">&quot;Abhishek&quot;</span>, <span class="tok-s">&quot;90000&quot;</span>);
+        book.put(<span class="tok-s">&quot;Riya&quot;</span>, <span class="tok-s">&quot;80000&quot;</span>);
+        book.put(<span class="tok-s">&quot;Abhishek&quot;</span>, <span class="tok-s">&quot;91111&quot;</span>);
+        System.out.println(book.size());
+        System.out.println(book.containsKey(<span class="tok-s">&quot;Abhishek&quot;</span>));
+        System.out.println(book.containsKey(<span class="tok-s">&quot;Riya&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+true
+true</code></pre></figure>
+<p><strong>Edges:</strong> An empty map has size <code>0</code>. One <code>put</code> makes the size <code>1</code>. A second <code>put</code> of the exact same key and the same value still does not grow the size. <code>HashMap</code> can keep one null key. A second null key is a replace, not a new row. <code>TreeMap</code> rejects a null key.</p></div></details>
 <ol start="2"><li>Why does <code>get(&quot;Abhishek&quot;)</code> refuse to return 90000? Does Riya's value stay in the map, or does it leave?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>get(&quot;Abhishek&quot;)</code>. The first line is 2 because there are two keys: Abhishek and Riya. Three <code>put</code> calls do not build three rows. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>get(&quot;Abhishek&quot;)</code> does not return <code>90000</code> because the third <code>put</code> already wrote <code>91111</code> on that key. The old number is not saved anywhere. Riya's value stays in the map. Her key is different, so the replace on Abhishek does not touch it.</p>
+<ol><li>The first <code>put</code> gives Abhishek <code>90000</code>.</li><li>Riya receives <code>80000</code>. That is a second key.</li><li>The third <code>put</code> sets Abhishek's value to <code>91111</code>. <code>90000</code> is gone.</li><li><code>get(&quot;Abhishek&quot;)</code> returns whatever was written last. The first line is <code>91111</code>.</li><li><code>get(&quot;Riya&quot;)</code> is <code>80000</code>. The second line is <code>80000</code>. The size is still <code>2</code>, which is the third line.</li></ol>
+<p>If both numbers are required, the value has to be a list, or the keys have to differ. This program's value is one <code>String</code>, so the last <code>put</code> wins.</p>
+<figure class="code"><figcaption><span>KeyReplaceAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> KeyReplaceAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the later number on Abhishek wins; Riya stays</span>
+        Map&lt;String, String&gt; book = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        book.put(<span class="tok-s">&quot;Abhishek&quot;</span>, <span class="tok-s">&quot;90000&quot;</span>);
+        book.put(<span class="tok-s">&quot;Riya&quot;</span>, <span class="tok-s">&quot;80000&quot;</span>);
+        book.put(<span class="tok-s">&quot;Abhishek&quot;</span>, <span class="tok-s">&quot;91111&quot;</span>);
+        System.out.println(book.get(<span class="tok-s">&quot;Abhishek&quot;</span>));
+        System.out.println(book.get(<span class="tok-s">&quot;Riya&quot;</span>));
+        System.out.println(book.size());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>91111
+80000
+2</code></pre></figure>
+<p><strong>Edges:</strong> A missing key, such as Aman, makes <code>get</code> return null. That is a different problem from the overwritten <code>90000</code>. After a single put, <code>get</code> returns that first value. An empty-string key <code>&quot;&quot;</code> is its own key and does not match <code>Abhishek</code>. Writing <code>91111</code> a second time leaves <code>get</code> at <code>91111</code>.</p></div></details>
 <ol start="3"><li>Why does <code>getOrDefault</code> write <code>missing</code> for Aman? What does a direct <code>get(&quot;Aman&quot;)</code> return?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>getOrDefault</code>, <code>missing</code>, <code>get(&quot;Aman&quot;)</code>. The default arrives only when the key is absent. If the key is present and its value was stored as <code>null</code> on purpose, <code>getOrDefault</code> will also return <code>null</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>getOrDefault</code> writes <code>missing</code> for Aman because that key was never <code>put</code>. The method returns the second argument when the key is absent. A direct <code>get(&quot;Aman&quot;)</code> returns null. <code>println</code> shows that null as the word <code>null</code>. The crash comes when the next step calls a method on that result.</p>
+<ol><li>The book holds only <code>Abhishek</code> and <code>Riya</code>. There is no row for Aman.</li><li><code>getOrDefault(&quot;Aman&quot;, &quot;missing&quot;)</code> looks inside: the key is absent. It returns <code>&quot;missing&quot;</code>. The first line is <code>missing</code>.</li><li><code>get(&quot;Aman&quot;)</code> finds no value and returns null.</li><li><code>String.valueOf</code> turns that null into the text <code>null</code>. The second line is <code>null</code>.</li><li><code>null.length()</code> would throw <code>NullPointerException</code>. The print itself is safe. The next method call is not.</li></ol>
+<p>The default appears when the key is absent. A value stored on purpose as null is the next question.</p>
+<figure class="code"><figcaption><span>MissingKeyAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> MissingKeyAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Aman was never put, so the default stands in for null</span>
+        Map&lt;String, String&gt; book = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        book.put(<span class="tok-s">&quot;Abhishek&quot;</span>, <span class="tok-s">&quot;91111&quot;</span>);
+        book.put(<span class="tok-s">&quot;Riya&quot;</span>, <span class="tok-s">&quot;80000&quot;</span>);
+        System.out.println(book.getOrDefault(<span class="tok-s">&quot;Aman&quot;</span>, <span class="tok-s">&quot;missing&quot;</span>));
+        System.out.println(String.valueOf(book.get(<span class="tok-s">&quot;Aman&quot;</span>)));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>missing
+null</code></pre></figure>
+<p><strong>Edges:</strong> On an empty map every name is missing, so the default is what comes back. If Aman is the one key and the value is <code>&quot;90000&quot;</code>, <code>getOrDefault</code> returns that value and skips the default. <code>containsKey(&quot;Aman&quot;)</code> is false in the program above. <code>HashMap</code> can keep a null key as one key. <code>get</code> alone cannot separate a missing key from a null value.</p></div></details>
 <ol start="4"><li>If the key is present and the value is <code>null</code>, why does <code>getOrDefault</code> withhold the default?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>null</code>, <code>getOrDefault</code>. The default arrives only when the key is absent. If the key is present and its value was stored as <code>null</code> on purpose, <code>getOrDefault</code> will also return <code>null</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> When the key is present and the value is <code>null</code>, <code>getOrDefault</code> withholds the default. It returns that <code>null</code>. The rule is: look at the mapping first. If a mapping exists, even with a null value, the result is that value. The default arrives only when the key is absent.</p>
+<ol><li><code>put(&quot;Aman&quot;, null)</code> puts the key in the book. The value is null on purpose.</li><li><code>getOrDefault(&quot;Aman&quot;, &quot;missing&quot;)</code> finds the key. It never moves on to <code>&quot;missing&quot;</code>. The first line is <code>null</code>.</li><li><code>containsKey(&quot;Aman&quot;)</code> is true. The second line is <code>true</code>. Whether the key exists is a separate question from <code>get</code>.</li><li><code>remove(&quot;Aman&quot;)</code> deletes the mapping.</li><li>The key is now absent. <code>getOrDefault</code> returns <code>&quot;missing&quot;</code>. The third line is <code>missing</code>.</li></ol>
+<p><code>get</code> alone cannot say, from a null, whether the key was there. <code>containsKey</code> asks that question.</p>
+<figure class="code"><figcaption><span>NullValueAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> NullValueAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a stored null is a real mapping, so the default stays unused</span>
+        Map&lt;String, String&gt; book = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        book.put(<span class="tok-s">&quot;Aman&quot;</span>, <span class="tok-l">null</span>);
+        System.out.println(String.valueOf(book.getOrDefault(<span class="tok-s">&quot;Aman&quot;</span>, <span class="tok-s">&quot;missing&quot;</span>)));
+        System.out.println(book.containsKey(<span class="tok-s">&quot;Aman&quot;</span>));
+        book.remove(<span class="tok-s">&quot;Aman&quot;</span>);
+        System.out.println(book.getOrDefault(<span class="tok-s">&quot;Aman&quot;</span>, <span class="tok-s">&quot;missing&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>null
+true
+missing</code></pre></figure>
+<p><strong>Edges:</strong> On an empty map, <code>getOrDefault</code> returns the default immediately and <code>containsKey</code> is false. One non-null value prints as itself. A later <code>put(&quot;Aman&quot;, null)</code> builds the null mapping again. <code>TreeMap</code> throws on a null key. <code>HashMap</code> can store a null value on a key.</p></div></details>
 <ol start="5"><li>In the word count, why is the count 1 after the first <code>java</code>, and 2 after the second <code>java</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>java</code>, <code>java</code>. The phone book calls <code>put</code> three times and two keys remain. The word count counts <code>java</code> twice inside a small list. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> After the first <code>java</code> the count is <code>1</code> because the key was absent, <code>getOrDefault</code> supplied <code>0</code>, and <code>put</code> wrote <code>0 + 1</code>. After the second <code>java</code> the count is <code>2</code> because the map now returns <code>1</code>, <code>1 + 1</code> makes <code>2</code>, and a new <code>put</code> on the same key replaces the old number with <code>2</code>.</p>
+<ol><li>The array is <code>java</code>, <code>sql</code>, <code>java</code>. Three words, three loop passes.</li><li>First <code>java</code>: no key, default <code>0</code>, <code>put</code> writes <code>1</code>. The first line is <code>java 1</code>.</li><li><code>sql</code>: no key, default <code>0</code>, <code>put</code> writes <code>1</code>. The second line is <code>sql 1</code>.</li><li>Second <code>java</code>: <code>getOrDefault</code> skips the default and returns the stored <code>1</code>. <code>1 + 1</code> is <code>2</code>.</li><li><code>put(&quot;java&quot;, 2)</code> is a replace. The size does not grow. The third line is <code>java 2</code>.</li></ol>
+<p>A bare <code>get</code> would return null the first time, and <code>null + 1</code> fails when the unbox throws. The default <code>0</code> is what blocks that crash.</p>
+<figure class="code"><figcaption><span>MapCountAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> MapCountAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// an absent word starts at 0, then each repeat adds one</span>
+        String[] words = {<span class="tok-s">&quot;java&quot;</span>, <span class="tok-s">&quot;sql&quot;</span>, <span class="tok-s">&quot;java&quot;</span>};
+        Map&lt;String, Integer&gt; counts = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        <span class="tok-k">for</span> (String word : words) {
+            counts.put(word, counts.getOrDefault(word, <span class="tok-n">0</span>) + <span class="tok-n">1</span>);
+            System.out.println(word + <span class="tok-s">&quot; &quot;</span> + counts.get(word));
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>java 1
+sql 1
+java 2</code></pre></figure>
+<p><strong>Edges:</strong> On an empty array the loop never runs and no line is printed. One word, <code>java</code>, produces only <code>java 1</code>. A second spelling such as <code>Java</code> with a capital J is a new key, because <code>String</code> match is case-sensitive. A null word can become a <code>HashMap</code> key, so check that array entry before <code>getOrDefault</code>.</p></div></details>
 <ol start="6"><li>Why does this chapter's runnable program avoid printing a <code>HashMap</code> directly? Which map do you take when you want sorted keys?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>HashMap</code>. The first <code>put</code> appears first: that is what <code>LinkedHashMap</code> does. The programs in this chapter do not use it. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> This chapter's runnable program avoids printing a <code>HashMap</code> directly because a <code>HashMap</code> walk has no promised order. Today's line can be a different line tomorrow. The programs print the size and known keys through <code>get</code>. When you want sorted keys, take a <code>TreeMap</code>. <code>String</code> keys walk from A toward Z.</p>
+<ol><li><code>entrySet</code> makes each item a pair. <code>getKey()</code> is the name and <code>getValue()</code> is the number.</li><li>On a <code>HashMap</code>, that loop cannot be a fixed expected output, because the order is not fixed.</li><li>Here the map is a <code>TreeMap</code>. <code>put(&quot;Riya&quot;, &quot;80000&quot;)</code> happens first, then Abhishek.</li><li>The walk does not follow insertion order. It follows key sort. <code>Abhishek</code> comes before <code>Riya</code>.</li><li>The first line is <code>Abhishek 91111</code>. The second line is <code>Riya 80000</code>.</li></ol>
+<p><code>LinkedHashMap</code> is the third path: the order of <code>put</code>. Sorted order and insertion order are different jobs.</p>
+<figure class="code"><figcaption><span>SortedKeysAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">import</span> java.util.TreeMap;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> SortedKeysAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// TreeMap walks keys in sorted order even if Riya was put first</span>
+        TreeMap&lt;String, String&gt; book = <span class="tok-k">new</span> TreeMap&lt;&gt;();
+        book.put(<span class="tok-s">&quot;Riya&quot;</span>, <span class="tok-s">&quot;80000&quot;</span>);
+        book.put(<span class="tok-s">&quot;Abhishek&quot;</span>, <span class="tok-s">&quot;91111&quot;</span>);
+        <span class="tok-k">for</span> (Map.Entry&lt;String, String&gt; row : book.entrySet()) {
+            System.out.println(row.getKey() + <span class="tok-s">&quot; &quot;</span> + row.getValue());
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Abhishek 91111
+Riya 80000</code></pre></figure>
+<p><strong>Edges:</strong> On an empty <code>TreeMap</code>, <code>firstKey()</code> throws <code>NoSuchElementException</code>. One key prints as one line. <code>put(null, &quot;90000&quot;)</code> throws <code>NullPointerException</code> on a <code>TreeMap</code>. <code>HashMap</code> can keep one null key. A second put of the same key replaces the value, and the sort does not show that key twice.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Build a small grocery list, in a file named after you. Put three items into a <code>HashMap</code>: flour, rice, and oil. Choose the prices yourself, and keep the value as <code>Integer</code>. Then change the price of flour with a second <code>put</code>. Print three things, in this order: the size of the map, the new price of flour, and <code>getOrDefault</code> for an item that is absent from the map, with a clear default such as <code>not stocked</code>. Do not <code>println</code> the whole map.</p>
 <p>In a second file, take an array of three words. Let one word appear twice, the way <code>java</code> appeared twice in the revision list. Grow the count with <code>getOrDefault</code>. At the end, print only the two words you know by name, using <code>get</code>. Write on paper what the count will be after every <code>put</code>, then run the program and match the lines.</p>

@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 14 of 15</p>
       <p class="lede">Document, collection, embed, reference, CRUD, aggregation, aur index. SQL kab jeetta hai.</p>
       <ul class="meta">
-        <li>23 min read</li>
+        <li>29 min read</li>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=nosql">nosql</a> <a class="tag" href="../../../search/?tag=mongodb">mongodb</a> <a class="tag" href="../../../search/?tag=document">document</a> <a class="tag" href="../../../search/?tag=index">index</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-document-collection-field-and-id">1. Document, collection, field, and _id</a><ol><li><a href="#hi-11-the-words">1.1 The words</a></li><li><a href="#hi-12-shape-and-key-edges">1.2 Shape and key edges</a></li></ol></li><li><a href="#hi-2-embed-or-reference">2. Embed or reference</a><ol><li><a href="#hi-21-snapshot-or-shared-phone">2.1 Snapshot or shared phone</a></li><li><a href="#hi-22-three-counts-and-deep-embed">2.2 Three counts, and deep embed</a></li></ol></li><li><a href="#hi-3-crud-and-query-operators">3. CRUD and query operators</a><ol><li><a href="#hi-31-four-verbs">3.1 Four verbs</a></li><li><a href="#hi-32-gt-and-in">3.2 $gt and $in</a></li></ol></li><li><a href="#hi-4-aggregation-pipeline">4. Aggregation pipeline</a><ol><li><a href="#hi-41-match-group-sort">4.1 Match, group, sort</a></li><li><a href="#hi-42-the-shell-and-the-model">4.2 The shell and the model</a></li></ol></li><li><a href="#hi-5-indexes-and-when-sql-still-wins">5. Indexes, and when SQL still wins</a><ol><li><a href="#hi-51-createindex-and-the-leading-field">5.1 createIndex and the leading field</a></li><li><a href="#hi-52-lookup-is-not-a-join-engine">5.2 $lookup is not a join engine</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -233,19 +233,112 @@ Pune|40</code></pre></figure>
 <ul><li><strong>1. Document, collection, field, and _id.</strong> Is lesson mein uske fields hain: <code>_id</code>, <code>user</code>, <code>city</code>, <code>status</code>, <code>amount</code>, aur <code>items</code>.</li><li><strong>2. Embed or reference.</strong> Embed ka matlab hai bachcha data parent document ke andar hai.</li><li><strong>3. CRUD and query operators.</strong> CRUD ka matlab hai create, read, update, delete.</li><li><strong>4. Aggregation pipeline.</strong> Aggregation pipeline stages ki ordered array hai.</li><li><strong>5. Indexes, and when SQL still wins.</strong> Index ek side structure hai jo field value se documents tak le jaata hai.</li><li>items jo order ke saath padhe jaate hain, unhe embed karo. Shared user ko reference karo. <code>$set</code> baaki fields nahi mitata. Compound index ko leading field chahiye. <code>$lookup</code> foreign key nahi banata.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Document aur row mein kya farak hai, aur collection aur table mein kya farak hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. SQL tables mein har row ke columns same hote hain. NoSQL ka matlab hai &quot;not only SQL&quot;: data ko sirf table mein rakhna zaroori nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Document ek object hai jo andar list rakh sakta hai. Row ek table ka flat record hai, har column mein ek value. Collection documents ka group hai jinka shape same hona zaroori nahi. Table rows ka group hai jinka column shape same hota hai.</p>
+<ol><li>Is lesson ka order document hai. Uske fields hain <code>_id</code>, <code>user</code>, <code>city</code>, <code>status</code>, <code>amount</code>, aur <code>items</code>. <code>items</code> ke andar Dosa aur Chai ki apni fields hain.</li><li>SQL row mein <code>items</code> ko ek cell ki list bana doge to 1NF tootta hai. 1NF ka matlab hai har cell ek value. Document mein nested array jaane-boojh kar allowed hai.</li><li>Collection <code>orders</code> mein Asha ka document aur Neel ka document dono ho sakte hain, chahe Neel ke items ki lambai alag ho. Table har row pe wahi columns maangti hai.</li><li><code>_id</code> document ko pehchanta hai. SQL ki primary key bhi row ko pehchanti hai. Primary key woh column hai jo ek row ko alag rakhta hai. Dono ka kaam pehchaan hai, storage ka shape alag hai.</li></ol>
+<p><strong>Edges:</strong> Khali collection mein koi document nahi, table ki zero rows jaisa. Document se field gayab ho to row ka NULL jaisa hole ho sakta hai, lekin alag fields wale do documents ek collection mein reh sakte hain. Duplicate <code>_id</code> reject hota hai. Table extra column bina <code>ALTER</code> ke nahi rakh sakti.</p></div></details>
 <ol start="2"><li>BSON JSON se kaise alag hai, aur amount ko string <code>&quot;100&quot;</code> kyun nahi rakhna chahiye?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>&quot;100&quot;</code> se shuru karo. SQL tables mein har row ke columns same hote hain. NoSQL ka matlab hai &quot;not only SQL&quot;: data ko sirf table mein rakhna zaroori nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> BSON JSON ka binary roop hai, extra types ke saath. Amount ko string <code>&quot;100&quot;</code> nahi rakhna chahiye, kyunki <code>$sum</code> number jodta hai aur string ko chhod deta hai.</p>
+<ol><li>JSON text hai. Numbers bhi text mein likhe jaate hain. BSON (binary JSON) wahi structure binary mein rakhta hai aur int, date, aur object id jaise types jaanta hai.</li><li>String <code>&quot;100&quot;</code> aur number <code>100</code> alag types hain. Insaan dono ko sau padh leta hai. Aggregation nahi.</li><li><code>$sum</code> numeric amount jodta hai. String amount us jod mein nahi jaata. Delhi ka <code>100</code> number hai, isliye city total mein aata hai. <code>&quot;100&quot;</code> hota to total chhoot jaata.</li><li>Amount ko number rakho. Paise ka exact type alag faisla hai, lekin string galat faisla hai.</li></ol>
+<p><strong>Edges:</strong> Missing amount <code>$sum</code> mein kuch nahi jodta, zero tab jodta hai jab number <code>0</code> likha ho. Khali collection ka group koi city row nahi deta. String aur number ek hi field pe mix hon to total sirf numbers ka hota hai, error zaroori nahi. JSON file BSON se badi ho sakti hai, kyunki woh text hai.</p></div></details>
 <ol start="3"><li>Asha ke items Dosa 80 aur Chai 20 embed hain. Total 100 kyun hai, aur yeh purani price receipt kyun hai, bug kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. Embed ka matlab hai bachcha data parent document ke andar hai. Asha ka order Dosa aur Chai ko embed karta hai, kyunki screen items ko order ke saath padhti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Total <code>100</code> hai, kyunki Dosa <code>80</code> aur Chai <code>20</code> order pe stored hain. Yeh purani price receipt hai, bug nahi, kyunki order ne us waqt ki price copy kar li. Menu baad mein badle to yeh document nahi badalta.</p>
+<ol><li>Asha ke items document ke andar embed hain. Embed ka matlab hai bachcha data parent document ke andar hai, alag collection mein sirf id nahi.</li><li><code>80 + 20 = 100</code>. Program yahi total chhapta hai. Order ki <code>amount</code> field yahi receipt total hai.</li><li>Menu ki aaj ki Dosa <code>90</code> ho jaaye to bhi yeh order <code>80</code> dikhata hai. Bill usi din ki price yaad rakhti hai. Yeh bug tab hota jab screen aaj ka menu dikhana chahti aur purani copy dikha deti.</li><li>Shared phone ko har order mein copy mat karo. Jo cheez order ke saath hamesha padi rehti hai, jaise us bill ke items, use embed karo.</li></ol>
+<figure class="code"><figcaption><span>NosqlAnsSum.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NosqlAnsSum {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Dosa 80 and Chai 20 are the prices stored on the order. The receipt total is 100.</span>
+        <span class="tok-k">int</span> dosa = <span class="tok-n">80</span>;
+        <span class="tok-k">int</span> chai = <span class="tok-n">20</span>;
+        System.out.println(dosa + chai);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>100</code></pre></figure>
+<p><strong>Edges:</strong> Khali items list ka total <code>0</code> hai, unknown nahi. Ek item <code>0</code> price ka total mein zero jodta hai. String price is Java model mein number nahi, jod chhoot jaati. Do orders ek hi menu price embed karein to ek order ki copy badalne se doosra order nahi badalta.</p></div></details>
 <ol start="4"><li><code>embed|phone-writes|1</code>, <code>reference|phone-writes|1</code>, aur <code>stale-copies|2</code> teenon ka apna matlab kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>embed|phone-writes|1</code>, <code>reference|phone-writes|1</code>, <code>stale-copies|2</code> se shuru karo. <code>stale-copies|2</code> ka matlab hai do orders ne wahi phone embed kiya. Agar aap sirf ek order likho, doosri copy purani reh jaati hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>embed|phone-writes|1</code> ek order ke andar phone hai, ek write usi order ko theek karti hai. <code>reference|phone-writes|1</code> phone user pe hai, ek write user ko theek karti hai. <code>stale-copies|2</code> do orders ne phone copy kiya, ek update doosri copy ko purana chhod deta hai.</p>
+<ol><li>Embed parent ke andar copy rakhta hai. Ek order ho to phone badalne ki ek write us document pe kaafi hai.</li><li>Reference ka matlab hai order sirf <code>userId</code> rakhe aur phone user document pe rahe. User ki ek write har order ko naya phone dilaati hai, kyunki woh padhte waqt user ko dekhte hain.</li><li>Do orders ne wahi phone embed kiya ho to do copies hain. Ek ko update karo, doosri purani reh jaati hai. <code>stale-copies|2</code> yahi do writes ka hisaab hai.</li><li>Teen lines ek hi scene ke teen tukde nahi. Teen alag situations hain. Program wahi teen lines chhapta hai.</li></ol>
+<figure class="code"><figcaption><span>NosqlAnsPhone.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NosqlAnsPhone {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// One embedded order, one shared user, or two copied phones.</span>
+        System.out.println(<span class="tok-s">&quot;embed|phone-writes|1&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;reference|phone-writes|1&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;stale-copies|2&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>embed|phone-writes|1
+reference|phone-writes|1
+stale-copies|2</code></pre></figure>
+<p><strong>Edges:</strong> Reference aise user ki taraf point kar sakta hai jo hai hi nahi. Order reh jaata hai, phone ki read khali aati hai. Teesra order bhi phone embed kare to writes <code>3</code> ho jaati hain. Khali collection pe koi phone write nahi. Bahut gehra embed 16 MB ki document limit ke kareeb le jaa sakta hai.</p></div></details>
 <ol start="5"><li><code>$set</code> status ko paid karta hai. Baaki fields kyun rehti hain? <code>updateOne</code> <code>_id</code> 9 par kya karta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>$set</code>, <code>updateOne</code>, <code>_id</code> se shuru karo. <code>$set</code> sirf diye gaye fields badalta hai. <code>{ $set: { status: &quot;paid&quot; } }</code> <code>_id</code> 1 par status ko paid karta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>$set</code> sirf status ko <code>paid</code> karta hai. User Asha, city Delhi, aur amount <code>100</code> rehte hain. <code>updateOne</code> <code>_id</code> <code>9</code> pe <code>0</code> documents badalta hai. Bina upsert ke naya order nahi banta.</p>
+<ol><li><code>$set</code> diye gaye fields badalta hai. Poora document replace nahi karta. Replace ka command <code>replaceOne</code> hai, yeh nahi.</li><li><code>_id</code> <code>1</code> pe status <code>open</code> se <code>paid</code> hota hai. Naam, sheher, aur amount usi document mein rehte hain. Program <code>Asha|Delhi|100|paid</code> chhapta hai.</li><li><code>updateOne</code> ek match badalta hai. <code>_id</code> <code>9</code> kisi lesson document se nahi milta. Badli hui ginnti <code>0</code> hai.</li><li>Upsert nahi hai. Zero match pe insert nahi hota. Asha tabhi paid rehti hai jab match <code>_id</code> <code>1</code> ho.</li></ol>
+<figure class="code"><figcaption><span>NosqlAnsSet.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NosqlAnsSet {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// $set changes status and leaves the other fields. _id 9 matches nothing.</span>
+        String user = <span class="tok-s">&quot;Asha&quot;</span>;
+        String city = <span class="tok-s">&quot;Delhi&quot;</span>;
+        <span class="tok-k">int</span> amount = <span class="tok-n">100</span>;
+        String status = <span class="tok-s">&quot;open&quot;</span>;
+        <span class="tok-k">if</span> (<span class="tok-n">1</span> == <span class="tok-n">1</span>) {
+            status = <span class="tok-s">&quot;paid&quot;</span>;
+        }
+        <span class="tok-k">int</span> changed = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> look = <span class="tok-n">9</span>;
+        <span class="tok-k">if</span> (look == <span class="tok-n">1</span>) {
+            changed = <span class="tok-n">1</span>;
+        }
+        System.out.println(user + <span class="tok-s">&quot;|&quot;</span> + city + <span class="tok-s">&quot;|&quot;</span> + amount + <span class="tok-s">&quot;|&quot;</span> + status);
+        System.out.println(changed);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Asha|Delhi|100|paid
+0</code></pre></figure>
+<p><strong>Edges:</strong> <code>$set</code> missing field de to field add ho jaati hai, baaki phir bhi rehti hain. Do Delhi orders pe <code>updateOne</code> sirf ek ko badalta hai. <code>updateMany</code> har match badalta hai. Doosri baar <code>_id</code> <code>9</code> pe phir <code>0</code> hai, error nahi. Khali collection pe <code>_id</code> <code>1</code> bhi <code>0</code> badalta hai.</p></div></details>
 <ol start="6"><li><code>$gt: 50</code> Pune 40 ko kyun chhodta hai? Khali <code>$in</code> list kya deti hai? City <code>delhi</code> Delhi se match kyun nahi karti?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>$gt: 50</code>, <code>$in</code>, <code>delhi</code> se shuru karo. <code>{ city: { $in: [&quot;Delhi&quot;, &quot;Pune&quot;] } }</code> dono orders rakhta hai. Edge case: khali list wala <code>$in</code> kuch match nahi karta. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>$gt: 50</code> Pune <code>40</code> ko chhodta hai, kyunki <code>40</code> <code>50</code> se bada nahi. Khali <code>$in</code> list <code>0</code> match deti hai. City <code>delhi</code> Delhi se match nahi karti, kyunki compare case samet exact hai. Program <code>false</code> chhapta hai.</p>
+<ol><li><code>$gt</code> greater than hai. Delhi ki amount <code>100</code> hai, <code>100 &gt; 50</code> true hai, line <code>Delhi</code> hai. Pune <code>40</code> hai, <code>40 &gt; 50</code> false hai, line <code>drop</code> hai. <code>50</code> khud bhi <code>$gt: 50</code> mein nahi aata.</li><li><code>$in</code> value ko list mein dhoondhta hai. Khali list mein koi city nahi. Loop ek baar nahi chalta. Matches <code>0</code> hain. Yeh error nahi, khali result hai.</li><li><code>delhi</code>.equals(<code>Delhi</code>) false hai. Chhota <code>d</code> aur bada <code>D</code> alag characters hain. Filter <code>{ city: &quot;delhi&quot; }</code> Asha ke document ko nahi pakadta.</li><li>Missing amount <code>$gt</code> ko satisfy nahi karti. Use zero mat samajhna.</li></ol>
+<figure class="code"><figcaption><span>NosqlAnsFind.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NosqlAnsFind {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// $gt keeps 100 and drops 40. An empty $in matches nothing. Case must match.</span>
+        <span class="tok-k">int</span> delhi = <span class="tok-n">100</span>;
+        <span class="tok-k">int</span> pune = <span class="tok-n">40</span>;
+        System.out.println(delhi &gt; <span class="tok-n">50</span> ? <span class="tok-s">&quot;Delhi&quot;</span> : <span class="tok-s">&quot;drop&quot;</span>);
+        System.out.println(pune &gt; <span class="tok-n">50</span> ? <span class="tok-s">&quot;Pune&quot;</span> : <span class="tok-s">&quot;drop&quot;</span>);
+        String[] cities = <span class="tok-k">new</span> String[<span class="tok-n">0</span>];
+        <span class="tok-k">int</span> matches = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (String city : cities) {
+            <span class="tok-k">if</span> (city.equals(<span class="tok-s">&quot;Delhi&quot;</span>)) {
+                matches++;
+            }
+        }
+        System.out.println(matches);
+        System.out.println(<span class="tok-s">&quot;delhi&quot;</span>.equals(<span class="tok-s">&quot;Delhi&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Delhi
+drop
+0
+false</code></pre></figure>
+<p><strong>Edges:</strong> Amount <code>50</code> <code>$gt: 50</code> se girti hai aur <code>$gte</code> use rakhta. Khali collection pe <code>$gt</code> bhi <code>0</code> documents deta hai. <code>$in</code> mein sirf <code>Mumbai</code> ho to bhi <code>0</code>, kyunki lesson cities Delhi aur Pune hain. Case same ho, <code>Delhi</code> aur <code>Delhi</code>, to match hota hai. NULL city string <code>delhi</code> ke barabar nahi.</p></div></details>
 <ol start="7"><li>Bina index <code>userId</code> ki find kya padhti hai? Compound index <code>{ userId: 1, city: 1 }</code> sirf city par kyun kaam nahi karta?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>userId</code>, <code>{ userId: 1, city: 1 }</code> se shuru karo. Compound index ek se zyada fields ko fixed order mein rakhta hai. <code>createIndex({ userId: 1, city: 1 })</code> mein <code>userId</code> leading field hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Bina index, <code>userId</code> ki find har document padhti hai. Ise collection scan kehte hain. Compound index <code>{ userId: 1, city: 1 }</code> city-only query ko nahi kaam deta, kyunki leading field <code>userId</code> hai aur sirf city us prefix se shuru nahi hoti. Program <code>false</code> chhapta hai.</p>
+<ol><li>Index side structure hai jo field value se document tak le jaata hai. Bina index ke engine pehla document, phir agla, poori collection padhta hai.</li><li><code>createIndex({ userId: 1, city: 1 })</code> pehle <code>userId</code>, phir <code>city</code> rakhta hai. <code>1</code> ascending hai. Leading field baaya field hai, yahan <code>userId</code>.</li><li>Query mein <code>userId</code> ho to yeh index kaam karta hai. <code>userId</code> aur <code>city</code> dono hon to bhi kaam karta hai.</li><li>Sirf <code>{ city: &quot;Delhi&quot; }</code> leading field nahi deta. Program check karta hai ki index ka pehla naam <code>city</code> hai ya nahi. Woh <code>userId</code> hai, isliye <code>false</code>, aur padhai scan rehti hai. City se shuru hone wala alag index chahiye.</li></ol>
+<figure class="code"><figcaption><span>NosqlAnsIndex.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NosqlAnsIndex {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// The compound index starts with userId, so a city-only lookup is not a prefix match.</span>
+        String[] index = {<span class="tok-s">&quot;userId&quot;</span>, <span class="tok-s">&quot;city&quot;</span>};
+        <span class="tok-k">boolean</span> cityOnlyUsesIndex = index[<span class="tok-n">0</span>].equals(<span class="tok-s">&quot;city&quot;</span>);
+        System.out.println(cityOnlyUsesIndex);
+        System.out.println(<span class="tok-s">&quot;scan&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+scan</code></pre></figure>
+<p><strong>Edges:</strong> Khali collection ki scan zero documents padhti hai. <code>{ city: &quot;Delhi&quot;, userId: 1 }</code> phir bhi index use kar sakta hai, kyunki <code>userId</code> maujood hai. Filter ke likhne ka order leading field ki jagah nahi le sakta. Har insert index ko bhi likhta hai. Jo index koi query use na kare, woh sirf likhai ka kharcha hai. <code>$lookup</code> foreign key nahi banata. Foreign key woh rule hai jo parent row ke bina likhai rok de.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>PhoneWrites.java</code> likho, ya kaagaz par trace karo. Teen lines isi order mein print karo: <code>embed|phone-writes|1</code>, <code>reference|phone-writes|1</code>, <code>stale-copies|2</code>. Public class ka naam file ke naam jaisa rakho. Comment mein likho ki pehli line ek order ke andar phone hai, doosri line user par ek write hai, aur teesri line do orders ki embedded copy hai. Agar aap sirf ek copy update karo to doosri stale reh jaati hai.</p>
 <p>Phir do edge cases ek-ek line mein likho. <code>find</code> city Mumbai khali result deta hai, error nahi. Compound index <code>{ userId: 1, city: 1 }</code> par sirf city Delhi ki query leading field chhodti hai, isliye woh index prefix is query ka kaam nahi karta. SQL wala many-to-many report ab bhi SQL mein kyun rahega, yeh bhi ek line mein likho.</p>
@@ -271,7 +364,7 @@ stale-copies|2</code></pre></figure>
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 14 of 15</p>
       <p class="lede">Documents, collections, embed versus reference, CRUD, aggregation, and indexes. When SQL still wins.</p>
       <ul class="meta">
-        <li>23 min read</li>
+        <li>30 min read</li>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=nosql">nosql</a> <a class="tag" href="../../../search/?tag=mongodb">mongodb</a> <a class="tag" href="../../../search/?tag=document">document</a> <a class="tag" href="../../../search/?tag=index">index</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-document-collection-field-and-id">1. Document, collection, field, and _id</a><ol><li><a href="#en-11-the-words">1.1 The words</a></li><li><a href="#en-12-shape-and-key-edges">1.2 Shape and key edges</a></li></ol></li><li><a href="#en-2-embed-or-reference">2. Embed or reference</a><ol><li><a href="#en-21-snapshot-or-shared-phone">2.1 Snapshot or shared phone</a></li><li><a href="#en-22-three-counts-and-deep-embed">2.2 Three counts, and deep embed</a></li></ol></li><li><a href="#en-3-crud-and-query-operators">3. CRUD and query operators</a><ol><li><a href="#en-31-four-verbs">3.1 Four verbs</a></li><li><a href="#en-32-gt-and-in">3.2 $gt and $in</a></li></ol></li><li><a href="#en-4-aggregation-pipeline">4. Aggregation pipeline</a><ol><li><a href="#en-41-match-group-sort">4.1 Match, group, sort</a></li><li><a href="#en-42-the-shell-and-the-model">4.2 The shell and the model</a></li></ol></li><li><a href="#en-5-indexes-and-when-sql-still-wins">5. Indexes, and when SQL still wins</a><ol><li><a href="#en-51-createindex-and-the-leading-field">5.1 createIndex and the leading field</a></li><li><a href="#en-52-lookup-is-not-a-join-engine">5.2 $lookup is not a join engine</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -433,19 +526,112 @@ Pune|40</code></pre></figure>
 <ul><li><strong>1. Document, collection, field, and _id.</strong> In this lesson the fields are <code>_id</code>, <code>user</code>, <code>city</code>, <code>status</code>, <code>amount</code>, and <code>items</code>.</li><li><strong>2. Embed or reference.</strong> Embed means the child data sits inside the parent document.</li><li><strong>3. CRUD and query operators.</strong> CRUD means create, read, update, and delete.</li><li><strong>4. Aggregation pipeline.</strong> An aggregation pipeline is an ordered array of stages.</li><li><strong>5. Indexes, and when SQL still wins.</strong> An index is a side structure that leads from a field value to the documents that hold it.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What is the difference between a document and a row, and between a collection and a table?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. It plays a role near a table, but every document does not need the same fields. A field is one name and its value inside a document. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A document is an object that can hold a list inside it. A row is one flat record in a table, one value in each column. A collection is a group of documents that do not have to share one shape. A table is a group of rows that share one column shape.</p>
+<ol><li>This lesson's order is a document. Its fields are <code>_id</code>, <code>user</code>, <code>city</code>, <code>status</code>, <code>amount</code>, and <code>items</code>. Inside <code>items</code>, Dosa and Chai have fields of their own.</li><li>If a SQL row stores <code>items</code> as a list in one cell, 1NF breaks. 1NF means each cell holds one value. A nested array in a document is allowed on purpose.</li><li>Collection <code>orders</code> can hold Asha's document and Neel's document even when Neel's item list has a different length. A table asks every row for the same columns.</li><li><code>_id</code> identifies the document. A SQL primary key identifies a row too. A primary key is the column that keeps one row distinct. Both identify something, and the storage shape is different.</li></ol>
+<p><strong>Edges:</strong> An empty collection has no document, the way a table can have zero rows. A missing field on a document can be a hole, the way a row has NULL, and two documents with different fields can still share a collection. A duplicate <code>_id</code> is rejected. A table cannot keep an extra column without <code>ALTER</code>.</p></div></details>
 <ol start="2"><li>How is BSON different from JSON, and why should amount not be the string <code>&quot;100&quot;</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>&quot;100&quot;</code>. BSON is different because the type is stored too. A later <code>$gt</code> or <code>$sum</code> will not treat that string as one hundred. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> BSON is the binary form of JSON, with extra types. Amount should not be the string <code>&quot;100&quot;</code>, because <code>$sum</code> adds numbers and skips a string.</p>
+<ol><li>JSON is text. Numbers are written in that text too. BSON (binary JSON) stores the same structure in binary and knows types such as int, date, and object id.</li><li>The string <code>&quot;100&quot;</code> and the number <code>100</code> are different types. A person can read both as one hundred. An aggregation does not.</li><li><code>$sum</code> adds numeric amounts. A string amount does not enter that sum. Delhi's <code>100</code> is a number, so it enters the city total. The string <code>&quot;100&quot;</code> would be left out of the total.</li><li>Store the amount as a number. The exact type for money is a separate decision, and a string is the wrong one.</li></ol>
+<p><strong>Edges:</strong> A missing amount adds nothing to <code>$sum</code>. Zero is added only when the number <code>0</code> is written. An empty collection's group returns no city row. Mixing strings and numbers in one field makes the total use only the numbers, and an error is not required. A JSON file can be larger than BSON because it is text.</p></div></details>
 <ol start="3"><li>Asha's items Dosa 80 and Chai 20 are embedded. Why is the total 100, and why is the old price a receipt rather than a bug?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. Embed means the child data sits inside the parent document. Asha's order embeds Dosa and Chai because the screen reads the items with the order. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The total is <code>100</code>, because Dosa <code>80</code> and Chai <code>20</code> are stored on the order. That old price is a receipt, not a bug, because the order copied the price from that moment. A later menu change does not change this document.</p>
+<ol><li>Asha's items are embedded in the document. Embed means the child data lives inside the parent document, not only as an id in another collection.</li><li><code>80 + 20 = 100</code>. The program prints that total. The order's <code>amount</code> field is this receipt total.</li><li>If today's menu Dosa becomes <code>90</code>, this order still shows <code>80</code>. The bill remembers the price from that day. It would be a bug only if the screen wanted today's menu and showed the old copy instead.</li><li>Do not copy a shared phone into every order. Embed the thing that is always read with the order, such as the items on that bill.</li></ol>
+<figure class="code"><figcaption><span>NosqlAnsSum.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NosqlAnsSum {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Dosa 80 and Chai 20 are the prices stored on the order. The receipt total is 100.</span>
+        <span class="tok-k">int</span> dosa = <span class="tok-n">80</span>;
+        <span class="tok-k">int</span> chai = <span class="tok-n">20</span>;
+        System.out.println(dosa + chai);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>100</code></pre></figure>
+<p><strong>Edges:</strong> An empty item list has total <code>0</code>, not unknown. One item with price <code>0</code> adds zero to the total. A string price is not a number in this Java model, so it is left out of the sum. Two orders that embed the same menu price do not both change when one order's copy is edited.</p></div></details>
 <ol start="4"><li>What does each of <code>embed|phone-writes|1</code>, <code>reference|phone-writes|1</code>, and <code>stale-copies|2</code> mean on its own?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>embed|phone-writes|1</code>, <code>reference|phone-writes|1</code>, <code>stale-copies|2</code>. Edge case: a reference can point at a user that is not there. Embed does not have that hole, because the copy is inside the order, but then you own the stale-copy problem. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>embed|phone-writes|1</code> means the phone is inside one order, and one write fixes that order. <code>reference|phone-writes|1</code> means the phone is on the user, and one write fixes the user. <code>stale-copies|2</code> means two orders copied the phone, and one update leaves the other copy old.</p>
+<ol><li>Embed keeps a copy inside the parent. With one order, one write on that document is enough to change the phone.</li><li>A reference means the order stores only <code>userId</code> and the phone stays on the user document. One write on the user gives every order the new phone, because they read the user at read time.</li><li>If two orders embedded the same phone, there are two copies. Update one, and the other stays old. <code>stale-copies|2</code> is that count of two writes.</li><li>The three lines are not three pieces of one scene. They are three different situations. The program prints those three lines.</li></ol>
+<figure class="code"><figcaption><span>NosqlAnsPhone.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NosqlAnsPhone {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// One embedded order, one shared user, or two copied phones.</span>
+        System.out.println(<span class="tok-s">&quot;embed|phone-writes|1&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;reference|phone-writes|1&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;stale-copies|2&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>embed|phone-writes|1
+reference|phone-writes|1
+stale-copies|2</code></pre></figure>
+<p><strong>Edges:</strong> A reference can point at a user that does not exist. The order remains, and the phone read comes back empty. A third order that also embeds the phone raises the writes to <code>3</code>. An empty collection has no phone write. A very deep embed can approach the 16 MB document limit.</p></div></details>
 <ol start="5"><li><code>$set</code> marks status paid. Why do the other fields stay? What does <code>updateOne</code> do on <code>_id</code> 9?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>$set</code>, <code>updateOne</code>, <code>_id</code>. <code>{ $set: { status: &quot;paid&quot; } }</code> on <code>_id</code> 1 sets status to paid. User, city, amount, and items stay as they were. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>$set</code> marks only status as <code>paid</code>. User Asha, city Delhi, and amount <code>100</code> stay. <code>updateOne</code> on <code>_id</code> <code>9</code> changes <code>0</code> documents. Without upsert, no new order is created.</p>
+<ol><li><code>$set</code> changes the fields it is given. It does not replace the whole document. The replace command is <code>replaceOne</code>, which is not this one.</li><li>On <code>_id</code> <code>1</code>, status moves from <code>open</code> to <code>paid</code>. The name, the city, and the amount stay in that document. The program prints <code>Asha|Delhi|100|paid</code>.</li><li><code>updateOne</code> changes one match. <code>_id</code> <code>9</code> matches no lesson document. The changed count is <code>0</code>.</li><li>Upsert is off. A zero match does not insert. Asha is paid only when the match is <code>_id</code> <code>1</code>.</li></ol>
+<figure class="code"><figcaption><span>NosqlAnsSet.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NosqlAnsSet {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// $set changes status and leaves the other fields. _id 9 matches nothing.</span>
+        String user = <span class="tok-s">&quot;Asha&quot;</span>;
+        String city = <span class="tok-s">&quot;Delhi&quot;</span>;
+        <span class="tok-k">int</span> amount = <span class="tok-n">100</span>;
+        String status = <span class="tok-s">&quot;open&quot;</span>;
+        <span class="tok-k">if</span> (<span class="tok-n">1</span> == <span class="tok-n">1</span>) {
+            status = <span class="tok-s">&quot;paid&quot;</span>;
+        }
+        <span class="tok-k">int</span> changed = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> look = <span class="tok-n">9</span>;
+        <span class="tok-k">if</span> (look == <span class="tok-n">1</span>) {
+            changed = <span class="tok-n">1</span>;
+        }
+        System.out.println(user + <span class="tok-s">&quot;|&quot;</span> + city + <span class="tok-s">&quot;|&quot;</span> + amount + <span class="tok-s">&quot;|&quot;</span> + status);
+        System.out.println(changed);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Asha|Delhi|100|paid
+0</code></pre></figure>
+<p><strong>Edges:</strong> If <code>$set</code> names a missing field, that field is added and the other fields still stay. With two Delhi orders, <code>updateOne</code> changes only one. <code>updateMany</code> changes every match. A second try on <code>_id</code> <code>9</code> is <code>0</code> again, with no error. On an empty collection, <code>_id</code> <code>1</code> also changes <code>0</code> documents.</p></div></details>
 <ol start="6"><li>Why does <code>$gt: 50</code> drop Pune 40? What does an empty <code>$in</code> list return? Why does city <code>delhi</code> fail to match Delhi?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>$gt: 50</code>, <code>$in</code>, <code>delhi</code>. <code>find</code> reads documents that match a filter. A find for city Delhi returns only Asha's order. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>$gt: 50</code> drops Pune <code>40</code>, because <code>40</code> is not greater than <code>50</code>. An empty <code>$in</code> list returns <code>0</code> matches. City <code>delhi</code> does not match Delhi, because the compare is exact, including case. The program prints <code>false</code>.</p>
+<ol><li><code>$gt</code> means greater than. Delhi's amount is <code>100</code>, <code>100 &gt; 50</code> is true, and the line is <code>Delhi</code>. Pune is <code>40</code>, <code>40 &gt; 50</code> is false, and the line is <code>drop</code>. <code>50</code> itself is not inside <code>$gt: 50</code> either.</li><li><code>$in</code> looks for the value in a list. An empty list contains no city. The loop never runs. Matches are <code>0</code>. That is an empty result, not an error.</li><li><code>delhi</code>.equals(<code>Delhi</code>) is false. A lowercase <code>d</code> and an uppercase <code>D</code> are different characters. The filter <code>{ city: &quot;delhi&quot; }</code> does not catch Asha's document.</li><li>A missing amount does not satisfy <code>$gt</code>. Do not read it as zero.</li></ol>
+<figure class="code"><figcaption><span>NosqlAnsFind.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NosqlAnsFind {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// $gt keeps 100 and drops 40. An empty $in matches nothing. Case must match.</span>
+        <span class="tok-k">int</span> delhi = <span class="tok-n">100</span>;
+        <span class="tok-k">int</span> pune = <span class="tok-n">40</span>;
+        System.out.println(delhi &gt; <span class="tok-n">50</span> ? <span class="tok-s">&quot;Delhi&quot;</span> : <span class="tok-s">&quot;drop&quot;</span>);
+        System.out.println(pune &gt; <span class="tok-n">50</span> ? <span class="tok-s">&quot;Pune&quot;</span> : <span class="tok-s">&quot;drop&quot;</span>);
+        String[] cities = <span class="tok-k">new</span> String[<span class="tok-n">0</span>];
+        <span class="tok-k">int</span> matches = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (String city : cities) {
+            <span class="tok-k">if</span> (city.equals(<span class="tok-s">&quot;Delhi&quot;</span>)) {
+                matches++;
+            }
+        }
+        System.out.println(matches);
+        System.out.println(<span class="tok-s">&quot;delhi&quot;</span>.equals(<span class="tok-s">&quot;Delhi&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Delhi
+drop
+0
+false</code></pre></figure>
+<p><strong>Edges:</strong> An amount of <code>50</code> drops out of <code>$gt: 50</code>, and <code>$gte</code> keeps it. An empty collection makes <code>$gt</code> return <code>0</code> documents too. <code>$in</code> with only <code>Mumbai</code> is also <code>0</code>, because the lesson cities are Delhi and Pune. The same case, <code>Delhi</code> and <code>Delhi</code>, does match. A NULL city is not equal to the string <code>delhi</code>.</p></div></details>
 <ol start="7"><li>Without an index, what does a find by <code>userId</code> read? Why does the compound index <code>{ userId: 1, city: 1 }</code> fail to serve a city-only query?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>userId</code>, <code>{ userId: 1, city: 1 }</code>. A compound index lists more than one field, in a fixed order. In <code>createIndex({ userId: 1, city: 1 })</code> the leading field is <code>userId</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Without an index, a find by <code>userId</code> reads every document. That is a collection scan. The compound index <code>{ userId: 1, city: 1 }</code> does not serve a city-only query, because the leading field is <code>userId</code> and city alone does not start with that prefix. The program prints <code>false</code>.</p>
+<ol><li>An index is a side structure that goes from a field value to a document. With no index, the engine reads the first document, then the next, through the whole collection.</li><li><code>createIndex({ userId: 1, city: 1 })</code> stores <code>userId</code> first and <code>city</code> second. <code>1</code> means ascending. The leading field is the left field, here <code>userId</code>.</li><li>A query that includes <code>userId</code> can use this index. A query that includes both <code>userId</code> and <code>city</code> can use it too.</li><li><code>{ city: &quot;Delhi&quot; }</code> alone does not supply the leading field. The program checks whether the first name in the index is <code>city</code>. It is <code>userId</code>, so the result is <code>false</code>, and the read stays a scan. A city-only query needs an index that starts with city.</li></ol>
+<figure class="code"><figcaption><span>NosqlAnsIndex.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NosqlAnsIndex {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// The compound index starts with userId, so a city-only lookup is not a prefix match.</span>
+        String[] index = {<span class="tok-s">&quot;userId&quot;</span>, <span class="tok-s">&quot;city&quot;</span>};
+        <span class="tok-k">boolean</span> cityOnlyUsesIndex = index[<span class="tok-n">0</span>].equals(<span class="tok-s">&quot;city&quot;</span>);
+        System.out.println(cityOnlyUsesIndex);
+        System.out.println(<span class="tok-s">&quot;scan&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+scan</code></pre></figure>
+<p><strong>Edges:</strong> A scan of an empty collection reads zero documents. <code>{ city: &quot;Delhi&quot;, userId: 1 }</code> can still use the index, because <code>userId</code> is present. The order of fields in the filter does not replace the leading field. Every insert writes the index too. An index no query uses is only a cost on writes. <code>$lookup</code> does not create a foreign key. A foreign key is a rule that refuses a write when the parent row is missing.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>PhoneWrites.java</code>, or trace it on paper. Print three lines in this order: <code>embed|phone-writes|1</code>, <code>reference|phone-writes|1</code>, <code>stale-copies|2</code>. The public class name must match the file name. In a comment, say that the first line is a phone stored inside one order, the second line is one write on the user, and the third line is two orders that each embedded a copy. If you update only one copy, the other copy stays stale.</p>
 <p>Then write one line for each of two edge cases. A find for city Mumbai returns an empty result, not an error. On the compound index <code>{ userId: 1, city: 1 }</code>, a query for city Delhi alone skips the leading field, so that index prefix does not serve the query. Also write one line on why a many-to-many report still belongs in SQL.</p>

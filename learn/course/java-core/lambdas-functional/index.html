@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 17 of 27</p>
       <p class="lede">Lambdas, method references, Predicate, and Function.</p>
       <ul class="meta">
-        <li>18 min read</li>
+        <li>24 min read</li>
         <li><a class="tag" href="../../../search/?tag=lambda">lambda</a> <a class="tag" href="../../../search/?tag=functional-interface">functional-interface</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-the-problem-lambdas-solve">1. The problem lambdas solve</a><ol><li><a href="#hi-11-a-tiny-behaviour">1.1 A tiny behaviour</a></li><li><a href="#hi-12-one-abstract-method">1.2 One abstract method</a></li></ol></li><li><a href="#hi-2-lambda-syntax">2. Lambda syntax</a><ol><li><a href="#hi-21-parameters-and-arrow">2.1 Parameters and arrow</a></li><li><a href="#hi-22-predicate-and-function">2.2 Predicate and Function</a></li></ol></li><li><a href="#hi-3-method-references">3. Method references</a><ol><li><a href="#hi-31-classmethod">3.1 Class::method</a></li><li><a href="#hi-32-your-own-functionalinterface">3.2 Your own @FunctionalInterface</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -170,17 +170,139 @@ Hello Riya</code></pre></figure>
 <ul><li><strong>1. The problem lambdas solve.</strong> &quot;Kya yeh price badi hai?&quot; Ek sawal hai, jawab <code>true</code> ya <code>false</code>.</li><li><strong>2. Lambda syntax.</strong> Ek parameter ho aur type compiler ko pata ho, to bracket aur type dono chhod sakte ho: <code>price -&gt; price &gt; 100</code>.</li><li><strong>3. Method references.</strong> Kabhi lambda sirf ek maujood method ko call karta hai, aur kuch nahi jodta.</li><li>lambda tab baithta hai jab interface mein ek hi abstract method ho. Method reference wahi lambda hai jab woh seedha ek method ko call karta hai.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Lambda poori class ki jagah kab leta hai, aur kab class behtar rehti hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. Arrow wala syntax compiler ko type kahan se milta hai? Method reference usi lambda ka chhota naam kab hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Lambda poori class ki jagah tab leta hai jab behaviour ek chhota sawal ya ek chhota badlav ho, jaise <code>price &gt; 100</code>, aur koi doosra method woh rule object maange. Class tab behtar rehti hai jab kaam ko fields, kai methods, ya ek aisa naam chahiye jo kai files share karein. Lambda class ka replacement nahi hai. Woh chhoti behaviour ka form hai.</p>
+<ol><li><code>Predicate&lt;Integer&gt; costly</code> bolta hai: input <code>Integer</code>, result boolean.</li><li><code>price -&gt; price &gt; 100</code> us ek abstract method ka body hai. Nayi class ka naam nahi sochna pada.</li><li><code>test(150)</code> mein <code>150 &gt; 100</code> true hai. Pehli line <code>true</code>.</li><li><code>test(80)</code> mein <code>80 &gt; 100</code> false hai. Doosri line <code>false</code>.</li><li><code>test(100)</code> kinare pe false hai, kyunki operator <code>&gt;</code> hai, <code>&gt;=</code> nahi. Teesri line <code>false</code>.</li></ol>
+<p>Sort comparator maange ya stream filter maange, wahi chhota rule lambda mein diya ja sakta hai.</p>
+<figure class="code"><figcaption><span>TinyRuleAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.function.Predicate;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> TinyRuleAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one comparison is small enough for a lambda</span>
+        Predicate&lt;Integer&gt; costly = price -&gt; price &gt; <span class="tok-n">100</span>;
+        System.out.println(costly.test(<span class="tok-n">150</span>));
+        System.out.println(costly.test(<span class="tok-n">80</span>));
+        System.out.println(costly.test(<span class="tok-n">100</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false
+false</code></pre></figure>
+<p><strong>Edges:</strong> <code>null</code> price unbox pe girta hai, kyunki <code>price &gt; 100</code> null <code>Integer</code> ko <code>int</code> banata hai. Ek hi price <code>150</code> hamesha true hai. Khali lambda, <code>() -&gt; &quot;Hello&quot;</code>, tab hota hai jab parameter zero ho. Local <code>limit</code> jo lambda pakde, use baad mein assign mat karo. Woh effectively final rehna chahiye.</p></div></details>
 <ol start="2"><li>Functional interface ki pehchan kya hai? Default method us ginati mein aata hai ya nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. Lambda tabhi kisi type mein baithta hai jab us type ka ek hi abstract method ho. Us type ko functional interface kehte hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Functional interface ki pehchan yeh hai ki usme abstract method ek hi ho. Abstract method woh hai jiska body interface mein nahi hai. Default method us ginati mein nahi aata, kyunki uska body pehle se likha hota hai. Kai default methods ho sakti hain, abstract phir bhi ek ho, to lambda baithta hai.</p>
+<ol><li><code>PriceRule</code> mein <code>test</code> ka koi body nahi. Yahi ek abstract method hai.</li><li><code>floor</code> <code>default</code> hai aur <code>100</code> return karta hai. Yeh ginati ke bahar hai.</li><li>Lambda <code>price -&gt; price &gt; 100</code> sirf <code>test</code> bharta hai.</li><li><code>test(150)</code> true hai. Pehli line <code>true</code>.</li><li><code>floor()</code> lambda se nahi aata. Woh interface ka default hai. Doosri line <code>100</code>.</li></ol>
+<p>Do abstract methods hon to compiler poochta hai: yeh lambda kaun sa bhare? Woh decide nahi kar sakta.</p>
+<figure class="code"><figcaption><span>DefaultMethodAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-a">@FunctionalInterface</span>
+<span class="tok-k">interface</span> PriceRule {
+    <span class="tok-k">boolean</span> test(<span class="tok-k">int</span> price);
+
+    <span class="tok-k">default</span> <span class="tok-k">int</span> floor() {
+        <span class="tok-k">return</span> <span class="tok-n">100</span>;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> DefaultMethodAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the default method stays out of the abstract-method count</span>
+        PriceRule costly = price -&gt; price &gt; <span class="tok-n">100</span>;
+        System.out.println(costly.test(<span class="tok-n">150</span>));
+        System.out.println(costly.floor());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+100</code></pre></figure>
+<p><strong>Edges:</strong> Annotation hatao aur abstract method ek hi rehne do, to output wahi rehta hai. Doosra abstract method jodte hi lambda compile pe rukta hai. Zero abstract methods pe <code>@FunctionalInterface</code> bhi rukta hai. Ek hi price <code>100</code> pe <code>test</code> false hai, <code>floor</code> phir bhi <code>100</code> deta hai. Static method bhi is ginati mein nahi aata.</p></div></details>
 <ol start="3"><li><code>costly.test(150)</code> true kyun hai aur <code>costly.test(80)</code> false kyun? <code>test</code> naam kahan se aaya?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>costly.test(150)</code>, <code>costly.test(80)</code>, <code>test</code> se shuru karo. <code>Predicate&lt;T&gt;</code> ka ek method hai: <code>boolean test(T value)</code>. <code>costly.test(150)</code> poochta hai kya 150 bada hai 100 se. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>costly.test(150)</code> true hai kyunki <code>150 &gt; 100</code>. <code>costly.test(80)</code> false hai kyunki <code>80 &gt; 100</code> nahi hai. <code>test</code> naam <code>Predicate</code> ke abstract method se aaya hai. Lambda ka arrow khud method ka naam nahi hai. Aap <code>test</code> hi call karte ho, aur lambda us method ka body hai.</p>
+<ol><li><code>Predicate&lt;Integer&gt;</code> ka contract <code>boolean test(T value)</code> hai. <code>T</code> yahan <code>Integer</code> hai.</li><li><code>price -&gt; price &gt; 100</code> padho: price lo, <code>100</code> se compare karo, boolean do.</li><li><code>150</code> box hokar <code>test</code> mein jaata hai, phir compare ke liye unbox hota hai. <code>150 &gt; 100</code> true. Pehli line <code>true</code>.</li><li><code>80</code> usi body mein jaata hai. <code>80 &gt; 100</code> false. Doosri line <code>false</code>.</li><li>Variable ka type yeh check karta hai ki body boolean de. Number return karoge to yeh <code>Predicate</code> compile nahi hoga.</li></ol>
+<p><code>Function</code> ka naam <code>apply</code> hai. <code>test</code> uska naam nahi hai.</p>
+<figure class="code"><figcaption><span>CostlyTestAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.function.Predicate;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> CostlyTestAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// test is Predicate's abstract method; the lambda is only the body</span>
+        Predicate&lt;Integer&gt; costly = price -&gt; price &gt; <span class="tok-n">100</span>;
+        System.out.println(costly.test(<span class="tok-n">150</span>));
+        System.out.println(costly.test(<span class="tok-n">80</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false</code></pre></figure>
+<p><strong>Edges:</strong> <code>100</code> pe <code>test</code> false hai, kyunki sign <code>&gt;</code> hai. Ek hi call <code>test(150)</code> hamesha true hai. <code>null</code> argument unbox pe <code>NullPointerException</code> deta hai. Khali predicate, jo hamesha false de, <code>price -&gt; false</code> likh sakte ho. Doosra abstract method is interface pe nahi hai, isliye lambda baithta hai.</p></div></details>
 <ol start="4"><li><code>tenOff.apply(50)</code> 40 kyun deta hai? <code>apply</code> aur <code>test</code> ek doosre ki jagah kyun nahi chal sakte?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>tenOff.apply(50)</code>, <code>apply</code>, <code>test</code> se shuru karo. 150 bada hai 100 se, isliye pehli line <code>true</code> hai. 50 minus 10 barabar 40 hai, teesri line wahi hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>tenOff.apply(50)</code> <code>40</code> deta hai kyunki body <code>price - 10</code> hai aur <code>50 - 10</code> hai <code>40</code>. <code>apply</code> aur <code>test</code> ek doosre ki jagah nahi chal sakte, kyunki <code>apply</code> <code>Function</code> ka method hai aur number return karta hai, jabki <code>test</code> <code>Predicate</code> ka method hai aur boolean return karta hai. Target type alag hai.</p>
+<ol><li><code>Function&lt;Integer, Integer&gt;</code> input bhi <code>Integer</code> hai aur output bhi <code>Integer</code>.</li><li><code>apply(50)</code> lambda ko <code>50</code> deta hai. <code>50 - 10</code> hai <code>40</code>. Pehli line <code>40</code>.</li><li>Yeh purani variable ko badalta nahi. Naya number return hota hai. <code>50</code> kahin store hokar <code>40</code> nahi bani.</li><li><code>costly.test(50)</code> sawal poochta hai: kya <code>50 &gt; 100</code>? Nahi. Doosri line <code>false</code>.</li><li><code>apply(0)</code> hai <code>0 - 10</code>, matlab <code>-10</code>. Teesri line <code>-10</code>.</li></ol>
+<p><code>tenOff</code> ko <code>Predicate</code> variable mein daaloge to compile rukega. Boolean aur number exchange nahi hote.</p>
+<figure class="code"><figcaption><span>TenOffApplyAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.function.Function;
+<span class="tok-k">import</span> java.util.function.Predicate;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> TenOffApplyAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// apply returns a number; test returns a boolean</span>
+        Function&lt;Integer, Integer&gt; tenOff = price -&gt; price - <span class="tok-n">10</span>;
+        Predicate&lt;Integer&gt; costly = price -&gt; price &gt; <span class="tok-n">100</span>;
+        System.out.println(tenOff.apply(<span class="tok-n">50</span>));
+        System.out.println(costly.test(<span class="tok-n">50</span>));
+        System.out.println(tenOff.apply(<span class="tok-n">0</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>40
+false
+-10</code></pre></figure>
+<p><strong>Edges:</strong> <code>apply(10)</code> kinare pe <code>0</code> deta hai. Ek hi call <code>apply(50)</code> hamesha <code>40</code> hai. <code>null</code> pe <code>price - 10</code> unbox crash karta hai. Khali <code>Function</code> jo input wapas de, <code>price -&gt; price</code>, number ko nahi badalta. <code>test(50)</code> kabhi <code>40</code> nahi dega, chahe aap dono ko discount bolo.</p></div></details>
 <ol start="5"><li><code>GreeterDemo::hello</code> lambdas se chhota kab hai? Method ke parameter match na karein to kya hoga?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>GreeterDemo::hello</code> se shuru karo. Kabhi lambda sirf ek maujood method ko call karta hai, aur kuch nahi jodta. <code>GreeterDemo::hello</code> ka matlab hai: <code>GreeterDemo</code> class ka static method <code>hello</code> use karo. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>GreeterDemo::hello</code> lambdas se chhota tab hai jab lambda sirf us method ko call karta hai aur kuch nahi jodta. <code>(name) -&gt; HelloRefAnswer.hello(name)</code> aur <code>HelloRefAnswer::hello</code> same kaam hain. Method ke parameter match na karein to reference baithta nahi. <code>greet</code> <code>String</code> leta hai aur <code>String</code> deta hai. <code>hello</code> bhi wahi shape hai. <code>hello</code> agar <code>int</code> leta, to compiler yeh <code>Hello</code> nahi banne deta.</p>
+<ol><li>Lambda <code>(name) -&gt; &quot;Hello &quot; + name</code> space ke saath jodta hai.</li><li><code>greet(&quot;Abhishek&quot;)</code> pehli line <code>Hello Abhishek</code> banata hai.</li><li><code>HelloRefAnswer::hello</code> static method ka reference hai. Object banane ki zaroorat nahi, kyunki <code>hello</code> static hai.</li><li><code>shorter.greet(&quot;Riya&quot;)</code> asal mein <code>hello(&quot;Riya&quot;)</code> chalata hai. Doosri line <code>Hello Riya</code>.</li><li><code>greet(null)</code> concatenation null ko word <code>null</code> bana deta hai. <code>&quot;Hello &quot;</code> ke end pe space pehle se hai, isliye teesri line <code>Hello null</code> hai.</li></ol>
+<p>Shape na mile to <code>::</code> galat method chhipa nahi sakta. Compile rukta hai.</p>
+<figure class="code"><figcaption><span>HelloRefAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-a">@FunctionalInterface</span>
+<span class="tok-k">interface</span> Hello {
+    String greet(String name);
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> HelloRefAnswer {
+    <span class="tok-k">static</span> String hello(String name) {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;Hello &quot;</span> + name;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the reference is the lambda that only calls hello</span>
+        Hello greeter = (name) -&gt; <span class="tok-s">&quot;Hello &quot;</span> + name;
+        Hello shorter = HelloRefAnswer::hello;
+        System.out.println(greeter.greet(<span class="tok-s">&quot;Abhishek&quot;</span>));
+        System.out.println(shorter.greet(<span class="tok-s">&quot;Riya&quot;</span>));
+        System.out.println(shorter.greet(<span class="tok-l">null</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Hello Abhishek
+Hello Riya
+Hello null</code></pre></figure>
+<p><strong>Edges:</strong> Khali naam <code>&quot;&quot;</code> result <code>Hello </code> banata hai, length <code>6</code>, kyunki space bacha rehta hai. Ek character <code>&quot;A&quot;</code> <code>Hello A</code> banata hai. Doosra abstract method <code>Hello</code> pe aa jaye to reference bhi ruk jayega, lambda ki tarah. Checked exception <code>hello</code> pe ho aur <code>greet</code> use declare na kare, to reference nahi baithta.</p></div></details>
 <ol start="6"><li><code>@FunctionalInterface</code> hatane se greeting ka output badalta hai ya compile-time check hatt jaata hai? Do abstract methods hone pe lambda kyun rukta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>@FunctionalInterface</code> se shuru karo. Default methods aur static methods is ginati mein nahi aate. Interface mein kai default methods ho sakti hain, aur abstract phir bhi ek ho, to lambda chalega. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>@FunctionalInterface</code> hatane se greeting ka output nahi badalta. Annotation behaviour nahi banata. Woh compile-time check hai: abstract method ek hi rehna chahiye. Output <code>greet</code> ke body se aata hai. Do abstract methods hone pe lambda rukta hai, kyunki compiler decide nahi kar sakta ki arrow kaun sa method bhar raha hai.</p>
+<ol><li><code>Welcome</code> mein abstract method sirf <code>greet</code> hai. Annotation yeh baat compiler se check karwata hai.</li><li>Lambda <code>(name) -&gt; &quot;Hello &quot; + name</code> usi <code>greet</code> ka body hai.</li><li><code>greet(&quot;Abhishek&quot;)</code> pehli line <code>Hello Abhishek</code> chapta hai.</li><li>Doosri line wahi text seedha concatenation se hai. Dono <code>Hello Abhishek</code> hain. Annotation beech mein nahi aaya.</li><li>Annotation ki line hatao aur <code>greet</code> akela rehne do. Compile chalega, print wahi rahega.</li><li>Doosra abstract method jod do. Annotation ho to error seedha hai. Annotation na ho tab bhi lambda nahi baithta, bas error ka sentence kam saaf hota hai.</li></ol>
+<p>Check aur output alag cheezein hain.</p>
+<figure class="code"><figcaption><span>AnnotationCheckAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-a">@FunctionalInterface</span>
+<span class="tok-k">interface</span> Welcome {
+    String greet(String name);
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> AnnotationCheckAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the annotation is a compile check; the text comes from greet</span>
+        Welcome greeter = (name) -&gt; <span class="tok-s">&quot;Hello &quot;</span> + name;
+        System.out.println(greeter.greet(<span class="tok-s">&quot;Abhishek&quot;</span>));
+        System.out.println(<span class="tok-s">&quot;Hello &quot;</span> + <span class="tok-s">&quot;Abhishek&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Hello Abhishek
+Hello Abhishek</code></pre></figure>
+<p><strong>Edges:</strong> Khali naam pe line <code>Hello </code> hoti hai, annotation use nahi badalta. Ek hi method bina annotation ke bhi functional rehta hai. Doosri default method output nahi badalti, kyunki woh abstract count mein nahi aati. <code>null</code> naam <code>Hello null</code> banata hai, annotation ke rehte hue bhi.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Ek <code>Predicate&lt;Integer&gt;</code> banao jo marks 40 ya usse upar hone pe true de. <code>test</code> se 40, 39, aur 80 check karo. Teen lines print hon: true, false, true, agar aap yeh teen numbers isi order mein bhejte ho. Phir ek <code>Function&lt;Integer, Integer&gt;</code> banao jo number mein 5 jod de. <code>apply(35)</code> print karo. Result 40 hona chahiye. File ka naam public class se milao.</p>
 <p>Doosri file mein apna interface banao, ek hi abstract method, jo <code>String</code> le aur <code>String</code> de. Naam aapka ho, <code>Greeter</code> copy karna zaroori nahi. <code>@FunctionalInterface</code> lagao. Ek lambda se Riya ko bye bolo, ek static method se Abhishek ko bye bolo, aur method reference us static method pe lagao. Dono <code>greet</code> jaisi call se print karo. Text aap choose karo, bas dono raaste same words banayein taaki farak sirf naam ka ho.</p>
@@ -204,7 +326,7 @@ Hello Riya</code></pre></figure>
       <p class="kicker"><a href="../">Java Core</a> · Chapter 17 of 27</p>
       <p class="lede">Lambdas, method references, Predicate, and Function.</p>
       <ul class="meta">
-        <li>19 min read</li>
+        <li>25 min read</li>
         <li><a class="tag" href="../../../search/?tag=lambda">lambda</a> <a class="tag" href="../../../search/?tag=functional-interface">functional-interface</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-the-problem-lambdas-solve">1. The problem lambdas solve</a><ol><li><a href="#en-11-a-tiny-behaviour">1.1 A tiny behaviour</a></li><li><a href="#en-12-one-abstract-method">1.2 One abstract method</a></li></ol></li><li><a href="#en-2-lambda-syntax">2. Lambda syntax</a><ol><li><a href="#en-21-parameters-and-arrow">2.1 Parameters and arrow</a></li><li><a href="#en-22-predicate-and-function">2.2 Predicate and Function</a></li></ol></li><li><a href="#en-3-method-references">3. Method references</a><ol><li><a href="#en-31-classmethod">3.1 Class::method</a></li><li><a href="#en-32-your-own-functionalinterface">3.2 Your own @FunctionalInterface</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -303,17 +425,139 @@ Hello Riya</code></pre></figure>
 <ul><li><strong>1. The problem lambdas solve.</strong> A behaviour is one question or one change.</li><li><strong>2. Lambda syntax.</strong> When there is one parameter and the compiler already knows the type, you can drop both the brackets and the type: <code>price -&gt; price &gt; 100</code>.</li><li><strong>3. Method references.</strong> Sometimes a lambda only calls an existing method, and it adds nothing else.</li><li>a lambda fits when the interface has a single abstract method. A method reference is that same lambda when it calls one method directly.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>When does a lambda stand in for a whole class, and when does a class stay the better choice?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. Where does the compiler find the type for the arrow syntax? When is a method reference the short name of that same lambda? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A lambda stands in for a whole class when the behaviour is one small question or one small change, such as <code>price &gt; 100</code>, and some other method wants that rule as an object. A class stays the better choice when the work needs fields, several methods, or a name that many files share. A lambda is not a replacement for classes. It is the form of a small behaviour.</p>
+<ol><li><code>Predicate&lt;Integer&gt; costly</code> says: input <code>Integer</code>, result boolean.</li><li><code>price -&gt; price &gt; 100</code> is the body of that one abstract method. There is no new class name to invent.</li><li>In <code>test(150)</code>, <code>150 &gt; 100</code> is true. The first line is <code>true</code>.</li><li>In <code>test(80)</code>, <code>80 &gt; 100</code> is false. The second line is <code>false</code>.</li><li><code>test(100)</code> is false on the boundary, because the operator is <code>&gt;</code>, not <code>&gt;=</code>. The third line is <code>false</code>.</li></ol>
+<p>A sort that wants a comparator, or a stream that wants a filter, can take that small rule as a lambda.</p>
+<figure class="code"><figcaption><span>TinyRuleAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.function.Predicate;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> TinyRuleAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one comparison is small enough for a lambda</span>
+        Predicate&lt;Integer&gt; costly = price -&gt; price &gt; <span class="tok-n">100</span>;
+        System.out.println(costly.test(<span class="tok-n">150</span>));
+        System.out.println(costly.test(<span class="tok-n">80</span>));
+        System.out.println(costly.test(<span class="tok-n">100</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false
+false</code></pre></figure>
+<p><strong>Edges:</strong> A null price throws on the unbox, because <code>price &gt; 100</code> turns a null <code>Integer</code> into an <code>int</code>. One price, <code>150</code>, stays true. An empty parameter list, <code>() -&gt; &quot;Hello&quot;</code>, is the form with zero parameters. A local <code>limit</code> captured by the lambda must not be assigned later. It has to stay effectively final.</p></div></details>
 <ol start="2"><li>What identifies a functional interface? Does a default method enter that count?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. A lambda sits in a type only when that type has a single abstract method. That type is called a functional interface. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A functional interface is identified by having exactly one abstract method. An abstract method is a method with no body in the interface. A default method does not enter that count, because its body is already written. Many default methods can sit beside one abstract method, and a lambda still fits.</p>
+<ol><li>In <code>PriceRule</code>, <code>test</code> has no body. That is the one abstract method.</li><li><code>floor</code> is <code>default</code> and returns <code>100</code>. It stays outside the count.</li><li>The lambda <code>price -&gt; price &gt; 100</code> fills only <code>test</code>.</li><li><code>test(150)</code> is true. The first line is <code>true</code>.</li><li><code>floor()</code> does not come from the lambda. It is the interface default. The second line is <code>100</code>.</li></ol>
+<p>With two abstract methods the compiler asks which one the lambda fills. It cannot decide.</p>
+<figure class="code"><figcaption><span>DefaultMethodAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-a">@FunctionalInterface</span>
+<span class="tok-k">interface</span> PriceRule {
+    <span class="tok-k">boolean</span> test(<span class="tok-k">int</span> price);
+
+    <span class="tok-k">default</span> <span class="tok-k">int</span> floor() {
+        <span class="tok-k">return</span> <span class="tok-n">100</span>;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> DefaultMethodAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the default method stays out of the abstract-method count</span>
+        PriceRule costly = price -&gt; price &gt; <span class="tok-n">100</span>;
+        System.out.println(costly.test(<span class="tok-n">150</span>));
+        System.out.println(costly.floor());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+100</code></pre></figure>
+<p><strong>Edges:</strong> Remove the annotation and leave a single abstract method, and the output stays the same. Add a second abstract method and the lambda stops at compile time. Zero abstract methods make <code>@FunctionalInterface</code> fail too. On one price of <code>100</code>, <code>test</code> is false, while <code>floor</code> still returns <code>100</code>. A static method stays out of this count as well.</p></div></details>
 <ol start="3"><li>Why is <code>costly.test(150)</code> true, and why is <code>costly.test(80)</code> false? Where does the name <code>test</code> come from?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>costly.test(150)</code>, <code>costly.test(80)</code>, <code>test</code>. You can also write the type: <code>(Integer price) -&gt; price &gt; 100</code>. When the compiler already knows the type, writing it is extra. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>costly.test(150)</code> is true because <code>150 &gt; 100</code>. <code>costly.test(80)</code> is false because <code>80 &gt; 100</code> is false. The name <code>test</code> comes from the abstract method of <code>Predicate</code>. The arrow in the lambda is not itself a method name. The call site uses <code>test</code>, and the lambda is that method's body.</p>
+<ol><li>The contract of <code>Predicate&lt;Integer&gt;</code> is <code>boolean test(T value)</code>. Here <code>T</code> is <code>Integer</code>.</li><li>Read <code>price -&gt; price &gt; 100</code> as: take the price, compare it with <code>100</code>, return a boolean.</li><li><code>150</code> is boxed into <code>test</code>, then unboxed for the compare. <code>150 &gt; 100</code> is true. The first line is <code>true</code>.</li><li><code>80</code> goes through the same body. <code>80 &gt; 100</code> is false. The second line is <code>false</code>.</li><li>The variable's type checks that the body returns a boolean. A number return would not compile as this <code>Predicate</code>.</li></ol>
+<p>The name on <code>Function</code> is <code>apply</code>. <code>test</code> is not that name.</p>
+<figure class="code"><figcaption><span>CostlyTestAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.function.Predicate;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> CostlyTestAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// test is Predicate's abstract method; the lambda is only the body</span>
+        Predicate&lt;Integer&gt; costly = price -&gt; price &gt; <span class="tok-n">100</span>;
+        System.out.println(costly.test(<span class="tok-n">150</span>));
+        System.out.println(costly.test(<span class="tok-n">80</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false</code></pre></figure>
+<p><strong>Edges:</strong> At <code>100</code>, <code>test</code> is false, because the sign is <code>&gt;</code>. One call, <code>test(150)</code>, stays true. A null argument throws <code>NullPointerException</code> during unbox. A predicate that is always false can be written <code>price -&gt; false</code>. There is no second abstract method on this interface, so the lambda fits.</p></div></details>
 <ol start="4"><li>Why does <code>tenOff.apply(50)</code> return 40? Why can <code>apply</code> and <code>test</code> not take each other's place?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>tenOff.apply(50)</code>, <code>apply</code>, <code>test</code>. 150 is greater than 100, so the first line is <code>true</code>. 80 is smaller, so the second line is <code>false</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>tenOff.apply(50)</code> returns <code>40</code> because the body is <code>price - 10</code> and <code>50 - 10</code> is <code>40</code>. <code>apply</code> and <code>test</code> cannot take each other's place, because <code>apply</code> is the method on <code>Function</code> and returns a number, while <code>test</code> is the method on <code>Predicate</code> and returns a boolean. The target types differ.</p>
+<ol><li><code>Function&lt;Integer, Integer&gt;</code> takes an <code>Integer</code> and returns an <code>Integer</code>.</li><li><code>apply(50)</code> hands <code>50</code> to the lambda. <code>50 - 10</code> is <code>40</code>. The first line is <code>40</code>.</li><li>This does not edit a stored variable. A new number comes back. The <code>50</code> was not sitting in a field that then became <code>40</code>.</li><li><code>costly.test(50)</code> asks a question: is <code>50 &gt; 100</code>? It is not. The second line is <code>false</code>.</li><li><code>apply(0)</code> is <code>0 - 10</code>, which is <code>-10</code>. The third line is <code>-10</code>.</li></ol>
+<p>Put <code>tenOff</code> into a <code>Predicate</code> variable and the compile stops. A boolean and a number do not swap.</p>
+<figure class="code"><figcaption><span>TenOffApplyAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.function.Function;
+<span class="tok-k">import</span> java.util.function.Predicate;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> TenOffApplyAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// apply returns a number; test returns a boolean</span>
+        Function&lt;Integer, Integer&gt; tenOff = price -&gt; price - <span class="tok-n">10</span>;
+        Predicate&lt;Integer&gt; costly = price -&gt; price &gt; <span class="tok-n">100</span>;
+        System.out.println(tenOff.apply(<span class="tok-n">50</span>));
+        System.out.println(costly.test(<span class="tok-n">50</span>));
+        System.out.println(tenOff.apply(<span class="tok-n">0</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>40
+false
+-10</code></pre></figure>
+<p><strong>Edges:</strong> <code>apply(10)</code> returns <code>0</code> on that boundary. One call, <code>apply(50)</code>, stays <code>40</code>. On null, <code>price - 10</code> crashes in the unbox. A function that returns its input, <code>price -&gt; price</code>, leaves the number unchanged. <code>test(50)</code> will not return <code>40</code>, even if both get described as a discount.</p></div></details>
 <ol start="5"><li>When is <code>GreeterDemo::hello</code> shorter than a lambda? What happens when the method parameters do not match?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>GreeterDemo::hello</code>. Sometimes a lambda only calls an existing method, and it adds nothing else. <code>GreeterDemo::hello</code> means: use the static method <code>hello</code> of the class <code>GreeterDemo</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>GreeterDemo::hello</code> is shorter than a lambda when the lambda would only call that method and add nothing else. <code>(name) -&gt; HelloRefAnswer.hello(name)</code> and <code>HelloRefAnswer::hello</code> do the same work. When the method parameters do not match, the reference does not fit. <code>greet</code> takes a <code>String</code> and returns a <code>String</code>. <code>hello</code> has that same shape. If <code>hello</code> took an <code>int</code>, the compiler would refuse to treat it as a <code>Hello</code>.</p>
+<ol><li>The lambda <code>(name) -&gt; &quot;Hello &quot; + name</code> joins the pieces with a space.</li><li><code>greet(&quot;Abhishek&quot;)</code> builds the first line, <code>Hello Abhishek</code>.</li><li><code>HelloRefAnswer::hello</code> is a reference to a static method. No object is required, because <code>hello</code> is static.</li><li><code>shorter.greet(&quot;Riya&quot;)</code> actually runs <code>hello(&quot;Riya&quot;)</code>. The second line is <code>Hello Riya</code>.</li><li><code>greet(null)</code> turns null into the word <code>null</code> during concatenation. <code>&quot;Hello &quot;</code> already ends with a space, so the third line is <code>Hello null</code>.</li></ol>
+<p>If the shapes disagree, <code>::</code> cannot hide the wrong method. The compile stops.</p>
+<figure class="code"><figcaption><span>HelloRefAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-a">@FunctionalInterface</span>
+<span class="tok-k">interface</span> Hello {
+    String greet(String name);
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> HelloRefAnswer {
+    <span class="tok-k">static</span> String hello(String name) {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;Hello &quot;</span> + name;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the reference is the lambda that only calls hello</span>
+        Hello greeter = (name) -&gt; <span class="tok-s">&quot;Hello &quot;</span> + name;
+        Hello shorter = HelloRefAnswer::hello;
+        System.out.println(greeter.greet(<span class="tok-s">&quot;Abhishek&quot;</span>));
+        System.out.println(shorter.greet(<span class="tok-s">&quot;Riya&quot;</span>));
+        System.out.println(shorter.greet(<span class="tok-l">null</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Hello Abhishek
+Hello Riya
+Hello null</code></pre></figure>
+<p><strong>Edges:</strong> An empty name <code>&quot;&quot;</code> becomes <code>Hello </code>, length <code>6</code>, because the space remains. One character <code>&quot;A&quot;</code> becomes <code>Hello A</code>. A second abstract method on <code>Hello</code> stops the reference too, the same way it stops a lambda. If <code>hello</code> throws a checked exception that <code>greet</code> does not declare, the reference does not fit.</p></div></details>
 <ol start="6"><li>Does removing <code>@FunctionalInterface</code> change the greeting output, or does it remove a compile-time check? Why does a lambda stop when there are two abstract methods?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>@FunctionalInterface</code>. Default methods and static methods stay out of this count. An interface can have many default methods, and if the abstract method is still one, the lambda will run. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Removing <code>@FunctionalInterface</code> does not change the greeting output. The annotation does not create the behaviour. It is a compile-time check that the interface keeps a single abstract method. The output comes from the body of <code>greet</code>. A lambda stops when there are two abstract methods, because the compiler cannot decide which method the arrow fills.</p>
+<ol><li><code>Welcome</code> has one abstract method, <code>greet</code>. The annotation asks the compiler to keep it that way.</li><li>The lambda <code>(name) -&gt; &quot;Hello &quot; + name</code> is the body of that <code>greet</code>.</li><li><code>greet(&quot;Abhishek&quot;)</code> prints the first line, <code>Hello Abhishek</code>.</li><li>The second line is the same text from plain concatenation. Both lines are <code>Hello Abhishek</code>. The annotation never entered the text.</li><li>Delete the annotation line and leave <code>greet</code> alone. The file compiles, and the print stays.</li><li>Add a second abstract method. With the annotation the error is direct. Without the annotation the lambda still does not fit. The error sentence is just less clear.</li></ol>
+<p>The check and the output are different things.</p>
+<figure class="code"><figcaption><span>AnnotationCheckAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-a">@FunctionalInterface</span>
+<span class="tok-k">interface</span> Welcome {
+    String greet(String name);
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> AnnotationCheckAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the annotation is a compile check; the text comes from greet</span>
+        Welcome greeter = (name) -&gt; <span class="tok-s">&quot;Hello &quot;</span> + name;
+        System.out.println(greeter.greet(<span class="tok-s">&quot;Abhishek&quot;</span>));
+        System.out.println(<span class="tok-s">&quot;Hello &quot;</span> + <span class="tok-s">&quot;Abhishek&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Hello Abhishek
+Hello Abhishek</code></pre></figure>
+<p><strong>Edges:</strong> On an empty name the line is <code>Hello </code>, and the annotation does not change it. One method stays functional even with the annotation removed. A second default method does not change the output, because it stays out of the abstract count. A null name becomes <code>Hello null</code> whether the annotation is present or not.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Build a <code>Predicate&lt;Integer&gt;</code> that returns true when marks are 40 or above. Check 40, 39, and 80 with <code>test</code>. Three lines should print: true, false, true, if you send these three numbers in this order. Then build a <code>Function&lt;Integer, Integer&gt;</code> that adds 5 to the number. Print <code>apply(35)</code>. The result should be 40. Match the file name to the public class.</p>
 <p>In a second file, build your own interface, with a single abstract method that takes a <code>String</code> and returns a <code>String</code>. The name is yours, and copying <code>Greeter</code> is optional. Attach <code>@FunctionalInterface</code>. Say bye to Riya with a lambda, say bye to Abhishek with a static method, and attach a method reference to that static method. Print both through a call in the shape of <code>greet</code>. You choose the text, and both paths should build the same words so the only difference is the name.</p>

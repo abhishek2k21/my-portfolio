@@ -285,43 +285,232 @@ A system like PhonePe's could pass an amount by copying the number, so the calle
 1. What is the benefit of a small method such as `share`, when the body is only one division?
 
 :::answer
-Start from `share`. In a backend service, a method is a small piece of the service. A name such as `share` gives the reader a contract: give two `int` values, receive one `int`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** A small method such as `share` is useful because the name says that `900` is being split across three people. A bare `900 / 3` shows the maths and hides the intent.
+
+1. A parameter is the method's input. `share(900, 3)` copies the first value into `total` and the second into `people`.
+2. The body does `total / people`. `900 / 3` is exactly `300`. The return type is `int`, so the result stays an `int`.
+3. If the rule changes later, such as paying at least one rupee, only `share` has to change. Five pasted copies of the division will not change themselves.
+4. The caller can print `300`, store it, or pass it to the next method. The method itself does not print.
+
+```java MetShareAnswer.java run
+public class MetShareAnswer {
+    static int share(int total, int people) {
+        return total / people;
+    }
+
+    public static void main(String[] args) {
+        // the name share tells you the line splits a bill; the body is still one division
+        System.out.println(share(900, 3));
+    }
+}
+```
+
+**Expected output**
+
+```output
+300
+```
+
+**Edges:** If `people` is `0`, `900 / 0` throws `ArithmeticException`. If `people` is `1`, the result is the whole `900`, because there is one person. If `total` is `0`, the result is `0`. `1000 / 3` returns `333`, and `int` division drops the leftover rupee. `null` does not apply, because both parameters are `int`.
 :::
 
 2. Why does further code in the same method stay off the path after `return`?
 
 :::answer
-Start from `return`. `return` is the method's answer, and the method ends right there. A line after `return` does not run on that path. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `return` hands back the method's answer and ends that method on the same line. Later code on that path does not run.
+
+1. Inside `share(900, 3)` the line is `return total / people`. The arithmetic `900 / 3` is `300`.
+2. `return` gives that `300` to the caller and leaves the method. The caller stores it with `int each = share(900, 3)`.
+3. A line written after `return` is unreachable. Unreachable means the line can never run, so the file does not compile.
+4. Printing, saving, or the next calculation belongs to the caller. The method has already answered.
+
+```java MetReturnAnswer.java run
+public class MetReturnAnswer {
+    static int share(int total, int people) {
+        return total / people;
+    }
+
+    public static void main(String[] args) {
+        // return hands 300 back and share ends on that line
+        int each = share(900, 3);
+        System.out.println(each);
+    }
+}
+```
+
+**Expected output**
+
+```output
+300
+```
+
+**Edges:** An early `return 0` makes any later arithmetic fail to compile. One return, `share(0, 1)`, gives `0` and stops there. If `people` is `0`, the division throws before a return is reached. Two callers can pass different numbers. Each call receives its own return.
 :::
 
 3. Why can you not assign a `void` method with `int x = bump(score)`?
 
 :::answer
-Start from `void`, `int x = bump(score)`. A method like that does work, and it brings no value back. `int x = bump(score)` will fail to compile, because `bump` has no `int` to give. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `int x = bump(score)` does not compile, because `bump` is `void`. `void` means the method returns no value, and an `int` box needs a value.
+
+1. `score` is `10`. `bump(score)` receives a copy of that `10` and adds `1` to the copy.
+2. The method's return type is `void`. There is no `int` to give back.
+3. An assignment needs a value on the right. A `void` call is not a value, so the compiler stops.
+4. Call a `void` method as a statement: `bump(score);`. The legal call below does that. The printed `score` stays `10`, because the copy changed and the caller's box did not.
+
+```java MetVoidAnswer.java run
+public class MetVoidAnswer {
+    static void bump(int n) {
+        n = n + 1;
+    }
+
+    public static void main(String[] args) {
+        // bump is void, so the call is a statement and not a value to store
+        int score = 10;
+        bump(score);
+        System.out.println(score);
+    }
+}
+```
+
+**Expected output**
+
+```output
+10
+```
+
+**Edges:** If `bump` returned an `int` and you wrote `score = bump(score)`, the assignment would compile. A call with no assignment compiles whether `score` is `0` or `1`. `null` does not apply, because `score` is an `int`. Calling `bump(score)` twice still leaves the outside `score` at `10`.
 :::
 
 4. Which body does the compiler choose for `area(4)` and for `area(4, 5)`, and when does it choose?
 
 :::answer
-Start from `area(4)`, `area(4, 5)`. Why does a method return a value, and what does `void` mean when no value comes back? How can one name, `area`, live with two parameter lists, and which difference fails to make an overload? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The compiler chooses the one-`int` body for `area(4)` and the two-`int` body for `area(4, 5)`. The choice happens at compile time, while the arguments are visible.
+
+1. Overload means the same name with a different parameter list. The list is the count, the order, and the types.
+2. `area(4)` has one argument, `4`. The compiler picks `area(int side)`. `4 * 4` is `16`.
+3. `area(4, 5)` has two arguments. The compiler picks `area(int length, int width)`. `4 * 5` is `20`.
+4. The object's class does not swap the body at run time here. Both calls are written in `main`, and the arguments are known ahead of the run.
+
+```java MetAreaAnswer.java run
+public class MetAreaAnswer {
+    static int area(int side) {
+        return side * side;
+    }
+
+    static int area(int length, int width) {
+        return length * width;
+    }
+
+    public static void main(String[] args) {
+        // one int selects the square body; two ints select the rectangle body
+        System.out.println(area(4));
+        System.out.println(area(4, 5));
+    }
+}
+```
+
+**Expected output**
+
+```output
+16
+20
+```
+
+**Edges:** `area(0)` uses the square body and returns `0`. `area(1)` returns `1`. `area(4, 4)` runs the rectangle body, not the square, because there are two arguments, and the result is `16`. A call with a `double`, such as `area(4.0)`, matches neither of these `int` lists. A `null` argument does not apply, because the types are `int`.
 :::
 
 5. Why does a difference in the return type alone fail to make an overload?
 
 :::answer
-Start from the sample in the question. Why does a method return a value, and what does `void` mean when no value comes back? How can one name, `area`, live with two parameter lists, and which difference fails to make an overload? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** A difference in the return type alone does not make an overload, because the compiler looks only at the arguments at the call, not at the type of box where you might store the result.
+
+1. When you write `area(4)`, the compiler sees one `int`. It does not see whether you will store the result in an `int` box or a `double` box.
+2. `int area(int side)` and `double area(int side)` have the same parameter list: one `int`. The same list means this is one signature written twice, not two methods.
+3. A signature is the name plus the parameter list. The return type is not the key of that signature.
+4. Renaming a parameter is not enough either. `area(int side)` and `area(int x)` are still one list. The compiler does not treat the second method as new, and the file does not compile.
+
+**Edges:** A call with one `int`, even if the caller ignores the result, still gives the compiler no way to pick between two bodies. Two methods with zero arguments are distinct only when the lists really differ. `null` does not decide this, because an `int` parameter cannot be `null`. Two different return types are legal when the parameter count or the parameter type differs, such as one `int` versus two `int` values.
 :::
 
 6. Why is `score` still `10` after `bump`?
 
 :::answer
-Start from `score`, `10`, `bump`. A system like PhonePe's could pass an amount by copying the number, so the caller's box stays at `10` after a local bump. On a wallet object, a copied reference would still see the same wallet, and a field change would show up for the caller. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** After `bump`, `score` is still `10` because the method receives a copy of `10`. The copy becomes `11` and then disappears with the method.
+
+1. In `main`, the box `score` holds `10`. Pass by value means the argument's value is copied. The caller's box is not shared.
+2. The parameter `n` inside `bump` is a second box. It starts by holding `10` as well.
+3. `n = n + 1` changes only `n` to `11`. Nothing assigns to `score`.
+4. The method ends, `n` is gone, and `11` goes with it. The print is `10`.
+
+```java MetBumpAnswer.java run
+public class MetBumpAnswer {
+    static void bump(int n) {
+        n = n + 1;
+    }
+
+    public static void main(String[] args) {
+        // bump adds 1 to its own copy, then that copy is thrown away
+        int score = 10;
+        bump(score);
+        System.out.println(score);
+    }
+}
+```
+
+**Expected output**
+
+```output
+10
+```
+
+**Edges:** If `score` is `0`, the copy becomes `1` and the outside value stays `0`. If `score` is `1`, the outside value stays `1`. The outside box changes only with an assignment such as `score = bump(score)`, and that needs `bump` to return an `int`. This `bump` is `void`, so there is no return. Calling it twice still leaves `score` at `10`. `null` does not apply, because the type is `int`.
 :::
 
 7. When you pass an object, why does a field change show up for the caller, and why does replacing the parameter with `new` stay invisible to the caller?
 
 :::answer
-Start from `new`. `deposit` goes through the reference and changes `balance`. The caller's account is that same object, so its balance will show the change. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** A field change shows up for the caller because the copied reference still points at the same object. Replacing the parameter with `new` stays invisible, because that assignment only retargets the method's local reference.
+
+1. The caller holds an object whose balance is `100`. The method receives a copy of that reference. A reference is the address of an object, not a copy of the object.
+2. `deposit` follows the address and does `balance = balance + 40`. There is one object, so the caller's balance becomes `140`.
+3. `replace` does `account = new Wallet(0)`. That assignment hits the local variable that holds the copy. The caller's variable still points at the old object.
+4. The print is `140`. The new wallet, with balance `0`, stayed inside the method.
+
+```java MetRefAnswer.java run
+public class MetRefAnswer {
+    static class Wallet {
+        int balance;
+
+        Wallet(int balance) {
+            this.balance = balance;
+        }
+    }
+
+    static void deposit(Wallet account, int amount) {
+        account.balance = account.balance + amount;
+    }
+
+    static void replace(Wallet account) {
+        account = new Wallet(0);
+    }
+
+    public static void main(String[] args) {
+        // deposit edits the one object; replace only retargets its own copy
+        Wallet account = new Wallet(100);
+        deposit(account, 40);
+        replace(account);
+        System.out.println(account.balance);
+    }
+}
+```
+
+**Expected output**
+
+```output
+140
+```
+
+**Edges:** An amount of `0` leaves the balance at `100`, on the same object. If two callers share one object, a field change shows up for both. After `replace`, the old balance is still `140`, not `0`. If `account` is `null`, `deposit` throws `NullPointerException` as soon as it writes the field. Two separate `new Wallet(100)` calls are two objects, and a deposit on one does not touch the other.
 :::
 
 ## Assignment

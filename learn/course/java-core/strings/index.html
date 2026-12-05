@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 4 of 27</p>
       <p class="lede">String methods, equals versus ==, immutability, aur StringBuilder.</p>
       <ul class="meta">
-        <li>17 min read</li>
+        <li>23 min read</li>
         <li><a class="tag" href="../../../search/?tag=string">string</a> <a class="tag" href="../../../search/?tag=equals">equals</a> <a class="tag" href="../../../search/?tag=stringbuilder">stringbuilder</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-string-is-an-object">1. String is an object</a><ol><li><a href="#hi-11-immutability">1.1 Immutability</a></li><li><a href="#hi-12-useful-methods">1.2 Useful methods</a></li></ol></li><li><a href="#hi-2-comparing-text">2. Comparing text</a><ol><li><a href="#hi-21-equals">2.1 equals</a></li><li><a href="#hi-22-the-trap">2.2 The == trap</a></li></ol></li><li><a href="#hi-3-building-text">3. Building text</a><ol><li><a href="#hi-31-why-in-a-loop-is-costly">3.1 Why + in a loop is costly</a></li><li><a href="#hi-32-stringbuilder">3.2 StringBuilder</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -171,19 +171,129 @@ Bengaluru</code></pre></figure>
 <ul><li><strong>1. String is an object.</strong> Jab type class ho, value seedha box mein nahi baithti.</li><li><strong>2. Comparing text.</strong> Sawal yeh hai ki aap letters compare kar rahe ho, ya yeh ki dono variables ek hi object ko point kar rahe hain.</li><li><strong>3. Building text.</strong> Naam jodna, path jodna, aur log line jodna roz ka kaam hai.</li><li>text compare karna ho to <code>equals</code> use karo. <code>==</code> poochta hai ki reference same object pe hai ya nahi.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li><code>raw.trim()</code> call karke <code>raw</code> ko print karo to spaces kyun rehti hain? Result kahan jaata hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>raw.trim()</code>, <code>raw</code> se shuru karo. Isliye <code>raw.trim()</code> likh kar <code>raw</code> ko print karoge to spaces gayab nahi hoti. <code>trim</code> ka result aapne kisi variable mein rakha hi nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Spaces <code>raw</code> pe isliye rehti hain kyunki <code>trim</code> purane text ko edit nahi karta. Result ek naya String hai, aur us call ne use kisi variable mein rakha hi nahi.</p>
+<ol><li><code>raw</code> ki value <code>&quot;  Abhishek  &quot;</code> hai. Kinare pe do do spaces hain. Immutable ka matlab hai: object banne ke baad uske letters badalte nahi.</li><li><code>raw.trim()</code> naya String banata hai, <code>&quot;Abhishek&quot;</code>. Purana object wahi ka wahi rehta hai.</li><li>Sirf call karne se <code>raw</code> ka reference nahi badla. Reference ka matlab hai variable kis object ko point karta hai. <code>raw</code> ab bhi purane object pe hai, isliye print pe spaces dikhti hain.</li><li><code>String clean = raw.trim();</code> naya reference pakadta hai. <code>clean</code> print karoge to spaces nahi dikhti. <code>raw</code> phir bhi spaces ke saath rehta hai.</li></ol>
+<figure class="code"><figcaption><span>StrTrimAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StrTrimAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// trim returns a new String; raw still points at the old text</span>
+        String raw = <span class="tok-s">&quot;  Abhishek  &quot;</span>;
+        raw.trim();
+        System.out.println(raw);
+        String clean = raw.trim();
+        System.out.println(clean);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>  Abhishek  
+Abhishek</code></pre></figure>
+<p><strong>Edges:</strong> <code>&quot;&quot;</code> pe <code>trim</code> khali text hi deta hai. Sirf spaces wala string <code>trim</code> ke baad <code>&quot;&quot;</code> ban jaata hai. Beech ka space, jaise <code>&quot;Abhi shek&quot;</code>, nahi hat-ta. <code>null</code> pe <code>trim()</code> <code>NullPointerException</code> deta hai. Do same calls do naye results de sakte hain, purana <code>raw</code> ek hi rehta hai.</p></div></details>
 <ol start="2"><li><code>&quot;Abhishek&quot;</code> pe <code>substring(0, 3)</code> <code>&quot;Abh&quot;</code> kyun hai? Index <code>3</code> include kyun nahi hota?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>&quot;Abhishek&quot;</code>, <code>substring(0, 3)</code>, <code>&quot;Abh&quot;</code>, <code>3</code> se shuru karo. <code>length()</code> ek method hai, isliye parentheses hain. Space count mein tabhi aata hai jab woh string mein ho. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>&quot;Abhishek&quot;</code> pe <code>substring(0, 3)</code> <code>&quot;Abh&quot;</code> hai kyunki end index <code>3</code> range mein shamil nahi. Indexes <code>0</code>, <code>1</code>, aur <code>2</code> aate hain: <code>A</code>, <code>b</code>, <code>h</code>.</p>
+<ol><li>String ke characters zero se ginte hain. <code>A</code> index <code>0</code>, <code>b</code> index <code>1</code>, <code>h</code> index <code>2</code>, <code>i</code> index <code>3</code>.</li><li><code>substring</code> ka start andar hota hai aur end bahar. Exclusive end ka matlab hai: end index copy nahi hota, usse pehle ruk jaate ho.</li><li><code>3</code> pe <code>i</code> pada hai, isliye <code>&quot;Abhi&quot;</code> nahi banta. Result teen characters ka <code>&quot;Abh&quot;</code> hai.</li><li><code>charAt(3)</code> alag se <code>i</code> dikhata hai. Woh character range ke bahar chhoot gaya, string se gayab nahi hua.</li></ol>
+<figure class="code"><figcaption><span>StrSubAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StrSubAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// end index 3 is excluded, so only indexes 0, 1, and 2 are copied</span>
+        String name = <span class="tok-s">&quot;Abhishek&quot;</span>;
+        System.out.println(name.substring(<span class="tok-n">0</span>, <span class="tok-n">3</span>));
+        System.out.println(name.charAt(<span class="tok-n">3</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Abh
+i</code></pre></figure>
+<p><strong>Edges:</strong> <code>substring(0, 0)</code> khali string deta hai. <code>substring(0, 8)</code> poora <code>&quot;Abhishek&quot;</code> deta hai, kyunki end length ke barabar ho sakta hai. <code>substring(0, 9)</code> <code>StringIndexOutOfBoundsException</code> deta hai. Ek character ka string <code>&quot;A&quot;</code> pe <code>substring(0, 1)</code> <code>&quot;A&quot;</code> hai aur <code>substring(0, 2)</code> crash karta hai. <code>null</code> pe <code>substring</code> crash karta hai.</p></div></details>
 <ol start="3"><li><code>length()</code> parentheses maangta hai, array ka <code>length</code> nahi. Dono mein farak kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>length()</code>, <code>length</code> se shuru karo. <code>length()</code> ek method hai, isliye parentheses hain. Space count mein tabhi aata hai jab woh string mein ho. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>length()</code> parentheses maangta hai kyunki String pe yeh method hai. Array ka <code>length</code> field hai, isliye <code>steps.length</code> parentheses ke bina likhte hain.</p>
+<ol><li>Method call ka matlab hai: object se kaam karwao aur result lo. <code>&quot;Abhishek&quot;.length()</code> aath characters gin kar <code>8</code> deta hai.</li><li>Field ka matlab hai: object pe pada hua number seedha padho. Saat steps wale array ki <code>length</code> field <code>7</code> hai.</li><li><code>name.length</code> compile nahi hota, kyunki String pe us naam ki field nahi. <code>steps.length()</code> compile nahi hota, kyunki array pe us naam ka method nahi.</li><li>Dono length batate hain. Ek call hai, doosra seedha read hai.</li></ol>
+<figure class="code"><figcaption><span>StrLenAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StrLenAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// length() is a method on the String; length on an array is a field</span>
+        String name = <span class="tok-s">&quot;Abhishek&quot;</span>;
+        <span class="tok-k">int</span>[] steps = {<span class="tok-n">3000</span>, <span class="tok-n">5200</span>, <span class="tok-n">4100</span>, <span class="tok-n">8000</span>, <span class="tok-n">2500</span>, <span class="tok-n">6000</span>, <span class="tok-n">7000</span>};
+        System.out.println(name.length());
+        System.out.println(steps.length);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8
+7</code></pre></figure>
+<p><strong>Edges:</strong> <code>&quot;&quot;</code> pe <code>length()</code> <code>0</code> hai. Ek character <code>&quot;A&quot;</code> pe <code>length()</code> <code>1</code> hai. Space bhi count hota hai, isliye <code>&quot;  Abhishek  &quot;</code> ki length <code>8</code> nahi, <code>12</code> hai. <code>null</code> pe <code>length()</code> crash karta hai. Array khali ho to field <code>0</code> hoti hai, parentheses phir bhi nahi lagte.</p></div></details>
 <ol start="4"><li><code>new String(&quot;java&quot;)</code> do baar banane pe <code>==</code> false kyun hai aur <code>equals</code> true kyun hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>new String(&quot;java&quot;)</code>, <code>==</code>, <code>equals</code> se shuru karo. <code>==</code> reference compare karta hai jab dono taraf objects hon. Sawal yeh hai: kya dono variables ek hi object ko point karte hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Do baar <code>new String(&quot;java&quot;)</code> do alag objects banata hai, isliye <code>==</code> false hai. Dono ke letters same hain, isliye <code>equals</code> true hai.</p>
+<ol><li><code>new</code> har baar heap pe naya object banata hai. <code>a</code> ek object hai, <code>b</code> doosra. Reference compare ka matlab hai: kya dono variables ek hi object ko point karte hain?</li><li><code>a == b</code> woh sawal poochta hai. Objects alag hain, isliye false.</li><li><code>equals</code> letters, order, aur length dekhta hai. Dono taraf <code>j</code>, <code>a</code>, <code>v</code>, <code>a</code> hain, length <code>4</code>, isliye true.</li><li>Text ka faisla <code>equals</code> se karo. <code>==</code> sirf &quot;same object?&quot; poochta hai.</li></ol>
+<figure class="code"><figcaption><span>StrEqAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StrEqAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// new builds a fresh object each time, so the references differ</span>
+        String a = <span class="tok-k">new</span> String(<span class="tok-s">&quot;java&quot;</span>);
+        String b = <span class="tok-k">new</span> String(<span class="tok-s">&quot;java&quot;</span>);
+        System.out.println(a == b);
+        System.out.println(a.equals(b));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+true</code></pre></figure>
+<p><strong>Edges:</strong> <code>new String(&quot;&quot;)</code> do baar bhi <code>==</code> false de sakta hai, aur <code>equals</code> true. Ek taraf <code>null</code> ho to <code>a.equals(b)</code> crash karta hai jab <code>a</code> null ho. <code>&quot;java&quot;.equals(null)</code> false deta hai, crash nahi. Case alag ho, <code>&quot;Java&quot;</code> aur <code>&quot;java&quot;</code>, to <code>equals</code> false hai. Same letters do objects pe <code>==</code> ko true nahi banate.</p></div></details>
 <ol start="5"><li>String pool ko comparison ki rule kyun nahi banana chahiye?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. Jab aap bina <code>new</code> ke <code>String x = &quot;java&quot;;</code> likhte ho, Java us literal ko ek pool mein rakh sakti hai. Doosri baar wahi literal likho to ho sakta hai wahi object mil jaaye, aur <code>==</code> true ho. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> String pool ko comparison ki rule mat banao, kyunki <code>==</code> kabhi same literal pe true ho jaata hai aur <code>new</code> pe false. Letters ka faisla <code>equals</code> karta hai, pool nahi.</p>
+<ol><li>Pool ka matlab hai JVM same literal text ko ek object mein share kar sakti hai, taaki doosri baar naya object na bane.</li><li><code>String x = &quot;java&quot;</code> aur <code>String y = &quot;java&quot;</code> bina <code>new</code> ke likho. Dono aksar ek hi pooled object pakadte hain, isliye <code>x == y</code> true ho sakta hai.</li><li><code>String z = new String(&quot;java&quot;)</code> jaan ke alag object banata hai. Letters same hain, <code>x == z</code> false hai, <code>x.equals(z)</code> true hai.</li><li>Login ya city check mein <code>==</code> is sharing pe depend karega to kabhi pass hoga aur kabhi fail. Rule hamesha <code>equals</code> rakho.</li></ol>
+<figure class="code"><figcaption><span>StrPoolAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StrPoolAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the same literal may share one object; new refuses that share</span>
+        String x = <span class="tok-s">&quot;java&quot;</span>;
+        String y = <span class="tok-s">&quot;java&quot;</span>;
+        String z = <span class="tok-k">new</span> String(<span class="tok-s">&quot;java&quot;</span>);
+        System.out.println(x == y);
+        System.out.println(x == z);
+        System.out.println(x.equals(z));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false
+true</code></pre></figure>
+<p><strong>Edges:</strong> Khali literal <code>&quot;&quot;</code> bhi share ho sakta hai, phir bhi text check <code>equals</code> se karo. <code>new String(&quot;java&quot;)</code> do baar hamesha alag objects hain. <code>null</code> pe <code>==</code> true tab hai jab dono null hon, letters ka sawal nahi. Do alag literals, <code>&quot;java&quot;</code> aur <code>&quot;Java&quot;</code>, pool mein alag rehte hain aur <code>equals</code> false hai.</p></div></details>
 <ol start="6"><li>Loop mein <code>line = line + i</code> har chakkar naya object kyun banata hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>line = line + i</code> se shuru karo. <code>String</code> immutable hai, isliye <code>line + i</code> purane <code>line</code> ko lamba nahi karta. Purane saare letters naye object mein copy hote hain, phir naya hissa copy hota hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>line = line + i</code> har chakkar naya object banata hai kyunki String immutable hai. <code>+</code> purane letters naye String mein copy karta hai, purane <code>line</code> ko lamba nahi karta.</p>
+<ol><li>Shuru mein <code>line</code> <code>&quot;&quot;</code> hai. Pehle chakkar pe <code>i</code> <code>0</code> hai. <code>&quot;&quot; + 0</code> naya String <code>&quot;0&quot;</code> banata hai. Purana <code>&quot;&quot;</code> aur naya <code>&quot;0&quot;</code> alag objects hain, isliye <code>==</code> false hai.</li><li>Doosre chakkar pe purana <code>&quot;0&quot;</code> copy hota hai aur <code>1</code> judta hai. Naya object <code>&quot;01&quot;</code> hai. Purana <code>&quot;0&quot;</code> peeche chhoot jaata hai.</li><li>Teesre chakkar pe <code>&quot;01&quot;</code> copy hoke <code>&quot;012&quot;</code> banta hai. Har baar <code>line</code> naya reference pakadta hai.</li><li>Teen chhote chakkar yahan dikhte hain. Hazaar chakkar pe wahi copy <code>1 + 2 + 3 + ...</code> characters ki hoti hai.</li></ol>
+<figure class="code"><figcaption><span>StrPlusAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StrPlusAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// each + copies the old letters into a brand new String</span>
+        String line = <span class="tok-s">&quot;&quot;</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">3</span>; i++) {
+            String before = line;
+            line = line + i;
+            System.out.println(before == line);
+            System.out.println(line);
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+0
+false
+01
+false
+012</code></pre></figure>
+<p><strong>Time and space:</strong> <code>n</code> tukde jodne pe copy ka kaam <code>O(n^2)</code> time hai, kyunki har naya String pehle wale saare letters dubara copy karta hai. Aakhri String <code>O(n)</code> space leta hai. Beech ke purane objects baad mein garbage hote hain.</p>
+<p><strong>Edges:</strong> Zero chakkar pe <code>line</code> <code>&quot;&quot;</code> rehta hai, koi naya jod nahi. Ek chakkar pe ek hi naya String banta hai. <code>line</code> <code>null</code> ho to <code>null + i</code> word <code>null</code> jod deta hai, crash nahi, aur result <code>&quot;null0&quot;</code> jaisa ho sakta hai. Same digit do baar aaye to dono copy hote hain, pehla object phir bhi edit nahi hota.</p></div></details>
 <ol start="7"><li><code>StringBuilder</code> mutable kaise hai, aur <code>append</code> purane <code>String</code> ko edit kyun nahi karta?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>StringBuilder</code>, <code>append</code>, <code>String</code> se shuru karo. <code>String</code> immutable kyun hai, aur <code>trim</code> purane text ko chhedta kyun nahi? <code>equals</code> aur <code>==</code> alag sawal kyun poochte hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>StringBuilder</code> mutable hai kyunki uska buffer badal sakta hai. <code>append</code> usi buffer mein letters jodta hai. Purana <code>String</code> alag object hai, isliye woh edit nahi hota.</p>
+<ol><li>Mutable ka matlab hai object ke andar ka data baad mein badal sakta hai. <code>String</code> aisa nahi hai. <code>StringBuilder</code> hai.</li><li><code>start</code> <code>&quot;Ben&quot;</code> hai, ek String. Builder us text ki copy apne buffer mein rakhta hai. Buffer ka matlab hai wahi jagah jahan builder letters rakhta hai.</li><li><code>append(&quot;galuru&quot;)</code> buffer ke aage letters lagata hai. Poora <code>&quot;Ben&quot;</code> kisi naye String mein har baar copy nahi hota.</li><li><code>start</code> print karoge to ab bhi <code>Ben</code> hai. Builder print karoge to <code>Bengaluru</code> hai. Dono alag cheezein hain.</li></ol>
+<figure class="code"><figcaption><span>StrBuildAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StrBuildAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// append edits the builder buffer and leaves the old String alone</span>
+        String start = <span class="tok-s">&quot;Ben&quot;</span>;
+        StringBuilder city = <span class="tok-k">new</span> StringBuilder(start);
+        city.append(<span class="tok-s">&quot;galuru&quot;</span>);
+        System.out.println(start);
+        System.out.println(city);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Ben
+Bengaluru</code></pre></figure>
+<p><strong>Edges:</strong> Khali builder pe <code>append(&quot;Ben&quot;)</code> sirf wahi letters rakhta hai. Ek character append karna bhi usi buffer ko badalta hai. <code>null</code> String ko <code>append</code> karoge to word <code>null</code> jud jaata hai. Do baar same <code>&quot;ga&quot;</code> append karoge to buffer mein <code>&quot;ga&quot;</code> do baar dikhega. Builder khud <code>null</code> ho to <code>append</code> crash karta hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>Platform.java</code> likho. Ek <code>String raw</code> rakho jiski value <code>&quot;  Majestic &quot;</code> ho, kinare pe spaces. <code>trim</code> ka result <code>clean</code> mein rakho. <code>clean</code> print karo, phir <code>clean.length()</code> print karo, phir <code>substring(0, 3)</code> print karo.</p>
 <p>Phir <code>new String(&quot;majestic&quot;)</code> se ek doosra object banao. <code>clean.toLowerCase().equals(...)</code> print karo. Uske baad wahi lower-case text aur us doosre object ka <code>==</code> print karo. Letters same hone chahiye, object same nahi.</p>
@@ -217,7 +327,7 @@ Majestic Station</code></pre></figure>
       <p class="kicker"><a href="../">Java Core</a> · Chapter 4 of 27</p>
       <p class="lede">String methods, equals versus ==, immutability, and StringBuilder.</p>
       <ul class="meta">
-        <li>18 min read</li>
+        <li>24 min read</li>
         <li><a class="tag" href="../../../search/?tag=string">string</a> <a class="tag" href="../../../search/?tag=equals">equals</a> <a class="tag" href="../../../search/?tag=stringbuilder">stringbuilder</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-string-is-an-object">1. String is an object</a><ol><li><a href="#en-11-immutability">1.1 Immutability</a></li><li><a href="#en-12-useful-methods">1.2 Useful methods</a></li></ol></li><li><a href="#en-2-comparing-text">2. Comparing text</a><ol><li><a href="#en-21-equals">2.1 equals</a></li><li><a href="#en-22-the-trap">2.2 The == trap</a></li></ol></li><li><a href="#en-3-building-text">3. Building text</a><ol><li><a href="#en-31-why-in-a-loop-is-costly">3.1 Why + in a loop is costly</a></li><li><a href="#en-32-stringbuilder">3.2 StringBuilder</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -320,19 +430,129 @@ Bengaluru</code></pre></figure>
 <ul><li><strong>1. String is an object.</strong> When the type is a class, the value does not sit directly in the box.</li><li><strong>2. Comparing text.</strong> The question is whether you are comparing letters, or whether both variables point at one object.</li><li><strong>3. Building text.</strong> Joining a name, joining a path, and joining a log line are everyday work.</li><li>Read the trace again, including the empty input and the one-item case.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>Call <code>raw.trim()</code> and then print <code>raw</code>. Why do the spaces remain? Where did the result go?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>raw.trim()</code>, <code>raw</code>. That is why <code>raw.trim()</code> followed by a print of <code>raw</code> still shows the spaces. You never stored the result of <code>trim</code> in a variable. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The spaces stay on <code>raw</code> because <code>trim</code> does not edit the old text. The result is a new String, and that call never stored it in a variable.</p>
+<ol><li><code>raw</code> holds <code>&quot;  Abhishek  &quot;</code>. There are two spaces on each side. Immutable means the letters inside an object do not change after it is built.</li><li><code>raw.trim()</code> builds a new String, <code>&quot;Abhishek&quot;</code>. The old object stays as it was.</li><li>A bare call does not change the reference in <code>raw</code>. A reference is the object a variable points at. <code>raw</code> still points at the old object, so the print still shows the spaces.</li><li><code>String clean = raw.trim();</code> keeps the new reference. Printing <code>clean</code> shows no side spaces. <code>raw</code> still has them.</li></ol>
+<figure class="code"><figcaption><span>StrTrimAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StrTrimAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// trim returns a new String; raw still points at the old text</span>
+        String raw = <span class="tok-s">&quot;  Abhishek  &quot;</span>;
+        raw.trim();
+        System.out.println(raw);
+        String clean = raw.trim();
+        System.out.println(clean);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>  Abhishek  
+Abhishek</code></pre></figure>
+<p><strong>Edges:</strong> <code>trim</code> on <code>&quot;&quot;</code> still returns blank text. A string of only spaces becomes <code>&quot;&quot;</code> after <code>trim</code>. A space in the middle, as in <code>&quot;Abhi shek&quot;</code>, stays. <code>trim()</code> on <code>null</code> throws <code>NullPointerException</code>. Two calls can make two new results while the original <code>raw</code> stays one object.</p></div></details>
 <ol start="2"><li>On <code>&quot;Abhishek&quot;</code>, why is <code>substring(0, 3)</code> equal to <code>&quot;Abh&quot;</code>? Why is index <code>3</code> left out?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>&quot;Abhishek&quot;</code>, <code>substring(0, 3)</code>, <code>&quot;Abh&quot;</code>, <code>3</code>. <code>substring(0, 8)</code> gives the whole <code>&quot;Abhishek&quot;</code>, because the end is allowed to equal the length. <code>substring(0, 9)</code> crashes with <code>StringIndexOutOfBoundsException</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> On <code>&quot;Abhishek&quot;</code>, <code>substring(0, 3)</code> is <code>&quot;Abh&quot;</code> because the end index <code>3</code> is not inside the range. The indexes that are copied are <code>0</code>, <code>1</code>, and <code>2</code>: <code>A</code>, <code>b</code>, and <code>h</code>.</p>
+<ol><li>Characters are counted from zero. <code>A</code> is index <code>0</code>, <code>b</code> is <code>1</code>, <code>h</code> is <code>2</code>, and <code>i</code> is <code>3</code>.</li><li>In <code>substring</code>, the start is included and the end is excluded. An exclusive end means the end index is not copied. The copy stops before it.</li><li>Index <code>3</code> holds <code>i</code>, so the result is not <code>&quot;Abhi&quot;</code>. The result is the three-character String <code>&quot;Abh&quot;</code>.</li><li><code>charAt(3)</code> shows <code>i</code> on its own. That character was left out of this range. It was not deleted from the name.</li></ol>
+<figure class="code"><figcaption><span>StrSubAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StrSubAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// end index 3 is excluded, so only indexes 0, 1, and 2 are copied</span>
+        String name = <span class="tok-s">&quot;Abhishek&quot;</span>;
+        System.out.println(name.substring(<span class="tok-n">0</span>, <span class="tok-n">3</span>));
+        System.out.println(name.charAt(<span class="tok-n">3</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Abh
+i</code></pre></figure>
+<p><strong>Edges:</strong> <code>substring(0, 0)</code> returns an empty string. <code>substring(0, 8)</code> returns the whole <code>&quot;Abhishek&quot;</code>, because the end may equal the length. <code>substring(0, 9)</code> throws <code>StringIndexOutOfBoundsException</code>. On a one-character string <code>&quot;A&quot;</code>, <code>substring(0, 1)</code> is <code>&quot;A&quot;</code> and <code>substring(0, 2)</code> crashes. <code>substring</code> on <code>null</code> crashes.</p></div></details>
 <ol start="3"><li><code>length()</code> wants parentheses, and an array's <code>length</code> leaves them off. What is the difference?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>length()</code>, <code>length</code>. <code>length()</code> is a method, so it has parentheses. A space counts only when it is inside the string. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>length()</code> needs parentheses because it is a method on a String. An array's <code>length</code> is a field, so <code>steps.length</code> is written without parentheses.</p>
+<ol><li>A method call means: ask the object to do work and return a result. <code>&quot;Abhishek&quot;.length()</code> counts eight characters and returns <code>8</code>.</li><li>A field means: read a number stored on the object. The <code>length</code> field of a seven-step array is <code>7</code>.</li><li><code>name.length</code> does not compile, because a String has no field by that name. <code>steps.length()</code> does not compile, because an array has no method by that name.</li><li>Both report a length. One is a call, and the other is a direct read.</li></ol>
+<figure class="code"><figcaption><span>StrLenAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StrLenAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// length() is a method on the String; length on an array is a field</span>
+        String name = <span class="tok-s">&quot;Abhishek&quot;</span>;
+        <span class="tok-k">int</span>[] steps = {<span class="tok-n">3000</span>, <span class="tok-n">5200</span>, <span class="tok-n">4100</span>, <span class="tok-n">8000</span>, <span class="tok-n">2500</span>, <span class="tok-n">6000</span>, <span class="tok-n">7000</span>};
+        System.out.println(name.length());
+        System.out.println(steps.length);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8
+7</code></pre></figure>
+<p><strong>Edges:</strong> <code>length()</code> on <code>&quot;&quot;</code> is <code>0</code>. On one character <code>&quot;A&quot;</code>, <code>length()</code> is <code>1</code>. A space counts, so <code>&quot;  Abhishek  &quot;</code> has length <code>12</code>, not <code>8</code>. <code>length()</code> on <code>null</code> crashes. An empty array's field is <code>0</code>, still with no parentheses.</p></div></details>
 <ol start="4"><li>Build <code>new String(&quot;java&quot;)</code> twice. Why is <code>==</code> false, and why is <code>equals</code> true?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>new String(&quot;java&quot;)</code>, <code>==</code>, <code>equals</code>. Same characters, same order, and same length give <code>true</code>. When you want to ignore case, take a new string from <code>toLowerCase()</code> first, then call <code>equals</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Building <code>new String(&quot;java&quot;)</code> twice makes two different objects, so <code>==</code> is false. The letters match, so <code>equals</code> is true.</p>
+<ol><li><code>new</code> builds a fresh object on the heap each time. <code>a</code> is one object and <code>b</code> is another. A reference comparison asks: do both variables point at one object?</li><li><code>a == b</code> asks that question. The objects differ, so the result is false.</li><li><code>equals</code> looks at the letters, their order, and the length. Both sides are <code>j</code>, <code>a</code>, <code>v</code>, <code>a</code>, with length <code>4</code>, so the result is true.</li><li>Decide text with <code>equals</code>. <code>==</code> only asks &quot;same object?&quot;.</li></ol>
+<figure class="code"><figcaption><span>StrEqAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StrEqAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// new builds a fresh object each time, so the references differ</span>
+        String a = <span class="tok-k">new</span> String(<span class="tok-s">&quot;java&quot;</span>);
+        String b = <span class="tok-k">new</span> String(<span class="tok-s">&quot;java&quot;</span>);
+        System.out.println(a == b);
+        System.out.println(a.equals(b));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+true</code></pre></figure>
+<p><strong>Edges:</strong> <code>new String(&quot;&quot;)</code> twice can still make <code>==</code> false and <code>equals</code> true. If the receiver is <code>null</code>, <code>a.equals(b)</code> crashes. <code>&quot;java&quot;.equals(null)</code> returns false and does not crash. A different case, <code>&quot;Java&quot;</code> and <code>&quot;java&quot;</code>, makes <code>equals</code> false. Matching letters on two objects do not make <code>==</code> true.</p></div></details>
 <ol start="5"><li>Why should the string pool stay out of your comparison rule?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. The idea of a pool arrives here, lightly. When you write <code>String x = &quot;java&quot;;</code> without <code>new</code>, Java can keep that literal in a pool. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The string pool should not be your comparison rule, because <code>==</code> can be true for one shared literal and false after <code>new</code>. The letter check is <code>equals</code>, not the pool.</p>
+<ol><li>The pool means the JVM may share one object for the same literal text, so a second use does not build another object.</li><li><code>String x = &quot;java&quot;</code> and <code>String y = &quot;java&quot;</code>, written without <code>new</code>, often point at that one pooled object, so <code>x == y</code> can be true.</li><li><code>String z = new String(&quot;java&quot;)</code> deliberately builds a separate object. The letters match, <code>x == z</code> is false, and <code>x.equals(z)</code> is true.</li><li>A login or city check that depends on <code>==</code> will pass on some runs and fail on others. Keep the rule as <code>equals</code>.</li></ol>
+<figure class="code"><figcaption><span>StrPoolAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StrPoolAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the same literal may share one object; new refuses that share</span>
+        String x = <span class="tok-s">&quot;java&quot;</span>;
+        String y = <span class="tok-s">&quot;java&quot;</span>;
+        String z = <span class="tok-k">new</span> String(<span class="tok-s">&quot;java&quot;</span>);
+        System.out.println(x == y);
+        System.out.println(x == z);
+        System.out.println(x.equals(z));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false
+true</code></pre></figure>
+<p><strong>Edges:</strong> The empty literal <code>&quot;&quot;</code> may also be shared, and the text check is still <code>equals</code>. <code>new String(&quot;java&quot;)</code> twice is always two objects. <code>==</code> is true for two <code>null</code> references, and that says nothing about letters. Two different literals, <code>&quot;java&quot;</code> and <code>&quot;Java&quot;</code>, stay apart in the pool, and <code>equals</code> is false.</p></div></details>
 <ol start="6"><li>Why does <code>line = line + i</code> inside a loop build a new object on every pass?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>line = line + i</code>. Writing <code>first + &quot; &quot; + last</code> once is fine. Three pieces, a few small objects, and the work is done. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>line = line + i</code> builds a new object on every pass because a String is immutable. <code>+</code> copies the old letters into a new String. It does not stretch the old <code>line</code>.</p>
+<ol><li><code>line</code> starts as <code>&quot;&quot;</code>. On the first pass <code>i</code> is <code>0</code>. <code>&quot;&quot; + 0</code> builds a new String <code>&quot;0&quot;</code>. The old <code>&quot;&quot;</code> and the new <code>&quot;0&quot;</code> are different objects, so <code>==</code> is false.</li><li>On the second pass the old <code>&quot;0&quot;</code> is copied and <code>1</code> is added. The new object is <code>&quot;01&quot;</code>. The old <code>&quot;0&quot;</code> is left behind.</li><li>On the third pass <code>&quot;01&quot;</code> is copied into <code>&quot;012&quot;</code>. Each time, <code>line</code> stores a new reference.</li><li>Three small passes are enough to see it. A thousand passes repeat that copy as <code>1 + 2 + 3 + ...</code> characters.</li></ol>
+<figure class="code"><figcaption><span>StrPlusAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StrPlusAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// each + copies the old letters into a brand new String</span>
+        String line = <span class="tok-s">&quot;&quot;</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">3</span>; i++) {
+            String before = line;
+            line = line + i;
+            System.out.println(before == line);
+            System.out.println(line);
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+0
+false
+01
+false
+012</code></pre></figure>
+<p><strong>Time and space:</strong> Joining <code>n</code> pieces is <code>O(n^2)</code> time, because each new String copies every earlier letter again. The final String takes <code>O(n)</code> space. The old objects in the middle become garbage later.</p>
+<p><strong>Edges:</strong> Zero passes leave <code>line</code> as <code>&quot;&quot;</code>, with no join. One pass builds a single new String. If <code>line</code> is <code>null</code>, <code>null + i</code> joins the word <code>null</code> and does not crash, so the result can look like <code>&quot;null0&quot;</code>. The same digit twice is copied twice, and the first object is still not edited.</p></div></details>
 <ol start="7"><li>How is <code>StringBuilder</code> mutable, and why does <code>append</code> leave the old <code>String</code> unedited?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>StringBuilder</code>, <code>append</code>, <code>String</code>. Why is a <code>String</code> immutable, and why does <code>trim</code> leave the old text untouched? Why do <code>equals</code> and <code>==</code> ask different questions? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A <code>StringBuilder</code> is mutable because its buffer can change. <code>append</code> adds letters into that same buffer. The old <code>String</code> is a separate object, so it is not edited.</p>
+<ol><li>Mutable means the data inside the object can change later. A <code>String</code> does not work that way. A <code>StringBuilder</code> does.</li><li><code>start</code> is <code>&quot;Ben&quot;</code>, a String. The builder keeps a copy of that text in its buffer. A buffer is the place where the builder stores letters.</li><li><code>append(&quot;galuru&quot;)</code> adds those letters at the end of the buffer. It does not copy all of <code>&quot;Ben&quot;</code> into a new String on every add.</li><li>Printing <code>start</code> still shows <code>Ben</code>. Printing the builder shows <code>Bengaluru</code>. They are two different objects.</li></ol>
+<figure class="code"><figcaption><span>StrBuildAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StrBuildAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// append edits the builder buffer and leaves the old String alone</span>
+        String start = <span class="tok-s">&quot;Ben&quot;</span>;
+        StringBuilder city = <span class="tok-k">new</span> StringBuilder(start);
+        city.append(<span class="tok-s">&quot;galuru&quot;</span>);
+        System.out.println(start);
+        System.out.println(city);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Ben
+Bengaluru</code></pre></figure>
+<p><strong>Edges:</strong> <code>append(&quot;Ben&quot;)</code> on an empty builder stores only those letters. Appending one character still changes that same buffer. Appending a <code>null</code> String inserts the word <code>null</code>. Appending <code>&quot;ga&quot;</code> twice shows <code>&quot;ga&quot;</code> twice in the buffer. If the builder itself is <code>null</code>, <code>append</code> crashes.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>Platform.java</code>. Keep a <code>String raw</code> whose value is <code>&quot;  Majestic &quot;</code>, with spaces on the edges. Store the result of <code>trim</code> in <code>clean</code>. Print <code>clean</code>, then print <code>clean.length()</code>, then print <code>substring(0, 3)</code>.</p>
 <p>Then build a second object with <code>new String(&quot;majestic&quot;)</code>. Print <code>clean.toLowerCase().equals(...)</code>. After that, print <code>==</code> between that same lowercase text and the second object. The letters should match. The object should be a different object.</p>

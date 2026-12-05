@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 5 of 23</p>
       <p class="lede">Bubble sort, merge sort, quick sort, aur Arrays.sort.</p>
       <ul class="meta">
-        <li>26 min read</li>
+        <li>37 min read</li>
         <li><a class="tag" href="../../../search/?tag=sorting">sorting</a> <a class="tag" href="../../../search/?tag=bubble">bubble</a> <a class="tag" href="../../../search/?tag=merge">merge</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-bubble-sort">1. Bubble sort</a><ol><li><a href="#hi-11-swap-neighbours">1.1 Swap neighbours</a></li><li><a href="#hi-12-the-sorted-tail">1.2 The sorted tail</a></li></ol></li><li><a href="#hi-2-merge-sort">2. Merge sort</a><ol><li><a href="#hi-21-split">2.1 Split</a></li><li><a href="#hi-22-merge-two-halves">2.2 Merge two halves</a></li></ol></li><li><a href="#hi-3-the-library">3. The library</a><ol><li><a href="#hi-31-arrayssort">3.1 Arrays.sort</a></li><li><a href="#hi-32-when-to-write-your-own">3.2 When to write your own</a></li></ol></li><li><a href="#hi-4-quick-sort">4. Quick sort</a><ol><li><a href="#hi-41-partition">4.1 Partition</a></li><li><a href="#hi-42-average-and-the-worst-case">4.2 Average and the worst case</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -265,22 +265,366 @@ write tmp back into a</code></pre></figure>
 <table><thead><tr><th>Kaam</th><th>Time</th><th>Space</th><th>Kyun</th></tr></thead><tbody><tr><td>Bubble sort</td><td><code>O(n^2)</code></td><td><code>O(1)</code></td><td>Do loops. Tail chhoti hoti hai par shape <code>n^2</code> rehta hai.</td></tr><tr><td>Merge sort</td><td><code>O(n log n)</code></td><td><code>O(n)</code></td><td>Har level <code>n</code> copy, <code>log n</code> levels. Best bhi yahi hai.</td></tr><tr><td>Quick sort average</td><td><code>O(n log n)</code></td><td><code>O(log n)</code></td><td>Achha pivot aadha kaatta hai. Space stack hai, <code>tmp</code> nahi.</td></tr><tr><td>Quick sort worst</td><td><code>O(n^2)</code></td><td><code>O(n)</code></td><td>Last pivot aur sorted input. Har call ek hi element hatati hai.</td></tr><tr><td>Arrays.sort on ints</td><td><code>library</code></td><td><code>library</code></td><td>Apna bubble mat chipkao. Object sort ka stable promise alag hai.</td></tr></tbody></table>
 <h2 id="hi-interview-practice"><a href="#hi-interview-practice">Interview practice</a></h2>
 <p>Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.</p>
-<ol><li><a href="https://leetcode.com/problems/sort-colors/" rel="noopener noreferrer" target="_blank">Sort Colors</a>. Teen pointers <code>O(n)</code> time <code>O(1)</code> space. Sirf <code>0, 1, 2</code>.</li><li><a href="https://leetcode.com/problems/merge-sorted-array/" rel="noopener noreferrer" target="_blank">Merge Sorted Array</a>. Peeche se merge <code>O(m + n)</code> time <code>O(1)</code> extra. Aage se likhoge to value mit ti hai.</li><li><a href="https://leetcode.com/problems/kth-largest-element-in-an-array/" rel="noopener noreferrer" target="_blank">Kth Largest Element</a>. Poora sort <code>O(n log n)</code>. Quick-select average <code>O(n)</code>, worst <code>O(n^2)</code>.</li><li><a href="https://leetcode.com/problems/largest-number/" rel="noopener noreferrer" target="_blank">Largest Number</a>. Custom order se sort. <code>0</code> ki kai copies ek hi <code>0</code> print karen.</li><li><a href="https://leetcode.com/problems/meeting-rooms/" rel="noopener noreferrer" target="_blank">Meeting Rooms</a>. Start time se sort <code>O(n log n)</code>, phir ek walk. Overlap pichhle end se.</li><li><a href="https://leetcode.com/problems/sort-list/" rel="noopener noreferrer" target="_blank">Sort List</a>. Linked list pe merge sort <code>O(n log n)</code>. Random index nahi hota.</li><li><a href="https://leetcode.com/problems/relative-sort-array/" rel="noopener noreferrer" target="_blank">Relative Sort Array</a>. Count sort tab jab range chhoti ho. Warna library sort.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/sort-colors/" rel="noopener noreferrer" target="_blank">Sort Colors</a>. Teen pointers <code>O(n)</code> time <code>O(1)</code> space. Sirf <code>0, 1, 2</code>.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>0, 0, 1, 1, 2, 2</code>.</p>
+<p><code>lo</code> agla <code>0</code> rakhta hai, <code>hi</code> agla <code>2</code>, <code>mid</code> beech mein chalta hai. <code>2</code> dikhe to <code>hi</code> se swap, <code>mid</code> wahin ruko kyunki naya value abhi dekha nahi. <code>0</code> dikhe to <code>lo</code> se swap aur dono aage. <code>1</code> pe sirf <code>mid</code> aage. Ek walk, teen pointers. Sirf <code>0, 1, 2</code> ka wada hai.</p>
+<figure class="code"><figcaption><span>Dsa05I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05I1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// lo holds the next 0, hi holds the next 2, mid walks</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">0</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>};
+        <span class="tok-k">int</span> lo = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> mid = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> hi = a.length - <span class="tok-n">1</span>;
+        <span class="tok-k">while</span> (mid &lt;= hi) {
+            <span class="tok-k">if</span> (a[mid] == <span class="tok-n">0</span>) {
+                <span class="tok-k">int</span> t = a[lo];
+                a[lo] = a[mid];
+                a[mid] = t;
+                lo++;
+                mid++;
+            } <span class="tok-k">else</span> <span class="tok-k">if</span> (a[mid] == <span class="tok-n">1</span>) {
+                mid++;
+            } <span class="tok-k">else</span> {
+                <span class="tok-k">int</span> t = a[hi];
+                a[hi] = a[mid];
+                a[mid] = t;
+                hi--;
+            }
+        }
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) System.out.println(x);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
+0
+1
+1
+2
+2</code></pre></figure>
+<p><strong>Time and space:</strong> Ek walk <code>O(n)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali array pe loop nahi chalta. Ek value wahi rehti hai. <code>0</code> aur <code>2</code> ke beech <code>1</code> already sorted ho to <code>mid</code> sirf aage badhta hai.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/merge-sorted-array/" rel="noopener noreferrer" target="_blank">Merge Sorted Array</a>. Peeche se merge <code>O(m + n)</code> time <code>O(1)</code> extra. Aage se likhoge to value mit ti hai.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1, 2, 2, 3, 5, 6</code>.</p>
+<p><code>nums1</code> ke peeche khaali slots hain. <code>i</code> <code>3</code> pe hai, <code>j</code> <code>6</code> pe, likhne ki jagah index <code>5</code>. Pehle <code>6</code>, phir <code>5</code>, phir <code>3</code>, phir <code>2</code> (left wala, barabar pe left), phir doosra <code>2</code>, phir <code>1</code>. Aage se likhoge to <code>nums1</code> ka zinda number zero se overwrite ho jaata. Peeche se likhna <code>O(1)</code> extra rakhta hai.</p>
+<figure class="code"><figcaption><span>Dsa05I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05I2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// fill from the back so a live value is not overwritten</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>};
+        <span class="tok-k">int</span>[] b = {<span class="tok-n">2</span>, <span class="tok-n">5</span>, <span class="tok-n">6</span>};
+        <span class="tok-k">int</span> i = <span class="tok-n">2</span>;
+        <span class="tok-k">int</span> j = <span class="tok-n">2</span>;
+        <span class="tok-k">int</span> k = <span class="tok-n">5</span>;
+        <span class="tok-k">while</span> (j &gt;= <span class="tok-n">0</span>) {
+            <span class="tok-k">if</span> (i &gt;= <span class="tok-n">0</span> &amp;&amp; a[i] &gt; b[j]) a[k--] = a[i--];
+            <span class="tok-k">else</span> a[k--] = b[j--];
+        }
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) System.out.println(x);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2
+2
+3
+5
+6</code></pre></figure>
+<p><strong>Time and space:</strong> Merge <code>O(m + n)</code> time aur <code>O(1)</code> extra space hai.</p>
+<p><strong>Edges:</strong> Ek side khali ho to doosri seedha copy hoti hai. Dono khali pe kuch nahi. Barabar values pe left wala pehle aata hai.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/kth-largest-element-in-an-array/" rel="noopener noreferrer" target="_blank">Kth Largest Element</a>. Poora sort <code>O(n log n)</code>. Quick-select average <code>O(n)</code>, worst <code>O(n^2)</code>.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> doosra sabse bada <code>5</code> hai.</p>
+<p>Sort ke baad <code>1, 2, 3, 4, 5, 6</code>. <code>n - k = 4</code>, slot <code>5</code>. Poora sort <code>O(n log n)</code> hai. Quick-select average <code>O(n)</code> hai, worst <code>O(n^2)</code> jab pivot har baar kinare pe gire. Chhote sample pe sort seedha hai. Bade <code>n</code> pe select tab socho jab poora order nahi chahiye.</p>
+<figure class="code"><figcaption><span>Dsa05I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05I3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// full sort, then the slot n-k</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">3</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">6</span>, <span class="tok-n">4</span>};
+        <span class="tok-k">int</span> k = <span class="tok-n">2</span>;
+        java.util.Arrays.sort(a);
+        System.out.println(a[a.length - k]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>5</code></pre></figure>
+<p><strong>Time and space:</strong> Yeh demo <code>O(n log n)</code> time aur <code>O(1)</code> extra space library sort ke saath hai. Quick-select average <code>O(n)</code> time hai.</p>
+<p><strong>Edges:</strong> <code>k = 1</code> sabse bada element hai. <code>k = n</code> sabse chhota. Ek element wahi jawab hai. Duplicates ho to unhe alag rank mat samajhna jab tak sawal distinct na kahe.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/largest-number/" rel="noopener noreferrer" target="_blank">Largest Number</a>. Custom order se sort. <code>0</code> ki kai copies ek hi <code>0</code> print karen.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>&quot;210&quot;</code>.</p>
+<p><code>10</code> aur <code>2</code> ko number ki tarah sort karoge to <code>2</code> phir <code>10</code>, ya ulta <code>10</code> phir <code>2</code> jo <code>&quot;102&quot;</code> hai. Join compare karo: <code>&quot;210&quot;</code> bada hai <code>&quot;102&quot;</code> se, isliye <code>2</code> pehle. Kai zeros ka input <code>&quot;00&quot;</code> nahi, ek <code>&quot;0&quot;</code> hona chahiye, warna leading zeros number ko badal dete hain.</p>
+<figure class="code"><figcaption><span>Dsa05I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05I4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// compare the two joins, not the numbers alone</span>
+        String[] parts = {<span class="tok-s">&quot;10&quot;</span>, <span class="tok-s">&quot;2&quot;</span>};
+        java.util.Arrays.sort(parts, (p, q) -&gt; (q + p).compareTo(p + q));
+        StringBuilder out = <span class="tok-k">new</span> StringBuilder();
+        <span class="tok-k">for</span> (String p : parts) out.append(p);
+        System.out.println(out);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>210</code></pre></figure>
+<p><strong>Time and space:</strong> Sort <code>O(n log n)</code> comparisons hai, har comparison strings ki lambai jitni. Space sort ke hisaab se.</p>
+<p><strong>Edges:</strong> Ek number wahi string hai. Sab zero ho to ek <code>0</code> print karo. <code>[0, 0]</code> ko <code>00</code> mat chhodna.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/meeting-rooms/" rel="noopener noreferrer" target="_blank">Meeting Rooms</a>. Start time se sort <code>O(n log n)</code>, phir ek walk. Overlap pichhle end se.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>false</code>. Do meetings overlap karti hain.</p>
+<p>Start se sort ke baad bhi <code>[0, 30]</code> pehle hai. Agli meeting <code>5</code> pe shuru hoti hai, aur <code>5 &lt; 30</code>, pichhla end abhi khatam nahi hua. Ek overlap kaafi hai. Sort <code>O(n log n)</code>, phir ek walk. Overlap pichhle end se compare hota hai, kisi door wali meeting se nahi.</p>
+<figure class="code"><figcaption><span>Dsa05I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05I5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// after sorting by start, compare each start with the previous end</span>
+        <span class="tok-k">int</span>[][] rooms = {{<span class="tok-n">0</span>, <span class="tok-n">30</span>}, {<span class="tok-n">5</span>, <span class="tok-n">10</span>}, {<span class="tok-n">15</span>, <span class="tok-n">20</span>}};
+        java.util.Arrays.sort(rooms, (p, q) -&gt; Integer.compare(p[<span class="tok-n">0</span>], q[<span class="tok-n">0</span>]));
+        <span class="tok-k">boolean</span> ok = <span class="tok-l">true</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; rooms.length; i++) {
+            <span class="tok-k">if</span> (rooms[i][<span class="tok-n">0</span>] &lt; rooms[i - <span class="tok-n">1</span>][<span class="tok-n">1</span>]) ok = <span class="tok-l">false</span>;
+        }
+        System.out.println(ok);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false</code></pre></figure>
+<p><strong>Time and space:</strong> Sort <code>O(n log n)</code> time hai, walk <code>O(n)</code> time, extra space sort ke hisaab se <code>O(1)</code> ya <code>O(n)</code>.</p>
+<p><strong>Edges:</strong> Ek meeting hamesha <code>true</code>. Khali list <code>true</code>. Chhune wale ends, <code>end == next start</code>, overlap nahi maane jaate is rule mein. Unsorted input pe pehle sort zaroori hai.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/sort-list/" rel="noopener noreferrer" target="_blank">Sort List</a>. Linked list pe merge sort <code>O(n log n)</code>. Random index nahi hota.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1, 2, 3, 4</code>.</p>
+<p>List <code>4 → 2 → 1 → 3</code>. Random index nahi hota, isliye slow aur fast pointer se aadha todo. Left <code>4 → 2</code>, right <code>1 → 3</code>. Dono ko sort karke merge: chhota head uthao. Ant <code>1 → 2 → 3 → 4</code>. Array wala merge yahan seedha index se nahi likh sakte.</p>
+<figure class="code"><figcaption><span>Dsa05I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05I6 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> v;
+        Node next;
+        Node(<span class="tok-k">int</span> v, Node next) {
+            <span class="tok-k">this</span>.v = v;
+            <span class="tok-k">this</span>.next = next;
+        }
+    }
+    <span class="tok-k">static</span> Node merge(Node a, Node b) {
+        Node dummy = <span class="tok-k">new</span> Node(<span class="tok-n">0</span>, <span class="tok-l">null</span>);
+        Node t = dummy;
+        <span class="tok-k">while</span> (a != <span class="tok-l">null</span> &amp;&amp; b != <span class="tok-l">null</span>) {
+            <span class="tok-k">if</span> (a.v &lt;= b.v) {
+                t.next = a;
+                a = a.next;
+            } <span class="tok-k">else</span> {
+                t.next = b;
+                b = b.next;
+            }
+            t = t.next;
+        }
+        t.next = a != <span class="tok-l">null</span> ? a : b;
+        <span class="tok-k">return</span> dummy.next;
+    }
+    <span class="tok-k">static</span> Node sort(Node head) {
+        <span class="tok-k">if</span> (head == <span class="tok-l">null</span> || head.next == <span class="tok-l">null</span>) <span class="tok-k">return</span> head;
+        Node slow = head;
+        Node fast = head.next;
+        <span class="tok-k">while</span> (fast != <span class="tok-l">null</span> &amp;&amp; fast.next != <span class="tok-l">null</span>) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        Node right = slow.next;
+        slow.next = <span class="tok-l">null</span>;
+        <span class="tok-k">return</span> merge(sort(head), sort(right));
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// split by walking, there is no random index</span>
+        Node head = sort(<span class="tok-k">new</span> Node(<span class="tok-n">4</span>, <span class="tok-k">new</span> Node(<span class="tok-n">2</span>, <span class="tok-k">new</span> Node(<span class="tok-n">1</span>, <span class="tok-k">new</span> Node(<span class="tok-n">3</span>, <span class="tok-l">null</span>)))));
+        <span class="tok-k">while</span> (head != <span class="tok-l">null</span>) {
+            System.out.println(head.v);
+            head = head.next;
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2
+3
+4</code></pre></figure>
+<p><strong>Time and space:</strong> Merge sort <code>O(n log n)</code> time aur <code>O(log n)</code> stack space hai, merge ke nodes alag se <code>O(1)</code> extra ho sakte hain jab links hilte hain.</p>
+<p><strong>Edges:</strong> Khali list aur ek node base hain. Do nodes ek split mein ek-ek ho jaate hain. Duplicates <code>&lt;=</code> pe left pehle rehte hain.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/relative-sort-array/" rel="noopener noreferrer" target="_blank">Relative Sort Array</a>. Count sort tab jab range chhoti ho. Warna library sort.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>3, 2, 2, 1</code>.</p>
+<p><code>arr2</code> order <code>3</code> phir <code>2</code> maangta hai. Counts: <code>1</code> ek baar, <code>2</code> do baar, <code>3</code> ek baar. Pehle <code>3</code>, phir dono <code>2</code>. Bacha <code>1</code> order list mein nahi tha, ant mein chhota-se-bada. Range chhoti ho to count array seedha hai. Range badi ho to library sort aur custom rank.</p>
+<figure class="code"><figcaption><span>Dsa05I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05I7 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// count the small range, then emit in the given order</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span>[] order = {<span class="tok-n">3</span>, <span class="tok-n">2</span>};
+        <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">4</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) count[x]++;
+        java.util.List&lt;Integer&gt; out = <span class="tok-k">new</span> java.util.ArrayList&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : order) {
+            <span class="tok-k">while</span> (count[x] &gt; <span class="tok-n">0</span>) {
+                out.add(x);
+                count[x]--;
+            }
+        }
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v = <span class="tok-n">0</span>; v &lt; count.length; v++) {
+            <span class="tok-k">while</span> (count[v] &gt; <span class="tok-n">0</span>) {
+                out.add(v);
+                count[v]--;
+            }
+        }
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : out) System.out.println(x);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+2
+2
+1</code></pre></figure>
+<p><strong>Time and space:</strong> Count <code>O(n + k)</code> time aur <code>O(k)</code> space hai, <code>k</code> value range.</p>
+<p><strong>Edges:</strong> Khali <code>arr1</code> khali output. <code>arr2</code> mein na ho to bache numbers sorted tail mein jaate hain. Duplicates count jitni baar emit hote hain.</p></div></details>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
 <ul><li><strong>1. Bubble sort.</strong> Baaki list ki chinta is <code>if</code> ko nahi hai.</li><li><strong>2. Merge sort.</strong> Merge sort padosi ko baar baar nahi khinchta.</li><li><strong>3. The library.</strong></li><li><strong>4. Quick sort.</strong> Quick sort ek element ko uski final jagah pe pahunchata hai, aur baaki list ko do hisse mein baant deta hai.</li><li>bubble padosi swap karta hai aur tail ko chhod deta hai. Merge do sorted hisse jodta hai, isliye <code>tmp</code> chahiye. Kaam ke <code>int</code> array pe <code>Arrays.sort</code> likho.</li><li>average <code>O(n log n)</code> hai jab pivot aadha kaate. Worst <code>O(n^2)</code> hai jab pivot har baar kinare pe settle ho, jaise sorted input aur last pivot. Space stack ki gehrai hai, average <code>O(log n)</code>, worst <code>O(n)</code>.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li><code>4, 1, 3, 2</code> ke pehle pass ke baad array kya hai? <code>4</code> aakhri slot pe kyun pahunchta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>4, 1, 3, 2</code>, <code>4</code> se shuru karo. Dusre pass ko us slot se khelne ki zaroorat nahi. Inner loop tab tak chalta hai jab <code>j &lt; a.length - 1 - i</code>. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> pehle pass ke baad line <code>1, 3, 2, 4</code> hai. <code>4</code> aakhri slot pe padosi swaps se pahunchta hai.</p>
+<p><code>j = 0</code>: <code>4 &gt; 1</code>, swap, line <code>1, 4, 3, 2</code>. <code>j = 1</code>: <code>4 &gt; 3</code>, swap, line <code>1, 3, 4, 2</code>. <code>j = 2</code>: <code>4 &gt; 2</code>, swap, line <code>1, 3, 2, 4</code>. <code>4</code> ek lambi kood nahi karta. Har baar woh apne right padosi se badalta hai, aur teen swaps ke baad end pe tik jaata hai.</p>
+<figure class="code"><figcaption><span>Dsa05Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05Q1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one neighbour pass pushes 4 to the end</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">2</span>};
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> j = <span class="tok-n">0</span>; j &lt; a.length - <span class="tok-n">1</span>; j++) {
+            <span class="tok-k">if</span> (a[j] &gt; a[j + <span class="tok-n">1</span>]) {
+                <span class="tok-k">int</span> t = a[j];
+                a[j] = a[j + <span class="tok-n">1</span>];
+                a[j + <span class="tok-n">1</span>] = t;
+            }
+        }
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) System.out.println(x);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+3
+2
+4</code></pre></figure>
+<p><strong>Time and space:</strong> Ek pass <code>O(n)</code> time aur <code>O(1)</code> space hai. Poora bubble <code>O(n^2)</code> time hai.</p>
+<p><strong>Edges:</strong> Pehle se sorted line pe pehla pass koi swap nahi karta. Ek element pe inner pairs hain hi nahi. Duplicates <code>&gt;</code> pe nahi badalte.</p></div></details>
 <ol start="2"><li>Inner loop <code>a.length - 1 - i</code> tak kyun hai? <code>- i</code> hata do to sort galat hoga ya sirf slow?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>a.length - 1 - i</code>, <code>- i</code> se shuru karo. Aapko poori list ka sabse chhota dhundhne ki zaroorat nahi is inner <code>if</code> mein. Galat order wala pair khud sudhar jaata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>- i</code> hataane se sort galat nahi hota, sirf slow hota hai. Bound wale checks <code>6</code> hain, bina bound <code>12</code>. Dono ka ant <code>1 ... 4</code> hai.</p>
+<p><code>length - 1</code> isliye hai kyunki <code>j</code> aur <code>j + 1</code> dono padhne hain. <code>j</code> aakhri index tak jaaye to <code>j + 1</code> bahar hai. <code>- i</code> isliye hai kyunki <code>i</code> passes ke baad utne bade numbers tail mein baith chuke hain. Unhe dobara compare karoge to <code>&gt;</code> false rehta hai, order wahi rehta hai, checks badh jaate hain. <code>6</code> se <code>12</code> yahin dikhta hai. Shape phir bhi square hai.</p>
+<figure class="code"><figcaption><span>Dsa05Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05Q2 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> checks(<span class="tok-k">int</span>[] a, <span class="tok-k">boolean</span> skipTail) {
+        <span class="tok-k">int</span> seen = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">int</span> limit = skipTail ? a.length - <span class="tok-n">1</span> - i : a.length - <span class="tok-n">1</span>;
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> j = <span class="tok-n">0</span>; j &lt; limit; j++) {
+                seen++;
+                <span class="tok-k">if</span> (a[j] &gt; a[j + <span class="tok-n">1</span>]) {
+                    <span class="tok-k">int</span> t = a[j];
+                    a[j] = a[j + <span class="tok-n">1</span>];
+                    a[j + <span class="tok-n">1</span>] = t;
+                }
+            }
+        }
+        <span class="tok-k">return</span> seen;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// both finish sorted; the tail bound only cuts checks</span>
+        <span class="tok-k">int</span>[] withBound = {<span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">2</span>};
+        <span class="tok-k">int</span>[] noBound = {<span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">2</span>};
+        System.out.println(checks(withBound, <span class="tok-l">true</span>));
+        System.out.println(checks(noBound, <span class="tok-l">false</span>));
+        System.out.println(withBound[<span class="tok-n">0</span>]);
+        System.out.println(withBound[<span class="tok-n">3</span>]);
+        System.out.println(noBound[<span class="tok-n">0</span>]);
+        System.out.println(noBound[<span class="tok-n">3</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6
+12
+1
+4
+1
+4</code></pre></figure>
+<p><strong>Time and space:</strong> Dono versions <code>O(n^2)</code> time aur <code>O(1)</code> space hain.</p>
+<p><strong>Edges:</strong> Ek element pe dono limits <code>0</code> hain, koi check nahi. Sorted input pe bhi checks utne hi rehte hain, swaps nahi hote. Duplicates swap nahi maangte.</p></div></details>
 <ol start="3"><li>Merge <code>l &gt;= r</code> pe kyun return karta hai? Ek element ko sort karne ko kya bacha hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>l &gt;= r</code> se shuru karo. Bubble sort padosi ko swap karke aakhri tail ko sorted kyun chhod deta hai? Merge sort list ko aadha kyun karta hai, aur do sorted hisse ko kaise jodta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>l &gt;= r</code> pe return isliye hai kyunki ek index, ya khali range, todne layak nahi. Ek element mein sort karne ko kuch nahi bachta.</p>
+<p><code>l = 2, r = 2</code> ek hi slot hai. Woh pehle se order mein hai. Aadha karoge to range chhoti nahi hoti aur stack girti hai. <code>l = 0, r = 3</code> chaar slots hain, beech <code>1</code> pe todo, left <code>0..1</code> aur right <code>2..3</code>. Base line wahi rukna hai jo recursion ko ek element pe rokta hai.</p>
+<figure class="code"><figcaption><span>Dsa05Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05Q3 {
+    <span class="tok-k">static</span> String decide(<span class="tok-k">int</span> l, <span class="tok-k">int</span> r) {
+        <span class="tok-k">if</span> (l &gt;= r) <span class="tok-k">return</span> <span class="tok-s">&quot;stop&quot;</span>;
+        <span class="tok-k">return</span> <span class="tok-s">&quot;split&quot;</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one index has nothing left to split</span>
+        System.out.println(decide(<span class="tok-n">2</span>, <span class="tok-n">2</span>));
+        System.out.println(decide(<span class="tok-n">0</span>, <span class="tok-n">3</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>stop
+split</code></pre></figure>
+<p><strong>Time and space:</strong> Base check <code>O(1)</code> time aur <code>O(1)</code> space hai. Poora merge sort <code>O(n log n)</code> time aur <code>O(n)</code> extra space hai.</p>
+<p><strong>Edges:</strong> Khali range <code>l &gt; r</code> bhi yahin rukti hai. Ek element sorted maana jaata hai. Do elements ek split ke baad do base calls ban jaate hain.</p></div></details>
 <ol start="4"><li><code>1, 5</code> aur <code>2, 4</code> ko merge karo to poori line kya banegi? <code>a[1]</code> output mein kyun nahi hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>1, 5</code>, <code>2, 4</code>, <code>a[1]</code> se shuru karo. Chhota number seedha <code>a</code> mein likhoge to koi aisi value mit sakti hai jo doosre hisse ko abhi chahiye. Alag tray pe merged line likhna saaf hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> poori line <code>1, 2, 4, 5</code> hai. <code>a[1]</code> <code>2</code> hai. Chapter ka print sirf pehla aur aakhri slot dikhata hai, isliye <code>2</code> un do lines mein nahi aata.</p>
+<p>Heads: <code>1</code> aur <code>2</code> mein se <code>1</code>. Phir <code>5</code> aur <code>2</code> mein se <code>2</code>. Phir <code>5</code> aur <code>4</code> mein se <code>4</code>. Left mein <code>5</code> bachta hai. Line <code>1, 2, 4, 5</code>. Index <code>1</code> ki value <code>2</code> line ke andar hai. Lesson <code>a[0]</code> aur <code>a[3]</code> print karta hai, yaani <code>1</code> aur <code>5</code>. Beech chhupa rehta hai, delete nahi hota.</p>
+<figure class="code"><figcaption><span>Dsa05Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05Q4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// smaller head each time: 1, then 2, then 4, then 5</span>
+        <span class="tok-k">int</span>[] left = {<span class="tok-n">1</span>, <span class="tok-n">5</span>};
+        <span class="tok-k">int</span>[] right = {<span class="tok-n">2</span>, <span class="tok-n">4</span>};
+        <span class="tok-k">int</span>[] tmp = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">4</span>];
+        <span class="tok-k">int</span> i = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> j = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> k = <span class="tok-n">0</span>;
+        <span class="tok-k">while</span> (i &lt; left.length &amp;&amp; j &lt; right.length) {
+            <span class="tok-k">if</span> (left[i] &lt;= right[j]) tmp[k++] = left[i++];
+            <span class="tok-k">else</span> tmp[k++] = right[j++];
+        }
+        <span class="tok-k">while</span> (i &lt; left.length) tmp[k++] = left[i++];
+        <span class="tok-k">while</span> (j &lt; right.length) tmp[k++] = right[j++];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : tmp) System.out.println(x);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2
+4
+5</code></pre></figure>
+<p><strong>Time and space:</strong> Do sorted hisse jodna <code>O(n)</code> time aur <code>O(n)</code> extra space hai <code>tmp</code> ki wajah se.</p>
+<p><strong>Edges:</strong> Ek hissa khali ho to doosra seedha copy ho jaata hai. Barabar heads pe left wala pehle jaata hai, duplicates ka order wahin se stable rehta hai. Ek element wahi element hai.</p></div></details>
 <ol start="5"><li><code>tmp</code> hata kar seedha <code>a</code> mein likhna kyun khatarnak hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>tmp</code>, <code>a</code> se shuru karo. Chhota number seedha <code>a</code> mein likhoge to koi aisi value mit sakti hai jo doosre hisse ko abhi chahiye. Alag tray pe merged line likhna saaf hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>2</code> mit jaata hai, jo left half ko abhi chahiye.</p>
+<p>Array <code>2, 4 | 1, 3</code>. Pehla chhota head right ka <code>1</code> hai. Use seedha index <code>0</code> pe likhoge to wahan pada <code>2</code> gayab ho jaata hai. Left half ko <code>2</code> baad mein likhna tha. Ab slot <code>1</code> pe <code>4</code> pada hai, <code>2</code> kahin nahi. <code>tmp</code> merged line alag tray pe likhta hai, phir poori range wapas <code>a</code> mein aati hai. Seedha <code>a</code> mein likhna us value ko mita sakta hai jo doosra half abhi padhna chahta hai.</p>
+<figure class="code"><figcaption><span>Dsa05Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05Q5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// writing the right head into index 0 erases 2</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span> stillNeeded = a[<span class="tok-n">0</span>];
+        <span class="tok-k">int</span> incoming = a[<span class="tok-n">2</span>];
+        a[<span class="tok-n">0</span>] = incoming;
+        System.out.println(stillNeeded);
+        System.out.println(a[<span class="tok-n">0</span>]);
+        System.out.println(a[<span class="tok-n">1</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+1
+4</code></pre></figure>
+<p><strong>Time and space:</strong> Safe merge <code>O(n)</code> time aur <code>O(n)</code> extra space hai.</p>
+<p><strong>Edges:</strong> Ek element pe merge likhta hi nahi. Dono halves ek-ek hon aur right chhota ho to left ka akela number pehli likhai mein mit sakta hai.</p></div></details>
 <ol start="6"><li>Roz ke backend code mein bubble kyun nahi likhte, aur <code>import</code> <code>Arrays</code> pe kyun zaroori hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>import</code>, <code>Arrays</code> se shuru karo. <code>System</code> aur <code>String</code> <code>java.lang</code> se aate hain, isliye unka import nahi likhte. <code>Arrays</code> ke liye <code>import java.util.Arrays;</code> zaroori hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> roz ke backend mein bubble isliye nahi likhte kyunki woh <code>O(n^2)</code> hai. <code>import</code> isliye zaroori hai kyunki <code>Arrays</code> <code>java.util</code> mein hai.</p>
+<p><code>{9, 2, 7}</code> library sort ke baad <code>2, 7, 9</code> hai. <code>System</code> aur <code>String</code> <code>java.lang</code> se aate hain, unka import nahi likhte. <code>Arrays.sort</code> likhoge to file ke upar <code>import java.util.Arrays;</code> chahiye, warna compile nahi hota. Yahan poora naam <code>java.util.Arrays</code> likha hai, isliye alag import line nahi. Hazaar numbers pe bubble padosi swaps mein atak jaata hai. Library ka int sort wahi kaam tez karta hai.</p>
+<figure class="code"><figcaption><span>Dsa05Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05Q6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// library sort, name qualified so this file has no import line</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">9</span>, <span class="tok-n">2</span>, <span class="tok-n">7</span>};
+        java.util.Arrays.sort(a);
+        System.out.println(a[<span class="tok-n">0</span>]);
+        System.out.println(a[<span class="tok-n">1</span>]);
+        System.out.println(a[<span class="tok-n">2</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+7
+9</code></pre></figure>
+<p><strong>Time and space:</strong> Library int sort <code>O(n log n)</code> time hai. Extra space library ke andar hai, caller ke bubble jaisa <code>O(1)</code> swap nahi dikhta.</p>
+<p><strong>Edges:</strong> Khali array pe sort kuch nahi karta. Ek element wahi rehta hai. Duplicates order mein reh jaate hain. Pehle se sorted input bhi safe hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>SortPractice.java</code> likho. Array <code>{3, 1, 2}</code> pe bubble sort chalao, padosi swap ke saath, aur tail wala inner bound ke saath. Teen slots teen lines pe print karo. Order <code>1</code>, phir <code>2</code>, phir <code>3</code> hona chahiye.</p>
 <p>Uske baad ek alag array <code>{8, 8, 1}</code> banao. Uspe <code>Arrays.sort</code> chalao. Pehla slot aur aakhri slot print karo. Lines <code>1</code> aur <code>8</code> honi chahiye. Do <code>8</code> ka order aapas mein same reh sakta hai. Unhe alag karne ki zaroorat nahi. Import likhna mat bhoolna.</p>
@@ -309,7 +653,7 @@ write tmp back into a</code></pre></figure>
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 5 of 23</p>
       <p class="lede">Bubble sort, merge sort, quick sort, and Arrays.sort.</p>
       <ul class="meta">
-        <li>28 min read</li>
+        <li>39 min read</li>
         <li><a class="tag" href="../../../search/?tag=sorting">sorting</a> <a class="tag" href="../../../search/?tag=bubble">bubble</a> <a class="tag" href="../../../search/?tag=merge">merge</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-bubble-sort">1. Bubble sort</a><ol><li><a href="#en-11-swap-neighbours">1.1 Swap neighbours</a></li><li><a href="#en-12-the-sorted-tail">1.2 The sorted tail</a></li></ol></li><li><a href="#en-2-merge-sort">2. Merge sort</a><ol><li><a href="#en-21-split">2.1 Split</a></li><li><a href="#en-22-merge-two-halves">2.2 Merge two halves</a></li></ol></li><li><a href="#en-3-the-library">3. The library</a><ol><li><a href="#en-31-arrayssort">3.1 Arrays.sort</a></li><li><a href="#en-32-when-to-write-your-own">3.2 When to write your own</a></li></ol></li><li><a href="#en-4-quick-sort">4. Quick sort</a><ol><li><a href="#en-41-partition">4.1 Partition</a></li><li><a href="#en-42-average-and-the-worst-case">4.2 Average and the worst case</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -507,22 +851,366 @@ write tmp back into a</code></pre></figure>
 <table><thead><tr><th>Operation</th><th>Time</th><th>Space</th><th>Why</th></tr></thead><tbody><tr><td>Bubble sort</td><td><code>O(n^2)</code></td><td><code>O(1)</code></td><td>Two loops. The tail gets smaller but the shape stays <code>n^2</code>.</td></tr><tr><td>Merge sort</td><td><code>O(n log n)</code></td><td><code>O(n)</code></td><td>Each level copies <code>n</code>, across <code>log n</code> levels. The best case is the same.</td></tr><tr><td>Quick sort average</td><td><code>O(n log n)</code></td><td><code>O(log n)</code></td><td>A good pivot cuts in half. The space is the stack, not a <code>tmp</code>.</td></tr><tr><td>Quick sort worst</td><td><code>O(n^2)</code></td><td><code>O(n)</code></td><td>A last pivot and sorted input. Each call removes only one element.</td></tr><tr><td>Arrays.sort on ints</td><td><code>library</code></td><td><code>library</code></td><td>Do not paste in your bubble. A sort of objects has a separate stable promise.</td></tr></tbody></table>
 <h2 id="en-interview-practice"><a href="#en-interview-practice">Interview practice</a></h2>
 <p>The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.</p>
-<ol><li><a href="https://leetcode.com/problems/sort-colors/" rel="noopener noreferrer" target="_blank">Sort Colors</a>. Three pointers are <code>O(n)</code> time and <code>O(1)</code> space. Only <code>0, 1, 2</code>.</li><li><a href="https://leetcode.com/problems/merge-sorted-array/" rel="noopener noreferrer" target="_blank">Merge Sorted Array</a>. A merge from the back is <code>O(m + n)</code> time and <code>O(1)</code> extra. Writing from the front erases a value.</li><li><a href="https://leetcode.com/problems/kth-largest-element-in-an-array/" rel="noopener noreferrer" target="_blank">Kth Largest Element</a>. A full sort is <code>O(n log n)</code>. Quick-select is average <code>O(n)</code> and worst <code>O(n^2)</code>.</li><li><a href="https://leetcode.com/problems/largest-number/" rel="noopener noreferrer" target="_blank">Largest Number</a>. Sort with a custom order. Many copies of <code>0</code> should print as one <code>0</code>.</li><li><a href="https://leetcode.com/problems/meeting-rooms/" rel="noopener noreferrer" target="_blank">Meeting Rooms</a>. A sort by start time is <code>O(n log n)</code>, then one walk. Overlap is against the previous end.</li><li><a href="https://leetcode.com/problems/sort-list/" rel="noopener noreferrer" target="_blank">Sort List</a>. Merge sort on a linked list is <code>O(n log n)</code>. There is no random index.</li><li><a href="https://leetcode.com/problems/relative-sort-array/" rel="noopener noreferrer" target="_blank">Relative Sort Array</a>. A count sort when the range is small. Otherwise the library sort.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/sort-colors/" rel="noopener noreferrer" target="_blank">Sort Colors</a>. Three pointers are <code>O(n)</code> time and <code>O(1)</code> space. Only <code>0, 1, 2</code>.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>0, 0, 1, 1, 2, 2</code>.</p>
+<p><code>lo</code> keeps the next slot for a <code>0</code>, <code>hi</code> keeps the next slot for a <code>2</code>, and <code>mid</code> walks the middle. A <code>2</code> swaps with <code>hi</code>, and <code>mid</code> stays because the new value is still unread. A <code>0</code> swaps with <code>lo</code> and both move forward. A <code>1</code> only moves <code>mid</code>. One walk, three pointers. The promise is only <code>0, 1, 2</code>.</p>
+<figure class="code"><figcaption><span>Dsa05I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05I1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// lo holds the next 0, hi holds the next 2, mid walks</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">0</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>};
+        <span class="tok-k">int</span> lo = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> mid = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> hi = a.length - <span class="tok-n">1</span>;
+        <span class="tok-k">while</span> (mid &lt;= hi) {
+            <span class="tok-k">if</span> (a[mid] == <span class="tok-n">0</span>) {
+                <span class="tok-k">int</span> t = a[lo];
+                a[lo] = a[mid];
+                a[mid] = t;
+                lo++;
+                mid++;
+            } <span class="tok-k">else</span> <span class="tok-k">if</span> (a[mid] == <span class="tok-n">1</span>) {
+                mid++;
+            } <span class="tok-k">else</span> {
+                <span class="tok-k">int</span> t = a[hi];
+                a[hi] = a[mid];
+                a[mid] = t;
+                hi--;
+            }
+        }
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) System.out.println(x);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
+0
+1
+1
+2
+2</code></pre></figure>
+<p><strong>Time and space:</strong> One walk is <code>O(n)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> An empty array never enters the loop. One value stays itself. A <code>1</code> already between the <code>0</code>s and <code>2</code>s only moves <code>mid</code> forward.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/merge-sorted-array/" rel="noopener noreferrer" target="_blank">Merge Sorted Array</a>. A merge from the back is <code>O(m + n)</code> time and <code>O(1)</code> extra. Writing from the front erases a value.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>1, 2, 2, 3, 5, 6</code>.</p>
+<p><code>nums1</code> has empty slots at the back. <code>i</code> sits on <code>3</code>, <code>j</code> sits on <code>6</code>, and the write index is <code>5</code>. Write <code>6</code>, then <code>5</code>, then <code>3</code>, then the left <code>2</code> on a tie, then the other <code>2</code>, then <code>1</code>. Writing from the front would overwrite a live value in <code>nums1</code> with a zero. Writing from the back keeps the extra space at <code>O(1)</code>.</p>
+<figure class="code"><figcaption><span>Dsa05I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05I2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// fill from the back so a live value is not overwritten</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>};
+        <span class="tok-k">int</span>[] b = {<span class="tok-n">2</span>, <span class="tok-n">5</span>, <span class="tok-n">6</span>};
+        <span class="tok-k">int</span> i = <span class="tok-n">2</span>;
+        <span class="tok-k">int</span> j = <span class="tok-n">2</span>;
+        <span class="tok-k">int</span> k = <span class="tok-n">5</span>;
+        <span class="tok-k">while</span> (j &gt;= <span class="tok-n">0</span>) {
+            <span class="tok-k">if</span> (i &gt;= <span class="tok-n">0</span> &amp;&amp; a[i] &gt; b[j]) a[k--] = a[i--];
+            <span class="tok-k">else</span> a[k--] = b[j--];
+        }
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) System.out.println(x);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2
+2
+3
+5
+6</code></pre></figure>
+<p><strong>Time and space:</strong> The merge is <code>O(m + n)</code> time and <code>O(1)</code> extra space.</p>
+<p><strong>Edges:</strong> An empty side is copied straight through. Two empty sides write nothing. Equal values take the left one first.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/kth-largest-element-in-an-array/" rel="noopener noreferrer" target="_blank">Kth Largest Element</a>. A full sort is <code>O(n log n)</code>. Quick-select is average <code>O(n)</code> and worst <code>O(n^2)</code>.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The second largest is <code>5</code>.</p>
+<p>After the sort the row is <code>1, 2, 3, 4, 5, 6</code>. <code>n - k</code> is <code>4</code>, and that slot is <code>5</code>. A full sort is <code>O(n log n)</code>. Quick-select is average <code>O(n)</code> and worst <code>O(n^2)</code> when the pivot keeps landing on an end. On a short sample the sort is direct. On a large <code>n</code>, think about select when the full order is not required.</p>
+<figure class="code"><figcaption><span>Dsa05I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05I3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// full sort, then the slot n-k</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">3</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">6</span>, <span class="tok-n">4</span>};
+        <span class="tok-k">int</span> k = <span class="tok-n">2</span>;
+        java.util.Arrays.sort(a);
+        System.out.println(a[a.length - k]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>5</code></pre></figure>
+<p><strong>Time and space:</strong> This demo is <code>O(n log n)</code> time with the library sort and <code>O(1)</code> extra space. Quick-select is average <code>O(n)</code> time.</p>
+<p><strong>Edges:</strong> <code>k = 1</code> is the largest element. <code>k = n</code> is the smallest. One element is the answer. Duplicates are not extra ranks unless the question asks for distinct values.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/largest-number/" rel="noopener noreferrer" target="_blank">Largest Number</a>. Sort with a custom order. Many copies of <code>0</code> should print as one <code>0</code>.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>&quot;210&quot;</code>.</p>
+<p>Sorting <code>10</code> and <code>2</code> as numbers would put <code>2</code> then <code>10</code>, or the other way into <code>&quot;102&quot;</code>. Compare the joins: <code>&quot;210&quot;</code> is larger than <code>&quot;102&quot;</code>, so <code>2</code> comes first. Many zeros should print as one <code>&quot;0&quot;</code>, not <code>&quot;00&quot;</code>, or the leading zeros change the number.</p>
+<figure class="code"><figcaption><span>Dsa05I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05I4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// compare the two joins, not the numbers alone</span>
+        String[] parts = {<span class="tok-s">&quot;10&quot;</span>, <span class="tok-s">&quot;2&quot;</span>};
+        java.util.Arrays.sort(parts, (p, q) -&gt; (q + p).compareTo(p + q));
+        StringBuilder out = <span class="tok-k">new</span> StringBuilder();
+        <span class="tok-k">for</span> (String p : parts) out.append(p);
+        System.out.println(out);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>210</code></pre></figure>
+<p><strong>Time and space:</strong> The sort is <code>O(n log n)</code> comparisons, and each comparison costs the string lengths. Space follows the sort.</p>
+<p><strong>Edges:</strong> One number is its own string. An all-zero input prints a single <code>0</code>. Do not leave <code>[0, 0]</code> as <code>00</code>.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/meeting-rooms/" rel="noopener noreferrer" target="_blank">Meeting Rooms</a>. A sort by start time is <code>O(n log n)</code>, then one walk. Overlap is against the previous end.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>false</code>. Two meetings overlap.</p>
+<p>After a sort by start, <code>[0, 30]</code> is still first. The next meeting starts at <code>5</code>, and <code>5 &lt; 30</code>, so the previous end is still open. One overlap is enough. The sort is <code>O(n log n)</code>, then one walk. Overlap is tested against the previous end, not against some far meeting.</p>
+<figure class="code"><figcaption><span>Dsa05I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05I5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// after sorting by start, compare each start with the previous end</span>
+        <span class="tok-k">int</span>[][] rooms = {{<span class="tok-n">0</span>, <span class="tok-n">30</span>}, {<span class="tok-n">5</span>, <span class="tok-n">10</span>}, {<span class="tok-n">15</span>, <span class="tok-n">20</span>}};
+        java.util.Arrays.sort(rooms, (p, q) -&gt; Integer.compare(p[<span class="tok-n">0</span>], q[<span class="tok-n">0</span>]));
+        <span class="tok-k">boolean</span> ok = <span class="tok-l">true</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; rooms.length; i++) {
+            <span class="tok-k">if</span> (rooms[i][<span class="tok-n">0</span>] &lt; rooms[i - <span class="tok-n">1</span>][<span class="tok-n">1</span>]) ok = <span class="tok-l">false</span>;
+        }
+        System.out.println(ok);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false</code></pre></figure>
+<p><strong>Time and space:</strong> The sort is <code>O(n log n)</code> time, the walk is <code>O(n)</code> time, and extra space is <code>O(1)</code> or <code>O(n)</code> depending on the sort.</p>
+<p><strong>Edges:</strong> One meeting is always <code>true</code>. An empty list is <code>true</code>. Touching ends, where <code>end == next start</code>, are not an overlap under this rule. Unsorted input needs the sort first.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/sort-list/" rel="noopener noreferrer" target="_blank">Sort List</a>. Merge sort on a linked list is <code>O(n log n)</code>. There is no random index.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>1, 2, 3, 4</code>.</p>
+<p>The list is <code>4 → 2 → 1 → 3</code>. There is no random index, so split with a slow pointer and a fast pointer. Left is <code>4 → 2</code> and right is <code>1 → 3</code>. Sort both and merge by taking the smaller head. The end is <code>1 → 2 → 3 → 4</code>. An array merge cannot be written here by jumping to an index.</p>
+<figure class="code"><figcaption><span>Dsa05I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05I6 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> v;
+        Node next;
+        Node(<span class="tok-k">int</span> v, Node next) {
+            <span class="tok-k">this</span>.v = v;
+            <span class="tok-k">this</span>.next = next;
+        }
+    }
+    <span class="tok-k">static</span> Node merge(Node a, Node b) {
+        Node dummy = <span class="tok-k">new</span> Node(<span class="tok-n">0</span>, <span class="tok-l">null</span>);
+        Node t = dummy;
+        <span class="tok-k">while</span> (a != <span class="tok-l">null</span> &amp;&amp; b != <span class="tok-l">null</span>) {
+            <span class="tok-k">if</span> (a.v &lt;= b.v) {
+                t.next = a;
+                a = a.next;
+            } <span class="tok-k">else</span> {
+                t.next = b;
+                b = b.next;
+            }
+            t = t.next;
+        }
+        t.next = a != <span class="tok-l">null</span> ? a : b;
+        <span class="tok-k">return</span> dummy.next;
+    }
+    <span class="tok-k">static</span> Node sort(Node head) {
+        <span class="tok-k">if</span> (head == <span class="tok-l">null</span> || head.next == <span class="tok-l">null</span>) <span class="tok-k">return</span> head;
+        Node slow = head;
+        Node fast = head.next;
+        <span class="tok-k">while</span> (fast != <span class="tok-l">null</span> &amp;&amp; fast.next != <span class="tok-l">null</span>) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        Node right = slow.next;
+        slow.next = <span class="tok-l">null</span>;
+        <span class="tok-k">return</span> merge(sort(head), sort(right));
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// split by walking, there is no random index</span>
+        Node head = sort(<span class="tok-k">new</span> Node(<span class="tok-n">4</span>, <span class="tok-k">new</span> Node(<span class="tok-n">2</span>, <span class="tok-k">new</span> Node(<span class="tok-n">1</span>, <span class="tok-k">new</span> Node(<span class="tok-n">3</span>, <span class="tok-l">null</span>)))));
+        <span class="tok-k">while</span> (head != <span class="tok-l">null</span>) {
+            System.out.println(head.v);
+            head = head.next;
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2
+3
+4</code></pre></figure>
+<p><strong>Time and space:</strong> Merge sort is <code>O(n log n)</code> time and <code>O(log n)</code> stack space. Relinking nodes can stay at <code>O(1)</code> extra space besides the stack.</p>
+<p><strong>Edges:</strong> An empty list and one node are the base. Two nodes become one each after a split. Duplicates stay with the left side under <code>&lt;=</code>.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/relative-sort-array/" rel="noopener noreferrer" target="_blank">Relative Sort Array</a>. A count sort when the range is small. Otherwise the library sort.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>3, 2, 2, 1</code>.</p>
+<p><code>arr2</code> asks for <code>3</code> and then <code>2</code>. The counts are one <code>1</code>, two <code>2</code>s, and one <code>3</code>. Emit <code>3</code>, then both <code>2</code>s. The leftover <code>1</code> was not in the order list, so it goes at the end from small to large. A small range makes a count array direct. A wide range should use the library sort and a custom rank.</p>
+<figure class="code"><figcaption><span>Dsa05I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05I7 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// count the small range, then emit in the given order</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span>[] order = {<span class="tok-n">3</span>, <span class="tok-n">2</span>};
+        <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">4</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) count[x]++;
+        java.util.List&lt;Integer&gt; out = <span class="tok-k">new</span> java.util.ArrayList&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : order) {
+            <span class="tok-k">while</span> (count[x] &gt; <span class="tok-n">0</span>) {
+                out.add(x);
+                count[x]--;
+            }
+        }
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v = <span class="tok-n">0</span>; v &lt; count.length; v++) {
+            <span class="tok-k">while</span> (count[v] &gt; <span class="tok-n">0</span>) {
+                out.add(v);
+                count[v]--;
+            }
+        }
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : out) System.out.println(x);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+2
+2
+1</code></pre></figure>
+<p><strong>Time and space:</strong> The count is <code>O(n + k)</code> time and <code>O(k)</code> space, where <code>k</code> is the value range.</p>
+<p><strong>Edges:</strong> An empty <code>arr1</code> writes an empty output. Values missing from <code>arr2</code> go to a sorted tail. Duplicates are emitted once per count.</p></div></details>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
 <ul><li><strong>1. Bubble sort.</strong> This <code>if</code> does not worry about the rest of the list.</li><li><strong>2. Merge sort.</strong> Merge sort does not keep pulling neighbors.</li><li><strong>3. The library.</strong></li><li><strong>4. Quick sort.</strong> Quick sort moves one element to its final place and splits the rest into two parts.</li><li>bubble swaps neighbors and leaves the tail. Merge joins two sorted parts, so it needs <code>tmp</code>. On a working <code>int</code> array, write <code>Arrays.sort</code>.</li><li>the average is <code>O(n log n)</code> when the pivot cuts in half. The worst is <code>O(n^2)</code> when the pivot settles at the edge every time, as with sorted input and a last pivot. The space is the stack depth, average <code>O(log n)</code>, worst <code>O(n)</code>.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What is the array after the first pass of <code>4, 1, 3, 2</code>? Why does <code>4</code> reach the last slot?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>4, 1, 3, 2</code>, <code>4</code>. After the first pass the last slot is correct. The second pass does not need to play with that slot. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> After the first pass the line is <code>1, 3, 2, 4</code>. <code>4</code> reaches the last slot by neighbour swaps.</p>
+<p>At <code>j = 0</code>, <code>4 &gt; 1</code>, swap, and the line is <code>1, 4, 3, 2</code>. At <code>j = 1</code>, <code>4 &gt; 3</code>, swap, and the line is <code>1, 3, 4, 2</code>. At <code>j = 2</code>, <code>4 &gt; 2</code>, swap, and the line is <code>1, 3, 2, 4</code>. <code>4</code> does not jump the whole row. It trades with the neighbour on its right, and after three trades it sits at the end.</p>
+<figure class="code"><figcaption><span>Dsa05Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05Q1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one neighbour pass pushes 4 to the end</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">2</span>};
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> j = <span class="tok-n">0</span>; j &lt; a.length - <span class="tok-n">1</span>; j++) {
+            <span class="tok-k">if</span> (a[j] &gt; a[j + <span class="tok-n">1</span>]) {
+                <span class="tok-k">int</span> t = a[j];
+                a[j] = a[j + <span class="tok-n">1</span>];
+                a[j + <span class="tok-n">1</span>] = t;
+            }
+        }
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) System.out.println(x);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+3
+2
+4</code></pre></figure>
+<p><strong>Time and space:</strong> One pass is <code>O(n)</code> time and <code>O(1)</code> space. A full bubble sort is <code>O(n^2)</code> time.</p>
+<p><strong>Edges:</strong> An already sorted line does no swap on the first pass. One element has no inner pair. Duplicates do not trade under <code>&gt;</code>.</p></div></details>
 <ol start="2"><li>Why does the inner loop go to <code>a.length - 1 - i</code>? If you remove <code>- i</code>, does the sort become wrong, or only slow?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>a.length - 1 - i</code>, <code>- i</code>. This inner <code>if</code> does not need to find the smallest item in the whole list. A pair that is out of order fixes itself. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Removing <code>- i</code> does not make the sort wrong. It only makes it slower. The bounded run does <code>6</code> checks and the unbounded run does <code>12</code>. Both end at <code>1 ... 4</code>.</p>
+<p><code>length - 1</code> exists because the body reads <code>j</code> and <code>j + 1</code>. If <code>j</code> reached the last index, <code>j + 1</code> would be outside. <code>- i</code> exists because after <code>i</code> passes that many large values already sit in the tail. Comparing them again leaves <code>&gt;</code> false, so the order stays, and the check count grows. <code>6</code> versus <code>12</code> is that growth. The shape is still a square.</p>
+<figure class="code"><figcaption><span>Dsa05Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05Q2 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> checks(<span class="tok-k">int</span>[] a, <span class="tok-k">boolean</span> skipTail) {
+        <span class="tok-k">int</span> seen = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">int</span> limit = skipTail ? a.length - <span class="tok-n">1</span> - i : a.length - <span class="tok-n">1</span>;
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> j = <span class="tok-n">0</span>; j &lt; limit; j++) {
+                seen++;
+                <span class="tok-k">if</span> (a[j] &gt; a[j + <span class="tok-n">1</span>]) {
+                    <span class="tok-k">int</span> t = a[j];
+                    a[j] = a[j + <span class="tok-n">1</span>];
+                    a[j + <span class="tok-n">1</span>] = t;
+                }
+            }
+        }
+        <span class="tok-k">return</span> seen;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// both finish sorted; the tail bound only cuts checks</span>
+        <span class="tok-k">int</span>[] withBound = {<span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">2</span>};
+        <span class="tok-k">int</span>[] noBound = {<span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">2</span>};
+        System.out.println(checks(withBound, <span class="tok-l">true</span>));
+        System.out.println(checks(noBound, <span class="tok-l">false</span>));
+        System.out.println(withBound[<span class="tok-n">0</span>]);
+        System.out.println(withBound[<span class="tok-n">3</span>]);
+        System.out.println(noBound[<span class="tok-n">0</span>]);
+        System.out.println(noBound[<span class="tok-n">3</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6
+12
+1
+4
+1
+4</code></pre></figure>
+<p><strong>Time and space:</strong> Both versions are <code>O(n^2)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> One element gives both limits <code>0</code>, so there is no check. A sorted input still pays the checks and does no swaps. Duplicates do not ask for a swap.</p></div></details>
 <ol start="3"><li>Why does merge return when <code>l &gt;= r</code>? What is left to sort in one element?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>l &gt;= r</code>. The worst case is when the pivot is always the smallest or the largest value left. On the already sorted <code>1, 2, 3, 4</code>, the last element <code>4</code> is the pivot. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Merge returns when <code>l &gt;= r</code> because one index, or an empty range, is not worth a split. One element has nothing left to sort.</p>
+<p><code>l = 2, r = 2</code> is a single slot. It is already in order. Keep halving and the range does not shrink, so the stack falls over. <code>l = 0, r = 3</code> is four slots. Split at the middle index <code>1</code>, left <code>0..1</code> and right <code>2..3</code>. That return is the stop that holds recursion at one element.</p>
+<figure class="code"><figcaption><span>Dsa05Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05Q3 {
+    <span class="tok-k">static</span> String decide(<span class="tok-k">int</span> l, <span class="tok-k">int</span> r) {
+        <span class="tok-k">if</span> (l &gt;= r) <span class="tok-k">return</span> <span class="tok-s">&quot;stop&quot;</span>;
+        <span class="tok-k">return</span> <span class="tok-s">&quot;split&quot;</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one index has nothing left to split</span>
+        System.out.println(decide(<span class="tok-n">2</span>, <span class="tok-n">2</span>));
+        System.out.println(decide(<span class="tok-n">0</span>, <span class="tok-n">3</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>stop
+split</code></pre></figure>
+<p><strong>Time and space:</strong> The base check is <code>O(1)</code> time and <code>O(1)</code> space. A full merge sort is <code>O(n log n)</code> time and <code>O(n)</code> extra space.</p>
+<p><strong>Edges:</strong> An empty range <code>l &gt; r</code> stops here too. One element is treated as sorted. Two elements become two base calls after one split.</p></div></details>
 <ol start="4"><li>What full line do you get if you merge <code>1, 5</code> and <code>2, 4</code>? Why is <code>a[1]</code> missing from the output?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>1, 5</code>, <code>2, 4</code>, <code>a[1]</code>. Bubble turns <code>4, 1, 3, 2</code> into <code>1, 2, 3, 4</code>, and prints indexes <code>0</code>, <code>1</code>, and <code>3</code>. Merge sorts <code>5, 1, 4, 2</code> and prints the first <code>1</code> and the last <code>5</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The full line is <code>1, 2, 4, 5</code>. <code>a[1]</code> is <code>2</code>. The chapter print shows only the first and last slots, so <code>2</code> is missing from those two lines.</p>
+<p>Heads: <code>1</code> beats <code>2</code>. Then <code>2</code> beats <code>5</code>. Then <code>4</code> beats <code>5</code>. <code>5</code> is left in the left half. The line is <code>1, 2, 4, 5</code>. The value at index <code>1</code> is <code>2</code>, and it is inside the line. The lesson prints <code>a[0]</code> and <code>a[3]</code>, which are <code>1</code> and <code>5</code>. The middle stays hidden. It is not deleted.</p>
+<figure class="code"><figcaption><span>Dsa05Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05Q4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// smaller head each time: 1, then 2, then 4, then 5</span>
+        <span class="tok-k">int</span>[] left = {<span class="tok-n">1</span>, <span class="tok-n">5</span>};
+        <span class="tok-k">int</span>[] right = {<span class="tok-n">2</span>, <span class="tok-n">4</span>};
+        <span class="tok-k">int</span>[] tmp = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">4</span>];
+        <span class="tok-k">int</span> i = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> j = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> k = <span class="tok-n">0</span>;
+        <span class="tok-k">while</span> (i &lt; left.length &amp;&amp; j &lt; right.length) {
+            <span class="tok-k">if</span> (left[i] &lt;= right[j]) tmp[k++] = left[i++];
+            <span class="tok-k">else</span> tmp[k++] = right[j++];
+        }
+        <span class="tok-k">while</span> (i &lt; left.length) tmp[k++] = left[i++];
+        <span class="tok-k">while</span> (j &lt; right.length) tmp[k++] = right[j++];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : tmp) System.out.println(x);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2
+4
+5</code></pre></figure>
+<p><strong>Time and space:</strong> Joining two sorted halves is <code>O(n)</code> time and <code>O(n)</code> extra space because of <code>tmp</code>.</p>
+<p><strong>Edges:</strong> An empty half is copied straight through. Equal heads take the left one first, which keeps duplicate order stable. One element is just that element.</p></div></details>
 <ol start="5"><li>Why is it dangerous to drop <code>tmp</code> and write straight into <code>a</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>tmp</code>, <code>a</code>. When one part finishes, the remainder of the other part is copied straight across. Then write that range of <code>tmp</code> back into <code>a</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>2</code> is erased, and the left half still needs it.</p>
+<p>The row is <code>2, 4 | 1, 3</code>. The first smaller head is <code>1</code> from the right. Write it straight into index <code>0</code> and the <code>2</code> that sat there disappears. The left half still had to emit <code>2</code> later. Index <code>1</code> still holds <code>4</code>, and <code>2</code> is nowhere. <code>tmp</code> writes the merged line on a separate tray, then copies the whole range back into <code>a</code>. Writing straight into <code>a</code> can erase a value the other half still has to read.</p>
+<figure class="code"><figcaption><span>Dsa05Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05Q5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// writing the right head into index 0 erases 2</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span> stillNeeded = a[<span class="tok-n">0</span>];
+        <span class="tok-k">int</span> incoming = a[<span class="tok-n">2</span>];
+        a[<span class="tok-n">0</span>] = incoming;
+        System.out.println(stillNeeded);
+        System.out.println(a[<span class="tok-n">0</span>]);
+        System.out.println(a[<span class="tok-n">1</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+1
+4</code></pre></figure>
+<p><strong>Time and space:</strong> A safe merge is <code>O(n)</code> time and <code>O(n)</code> extra space.</p>
+<p><strong>Edges:</strong> One element never writes a merge. If both halves have one value and the right one is smaller, the first write can erase the left number.</p></div></details>
 <ol start="6"><li>Why do you not write bubble in everyday backend code, and why is the <code>import</code> required for <code>Arrays</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>import</code>, <code>Arrays</code>. If service code wants to sort an <code>int</code> array, write <code>Arrays.sort</code>. You have already seen that bubble is <code>O(n^2)</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Everyday backend code skips bubble sort because it is <code>O(n^2)</code>. The <code>import</code> is required because <code>Arrays</code> lives in <code>java.util</code>.</p>
+<p><code>{9, 2, 7}</code> becomes <code>2, 7, 9</code> after the library sort. <code>System</code> and <code>String</code> come from <code>java.lang</code>, so they need no import. Writing <code>Arrays.sort</code> needs <code>import java.util.Arrays;</code> at the top, or the file does not compile. This demo spells <code>java.util.Arrays</code>, so there is no separate import line. On a thousand numbers, neighbour swaps stall. The library sort for ints does that job much faster.</p>
+<figure class="code"><figcaption><span>Dsa05Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05Q6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// library sort, name qualified so this file has no import line</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">9</span>, <span class="tok-n">2</span>, <span class="tok-n">7</span>};
+        java.util.Arrays.sort(a);
+        System.out.println(a[<span class="tok-n">0</span>]);
+        System.out.println(a[<span class="tok-n">1</span>]);
+        System.out.println(a[<span class="tok-n">2</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+7
+9</code></pre></figure>
+<p><strong>Time and space:</strong> The library sort for ints is <code>O(n log n)</code> time. Its extra space stays inside the library, unlike the visible <code>O(1)</code> swap of bubble sort.</p>
+<p><strong>Edges:</strong> An empty array is a no-op. One element stays itself. Duplicates remain in order. An already sorted input is safe.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>SortPractice.java</code>. Run bubble sort on the array <code>{3, 1, 2}</code>, with a neighbor swap, and with the inner bound that protects the tail. Print the three slots on three lines. The order should be <code>1</code>, then <code>2</code>, then <code>3</code>.</p>
 <p>After that, build a separate array <code>{8, 8, 1}</code>. Run <code>Arrays.sort</code> on it. Print the first slot and the last slot. The lines should be <code>1</code> and <code>8</code>. The two <code>8</code> values may keep their order relative to each other. You do not need to separate them. Do not forget the import.</p>

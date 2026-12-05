@@ -325,43 +325,209 @@ The difference is syntax, and a little of the model. Maven trusts XML and a long
 1. Why does a hand-written classpath start to break as soon as a new library arrives?
 
 :::answer
-Start from the sample in the question. So far you have run `javac File.java` and `java File`. As soon as a second library arrives, the command grows long. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** A hand-written classpath starts to break as soon as a new library arrives because that list is maintained by hand. Every script, every teammate, and every jar the new library itself needs must be updated. Miss one jar and the JVM cannot load a class.
+
+The classpath is the ordered list of folders and jars the JVM searches when it resolves a class name. A build tool reads coordinates and builds this list. A person typing jars does not see the jars those jars need.
+
+Walk the prints. `path` starts as `notes.jar`, and that is the first line. Adding JUnit appends `:junit.jar`. The second line is `notes.jar:junit.jar`. The program only shows the list growing. In real use JUnit needs further jars. A hand-written list knows those names only if someone types them.
+
+```java ClasspathBreakAnswer.java run
+public class ClasspathBreakAnswer {
+    public static void main(String[] args) {
+        String path = "notes.jar";
+        System.out.println(path);
+        // A new library is another jar the hand-written list must not forget
+        path = path + ":junit.jar";
+        System.out.println(path);
+    }
+}
+```
+
+```output
+notes.jar
+notes.jar:junit.jar
+```
+
+**Edges:** An empty classpath sees the platform classes only. One jar is easy to type. A `null` entry is not a jar. The limit is the transitive jar you did not know about: the new library is on the list, and the run still fails because a second jar is missing.
 :::
 
 2. What are the names of the three parts of `com.learn:notes:1.0.0`?
 
 :::answer
-Start from `com.learn:notes:1.0.0`. A coordinate is an address in three parts: `groupId`, `artifactId`, and `version`. `groupId` is the family of a company or a project, such as `com.learn`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The three parts of `com.learn:notes:1.0.0` are `groupId`, `artifactId`, and `version`. `com.learn` is the group, `notes` is the artifact, and `1.0.0` is the version.
+
+`groupId` is the family name, often a reversed domain. `artifactId` is this project's name. `version` is which release of that project you want. A repository uses the three together to find one jar.
+
+Walk the prints. The first three lines are the labels `groupId`, `artifactId`, and `version`. `group` is `com.learn`, `artifact` is `notes`, and `version` is `1.0.0`. The last line joins them with colons: `com.learn:notes:1.0.0`. A `pom` stores the same three names as separate tags. The printed line is the compact form.
+
+```java CoordPartsAnswer.java run
+public class CoordPartsAnswer {
+    public static void main(String[] args) {
+        String group = "com.learn";
+        String artifact = "notes";
+        String version = "1.0.0";
+        // groupId, artifactId, version
+        System.out.println("groupId");
+        System.out.println("artifactId");
+        System.out.println("version");
+        System.out.println(group + ":" + artifact + ":" + version);
+    }
+}
+```
+
+```output
+groupId
+artifactId
+version
+com.learn:notes:1.0.0
+```
+
+**Edges:** A missing version is not a full coordinate. One artifact still needs a group, or it is not unique in a repository. An empty artifact name would not select a jar. The limit is comparing version strings as decimals: `1.10` and `1.9` are not decimal numbers. Keep the whole version string.
 :::
 
 3. How is the promise of version `1.0.0-SNAPSHOT` different from `1.0.0`?
 
 :::answer
-Start from `1.0.0-SNAPSHOT`, `1.0.0`. While you are learning, keep a release version, such as `1.0.0` below and JUnit's `5.11.0`. While you are still changing your own library every day, `SNAPSHOT` names the fact that this is not a firm release yet. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `1.0.0-SNAPSHOT` promises a changing jar. A later build may replace the bytes stored under that same version string. `1.0.0` promises a release. Once published, those bytes are meant to stay frozen, so a build next week resolves the jar you tested.
+
+The suffix `SNAPSHOT` is what marks the version as still moving. A version without that suffix is meant to be immutable after publication.
+
+Walk the prints. The four lines are `1.0.0-SNAPSHOT`, the word `changing`, `1.0.0`, and the word `frozen`. Nothing is downloaded. The lines are the promise attached to each string. A lesson dependency should use the frozen form so two runs share bytes. Use the snapshot form only when you are really publishing a moving build of your own library.
+
+```java SnapshotFreezeAnswer.java run
+public class SnapshotFreezeAnswer {
+    public static void main(String[] args) {
+        // SNAPSHOT may be replaced. A release version stays the bytes you tested.
+        System.out.println("1.0.0-SNAPSHOT");
+        System.out.println("changing");
+        System.out.println("1.0.0");
+        System.out.println("frozen");
+    }
+}
+```
+
+```output
+1.0.0-SNAPSHOT
+changing
+1.0.0
+frozen
+```
+
+**Edges:** No suffix means treat the version as frozen. One snapshot coordinate can point at different bytes tomorrow. An empty version is neither a release nor a snapshot. The limit is a bug that vanishes because the snapshot jar was replaced under you.
 :::
 
 4. Why are `src/main/java` and `src/test/java` separate?
 
 :::answer
-Start from `src/main/java`, `src/test/java`. The first line is the name `main` chose for the project. The build tool shows this output when you run the program. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `src/main/java` and `src/test/java` are separate so shipped code and test code do not mix. Main is what the jar is built from. Test code is compiled and run by the test command, and it is not packaged into the jar you give a customer.
+
+Maven finds these folders by convention. You do not pass a file list unless you leave that convention. The test tree may call main code. Main code must not depend on the test tree, or the product would need the tests in order to compile.
+
+Walk the prints. The first line is `src/main/java`. The second line is `src/test/java`. A class such as the application belongs in the first tree. A check that calls it belongs in the second.
+
+```java SourceSplitAnswer.java run
+public class SourceSplitAnswer {
+    public static void main(String[] args) {
+        // Shipped code and test code live in different trees
+        System.out.println("src/main/java");
+        System.out.println("src/test/java");
+    }
+}
+```
+
+```output
+src/main/java
+src/test/java
+```
+
+**Edges:** An empty test tree is allowed. The test command then has nothing to run. One class in main is enough for `compile`. A missing package line means the default package, which a short lesson can use and a large service should not. The limit is dropping a test into `src/main/java`: that test would ship.
 :::
 
 5. Why does `mvn -q compile` not run the program and print `learn-app`?
 
 :::answer
-Start from `mvn -q compile`, `learn-app`. A test library should not go into the program's final jar. By hand you would keep two classpaths: one for compile, one for test, one for package. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `mvn -q compile` does not print `learn-app` because `compile` only turns main sources into `.class` files under `target/classes`. It never calls `main`. `-q` hides the progress log. It does not hide a run, because there is no run.
+
+`compile` is preparation. A run is starting the JVM on the class, or a separate exec plugin. This chapter's three names are compile, test, and package. None of them means "call main."
+
+Walk the prints. When this class is launched, `main` prints `learn-app` and `add(2, 3)`, which is `5`. Those two lines are what a run looks like. `mvn -q compile` stops after `javac` has written the class file. The Maven console does not include `learn-app`. You see these lines only when something actually starts the class.
+
+```java CompileNotRunAnswer.java run
+public class CompileNotRunAnswer {
+    static int add(int left, int right) {
+        return left + right;
+    }
+
+    public static void main(String[] args) {
+        // This main is a run. mvn compile stops after writing class files.
+        System.out.println("learn-app");
+        System.out.println(add(2, 3));
+    }
+}
+```
+
+```output
+learn-app
+5
+```
+
+**Edges:** No sources means compile writes nothing and still does not run a program. One class is still only compiled. `compile` does not look for a `null` main either. The limit is expecting `package` to be a run: `package` builds the jar, and it still does not call `main`.
 :::
 
 6. What stays out of the final jar when the JUnit dependency has `test` scope?
 
 :::answer
-Start from `test`. A test library should not go into the program's final jar. By hand you would keep two classpaths: one for compile, one for test, one for package. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** With `test` scope, the JUnit dependency stays out of the final jar. It is also off the compile classpath of `src/main/java`. Test sources can see it. The jar you ship cannot.
+
+Scope is the boundary on a dependency. `test` means "needed to compile and run tests, not needed to compile or run the application." A hand-written classpath usually has one list for every step, which is how the test library leaks into the product.
+
+Walk the prints. The lines name the artifact `junit-jupiter`, the scope `scope:test`, and the shipping result `in-final-jar:no`. Main code does not import JUnit, so main compile does not need that jar. A jar from `package` contains the application classes and does not contain JUnit.
+
+```java TestScopeAnswer.java run
+public class TestScopeAnswer {
+    public static void main(String[] args) {
+        // test scope stays out of the jar that ships
+        System.out.println("junit-jupiter");
+        System.out.println("scope:test");
+        System.out.println("in-final-jar:no");
+    }
+}
+```
+
+```output
+junit-jupiter
+scope:test
+in-final-jar:no
+```
+
+**Edges:** No dependencies means the jar is only your classes. One library on `compile` scope does travel with the app. An empty test tree does not pull the test jar into the package. The limit is leaving JUnit on the main classpath by mistake. `test` scope is the boundary that keeps it out.
 :::
 
 7. Why can a JUnit 5 test stay hidden in Gradle if you forget `useJUnitPlatform()`?
 
 :::answer
-Start from `useJUnitPlatform()`. `useJUnitPlatform()` inside the `test` block is required. Without it, Gradle can look toward the old JUnit 4 runner and quietly say "no tests" about your JUnit 5 tests. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** A JUnit 5 test can stay hidden in Gradle if you forget `useJUnitPlatform()`, because the `test` task can still look for the older JUnit 4 runner. Jupiter tests are not discovered by that runner, so the build can report that there are no tests even though the methods are on disk.
+
+JUnit 5 runs on the JUnit Platform. `useJUnitPlatform()` inside the `test` block tells Gradle to use that engine. The source folders can be right, and the tests can still be invisible without this line.
+
+Walk the prints. The lines are `useJUnitPlatform` and `junit5-visible`. They are the two words to connect: the method in the `test` block is what makes Jupiter methods show up. This file does not run Gradle. It records the switch. With the line present, `test` can see a `@Test` method. Without it, a Jupiter-only project looks empty.
+
+```java JunitPlatformAnswer.java run
+public class JunitPlatformAnswer {
+    public static void main(String[] args) {
+        // Jupiter tests stay hidden until the platform runner is turned on
+        System.out.println("useJUnitPlatform");
+        System.out.println("junit5-visible");
+    }
+}
+```
+
+```output
+useJUnitPlatform
+junit5-visible
+```
+
+**Edges:** Zero tests is a real empty result, and the platform line does not invent a test. One JUnit 4 test can still run on the old runner. A `null` test class is not the failure this question names. The limit is a JUnit 5 class with the platform line missing: the task is green and the assertion never ran.
 :::
 
 ## Assignment

@@ -248,37 +248,274 @@ If you keep a middle stream in a variable, such as the stream after the filter, 
 1. Why is `amounts.stream()` not a copy of the list? After the filter, does 50 stay in the list?
 
 :::answer
-Start from `amounts.stream()`. The order of a filter is the order of the list, when the stream is sequential. 120 comes first, and 200 comes later, because 120 comes first in the list. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `amounts.stream()` is not a copy of the list. It opens a pipeline over that same list. You do not `add` on a stream. The filter keeps `50` out of this pipeline only. Index `0` of the list is still `50`, and the size is still `4`.
+
+1. The source is `List.of(50, 120, 80, 200)`. Four bills, a fixed list.
+2. `stream()` does not build a second store you can add into. It builds a line for reading.
+3. `filter(amount -> amount >= 100)` stops `50` and `80` from going on. `120` and `200` continue.
+4. `count()` counts the items that remain. The first line is `2`.
+5. `get(0)` is still `50`. The second line is `50`. `size()` is `4`. The third line is `4`.
+
+The filter did not call `remove`. The source is the same list.
+
+```java StreamNotCopyAnswer.java run
+import java.util.List;
+
+public class StreamNotCopyAnswer {
+    public static void main(String[] args) {
+        // filter builds a count; the source list still starts with 50
+        List<Integer> amounts = List.of(50, 120, 80, 200);
+        long count = amounts.stream().filter(amount -> amount >= 100).count();
+        System.out.println(count);
+        System.out.println(amounts.get(0));
+        System.out.println(amounts.size());
+        System.out.println(List.<Integer>of().stream().count());
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+50
+4
+0
+```
+
+**Edges:** On an empty list, `count` is `0`. The fourth line is that zero. One bill of `50` is dropped by the filter and the count stays `0`, while the list size stays `1`. One bill of `200` gives a count of `1`. A null item would crash the `>=` unbox. `List.of` itself refuses a null item.
 :::
 
 2. What is the difference between intermediate and terminal? Which side is `filter` on, and which side is `sum` on?
 
 :::answer
-Start from `filter`, `sum`. The same pipeline builds a report in a backend. A stream reads well when the names of the steps are clear: which filter it is, which change it is, and what must come out at the end. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** An intermediate operation returns another stream and waits. A terminal operation walks the pipeline and returns a result, such as an `int`. `filter` is on the intermediate side. `sum` is on the terminal side.
+
+1. `amounts.stream()` is the source line. That is not a result either.
+2. `filter(amount -> amount >= 100)` returns a stream. `50` and `80` stop. `120` and `200` go on. No total exists yet.
+3. `mapToInt(amount -> amount)` builds a stream of primitive `int`. That is still a middle step.
+4. `sum()` is terminal. `120 + 200` is `320`. The first line is `320`. That same stream object does not run again after this.
+5. On a list that holds only `50`, the filter keeps nothing. `sum` returns `0`. The second line is `0`.
+
+A middle step is not the result. The last step is the result.
+
+```java TerminalSumAnswer.java run
+import java.util.List;
+
+public class TerminalSumAnswer {
+    public static void main(String[] args) {
+        // filter is intermediate; sum is the terminal that yields 320
+        List<Integer> amounts = List.of(50, 120, 80, 200);
+        int total = amounts.stream()
+                .filter(amount -> amount >= 100)
+                .mapToInt(amount -> amount)
+                .sum();
+        int onlySmall = List.of(50).stream()
+                .filter(amount -> amount >= 100)
+                .mapToInt(amount -> amount)
+                .sum();
+        System.out.println(total);
+        System.out.println(onlySmall);
+    }
+}
+```
+
+**Expected output**
+
+```output
+320
+0
+```
+
+**Edges:** An empty list sums to `0`. One bill of `120` sums to `120`. The terminal `count` is a different result, the `long` `2`, not the `int` from `sum`. A second `sum` on that same stream throws `IllegalStateException`. Take a new `stream()`.
 :::
 
 3. What does laziness mean in this pipeline? When does `filter` run?
 
 :::answer
-Start from `filter`. The same pipeline builds a report in a backend. A stream reads well when the names of the steps are clear: which filter it is, which change it is, and what must come out at the end. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Laziness in this pipeline means a middle step does not touch the items until a terminal operation pulls them. `filter` does not run when `stream()` is written. It runs when `sum` runs.
+
+1. `amounts` holds four bills: `50`, `120`, `80`, and `200`.
+2. `filter` records the lambda in `pending`. No `see` line has printed yet.
+3. `println("before")` runs first. The first line is `before`. The pipeline is still waiting.
+4. `sum()` is terminal. It pulls every bill. The order is the list order.
+5. `see 50` prints, `50 >= 100` is false, and the bill stops. Then `see 120` is true. Then `see 80` is false. Then `see 200` is true.
+6. The survivors `120 + 200` make `320`. The last line is `320`.
+
+No `see` sits above `before`. That is the proof that filter had not already run.
+
+```java LazyFilterAnswer.java run
+import java.util.List;
+
+public class LazyFilterAnswer {
+    public static void main(String[] args) {
+        // filter is recorded first and runs only when sum pulls values
+        List<Integer> amounts = List.of(50, 120, 80, 200);
+        var pending = amounts.stream().filter(amount -> {
+            System.out.println("see " + amount);
+            return amount >= 100;
+        });
+        System.out.println("before");
+        int total = pending.mapToInt(amount -> amount).sum();
+        System.out.println(total);
+    }
+}
+```
+
+**Expected output**
+
+```output
+before
+see 50
+see 120
+see 80
+see 200
+320
+```
+
+**Edges:** If the terminal call is absent, the `see` lines never appear and only `before` remains. On an empty list, `0` follows `before` and there is no `see`. One bill of `120` prints one `see 120` and the sum is `120`. A null bill throws on `>=`. Laziness does not catch that at compile time.
 :::
 
 4. Which bills are above 100? How do `count` 2 and `sum` 320 get built?
 
 :::answer
-Start from `count`, `sum`. Abhishek, there are four bills: 50, 120, 80, and 200. You want to keep the ones that are 100 or above, you want their count, and you want their total. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Above `100`, under this pipeline's test `>= 100`, the bills are `120` and `200`. `50` is out. `80` is out. The `count` of `2` is those two bills. The `sum` of `320` is their total: `120 + 200`.
+
+1. The list order is `50`, `120`, `80`, `200`.
+2. `50 >= 100` is false. That bill does not remain.
+3. `120 >= 100` is true. The first kept value is `120`. The first line is `120`.
+4. `80 >= 100` is false. Then `200 >= 100` is true. The second line is `200`.
+5. `toList()` is terminal and builds a new list. The size is `2`. The third line is `2`. The source size stays `4`.
+6. `120 + 200` is `320`. The fourth line is `320`. That is the arithmetic behind `sum`.
+
+`count` counts items. `sum` adds their numbers. They are two different terminal calls.
+
+```java BillTotalAnswer.java run
+import java.util.List;
+
+public class BillTotalAnswer {
+    public static void main(String[] args) {
+        // 120 and 200 stay; their count is 2 and their sum is 320
+        List<Integer> amounts = List.of(50, 120, 80, 200);
+        List<Integer> kept = amounts.stream().filter(amount -> amount >= 100).toList();
+        System.out.println(kept.get(0));
+        System.out.println(kept.get(1));
+        System.out.println(kept.size());
+        System.out.println(kept.get(0) + kept.get(1));
+    }
+}
+```
+
+**Expected output**
+
+```output
+120
+200
+2
+320
+```
+
+**Edges:** A bill of exactly `100` would stay under `>=`. Under `>` that `100` would drop. On an empty list, `toList()` is empty, `get(0)` throws, the count is `0`, and the sum is `0`. One bill of `200` gives size `1` and sum `200`. The source's `50` is untouched.
 :::
 
 5. Why does `sum` refuse to attach directly to this chain without `mapToInt`? How is the work of `map` different from the work of `filter`?
 
 :::answer
-Start from `sum`, `mapToInt`, `map`, `filter`. Why are `filter` and `map` steps in the middle, and why is `sum` the step at the end? How does `flatMap` open a list that sits inside a list, and why does one stream refuse to run a second time? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `sum` refuses to attach directly to this chain because `Stream<Integer>` has no `sum`. `sum` lives on `IntStream`, the stream of primitive `int`. `mapToInt(amount -> amount)` keeps each `Integer` as that same number in `int` form. After that, `sum` is legal. `map` does not change how many items there are. It changes their values. `filter` decides which items continue, so the count can shrink.
+
+1. `filter(amount >= 100)` drops `50` and `80`. Two remain. The first line is `2`.
+2. `map(amount -> amount * 2)` doubles every bill: `100`, `240`, `160`, `400`. The count stays `4`. The second line is `4`.
+3. `map` removed no bill. It changed the shape.
+4. `sum` needs `mapToInt` first. Without it, `sum` on `Stream<Integer>` does not compile.
+5. After the filter, `120 + 200` is `320`. The third line is `320`.
+
+The `mapToInt` lambda here is an identity: what came in goes out, now as a primitive.
+
+```java MapToIntSumAnswer.java run
+import java.util.List;
+
+public class MapToIntSumAnswer {
+    public static void main(String[] args) {
+        // filter shrinks the count; map keeps it; sum needs IntStream
+        List<Integer> amounts = List.of(50, 120, 80, 200);
+        long kept = amounts.stream().filter(amount -> amount >= 100).count();
+        long mapped = amounts.stream().map(amount -> amount * 2).count();
+        int total = amounts.stream()
+                .filter(amount -> amount >= 100)
+                .mapToInt(amount -> amount)
+                .sum();
+        System.out.println(kept);
+        System.out.println(mapped);
+        System.out.println(total);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+4
+320
+```
+
+**Edges:** On an empty stream the `map` count is `0` and `mapToInt(...).sum()` is `0`. One bill of `120` gives a count of `1` and a sum of `120` after the filter. Doubling through `map` turns that one bill into `240` and the count stays `1`. A null amount crashes on `* 2` during unbox. The two pipelines are separate `stream()` calls. One spent stream does not do both jobs.
 :::
 
 6. How does `flatMap` build `A-B-C`? Why is there no dash at the start? Why can a spent stream not give `count` a second time?
 
 :::answer
-Start from `flatMap`, `A-B-C`, `count`. One stream is finished after one terminal. If you need `count` a second time, build a new `stream()` from the source. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `flatMap` builds `A-B-C` because each inner list's stream is opened into one long line: `A`, then `B`, then `C`. There is no dash at the start because `reduce` begins at `""` and the first step, while left is empty, keeps only `A` with no dash. A spent stream cannot give `count` a second time, because after a terminal operation that object is closed and the next call throws `IllegalStateException`.
+
+1. The groups are `List.of("A", "B")` and `List.of("C")`. `flatMap(List::stream)` yields `A` then `B` from the first group, and `C` from the second.
+2. `reduce` starts left at `""`. Left is empty, so the first result is `A`. No dash is joined.
+3. Now left is `A` and right is `B`. The result is `A-B`.
+4. Then left is `A-B` and right is `C`. The result is `A-B-C`. The first line is that text.
+5. On one name, `A`, the empty-left rule adds no dash. The second line is `A`.
+6. The first `count` on a fresh stream is `3`: `A`, `B`, and `C`. The third line is `3`. The second `count` on that same object is caught as `spent`. The fourth line is `spent`.
+
+The list is not spent. The stream is spent. For new work, take a new `stream()` from the source.
+
+```java FlatJoinAnswer.java run
+import java.util.List;
+
+public class FlatJoinAnswer {
+    public static void main(String[] args) {
+        // flatMap lays A, B, C in one line; the second count is spent
+        List<List<String>> groups = List.of(List.of("A", "B"), List.of("C"));
+        String joined = groups.stream()
+                .flatMap(List::stream)
+                .reduce("", (left, right) -> left.isEmpty() ? right : left + "-" + right);
+        String one = List.of(List.of("A")).stream()
+                .flatMap(List::stream)
+                .reduce("", (left, right) -> left.isEmpty() ? right : left + "-" + right);
+        var once = groups.stream().flatMap(List::stream);
+        long first = once.count();
+        String second;
+        try {
+            once.count();
+            second = "again";
+        } catch (IllegalStateException ex) {
+            second = "spent";
+        }
+        System.out.println(joined);
+        System.out.println(one);
+        System.out.println(first);
+        System.out.println(second);
+    }
+}
+```
+
+**Expected output**
+
+```output
+A-B-C
+A
+3
+spent
+```
+
+**Edges:** On empty groups, `reduce` returns the starting `""`, with no dash. One name gets no dash, as the second line shows. A second `count` is always an `IllegalStateException`, even when the first count was `0`. The source list can hand out `stream()` again. `map(List::stream)` does not compile in this chain, because it would produce a stream of streams rather than a stream of strings.
 :::
 
 ## Assignment

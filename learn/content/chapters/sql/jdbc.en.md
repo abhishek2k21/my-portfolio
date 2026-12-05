@@ -366,37 +366,277 @@ SELECT o.id, u.name FROM ord o JOIN usr u ON u.id = o.user_id
 1. What does `mem` mean in `jdbc:h2:mem:inj`, and why is the table created inside the program?
 
 :::answer
-Start from `mem`, `jdbc:h2:mem:inj`. `DriverManager.getConnection` takes a string. `jdbc:h2:mem:inj` means JDBC, engine H2, database in memory, name `inj`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `mem` means the database lives in the RAM of this process, not in a file on disk. The table is created inside the program because that memory disappears when the connection closes, and the next run does not find an old table.
+
+1. The URL `jdbc:h2:mem:inj` names three parts. `jdbc` is the protocol. `h2` is the engine. `mem:inj` is an in-memory database named `inj`.
+2. A file URL stays on disk. `mem` does not. When the last connection closes, H2 drops that memory.
+3. That is why `CREATE TABLE` sits in the same `try` that opens the connection. The program builds the rows itself. It does not read them from an old file.
+4. `inj`, `tx`, and `batch` are different memory names. One connection does not see the other's table. A later table uses a primary key to identify a row. A primary key is the column that keeps one row distinct.
+
+**Edges:** A bad URL never opens a connection, so there is no table to discuss. The same `mem:inj` shows old rows on a second open only while the first connection is still open. A program that only opens the URL, with no `CREATE`, has no table. `DB_CLOSE_DELAY=-1` can hold the memory longer. The URL in this question does not set that delay.
 :::
 
 2. Why does the glued `badName` return Asha and Rahul, and why is the `PreparedStatement` count `0`?
 
 :::answer
-Start from `badName`, `PreparedStatement`, `0`. public class InjectDemo { public static void main(String[] args) throws Exception { // Local H2 only. The bad string is a lesson, not a live attack. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The glued `badName` returns both Asha and Rahul, because the quote breaks the SQL and adds `OR '1'='1'`. The `PreparedStatement` count is `0`, because the whole string is one name and no row has that name.
+
+1. The table holds two students, id `1` Asha and id `2` Rahul. `badName` is the text `x' OR '1'='1`.
+2. After the strings are joined, the query shape is: name equals `x`, or `'1'='1'`. The second part is always true. `WHERE` keeps true rows, so `ORDER BY id` prints Asha and then Rahul.
+3. A `PreparedStatement` keeps `?` in the SQL. `setString` does not turn the value into more SQL. The engine looks for a name that is exactly `x' OR '1'='1`.
+4. No row has that name. `COUNT(*)` is `0`. The quote is now a character in the name, not a command.
+
+```java JdbcAnsGlue.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
+public class JdbcAnsGlue {
+    public static void main(String[] args) throws Exception {
+        // The quote in the glued name changes the SQL. The placeholder keeps one value.
+        try (Connection c = DriverManager.getConnection("jdbc:h2:mem:JdbcAnsGlue");
+             Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE student (id INT PRIMARY KEY, name VARCHAR(40))");
+            try (PreparedStatement ins = c.prepareStatement(
+                    "INSERT INTO student (id, name) VALUES (?, ?)")) {
+                ins.setInt(1, 1);
+                ins.setString(2, "Asha");
+                ins.executeUpdate();
+                ins.setInt(1, 2);
+                ins.setString(2, "Rahul");
+                ins.executeUpdate();
+            }
+            String badName = "x' OR '1'='1";
+            System.out.println("bad");
+            try (ResultSet rs = st.executeQuery(
+                    "SELECT name FROM student WHERE name = '" + badName + "' ORDER BY id")) {
+                while (rs.next()) {
+                    System.out.println(rs.getString(1));
+                }
+            }
+            System.out.println("safe");
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT COUNT(*) FROM student WHERE name = ?")) {
+                ps.setString(1, badName);
+                try (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    System.out.println(rs.getInt(1));
+                }
+            }
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+bad
+Asha
+Rahul
+safe
+0
+```
+
+**Edges:** On an empty student table the glued query prints no name, and the `OR` part is still dangerous once rows arrive later. If a stored name is exactly `x' OR '1'='1`, the prepared count becomes `1`. Two students with the same name make the glued list print two equal lines. A NULL name does not match `=`.
 :::
 
 3. Why call `wasNull` when `getInt` returns `0`? What is the gap between a stored zero and NULL?
 
 :::answer
-Start from `wasNull`, `getInt`, `0`. Why does the bad name return two rows, and why does the placeholder return `0`? Why call `wasNull` when `getInt` returns `0`, and why does rollback leave `100` and `40`? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `getInt` returns `0` for a stored zero and for NULL. `wasNull` is `false` for the zero and `true` for NULL, so a printed `0` still needs that call before a number and an unknown can be told apart.
+
+1. The first row stores amount `0`. That is a known number. `getInt` returns `0`. Immediately after, `wasNull` is `false`.
+2. The second row stores NULL. NULL means the value is unknown. It is not zero. `getInt` still returns `0`, because a Java int has no NULL.
+3. Call `wasNull` right after that `get`. The second line is `true`. Without the call, both rows look the same.
+4. The `PreparedStatement` sends the amount with `setInt` or `setNull`. Do not send NULL through `setInt(0)`, or the unknown becomes a zero.
+
+```java JdbcAnsNull.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+import java.sql.Types;
+
+public class JdbcAnsNull {
+    public static void main(String[] args) throws Exception {
+        // getInt prints 0 for a stored zero and for NULL. wasNull tells them apart.
+        try (Connection c = DriverManager.getConnection("jdbc:h2:mem:JdbcAnsNull");
+             Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE pay (id INT PRIMARY KEY, amount INT)");
+            try (PreparedStatement ins = c.prepareStatement(
+                    "INSERT INTO pay (id, amount) VALUES (?, ?)")) {
+                ins.setInt(1, 1);
+                ins.setInt(2, 0);
+                ins.executeUpdate();
+                ins.setInt(1, 2);
+                ins.setNull(2, Types.INTEGER);
+                ins.executeUpdate();
+            }
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT amount FROM pay ORDER BY id");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    int value = rs.getInt(1);
+                    System.out.println(value + "|" + rs.wasNull());
+                }
+            }
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+0|false
+0|true
+```
+
+**Edges:** On an empty table the loop never runs, so no `0` is printed. `getString` returns Java `null` for NULL, and `wasNull` is still `true`. Calling `wasNull` before `get` answers about the previous value, not this row. Two stored zeros both report `false`.
 :::
 
 4. Why does `JdbcTx` create the rows before the updates, and what are the balances after rollback? What would `commit` keep on this same pair?
 
 :::answer
-Start from `JdbcTx`, `commit`. `commit()` on this same pair would keep `70` and `70`. That was checked on a separate run, not in the printed program. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The create runs before the updates because H2 can roll back DDL that sits in the same transaction. After rollback the balances are `100` and `40`. Commit would keep this same pair at `70` and `70`, which is what the open read prints.
+
+1. The first `try` builds the table and the rows while auto-commit is on. `100` and `40` are already committed. The primary key is `id`. A primary key is the column that identifies a row.
+2. Then `setAutoCommit(false)`. Two `PreparedStatement` updates run: subtract `30` from id `1`, add `30` to id `2`. Nothing is committed yet.
+3. The open read shows `70` and `70`. That is the pair `commit()` would keep. The printed program does not commit.
+4. `rollback()` removes both updates. The rolled read is `100` and `40` again. Half of the transfer does not survive. Both writes stay, or both go back.
+
+```java JdbcAnsRoll.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
+public class JdbcAnsRoll {
+    public static void main(String[] args) throws Exception {
+        // Create first, then show 70 and 70, then roll both updates back to 100 and 40.
+        try (Connection c = DriverManager.getConnection("jdbc:h2:mem:JdbcAnsRoll")) {
+            try (Statement st = c.createStatement()) {
+                st.execute("CREATE TABLE acc (id INT PRIMARY KEY, bal INT)");
+                st.execute("INSERT INTO acc VALUES (1,100),(2,40)");
+            }
+            c.setAutoCommit(false);
+            try (PreparedStatement down = c.prepareStatement(
+                    "UPDATE acc SET bal = bal - ? WHERE id = ?");
+                 PreparedStatement up = c.prepareStatement(
+                    "UPDATE acc SET bal = bal + ? WHERE id = ?")) {
+                down.setInt(1, 30);
+                down.setInt(2, 1);
+                down.executeUpdate();
+                up.setInt(1, 30);
+                up.setInt(2, 2);
+                up.executeUpdate();
+                System.out.println("open");
+                try (PreparedStatement read = c.prepareStatement(
+                        "SELECT bal FROM acc ORDER BY id");
+                     ResultSet rs = read.executeQuery()) {
+                    while (rs.next()) {
+                        System.out.println(rs.getInt(1));
+                    }
+                }
+                c.rollback();
+                System.out.println("rolled");
+                try (PreparedStatement read = c.prepareStatement(
+                        "SELECT bal FROM acc ORDER BY id");
+                     ResultSet rs = read.executeQuery()) {
+                    while (rs.next()) {
+                        System.out.println(rs.getInt(1));
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+open
+70
+70
+rolled
+100
+40
+```
+
+**Edges:** On an empty `acc`, the updates touch `0` rows and the read prints nothing. `WHERE id = 99` leaves one update quiet while the other can still run, so the pair can split. Closing the connection with no commit and no rollback drops the uncommitted work. A second connection does not see these `70` values until the first one commits, under the default isolation.
 :::
 
 5. Why is the `executeBatch` array length `2` and the sum `2`? In what order does try-with-resources close?
 
 :::answer
-Start from `executeBatch`, `2`, `2`. Why does the bad name return two rows, and why does the placeholder return `0`? Why call `wasNull` when `getInt` returns `0`, and why does rollback leave `100` and `40`? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The `executeBatch` array length is `2` and the sum is `2`, because there are two inserts and each success contributes `1`. Try-with-resources closes in reverse: the thing declared later closes first, so result set, then statement, then connection.
+
+1. Two rows enter the batch. First id `1` Dosa, then id `2` Idli. `addBatch` holds them on a list. `executeBatch` sends the list together.
+2. The returned array is as long as the command list. Two commands, length `2`. H2 returns `1` for each of these inserts. `1 + 1 = 2`, which is the sum.
+3. Try-with-resources closes the resources declared in `try (`. The order is reversed. An inner `try` finishes before the outer one.
+4. In this program the prepared statement is declared inside the connection. On the way out, the prepared statement closes first and the connection closes after it. A result set closes before the statement, because it is the innermost resource.
+
+```java JdbcAnsBatch.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.Statement;
+
+public class JdbcAnsBatch {
+    public static void main(String[] args) throws Exception {
+        // Two inserts travel in one batch. Close runs from the inner try outward.
+        try (Connection c = DriverManager.getConnection("jdbc:h2:mem:JdbcAnsBatch")) {
+            try (Statement st = c.createStatement()) {
+                st.execute("CREATE TABLE dish (id INT PRIMARY KEY, name VARCHAR(20))");
+            }
+            try (PreparedStatement ps = c.prepareStatement(
+                    "INSERT INTO dish (id, name) VALUES (?, ?)")) {
+                ps.setInt(1, 1);
+                ps.setString(2, "Dosa");
+                ps.addBatch();
+                ps.setInt(1, 2);
+                ps.setString(2, "Idli");
+                ps.addBatch();
+                int[] counts = ps.executeBatch();
+                int sum = 0;
+                for (int value : counts) {
+                    sum += value;
+                }
+                System.out.println(counts.length);
+                System.out.println(sum);
+            }
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+2
+```
+
+**Edges:** An empty batch, with no `addBatch`, has length `0` and sum `0`. One insert that fails a constraint can stop the whole batch with an exception, not a quiet half array. Sending the same primary key again makes the duplicate key fail the batch. Two `executeUpdate` calls are two trips. The batch is one trip.
 :::
 
 6. How does a pool reuse a connection, whose number is `10`, and how many trips does the loop make for three orders?
 
 :::answer
-Start from `10`. Why does the bad name return two rows, and why does the placeholder return `0`? Why call `wasNull` when `getInt` returns `0`, and why does rollback leave `100` and `40`? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** A pool lends an already open connection again, instead of a new handshake on every request. `10` is the lesson's `maximumPoolSize`, not a company setting. A naive loop over three orders is `4` trips, and one join is `1` trip.
+
+1. A pool keeps connections open and lends one out. `close` does not destroy it. It puts the connection back. Without `close`, that connection stays busy.
+2. `maximumPoolSize=10` means at most ten connections are checked out at once. `10` is a small default for this lesson. `connectionTimeout=30000` is a thirty-second wait, written in milliseconds.
+3. An N+1 loop runs one query for the orders, then a separate query for each order's user. Three orders add three queries. The total is `1 + 3 = 4`.
+4. One `JOIN` brings the same names back in one statement. A join pairs rows from two tables when a condition is true. That is one trip. If two orders share a user, the naive loop still asks once per order. It does not remember Asha.
+
+**Edges:** With pool size `1`, a second request waits until the first `close`. A larger size does not make a slow query fast. Zero orders leave the loop as one list query, with no extra trip. An empty user table makes the join return no name, and the trip is still one. If two of three orders have a missing user, the loop still sends three lookups.
 :::
 
 ## Assignment

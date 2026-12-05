@@ -324,12 +324,400 @@ Space nodes gunah alphabet size se. Chhote English letters pe har node `26` slot
 Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
 
 1. [Implement Trie](https://leetcode.com/problems/implement-trie-prefix-tree/). Insert, search, startsWith sab `O(L)`. Khali string ka rule likh ke rakho.
+
+:::answer
+**Jawab:** `cat` search true hai, `ca` search false hai, `ca` prefix true hai. Khali string starts true hai aur search false hai.
+
+`cat` aur `car` insert hote hain. `t` aur `r` pe `end` true hai. `a` pe `end` false hai, isliye `search("ca")` false. `starts` end nahi dekhti, path kaafi hai. Khali walk root pe rukti hai: `starts` true return karti hai, `search` root ka `end` dekhti hai jo false hai.
+
+```java Dsa21I1.java run
+public class Dsa21I1 {
+    static class Node {
+        Node[] next = new Node[26];
+        boolean end;
+    }
+    static void insert(Node root, String word) {
+        Node cur = root;
+        for (int i = 0; i < word.length(); i++) {
+            int c = word.charAt(i) - 'a';
+            if (cur.next[c] == null) cur.next[c] = new Node();
+            cur = cur.next[c];
+        }
+        cur.end = true;
+    }
+    static boolean search(Node root, String word) {
+        Node cur = root;
+        for (int i = 0; i < word.length(); i++) {
+            int c = word.charAt(i) - 'a';
+            if (cur.next[c] == null) return false;
+            cur = cur.next[c];
+        }
+        return cur.end;
+    }
+    static boolean starts(Node root, String prefix) {
+        Node cur = root;
+        for (int i = 0; i < prefix.length(); i++) {
+            int c = prefix.charAt(i) - 'a';
+            if (cur.next[c] == null) return false;
+            cur = cur.next[c];
+        }
+        return true;
+    }
+    public static void main(String[] args) {
+        // empty word: search needs end, startsWith needs only the root
+        Node root = new Node();
+        insert(root, "cat");
+        insert(root, "car");
+        System.out.println(search(root, "cat"));
+        System.out.println(search(root, "ca"));
+        System.out.println(starts(root, "ca"));
+        System.out.println(starts(root, ""));
+        System.out.println(search(root, ""));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+false
+true
+true
+false
+```
+
+**Time and space:** Insert, search, aur startsWith `O(L)` time hain. Nodes `O(total letters)` space hain.
+
+**Edges:** Khali trie pe search false aur starts of `""` true. Ek letter word us letter pe end true karta hai. Duplicate insert end ko true hi rehne deta hai. Missing letter pe turant false, crash nahi.
+:::
+
 2. [Search Suggestions System](https://leetcode.com/problems/search-suggestions-system/). Har prefix pe teen words. Trie ya sort plus two pointers.
+
+:::answer
+**Jawab:** `b`, `ba`, aur `bag` pe teen words hain, sort order `bag baggage bags`. `bags` pe sirf `bags` bachta hai.
+
+`baggage` `bags` se pehle aata hai kyunki chauthe letter pe `g` `s` se chhota hai. `bag` teeno ka prefix hai. `bags` se `bag` nahi banta, aur `baggage` `bagg` hai, isliye aakhri line ek word hai.
+
+```java Dsa21I2.java run
+import java.util.Arrays;
+public class Dsa21I2 {
+    public static void main(String[] args) {
+        // sorted products, then at most three words for each prefix
+        String[] products = {"bag", "bags", "baggage"};
+        String search = "bags";
+        Arrays.sort(products);
+        for (int len = 1; len <= search.length(); len++) {
+            String prefix = search.substring(0, len);
+            StringBuilder line = new StringBuilder();
+            int shown = 0;
+            for (String word : products) {
+                if (word.startsWith(prefix)) {
+                    if (shown == 3) break;
+                    if (line.length() > 0) line.append(' ');
+                    line.append(word);
+                    shown++;
+                }
+            }
+            System.out.println(line);
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+bag baggage bags
+bag baggage bags
+bag baggage bags
+bags
+```
+
+**Time and space:** Sort `O(n log n)`. Har prefix ek scan `O(n * L)` ho sakta hai. Teen words ka output `O(1)` extra hai is chhote case mein.
+
+**Edges:** Khali product list pe har line khali. Ek product jo prefix se na bane, line khali. Teen se zyada matches hon to sirf pehle teen. Duplicate product sort ke baad do baar aa sakta hai jab tak unique na karo.
+:::
+
 3. [Word Search II](https://leetcode.com/problems/word-search-ii/). Trie board DFS ke saath. Visited undo. Duplicate word ek baar.
+
+:::answer
+**Jawab:** `ab` aur `ac` milte hain. `ad` nahi milta. Doosra `ab` ek baar hi rehta hai.
+
+Board `a b / c d`. `a` se right `b`, aur `a` se down `c`. `d` diagonal hai, chaar direction mein seedha padosi nahi. Visit `#` karke undo hota hai, isliye `ac` ko saaf board milta hai. Duplicate `ab` list mein pehle se hai.
+
+```java Dsa21I3.java run
+import java.util.ArrayList;
+import java.util.List;
+public class Dsa21I3 {
+    static boolean dfs(char[][] b, String w, int r, int c, int k) {
+        if (k == w.length()) return true;
+        if (r < 0 || c < 0 || r >= b.length || c >= b[0].length || b[r][c] != w.charAt(k)) return false;
+        char save = b[r][c];
+        b[r][c] = '#';
+        boolean ok = dfs(b, w, r + 1, c, k + 1) || dfs(b, w, r - 1, c, k + 1)
+            || dfs(b, w, r, c + 1, k + 1) || dfs(b, w, r, c - 1, k + 1);
+        b[r][c] = save;
+        return ok;
+    }
+    static boolean found(char[][] b, String w) {
+        for (int r = 0; r < b.length; r++) {
+            for (int c = 0; c < b[0].length; c++) {
+                if (dfs(b, w, r, c, 0)) return true;
+            }
+        }
+        return false;
+    }
+    public static void main(String[] args) {
+        // undo the visited cell, and keep a duplicate word once
+        char[][] b = {{'a', 'b'}, {'c', 'd'}};
+        String[] words = {"ab", "ac", "ad", "ab"};
+        List<String> got = new ArrayList<>();
+        for (String w : words) {
+            if (!got.contains(w) && found(b, w)) got.add(w);
+        }
+        System.out.println(String.join(" ", got));
+    }
+}
+```
+
+**Expected output**
+
+```output
+ab ac
+```
+
+**Time and space:** Har word `O(rows * cols * 4^L)` ho sakta hai. Trie saare words ek saath kaat-ti hai. Stack `O(L)` space hai.
+
+**Edges:** Khali word list pe print khali. Ek cell board aur wahi word true. Word board se lamba ho to false. Duplicate sirf ek baar. Undo na ho to agla word `#` padh lega.
+:::
+
 4. [Replace Words](https://leetcode.com/problems/replace-words/). Dictionary trie. Har word ka sabse chhota root `O(L)`.
+
+:::answer
+**Jawab:** sentence `the cat was rat by the bat` ban jaati hai.
+
+`cattle` `c-a-t` pe `cat` ka end dekh kar ruk jaati hai. `rattled` `rat` pe rukti hai. `battery` `bat` pe rukti hai. `the`, `was`, aur `by` ka koi root nahi, woh poore rehte hain. Sabse chhota root pehli end mark hai.
+
+```java Dsa21I4.java run
+public class Dsa21I4 {
+    static class Node {
+        Node[] next = new Node[26];
+        String rootWord;
+    }
+    static void insert(Node root, String word) {
+        Node cur = root;
+        for (int i = 0; i < word.length(); i++) {
+            int c = word.charAt(i) - 'a';
+            if (cur.next[c] == null) cur.next[c] = new Node();
+            cur = cur.next[c];
+        }
+        cur.rootWord = word;
+    }
+    static String replace(Node root, String word) {
+        Node cur = root;
+        for (int i = 0; i < word.length(); i++) {
+            if (cur.rootWord != null) return cur.rootWord;
+            int c = word.charAt(i) - 'a';
+            if (cur.next[c] == null) return word;
+            cur = cur.next[c];
+        }
+        return cur.rootWord != null ? cur.rootWord : word;
+    }
+    public static void main(String[] args) {
+        // the first end mark on the walk is the shortest root
+        Node root = new Node();
+        insert(root, "cat");
+        insert(root, "bat");
+        insert(root, "rat");
+        String[] parts = "the cattle was rattled by the battery".split(" ");
+        StringBuilder out = new StringBuilder();
+        for (String part : parts) {
+            if (out.length() > 0) out.append(' ');
+            out.append(replace(root, part));
+        }
+        System.out.println(out);
+    }
+}
+```
+
+**Expected output**
+
+```output
+the cat was rat by the bat
+```
+
+**Time and space:** Har word ka walk `O(L)` time hai. Dictionary nodes `O(total letters)` space hain.
+
+**Edges:** Khali sentence pe print khali. Ek word jo khud root ho, wahi rehta hai. Root na mile to poora word. Do roots jismein ek doosre ka prefix ho, chhota pehle milta hai. Duplicate root end ko wahi rehne deta hai.
+:::
+
 5. [Longest Word in Dictionary](https://leetcode.com/problems/longest-word-in-dictionary/). Har prefix bhi word hona chahiye. Tie pe lexicographic chhota.
+
+:::answer
+**Jawab:** pehle dictionary ka longest word `world` hai. Tie pe `ab` chhota hai, `ac` nahi.
+
+`w`, `wo`, `wor`, `worl`, `world` har prefix pehle aa chuka hai, lambai `5`. `a`, `ab`, `ac` mein `ab` pehle lambai `2` pakadta hai. `ac` utni hi lambai hai, replace nahi hota, lexicographic chhota `ab` rehta hai.
+
+```java Dsa21I5.java run
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+public class Dsa21I5 {
+    static String longest(String[] words) {
+        Arrays.sort(words);
+        Set<String> built = new HashSet<>();
+        String best = "";
+        for (String w : words) {
+            if (w.length() == 1 || built.contains(w.substring(0, w.length() - 1))) {
+                built.add(w);
+                if (w.length() > best.length()) best = w;
+            }
+        }
+        return best;
+    }
+    public static void main(String[] args) {
+        // every prefix must already be a word; equal length keeps the smaller one
+        System.out.println(longest(new String[]{"w", "wo", "wor", "worl", "world"}));
+        System.out.println(longest(new String[]{"a", "ab", "ac"}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+world
+ab
+```
+
+**Time and space:** Sort `O(n log n * L)`. Set `O(total letters)` space hai.
+
+**Edges:** Khali list pe best khali string. Ek letter khud answer hai. Prefix missing ho to lamba word reject ho jaata hai. Duplicate same word lambai nahi badalti.
+:::
+
 6. [Map Sum Pairs](https://leetcode.com/problems/map-sum-pairs/). Insert value `O(L)`. Prefix sum neeche ka walk, ya node pe running sum.
+
+:::answer
+**Jawab:** prefix `ap` ka sum `5` hai. `z` ka sum `0` hai.
+
+`apple` ki value `3` aakhri `e` pe hai. `app` ki value `2` teesre `p` pe hai. `ap` wala node khud `0` hai, neeche `2 + 3 = 5`. `z` root pe missing hai, walk `0` return karti hai.
+
+```java Dsa21I6.java run
+public class Dsa21I6 {
+    static class Node {
+        Node[] next = new Node[26];
+        int val;
+    }
+    static void insert(Node root, String word, int val) {
+        Node cur = root;
+        for (int i = 0; i < word.length(); i++) {
+            int c = word.charAt(i) - 'a';
+            if (cur.next[c] == null) cur.next[c] = new Node();
+            cur = cur.next[c];
+        }
+        cur.val = val;
+    }
+    static int sumBelow(Node n) {
+        if (n == null) return 0;
+        int s = n.val;
+        for (Node child : n.next) s += sumBelow(child);
+        return s;
+    }
+    static int sum(Node root, String prefix) {
+        Node cur = root;
+        for (int i = 0; i < prefix.length(); i++) {
+            int c = prefix.charAt(i) - 'a';
+            if (cur.next[c] == null) return 0;
+            cur = cur.next[c];
+        }
+        return sumBelow(cur);
+    }
+    public static void main(String[] args) {
+        // apple 3 plus app 2 is the sum under ap
+        Node root = new Node();
+        insert(root, "apple", 3);
+        insert(root, "app", 2);
+        System.out.println(sum(root, "ap"));
+        System.out.println(sum(root, "z"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+5
+0
+```
+
+**Time and space:** Insert `O(L)` time hai. Prefix sum neeche ke nodes jitna ho sakta hai. Space `O(total letters)`.
+
+**Edges:** Khali trie pe har prefix `0`. Prefix khud ek word ho to uski value bhi judti hai. Same word dobara insert ho to purani value overwrite honi chahiye, warna sum dugna ho jaata hai. Negative value sum ko ghataati hai.
+:::
+
 7. [Design Add and Search Words](https://leetcode.com/problems/design-add-and-search-words-data-structure/). Dot koi letter ho sakta hai. Worst `O(26^L)` jaisi branch. Normal word `O(L)`.
+
+:::answer
+**Jawab:** `pad` false hai, `bad` true hai, `.ad` true hai, `b..` true hai.
+
+`bad`, `dad`, `mad` insert hain. `p` root pe nahi hai. `bad` seedha end tak true hai. `.ad` pehla dot `b`, `d`, ya `m` try karta hai, `dad` ya `bad` mil jaata hai. `b..` `b` ke baad do koi bhi letters, `bad` fit ho jaata hai.
+
+```java Dsa21I7.java run
+public class Dsa21I7 {
+    static class Node {
+        Node[] next = new Node[26];
+        boolean end;
+    }
+    static void add(Node root, String word) {
+        Node cur = root;
+        for (int i = 0; i < word.length(); i++) {
+            int c = word.charAt(i) - 'a';
+            if (cur.next[c] == null) cur.next[c] = new Node();
+            cur = cur.next[c];
+        }
+        cur.end = true;
+    }
+    static boolean search(Node n, String word, int i) {
+        if (n == null) return false;
+        if (i == word.length()) return n.end;
+        char ch = word.charAt(i);
+        if (ch == '.') {
+            for (Node child : n.next) {
+                if (search(child, word, i + 1)) return true;
+            }
+            return false;
+        }
+        return search(n.next[ch - 'a'], word, i + 1);
+    }
+    public static void main(String[] args) {
+        // a dot tries every child; a normal letter is one step
+        Node root = new Node();
+        add(root, "bad");
+        add(root, "dad");
+        add(root, "mad");
+        System.out.println(search(root, "pad", 0));
+        System.out.println(search(root, "bad", 0));
+        System.out.println(search(root, ".ad", 0));
+        System.out.println(search(root, "b..", 0));
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+true
+true
+true
+```
+
+**Time and space:** Normal word `O(L)`. Dot wali branch worst `O(26^L)` jaisi hai. Nodes `O(total letters)` space.
+
+**Edges:** Khali search root ka end dekhti hai, yahan false. Ek dot length `1` pe koi ek-letter word ho to true. Duplicate add end ko true rehne deta hai. Missing normal letter false, crash nahi.
+:::
+
 ## Summary
 
 - **1. A tree of letters.** `TrieNode[] next = new TrieNode[26]` aur `boolean end`.
@@ -342,43 +730,356 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 1. `cat` aur `car` trie mein kaun sa hissa share karte hain, aur kaun se nodes pe `end` true hota hai?
 
 :::answer
-`cat`, `car`, `end` se shuru karo. Trie ek tree hai jisme har kadam ek letter hai. Jo words shuru mein same letters rakhte hain, woh tree mein wahi raasta share karte hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `cat` aur `car` `c` aur `a` share karte hain. `end` true `t` pe aur `r` pe hai, `c` aur `a` pe false.
+
+Dono words same `c` node aur same `a` node se guzarte hain. `t` sirf `cat` ka aakhri letter hai. `r` sirf `car` ka aakhri letter hai. Shared nodes pe end false rehta hai kyunki `c` aur `ca` words nahi hain.
+
+```java Dsa21Q1.java run
+public class Dsa21Q1 {
+    static class Node {
+        Node[] next = new Node[26];
+        boolean end;
+    }
+    static Node insert(Node root, String word) {
+        Node cur = root;
+        for (int i = 0; i < word.length(); i++) {
+            int c = word.charAt(i) - 'a';
+            if (cur.next[c] == null) cur.next[c] = new Node();
+            cur = cur.next[c];
+        }
+        cur.end = true;
+        return cur;
+    }
+    public static void main(String[] args) {
+        // c and a are shared; end is true only on t and on r
+        Node root = new Node();
+        insert(root, "cat");
+        Node r = insert(root, "car");
+        Node c = root.next['c' - 'a'];
+        Node a = c.next['a' - 'a'];
+        Node t = a.next['t' - 'a'];
+        System.out.println(c.end);
+        System.out.println(a.end);
+        System.out.println(t.end);
+        System.out.println(r.end);
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+false
+true
+true
+```
+
+**Time and space:** Do inserts `O(L)` time hain. Shared prefix nodes ek baar bante hain, space `O(total letters)`.
+
+**Edges:** Ek hi word ho to share nahi, end sirf aakhri letter pe. Khali word root pe end true kar dega. Duplicate `cat` doosri baar naya `t` nahi banata. `c` aur `a` ke beech koi aur letter ho to share toot jaata hai.
 :::
 
 2. `'c' - 'a'` index `2` kyun hai? `a` ka index kya hota hai?
 
 :::answer
-`'c' - 'a'`, `2`, `a` se shuru karo. Word ke har character pe index nikalta hai. Agar `cur.next[c]` null hai, naya node banao. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `'c' - 'a'` index `2` hai. `'a' - 'a'` index `0` hai.
+
+`a` slot `0`, `b` slot `1`, `c` slot `2`. Array `26` lambi hai, `c` teesra slot hai zero se ginoge to index `2`. `a` khud pehla slot hai, farak `0`.
+
+```java Dsa21Q2.java run
+public class Dsa21Q2 {
+    public static void main(String[] args) {
+        // 'a' is slot 0, so 'c' is two steps later
+        System.out.println('c' - 'a');
+        System.out.println('a' - 'a');
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+0
+```
+
+**Time and space:** Ek subtraction `O(1)` time aur `O(1)` space hai. Node `26` slots rakhti hai.
+
+**Edges:** `'a'` hamesha `0`. `'z'` `25`. Bada letter ya digit is `26` array se bahar jaa sakta hai. Khali string pe koi index nahi nikalta. Duplicate `c` same index `2` pe hi jaata hai.
 :::
 
 3. `search("ca")` false kyun hai jab `c` aur `a` dono nodes maujood hain?
 
 :::answer
-`search("ca")`, `c`, `a` se shuru karo. Beech ka false end mark baad mein kaam aata hai. Search poochega "kya yahan word khatam hua tha?" Prefix poochega "kya yahan tak nodes mile?" Dono sawal same walk se shuru hote hain aur aakhri line pe alag ho jaate hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `search("ca")` false hai kyunki `a` ka `end` false hai. Nodes maujood hone se word nahi ban jaata.
+
+Walk `c` milta hai, `a` milta hai, loop khatam. Return `cur.end` hai, jo false hai. `ca` kabhi insert nahi hua. `cat` aur `car` aage jaate hain, beech ka node prefix hai, poora word nahi.
+
+```java Dsa21Q3.java run
+public class Dsa21Q3 {
+    static class Node {
+        Node[] next = new Node[26];
+        boolean end;
+    }
+    static void insert(Node root, String word) {
+        Node cur = root;
+        for (int i = 0; i < word.length(); i++) {
+            int c = word.charAt(i) - 'a';
+            if (cur.next[c] == null) cur.next[c] = new Node();
+            cur = cur.next[c];
+        }
+        cur.end = true;
+    }
+    static boolean search(Node root, String word) {
+        Node cur = root;
+        for (int i = 0; i < word.length(); i++) {
+            int c = word.charAt(i) - 'a';
+            if (cur.next[c] == null) return false;
+            cur = cur.next[c];
+        }
+        return cur.end;
+    }
+    public static void main(String[] args) {
+        // the path exists, but the node for a is not a stored word
+        Node root = new Node();
+        insert(root, "cat");
+        insert(root, "car");
+        Node a = root.next['c' - 'a'].next['a' - 'a'];
+        System.out.println(search(root, "ca"));
+        System.out.println(a.end);
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+false
+```
+
+**Time and space:** Search `O(L)` time hai. Do words ka tree `O(L)` space hai shared prefix ke saath.
+
+**Edges:** `ca` insert ho jaaye to search true ho jaayega. Khali string root ka end dekhti hai, yahan false. Missing `z` node hi nahi, false, end tak jaati hi nahi. Duplicate `cat` `ca` ko word nahi banaata.
 :::
 
 4. `starts("ca")` true kyun hai, aur `starts("dog")` pehli file mein false kyun hai?
 
 :::answer
-`starts("ca")`, `starts("dog")` se shuru karo. Pehli file `ca` ko search mein false aur starts mein true dikhati hai. Doosri file usi `ca` ke neeche do words ki ginti karti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `starts("ca")` true hai kyunki `c` aur `a` ka path hai. `starts("dog")` false hai kyunki pehli file mein `d` root pe hai hi nahi.
+
+`starts` aakhri node ka `end` nahi dekhti. Path milte hi true. `dog` ka pehla letter `d` index `3` hai, woh slot null hai, pehle letter pe hi false.
+
+```java Dsa21Q4.java run
+public class Dsa21Q4 {
+    static class Node {
+        Node[] next = new Node[26];
+        boolean end;
+    }
+    static void insert(Node root, String word) {
+        Node cur = root;
+        for (int i = 0; i < word.length(); i++) {
+            int c = word.charAt(i) - 'a';
+            if (cur.next[c] == null) cur.next[c] = new Node();
+            cur = cur.next[c];
+        }
+        cur.end = true;
+    }
+    static boolean starts(Node root, String prefix) {
+        Node cur = root;
+        for (int i = 0; i < prefix.length(); i++) {
+            int c = prefix.charAt(i) - 'a';
+            if (cur.next[c] == null) return false;
+            cur = cur.next[c];
+        }
+        return true;
+    }
+    public static void main(String[] args) {
+        // startsWith ignores end; dog is missing at the first letter
+        Node root = new Node();
+        insert(root, "cat");
+        insert(root, "car");
+        System.out.println(starts(root, "ca"));
+        System.out.println(starts(root, "dog"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+false
+```
+
+**Time and space:** Prefix walk `O(L)` time hai. Tree `O(total letters)` space hai.
+
+**Edges:** Khali prefix true, walk zero kadam. Ek letter `c` true. `cat` bhi true, poora word prefix bhi hai. Duplicate insert `dog` ko nahi banata jab tak `dog` insert na ho.
 :::
 
 5. PrefixCount kin teen words ko insert karti hai? `ca`, `d`, aur `z` ki ginti kya hai?
 
 :::answer
-`ca`, `d`, `z` se shuru karo. Pehli file `ca` ko search mein false aur starts mein true dikhati hai. Doosri file usi `ca` ke neeche do words ki ginti karti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** teen words `cat`, `car`, aur `dog` hain. `ca` ki ginti `2` hai, `d` ki `1`, `z` ki `0`.
+
+`ca` ke neeche `t` aur `r` dono end true hain. `d` ke neeche sirf `dog` ka end hai. `z` ka slot null hai, count walk shuru hoti hi nahi.
+
+```java Dsa21Q5.java run
+public class Dsa21Q5 {
+    static class Node {
+        Node[] next = new Node[26];
+        boolean end;
+    }
+    static void insert(Node root, String word) {
+        Node cur = root;
+        for (int i = 0; i < word.length(); i++) {
+            int c = word.charAt(i) - 'a';
+            if (cur.next[c] == null) cur.next[c] = new Node();
+            cur = cur.next[c];
+        }
+        cur.end = true;
+    }
+    static int countEnds(Node n) {
+        if (n == null) return 0;
+        int c = n.end ? 1 : 0;
+        for (Node child : n.next) c += countEnds(child);
+        return c;
+    }
+    static int withPrefix(Node root, String prefix) {
+        Node cur = root;
+        for (int i = 0; i < prefix.length(); i++) {
+            int c = prefix.charAt(i) - 'a';
+            if (cur.next[c] == null) return 0;
+            cur = cur.next[c];
+        }
+        return countEnds(cur);
+    }
+    public static void main(String[] args) {
+        // cat, car, and dog; ca has two ends, d has one, z has none
+        Node root = new Node();
+        insert(root, "cat");
+        insert(root, "car");
+        insert(root, "dog");
+        System.out.println(withPrefix(root, "ca"));
+        System.out.println(withPrefix(root, "d"));
+        System.out.println(withPrefix(root, "z"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+1
+0
+```
+
+**Time and space:** Prefix tak `O(L)`, phir subtree jitni ginti. Space `O(total letters)`.
+
+**Edges:** Khali prefix teeno words gin legi, `3`. Ek word `cat` ho to `ca` ki ginti `1`. Duplicate `cat` doosri baar end pehle se true hai, ginti `2` nahi badalti. Missing prefix `0`.
 :::
 
 6. `countEnds` null node pe kya karti hai, aur `end == false` wale node pe shuruaat kis number se hoti hai?
 
 :::answer
-`countEnds`, `end == false` se shuru karo. Yahan se method `countEnds(cur)` call karti hai. Prefix khud ek word ho ya na ho, ginti us node se shuru hoti hai jo walk ke end pe hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** null node pe `countEnds` `0` return karti hai. `end == false` wala node ginti `0` se shuru karta hai.
+
+Null pe children hain hi nahi, recursion rukti hai. `end` false ho to apna hissa `0` hai, phir `26` children judte hain. `a` wala node `ca` pe yahi karta hai: shuru `0`, phir `t` se `1` aur `r` se `1`.
+
+```java Dsa21Q6.java run
+public class Dsa21Q6 {
+    static class Node {
+        Node[] next = new Node[26];
+        boolean end;
+    }
+    static int countEnds(Node n) {
+        if (n == null) return 0;
+        int c = n.end ? 1 : 0;
+        for (Node child : n.next) c += countEnds(child);
+        return c;
+    }
+    public static void main(String[] args) {
+        // null contributes nothing; a false end starts the total at 0
+        Node n = new Node();
+        System.out.println(countEnds(null));
+        System.out.println(n.end ? 1 : 0);
+    }
+}
+```
+
+**Expected output**
+
+```output
+0
+0
+```
+
+**Time and space:** Null check `O(1)`. Poora walk subtree jitna, worst `O(total letters)`. Stack depth tree ki height hai.
+
+**Edges:** Khali node jiske saare children null hon, count `0` agar end false hai, aur `1` agar end true hai. Ek child null ho to woh `0` jodta hai. Duplicate children nahi hote, slot ek hi hai. Negative count is method mein nahi banta.
 :::
 
 7. Agar word `ca` bhi insert ho jaye, to prefix `ca` ki ginti `2` se badal kar kya ho jaayegi, aur kyun?
 
 :::answer
-`ca`, `ca`, `2` se shuru karo. `countEnds` us node ko bhi ginti hai jispe aap khade ho, agar uska `end` true ho. Isi wajah se ek poora word, jo prefix ke barabar ho, count mein aata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** prefix `ca` ki ginti `2` se `3` ho jaati hai. Naya word khud `ca` hai.
+
+Pehle `a.end` false tha, neeche `cat` aur `car`, total `2`. `ca` insert hone pe wahi `a` node `end = true` ho jaata hai. Shuru ka `1` jud jaata hai, `1 + 1 + 1 = 3`: `ca`, `cat`, `car`.
+
+```java Dsa21Q7.java run
+public class Dsa21Q7 {
+    static class Node {
+        Node[] next = new Node[26];
+        boolean end;
+    }
+    static void insert(Node root, String word) {
+        Node cur = root;
+        for (int i = 0; i < word.length(); i++) {
+            int c = word.charAt(i) - 'a';
+            if (cur.next[c] == null) cur.next[c] = new Node();
+            cur = cur.next[c];
+        }
+        cur.end = true;
+    }
+    static int countEnds(Node n) {
+        if (n == null) return 0;
+        int c = n.end ? 1 : 0;
+        for (Node child : n.next) c += countEnds(child);
+        return c;
+    }
+    static int withPrefix(Node root, String prefix) {
+        Node cur = root;
+        for (int i = 0; i < prefix.length(); i++) {
+            int c = prefix.charAt(i) - 'a';
+            if (cur.next[c] == null) return 0;
+            cur = cur.next[c];
+        }
+        return countEnds(cur);
+    }
+    public static void main(String[] args) {
+        // inserting ca turns the shared node into a word, so 2 becomes 3
+        Node root = new Node();
+        insert(root, "cat");
+        insert(root, "car");
+        System.out.println(withPrefix(root, "ca"));
+        insert(root, "ca");
+        System.out.println(withPrefix(root, "ca"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+3
+```
+
+**Time and space:** Insert `O(L)`, count subtree jitni. Space naye node nahi badalte, `ca` pehle se maujood path hai.
+
+**Edges:** `ca` doosri baar insert ho to ginti `3` hi rehti hai, end pehle se true hai. Khali prefix pe `ca` bhi total mein aayega. `z` pe insert alag branch hai, `ca` ki ginti nahi badalti. Negative end hota hi nahi, boolean hai.
 :::
 
 ## Assignment

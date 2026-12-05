@@ -258,43 +258,287 @@ Autobox passes through this cache, because autobox is `valueOf`. `Integer a = 10
 1. Why can `int` not be `null`, and why can `Integer`? Which type is better for an empty age on a form?
 
 :::answer
-Start from `int`, `null`, `Integer`. It has no method, and it cannot be `null`. In many places Java wants an object: a collection, a generic type, and an API that keeps `null` to show "the value is missing." A wrapper class is the object form of that primitive. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `int` cannot be `null` because a primitive has no reference. It always holds some number. `Integer` is an object, so its reference can be `null`, which means there is no object. For an empty age on a form, `Integer` is the better type, because a blank and `0` are different facts.
+
+1. `int filled = 24` stores the number `24` in the variable. The print is `24`.
+2. `int zero = 0` is a real number too. The third line is `0`. That is different from "the user typed nothing".
+3. `Integer blank = null` points at no object. `blank == null` is true. The first line is `true`.
+4. `int blank = null` does not compile. A primitive has nowhere to keep null.
+5. A NULL database column is this same blank. Bring it home as `Integer`. A required age, one that always exists, can stay an `int`.
+
+Do not make `0` the language of a blank field.
+
+```java NullAgeAnswer.java run
+public class NullAgeAnswer {
+    public static void main(String[] args) {
+        // a blank form age fits in Integer; int must hold a number
+        Integer blank = null;
+        int filled = 24;
+        int zero = 0;
+        System.out.println(blank == null);
+        System.out.println(filled);
+        System.out.println(zero);
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+24
+0
+```
+
+**Edges:** One null `Integer` inside a list is one item, size `1`, and the value is null. An empty list has size `0`, and that list is a real object. Unboxing with `int value = blank` throws `NullPointerException` on null. If the code wants zero, write that choice: null becomes `0`, otherwise use the number.
 :::
 
 2. Why does `ArrayList<int>` not compile? If you want to keep a number in a list, what type will you write?
 
 :::answer
-Start from `ArrayList<int>`. Collections such as `ArrayList` hold objects. A primitive is not allowed inside a generic type. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `ArrayList<int>` does not compile because a type argument has to be a reference type. `int` is a primitive, not a class. To keep a number in a list, write `List<Integer>` or `ArrayList<Integer>`. On `add(24)` the compiler turns `24` into an `Integer`.
+
+1. `List<Integer> ages` is a promise: each value in this list is an `Integer`.
+2. `new ArrayList<>()` reads `Integer` from the left side through the diamond.
+3. `ages.add(24)` boxes the primitive `24` into an object and stores it at index `0`.
+4. `get(0)` returns that object. The print is `24`. The size is `1` because there was one add.
+5. Writing `ArrayList<int>` stops the compiler. It does not accept `<int>` as a type argument.
+
+The third line is an empty list. `isEmpty()` is true. A number shows up only after `add`.
+
+```java ListIntegerAnswer.java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class ListIntegerAnswer {
+    public static void main(String[] args) {
+        // a list stores Integer objects, not the primitive int
+        List<Integer> ages = new ArrayList<>();
+        ages.add(24);
+        System.out.println(ages.get(0));
+        System.out.println(ages.size());
+        System.out.println(new ArrayList<Integer>().isEmpty());
+    }
+}
+```
+
+**Expected output**
+
+```output
+24
+1
+true
+```
+
+**Edges:** A list can store null, because `Integer` can be null. Later, `int x = ages.get(i)` throws on that null. One number keeps the size at `1`. A second `add(24)` makes the size `2`, because a list keeps duplicates. A primitive array `int[]` is a different container. It is not this list.
 :::
 
 3. Which method does the compiler insert on `Integer boxed = age`? Which method on `int again = boxed`?
 
 :::answer
-Start from `Integer boxed = age`, `int again = boxed`. Autoboxing is the conversion in which the compiler turns a primitive into a wrapper. Unboxing is the reverse: from wrapper to primitive. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** On `Integer boxed = age` the compiler inserts `Integer.valueOf(age)`. That conversion is autoboxing: primitive to wrapper. On `int again = boxed` the compiler inserts `boxed.intValue()`. That conversion is unboxing: wrapper to primitive.
+
+`age` holds `24`.
+
+1. `int age = 24` is a primitive. The first line is `24`.
+2. `Integer.valueOf(24)` builds an object, under the cache rule. `boxed` holds that object.
+3. `boxed.intValue()` pulls the primitive `24` back out. The second line is `24`.
+4. `Integer shortForm = age` quietly does the same `valueOf`. The source never wrote the method name. The compiler did.
+5. `int shortAgain = shortForm` quietly does the same `intValue`. The third line is `24` again.
+
+The number survives. The change is the type, until the wrapper is null.
+
+```java BoxUnboxAnswer.java run
+public class BoxUnboxAnswer {
+    public static void main(String[] args) {
+        // the short assignments are valueOf and intValue
+        int age = 24;
+        Integer boxed = Integer.valueOf(age);
+        int again = boxed.intValue();
+        Integer shortForm = age;
+        int shortAgain = shortForm;
+        System.out.println(age);
+        System.out.println(again);
+        System.out.println(shortAgain);
+    }
+}
+```
+
+**Expected output**
+
+```output
+24
+24
+24
+```
+
+**Edges:** If `boxed` is null, `int again = boxed` throws `NullPointerException`, because `intValue` cannot be called on null. One value `24` can print twice, as it does above. `0` boxes too. `valueOf(0)` does not return null. A blank form and zero stay different.
 :::
 
 4. Why does `UnboxTrap` print `"null unbox"`? Does `String.valueOf(value)` run before that crash, or not?
 
 :::answer
-Start from `UnboxTrap`, `"null unbox"`, `String.valueOf(value)`. The program never reaches `String.valueOf(value)`. The catch catches `NullPointerException` and gives `result` the text `"null unbox"`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `UnboxTrap` prints `"null unbox"` because `int value = empty` tries to turn a null wrapper into a primitive and throws `NullPointerException`. `String.valueOf(value)` does not run before that crash. That line sits after `value` inside `try`, and control has already jumped to `catch`.
+
+1. `Integer empty = null` is a reference with no object.
+2. To the compiler, `int value = empty` is `empty.intValue()`.
+3. A method call on `null` is a `NullPointerException`. `value` is never set.
+4. `String.valueOf(value)` is skipped. The catch sets `result` to `"null unbox"`.
+5. The first printed line is that text.
+6. `Integer zero = 0` is a real object. `intValue()` returns `0` and `String.valueOf` does run. The second line is `0`.
+
+The crash is on the assignment, not on the print.
+
+```java NullUnboxAnswer.java run
+public class NullUnboxAnswer {
+    public static void main(String[] args) {
+        // unboxing null throws before String.valueOf can run
+        Integer empty = null;
+        String result;
+        try {
+            int value = empty;
+            result = String.valueOf(value);
+        } catch (NullPointerException ex) {
+            result = "null unbox";
+        }
+        System.out.println(result);
+        Integer zero = 0;
+        System.out.println(String.valueOf(zero.intValue()));
+    }
+}
+```
+
+**Expected output**
+
+```output
+null unbox
+0
+```
+
+**Edges:** An empty catch would be the wrong fix here, because then even `"null unbox"` would disappear. One item, `Integer.valueOf(24)`, unboxes to `24` with no throw. A null sitting in the middle of a list fails on this same line. Split an optional fee with `if (empty == null)` before the unbox.
 :::
 
 5. How is the return type of `parseInt` different from `valueOf`? What is built from `"24"` on each?
 
 :::answer
-Start from `parseInt`, `valueOf`, `"24"`. `FormAge` called `parseInt` on the string, then boxed through assignment. You could also have written `Integer.valueOf(typed)` and taken the object directly. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The return type of `parseInt` is the primitive `int`. The return type of `valueOf(String)` is an `Integer` object. On `"24"` both build the number `24`. The difference is the type, not the digits in the print.
+
+1. `"24"` is text. The first character is `2` and the second is `4`. Both are digits.
+2. `Integer.parseInt("24")` returns the `int` `24` directly. The first line is `24`.
+3. `Integer.valueOf("24")` parses and then boxes, returning an `Integer`. `intValue()` brings back `24`. The second line is `24`.
+4. A method that wants a primitive can take `parseInt` directly. A method that wants an object or a list can take `valueOf` directly.
+5. `"ab"` has no digits that form an int. `parseInt` throws `NumberFormatException`. The third line is `bad text`.
+
+`valueOf(int)` is a different overload. It does not parse. It boxes. The `String` overload is the one that parses.
+
+```java ParseVersusValueAnswer.java run
+public class ParseVersusValueAnswer {
+    public static void main(String[] args) {
+        // parseInt returns int; valueOf(String) returns Integer
+        int primitive = Integer.parseInt("24");
+        Integer object = Integer.valueOf("24");
+        System.out.println(primitive);
+        System.out.println(object.intValue());
+        try {
+            Integer.parseInt("ab");
+            System.out.println("parsed");
+        } catch (NumberFormatException ex) {
+            System.out.println("bad text");
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+24
+24
+bad text
+```
+
+**Edges:** An empty string `""` and `" 24"` with a space both fail inside `parseInt`. `"24.0"` fails too, because a point is not part of the integer format. One digit `"7"` becomes `7`. `valueOf("ab")` throws the same `NumberFormatException`, even though its return type is different.
 :::
 
 6. Why is `valueOf(127) == valueOf(127)` true, and why is `valueOf(200) == valueOf(200)` false?
 
 :::answer
-Start from `valueOf(127) == valueOf(127)`, `valueOf(200) == valueOf(200)`. Both lines use `==`, which looks at the reference on an `Integer`. 127 is the same object because of the cache. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `valueOf(127) == valueOf(127)` is true because `127` sits inside the cache and both calls return that one object. `valueOf(200) == valueOf(200)` is false because `200` sits outside the cache and the two calls can build two objects. On a wrapper, `==` looks at the reference.
+
+The promised cache runs from `-128` through `127`, and both ends are included.
+
+1. `127` is on the edge and still inside. Two `valueOf(127)` calls share the cached object. The first line is `true`.
+2. `200` is outside the promise. Two objects, two references. The second line is `false`.
+3. `equals` looks at the number. `200` and `200` match. The third line is `true`.
+4. `-128` is the inside edge. The fourth line is `true`.
+5. `128` is the first value past the promise. The fifth line is `false`.
+
+The last two lines of `FormAge` are the first two lines of this pair: true, then false.
+
+```java IntegerCacheAnswer.java run
+public class IntegerCacheAnswer {
+    public static void main(String[] args) {
+        // the promised cache is -128 through 127
+        System.out.println(Integer.valueOf(127) == Integer.valueOf(127));
+        System.out.println(Integer.valueOf(200) == Integer.valueOf(200));
+        System.out.println(Integer.valueOf(200).equals(Integer.valueOf(200)));
+        System.out.println(Integer.valueOf(-128) == Integer.valueOf(-128));
+        System.out.println(Integer.valueOf(128) == Integer.valueOf(128));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+false
+true
+true
+false
+```
+
+**Edges:** Some JDKs can stretch the cache past `127`. Do not trust that extra range. The promise is `-128` through `127`. One single `valueOf(200)` compared with itself by `==` is true, because both sides are the same reference. The question is two separate calls. `null == null` is true, and that check is not a number comparison.
 :::
 
 7. Two card amounts are `Integer` and both are 200. Why is comparing them with `==` a bad idea?
 
 :::answer
-Start from `Integer`, `==`. Abhishek, in payment code this trap does direct damage. Two `Integer` objects can both be 200, and `==` can say false. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Comparing two card amounts that are both `Integer` `200` with `==` is a bad idea because `==` looks at the reference. `200` is outside the cache, so two autoboxes can build two objects and `==` can be false even though the number matches. For the number, use `equals`, or unbox both sides to `int` and then use `==`.
+
+1. `Integer card = 200` is an autobox, which is `Integer.valueOf(200)` inside.
+2. `Integer other = 200` is a second call. A second object can appear.
+3. `card == other` is false. The first line is `false`. The amounts did not become different. The references did.
+4. `card.equals(other)` matches the number `200`. The second line is `true`.
+5. `intValue()` pulls a primitive from each side. On a primitive, `==` is the number. The third line is `true`.
+6. `127` is cached, so `==` returns true. The fourth line is `true`. That small value teaches the wrong habit. A production amount of `200` then breaks the habit.
+
+A payment amount is often past `127`. Do not teach `==` on that wrapper.
+
+```java EqualsAmountAnswer.java run
+public class EqualsAmountAnswer {
+    public static void main(String[] args) {
+        // 200 is outside the cache, so == can miss equal amounts
+        Integer card = 200;
+        Integer other = 200;
+        System.out.println(card == other);
+        System.out.println(card.equals(other));
+        System.out.println(card.intValue() == other.intValue());
+        System.out.println(Integer.valueOf(127) == Integer.valueOf(127));
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+true
+true
+true
+```
+
+**Edges:** If both variables hold one shared object, `==` becomes true because of identity, not because it suddenly reads the number. Do not call `equals` on a null amount. Check null first. One amount of `200` and another of `201` make `equals` false, and that false is the real number result. The cached `127` is not reliable proof for this question.
 :::
 
 ## Assignment

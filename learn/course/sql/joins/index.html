@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 5 of 15</p>
       <p class="lede">INNER, LEFT, RIGHT, FULL OUTER, CROSS, aur self join ka dry run.</p>
       <ul class="meta">
-        <li>22 min read</li>
+        <li>30 min read</li>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=join">join</a> <a class="tag" href="../../../search/?tag=left-join">left-join</a> <a class="tag" href="../../../search/?tag=inner-join">inner-join</a> <a class="tag" href="../../../search/?tag=null">null</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-inner-join">1. INNER JOIN</a><ol><li><a href="#hi-11-the-match-row-by-row">1.1 The match, row by row</a></li><li><a href="#hi-12-both-sides-must-exist">1.2 Both sides must exist</a></li></ol></li><li><a href="#hi-2-left-join-and-the-where-trap">2. LEFT JOIN and the WHERE trap</a><ol><li><a href="#hi-21-left-keeps-every-user">2.1 Left keeps every user</a></li><li><a href="#hi-22-where-after-the-left-join-deletes-the-pad">2.2 WHERE after the left join deletes the pad</a></li></ol></li><li><a href="#hi-3-right-join-and-full-outer-join">3. RIGHT JOIN and FULL OUTER JOIN</a><ol><li><a href="#hi-31-right-join-is-the-mirror">3.1 RIGHT JOIN is the mirror</a></li><li><a href="#hi-32-full-outer-and-the-null-name">3.2 FULL OUTER and the NULL name</a></li></ol></li><li><a href="#hi-4-self-join-cross-join-and-the-old-comma">4. Self join, CROSS JOIN, and the old comma</a><ol><li><a href="#hi-41-a-table-joined-to-itself">4.1 A table joined to itself</a></li><li><a href="#hi-42-cross-join-and-the-comma">4.2 CROSS JOIN and the comma</a></li></ol></li><li><a href="#hi-5-row-multiplication">5. Row multiplication</a><ol><li><a href="#hi-51-the-inner-count-is-3">5.1 The inner count is 3</a></li><li><a href="#hi-52-count-star-on-a-left-join-counts-the-pad">5.2 COUNT star on a left join counts the pad</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -331,19 +331,170 @@ SELECT a.id, COUNT(*) AS star_n, COUNT(b.id) AS child_n FROM a LEFT JOIN b ON a.
 <ul><li><strong>1. INNER JOIN.</strong> Inner ka matlab hai dono taraf maujood hon.</li><li><strong>2. LEFT JOIN and the WHERE trap.</strong> <code>LEFT JOIN</code> left table ki har row rakhta hai.</li><li><strong>3. RIGHT JOIN and FULL OUTER JOIN.</strong> <code>RIGHT JOIN</code> right table ki har row rakhta hai.</li><li><strong>4. Self join, CROSS JOIN, and the old comma.</strong> Self join ka matlab hai ek hi table ko ek query mein do baar use karna.</li><li><strong>5. Row multiplication.</strong> Table <code>b</code> mein teen rows hain, teeno ka <code>aid</code> 1 hai.</li><li>inner sirf match rakhta hai. Left unmatched left row ko NULL pad deta hai. <code>WHERE</code> us pad ko kaat kar left ko inner bana deta hai. Full outer NULL naam ko SQLite pehle sort karta hai. One-to-many <code>COUNT(*)</code> children ginnta hai.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Inner result mein Asha do baar kyun hai? Rahul, Neha, aur order 12 kyun gayab hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. <code>INNER JOIN</code> Rahul, Neha, aur order 12 ko kyun giraata hai, aur Asha do baar kyun aati hai? <code>LEFT JOIN</code> unmatched user ko NULL order id ke saath kyun rakhta hai, aur <code>WHERE</code> us NULL ko kaat kar use inner join kyun bana deta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Inner result mein Asha do baar hai, order <code>10</code> aur <code>11</code> ke saath. Rahul aur Neha gayab hain kyunki unka koi order nahi. Order <code>12</code> gayab hai kyunki uid <code>4</code> kisi user se nahi milta.</p>
+<ol><li>Inner join sirf un pairs ko rakhta hai jahan <code>u.id = o.uid</code> true ho. Join ka matlab hai do tables ki rows ko condition pe jodna.</li><li>Asha ki id <code>1</code> hai. Order <code>10</code> Dosa aur order <code>11</code> Chai dono uid <code>1</code> pe hain. Ek user, do orders, isliye Asha ki do lines hain.</li><li>Rahul id <code>2</code> aur Neha id <code>3</code> ke liye koi order nahi. Unke paas pair nahi banta, isliye inner join unhe chhod deta hai.</li><li>Order <code>12</code> ki uid <code>4</code> hai. User table mein id <code>4</code> nahi. Bina user ke pair nahi, isliye Idli is result mein nahi.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE usr (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, item TEXT NOT NULL);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 'Dosa'), (11, 1, 'Chai'), (12, 4, 'Idli');
+SELECT u.name, o.id, o.item
+FROM usr u
+INNER JOIN ord o ON u.id = o.uid
+ORDER BY o.id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name|id|item
+Asha|10|Dosa
+Asha|11|Chai</code></pre></figure>
+<p><strong>Edges:</strong> Khali <code>ord</code> pe inner join sirf header deta hai, chahe users hon. Dono tables khali hon to bhi sirf header. NULL uid kisi id se true match nahi karta, kyunki <code>NULL = 1</code> unknown hai. Do orders ek hi user pe hon to user do baar aata hai. Yeh duplicate key nahi, do alag order rows hain. Primary key <code>id</code> hai. Primary key woh column hai jo row ko pehchanta hai.</p></div></details>
 <ol start="2"><li>Left join Rahul aur Neha ko kis value ke saath rakhta hai? Order 12 us result mein kyun nahi hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. <code>INNER JOIN</code> Rahul, Neha, aur order 12 ko kyun giraata hai, aur Asha do baar kyun aati hai? <code>LEFT JOIN</code> unmatched user ko NULL order id ke saath kyun rakhta hai, aur <code>WHERE</code> us NULL ko kaat kar use inner join kyun bana deta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Left join Rahul aur Neha ko order id NULL ke saath rakhta hai. Order <code>12</code> is result mein nahi hai, kyunki left join daayein table ki beqayda row ko chhod deta hai.</p>
+<ol><li>Left join baayein table ki har row rakhta hai. Join ka matlab hai rows ko condition pe jodna. Match na ho to daayein side NULL se bharti hai. NULL ka matlab hai wahan koi order nahi.</li><li>Asha ke do match hain, <code>10</code> aur <code>11</code>. Rahul aur Neha ka match nahi, isliye unki lines <code>Rahul|NULL</code> aur <code>Neha|NULL</code> hain.</li><li>Order <code>12</code> user <code>4</code> maangta hai. User table mein <code>4</code> nahi. Left side <code>usr</code> hai, isliye beqayda order result mein nahi aata.</li><li><code>ORDER BY u.name, o.id</code> naam se lagata hai. NULL id Asha ki real ids ke saath nahi judti, kyunki Asha ki lines alag hain.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE usr (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, item TEXT NOT NULL);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 'Dosa'), (11, 1, 'Chai'), (12, 4, 'Idli');
+SELECT u.name, o.id
+FROM usr u
+LEFT JOIN ord o ON u.id = o.uid
+ORDER BY u.name, o.id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name|id
+Asha|10
+Asha|11
+Neha|NULL
+Rahul|NULL</code></pre></figure>
+<p><strong>Edges:</strong> Khali user table sirf header deti hai. Khali order table har user ko NULL order ke saath rakhti hai. Inner join in NULL lines ko hata deta hai. Right side ki extra row tab aati hai jab join ki direction order se user ki taraf ho, left ki taraf nahi.</p></div></details>
 <ol start="3"><li><code>WHERE o.id IS NOT NULL</code> left join ke baad kya mita deta hai? <code>ON</code> mein <code>item = 'Dosa'</code> Neha ko kyun rakhta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>WHERE o.id IS NOT NULL</code>, <code>ON</code>, <code>item = 'Dosa'</code> se shuru karo. <code>INNER JOIN</code> Rahul, Neha, aur order 12 ko kyun giraata hai, aur Asha do baar kyun aati hai? <code>LEFT JOIN</code> unmatched user ko NULL order id ke saath kyun rakhta hai, aur <code>WHERE</code> us NULL ko kaat kar use inner join kyun bana deta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>WHERE o.id IS NOT NULL</code> left join ke baad Rahul aur Neha ki NULL lines mita deta hai. Sirf Asha ke order <code>10</code> aur <code>11</code> rehte hain. <code>ON</code> mein <code>item = 'Dosa'</code> Neha ko rakhta hai, kyunki filter match chunta hai, user ko nahi giraata.</p>
+<ol><li>Pehli query left join ke baad <code>WHERE o.id IS NOT NULL</code> lagati hai. NULL ka matlab hai match nahi mila. <code>IS NOT NULL</code> un bhari hui lines ko hata deta hai. Bacha hua result inner join jaisa hai.</li><li>Asha ki dono orders ki id maujood hai, isliye <code>10</code> aur <code>11</code> rehte hain. Rahul aur Neha ki id NULL thi, isliye woh gayab hain.</li><li>Doosri query ki condition <code>ON</code> mein hai: user match kare aur item Dosa ho. Neha ka koi Dosa nahi, lekin left join us user ko chhodta nahi. Line <code>Neha|NULL</code> rehti hai.</li><li><code>ON</code> yeh batata hai kaun sa order judna chahiye. <code>WHERE</code> judne ke baad poori line ko test karta hai. <code>WHERE o.item = 'Dosa'</code> NULL item ko unknown maanta hai aur Neha ko gira deta.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE usr (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, item TEXT NOT NULL);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 'Dosa'), (11, 1, 'Chai'), (12, 4, 'Idli');
+SELECT u.name, o.id
+FROM usr u
+LEFT JOIN ord o ON u.id = o.uid
+WHERE o.id IS NOT NULL
+ORDER BY u.name, o.id;
+SELECT u.name, o.id
+FROM usr u
+LEFT JOIN ord o ON u.id = o.uid AND o.item = 'Dosa'
+ORDER BY u.name, o.id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name|id
+Asha|10
+Asha|11
+
+name|id
+Asha|10
+Neha|NULL
+Rahul|NULL</code></pre></figure>
+<p><strong>Edges:</strong> Khali order table pe pehli query sirf header deti hai, kyunki har id NULL hogi. Doosri query har user ko NULL ke saath rakhti hai. Asha ki Chai <code>ON</code> wale Dosa filter mein nahi aati, Dosa wali line rehti hai. Order <code>12</code> dono results se bahar hai, kyunki uid <code>4</code> kisi user se nahi milta.</p></div></details>
 <ol start="4"><li>Is sample mein right join left join jaisa kyun hai? Full outer ki pehli line <code>NULL|12</code> kyun hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>NULL|12</code> se shuru karo. <code>INNER JOIN</code> Rahul, Neha, aur order 12 ko kyun giraata hai, aur Asha do baar kyun aati hai? <code>LEFT JOIN</code> unmatched user ko NULL order id ke saath kyun rakhta hai, aur <code>WHERE</code> us NULL ko kaat kar use inner join kyun bana deta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Is sample mein right join left join jaisa hai, kyunki <code>ord RIGHT JOIN usr</code> har user ko rakhta hai aur beqayda order ko nahi. Full outer ki pehli data line <code>NULL|12</code> hai, kyunki order <code>12</code> ka koi user nahi aur NULL naam sort mein pehle aata hai.</p>
+<ol><li>Right join daayein table ki har row rakhta hai. Yahan daayein table <code>usr</code> hai. Yeh wahi users hain jo <code>usr LEFT JOIN ord</code> rakhta. Is data pe lines same hain: Asha <code>10</code>, Asha <code>11</code>, Neha NULL, Rahul NULL.</li><li>Order <code>12</code> right join mein bhi nahi hai. Daayein side users hai, beqayda order us side pe nahi.</li><li>Full outer join dono taraf ki beqayda rows rakhta hai. Order <code>12</code> ka naam NULL hai. NULL ka matlab hai user nahi mila.</li><li><code>ORDER BY u.name</code> SQLite mein NULL ko chhota maanta hai, isliye <code>NULL|12</code> pehli data line hai. Uske baad Asha, Neha, aur Rahul.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE usr (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, item TEXT NOT NULL);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 'Dosa'), (11, 1, 'Chai'), (12, 4, 'Idli');
+SELECT u.name, o.id
+FROM usr u
+LEFT JOIN ord o ON u.id = o.uid
+ORDER BY u.name, o.id;
+SELECT u.name, o.id
+FROM ord o
+RIGHT JOIN usr u ON u.id = o.uid
+ORDER BY u.name, o.id;
+SELECT u.name, o.id
+FROM usr u
+FULL OUTER JOIN ord o ON u.id = o.uid
+ORDER BY u.name, o.id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name|id
+Asha|10
+Asha|11
+Neha|NULL
+Rahul|NULL
+
+name|id
+Asha|10
+Asha|11
+Neha|NULL
+Rahul|NULL
+
+name|id
+NULL|12
+Asha|10
+Asha|11
+Neha|NULL
+Rahul|NULL</code></pre></figure>
+<p><strong>Edges:</strong> Khali user table pe full outer sirf order <code>12</code> jaisi rows rakhta, naam NULL ke saath. Dono tables khali hon to sirf header. Right aur left tab alag dikhte hain jab daayein table mein aisi row ho jo baayein se match na kare. Is sample mein aisi user row nahi, aisi order row hai, isliye direction matter karti hai.</p></div></details>
 <ol start="5"><li>Self join mein Asha ka boss NULL kyun hai? Kabir ka boss Rahul kyun hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. <code>INNER JOIN</code> Rahul, Neha, aur order 12 ko kyun giraata hai, aur Asha do baar kyun aati hai? <code>LEFT JOIN</code> unmatched user ko NULL order id ke saath kyun rakhta hai, aur <code>WHERE</code> us NULL ko kaat kar use inner join kyun bana deta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Asha ka boss NULL hai, kyunki <code>boss_id</code> NULL hai. Kabir ka boss Rahul hai, kyunki Kabir ka <code>boss_id</code> <code>2</code> hai aur id <code>2</code> Rahul hai.</p>
+<ol><li>Self join ka matlab hai table ka apne aap se join. Join rows ko condition pe jodata hai. Yahan <code>e</code> employee hai aur <code>b</code> boss hai, dono <code>emp</code> hi hain.</li><li>Left join har employee rakhta hai. Asha ki <code>boss_id</code> NULL hai. NULL kisi id se true match nahi karta, isliye boss ka naam NULL hai.</li><li>Rahul aur Neha ka <code>boss_id</code> <code>1</code> hai. Id <code>1</code> Asha hai, isliye unka boss Asha hai.</li><li>Kabir ka <code>boss_id</code> <code>2</code> hai. Id <code>2</code> Rahul hai, isliye boss Rahul hai. Chain Asha, phir Rahul, phir Kabir hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE emp (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  boss_id INT
+);
+INSERT INTO emp VALUES (1, 'Asha', NULL), (2, 'Rahul', 1), (3, 'Neha', 1), (4, 'Kabir', 2);
+SELECT e.name AS emp, b.name AS boss
+FROM emp e
+LEFT JOIN emp b ON e.boss_id = b.id
+ORDER BY e.id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>emp|boss
+Asha|NULL
+Rahul|Asha
+Neha|Asha
+Kabir|Rahul</code></pre></figure>
+<p><strong>Edges:</strong> Khali table sirf header deti hai. <code>boss_id</code> <code>9</code> ho aur id <code>9</code> na ho to boss NULL dikhta hai, jaise koi boss hi na ho. Inner join Asha ko gira deta hai, kyunki NULL match nahi. Aapka boss aap hi ho to naam dono columns mein wahi aata hai. Cycle, Asha ka boss Kabir aur Kabir ka boss Asha, is query ko loop mein nahi daalti. Yeh sirf seedhi lines hain.</p></div></details>
 <ol start="6"><li><code>CROSS JOIN</code> 9 kyun hai? Comma <code>FROM usr, ord</code> bina <code>WHERE</code> ke wahi 9 kyun hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>CROSS JOIN</code>, <code>FROM usr, ord</code>, <code>WHERE</code> se shuru karo. <code>FROM usr, ord</code> bina <code>WHERE</code> ke cross join hai. <code>WHERE u.id = o.uid</code> jod do to woh inner jaisa ho jaata hai: sirf Asha ki do rows, order 12 bahar. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>CROSS JOIN</code> <code>9</code> hai, kyunki <code>3</code> users aur <code>3</code> orders ki har jodi banti hai. Comma <code>FROM usr, ord</code> bina <code>WHERE</code> ke wahi <code>9</code> hai, kyunki woh bhi cartesian product hai.</p>
+<ol><li>Cross join har baayein row ko har daayein row se jodta hai. Join yahan condition nahi maangta. <code>3 * 3 = 9</code>.</li><li>Purana comma syntax <code>FROM usr, ord</code> bhi har row ko har row se jodta hai, jab tak <code>WHERE</code> na kahe. Doosri ginnti bhi <code>9</code> hai.</li><li>Teesri query <code>WHERE u.id = o.uid</code> lagati hai. Ab sirf asli pairs rehte hain: Asha <code>10</code> aur Asha <code>11</code>. Rahul, Neha, aur order <code>12</code> girte hain.</li><li>Bina <code>WHERE</code> ka comma aksar bhool hoti hai. Cross join wahi hisaab khul kar likhta hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE usr (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, item TEXT NOT NULL);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 'Dosa'), (11, 1, 'Chai'), (12, 4, 'Idli');
+SELECT COUNT(*) AS cross_n FROM usr CROSS JOIN ord;
+SELECT COUNT(*) AS comma_n FROM usr, ord;
+SELECT u.name, o.id FROM usr u, ord o WHERE u.id = o.uid ORDER BY o.id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>cross_n
+9
+
+comma_n
+9
+
+name|id
+Asha|10
+Asha|11</code></pre></figure>
+<p><strong>Edges:</strong> Ek table khali ho to product <code>0</code> hai. Ek hi row ho to product doosri table ki ginnti ke barabar hai. <code>WHERE</code> jo kisi row pe true na ho, comma join ko sirf header tak le aata hai. Do columns same naam ke hon to <code>id</code> ambiguous error deta hai, isliye <code>u.id</code> aur <code>o.id</code> likhe gaye.</p></div></details>
 <ol start="7"><li>Inner count mein id 2 kyun gayab hai aur id 1 ka <code>n</code> 3 kyun hai? Left pe <code>COUNT(*)</code> id 2 ko 1 kyun dikhata hai jab <code>COUNT(b.id)</code> 0 hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>n</code>, <code>COUNT(*)</code>, <code>COUNT(b.id)</code> se shuru karo. <a href="../aggregation-groupby/">Aggregation &amp; GROUP BY</a> yaad dilati hai: <code>COUNT(*)</code> rows ginnta hai, <code>COUNT(column)</code> NULL chhodta hai. Join ke baad wahi farak pad aur asli child mein hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Inner count mein id <code>2</code> gayab hai aur id <code>1</code> ka <code>n</code> <code>3</code> hai. Left pe id <code>2</code> ka <code>COUNT(*)</code> <code>1</code> hai, kyunki NULL-padded row ginnti mein aa jaati hai, jabki <code>COUNT(b.id)</code> <code>0</code> hai.</p>
+<ol><li>Table <code>a</code> mein id <code>1</code> aur <code>2</code> hain. Table <code>b</code> ki teen rows aid <code>1</code> pe hain. Id <code>2</code> ka koi child nahi.</li><li>Inner join sirf match rakhta hai. Id <code>2</code> ka pair nahi, isliye woh group hi nahi banta. Id <code>1</code> ki teen children hain, isliye <code>n</code> <code>3</code> hai.</li><li>Left join id <code>2</code> ko rakhta hai aur <code>b</code> ki side NULL se bharta hai. <code>COUNT(*)</code> us padded row ko ek row maanta hai, isliye <code>star_n</code> <code>1</code> hai.</li><li><code>COUNT(b.id)</code> NULL ko chhodta hai. NULL ka matlab hai child nahi. Id <code>2</code> ka <code>child_n</code> <code>0</code> hai. Id <code>1</code> pe teen real ids hain, isliye <code>child_n</code> <code>3</code> hai. Bachche ginne hon to <code>COUNT(*)</code> left join pe jhooth bol sakta hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE a (id INT PRIMARY KEY);
+CREATE TABLE b (id INT PRIMARY KEY, aid INT);
+INSERT INTO a VALUES (1), (2);
+INSERT INTO b VALUES (10, 1), (11, 1), (12, 1);
+SELECT a.id, COUNT(*) AS n
+FROM a
+JOIN b ON a.id = b.aid
+GROUP BY a.id
+ORDER BY a.id;
+SELECT a.id, COUNT(*) AS star_n, COUNT(b.id) AS child_n
+FROM a
+LEFT JOIN b ON a.id = b.aid
+GROUP BY a.id
+ORDER BY a.id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|n
+1|3
+
+id|star_n|child_n
+1|3|3
+2|1|0</code></pre></figure>
+<p><strong>Edges:</strong> Khali <code>b</code> pe inner query sirf header deti hai. Left query har parent ko <code>star_n</code> <code>1</code> aur <code>child_n</code> <code>0</code> deti hai. Khali <code>a</code> dono queries pe sirf header deti hai. <code>b.id</code> NULL na ho aur koi row na ho, to left pad phir bhi ek NULL row banata hai. <code>COUNT(b.aid)</code> bhi <code>0</code> hota agar aid NULL ho.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>JoinStory.java</code> likho. Users Asha, Neha, Rahul socho. Orders 10 aur 11 sirf Asha ke hain. Pehle <code>inner</code> print karo, phir <code>Asha</code> do baar, kyunki do matching orders hain. Phir <code>left</code> print karo, phir <code>Asha|10</code>, <code>Asha|11</code>, <code>Neha|NULL</code>, <code>Rahul|NULL</code>. Public class ka naam file jaisa rakho. Yeh arrays aur prints hain. Yeh database engine nahi hai. SQL wala left result khud chala ke NULL pads mila lo.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>inner
@@ -375,7 +526,7 @@ Rahul|NULL</code></pre></figure>
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 5 of 15</p>
       <p class="lede">A dry run of INNER, LEFT, RIGHT, FULL OUTER, CROSS, and self joins.</p>
       <ul class="meta">
-        <li>22 min read</li>
+        <li>30 min read</li>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=join">join</a> <a class="tag" href="../../../search/?tag=left-join">left-join</a> <a class="tag" href="../../../search/?tag=inner-join">inner-join</a> <a class="tag" href="../../../search/?tag=null">null</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-inner-join">1. INNER JOIN</a><ol><li><a href="#en-11-the-match-row-by-row">1.1 The match, row by row</a></li><li><a href="#en-12-both-sides-must-exist">1.2 Both sides must exist</a></li></ol></li><li><a href="#en-2-left-join-and-the-where-trap">2. LEFT JOIN and the WHERE trap</a><ol><li><a href="#en-21-left-keeps-every-user">2.1 Left keeps every user</a></li><li><a href="#en-22-where-after-the-left-join-deletes-the-pad">2.2 WHERE after the left join deletes the pad</a></li></ol></li><li><a href="#en-3-right-join-and-full-outer-join">3. RIGHT JOIN and FULL OUTER JOIN</a><ol><li><a href="#en-31-right-join-is-the-mirror">3.1 RIGHT JOIN is the mirror</a></li><li><a href="#en-32-full-outer-and-the-null-name">3.2 FULL OUTER and the NULL name</a></li></ol></li><li><a href="#en-4-self-join-cross-join-and-the-old-comma">4. Self join, CROSS JOIN, and the old comma</a><ol><li><a href="#en-41-a-table-joined-to-itself">4.1 A table joined to itself</a></li><li><a href="#en-42-cross-join-and-the-comma">4.2 CROSS JOIN and the comma</a></li></ol></li><li><a href="#en-5-row-multiplication">5. Row multiplication</a><ol><li><a href="#en-51-the-inner-count-is-3">5.1 The inner count is 3</a></li><li><a href="#en-52-count-star-on-a-left-join-counts-the-pad">5.2 COUNT star on a left join counts the pad</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -635,19 +786,170 @@ SELECT a.id, COUNT(*) AS star_n, COUNT(b.id) AS child_n FROM a LEFT JOIN b ON a.
 <ul><li><strong>1. INNER JOIN.</strong> <code>ON u.id = o.uid</code> means the user's id equals the order's <code>uid</code>.</li><li><strong>2. LEFT JOIN and the WHERE trap.</strong> <code>LEFT JOIN</code> keeps every row of the left table.</li><li><strong>3. RIGHT JOIN and FULL OUTER JOIN.</strong> <code>RIGHT JOIN</code> keeps every row of the right table.</li><li><strong>4. Self join, CROSS JOIN, and the old comma.</strong> A self join means using one table twice in one query.</li><li><strong>5. Row multiplication.</strong> Table <code>b</code> holds three rows, and each has <code>aid</code> 1.</li><li>inner keeps only matches. Left gives an unmatched left row a NULL pad. <code>WHERE</code> cuts that pad and turns left into inner. SQLite sorts a full-outer NULL name first. A one-to-many <code>COUNT(*)</code> counts children.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>Why does Asha appear twice in the inner result? Why are Rahul, Neha, and order 12 absent?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. Why does <code>INNER JOIN</code> drop Rahul, Neha, and order 12, and why does Asha appear twice? Why does <code>LEFT JOIN</code> keep an unmatched user with a NULL order id, and why does <code>WHERE</code> cut that NULL and turn the join into an inner join? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Asha appears twice in the inner result, with orders <code>10</code> and <code>11</code>. Rahul and Neha are missing because they have no order. Order <code>12</code> is missing because uid <code>4</code> matches no user.</p>
+<ol><li>An inner join keeps only pairs where <code>u.id = o.uid</code> is true. A join pairs rows from two tables when a condition is true.</li><li>Asha's id is <code>1</code>. Order <code>10</code> Dosa and order <code>11</code> Chai both use uid <code>1</code>. One user and two orders produce two lines for Asha.</li><li>Rahul is id <code>2</code> and Neha is id <code>3</code>. No order uses those ids. No pair is formed, so the inner join leaves them out.</li><li>Order <code>12</code> has uid <code>4</code>. The user table has no id <code>4</code>. There is no pair without a user, so Idli is absent from this result.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE usr (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, item TEXT NOT NULL);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 'Dosa'), (11, 1, 'Chai'), (12, 4, 'Idli');
+SELECT u.name, o.id, o.item
+FROM usr u
+INNER JOIN ord o ON u.id = o.uid
+ORDER BY o.id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name|id|item
+Asha|10|Dosa
+Asha|11|Chai</code></pre></figure>
+<p><strong>Edges:</strong> An empty <code>ord</code> makes the inner join print only a header, even when users exist. Two empty tables also print only a header. A NULL uid does not truly match any id, because <code>NULL = 1</code> is unknown. Two orders for one user print that user twice. That is not a duplicate key. Those are two different order rows. The primary key is <code>id</code>. A primary key is the column that identifies a row.</p></div></details>
 <ol start="2"><li>With what value does the left join keep Rahul and Neha? Why is order 12 absent from that result?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. Why does <code>INNER JOIN</code> drop Rahul, Neha, and order 12, and why does Asha appear twice? Why does <code>LEFT JOIN</code> keep an unmatched user with a NULL order id, and why does <code>WHERE</code> cut that NULL and turn the join into an inner join? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The left join keeps Rahul and Neha with a NULL order id. Order <code>12</code> is not in this result, because a left join drops an unmatched row from the right table.</p>
+<ol><li>A left join keeps every row of the left table. A join pairs rows when a condition is true. When there is no match, the right side is filled with NULL. NULL means no order is there.</li><li>Asha has two matches, <code>10</code> and <code>11</code>. Rahul and Neha have none, so their lines are <code>Rahul|NULL</code> and <code>Neha|NULL</code>.</li><li>Order <code>12</code> asks for user <code>4</code>. The user table has no <code>4</code>. The left side is <code>usr</code>, so the unmatched order does not appear.</li><li><code>ORDER BY u.name, o.id</code> sorts by name. The NULL ids are not mixed into Asha's real ids, because Asha's lines are separate.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE usr (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, item TEXT NOT NULL);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 'Dosa'), (11, 1, 'Chai'), (12, 4, 'Idli');
+SELECT u.name, o.id
+FROM usr u
+LEFT JOIN ord o ON u.id = o.uid
+ORDER BY u.name, o.id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name|id
+Asha|10
+Asha|11
+Neha|NULL
+Rahul|NULL</code></pre></figure>
+<p><strong>Edges:</strong> An empty user table prints only a header. An empty order table keeps every user with a NULL order. An inner join removes those NULL lines. An extra row from the right side appears when the join direction runs from orders toward users, not in this left direction.</p></div></details>
 <ol start="3"><li>What does <code>WHERE o.id IS NOT NULL</code> erase after a left join? Why does <code>item = 'Dosa'</code> inside <code>ON</code> keep Neha?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>WHERE o.id IS NOT NULL</code>, <code>item = 'Dosa'</code>, <code>ON</code>. Why does <code>INNER JOIN</code> drop Rahul, Neha, and order 12, and why does Asha appear twice? Why does <code>LEFT JOIN</code> keep an unmatched user with a NULL order id, and why does <code>WHERE</code> cut that NULL and turn the join into an inner join? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>WHERE o.id IS NOT NULL</code> after the left join removes Rahul's and Neha's NULL lines. Only Asha's orders <code>10</code> and <code>11</code> remain. <code>item = 'Dosa'</code> inside <code>ON</code> keeps Neha, because that filter chooses the match and does not drop the user.</p>
+<ol><li>The first query applies <code>WHERE o.id IS NOT NULL</code> after the left join. NULL means no match was found. <code>IS NOT NULL</code> removes the padded lines. What remains looks like an inner join.</li><li>Both of Asha's orders have an id, so <code>10</code> and <code>11</code> stay. Rahul's and Neha's ids were NULL, so those lines are gone.</li><li>The second query puts the condition in <code>ON</code>: the user matches and the item is Dosa. Neha has no Dosa, and the left join still does not drop that user. The line <code>Neha|NULL</code> stays.</li><li><code>ON</code> says which order may attach. <code>WHERE</code> tests the whole line after the attach. <code>WHERE o.item = 'Dosa'</code> treats a NULL item as unknown and drops Neha.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE usr (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, item TEXT NOT NULL);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 'Dosa'), (11, 1, 'Chai'), (12, 4, 'Idli');
+SELECT u.name, o.id
+FROM usr u
+LEFT JOIN ord o ON u.id = o.uid
+WHERE o.id IS NOT NULL
+ORDER BY u.name, o.id;
+SELECT u.name, o.id
+FROM usr u
+LEFT JOIN ord o ON u.id = o.uid AND o.item = 'Dosa'
+ORDER BY u.name, o.id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name|id
+Asha|10
+Asha|11
+
+name|id
+Asha|10
+Neha|NULL
+Rahul|NULL</code></pre></figure>
+<p><strong>Edges:</strong> An empty order table makes the first query print only a header, because every id would be NULL. The second query keeps every user with NULL. Asha's Chai does not pass the Dosa test in <code>ON</code>, and the Dosa line stays. Order <code>12</code> is outside both results, because uid <code>4</code> matches no user.</p></div></details>
 <ol start="4"><li>Why does the right join match the left join in this sample? Why is the first full-outer line <code>NULL|12</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>NULL|12</code>. The third is left plus <code>WHERE o.id IS NOT NULL</code>, which cuts the pads and matches an inner join. The fourth is right, which matches the second set in this sample. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> In this sample the right join matches the left join, because <code>ord RIGHT JOIN usr</code> keeps every user and does not keep the unmatched order. The first data line of the full outer join is <code>NULL|12</code>, because order <code>12</code> has no user and a NULL name sorts first.</p>
+<ol><li>A right join keeps every row of the right table. The right table here is <code>usr</code>. Those are the same users a <code>usr LEFT JOIN ord</code> would keep. On this data the lines match: Asha <code>10</code>, Asha <code>11</code>, Neha NULL, Rahul NULL.</li><li>Order <code>12</code> is still absent from the right join. The right side is the users, and the unmatched order is not on that side.</li><li>A full outer join keeps unmatched rows from both sides. Order <code>12</code> has a NULL name. NULL means no user was found.</li><li><code>ORDER BY u.name</code> treats NULL as smaller in SQLite, so <code>NULL|12</code> is the first data line. Asha, Neha, and Rahul follow.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE usr (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, item TEXT NOT NULL);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 'Dosa'), (11, 1, 'Chai'), (12, 4, 'Idli');
+SELECT u.name, o.id
+FROM usr u
+LEFT JOIN ord o ON u.id = o.uid
+ORDER BY u.name, o.id;
+SELECT u.name, o.id
+FROM ord o
+RIGHT JOIN usr u ON u.id = o.uid
+ORDER BY u.name, o.id;
+SELECT u.name, o.id
+FROM usr u
+FULL OUTER JOIN ord o ON u.id = o.uid
+ORDER BY u.name, o.id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name|id
+Asha|10
+Asha|11
+Neha|NULL
+Rahul|NULL
+
+name|id
+Asha|10
+Asha|11
+Neha|NULL
+Rahul|NULL
+
+name|id
+NULL|12
+Asha|10
+Asha|11
+Neha|NULL
+Rahul|NULL</code></pre></figure>
+<p><strong>Edges:</strong> An empty user table makes the full outer join keep only rows such as order <code>12</code>, with a NULL name. Two empty tables print only a header. Right and left look different when the right table has a row the left side does not match. This sample has no such user row. It does have such an order row, so the direction matters.</p></div></details>
 <ol start="5"><li>Why is Asha's boss NULL in the self join? Why is Kabir's boss Rahul?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. Why does <code>INNER JOIN</code> drop Rahul, Neha, and order 12, and why does Asha appear twice? Why does <code>LEFT JOIN</code> keep an unmatched user with a NULL order id, and why does <code>WHERE</code> cut that NULL and turn the join into an inner join? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Asha's boss is NULL because <code>boss_id</code> is NULL. Kabir's boss is Rahul because Kabir's <code>boss_id</code> is <code>2</code> and id <code>2</code> is Rahul.</p>
+<ol><li>A self join means the table is joined to itself. A join pairs rows when a condition is true. Here <code>e</code> is the employee and <code>b</code> is the boss, and both are <code>emp</code>.</li><li>The left join keeps every employee. Asha's <code>boss_id</code> is NULL. NULL does not truly match any id, so the boss name is NULL.</li><li>Rahul and Neha have <code>boss_id</code> <code>1</code>. Id <code>1</code> is Asha, so their boss is Asha.</li><li>Kabir's <code>boss_id</code> is <code>2</code>. Id <code>2</code> is Rahul, so the boss is Rahul. The chain is Asha, then Rahul, then Kabir.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE emp (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  boss_id INT
+);
+INSERT INTO emp VALUES (1, 'Asha', NULL), (2, 'Rahul', 1), (3, 'Neha', 1), (4, 'Kabir', 2);
+SELECT e.name AS emp, b.name AS boss
+FROM emp e
+LEFT JOIN emp b ON e.boss_id = b.id
+ORDER BY e.id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>emp|boss
+Asha|NULL
+Rahul|Asha
+Neha|Asha
+Kabir|Rahul</code></pre></figure>
+<p><strong>Edges:</strong> An empty table prints only a header. A <code>boss_id</code> of <code>9</code> with no id <code>9</code> shows a NULL boss, the same print as a missing boss. An inner join drops Asha, because NULL does not match. A person whose boss is themselves prints the same name in both columns. A cycle, Asha's boss Kabir and Kabir's boss Asha, does not loop this query. These are flat lines.</p></div></details>
 <ol start="6"><li>Why is <code>CROSS JOIN</code> 9? Why is the comma <code>FROM usr, ord</code> also 9 when <code>WHERE</code> is missing?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>CROSS JOIN</code>, <code>FROM usr, ord</code>, <code>WHERE</code>. <code>FROM usr, ord</code> with no <code>WHERE</code> is a cross join. Add <code>WHERE u.id = o.uid</code> and it behaves as an inner join: only Asha's two rows, with order 12 outside. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>CROSS JOIN</code> is <code>9</code>, because every pair of <code>3</code> users and <code>3</code> orders is built. The comma form <code>FROM usr, ord</code> with no <code>WHERE</code> is the same <code>9</code>, because that is also a cartesian product.</p>
+<ol><li>A cross join attaches every left row to every right row. This join does not ask for a condition. <code>3 * 3 = 9</code>.</li><li>The older comma syntax <code>FROM usr, ord</code> also attaches every row to every row until a <code>WHERE</code> says otherwise. The second count is <code>9</code> as well.</li><li>The third query adds <code>WHERE u.id = o.uid</code>. Only the real pairs remain: Asha <code>10</code> and Asha <code>11</code>. Rahul, Neha, and order <code>12</code> drop.</li><li>A comma with no <code>WHERE</code> is often a mistake. A cross join writes that same count in the open.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE usr (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, item TEXT NOT NULL);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 'Dosa'), (11, 1, 'Chai'), (12, 4, 'Idli');
+SELECT COUNT(*) AS cross_n FROM usr CROSS JOIN ord;
+SELECT COUNT(*) AS comma_n FROM usr, ord;
+SELECT u.name, o.id FROM usr u, ord o WHERE u.id = o.uid ORDER BY o.id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>cross_n
+9
+
+comma_n
+9
+
+name|id
+Asha|10
+Asha|11</code></pre></figure>
+<p><strong>Edges:</strong> If either table is empty, the product is <code>0</code>. One single row makes the product equal to the other table's count. A <code>WHERE</code> that is true for no row reduces the comma join to a header. Two columns with the same name make a bare <code>id</code> ambiguous, so the query writes <code>u.id</code> and <code>o.id</code>.</p></div></details>
 <ol start="7"><li>Why is id 2 absent from the inner count, and why is id 1's <code>n</code> 3? On the left join, why does <code>COUNT(*)</code> show 1 for id 2 when <code>COUNT(b.id)</code> is 0?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>n</code>, <code>COUNT(*)</code>, <code>COUNT(b.id)</code>. <code>ON u.id = o.uid</code> means the user's id equals the order's <code>uid</code>. When they are not equal, the row is absent from the result. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> In the inner count, id <code>2</code> is missing and id <code>1</code> has <code>n</code> <code>3</code>. On the left join, id <code>2</code> has <code>COUNT(*)</code> <code>1</code> because the NULL-padded row is counted, while <code>COUNT(b.id)</code> is <code>0</code>.</p>
+<ol><li>Table <code>a</code> holds id <code>1</code> and id <code>2</code>. Table <code>b</code> has three rows with aid <code>1</code>. Id <code>2</code> has no child.</li><li>An inner join keeps only matches. Id <code>2</code> has no pair, so that group is never built. Id <code>1</code> has three children, so <code>n</code> is <code>3</code>.</li><li>The left join keeps id <code>2</code> and fills the <code>b</code> side with NULL. <code>COUNT(*)</code> treats that padded row as one row, so <code>star_n</code> is <code>1</code>.</li><li><code>COUNT(b.id)</code> skips NULL. NULL means there is no child. Id <code>2</code> has <code>child_n</code> <code>0</code>. Id <code>1</code> has three real ids, so <code>child_n</code> is <code>3</code>. When the question is &quot;how many children&quot;, <code>COUNT(*)</code> on a left join can lie.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE a (id INT PRIMARY KEY);
+CREATE TABLE b (id INT PRIMARY KEY, aid INT);
+INSERT INTO a VALUES (1), (2);
+INSERT INTO b VALUES (10, 1), (11, 1), (12, 1);
+SELECT a.id, COUNT(*) AS n
+FROM a
+JOIN b ON a.id = b.aid
+GROUP BY a.id
+ORDER BY a.id;
+SELECT a.id, COUNT(*) AS star_n, COUNT(b.id) AS child_n
+FROM a
+LEFT JOIN b ON a.id = b.aid
+GROUP BY a.id
+ORDER BY a.id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|n
+1|3
+
+id|star_n|child_n
+1|3|3
+2|1|0</code></pre></figure>
+<p><strong>Edges:</strong> An empty <code>b</code> makes the inner query print only a header. The left query then gives every parent <code>star_n</code> <code>1</code> and <code>child_n</code> <code>0</code>. An empty <code>a</code> prints only a header for both queries. Even when <code>b.id</code> itself cannot be NULL in the table, the left pad still builds one NULL row. <code>COUNT(b.aid)</code> is also <code>0</code> when aid is NULL.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>JoinStory.java</code>. Picture users Asha, Neha, and Rahul. Orders 10 and 11 belong only to Asha. Print <code>inner</code> first, then print <code>Asha</code> twice, because there are two matching orders. Then print <code>left</code>, then <code>Asha|10</code>, <code>Asha|11</code>, <code>Neha|NULL</code>, and <code>Rahul|NULL</code>. The public class name must match the file name. This is arrays and prints. It is not a database engine. Run the SQL left result yourself and line up the NULL pads.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>inner

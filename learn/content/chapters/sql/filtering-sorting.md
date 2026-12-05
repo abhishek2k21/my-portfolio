@@ -499,37 +499,232 @@ Logical order matlab hai result ka matlab kya hai. Engine andar se index use kar
 1. `city = 'Delhi' AND veg = 1` sample mein sirf id 1 kyun hai? Spice kyun girti hai?
 
 :::answer
-`city = 'Delhi' AND veg = 1` se shuru karo. Sample table `place`: Anand Delhi rating 5 veg 1, Spice Delhi rating 3 veg 0, Coast Pune rating NULL veg 1, Anand Pune rating 4 veg 1. `city = 'Delhi' AND veg = 1` sirf pehli row hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Sirf id `1`, naam Anand, is filter se aata hai. Spice Delhi mein hai, lekin `veg` `0` hai, isliye `AND` use gira deta hai.
+
+1. `AND` tab true hota hai jab dono hisse true hon. `city = 'Delhi'` Anand aur Spice dono pe true hai.
+2. `veg = 1` sirf Anand pe true hai. Spice ka `veg` `0` hai, yaani yeh row non-veg mark hai. Dono conditions ek saath Spice pe true nahi.
+3. Coast aur Pune wala Anand Delhi nahi hain, isliye pehla hissa hi unhe gira deta hai.
+4. `ORDER BY id` ek hi bachi row pe id `1` rakhta hai. Primary key `id` hai. Primary key woh column hai jo har row ko alag pehchanta hai.
+
+```sql
+CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id, name FROM place WHERE city = 'Delhi' AND veg = 1 ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|name
+1|Anand
+```
+
+**Edges:** Khali table sirf header deti hai. City NULL ho to `city = 'Delhi'` unknown hota hai aur row girti hai. `veg` NULL is table mein allowed nahi, kyunki column `NOT NULL` hai. Sirf `veg = 1` likhoge to Pune ki veg rows bhi aa jaayengi.
 :::
 
 2. `rating > 3 OR city = 'Pune'` Coast ko kyun rakhta hai jab rating NULL hai?
 
 :::answer
-`rating > 3 OR city = 'Pune'` se shuru karo. `OR` ek true se poori condition true kar deta hai. `rating > 3 OR city = 'Pune'` Coast ko city ki wajah se rakhta hai, rating unknown hone ke bawajood. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Ids `1`, `3`, aur `4` aate hain. Coast ki rating NULL hai, phir bhi woh rehta hai kyunki `city = 'Pune'` true hai aur `OR` ek true hissa kaafi maanta hai.
+
+1. `OR` true hota hai jab kam se kam ek hissa true ho. Unknown tab bhi poori condition true ho sakti hai, agar doosra hissa true ho.
+2. Id `1` ki rating `5` hai, jo `3` se badi hai. Delhi hone ke bawajood yeh row rehti hai.
+3. Id `2` Spice ki rating `3` hai, `3` se badi nahi, aur city Delhi hai, Pune nahi. Dono hisse fail. Spice girta hai.
+4. Id `3` Coast ki rating NULL hai. `NULL > 3` unknown hai. City Pune hai, jo true hai. `OR` row ko rakhta hai. Id `4` ki rating `4` hai aur city Pune hai, isliye woh bhi rehta hai.
+
+```sql
+CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id, name FROM place WHERE rating > 3 OR city = 'Pune' ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|name
+1|Anand
+3|Coast
+4|Anand
+```
+
+**Edges:** Khali table pe koi id nahi aati. Dono hisse unknown hon, jaise rating NULL aur city NULL, to `OR` unknown rehta hai aur `WHERE` row gira deta hai. `AND` yahan Coast ko gira deta, kyunki rating wala hissa unknown hai.
 :::
 
 3. `1 AND NULL`, `0 AND NULL`, `1 OR NULL`, aur `0 OR NULL` kya dete hain?
 
 :::answer
-`1 AND NULL`, `0 AND NULL`, `1 OR NULL`, `0 OR NULL` se shuru karo. `city IN ('Delhi','Pune')` un dono mein se koi bhi ho. `IN` khali list pe alag engine alag error dete hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `1 AND NULL` NULL hai, `0 AND NULL` `0` hai, `1 OR NULL` `1` hai, aur `0 OR NULL` NULL hai.
+
+1. SQL teen natije jaanta hai: true, false, aur unknown. NULL comparison ko unknown bana deta hai. Is select mein `1` true ki tarah hai aur `0` false ki tarah.
+2. `AND` mein ek false poori condition ko false kar deta hai, chahe doosra hissa unknown ho. Isliye `0 AND NULL` number `0` hai.
+3. `AND` mein true aur unknown milke unknown rehte hain. `1 AND NULL` NULL chhapta hai. Faisla abhi nahi ho sakta.
+4. `OR` mein ek true kaafi hai. `1 OR NULL` number `1` hai. False aur unknown milke unknown rehte hain, isliye `0 OR NULL` NULL hai.
+
+```sql
+SELECT (1 AND NULL) AS one_and_null,
+       (0 AND NULL) AS zero_and_null,
+       (1 OR NULL) AS one_or_null,
+       (0 OR NULL) AS zero_or_null;
+```
+
+**Expected output**
+
+```output
+one_and_null|zero_and_null|one_or_null|zero_or_null
+NULL|0|1|NULL
+```
+
+**Edges:** `WHERE` unknown ko false ki tarah gira deta hai, chahe result NULL dikhe. `NULL AND NULL` bhi NULL hai. `1 OR 1` seedha `1` hai, unknown aata hi nahi. Khali table is expression ko nahi badalti, kyunki yahan koi row padhi hi nahi.
 :::
 
 4. `rating BETWEEN 4 AND 5` mein 4 shamil hai ya nahi? NULL rating kyun bahar hai?
 
 :::answer
-`rating BETWEEN 4 AND 5` se shuru karo. `city IN ('Delhi','Pune')` un dono mein se koi bhi ho. `IN` khali list pe alag engine alag error dete hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `BETWEEN 4 AND 5` mein `4` shamil hai. Ids `1` aur `4` aate hain. Coast ki NULL rating bahar hai.
+
+1. `BETWEEN 4 AND 5` ka matlab hai `rating >= 4 AND rating <= 5`. Dono kinare shamil hain. Id `4` ki rating `4` hai, isliye woh andar hai. Id `1` ki rating `5` hai, woh bhi andar hai.
+2. Id `2` ki rating `3` hai. `3` chhote kinare se bahar hai.
+3. Id `3` ki rating NULL hai. `NULL >= 4` unknown hai. `WHERE` unknown ko nahi rakhta, isliye Coast is range mein nahi aata.
+4. Range band hai. `4` ko chhodna ho to `rating > 4 AND rating <= 5` likho. `BETWEEN` yeh kaam khud nahi karta.
+
+```sql
+CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id FROM place WHERE rating BETWEEN 4 AND 5 ORDER BY id;
+SELECT id FROM place WHERE rating IS NULL ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id
+1
+4
+
+id
+3
+```
+
+**Edges:** Khali table dono queries pe sirf header deti hai. Rating `6` range se bahar hai. `BETWEEN 5 AND 4` ulta likha ho to SQLite koi row nahi deta, kyunki neeche wala kinara upar wale se bada hai. NULL ko range mein laane ka koi `BETWEEN` nahi hai. Alag se `IS NULL` chahiye.
 :::
 
 5. `LIKE 'A%'` aur `LIKE '%a%'` mein kaun sa leading wildcard hai, aur default case rule kya hai?
 
 :::answer
-`LIKE 'A%'`, `LIKE '%a%'` se shuru karo. `LIKE 'A%'` ka `%` "kuch bhi, khali bhi" hai. `A%` Anand ko pakadta hai, Spice ko nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `LIKE '%a%'` wale pattern mein leading wildcard hai. `LIKE 'A%'` prefix hai, leading wildcard nahi. SQLite ka default `LIKE` ASCII letters pe case nahi dekhta, isliye `'Anand' LIKE 'a%'` true hai.
+
+1. `%` koi bhi lambai ka tukda hai, khali tukda bhi. `A%` ka matlab hai pehla character `A` ho, baaki kuch bhi. Leading wildcard nahi hai, kyunki pattern letter se shuru hota hai.
+2. `%a%` kahin bhi `a` dhoondhta hai. Yahan `%` shuru mein hai, yahi leading wildcard hai. Index is pattern pe seedha jump nahi kar pata.
+3. `A%` dono Anand rows deta hai, id `1` aur `4`. Spice aur Coast `A` se shuru nahi hote.
+4. `%a%` Anand aur Coast rakhta hai, kyunki un naam mein `a` hai. Spice mein `a` nahi hai, isliye woh girta hai. Default rule case-blind hai, isliye `A` aur `a` ek jaise maane jaate hain.
+
+```sql
+CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id, name FROM place WHERE name LIKE 'A%' ORDER BY id;
+SELECT id, name FROM place WHERE name LIKE '%a%' ORDER BY id;
+SELECT 'Anand' LIKE 'a%' AS default_like_ignores_ascii_case;
+```
+
+**Expected output**
+
+```output
+id|name
+1|Anand
+4|Anand
+
+id|name
+1|Anand
+3|Coast
+4|Anand
+
+default_like_ignores_ascii_case
+1
+```
+
+**Edges:** Khali table pe naam wali dono queries sirf header deti hain. NULL naam `LIKE` se match nahi hota. `PRAGMA case_sensitive_like = ON` ke baad `'Anand' LIKE 'a%'` false ho jaata hai. `_` sirf ek character hai, `%` se alag.
 :::
 
 6. `ORDER BY rating DESC LIMIT 2` id 1 aur 4 kyun hai? `OFFSET 1` agli query mein id 2 aur 3 kyun hai?
 
 :::answer
-`ORDER BY rating DESC LIMIT 2`, `OFFSET 1` se shuru karo. `LIMIT 2 OFFSET 1` pehli sorted row chhodta hai aur agli do leta hai. Bada offset dheema hota hai, kyunki engine chhodi hui rows phir bhi padhta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `ORDER BY rating DESC LIMIT 2` id `1` aur id `4` deta hai. Agli query `ORDER BY id LIMIT 2 OFFSET 1` id `2` aur id `3` deti hai.
+
+1. Ratings `5`, `3`, NULL, aur `4` hain. `DESC` badi rating pehle rakhta hai. SQLite NULL ko numbers se chhota maanta hai, isliye `DESC` mein NULL aakhri taraf jaata hai.
+2. Pehli do rows id `1` (rating `5`) aur id `4` (rating `4`) hain. Spice rating `3` teesri jagah reh jaata hai. Coast ki NULL rating is cut mein nahi aati.
+3. Doosri query id se sort karti hai: `1`, `2`, `3`, `4`. `OFFSET 1` pehli row chhodta hai. `LIMIT 2` agle do leta hai. Bachte hain id `2` aur id `3`.
+4. `LIMIT` kaatne se pehle `ORDER BY` lagna chahiye. Bina order ke "pehli do" ka matlab engine ke plan pe depend karta hai.
+
+```sql
+CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id, name, rating FROM place ORDER BY rating DESC LIMIT 2;
+SELECT id FROM place ORDER BY id LIMIT 2 OFFSET 1;
+```
+
+**Expected output**
+
+```output
+id|name|rating
+1|Anand|5
+4|Anand|4
+
+id
+2
+3
+```
+
+**Edges:** Khali table dono queries pe sirf header deti hai. `OFFSET 10` itni rows na hon to sirf header bachta hai, error nahi. Do rows ki rating same ho to `DESC` unka aapas ka order pakka nahi, jab tak doosra column `ORDER BY` mein na ho. `LIMIT 0` koi data row nahi deta.
 :::
 
 ## Assignment

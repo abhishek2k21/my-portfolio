@@ -278,37 +278,327 @@ The same advice sits with a comparator. The comparator you pass to the `TreeSet`
 1. What do a negative, a zero, and a positive `compareTo` mean? What sign appears on the prices of the book and the pen?
 
 :::answer
-Start from `compareTo`. Why is the number from `compareTo` negative, zero, or positive? How does a `Comparator` apply a second order? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** A negative `compareTo` means the left value is smaller, zero means the two values are equal in this order, and a positive result means the left value is greater. The book costs `10` and the pen costs `20`. The sign from the book toward the pen is negative, because `10` is below `20`.
+
+`Integer.compare` reports that sign as `-1`, `0`, or `1`.
+
+1. `book.compareTo(pen)` is `Integer.compare(10, 20)` inside. `10 < 20`, so the result is `-1`. The first line is `-1`.
+2. `pen.compareTo(book)` is the reverse: `Integer.compare(20, 10)` is `1`. The second line is `1`.
+3. Names never enter this compare. Only the price does.
+4. Equal prices `10` and `10` produce `0`, even though the names `book` and `pen` differ. The third line is `0`.
+5. A sort uses this sign to put the smaller price first. Zero means the two items are the same in this order.
+
+A compare result of zero, even when the names differ, can still look like a duplicate to a `TreeSet`. That is the last question.
+
+```java CompareSignAnswer.java run
+class Priced implements Comparable<Priced> {
+    final String name;
+    final int price;
+
+    Priced(String name, int price) {
+        this.name = name;
+        this.price = price;
+    }
+
+    public int compareTo(Priced other) {
+        return Integer.compare(this.price, other.price);
+    }
+}
+
+public class CompareSignAnswer {
+    public static void main(String[] args) {
+        // book at 10 versus pen at 20 is negative
+        Priced book = new Priced("book", 10);
+        Priced pen = new Priced("pen", 20);
+        System.out.println(book.compareTo(pen));
+        System.out.println(pen.compareTo(book));
+        System.out.println(book.compareTo(new Priced("pen", 10)));
+    }
+}
+```
+
+**Expected output**
+
+```output
+-1
+1
+0
+```
+
+**Edges:** Two prices of `0` still produce a zero sign. One object compared with itself is zero too. A null `other` crashes `compareTo`, because reading `other.price` cannot run on null. An empty name does not change this order.
 :::
 
 2. Why was `Integer.compare` treated as better than a minus, even when the sample prices are small?
 
 :::answer
-Start from `Integer.compare`. `Integer.compare(this.price, other.price)` gives this sign correctly. `this.price - other.price` often works on small prices, and on a large `int` the subtraction can overflow and the sign can flip. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `Integer.compare` was treated as better than a minus because `this.price - other.price` can flip the sign when the subtraction overflows. The sample prices are small, so `10 - 20` gives a correct negative `-10` and the bug stays hidden. On large values that same minus lies.
+
+1. The book is `10` and the pen is `20`. `10 - 20` is `-10`. The first line is `-10`. The sign is right: the left value is smaller.
+2. `Integer.compare(10, 20)` is negative too, `-1`. The second line is `-1`. On these small prices both paths make the same decision.
+3. `Integer.MAX_VALUE` is `2147483647`. Subtracting `-1` wants the real total `2147483648`, which does not fit in an `int`.
+4. The `int` wraps to `-2147483648`. The third line is that negative number. The left value was greater, and the minus reported it as smaller.
+5. `Integer.compare(Integer.MAX_VALUE, -1)` returns `1`. The fourth line is `1`. The sign stays true, with no subtraction.
+
+A sample that works while the prices are small does not make minus safe for every price.
+
+```java CompareOverflowAnswer.java run
+public class CompareOverflowAnswer {
+    public static void main(String[] args) {
+        // subtraction overflows; Integer.compare keeps the true sign
+        int sample = 10 - 20;
+        int overflow = Integer.MAX_VALUE - (-1);
+        System.out.println(sample);
+        System.out.println(Integer.compare(10, 20));
+        System.out.println(overflow);
+        System.out.println(Integer.compare(Integer.MAX_VALUE, -1));
+    }
+}
+```
+
+**Expected output**
+
+```output
+-10
+-1
+-2147483648
+1
+```
+
+**Edges:** Equal prices make the minus return `0`, and `Integer.compare` returns `0` too. One price of `10` is fine under minus. Subtracting `1` from `Integer.MIN_VALUE` wraps as well. The overflow case is not a duplicate item. It is one subtraction telling a lie. In a sort, that flipped sign pulls the wrong item forward.
 :::
 
 3. Why is the first output line `book`? Why is the second line `apple`? Is a new list built, or is the same list reordered?
 
 :::answer
-Start from `book`, `apple`. The first line is the first name of the price order. 10 is the smallest price, and its name is book. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The first output line is `book` because the natural order is price and `10` is the smallest price. The book costs `10`, the pen costs `20`, and the apple costs `30`. The second line is `apple` because the second sort is by name, and `apple` comes before `book` and `pen` in spelling. No new list is built. The same `items` list is reordered.
+
+1. After three adds the size is `3`. The first line is `3`. The objects are `pen`, `apple`, and `book`.
+2. `Collections.sort(items)` reads `compareTo`. The prices `20`, `30`, and `10` become `10`, `20`, `30`.
+3. Index `0` is now `book`. The second line is `book`.
+4. `items.sort` applies the name comparator. The names run `apple`, `book`, `pen`. Index `0` is `apple`. The third line is `apple`.
+5. The size is `3` again. The fourth line is `3`. No new `ArrayList` was built. The second sort erases the earlier order.
+
+The middle name, `pen` in price order, stays off the output because only index `0` is printed.
+
+```java PriceThenNameAnswer.java run
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+
+class ShelfItem implements Comparable<ShelfItem> {
+    final String name;
+    final int price;
+
+    ShelfItem(String name, int price) {
+        this.name = name;
+        this.price = price;
+    }
+
+    public int compareTo(ShelfItem other) {
+        return Integer.compare(this.price, other.price);
+    }
+}
+
+public class PriceThenNameAnswer {
+    public static void main(String[] args) {
+        // one list, price order first, then name order
+        List<ShelfItem> items = new ArrayList<>();
+        items.add(new ShelfItem("pen", 20));
+        items.add(new ShelfItem("apple", 30));
+        items.add(new ShelfItem("book", 10));
+        System.out.println(items.size());
+        Collections.sort(items);
+        System.out.println(items.get(0).name);
+        items.sort(Comparator.comparing(item -> item.name));
+        System.out.println(items.get(0).name);
+        System.out.println(items.size());
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+book
+apple
+3
+```
+
+**Edges:** On an empty list, `sort` changes nothing and `get(0)` throws. With one item, both orders keep that same first name and the size is `1`. Two items with the same price both stay in the list. Change the apple's price to `5` and the first line can become `apple`, while the name line is still `apple`.
 :::
 
 4. Why does `Collections.sort(items)` ask for no comparator, and why does `items.sort(...)` ask for one?
 
 :::answer
-Start from `Collections.sort(items)`, `items.sort(...)`. Natural order does the work when you write `Collections.sort(items)` and you pass no second rule. The smaller price comes first because `Integer.compare` places the smaller number first. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `Collections.sort(items)` asks for no comparator because that one-argument overload uses the natural order, `Comparable.compareTo`. `Product` wrote `compareTo` on price, so this call sorts by price. `items.sort(...)` asks for a `Comparator` because the signature of `List.sort` takes an outside rule. A class cannot grow a second `compareTo`.
+
+1. The items are `pen` at `20`, `apple` at `30`, and `book` at `10`.
+2. `Collections.sort(items)` runs `compareTo` on the pairs. The smallest price, `10`, moves to the front.
+3. The name at index `0` is `book`. The first line is `book`. Its price is `10`. The second line is `10`.
+4. `items.sort(Comparator.comparing(item -> item.name))` pulls the name out and compares it with `String` order.
+5. `apple` comes first. The third line is `apple`. `compareTo` on `Tagged` did not change.
+
+When a third order shows up later, write a third comparator. The natural order stays one.
+
+```java SortOverloadAnswer.java run
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+
+class Tagged implements Comparable<Tagged> {
+    final String name;
+    final int price;
+
+    Tagged(String name, int price) {
+        this.name = name;
+        this.price = price;
+    }
+
+    public int compareTo(Tagged other) {
+        return Integer.compare(this.price, other.price);
+    }
+}
+
+public class SortOverloadAnswer {
+    public static void main(String[] args) {
+        // Collections.sort uses compareTo; List.sort takes a comparator
+        List<Tagged> items = new ArrayList<>();
+        items.add(new Tagged("pen", 20));
+        items.add(new Tagged("apple", 30));
+        items.add(new Tagged("book", 10));
+        Collections.sort(items);
+        System.out.println(items.get(0).name);
+        System.out.println(items.get(0).price);
+        items.sort(Comparator.comparing(item -> item.name));
+        System.out.println(items.get(0).name);
+    }
+}
+```
+
+**Expected output**
+
+```output
+book
+10
+apple
+```
+
+**Edges:** On an empty list both calls succeed, and `get(0)` does not. With one item, the first name stays whether a comparator is present or not. Pass a null comparator and `items.sort` can throw `NullPointerException`. `Collections.sort(list, comparator)` is a second overload that does take a comparator. The call with no comparator is the other one.
 :::
 
 5. In `ScoreSet`, `add(40)` happens twice and `size` is 2. Why? Why is `first` equal to 10 when 40 was added first?
 
 :::answer
-Start from `ScoreSet`, `add(40)`, `size`, `first`. public class ScoreSet { public static void main(String[] args) { TreeSet<Integer> scores = new TreeSet<>(); scores.add(40); scores.add(10); // 40 is already in the set scores.add(40); System.out.println(scores.size()); System.out.println(scores.first()); System.out.println(scores.last()); } } ``` Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The size is `2` when `add(40)` happens twice because a `TreeSet` treats a duplicate through compare. The second `40` makes `Integer.compareTo` return zero, so no new item enters. `first` is `10` even though `40` was added first, because a `TreeSet` does not keep insertion order. It keeps sorted order. `10` is below `40`, so `first` is the smaller value.
+
+1. The first `add(40)` stores `40`. The size is `1`.
+2. `add(10)` stores `10`. `10` is smaller, so it sits earlier in sorted order. The size is `2`.
+3. The second `add(40)` compares as zero. The size stays `2`. The first line is `2`.
+4. `first()` is the smallest value, `10`. The second line is `10`. The add order is not what you see.
+5. `last()` is the greatest value, `40`. The third line is `40`.
+6. A set with only `40` has size `1`, and `first` is `40` too.
+
+On `Integer`, a zero compare and `equals` say the same thing. The size is truthful: two different scores, one duplicate removed.
+
+```java ScoreTreeAnswer.java run
+import java.util.TreeSet;
+
+public class ScoreTreeAnswer {
+    public static void main(String[] args) {
+        // compare says the second 40 is already present, so size stays 2
+        TreeSet<Integer> scores = new TreeSet<>();
+        scores.add(40);
+        scores.add(10);
+        scores.add(40);
+        System.out.println(scores.size());
+        System.out.println(scores.first());
+        System.out.println(scores.last());
+        TreeSet<Integer> one = new TreeSet<>();
+        one.add(40);
+        System.out.println(one.size());
+        System.out.println(one.first());
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+10
+40
+1
+40
+```
+
+**Edges:** On an empty `TreeSet`, `first()` and `last()` throw `NoSuchElementException`. This program adds before those calls, so both are safe. Adding null throws on a `TreeSet`. Two different numbers, `10` and `40`, keep the size at `2`. If the screen needs `40` twice, a `TreeSet` is the wrong container.
 :::
 
 6. If two products share a price and the names differ, why do a list sort and a `TreeSet` behave differently?
 
 :::answer
-Start from `TreeSet`. If the pen and the book both cost 10, `compareTo` is zero. `equals` is the default, so it does not call the two objects equal. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** When two products share a price and the names differ, a list sort and a `TreeSet` behave differently because a list is comfortable with duplicates and a `TreeSet` treats a zero compare as a duplicate. `compareTo` looks only at price. `pen` and `book` at `10` make `compareTo` return zero. `equals` was not overridden, so the default equals treats them as different objects. The set decides from compare, not from equals.
+
+1. The list receives two adds. A list does not shrink its size from compare. The first line is `2`.
+2. The `TreeSet` stores the first `pen` at `10`.
+3. `book` at `10` compares as zero. The set does not take it. The second line is `1`.
+4. The item that remains is the earlier `pen`. The third line is `pen`.
+5. Prices `10` and `20` do not compare as zero. Both stay in the set. The fourth line is `2`.
+
+The list will show both products. The set will already have dropped one, and the bug stays quiet until you read the size.
+
+```java PriceTieAnswer.java run
+import java.util.ArrayList;
+import java.util.List;
+import java.util.TreeSet;
+
+class TieProduct implements Comparable<TieProduct> {
+    final String name;
+    final int price;
+
+    TieProduct(String name, int price) {
+        this.name = name;
+        this.price = price;
+    }
+
+    public int compareTo(TieProduct other) {
+        return Integer.compare(this.price, other.price);
+    }
+}
+
+public class PriceTieAnswer {
+    public static void main(String[] args) {
+        // compareTo is 0 on price, so the set keeps one and the list keeps both
+        List<TieProduct> items = new ArrayList<>();
+        items.add(new TieProduct("pen", 10));
+        items.add(new TieProduct("book", 10));
+        TreeSet<TieProduct> shelf = new TreeSet<>();
+        shelf.add(new TieProduct("pen", 10));
+        shelf.add(new TieProduct("book", 10));
+        TreeSet<TieProduct> varied = new TreeSet<>();
+        varied.add(new TieProduct("pen", 10));
+        varied.add(new TieProduct("book", 20));
+        System.out.println(items.size());
+        System.out.println(shelf.size());
+        System.out.println(shelf.first().name);
+        System.out.println(varied.size());
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+1
+pen
+2
+```
+
+**Edges:** On an empty set, `first()` throws. One product keeps size `1` in both the list and the set. The same name with different prices stays as two items in the set, because compare is on price. Write `equals` and `hashCode` from the same fields as compare, or the sorted set's idea of "same" and yours stay apart.
 :::
 
 ## Assignment

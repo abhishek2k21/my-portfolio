@@ -274,37 +274,248 @@ A `TreeMap` keeps placing keys on every `put`, so it does a little more work tha
 1. In the phone book, `put` happens three times and `size` is 2. Why?
 
 :::answer
-Start from `put`, `size`. The phone book calls `put` three times and two keys remain. The word count counts `java` twice inside a small list. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** After three `put` calls the size is `2` because a map counts keys, not calls. The first `put` creates the key `Abhishek`. The second creates the key `Riya`. The third `put` changes the value on that same `Abhishek` key. No new row appears, so the size stays put.
+
+`put` is not an always-add operation the way a list `add` is. A new key adds. An old key replaces.
+
+1. `put("Abhishek", "90000")` makes the size `1`.
+2. `put("Riya", "80000")` makes the size `2`.
+3. `put("Abhishek", "91111")` leaves the size at `2`. The first line is `2`.
+4. `containsKey("Abhishek")` is true. The key stayed. The value changed.
+5. `containsKey("Riya")` is true. The middle key is still there.
+
+`size()` is how you see the split. An add grows the size. A replace leaves the size where it was.
+
+```java PhoneSizeAnswer.java run
+import java.util.HashMap;
+import java.util.Map;
+
+public class PhoneSizeAnswer {
+    public static void main(String[] args) {
+        // the third put replaces a key, so size stays 2
+        Map<String, String> book = new HashMap<>();
+        book.put("Abhishek", "90000");
+        book.put("Riya", "80000");
+        book.put("Abhishek", "91111");
+        System.out.println(book.size());
+        System.out.println(book.containsKey("Abhishek"));
+        System.out.println(book.containsKey("Riya"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+true
+true
+```
+
+**Edges:** An empty map has size `0`. One `put` makes the size `1`. A second `put` of the exact same key and the same value still does not grow the size. `HashMap` can keep one null key. A second null key is a replace, not a new row. `TreeMap` rejects a null key.
 :::
 
 2. Why does `get("Abhishek")` refuse to return 90000? Does Riya's value stay in the map, or does it leave?
 
 :::answer
-Start from `get("Abhishek")`. The first line is 2 because there are two keys: Abhishek and Riya. Three `put` calls do not build three rows. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `get("Abhishek")` does not return `90000` because the third `put` already wrote `91111` on that key. The old number is not saved anywhere. Riya's value stays in the map. Her key is different, so the replace on Abhishek does not touch it.
+
+1. The first `put` gives Abhishek `90000`.
+2. Riya receives `80000`. That is a second key.
+3. The third `put` sets Abhishek's value to `91111`. `90000` is gone.
+4. `get("Abhishek")` returns whatever was written last. The first line is `91111`.
+5. `get("Riya")` is `80000`. The second line is `80000`. The size is still `2`, which is the third line.
+
+If both numbers are required, the value has to be a list, or the keys have to differ. This program's value is one `String`, so the last `put` wins.
+
+```java KeyReplaceAnswer.java run
+import java.util.HashMap;
+import java.util.Map;
+
+public class KeyReplaceAnswer {
+    public static void main(String[] args) {
+        // the later number on Abhishek wins; Riya stays
+        Map<String, String> book = new HashMap<>();
+        book.put("Abhishek", "90000");
+        book.put("Riya", "80000");
+        book.put("Abhishek", "91111");
+        System.out.println(book.get("Abhishek"));
+        System.out.println(book.get("Riya"));
+        System.out.println(book.size());
+    }
+}
+```
+
+**Expected output**
+
+```output
+91111
+80000
+2
+```
+
+**Edges:** A missing key, such as Aman, makes `get` return null. That is a different problem from the overwritten `90000`. After a single put, `get` returns that first value. An empty-string key `""` is its own key and does not match `Abhishek`. Writing `91111` a second time leaves `get` at `91111`.
 :::
 
 3. Why does `getOrDefault` write `missing` for Aman? What does a direct `get("Aman")` return?
 
 :::answer
-Start from `getOrDefault`, `missing`, `get("Aman")`. The default arrives only when the key is absent. If the key is present and its value was stored as `null` on purpose, `getOrDefault` will also return `null`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `getOrDefault` writes `missing` for Aman because that key was never `put`. The method returns the second argument when the key is absent. A direct `get("Aman")` returns null. `println` shows that null as the word `null`. The crash comes when the next step calls a method on that result.
+
+1. The book holds only `Abhishek` and `Riya`. There is no row for Aman.
+2. `getOrDefault("Aman", "missing")` looks inside: the key is absent. It returns `"missing"`. The first line is `missing`.
+3. `get("Aman")` finds no value and returns null.
+4. `String.valueOf` turns that null into the text `null`. The second line is `null`.
+5. `null.length()` would throw `NullPointerException`. The print itself is safe. The next method call is not.
+
+The default appears when the key is absent. A value stored on purpose as null is the next question.
+
+```java MissingKeyAnswer.java run
+import java.util.HashMap;
+import java.util.Map;
+
+public class MissingKeyAnswer {
+    public static void main(String[] args) {
+        // Aman was never put, so the default stands in for null
+        Map<String, String> book = new HashMap<>();
+        book.put("Abhishek", "91111");
+        book.put("Riya", "80000");
+        System.out.println(book.getOrDefault("Aman", "missing"));
+        System.out.println(String.valueOf(book.get("Aman")));
+    }
+}
+```
+
+**Expected output**
+
+```output
+missing
+null
+```
+
+**Edges:** On an empty map every name is missing, so the default is what comes back. If Aman is the one key and the value is `"90000"`, `getOrDefault` returns that value and skips the default. `containsKey("Aman")` is false in the program above. `HashMap` can keep a null key as one key. `get` alone cannot separate a missing key from a null value.
 :::
 
 4. If the key is present and the value is `null`, why does `getOrDefault` withhold the default?
 
 :::answer
-Start from `null`, `getOrDefault`. The default arrives only when the key is absent. If the key is present and its value was stored as `null` on purpose, `getOrDefault` will also return `null`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** When the key is present and the value is `null`, `getOrDefault` withholds the default. It returns that `null`. The rule is: look at the mapping first. If a mapping exists, even with a null value, the result is that value. The default arrives only when the key is absent.
+
+1. `put("Aman", null)` puts the key in the book. The value is null on purpose.
+2. `getOrDefault("Aman", "missing")` finds the key. It never moves on to `"missing"`. The first line is `null`.
+3. `containsKey("Aman")` is true. The second line is `true`. Whether the key exists is a separate question from `get`.
+4. `remove("Aman")` deletes the mapping.
+5. The key is now absent. `getOrDefault` returns `"missing"`. The third line is `missing`.
+
+`get` alone cannot say, from a null, whether the key was there. `containsKey` asks that question.
+
+```java NullValueAnswer.java run
+import java.util.HashMap;
+import java.util.Map;
+
+public class NullValueAnswer {
+    public static void main(String[] args) {
+        // a stored null is a real mapping, so the default stays unused
+        Map<String, String> book = new HashMap<>();
+        book.put("Aman", null);
+        System.out.println(String.valueOf(book.getOrDefault("Aman", "missing")));
+        System.out.println(book.containsKey("Aman"));
+        book.remove("Aman");
+        System.out.println(book.getOrDefault("Aman", "missing"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+null
+true
+missing
+```
+
+**Edges:** On an empty map, `getOrDefault` returns the default immediately and `containsKey` is false. One non-null value prints as itself. A later `put("Aman", null)` builds the null mapping again. `TreeMap` throws on a null key. `HashMap` can store a null value on a key.
 :::
 
 5. In the word count, why is the count 1 after the first `java`, and 2 after the second `java`?
 
 :::answer
-Start from `java`, `java`. The phone book calls `put` three times and two keys remain. The word count counts `java` twice inside a small list. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** After the first `java` the count is `1` because the key was absent, `getOrDefault` supplied `0`, and `put` wrote `0 + 1`. After the second `java` the count is `2` because the map now returns `1`, `1 + 1` makes `2`, and a new `put` on the same key replaces the old number with `2`.
+
+1. The array is `java`, `sql`, `java`. Three words, three loop passes.
+2. First `java`: no key, default `0`, `put` writes `1`. The first line is `java 1`.
+3. `sql`: no key, default `0`, `put` writes `1`. The second line is `sql 1`.
+4. Second `java`: `getOrDefault` skips the default and returns the stored `1`. `1 + 1` is `2`.
+5. `put("java", 2)` is a replace. The size does not grow. The third line is `java 2`.
+
+A bare `get` would return null the first time, and `null + 1` fails when the unbox throws. The default `0` is what blocks that crash.
+
+```java MapCountAnswer.java run
+import java.util.HashMap;
+import java.util.Map;
+
+public class MapCountAnswer {
+    public static void main(String[] args) {
+        // an absent word starts at 0, then each repeat adds one
+        String[] words = {"java", "sql", "java"};
+        Map<String, Integer> counts = new HashMap<>();
+        for (String word : words) {
+            counts.put(word, counts.getOrDefault(word, 0) + 1);
+            System.out.println(word + " " + counts.get(word));
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+java 1
+sql 1
+java 2
+```
+
+**Edges:** On an empty array the loop never runs and no line is printed. One word, `java`, produces only `java 1`. A second spelling such as `Java` with a capital J is a new key, because `String` match is case-sensitive. A null word can become a `HashMap` key, so check that array entry before `getOrDefault`.
 :::
 
 6. Why does this chapter's runnable program avoid printing a `HashMap` directly? Which map do you take when you want sorted keys?
 
 :::answer
-Start from `HashMap`. The first `put` appears first: that is what `LinkedHashMap` does. The programs in this chapter do not use it. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** This chapter's runnable program avoids printing a `HashMap` directly because a `HashMap` walk has no promised order. Today's line can be a different line tomorrow. The programs print the size and known keys through `get`. When you want sorted keys, take a `TreeMap`. `String` keys walk from A toward Z.
+
+1. `entrySet` makes each item a pair. `getKey()` is the name and `getValue()` is the number.
+2. On a `HashMap`, that loop cannot be a fixed expected output, because the order is not fixed.
+3. Here the map is a `TreeMap`. `put("Riya", "80000")` happens first, then Abhishek.
+4. The walk does not follow insertion order. It follows key sort. `Abhishek` comes before `Riya`.
+5. The first line is `Abhishek 91111`. The second line is `Riya 80000`.
+
+`LinkedHashMap` is the third path: the order of `put`. Sorted order and insertion order are different jobs.
+
+```java SortedKeysAnswer.java run
+import java.util.Map;
+import java.util.TreeMap;
+
+public class SortedKeysAnswer {
+    public static void main(String[] args) {
+        // TreeMap walks keys in sorted order even if Riya was put first
+        TreeMap<String, String> book = new TreeMap<>();
+        book.put("Riya", "80000");
+        book.put("Abhishek", "91111");
+        for (Map.Entry<String, String> row : book.entrySet()) {
+            System.out.println(row.getKey() + " " + row.getValue());
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+Abhishek 91111
+Riya 80000
+```
+
+**Edges:** On an empty `TreeMap`, `firstKey()` throws `NoSuchElementException`. One key prints as one line. `put(null, "90000")` throws `NullPointerException` on a `TreeMap`. `HashMap` can keep one null key. A second put of the same key replaces the value, and the sort does not show that key twice.
 :::
 
 ## Assignment

@@ -487,43 +487,276 @@ Group ki condition `WHERE` mein hai to error `misuse of aggregate: SUM()` aata h
 1. `pay` mein chaar rows hain. `COUNT(*)` 4 kyun hai aur `COUNT(amount)` 3 kyun hai? Kaun si row farak banati hai?
 
 :::answer
-`pay`, `COUNT(*)`, `COUNT(amount)` se shuru karo. `COUNT(*)`, `COUNT(amount)`, aur `COUNT(DISTINCT user_name)` ek hi table pe alag kyun hain? `SUM`, `AVG`, `MIN`, aur `MAX` NULL ko kyun chhodte hain, aur 200 ko 3 se baantne pe `ROUND` 66.67 kyun dikhata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `COUNT(*)` `4` hai aur `COUNT(amount)` `3` hai. Farq Rahul ki row banati hai, kyunki uski amount NULL hai.
+
+1. Chaar rows hain: Asha `100`, Rahul NULL, Asha `40`, Neha `60`. `COUNT(*)` row ginnta hai, column ki value nahi. NULL amount wali row bhi ek row hai, isliye `4`.
+2. `COUNT(amount)` sirf un rows ko ginnta hai jahan amount NULL nahi. Rahul ki amount unknown hai. NULL ka matlab hai value pata nahi, zero nahi. Woh ginnti se bahar hai, isliye `3`.
+3. Khali table `empty_pay` pe dono counts `0` hain. Wahan koi row hi nahi, isliye NULL skip karne ko bhi kuch nahi.
+4. `SUM` khali table pe NULL hai. Zero rows ka jod `0` nahi likha jaata. Koi known amount hi nahi thi.
+
+```sql
+CREATE TABLE pay (
+  id INT PRIMARY KEY,
+  user_name TEXT NOT NULL,
+  city TEXT,
+  amount INT
+);
+INSERT INTO pay VALUES
+  (1, 'Asha', 'Delhi', 100),
+  (2, 'Rahul', 'Delhi', NULL),
+  (3, 'Asha', 'Pune', 40),
+  (4, 'Neha', 'Pune', 60);
+SELECT COUNT(*) AS rows, COUNT(amount) AS with_amount FROM pay;
+CREATE TABLE empty_pay (id INT PRIMARY KEY, amount INT);
+SELECT COUNT(*) AS rows, COUNT(amount) AS with_amount, SUM(amount) AS total FROM empty_pay;
+```
+
+**Expected output**
+
+```output
+rows|with_amount
+4|3
+
+rows|with_amount|total
+0|0|NULL
+```
+
+**Edges:** Amount `0` ho to `COUNT(amount)` us row ko ginnta hai, kyunki zero known hai. Do NULL amounts `COUNT(*)` mein `2` hain aur `COUNT(amount)` mein `0`. `COUNT(DISTINCT user_name)` Asha ko ek baar ginnta hai, chahe uski do rows hon. Primary key `id` har row ko alag rakhti hai. Primary key woh column hai jo ek row ko pehchanta hai.
 :::
 
 2. `SUM(amount)` 200 kyun hai? `AVG` 50 kyun nahi hai, aur `ROUND` 66.67 kyun dikhata hai?
 
 :::answer
-`SUM(amount)`, `AVG`, `ROUND` se shuru karo. `COUNT(*)`, `COUNT(amount)`, aur `COUNT(DISTINCT user_name)` ek hi table pe alag kyun hain? `SUM`, `AVG`, `MIN`, aur `MAX` NULL ko kyun chhodte hain, aur 200 ko 3 se baantne pe `ROUND` 66.67 kyun dikhata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `SUM(amount)` `200` hai. `AVG` `50` isliye nahi hai kyunki NULL wali row baant mein nahi aati. `ROUND` `66.67` dikhata hai.
+
+1. Known amounts `100`, `40`, aur `60` hain. `100 + 40 + 60 = 200`. Rahul ki NULL amount jod mein nahi jaati. NULL zero hota to jod phir bhi `200` rehta, lekin ginnti badal jaati.
+2. `AVG` known jod ko known ginnti se baantta hai. Ginnti `COUNT(amount)` hai, jo `3` hai, `4` nahi. `200 / 3` lambi decimal hai.
+3. `ROUND(AVG(amount), 2)` us decimal ko do ankhon pe ghumata hai. Result `66.67` hai. `50` tab banta agar `200` ko `4` se baanto, yaani NULL ko ek row maan lo. Woh average galat sawal hai.
+4. Doosri line wahi galat baant `50` dikhati hai, taaki farq seedha dikhe. Sahi rounded average pehli line ka `66.67` hai.
+
+```sql
+CREATE TABLE pay (
+  id INT PRIMARY KEY,
+  user_name TEXT NOT NULL,
+  city TEXT,
+  amount INT
+);
+INSERT INTO pay VALUES
+  (1, 'Asha', 'Delhi', 100),
+  (2, 'Rahul', 'Delhi', NULL),
+  (3, 'Asha', 'Pune', 40),
+  (4, 'Neha', 'Pune', 60);
+SELECT SUM(amount) AS total, ROUND(AVG(amount), 2) AS rounded
+FROM pay;
+SELECT ROUND(SUM(amount) * 1.0 / COUNT(*), 2) AS if_null_row_counted FROM pay;
+```
+
+**Expected output**
+
+```output
+total|rounded
+200|66.67
+
+if_null_row_counted
+50
+```
+
+**Edges:** Khali table pe `SUM` aur `AVG` dono NULL hote hain. Sirf NULL amounts hon to bhi `AVG` NULL hai, kyunki baantne ko koi number nahi. Amount `0` jod ko nahi badalta aur average ko ghata deta hai. `ROUND` bina `AVG` ke alag hisaab hai.
 :::
 
 3. `MIN(amount)` 40 kyun hai, NULL kyun nahi? `MAX` 100 kyun hai?
 
 :::answer
-`MIN(amount)`, `MAX` se shuru karo. `COUNT(*)`, `COUNT(amount)`, aur `COUNT(DISTINCT user_name)` ek hi table pe alag kyun hain? `SUM`, `AVG`, `MIN`, aur `MAX` NULL ko kyun chhodte hain, aur 200 ko 3 se baantne pe `ROUND` 66.67 kyun dikhata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `MIN(amount)` `40` hai, NULL nahi. `MAX(amount)` `100` hai.
+
+1. Known amounts `100`, `40`, aur `60` hain. Sabse chhota known number `40` hai. Sabse bada `100` hai.
+2. Rahul ki amount NULL hai. NULL unknown hai, sabse chhota number nahi. `MIN` unknown ko race mein nahi daalta, isliye result NULL nahi hai.
+3. `MAX` bhi unknown ko chhodta hai. `100` badi known value hai. NULL "sabse bada" bhi nahi hota.
+4. Agar Rahul ki jagah `0` hota, to `MIN` `0` ho jaata. Abhi `MIN` `40` isliye hai kyunki zero store hi nahi hua.
+
+```sql
+CREATE TABLE pay (
+  id INT PRIMARY KEY,
+  user_name TEXT NOT NULL,
+  city TEXT,
+  amount INT
+);
+INSERT INTO pay VALUES
+  (1, 'Asha', 'Delhi', 100),
+  (2, 'Rahul', 'Delhi', NULL),
+  (3, 'Asha', 'Pune', 40),
+  (4, 'Neha', 'Pune', 60);
+SELECT MIN(amount) AS low, MAX(amount) AS high FROM pay;
+```
+
+**Expected output**
+
+```output
+low|high
+40|100
+```
+
+**Edges:** Khali table pe `MIN` aur `MAX` NULL hote hain. Sirf ek known amount ho to `MIN` aur `MAX` dono wahi number hain. Do NULL rows milke bhi min NULL rehta hai. Negative amount, jaise `-5`, `40` se chhota hai aur `MIN` ban jaata hai.
 :::
 
 4. Pehli grouped query mein Delhi ka `n` 2 hai. `WHERE amount >= 50` ke baad Delhi ka `n` 1 kyun ho jaata hai?
 
 :::answer
-`n`, `WHERE amount >= 50`, `n` se shuru karo. `COUNT(*)`, `COUNT(amount)`, aur `COUNT(DISTINCT user_name)` ek hi table pe alag kyun hain? `SUM`, `AVG`, `MIN`, aur `MAX` NULL ko kyun chhodte hain, aur 200 ko 3 se baantne pe `ROUND` 66.67 kyun dikhata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Pehle Delhi ka `n` `2` hai. `WHERE amount >= 50` ke baad Delhi ka `n` `1` ho jaata hai, kyunki Rahul ki NULL amount group se pehle gir jaati hai.
+
+1. Bina filter ke Delhi mein do rows hain, Asha aur Rahul. Pune mein Asha aur Neha hain. `GROUP BY city` har city ka alag hisaab banata hai. `COUNT(*)` un rows ko ginnta hai, isliye Delhi `2` aur Pune `2`.
+2. `WHERE` group se pehle chalta hai. `amount >= 50` sirf `100` aur `60` pe true hai. `40` chhota hai. `NULL >= 50` unknown hai, isliye Rahul girta hai.
+3. Group dobara banta hai. Delhi mein ab sirf Asha ki `100` bachi hai, isliye `n` `1` hai. Pune mein sirf Neha ki `60` bachi hai, `n` `1`.
+4. NULL zero nahi hai. Zero hota aur `50` se chhota hota, to bhi yeh row girti. Yahan wajah unknown comparison hai.
+
+```sql
+CREATE TABLE pay (
+  id INT PRIMARY KEY,
+  user_name TEXT NOT NULL,
+  city TEXT,
+  amount INT
+);
+INSERT INTO pay VALUES
+  (1, 'Asha', 'Delhi', 100),
+  (2, 'Rahul', 'Delhi', NULL),
+  (3, 'Asha', 'Pune', 40),
+  (4, 'Neha', 'Pune', 60);
+SELECT city, COUNT(*) AS n FROM pay GROUP BY city ORDER BY city;
+SELECT city, COUNT(*) AS n FROM pay WHERE amount >= 50 GROUP BY city ORDER BY city;
+```
+
+**Expected output**
+
+```output
+city|n
+Delhi|2
+Pune|2
+
+city|n
+Delhi|1
+Pune|1
+```
+
+**Edges:** Khali table koi group row nahi deti, sirf header. Saari amounts `50` se chhoti hon to doosri query bhi sirf header deti hai. City NULL wali rows ek alag NULL group banaati hain. `HAVING` baad mein group kaat-ta hai. `WHERE` row kaat-ta hai.
 :::
 
 5. Dono cities ka `SUM` 100 hai. `HAVING SUM(amount) >= 100` dono ko kyun rakhta hai?
 
 :::answer
-`SUM`, `HAVING SUM(amount) >= 100` se shuru karo. `COUNT(*)`, `COUNT(amount)`, aur `COUNT(DISTINCT user_name)` ek hi table pe alag kyun hain? `SUM`, `AVG`, `MIN`, aur `MAX` NULL ko kyun chhodte hain, aur 200 ko 3 se baantne pe `ROUND` 66.67 kyun dikhata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Dono cities ka `SUM` `100` hai, isliye `HAVING SUM(amount) >= 100` Delhi aur Pune dono ko rakhta hai.
+
+1. Delhi ki known amount sirf `100` hai. Rahul ki NULL jod mein nahi aati. Delhi ka total `100` hai.
+2. Pune ki amounts `40` aur `60` hain. `40 + 60 = 100`. Pune ka total bhi `100` hai.
+3. `GROUP BY` pehle groups banata hai. `HAVING` uske baad groups ko test karta hai. `100 >= 100` dono pe true hai, isliye dono lines rehti hain.
+4. `ORDER BY city` Delhi ko Pune se pehle rakhta hai. Barabar total hone se koi city nahi girti.
+
+```sql
+CREATE TABLE pay (
+  id INT PRIMARY KEY,
+  user_name TEXT NOT NULL,
+  city TEXT,
+  amount INT
+);
+INSERT INTO pay VALUES
+  (1, 'Asha', 'Delhi', 100),
+  (2, 'Rahul', 'Delhi', NULL),
+  (3, 'Asha', 'Pune', 40),
+  (4, 'Neha', 'Pune', 60);
+SELECT city, SUM(amount) AS total
+FROM pay
+GROUP BY city
+HAVING SUM(amount) >= 100
+ORDER BY city;
+```
+
+**Expected output**
+
+```output
+city|total
+Delhi|100
+Pune|100
+```
+
+**Edges:** Khali table pe koi group nahi banta, isliye `HAVING` ke paas rakhne ko kuch nahi. Total `99` ho to woh city girti hai. `HAVING SUM(amount) > 100` is sample mein dono cities gira deta hai, kyunki `100 > 100` false hai. NULL city ka group alag hota hai aur uska sum alag test hota hai.
 :::
 
 6. `WHERE SUM(amount) >= 100` success script mein kyun nahi hai? SQLite ka error text kya hai?
 
 :::answer
-`WHERE SUM(amount) >= 100` se shuru karo. `WHERE SUM(amount) >= 100` likhna galat jagah hai. `WHERE` tab chalta hai jab groups abhi bane hi nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `WHERE SUM(amount) >= 100` success script mein isliye nahi hai kyunki SQLite error dekar ruk jaati hai. Error text `misuse of aggregate: SUM()` hai.
+
+1. `WHERE` ek ek row pe chalta hai, group banne se pehle. `SUM` tab tak nahi banta jab tak group ki saari rows na aa jaayein.
+2. Row ke filter mein group ka total maangna galat jagah hai. Engine isse aggregate ka galat istemal maanti hai aur statement chhod deti hai. Koi result table nahi banti.
+3. Jo kaam chahiye woh `HAVING` pe hai. Neeche wali query wahi test groups pe karti hai. Delhi `100` aur Pune `100` dono rehte hain.
+4. Checked script mein failing `WHERE` nahi daala jaata, kyunki runner pehli error pe ruk jaata hai. Message prose mein rakha hai, aur chalti hui query `HAVING` hai.
+
+```sql
+CREATE TABLE pay (
+  id INT PRIMARY KEY,
+  user_name TEXT NOT NULL,
+  city TEXT,
+  amount INT
+);
+INSERT INTO pay VALUES
+  (1, 'Asha', 'Delhi', 100),
+  (2, 'Rahul', 'Delhi', NULL),
+  (3, 'Asha', 'Pune', 40),
+  (4, 'Neha', 'Pune', 60);
+SELECT city, SUM(amount) AS total
+FROM pay
+GROUP BY city
+HAVING SUM(amount) >= 100
+ORDER BY city;
+```
+
+**Expected output**
+
+```output
+city|total
+Delhi|100
+Pune|100
+```
+
+**Edges:** Khali table pe `HAVING` sirf header deta hai, error nahi. `SUM` ko `SELECT` list mein likhna theek hai. `SUM` ko `WHERE` mein likhna is sample ke alawa bhi fail hota hai, chahe table mein ek hi row ho. `WHERE amount >= 100` alag sawal hai, woh row filter hai aur chalta hai.
 :::
 
 7. `GROUP BY city` ke saath `SELECT` mein `user_name` kyun dangerous hai, chahe SQLite ek naam dikha de?
 
 :::answer
-`GROUP BY city`, `SELECT`, `user_name` se shuru karo. `COUNT(*)`, `COUNT(amount)`, aur `COUNT(DISTINCT user_name)` ek hi table pe alag kyun hain? `SUM`, `AVG`, `MIN`, aur `MAX` NULL ko kyun chhodte hain, aur 200 ko 3 se baantne pe `ROUND` 66.67 kyun dikhata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `user_name` group ka fact nahi hai. Is run mein Delhi aur Pune dono pe naam `Asha` chhapa, jabki Pune mein Neha bhi hai. Woh naam bharosemand nahi.
+
+1. `GROUP BY city` ek city ki kai rows ko ek line mein samet-ta hai. Delhi mein Asha aur Rahul hain. Pune mein Asha aur Neha hain.
+2. `SUM(amount)` group ka ek number hai. `user_name` group ka ek number nahi hai. Ek city ke do naam ho sakte hain.
+3. SQLite is query ko rokta nahi. Woh group ki kisi ek row ka naam chhod deta hai. Is insert order pe dono lines `Asha` dikhati hain. Pune ka total `100` sahi hai, lekin `Asha` yeh nahi kehta ki Pune mein sirf Asha hai.
+4. Safe list woh hai jismein `GROUP BY` wala column ho, ya `SUM` jaisa aggregate. Naam chahiye to alag column mat chhodo. `GROUP BY city, user_name` likho, ya naam ko query se hatao.
+
+```sql
+CREATE TABLE pay (
+  id INT PRIMARY KEY,
+  user_name TEXT NOT NULL,
+  city TEXT,
+  amount INT
+);
+INSERT INTO pay VALUES
+  (1, 'Asha', 'Delhi', 100),
+  (2, 'Rahul', 'Delhi', NULL),
+  (3, 'Asha', 'Pune', 40),
+  (4, 'Neha', 'Pune', 60);
+SELECT city, user_name, SUM(amount) AS total
+FROM pay
+GROUP BY city
+ORDER BY city;
+```
+
+**Expected output**
+
+```output
+city|user_name|total
+Delhi|Asha|100
+Pune|Asha|100
+```
+
+**Edges:** Insert order ulta karo, pehle Neha phir Rahul, to isi query mein naam `Rahul` aur `Neha` chhap sakte hain. Total wahi rehta hai. Khali table sirf header deti hai. Strict mode yeh query error se rok deta hai. Do users ka naam same ho to bhi `SUM` unki amounts jod deta hai, naam unique nahi hai. Primary key `id` hai, naam nahi. Primary key woh column hai jo row ko pehchanta hai.
 :::
 
 ## Assignment

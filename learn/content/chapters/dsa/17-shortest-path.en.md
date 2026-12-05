@@ -308,12 +308,375 @@ Dijkstra relaxes every edge. With a binary heap the next smallest is `O(log V)`.
 The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
 
 1. [Shortest Path in Binary Matrix](https://leetcode.com/problems/shortest-path-in-binary-matrix/). Eight directions, BFS `O(n^2)`. If the start or the end is blocked, return `-1`.
+
+:::answer
+**Answer:** The open 2 by 2 grid has length `2`. A blocked start returns `-1`.
+
+On `{{0,0},{0,0}}` the start cell has length `1`. Eight directions include the diagonal step onto `(1,1)`, so the length is `2`. On `{{1,0},{0,0}}` the start cell is already `1`, the queue never starts, and the result is `-1`.
+
+```java Dsa17I1.java run
+public class Dsa17I1 {
+    static int path(int[][] g) {
+        int n = g.length;
+        if (g[0][0] == 1 || g[n - 1][n - 1] == 1) return -1;
+        int[][] dir = {{-1,-1},{-1,0},{-1,1},{0,-1},{0,1},{1,-1},{1,0},{1,1}};
+        boolean[][] seen = new boolean[n][n];
+        java.util.ArrayDeque<int[]> q = new java.util.ArrayDeque<>();
+        q.add(new int[]{0, 0, 1});
+        seen[0][0] = true;
+        while (!q.isEmpty()) {
+            int[] cur = q.removeFirst();
+            if (cur[0] == n - 1 && cur[1] == n - 1) return cur[2];
+            for (int[] d : dir) {
+                int r = cur[0] + d[0], c = cur[1] + d[1];
+                if (r < 0 || c < 0 || r >= n || c >= n || seen[r][c] || g[r][c] == 1) continue;
+                seen[r][c] = true;
+                q.add(new int[]{r, c, cur[2] + 1});
+            }
+        }
+        return -1;
+    }
+    public static void main(String[] args) {
+        // 8-direction BFS, length counts the start cell
+        System.out.println(path(new int[][]{{0, 0}, {0, 0}}));
+        System.out.println(path(new int[][]{{1, 0}, {0, 0}}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+-1
+```
+
+**Time and space:** Each cell enters the queue once. Time is `O(n^2)` and the queue uses `O(n^2)` space.
+
+**Edges:** `n = 1` with a clear cell has length `1`. A blocked end cell returns `-1`. A negative weight does not appear on this grid. A blocked start returns `-1` without a crash.
+:::
+
 2. [Network Delay Time](https://leetcode.com/problems/network-delay-time/). Dijkstra is `O((V + E) log V)`. If any node is unreachable, return `-1`.
+
+:::answer
+**Answer:** The signal reaches every node by time `2`. If one node stays out, the result is `-1`.
+
+`n = 4` and the source is `2`. The edges are `2→1` cost `1`, `2→3` cost `1`, and `3→4` cost `1`. The distances are `1`, `0`, `1`, and `2`. The largest finite distance is `2`. The second call starts at `2` with only `1→2`, so node `1` has no path and the result is `-1`.
+
+```java Dsa17I2.java run
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.PriorityQueue;
+public class Dsa17I2 {
+    static int delay(int n, int[][] times, int k) {
+        List<List<int[]>> g = new ArrayList<>();
+        for (int i = 0; i <= n; i++) g.add(new ArrayList<>());
+        for (int[] e : times) g.get(e[0]).add(new int[]{e[1], e[2]});
+        int[] dist = new int[n + 1];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+        dist[k] = 0;
+        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));
+        pq.add(new int[]{0, k});
+        while (!pq.isEmpty()) {
+            int[] cur = pq.poll();
+            int d = cur[0], u = cur[1];
+            if (d != dist[u]) continue;
+            for (int[] e : g.get(u)) {
+                if (d + e[1] < dist[e[0]]) {
+                    dist[e[0]] = d + e[1];
+                    pq.add(new int[]{dist[e[0]], e[0]});
+                }
+            }
+        }
+        int best = 0;
+        for (int i = 1; i <= n; i++) {
+            if (dist[i] == Integer.MAX_VALUE) return -1;
+            if (dist[i] > best) best = dist[i];
+        }
+        return best;
+    }
+    public static void main(String[] args) {
+        // max finite distance, or -1 when a node stays unseen
+        System.out.println(delay(4, new int[][]{{2,1,1},{2,3,1},{3,4,1}}, 2));
+        System.out.println(delay(2, new int[][]{{1,2,1}}, 2));
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+-1
+```
+
+**Time and space:** Binary-heap Dijkstra is `O((V + E) log V)` time and `O(V)` space.
+
+**Edges:** One node has delay `0`. No edges and `n > 1` returns `-1`. A negative weight can break the heap rule. On duplicate edges keep the smaller cost.
+:::
+
 3. [Cheapest Flights Within K Stops](https://leetcode.com/problems/cheapest-flights-within-k-stops/). A stop limit changes Dijkstra. A Bellman-style pass is a direct `O(K * E)`.
+
+:::answer
+**Answer:** The cheapest flight with one stop is `200`.
+
+Cities are `0, 1, 2`. The direct `0→2` costs `500`. `0→1` costs `100` and `1→2` costs `100`. `k = 1` allows two edges. The first round writes `dist[1] = 100` and `dist[2] = 500`. The second round writes `100 + 100 = 200`, which is smaller than `500`. `dist[2]` becomes `200`.
+
+```java Dsa17I3.java run
+import java.util.Arrays;
+public class Dsa17I3 {
+    static int cheap(int n, int[][] flights, int src, int dst, int k) {
+        int[] dist = new int[n];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+        dist[src] = 0;
+        for (int hop = 0; hop <= k; hop++) {
+            int[] next = dist.clone();
+            for (int[] e : flights) {
+                if (dist[e[0]] == Integer.MAX_VALUE) continue;
+                int cand = dist[e[0]] + e[2];
+                if (cand < next[e[1]]) next[e[1]] = cand;
+            }
+            dist = next;
+        }
+        return dist[dst] == Integer.MAX_VALUE ? -1 : dist[dst];
+    }
+    public static void main(String[] args) {
+        // at most one stop: 100 + 100 beats the direct 500
+        int[][] flights = {{0, 1, 100}, {1, 2, 100}, {0, 2, 500}};
+        System.out.println(cheap(3, flights, 0, 2, 1));
+    }
+}
+```
+
+**Expected output**
+
+```output
+200
+```
+
+**Time and space:** There are `k + 1` rounds over every edge. Time is `O(K * E)` and the distance array is `O(V)` space.
+
+**Edges:** `k = 0` leaves only the direct `500`. No route returns `-1`. A negative price can keep relaxing. If the same city pair appears twice, keep the smaller price.
+:::
+
 4. [Path With Minimum Effort](https://leetcode.com/problems/path-with-minimum-effort/). Dijkstra on the effort, or binary search plus BFS.
+
+:::answer
+**Answer:** The minimum effort is `2`.
+
+Heights are `1 2 2 / 3 8 2 / 5 3 5`. Down the left column, `1→3→5→3→5`, every step is `|3-1|`, `|5-3|`, `|3-5|`, or `|5-3|`, all `2`. The path cost is that max, not the sum. The middle `8` reaches effort `6`, which is worse than `2`. Dijkstra takes the smaller effort first, and the end stays `2`.
+
+```java Dsa17I4.java run
+import java.util.Arrays;
+import java.util.PriorityQueue;
+public class Dsa17I4 {
+    public static void main(String[] args) {
+        // path cost is the max absolute step, not the sum
+        int[][] h = {{1, 2, 2}, {3, 8, 2}, {5, 3, 5}};
+        int rows = 3, cols = 3;
+        int[][] dist = new int[rows][cols];
+        for (int[] row : dist) Arrays.fill(row, Integer.MAX_VALUE);
+        dist[0][0] = 0;
+        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));
+        pq.add(new int[]{0, 0, 0});
+        int[] dr = {-1, 1, 0, 0};
+        int[] dc = {0, 0, -1, 1};
+        while (!pq.isEmpty()) {
+            int[] cur = pq.poll();
+            int e = cur[0], r = cur[1], c = cur[2];
+            if (e != dist[r][c]) continue;
+            for (int k = 0; k < 4; k++) {
+                int nr = r + dr[k], nc = c + dc[k];
+                if (nr < 0 || nc < 0 || nr >= rows || nc >= cols) continue;
+                int ne = Math.max(e, Math.abs(h[nr][nc] - h[r][c]));
+                if (ne < dist[nr][nc]) {
+                    dist[nr][nc] = ne;
+                    pq.add(new int[]{ne, nr, nc});
+                }
+            }
+        }
+        System.out.println(dist[2][2]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+```
+
+**Time and space:** Grid Dijkstra is `O(n^2 log n)` time with four-direction edges, and the distance table is `O(n^2)` space.
+
+**Edges:** A `1 by 1` grid has effort `0`. A single row still uses the max-step rule. A negative height becomes a positive gap through `abs`. A duplicate cell pop skips the older larger effort.
+:::
+
 5. [Swim in Rising Water](https://leetcode.com/problems/swim-in-rising-water/). Dijkstra on the time is `O(n^2 log n)` on the grid.
+
+:::answer
+**Answer:** The water reaches the end at `t = 3`.
+
+The grid is `0 2 / 1 3`. Time at the start is `0`. Through the left cell, time is `max(0, 1) = 1`, then the end `3` makes `max(1, 3) = 3`. Through the top cell, time is `2`, then the end is still `3`. Both paths have max `3`. Taking the smaller time first still leaves the end at `3`.
+
+```java Dsa17I5.java run
+import java.util.Arrays;
+import java.util.PriorityQueue;
+public class Dsa17I5 {
+    public static void main(String[] args) {
+        // time to enter a cell is the max height seen on the path
+        int[][] h = {{0, 2}, {1, 3}};
+        int n = 2;
+        int[][] dist = new int[n][n];
+        for (int[] row : dist) Arrays.fill(row, Integer.MAX_VALUE);
+        dist[0][0] = h[0][0];
+        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));
+        pq.add(new int[]{h[0][0], 0, 0});
+        int[] dr = {-1, 1, 0, 0};
+        int[] dc = {0, 0, -1, 1};
+        while (!pq.isEmpty()) {
+            int[] cur = pq.poll();
+            int t = cur[0], r = cur[1], c = cur[2];
+            if (t != dist[r][c]) continue;
+            for (int k = 0; k < 4; k++) {
+                int nr = r + dr[k], nc = c + dc[k];
+                if (nr < 0 || nc < 0 || nr >= n || nc >= n) continue;
+                int nt = Math.max(t, h[nr][nc]);
+                if (nt < dist[nr][nc]) {
+                    dist[nr][nc] = nt;
+                    pq.add(new int[]{nt, nr, nc});
+                }
+            }
+        }
+        System.out.println(dist[1][1]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+```
+
+**Time and space:** Grid Dijkstra is `O(n^2 log n)` time and the distance table is `O(n^2)` space.
+
+**Edges:** A `1 by 1` grid takes the height of that cell. A cell of `0` has time `0`. A negative height is not an input here. One path means the answer is that path's max.
+:::
+
 6. [01 Matrix](https://leetcode.com/problems/01-matrix/). Multi-source BFS is `O(rows * cols)`. Every 0 is a source.
+
+:::answer
+**Answer:** The distances are `0 0 0`, `0 1 0`, and `1 2 1`.
+
+Every `0` starts in the queue at distance `0`. The middle `1` becomes `1` from the `0` above it. The bottom-left `1` becomes `1` from the `0` above it. The bottom-middle `1` is not reached on the first step, so it becomes `2` on the second step. The bottom-right `1` is `1` from the `0` above it.
+
+```java Dsa17I6.java run
+import java.util.ArrayDeque;
+public class Dsa17I6 {
+    public static void main(String[] args) {
+        // every 0 is a source, then one step at a time
+        int[][] m = {{0, 0, 0}, {0, 1, 0}, {1, 1, 1}};
+        int rows = 3, cols = 3;
+        int[][] dist = new int[rows][cols];
+        ArrayDeque<int[]> q = new ArrayDeque<>();
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                if (m[r][c] == 0) q.add(new int[]{r, c});
+                else dist[r][c] = -1;
+            }
+        }
+        int[] dr = {-1, 1, 0, 0};
+        int[] dc = {0, 0, -1, 1};
+        while (!q.isEmpty()) {
+            int[] cur = q.removeFirst();
+            for (int k = 0; k < 4; k++) {
+                int r = cur[0] + dr[k], c = cur[1] + dc[k];
+                if (r < 0 || c < 0 || r >= rows || c >= cols || dist[r][c] != -1) continue;
+                dist[r][c] = dist[cur[0]][cur[1]] + 1;
+                q.add(new int[]{r, c});
+            }
+        }
+        for (int r = 0; r < rows; r++) {
+            System.out.println(dist[r][0] + " " + dist[r][1] + " " + dist[r][2]);
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+0 0 0
+0 1 0
+1 2 1
+```
+
+**Time and space:** Multi-source BFS is `O(rows * cols)` time and the queue uses `O(rows * cols)` space.
+
+**Edges:** All zeros leave the whole matrix at `0`. A lone `1` with no `0` stays `-1`. A duplicate `0` does not change a distance a second time. A negative cell is not a case for this matrix.
+:::
+
 7. [Path with Maximum Probability](https://leetcode.com/problems/path-with-maximum-probability/). Dijkstra with a max heap. Probabilities multiply. They do not add.
+
+:::answer
+**Answer:** The best probability is `0.25`.
+
+`0→1` and `1→2` are both `0.5`. The product is `0.5 * 0.5 = 0.25`. The direct `0→2` is only `0.2`. A max heap takes node `1` at `0.5` first, then writes `0.25` over `0.2`. Probabilities multiply. They are not added.
+
+```java Dsa17I7.java run
+import java.util.ArrayList;
+import java.util.List;
+import java.util.PriorityQueue;
+public class Dsa17I7 {
+    static class Node {
+        double p; int u;
+        Node(double p, int u) { this.p = p; this.u = u; }
+    }
+    public static void main(String[] args) {
+        // multiply along the edge, take the larger product first
+        int n = 3;
+        List<List<double[]>> g = new ArrayList<>();
+        for (int i = 0; i < n; i++) g.add(new ArrayList<>());
+        int[][] edges = {{0, 1}, {1, 2}, {0, 2}};
+        double[] succ = {0.5, 0.5, 0.2};
+        for (int i = 0; i < edges.length; i++) {
+            int a = edges[i][0], b = edges[i][1];
+            g.get(a).add(new double[]{b, succ[i]});
+            g.get(b).add(new double[]{a, succ[i]});
+        }
+        double[] best = new double[n];
+        best[0] = 1;
+        PriorityQueue<Node> pq = new PriorityQueue<>((x, y) -> Double.compare(y.p, x.p));
+        pq.add(new Node(1, 0));
+        while (!pq.isEmpty()) {
+            Node cur = pq.poll();
+            if (cur.p < best[cur.u]) continue;
+            for (double[] e : g.get(cur.u)) {
+                int v = (int) e[0];
+                double np = cur.p * e[1];
+                if (np > best[v]) {
+                    best[v] = np;
+                    pq.add(new Node(np, v));
+                }
+            }
+        }
+        System.out.println(best[2]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+0.25
+```
+
+**Time and space:** Max-heap Dijkstra is `O((V + E) log V)` time and the best array is `O(V)` space.
+
+**Edges:** If the start is the end, the probability is `1`. No path leaves `0`. An edge of `0` makes the product `0`. On two copies of an edge, keep the larger probability.
+:::
+
 ## Summary
 
 - **1. Unweighted hops.** When every edge has cost `1`, distance is a hop count.
@@ -326,43 +689,372 @@ The problems below are public, and they have this chapter's shape. The link open
 1. In the unweighted graph, what are the two paths from `0` to `3`, and how many hops does each have?
 
 :::answer
-Start from `0`, `3`. `BfsDistance` builds the same adjacency list, in both directions, like the previous file. From the order of the edge array the lists are built like this: `0` has `1` then `2`, `1` has `0` then `3`, `2` has `0` then `3`, and `3` has `1` then `2`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The paths are `0-1-3` and `0-2-3`. Both have `2` hops.
+
+The undirected edges are `0-1`, `0-2`, `1-3`, and `2-3`. There is no direct edge from `0` to `3`. The first path has two edges, so the hop count is `3 - 1 = 2`. The second path also has two edges, so the hop count is `2` again.
+
+```java Dsa17Q1.java run
+public class Dsa17Q1 {
+    static int hops(int[] nodes) { return nodes.length - 1; }
+    public static void main(String[] args) {
+        // each edge in the listed path is one hop
+        int[] first = {0, 1, 3};
+        int[] second = {0, 2, 3};
+        System.out.println("0-1-3 " + hops(first));
+        System.out.println("0-2-3 " + hops(second));
+    }
+}
+```
+
+**Expected output**
+
+```output
+0-1-3 2
+0-2-3 2
+```
+
+**Time and space:** Counting these two paths is `O(1)` on this four-node graph. BFS for the shortest hop is `O(V + E)` time and `O(V)` space.
+
+**Edges:** If node `3` is missing, both paths break and the distance stays `-1`. A graph of only `{0}` has hop `0`. A negative weight is not part of a hop count. A duplicate edge does not raise the hop above `1` unless the path gains another node.
 :::
 
 2. What does `-1` mean in `dist`, and from which node does `3` first become `2`?
 
 :::answer
-Start from `-1`, `dist`, `3`, `2`. The first line is the hops from `0` to `3`. The second line is the hops from `0` to `1`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `-1` means no path yet. `3` first becomes `2` from node `1`.
+
+Every slot of `dist` starts at `-1`, except `dist[0] = 0`. Node `0` leaves the queue and writes `1` onto both `1` and `2`. Then node `1` leaves. `3` is still `-1`, so `dist[3] = 1 + 1 = 2` and the parent is stored as `1`.
+
+```java Dsa17Q2.java run
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+public class Dsa17Q2 {
+    public static void main(String[] args) {
+        // -1 means unseen; 3 is first written from node 1
+        List<List<Integer>> g = new ArrayList<>();
+        for (int i = 0; i < 4; i++) g.add(new ArrayList<>());
+        int[][] edges = {{0, 1}, {0, 2}, {1, 3}, {2, 3}};
+        for (int[] e : edges) {
+            g.get(e[0]).add(e[1]);
+            g.get(e[1]).add(e[0]);
+        }
+        int[] dist = new int[4];
+        Arrays.fill(dist, -1);
+        int parent = -1;
+        ArrayDeque<Integer> q = new ArrayDeque<>();
+        q.add(0);
+        dist[0] = 0;
+        while (!q.isEmpty()) {
+            int u = q.removeFirst();
+            for (int v : g.get(u)) {
+                if (dist[v] == -1) {
+                    dist[v] = dist[u] + 1;
+                    if (v == 3 && parent == -1) parent = u;
+                    q.addLast(v);
+                }
+            }
+        }
+        System.out.println(-1);
+        System.out.println(parent);
+        System.out.println(dist[3]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+-1
+1
+2
+```
+
+**Time and space:** This BFS is `O(V + E)` time and `O(V)` space.
+
+**Edges:** If no edge reaches `3`, the parent stays `-1` and `dist[3]` stays `-1`. A single node `{0}` has distance `0`, not `-1`. There is no negative weight here. If `1` is a neighbour twice, the first visit stays the parent.
 :::
 
 3. When `3` is seen a second time from `2`, why does the code not change the distance?
 
 :::answer
-Start from `3`, `2`. BFS takes nodes out in order of distance. First distance `0`, then the nodes discovered at distance `1`, then the nodes discovered at distance `2`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The distance stays `2` on the second look. The code does not change it.
+
+The first visit, from `1`, has already written `dist[3] = 2`. When `2` leaves the queue, `3` is a neighbour, but `dist[3]` is no longer `-1`. The check fails, so `+ 1` does not run again. A hop from `2` would also be `1 + 1 = 2`, equal to the old value, so a rewrite would not help.
+
+```java Dsa17Q3.java run
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+public class Dsa17Q3 {
+    public static void main(String[] args) {
+        // second sight of 3 fails the -1 check, so 2 stays
+        List<List<Integer>> g = new ArrayList<>();
+        for (int i = 0; i < 4; i++) g.add(new ArrayList<>());
+        int[][] edges = {{0, 1}, {0, 2}, {1, 3}, {2, 3}};
+        for (int[] e : edges) {
+            g.get(e[0]).add(e[1]);
+            g.get(e[1]).add(e[0]);
+        }
+        int[] dist = new int[4];
+        Arrays.fill(dist, -1);
+        ArrayDeque<Integer> q = new ArrayDeque<>();
+        q.add(0);
+        dist[0] = 0;
+        int first = -1;
+        int second = -1;
+        while (!q.isEmpty()) {
+            int u = q.removeFirst();
+            for (int v : g.get(u)) {
+                if (v == 3 && dist[v] != -1 && second == -1) second = dist[v];
+                if (dist[v] == -1) {
+                    dist[v] = dist[u] + 1;
+                    if (v == 3) first = dist[v];
+                    q.addLast(v);
+                }
+            }
+        }
+        System.out.println(first);
+        System.out.println(second);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+2
+```
+
+**Time and space:** The check is `O(1)`. The full BFS is `O(V + E)` time and `O(V)` space.
+
+**Edges:** If `3` is never seen, the distance stays `-1`. One path means there is no second visit. Closing the door this way can be wrong with a negative weight. A duplicate edge still keeps the first `2`.
 :::
 
 4. In the weighted graph, which path gives `3` the cost `2`? What is the total of `0-2-3`?
 
 :::answer
-Start from `3`, `2`, `0-2-3`. On the unweighted graph, `0` to `3` is two hops and `0` to `1` is one hop. In BFS, the first time you touch a node is the fewest hops, because the queue walks level by level. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Cost `2` comes from the path `0-1-3`. The total of `0-2-3` is `5`.
+
+The directed weights are `0→1` = `1`, `1→3` = `1`, `0→2` = `4`, and `2→3` = `1`. `1 + 1 = 2`. `4 + 1 = 5`. `5` is larger, so `dist[3]` stays at `2`.
+
+```java Dsa17Q4.java run
+public class Dsa17Q4 {
+    public static void main(String[] args) {
+        // 0-1-3 is 1+1, and 0-2-3 is 4+1
+        int viaLeft = 1 + 1;
+        int viaRight = 4 + 1;
+        System.out.println(viaLeft);
+        System.out.println(viaRight);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+5
+```
+
+**Time and space:** Adding the two paths is `O(1)`. Dijkstra is `O((V + E) log V)` time and `O(V)` space.
+
+**Edges:** If `2→3` is missing, the path of `5` does not exist, and `2` still stands. A direct `0→3` of weight `10` still loses to `2`. A negative weight can pull `5` under `2`. A duplicate `1→3` keeps the smaller weight.
 :::
 
 5. Why does Dijkstra take node `3` out of the queue before node `2`?
 
 :::answer
-Start from `3`, `2`. The weights in this graph are `1` and `4`. The first-pop thinking of this Dijkstra stands on exactly that: when you take the smallest `d` out of the queue and it matches `dist[u]`, you treat that node's distance as final. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Node `3` leaves first because its distance is `2` and node `2` is still `4`.
+
+From `0`, `dist[1] = 1` and `dist[2] = 4`. Then `1` leaves and writes `dist[3] = 1 + 1 = 2`. The queue holds `{2, 3}` and `{4, 2}`. `2 < 4`, so the next pop is node `3`, not node `2`.
+
+```java Dsa17Q5.java run
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.PriorityQueue;
+public class Dsa17Q5 {
+    public static void main(String[] args) {
+        // after node 1, the queue holds 2 for node 3 and 4 for node 2
+        int n = 4;
+        List<List<int[]>> g = new ArrayList<>();
+        for (int i = 0; i < n; i++) g.add(new ArrayList<>());
+        int[][] edges = {{0, 1, 1}, {1, 3, 1}, {0, 2, 4}, {2, 3, 1}};
+        for (int[] e : edges) g.get(e[0]).add(new int[]{e[1], e[2]});
+        int[] dist = new int[n];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+        dist[0] = 0;
+        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));
+        pq.add(new int[]{0, 0});
+        while (!pq.isEmpty()) {
+            int[] cur = pq.poll();
+            int d = cur[0], u = cur[1];
+            if (d != dist[u]) continue;
+            if (u == 3) {
+                // 2 is still waiting at dist 4, so 3 wins the next pop
+                System.out.println(u);
+                System.out.println(d);
+                System.out.println(dist[2]);
+                return;
+            }
+            for (int[] e : g.get(u)) {
+                if (d + e[1] < dist[e[0]]) {
+                    dist[e[0]] = d + e[1];
+                    pq.add(new int[]{dist[e[0]], e[0]});
+                }
+            }
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+2
+4
+```
+
+**Time and space:** One pop is `O(log V)`. Full Dijkstra is `O((V + E) log V)` time and `O(V)` space.
+
+**Edges:** Without `1→3`, node `3` never enters the queue and node `2` leaves first. A single node only pops `{0, 0}`. A negative weight can break the rule that the smaller pop is final. If `2` and `4` were equal, both pops would be valid and the order would depend on the comparator.
 :::
 
 6. Which old entry does the line `d != dist[u]` skip?
 
 :::answer
-Start from `d != dist[u]`. `if (d != dist[u]) continue;` skips the old entry. When a pair is taken out of the queue and its `d` is no longer equal to `dist[u]`, a better distance for that node has already been found later. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** In this sample the line skips no old entry. The skip count is `0`.
+
+The four pops are `{0,0}`, `{1,1}`, `{2,3}`, and `{4,2}`. Each time `d` equals `dist[u]` at that moment. The line skips a pair when an older larger pair is still in the queue and a later relax has already made `dist[u]` smaller. Here the first distance of every node is the last one, so a second pair is never queued.
+
+```java Dsa17Q6.java run
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.PriorityQueue;
+public class Dsa17Q6 {
+    public static void main(String[] args) {
+        // count pops whose d is no longer dist[u]
+        int n = 4;
+        List<List<int[]>> g = new ArrayList<>();
+        for (int i = 0; i < n; i++) g.add(new ArrayList<>());
+        int[][] edges = {{0, 1, 1}, {1, 3, 1}, {0, 2, 4}, {2, 3, 1}};
+        for (int[] e : edges) g.get(e[0]).add(new int[]{e[1], e[2]});
+        int[] dist = new int[n];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+        dist[0] = 0;
+        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));
+        pq.add(new int[]{0, 0});
+        int skipped = 0;
+        while (!pq.isEmpty()) {
+            int[] cur = pq.poll();
+            int d = cur[0], u = cur[1];
+            System.out.println(d + "," + u);
+            if (d != dist[u]) { skipped++; continue; }
+            for (int[] e : g.get(u)) {
+                if (d + e[1] < dist[e[0]]) {
+                    dist[e[0]] = d + e[1];
+                    pq.add(new int[]{dist[e[0]], e[0]});
+                }
+            }
+        }
+        System.out.println(skipped);
+    }
+}
+```
+
+**Expected output**
+
+```output
+0,0
+1,1
+2,3
+4,2
+0
+```
+
+**Time and space:** The guard is `O(1)`. Dijkstra is `O((V + E) log V)` time and `O(V)` space.
+
+**Edges:** One node still has skip count `0`. With no edges, only `{0,0}` leaves. A negative weight can bring a smaller `d` later, and the older larger pair is the one that gets skipped. A duplicate relax that queues two pairs skips the larger one.
 :::
 
 7. Why do a hop count and Dijkstra say `1` and `4` at node `2`?
 
 :::answer
-Start from `1`, `4`, `2`. Both paths to `3` are two hops, `0-1-3` and `0-2-3`, but the weights are `2` and `5`. A hop-count BFS will treat both as the same distance and stop at the first visit. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Node `2` has hop `1` and Dijkstra cost `4`.
+
+On the unweighted graph, `0-2` is one edge, so BFS writes `hop[2] = 0 + 1 = 1`. On the weighted graph, that same direction `0→2` has weight `4`. There is no second path to `2`, so `dist[2] = 4`. The hop `1` counts edges. The `4` adds weight.
+
+```java Dsa17Q7.java run
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.PriorityQueue;
+public class Dsa17Q7 {
+    public static void main(String[] args) {
+        // one undirected edge is hop 1; the directed weight is 4
+        List<List<Integer>> ug = new ArrayList<>();
+        for (int i = 0; i < 4; i++) ug.add(new ArrayList<>());
+        int[][] undirected = {{0, 1}, {0, 2}, {1, 3}, {2, 3}};
+        for (int[] e : undirected) {
+            ug.get(e[0]).add(e[1]);
+            ug.get(e[1]).add(e[0]);
+        }
+        int[] hop = new int[4];
+        Arrays.fill(hop, -1);
+        ArrayDeque<Integer> q = new ArrayDeque<>();
+        q.add(0);
+        hop[0] = 0;
+        while (!q.isEmpty()) {
+            int u = q.removeFirst();
+            for (int v : ug.get(u)) {
+                if (hop[v] == -1) {
+                    hop[v] = hop[u] + 1;
+                    q.addLast(v);
+                }
+            }
+        }
+        List<List<int[]>> g = new ArrayList<>();
+        for (int i = 0; i < 4; i++) g.add(new ArrayList<>());
+        int[][] directed = {{0, 1, 1}, {1, 3, 1}, {0, 2, 4}, {2, 3, 1}};
+        for (int[] e : directed) g.get(e[0]).add(new int[]{e[1], e[2]});
+        int[] dist = new int[4];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+        dist[0] = 0;
+        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));
+        pq.add(new int[]{0, 0});
+        while (!pq.isEmpty()) {
+            int[] cur = pq.poll();
+            if (cur[0] != dist[cur[1]]) continue;
+            for (int[] e : g.get(cur[1])) {
+                if (cur[0] + e[1] < dist[e[0]]) {
+                    dist[e[0]] = cur[0] + e[1];
+                    pq.add(new int[]{dist[e[0]], e[0]});
+                }
+            }
+        }
+        System.out.println(hop[2]);
+        System.out.println(dist[2]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+4
+```
+
+**Time and space:** BFS is `O(V + E)`. Dijkstra is `O((V + E) log V)` time and `O(V)` space.
+
+**Edges:** Without the `0-2` edge, the hop stays `-1` and the weight is missing too. A lone node `2` is not the start. A negative weight could pull `4` downward, and this code is not for that case. A duplicate `0→2` keeps the smaller weight, while the hop is still `1`.
 :::
 
 ## Assignment

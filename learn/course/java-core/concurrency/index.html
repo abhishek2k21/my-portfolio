@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 22 of 27</p>
       <p class="lede">ExecutorService, AtomicInteger, and how lock order avoids deadlock.</p>
       <ul class="meta">
-        <li>19 min read</li>
+        <li>24 min read</li>
         <li><a class="tag" href="../../../search/?tag=executor">executor</a> <a class="tag" href="../../../search/?tag=atomic">atomic</a> <a class="tag" href="../../../search/?tag=deadlock">deadlock</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-a-pool-of-threads">1. A pool of threads</a><ol><li><a href="#hi-11-executorservice">1.1 ExecutorService</a></li><li><a href="#hi-12-future-and-shutdown">1.2 Future and shutdown</a></li></ol></li><li><a href="#hi-2-atomics">2. Atomics</a><ol><li><a href="#hi-21-incrementandget">2.1 incrementAndGet</a></li><li><a href="#hi-22-volatile">2.2 volatile</a></li></ol></li><li><a href="#hi-3-locks-and-deadlock">3. Locks and deadlock</a><ol><li><a href="#hi-31-two-locks-in-opposite-order">3.1 Two locks in opposite order</a></li><li><a href="#hi-32-one-shared-order">3.2 One shared order</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -173,17 +173,142 @@ doosra dost: lock(red)  phir lock(blue)</code></pre></figure>
 <ul><li><strong>1. A pool of threads.</strong> Har customer ke liye naya cook hire karna mehnga hai, aur hire karte waqt customer wait karta hai.</li><li><strong>2. Atomics.</strong> Machine pe yeh teen step hain: purana number padho, usme ek jodo, naya number wapas likho.</li><li><strong>3. Locks and deadlock.</strong> Lock ka matlab hai: ek waqt pe ek hi thread us hisse ke andar hai.</li><li>deadlock wait ka circle hai. Circle tab banta hai jab do threads do locks ko ulta order mein maangte hain. Ek likha hua order, dono threads pe, circle tod deta hai. Jo program is page pe chalta hai, woh print karke khatam hota hai.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li><code>ExecutorService</code> ek naya <code>Thread</code> har task pe banane se kaise alag hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>ExecutorService</code>, <code>Thread</code> se shuru karo. Har customer ke liye naya cook hire karna mehnga hai, aur hire karte waqt customer wait karta hai. Behtar yeh hai ki do cook pehle se khade hon, aur orders ki ek line ho. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>ExecutorService</code> workers ka set hai aur tasks ki queue. Har task pe naya <code>Thread</code> operating-system thread banata hai, ek kaam karta hai, aur us thread ko chhod deta hai. Pool worker ko rakhta hai aur agla task use de deta hai.</p>
+<p><code>submit</code> task queue pe rakhta hai aur <code>Future</code> deta hai, jispe wait kar sakte ho. Is run ka pool ek worker hai, isliye dono tasks usi worker ka naam likhte hain.</p>
+<p><code>newFixedThreadPool(1)</code> ek worker banata hai. Har task <code>Thread.currentThread().getName()</code> store karta hai, <code>get</code> us task ka wait karta hai. Naam barabar hain, pehli line <code>true</code>. Doosri line <code>tasks:2</code>. <code>shutdown</code> worker ko nikalne deta hai, process khatam ho sake.</p>
+<figure class="code"><figcaption><span>PoolVsThreadAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.concurrent.ExecutorService;
+<span class="tok-k">import</span> java.util.concurrent.Executors;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PoolVsThreadAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        ExecutorService pool = Executors.newFixedThreadPool(<span class="tok-n">1</span>);
+        String[] names = <span class="tok-k">new</span> String[<span class="tok-n">2</span>];
+        pool.submit(() -&gt; names[<span class="tok-n">0</span>] = Thread.currentThread().getName()).get();
+        pool.submit(() -&gt; names[<span class="tok-n">1</span>] = Thread.currentThread().getName()).get();
+        <span class="tok-c">// One pooled worker runs both tasks, so the thread name matches</span>
+        System.out.println(names[<span class="tok-n">0</span>].equals(names[<span class="tok-n">1</span>]));
+        System.out.println(<span class="tok-s">&quot;tasks:2&quot;</span>);
+        pool.shutdown();
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+tasks:2</code></pre></figure>
+<p><strong>Edges:</strong> Ek task ke baad bhi <code>shutdown</code> chahiye. Khaali batch kuch submit nahi karti, aur pool thread process ko <code>shutdown</code> tak zinda rakh sakta hai. <code>null</code> task reject hoti hai. Har task pe naya <code>Thread</code> ki had yeh hai ki har baar thread banana aur hatana padta hai. Milte naam us kharche se bachate hain.</p></div></details>
 <ol start="2"><li><code>Future.get</code> kya wait karta hai, aur <code>shutdown</code> bhoolne pe process kyun zinda reh sakta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>Future.get</code>, <code>shutdown</code> se shuru karo. <code>shutdown</code> pool se kehta hai: nayi task mat lena. Pool ka worker ek normal user thread hota hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>Future.get</code> tab tak wait karta hai jab tak task khatam na ho, phir value deta hai. Task fail ho to throw karta hai. <code>shutdown</code> bhoolne pe process zinda reh sakta hai, kyunki pool ka worker non-daemon user thread hota hai. JVM tab tak nahi rukta jab tak user thread chal raha ho.</p>
+<p>Daemon thread process ko nahi rokta. Pool threads daemon nahi hain. <code>shutdown</code> nayi task lene se mana karta hai aur purana kaam khatam hone pe workers ko nikalne deta hai.</p>
+<p><code>newSingleThreadExecutor</code> pool banata hai. <code>submit(() -&gt; 21)</code> woh task queue karta hai jo 21 deti hai. <code>get</code> us return tak rukta hai, pehli line <code>21</code>. <code>shutdown</code> chalta hai. <code>isShutdown()</code> <code>true</code> likhta hai. Worker ruk sakta hai, isliye process khatam ho sakta hai.</p>
+<figure class="code"><figcaption><span>FutureShutdownAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.concurrent.ExecutorService;
+<span class="tok-k">import</span> java.util.concurrent.Executors;
+<span class="tok-k">import</span> java.util.concurrent.Future;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> FutureShutdownAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        Future&lt;Integer&gt; later = pool.submit(() -&gt; <span class="tok-n">21</span>);
+        <span class="tok-c">// get blocks until the task returns. shutdown lets the pool threads exit.</span>
+        System.out.println(later.get());
+        pool.shutdown();
+        System.out.println(pool.isShutdown());
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>21
+true</code></pre></figure>
+<p><strong>Edges:</strong> Ek khatam hui task <code>get</code> se dubara padho to phir 21. Khaali pool bina <code>shutdown</code> ke <code>main</code> ke baad bhi zinda thread hai. Jo task throw kare, uspe <code>get</code> <code>ExecutionException</code> deta hai. Had woh task hai jo kabhi return na kare: <code>get</code> usi line pe pada rehta hai, aur <code>shutdown</code> use tab tak interrupt nahi karta jab tak <code>shutdownNow</code> na bulao.</p></div></details>
 <ol start="3"><li><code>count++</code> machine pe teen step kaise ban jaata hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>count++</code> se shuru karo. Machine pe yeh teen step hain: purana number padho, usme ek jodo, naya number wapas likho. Woh chup chap galat total de deta hai, jo aur bura hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>count++</code> machine pe teen step hai: purana number padho, ek jodo, result wapas likho. Source mein ek step dikhta hai. Do threads dono read khatam kar sakte hain usse pehle ki koi write khatam kare, aur dono wahi agla number likh denge.</p>
+<p>Atomic update un teen steps ko doosre threads ke liye ek step jaisa banata hai. Sadha <code>int</code> increment aisa nahi karta.</p>
+<p><code>count</code> 10 hai. <code>read</code> 10 copy karta hai, <code>sum</code> 11 hai, <code>count</code> 11 store hota hai. Lines <code>10</code>, <code>11</code>, <code>11</code>. Phir <code>shared</code> 10 hai, <code>aRead</code> aur <code>bRead</code> dono 10 copy karte hain kisi store se pehle. Store <code>bRead + 1</code> use karti hai, <code>shared</code> 11 ho jaata hai. Chauthi line <code>11</code>. Do increment, ek bachi hui write.</p>
+<figure class="code"><figcaption><span>ThreeStepIncAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ThreeStepIncAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-k">int</span> count = <span class="tok-n">10</span>;
+        <span class="tok-k">int</span> read = count;
+        <span class="tok-k">int</span> sum = read + <span class="tok-n">1</span>;
+        count = sum;
+        System.out.println(read);
+        System.out.println(sum);
+        System.out.println(count);
+        <span class="tok-k">int</span> shared = <span class="tok-n">10</span>;
+        <span class="tok-k">int</span> aRead = shared;
+        <span class="tok-k">int</span> bRead = shared;
+        shared = bRead + <span class="tok-n">1</span>;
+        <span class="tok-c">// Two threads that both read 10 both write 11</span>
+        System.out.println(shared);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10
+11
+11
+11</code></pre></figure>
+<p><strong>Edges:</strong> Ek increment 0 se 1 pe pahunchta hai. Zero increment purana number chhod deta hai. <code>int</code> <code>null</code> nahi hota. Had read aur write ke beech ka gap hai: doosra thread wahin ghus jaata hai. Gap atomic increment ya lock se band hota hai. Comment ki <code>++</code> ek step hai, gap nahi band karta.</p></div></details>
 <ol start="4"><li><code>AtomicDemo</code> mein <code>join</code> hataoge to <code>1000</code> ki guarantee kyun hatt jaati hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>AtomicDemo</code>, <code>join</code>, <code>1000</code> se shuru karo. public class AtomicDemo { public static void main(String[] args) throws Exception { // Two threads each add 500. AtomicInteger count = new AtomicInteger(); Thread first = new Thread(() -&gt; { for (int i = 0; i &lt; 500; i++) { count.incrementAndGet(); } }); Thread second = new Thread(() -&gt; { for (int i = 0; i &lt; 500; i++) { count.incrementAndGet(); } }); first.start(); second.start(); first.join(); second.join(); System.out.println(count.get()); } } <code></code>` Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>AtomicDemo</code> se <code>join</code> hataoge to <code>1000</code> ki guarantee hatt jaati hai, kyunki <code>main</code> counter ko tab print kar sakta hai jab dono loops abhi bache hon. <code>incrementAndGet</code> har add ko poora rakhta hai. Loops ka wait woh nahi karta. Wait <code>join</code> karta hai.</p>
+<p><code>AtomicInteger</code> woh int hai jise doosre threads ek step mein update karte hain. <code>incrementAndGet</code> ek jodta hai aur naya value deta hai. <code>new AtomicInteger()</code> zero se shuru hota hai.</p>
+<p>Do threads mein se har ek <code>incrementAndGet</code> 500 baar bulata hai. <code>start</code> unhe schedule karta hai. Dono <code>join</code> tab return karte hain jab loops return ho chuke. <code>get</code> phir <code>1000</code> likhta hai.</p>
+<figure class="code"><figcaption><span>AtomicJoinAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.concurrent.atomic.AtomicInteger;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> AtomicJoinAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        AtomicInteger count = <span class="tok-k">new</span> AtomicInteger();
+        Thread first = <span class="tok-k">new</span> Thread(() -&gt; {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">500</span>; i++) {
+                count.incrementAndGet();
+            }
+        });
+        Thread second = <span class="tok-k">new</span> Thread(() -&gt; {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">500</span>; i++) {
+                count.incrementAndGet();
+            }
+        });
+        first.start();
+        second.start();
+        <span class="tok-c">// join waits until both loops have stored their adds</span>
+        first.join();
+        second.join();
+        System.out.println(count.get());
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1000</code></pre></figure>
+<p><strong>Edges:</strong> Ek thread, 500 increment, <code>join</code> ke saath, <code>500</code> likhega. Zero increment, <code>join</code> ke saath, <code>0</code>. Koi ek <code>join</code> hatao to print 0 se 1000 tak kuch bhi ho sakta hai, lucky <code>1000</code> bhi wada nahi. Had yeh hai ki <code>start</code> return hote hi <code>main</code> print kar de.</p></div></details>
 <ol start="5"><li><code>volatile</code> latest value dikha deta hai. Shared counter ke liye woh kaafi kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>volatile</code> se shuru karo. <code>volatile</code> ek field ka wada hai: ek thread jo value likhega, doosra thread woh latest value padhega, purani cached copy nahi. Yeh <code>count++</code> ko atomic nahi banata, kyunki padho, jodo, aur likho phir bhi teen alag steps rehte hain, aur do threads beech mein ek increment kho sakte hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>volatile</code> reader ko latest write dikhata hai, purani cached copy nahi. Shared counter ke liye yeh kaafi nahi. <code>count++</code> phir bhi read, add, aur write hai. Dono threads latest value padh sakte hain, aur woh latest value dono ke liye wahi number ho sakta hai, usse pehle ki koi write baith jaaye.</p>
+<p>Visibility ka matlab reader purani published value pakde nahi rahega. Atomicity ka matlab poora update ek step hai. <code>volatile</code> sirf pehli baat hai.</p>
+<p><code>visible</code> 10 hai, us field ki jagah jise dono threads abhi padh chuke. <code>readA</code> aur <code>readB</code> dono 10 hain, dono latest value dekh rahe hain. Har ek 1 jodta hai. Lines <code>10</code>, <code>11</code>, <code>11</code>. <code>volatile</code> add ko write se nahi jodta, isliye dono store karein to ek 11 doosre ke upar chadh jaayega.</p>
+<figure class="code"><figcaption><span>VolatileGapAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> VolatileGapAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-k">int</span> visible = <span class="tok-n">10</span>;
+        <span class="tok-k">int</span> readA = visible;
+        <span class="tok-k">int</span> readB = visible;
+        <span class="tok-c">// A fresh read still does not glue read, add, and write into one step</span>
+        System.out.println(readA);
+        System.out.println(readA + <span class="tok-n">1</span>);
+        System.out.println(readB + <span class="tok-n">1</span>);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10
+11
+11</code></pre></figure>
+<p><strong>Edges:</strong> Ek thread boolean flag likhe aur baaki sirf padhein, wahan <code>volatile</code> baithta hai. Ek thread ka ek increment bina uske bhi safe hai. Do increment had hain. Yeh counter primitive hai, <code>null</code> reference alag kahani hai.</p></div></details>
 <ol start="6"><li>Do pen wali kahani mein circle kahan banta hai, aur blue-then-red rule use kaise todta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. Deadlock tab hota hai jab wait ka circle ban jaaye. Dono ko signature ke liye dono pen chahiye. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Do pen wali kahani mein circle tab banta hai jab ek thread blue pakad kar red ka wait kare, aur doosra red pakad kar blue ka wait kare. Koi aage nahi badhta. Blue-then-red rule circle todta hai: dono pehle blue lete hain, uske baad red. Doosra thread line mein wait karta hai, woh lock nahi pakadta jo pehle thread ko abhi chahiye.</p>
+<p>Deadlock wait ka chakkar hai. Lock ka matlab ek waqt pe ek thread block ke andar. Ulta order chakkar band karta hai. Ek shared order use kholta hai.</p>
+<p><code>blue</code> aur <code>red</code> do lock objects hain. Yeh thread <code>synchronized (blue)</code> mein jaata hai, phir <code>synchronized (red)</code>, <code>blue-then-red</code> likhta hai, dono chhodta hai. Agli line <code>done</code>. Doosra thread wahi order use kare to blue pe wait karta hai, red jaldi nahi uthata. Ulta order yahan chalaaya nahi, kyunki woh program hamesha baitha rehta aur print tak pahunchta nahi.</p>
+<figure class="code"><figcaption><span>LockOrderAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> LockOrderAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        Object blue = <span class="tok-k">new</span> Object();
+        Object red = <span class="tok-k">new</span> Object();
+        <span class="tok-c">// Both workers take blue first, then red, so the waits form a line</span>
+        <span class="tok-k">synchronized</span> (blue) {
+            <span class="tok-k">synchronized</span> (red) {
+                System.out.println(<span class="tok-s">&quot;blue-then-red&quot;</span>);
+            }
+        }
+        System.out.println(<span class="tok-s">&quot;done&quot;</span>);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>blue-then-red
+done</code></pre></figure>
+<p><strong>Edges:</strong> Ek lock se do lock ka circle nahi banta. Khaali critical section pe bhi baad mein doosra lock aaye to ek order chahiye. <code>null</code> reference pe <code>synchronized</code> throw karta hai. Had ulta order hai: ek thread blue-phir-red, doosra red-phir-blue. Wahi order wait ko line bana deta hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>CounterNote.java</code> likho. Ek hi thread rakho, woh <code>main</code> hi hai. <code>AtomicInteger</code> banao, uspe teen baar <code>incrementAndGet</code> karo, phir <code>get</code> ko print karo. Program khud khatam hona chahiye.</p>
 <p>Example shape:</p>
@@ -210,7 +335,7 @@ doosra dost: lock(red)  phir lock(blue)</code></pre></figure>
       <p class="kicker"><a href="../">Java Core</a> · Chapter 22 of 27</p>
       <p class="lede">ExecutorService, AtomicInteger, and how lock order avoids deadlock.</p>
       <ul class="meta">
-        <li>20 min read</li>
+        <li>25 min read</li>
         <li><a class="tag" href="../../../search/?tag=executor">executor</a> <a class="tag" href="../../../search/?tag=atomic">atomic</a> <a class="tag" href="../../../search/?tag=deadlock">deadlock</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-a-pool-of-threads">1. A pool of threads</a><ol><li><a href="#en-11-executorservice">1.1 ExecutorService</a></li><li><a href="#en-12-future-and-shutdown">1.2 Future and shutdown</a></li></ol></li><li><a href="#en-2-atomics">2. Atomics</a><ol><li><a href="#en-21-incrementandget">2.1 incrementAndGet</a></li><li><a href="#en-22-volatile">2.2 volatile</a></li></ol></li><li><a href="#en-3-locks-and-deadlock">3. Locks and deadlock</a><ol><li><a href="#en-31-two-locks-in-opposite-order">3.1 Two locks in opposite order</a></li><li><a href="#en-32-one-shared-order">3.2 One shared order</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -316,17 +441,142 @@ second friend: lock(red)  then lock(blue)</code></pre></figure>
 <ul><li><strong>1. A pool of threads.</strong> Hiring a new cook for every customer is expensive, and the customer waits during the hiring.</li><li><strong>2. Atomics.</strong> On the machine it is three steps: read the old number, add one, write the new number back.</li><li><strong>3. Locks and deadlock.</strong> A lock means: only one thread is inside that part at a time.</li><li>a deadlock is a circle of waits. The circle forms when two threads ask for two locks in opposite order. One written order, on both threads, breaks the circle. The programs that run on this page print and then finish.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>How is <code>ExecutorService</code> different from building a new <code>Thread</code> for every task?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>ExecutorService</code>, <code>Thread</code>. Hiring a new cook for every customer is expensive, and the customer waits during the hiring. It is better if two cooks are already standing there, and the orders form one line. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An <code>ExecutorService</code> is a set of worker threads plus a queue of tasks. Building a new <code>Thread</code> for every task creates an operating-system thread, runs one piece of work, and drops that thread. The pool keeps the worker and hands it the next task.</p>
+<p><code>submit</code> places a task on the queue and returns a <code>Future</code>, a handle you can wait on. The pool in this run has one worker, so both tasks share that worker's name.</p>
+<p>Walk the prints. <code>newFixedThreadPool(1)</code> builds one worker. Each task stores <code>Thread.currentThread().getName()</code>, and <code>get</code> waits for that task. The names are equal, so the first line is <code>true</code>. The second line is <code>tasks:2</code>. <code>shutdown</code> lets the worker exit so the process can end.</p>
+<figure class="code"><figcaption><span>PoolVsThreadAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.concurrent.ExecutorService;
+<span class="tok-k">import</span> java.util.concurrent.Executors;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PoolVsThreadAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        ExecutorService pool = Executors.newFixedThreadPool(<span class="tok-n">1</span>);
+        String[] names = <span class="tok-k">new</span> String[<span class="tok-n">2</span>];
+        pool.submit(() -&gt; names[<span class="tok-n">0</span>] = Thread.currentThread().getName()).get();
+        pool.submit(() -&gt; names[<span class="tok-n">1</span>] = Thread.currentThread().getName()).get();
+        <span class="tok-c">// One pooled worker runs both tasks, so the thread name matches</span>
+        System.out.println(names[<span class="tok-n">0</span>].equals(names[<span class="tok-n">1</span>]));
+        System.out.println(<span class="tok-s">&quot;tasks:2&quot;</span>);
+        pool.shutdown();
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+tasks:2</code></pre></figure>
+<p><strong>Edges:</strong> One task still needs <code>shutdown</code> afterward. An empty batch submits nothing, and the pool thread can still keep the process alive until <code>shutdown</code>. A <code>null</code> task is rejected. The limit of <code>new Thread</code> per task is the cost of creating and destroying a thread every time, which the matching names avoid.</p></div></details>
 <ol start="2"><li>What does <code>Future.get</code> wait for, and why can the process stay alive if you forget <code>shutdown</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>Future.get</code>, <code>shutdown</code>. <code>shutdown</code> tells the pool: do not take a new task. If you forget <code>shutdown</code>, the print can already have appeared and the terminal still does not come back, because the worker keeps waiting for tasks. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>Future.get</code> waits until the task finishes, then returns its value, or throws if the task failed. Forgetting <code>shutdown</code> can leave the process alive because a pool worker is a non-daemon user thread, and the JVM stays up while a user thread is still running.</p>
+<p>A daemon thread would not pin the process. Pool threads are not daemons. <code>shutdown</code> refuses new tasks and lets the workers end after the work they already have.</p>
+<p>Walk the prints. <code>newSingleThreadExecutor</code> builds the pool. <code>submit(() -&gt; 21)</code> queues a task that returns 21. <code>get</code> blocks until that return, and the first line is <code>21</code>. <code>shutdown</code> runs. <code>isShutdown()</code> prints <code>true</code>. The process can end because the worker is allowed to stop.</p>
+<figure class="code"><figcaption><span>FutureShutdownAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.concurrent.ExecutorService;
+<span class="tok-k">import</span> java.util.concurrent.Executors;
+<span class="tok-k">import</span> java.util.concurrent.Future;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> FutureShutdownAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        Future&lt;Integer&gt; later = pool.submit(() -&gt; <span class="tok-n">21</span>);
+        <span class="tok-c">// get blocks until the task returns. shutdown lets the pool threads exit.</span>
+        System.out.println(later.get());
+        pool.shutdown();
+        System.out.println(pool.isShutdown());
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>21
+true</code></pre></figure>
+<p><strong>Edges:</strong> One completed task can be read with <code>get</code> again and still returns 21. An empty pool with no <code>shutdown</code> is a live thread after <code>main</code> returns. A task that throws makes <code>get</code> throw <code>ExecutionException</code>. The limit is a task that never returns: <code>get</code> stays on that line, and <code>shutdown</code> does not interrupt it unless you call <code>shutdownNow</code>.</p></div></details>
 <ol start="3"><li>How does <code>count++</code> become three steps on the machine?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>count++</code>. On the machine it is three steps: read the old number, add one, write the new number back. It quietly gives the wrong total, which is worse. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>count++</code> becomes three steps on the machine: read the old number, add one, write the result back. The source looks like one step. Two threads can both finish the read before either finishes the write, and both will write the same next number.</p>
+<p>An atomic update would make those three steps look like one step to other threads. A plain <code>int</code> increment does not.</p>
+<p>Walk the prints. <code>count</code> is 10. <code>read</code> copies 10, <code>sum</code> is 11, and <code>count</code> is stored as 11. Those lines are <code>10</code>, <code>11</code>, and <code>11</code>. Then <code>shared</code> is 10, and <code>aRead</code> and <code>bRead</code> both copy 10 before any store. The store uses <code>bRead + 1</code>, so <code>shared</code> becomes 11. The fourth line is <code>11</code>. Two increments, one surviving write.</p>
+<figure class="code"><figcaption><span>ThreeStepIncAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ThreeStepIncAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-k">int</span> count = <span class="tok-n">10</span>;
+        <span class="tok-k">int</span> read = count;
+        <span class="tok-k">int</span> sum = read + <span class="tok-n">1</span>;
+        count = sum;
+        System.out.println(read);
+        System.out.println(sum);
+        System.out.println(count);
+        <span class="tok-k">int</span> shared = <span class="tok-n">10</span>;
+        <span class="tok-k">int</span> aRead = shared;
+        <span class="tok-k">int</span> bRead = shared;
+        shared = bRead + <span class="tok-n">1</span>;
+        <span class="tok-c">// Two threads that both read 10 both write 11</span>
+        System.out.println(shared);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10
+11
+11
+11</code></pre></figure>
+<p><strong>Edges:</strong> One increment from 0 lands on 1. Zero increments leave the old number. An <code>int</code> has no <code>null</code>. The limit is the gap between the read and the write: that is where the second thread fits. Close the gap with an atomic increment or a lock. A comment that says <code>++</code> is one step does not close it.</p></div></details>
 <ol start="4"><li>Why does removing <code>join</code> from <code>AtomicDemo</code> remove the guarantee of <code>1000</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>join</code>, <code>AtomicDemo</code>, <code>1000</code>. public class AtomicDemo { public static void main(String[] args) throws Exception { // Two threads each add 500. AtomicInteger count = new AtomicInteger(); Thread first = new Thread(() -&gt; { for (int i = 0; i &lt; 500; i++) { count.incrementAndGet(); } }); Thread second = new Thread(() -&gt; { for (int i = 0; i &lt; 500; i++) { count.incrementAndGet(); } }); first.start(); second.start(); first.join(); second.join(); System.out.println(count.get()); } } <code></code>` Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Removing <code>join</code> from an atomic counter demo removes the guarantee of <code>1000</code> because <code>main</code> can print the counter before both loops have finished. <code>incrementAndGet</code> keeps each add intact. It does not wait for the loops. Only <code>join</code> does that.</p>
+<p><code>AtomicInteger</code> holds an int that other threads update as one step. <code>incrementAndGet</code> adds one and returns the new value. The starting value of <code>new AtomicInteger()</code> is 0.</p>
+<p>Walk the prints. Two threads each call <code>incrementAndGet</code> 500 times. <code>start</code> schedules them. Both <code>join</code> calls return only after those loops return. <code>get</code> then prints <code>1000</code>.</p>
+<figure class="code"><figcaption><span>AtomicJoinAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.concurrent.atomic.AtomicInteger;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> AtomicJoinAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        AtomicInteger count = <span class="tok-k">new</span> AtomicInteger();
+        Thread first = <span class="tok-k">new</span> Thread(() -&gt; {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">500</span>; i++) {
+                count.incrementAndGet();
+            }
+        });
+        Thread second = <span class="tok-k">new</span> Thread(() -&gt; {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">500</span>; i++) {
+                count.incrementAndGet();
+            }
+        });
+        first.start();
+        second.start();
+        <span class="tok-c">// join waits until both loops have stored their adds</span>
+        first.join();
+        second.join();
+        System.out.println(count.get());
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1000</code></pre></figure>
+<p><strong>Edges:</strong> One thread and 500 increments, with <code>join</code>, prints 500. Zero increments, with <code>join</code>, prints 0. Drop either <code>join</code> and the print can be any value from 0 through 1000, including a lucky 1000 that is not a promise. The limit is printing from <code>main</code> as soon as <code>start</code> returns.</p></div></details>
 <ol start="5"><li><code>volatile</code> shows the latest value. Why is that not enough for a shared counter?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>volatile</code>. <code>volatile</code> is a promise about a field: a value written by one thread will be read as the latest value by another thread, not as an old cached copy. It does not make <code>count++</code> atomic, because read, add, and write are still three separate steps, and two threads can still lose an increment in the middle. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>volatile</code> shows a reader the latest write instead of a stale cached copy. That is not enough for a shared counter. <code>count++</code> is still read, add, and write. Both threads can read the latest value, and that latest value can be the same number, before either write lands.</p>
+<p>Visibility means a reader will not keep an old published value. Atomicity means the whole update happens as one step. <code>volatile</code> is only the first of those.</p>
+<p>Walk the prints. <code>visible</code> is 10, standing in for a field both threads have just read. <code>readA</code> and <code>readB</code> are both 10, so both are looking at the latest value. Each adds 1. The lines are <code>10</code>, <code>11</code>, and <code>11</code>. Nothing in <code>volatile</code> glues the add to the write, so one of those 11s overwrites the other if both store.</p>
+<figure class="code"><figcaption><span>VolatileGapAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> VolatileGapAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-k">int</span> visible = <span class="tok-n">10</span>;
+        <span class="tok-k">int</span> readA = visible;
+        <span class="tok-k">int</span> readB = visible;
+        <span class="tok-c">// A fresh read still does not glue read, add, and write into one step</span>
+        System.out.println(readA);
+        System.out.println(readA + <span class="tok-n">1</span>);
+        System.out.println(readB + <span class="tok-n">1</span>);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10
+11
+11</code></pre></figure>
+<p><strong>Edges:</strong> One writer of a boolean flag, with other threads only reading, is the case <code>volatile</code> fits. One increment done by one thread is already safe without it. Two increments are the limit. This counter is a primitive, so a <code>null</code> reference is a different story.</p></div></details>
 <ol start="6"><li>Where does the circle form in the two-pen story, and how does the blue-then-red rule break it?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. Write one shared order, and have both friends follow it. The rule is: blue pen first, then red pen. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> In the two-pen story the circle forms when one thread holds blue and waits for red, while the other holds red and waits for blue. Neither can move. The blue-then-red rule breaks the circle: both threads take blue first and only then take red, so the second thread waits in a line and does not hold the lock the first thread still needs.</p>
+<p>A deadlock is a cycle of waits. A lock is the right to be the only thread inside a block. Opposite order is what closes the cycle. One shared order opens it.</p>
+<p>Walk the prints. <code>blue</code> and <code>red</code> are two lock objects. This thread enters <code>synchronized (blue)</code>, then <code>synchronized (red)</code>, prints <code>blue-then-red</code>, and releases both. The next line is <code>done</code>. A second thread that uses the same order waits on blue and does not pick up red early. The opposite order is not executed here, because that program would sit forever and never reach a print.</p>
+<figure class="code"><figcaption><span>LockOrderAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> LockOrderAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        Object blue = <span class="tok-k">new</span> Object();
+        Object red = <span class="tok-k">new</span> Object();
+        <span class="tok-c">// Both workers take blue first, then red, so the waits form a line</span>
+        <span class="tok-k">synchronized</span> (blue) {
+            <span class="tok-k">synchronized</span> (red) {
+                System.out.println(<span class="tok-s">&quot;blue-then-red&quot;</span>);
+            }
+        }
+        System.out.println(<span class="tok-s">&quot;done&quot;</span>);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>blue-then-red
+done</code></pre></figure>
+<p><strong>Edges:</strong> One lock cannot form a two-lock circle. An empty critical section still needs one order if a second lock shows up later. <code>synchronized</code> on a <code>null</code> reference throws. The limit is opposite order: blue-then-red in one thread and red-then-blue in the other. The same order turns the wait into a line.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>CounterNote.java</code>. Keep a single thread, and let that thread be <code>main</code>. Build an <code>AtomicInteger</code>, call <code>incrementAndGet</code> three times, then print <code>get</code>. The program should finish by itself.</p>
 <p>Example shape:</p>

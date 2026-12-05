@@ -262,37 +262,216 @@ Lock ko kam der pakdo. Pen utha ke chai peene mat chale jao. Kaam khatam, lock c
 1. `ExecutorService` ek naya `Thread` har task pe banane se kaise alag hai?
 
 :::answer
-`ExecutorService`, `Thread` se shuru karo. Har customer ke liye naya cook hire karna mehnga hai, aur hire karte waqt customer wait karta hai. Behtar yeh hai ki do cook pehle se khade hon, aur orders ki ek line ho. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `ExecutorService` workers ka set hai aur tasks ki queue. Har task pe naya `Thread` operating-system thread banata hai, ek kaam karta hai, aur us thread ko chhod deta hai. Pool worker ko rakhta hai aur agla task use de deta hai.
+
+`submit` task queue pe rakhta hai aur `Future` deta hai, jispe wait kar sakte ho. Is run ka pool ek worker hai, isliye dono tasks usi worker ka naam likhte hain.
+
+`newFixedThreadPool(1)` ek worker banata hai. Har task `Thread.currentThread().getName()` store karta hai, `get` us task ka wait karta hai. Naam barabar hain, pehli line `true`. Doosri line `tasks:2`. `shutdown` worker ko nikalne deta hai, process khatam ho sake.
+
+```java PoolVsThreadAnswer.java run
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public class PoolVsThreadAnswer {
+    public static void main(String[] args) throws Exception {
+        ExecutorService pool = Executors.newFixedThreadPool(1);
+        String[] names = new String[2];
+        pool.submit(() -> names[0] = Thread.currentThread().getName()).get();
+        pool.submit(() -> names[1] = Thread.currentThread().getName()).get();
+        // One pooled worker runs both tasks, so the thread name matches
+        System.out.println(names[0].equals(names[1]));
+        System.out.println("tasks:2");
+        pool.shutdown();
+    }
+}
+```
+
+```output
+true
+tasks:2
+```
+
+**Edges:** Ek task ke baad bhi `shutdown` chahiye. Khaali batch kuch submit nahi karti, aur pool thread process ko `shutdown` tak zinda rakh sakta hai. `null` task reject hoti hai. Har task pe naya `Thread` ki had yeh hai ki har baar thread banana aur hatana padta hai. Milte naam us kharche se bachate hain.
 :::
 
 2. `Future.get` kya wait karta hai, aur `shutdown` bhoolne pe process kyun zinda reh sakta hai?
 
 :::answer
-`Future.get`, `shutdown` se shuru karo. `shutdown` pool se kehta hai: nayi task mat lena. Pool ka worker ek normal user thread hota hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `Future.get` tab tak wait karta hai jab tak task khatam na ho, phir value deta hai. Task fail ho to throw karta hai. `shutdown` bhoolne pe process zinda reh sakta hai, kyunki pool ka worker non-daemon user thread hota hai. JVM tab tak nahi rukta jab tak user thread chal raha ho.
+
+Daemon thread process ko nahi rokta. Pool threads daemon nahi hain. `shutdown` nayi task lene se mana karta hai aur purana kaam khatam hone pe workers ko nikalne deta hai.
+
+`newSingleThreadExecutor` pool banata hai. `submit(() -> 21)` woh task queue karta hai jo 21 deti hai. `get` us return tak rukta hai, pehli line `21`. `shutdown` chalta hai. `isShutdown()` `true` likhta hai. Worker ruk sakta hai, isliye process khatam ho sakta hai.
+
+```java FutureShutdownAnswer.java run
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+
+public class FutureShutdownAnswer {
+    public static void main(String[] args) throws Exception {
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        Future<Integer> later = pool.submit(() -> 21);
+        // get blocks until the task returns. shutdown lets the pool threads exit.
+        System.out.println(later.get());
+        pool.shutdown();
+        System.out.println(pool.isShutdown());
+    }
+}
+```
+
+```output
+21
+true
+```
+
+**Edges:** Ek khatam hui task `get` se dubara padho to phir 21. Khaali pool bina `shutdown` ke `main` ke baad bhi zinda thread hai. Jo task throw kare, uspe `get` `ExecutionException` deta hai. Had woh task hai jo kabhi return na kare: `get` usi line pe pada rehta hai, aur `shutdown` use tab tak interrupt nahi karta jab tak `shutdownNow` na bulao.
 :::
 
 3. `count++` machine pe teen step kaise ban jaata hai?
 
 :::answer
-`count++` se shuru karo. Machine pe yeh teen step hain: purana number padho, usme ek jodo, naya number wapas likho. Woh chup chap galat total de deta hai, jo aur bura hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `count++` machine pe teen step hai: purana number padho, ek jodo, result wapas likho. Source mein ek step dikhta hai. Do threads dono read khatam kar sakte hain usse pehle ki koi write khatam kare, aur dono wahi agla number likh denge.
+
+Atomic update un teen steps ko doosre threads ke liye ek step jaisa banata hai. Sadha `int` increment aisa nahi karta.
+
+`count` 10 hai. `read` 10 copy karta hai, `sum` 11 hai, `count` 11 store hota hai. Lines `10`, `11`, `11`. Phir `shared` 10 hai, `aRead` aur `bRead` dono 10 copy karte hain kisi store se pehle. Store `bRead + 1` use karti hai, `shared` 11 ho jaata hai. Chauthi line `11`. Do increment, ek bachi hui write.
+
+```java ThreeStepIncAnswer.java run
+public class ThreeStepIncAnswer {
+    public static void main(String[] args) {
+        int count = 10;
+        int read = count;
+        int sum = read + 1;
+        count = sum;
+        System.out.println(read);
+        System.out.println(sum);
+        System.out.println(count);
+        int shared = 10;
+        int aRead = shared;
+        int bRead = shared;
+        shared = bRead + 1;
+        // Two threads that both read 10 both write 11
+        System.out.println(shared);
+    }
+}
+```
+
+```output
+10
+11
+11
+11
+```
+
+**Edges:** Ek increment 0 se 1 pe pahunchta hai. Zero increment purana number chhod deta hai. `int` `null` nahi hota. Had read aur write ke beech ka gap hai: doosra thread wahin ghus jaata hai. Gap atomic increment ya lock se band hota hai. Comment ki `++` ek step hai, gap nahi band karta.
 :::
 
 4. `AtomicDemo` mein `join` hataoge to `1000` ki guarantee kyun hatt jaati hai?
 
 :::answer
-`AtomicDemo`, `join`, `1000` se shuru karo. public class AtomicDemo { public static void main(String[] args) throws Exception { // Two threads each add 500. AtomicInteger count = new AtomicInteger(); Thread first = new Thread(() -> { for (int i = 0; i < 500; i++) { count.incrementAndGet(); } }); Thread second = new Thread(() -> { for (int i = 0; i < 500; i++) { count.incrementAndGet(); } }); first.start(); second.start(); first.join(); second.join(); System.out.println(count.get()); } } ``` Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `AtomicDemo` se `join` hataoge to `1000` ki guarantee hatt jaati hai, kyunki `main` counter ko tab print kar sakta hai jab dono loops abhi bache hon. `incrementAndGet` har add ko poora rakhta hai. Loops ka wait woh nahi karta. Wait `join` karta hai.
+
+`AtomicInteger` woh int hai jise doosre threads ek step mein update karte hain. `incrementAndGet` ek jodta hai aur naya value deta hai. `new AtomicInteger()` zero se shuru hota hai.
+
+Do threads mein se har ek `incrementAndGet` 500 baar bulata hai. `start` unhe schedule karta hai. Dono `join` tab return karte hain jab loops return ho chuke. `get` phir `1000` likhta hai.
+
+```java AtomicJoinAnswer.java run
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class AtomicJoinAnswer {
+    public static void main(String[] args) throws Exception {
+        AtomicInteger count = new AtomicInteger();
+        Thread first = new Thread(() -> {
+            for (int i = 0; i < 500; i++) {
+                count.incrementAndGet();
+            }
+        });
+        Thread second = new Thread(() -> {
+            for (int i = 0; i < 500; i++) {
+                count.incrementAndGet();
+            }
+        });
+        first.start();
+        second.start();
+        // join waits until both loops have stored their adds
+        first.join();
+        second.join();
+        System.out.println(count.get());
+    }
+}
+```
+
+```output
+1000
+```
+
+**Edges:** Ek thread, 500 increment, `join` ke saath, `500` likhega. Zero increment, `join` ke saath, `0`. Koi ek `join` hatao to print 0 se 1000 tak kuch bhi ho sakta hai, lucky `1000` bhi wada nahi. Had yeh hai ki `start` return hote hi `main` print kar de.
 :::
 
 5. `volatile` latest value dikha deta hai. Shared counter ke liye woh kaafi kyun nahi?
 
 :::answer
-`volatile` se shuru karo. `volatile` ek field ka wada hai: ek thread jo value likhega, doosra thread woh latest value padhega, purani cached copy nahi. Yeh `count++` ko atomic nahi banata, kyunki padho, jodo, aur likho phir bhi teen alag steps rehte hain, aur do threads beech mein ek increment kho sakte hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `volatile` reader ko latest write dikhata hai, purani cached copy nahi. Shared counter ke liye yeh kaafi nahi. `count++` phir bhi read, add, aur write hai. Dono threads latest value padh sakte hain, aur woh latest value dono ke liye wahi number ho sakta hai, usse pehle ki koi write baith jaaye.
+
+Visibility ka matlab reader purani published value pakde nahi rahega. Atomicity ka matlab poora update ek step hai. `volatile` sirf pehli baat hai.
+
+`visible` 10 hai, us field ki jagah jise dono threads abhi padh chuke. `readA` aur `readB` dono 10 hain, dono latest value dekh rahe hain. Har ek 1 jodta hai. Lines `10`, `11`, `11`. `volatile` add ko write se nahi jodta, isliye dono store karein to ek 11 doosre ke upar chadh jaayega.
+
+```java VolatileGapAnswer.java run
+public class VolatileGapAnswer {
+    public static void main(String[] args) {
+        int visible = 10;
+        int readA = visible;
+        int readB = visible;
+        // A fresh read still does not glue read, add, and write into one step
+        System.out.println(readA);
+        System.out.println(readA + 1);
+        System.out.println(readB + 1);
+    }
+}
+```
+
+```output
+10
+11
+11
+```
+
+**Edges:** Ek thread boolean flag likhe aur baaki sirf padhein, wahan `volatile` baithta hai. Ek thread ka ek increment bina uske bhi safe hai. Do increment had hain. Yeh counter primitive hai, `null` reference alag kahani hai.
 :::
 
 6. Do pen wali kahani mein circle kahan banta hai, aur blue-then-red rule use kaise todta hai?
 
 :::answer
-Sawal ke sample se shuru karo. Deadlock tab hota hai jab wait ka circle ban jaaye. Dono ko signature ke liye dono pen chahiye. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Do pen wali kahani mein circle tab banta hai jab ek thread blue pakad kar red ka wait kare, aur doosra red pakad kar blue ka wait kare. Koi aage nahi badhta. Blue-then-red rule circle todta hai: dono pehle blue lete hain, uske baad red. Doosra thread line mein wait karta hai, woh lock nahi pakadta jo pehle thread ko abhi chahiye.
+
+Deadlock wait ka chakkar hai. Lock ka matlab ek waqt pe ek thread block ke andar. Ulta order chakkar band karta hai. Ek shared order use kholta hai.
+
+`blue` aur `red` do lock objects hain. Yeh thread `synchronized (blue)` mein jaata hai, phir `synchronized (red)`, `blue-then-red` likhta hai, dono chhodta hai. Agli line `done`. Doosra thread wahi order use kare to blue pe wait karta hai, red jaldi nahi uthata. Ulta order yahan chalaaya nahi, kyunki woh program hamesha baitha rehta aur print tak pahunchta nahi.
+
+```java LockOrderAnswer.java run
+public class LockOrderAnswer {
+    public static void main(String[] args) {
+        Object blue = new Object();
+        Object red = new Object();
+        // Both workers take blue first, then red, so the waits form a line
+        synchronized (blue) {
+            synchronized (red) {
+                System.out.println("blue-then-red");
+            }
+        }
+        System.out.println("done");
+    }
+}
+```
+
+```output
+blue-then-red
+done
+```
+
+**Edges:** Ek lock se do lock ka circle nahi banta. Khaali critical section pe bhi baad mein doosra lock aaye to ek order chahiye. `null` reference pe `synchronized` throw karta hai. Had ulta order hai: ek thread blue-phir-red, doosra red-phir-blue. Wahi order wait ko line bana deta hai.
 :::
 
 ## Assignment

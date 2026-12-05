@@ -270,37 +270,216 @@ Hold a lock for a short time. Do not pick up the pen and walk off to drink tea. 
 1. How is `ExecutorService` different from building a new `Thread` for every task?
 
 :::answer
-Start from `ExecutorService`, `Thread`. Hiring a new cook for every customer is expensive, and the customer waits during the hiring. It is better if two cooks are already standing there, and the orders form one line. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** An `ExecutorService` is a set of worker threads plus a queue of tasks. Building a new `Thread` for every task creates an operating-system thread, runs one piece of work, and drops that thread. The pool keeps the worker and hands it the next task.
+
+`submit` places a task on the queue and returns a `Future`, a handle you can wait on. The pool in this run has one worker, so both tasks share that worker's name.
+
+Walk the prints. `newFixedThreadPool(1)` builds one worker. Each task stores `Thread.currentThread().getName()`, and `get` waits for that task. The names are equal, so the first line is `true`. The second line is `tasks:2`. `shutdown` lets the worker exit so the process can end.
+
+```java PoolVsThreadAnswer.java run
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public class PoolVsThreadAnswer {
+    public static void main(String[] args) throws Exception {
+        ExecutorService pool = Executors.newFixedThreadPool(1);
+        String[] names = new String[2];
+        pool.submit(() -> names[0] = Thread.currentThread().getName()).get();
+        pool.submit(() -> names[1] = Thread.currentThread().getName()).get();
+        // One pooled worker runs both tasks, so the thread name matches
+        System.out.println(names[0].equals(names[1]));
+        System.out.println("tasks:2");
+        pool.shutdown();
+    }
+}
+```
+
+```output
+true
+tasks:2
+```
+
+**Edges:** One task still needs `shutdown` afterward. An empty batch submits nothing, and the pool thread can still keep the process alive until `shutdown`. A `null` task is rejected. The limit of `new Thread` per task is the cost of creating and destroying a thread every time, which the matching names avoid.
 :::
 
 2. What does `Future.get` wait for, and why can the process stay alive if you forget `shutdown`?
 
 :::answer
-Start from `Future.get`, `shutdown`. `shutdown` tells the pool: do not take a new task. If you forget `shutdown`, the print can already have appeared and the terminal still does not come back, because the worker keeps waiting for tasks. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `Future.get` waits until the task finishes, then returns its value, or throws if the task failed. Forgetting `shutdown` can leave the process alive because a pool worker is a non-daemon user thread, and the JVM stays up while a user thread is still running.
+
+A daemon thread would not pin the process. Pool threads are not daemons. `shutdown` refuses new tasks and lets the workers end after the work they already have.
+
+Walk the prints. `newSingleThreadExecutor` builds the pool. `submit(() -> 21)` queues a task that returns 21. `get` blocks until that return, and the first line is `21`. `shutdown` runs. `isShutdown()` prints `true`. The process can end because the worker is allowed to stop.
+
+```java FutureShutdownAnswer.java run
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+
+public class FutureShutdownAnswer {
+    public static void main(String[] args) throws Exception {
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        Future<Integer> later = pool.submit(() -> 21);
+        // get blocks until the task returns. shutdown lets the pool threads exit.
+        System.out.println(later.get());
+        pool.shutdown();
+        System.out.println(pool.isShutdown());
+    }
+}
+```
+
+```output
+21
+true
+```
+
+**Edges:** One completed task can be read with `get` again and still returns 21. An empty pool with no `shutdown` is a live thread after `main` returns. A task that throws makes `get` throw `ExecutionException`. The limit is a task that never returns: `get` stays on that line, and `shutdown` does not interrupt it unless you call `shutdownNow`.
 :::
 
 3. How does `count++` become three steps on the machine?
 
 :::answer
-Start from `count++`. On the machine it is three steps: read the old number, add one, write the new number back. It quietly gives the wrong total, which is worse. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `count++` becomes three steps on the machine: read the old number, add one, write the result back. The source looks like one step. Two threads can both finish the read before either finishes the write, and both will write the same next number.
+
+An atomic update would make those three steps look like one step to other threads. A plain `int` increment does not.
+
+Walk the prints. `count` is 10. `read` copies 10, `sum` is 11, and `count` is stored as 11. Those lines are `10`, `11`, and `11`. Then `shared` is 10, and `aRead` and `bRead` both copy 10 before any store. The store uses `bRead + 1`, so `shared` becomes 11. The fourth line is `11`. Two increments, one surviving write.
+
+```java ThreeStepIncAnswer.java run
+public class ThreeStepIncAnswer {
+    public static void main(String[] args) {
+        int count = 10;
+        int read = count;
+        int sum = read + 1;
+        count = sum;
+        System.out.println(read);
+        System.out.println(sum);
+        System.out.println(count);
+        int shared = 10;
+        int aRead = shared;
+        int bRead = shared;
+        shared = bRead + 1;
+        // Two threads that both read 10 both write 11
+        System.out.println(shared);
+    }
+}
+```
+
+```output
+10
+11
+11
+11
+```
+
+**Edges:** One increment from 0 lands on 1. Zero increments leave the old number. An `int` has no `null`. The limit is the gap between the read and the write: that is where the second thread fits. Close the gap with an atomic increment or a lock. A comment that says `++` is one step does not close it.
 :::
 
 4. Why does removing `join` from `AtomicDemo` remove the guarantee of `1000`?
 
 :::answer
-Start from `join`, `AtomicDemo`, `1000`. public class AtomicDemo { public static void main(String[] args) throws Exception { // Two threads each add 500. AtomicInteger count = new AtomicInteger(); Thread first = new Thread(() -> { for (int i = 0; i < 500; i++) { count.incrementAndGet(); } }); Thread second = new Thread(() -> { for (int i = 0; i < 500; i++) { count.incrementAndGet(); } }); first.start(); second.start(); first.join(); second.join(); System.out.println(count.get()); } } ``` Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Removing `join` from an atomic counter demo removes the guarantee of `1000` because `main` can print the counter before both loops have finished. `incrementAndGet` keeps each add intact. It does not wait for the loops. Only `join` does that.
+
+`AtomicInteger` holds an int that other threads update as one step. `incrementAndGet` adds one and returns the new value. The starting value of `new AtomicInteger()` is 0.
+
+Walk the prints. Two threads each call `incrementAndGet` 500 times. `start` schedules them. Both `join` calls return only after those loops return. `get` then prints `1000`.
+
+```java AtomicJoinAnswer.java run
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class AtomicJoinAnswer {
+    public static void main(String[] args) throws Exception {
+        AtomicInteger count = new AtomicInteger();
+        Thread first = new Thread(() -> {
+            for (int i = 0; i < 500; i++) {
+                count.incrementAndGet();
+            }
+        });
+        Thread second = new Thread(() -> {
+            for (int i = 0; i < 500; i++) {
+                count.incrementAndGet();
+            }
+        });
+        first.start();
+        second.start();
+        // join waits until both loops have stored their adds
+        first.join();
+        second.join();
+        System.out.println(count.get());
+    }
+}
+```
+
+```output
+1000
+```
+
+**Edges:** One thread and 500 increments, with `join`, prints 500. Zero increments, with `join`, prints 0. Drop either `join` and the print can be any value from 0 through 1000, including a lucky 1000 that is not a promise. The limit is printing from `main` as soon as `start` returns.
 :::
 
 5. `volatile` shows the latest value. Why is that not enough for a shared counter?
 
 :::answer
-Start from `volatile`. `volatile` is a promise about a field: a value written by one thread will be read as the latest value by another thread, not as an old cached copy. It does not make `count++` atomic, because read, add, and write are still three separate steps, and two threads can still lose an increment in the middle. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `volatile` shows a reader the latest write instead of a stale cached copy. That is not enough for a shared counter. `count++` is still read, add, and write. Both threads can read the latest value, and that latest value can be the same number, before either write lands.
+
+Visibility means a reader will not keep an old published value. Atomicity means the whole update happens as one step. `volatile` is only the first of those.
+
+Walk the prints. `visible` is 10, standing in for a field both threads have just read. `readA` and `readB` are both 10, so both are looking at the latest value. Each adds 1. The lines are `10`, `11`, and `11`. Nothing in `volatile` glues the add to the write, so one of those 11s overwrites the other if both store.
+
+```java VolatileGapAnswer.java run
+public class VolatileGapAnswer {
+    public static void main(String[] args) {
+        int visible = 10;
+        int readA = visible;
+        int readB = visible;
+        // A fresh read still does not glue read, add, and write into one step
+        System.out.println(readA);
+        System.out.println(readA + 1);
+        System.out.println(readB + 1);
+    }
+}
+```
+
+```output
+10
+11
+11
+```
+
+**Edges:** One writer of a boolean flag, with other threads only reading, is the case `volatile` fits. One increment done by one thread is already safe without it. Two increments are the limit. This counter is a primitive, so a `null` reference is a different story.
 :::
 
 6. Where does the circle form in the two-pen story, and how does the blue-then-red rule break it?
 
 :::answer
-Start from the sample in the question. Write one shared order, and have both friends follow it. The rule is: blue pen first, then red pen. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** In the two-pen story the circle forms when one thread holds blue and waits for red, while the other holds red and waits for blue. Neither can move. The blue-then-red rule breaks the circle: both threads take blue first and only then take red, so the second thread waits in a line and does not hold the lock the first thread still needs.
+
+A deadlock is a cycle of waits. A lock is the right to be the only thread inside a block. Opposite order is what closes the cycle. One shared order opens it.
+
+Walk the prints. `blue` and `red` are two lock objects. This thread enters `synchronized (blue)`, then `synchronized (red)`, prints `blue-then-red`, and releases both. The next line is `done`. A second thread that uses the same order waits on blue and does not pick up red early. The opposite order is not executed here, because that program would sit forever and never reach a print.
+
+```java LockOrderAnswer.java run
+public class LockOrderAnswer {
+    public static void main(String[] args) {
+        Object blue = new Object();
+        Object red = new Object();
+        // Both workers take blue first, then red, so the waits form a line
+        synchronized (blue) {
+            synchronized (red) {
+                System.out.println("blue-then-red");
+            }
+        }
+        System.out.println("done");
+    }
+}
+```
+
+```output
+blue-then-red
+done
+```
+
+**Edges:** One lock cannot form a two-lock circle. An empty critical section still needs one order if a second lock shows up later. `synchronized` on a `null` reference throws. The limit is opposite order: blue-then-red in one thread and red-then-blue in the other. The same order turns the wait into a line.
 :::
 
 ## Assignment

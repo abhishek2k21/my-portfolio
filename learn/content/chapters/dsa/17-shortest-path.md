@@ -300,12 +300,375 @@ Dijkstra har edge ko relax karta hai. Binary heap pe next smallest `O(log V)` ha
 Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
 
 1. [Shortest Path in Binary Matrix](https://leetcode.com/problems/shortest-path-in-binary-matrix/). 8 directions, BFS `O(n^2)`. Start ya end blocked ho to `-1`.
+
+:::answer
+**Jawab:** khuli 2 by 2 grid ki lambai `2` hai. Start blocked ho to `-1`.
+
+`{{0,0},{0,0}}` pe start cell ki lambai `1` hai. Aath direction mein seedha diagonal `(1,1)` ek aur cell hai, isliye lambai `2`. `{{1,0},{0,0}}` pe `g[0][0]` already `1` hai, queue banti hi nahi, jawab `-1`.
+
+```java Dsa17I1.java run
+public class Dsa17I1 {
+    static int path(int[][] g) {
+        int n = g.length;
+        if (g[0][0] == 1 || g[n - 1][n - 1] == 1) return -1;
+        int[][] dir = {{-1,-1},{-1,0},{-1,1},{0,-1},{0,1},{1,-1},{1,0},{1,1}};
+        boolean[][] seen = new boolean[n][n];
+        java.util.ArrayDeque<int[]> q = new java.util.ArrayDeque<>();
+        q.add(new int[]{0, 0, 1});
+        seen[0][0] = true;
+        while (!q.isEmpty()) {
+            int[] cur = q.removeFirst();
+            if (cur[0] == n - 1 && cur[1] == n - 1) return cur[2];
+            for (int[] d : dir) {
+                int r = cur[0] + d[0], c = cur[1] + d[1];
+                if (r < 0 || c < 0 || r >= n || c >= n || seen[r][c] || g[r][c] == 1) continue;
+                seen[r][c] = true;
+                q.add(new int[]{r, c, cur[2] + 1});
+            }
+        }
+        return -1;
+    }
+    public static void main(String[] args) {
+        // 8-direction BFS, length counts the start cell
+        System.out.println(path(new int[][]{{0, 0}, {0, 0}}));
+        System.out.println(path(new int[][]{{1, 0}, {0, 0}}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+-1
+```
+
+**Time and space:** Har cell ek baar queue mein jaata hai. Time `O(n^2)` hai aur queue `O(n^2)` space leti hai.
+
+**Edges:** `n = 1` aur cell `0` ho to lambai `1`. End cell `1` ho to `-1`. Negative weight is grid mein hota hi nahi. Blocked start crash nahi karta.
+:::
+
 2. [Network Delay Time](https://leetcode.com/problems/network-delay-time/). Dijkstra `O((V + E) log V)`. Koi node unreachable ho to `-1`.
+
+:::answer
+**Jawab:** signal `2` time pe sab nodes tak pahunchta hai. Ek node bacha ho to `-1`.
+
+`n = 4`, source `2`. Edge `2→1` cost `1`, `2→3` cost `1`, `3→4` cost `1`. Distances `1`, `0`, `1`, `2` hain. Sabse bada finite distance `2` hai. Doosra call source `2` hai aur sirf `1→2` hai, node `1` tak koi raasta nahi, isliye `-1`.
+
+```java Dsa17I2.java run
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.PriorityQueue;
+public class Dsa17I2 {
+    static int delay(int n, int[][] times, int k) {
+        List<List<int[]>> g = new ArrayList<>();
+        for (int i = 0; i <= n; i++) g.add(new ArrayList<>());
+        for (int[] e : times) g.get(e[0]).add(new int[]{e[1], e[2]});
+        int[] dist = new int[n + 1];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+        dist[k] = 0;
+        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));
+        pq.add(new int[]{0, k});
+        while (!pq.isEmpty()) {
+            int[] cur = pq.poll();
+            int d = cur[0], u = cur[1];
+            if (d != dist[u]) continue;
+            for (int[] e : g.get(u)) {
+                if (d + e[1] < dist[e[0]]) {
+                    dist[e[0]] = d + e[1];
+                    pq.add(new int[]{dist[e[0]], e[0]});
+                }
+            }
+        }
+        int best = 0;
+        for (int i = 1; i <= n; i++) {
+            if (dist[i] == Integer.MAX_VALUE) return -1;
+            if (dist[i] > best) best = dist[i];
+        }
+        return best;
+    }
+    public static void main(String[] args) {
+        // max finite distance, or -1 when a node stays unseen
+        System.out.println(delay(4, new int[][]{{2,1,1},{2,3,1},{3,4,1}}, 2));
+        System.out.println(delay(2, new int[][]{{1,2,1}}, 2));
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+-1
+```
+
+**Time and space:** Binary heap Dijkstra `O((V + E) log V)` time aur `O(V)` space hai.
+
+**Edges:** Ek hi node ho to delay `0`. Koi edge na ho aur `n > 1` ho to `-1`. Negative weight is heap wale rule ko tod sakta hai. Duplicate edges mein chhoti cost rakho.
+:::
+
 3. [Cheapest Flights Within K Stops](https://leetcode.com/problems/cheapest-flights-within-k-stops/). Stops ki limit Dijkstra ko badal deti hai. Bellman style `O(K * E)` seedha hai.
+
+:::answer
+**Jawab:** ek stop ke andar sasti flight `200` hai.
+
+Cities `0, 1, 2`. Direct `0→2` cost `500`. `0→1` cost `100` aur `1→2` cost `100`. `k = 1` ka matlab do edges tak. Pehle round mein `dist[1] = 100` aur `dist[2] = 500`. Doosre round mein `100 + 100 = 200`, jo `500` se chhota hai. `dist[2]` `200` ho jaata hai.
+
+```java Dsa17I3.java run
+import java.util.Arrays;
+public class Dsa17I3 {
+    static int cheap(int n, int[][] flights, int src, int dst, int k) {
+        int[] dist = new int[n];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+        dist[src] = 0;
+        for (int hop = 0; hop <= k; hop++) {
+            int[] next = dist.clone();
+            for (int[] e : flights) {
+                if (dist[e[0]] == Integer.MAX_VALUE) continue;
+                int cand = dist[e[0]] + e[2];
+                if (cand < next[e[1]]) next[e[1]] = cand;
+            }
+            dist = next;
+        }
+        return dist[dst] == Integer.MAX_VALUE ? -1 : dist[dst];
+    }
+    public static void main(String[] args) {
+        // at most one stop: 100 + 100 beats the direct 500
+        int[][] flights = {{0, 1, 100}, {1, 2, 100}, {0, 2, 500}};
+        System.out.println(cheap(3, flights, 0, 2, 1));
+    }
+}
+```
+
+**Expected output**
+
+```output
+200
+```
+
+**Time and space:** `k + 1` rounds, har round saari edges. Time `O(K * E)` hai aur distance array `O(V)` space hai.
+
+**Edges:** `k = 0` pe sirf direct `500` bachta hai. Koi route na ho to `-1`. Negative price is relax ko loop kar sakti hai. Same city pair do baar ho to chhoti price rakho.
+:::
+
 4. [Path With Minimum Effort](https://leetcode.com/problems/path-with-minimum-effort/). Effort pe Dijkstra ya binary search plus BFS.
+
+:::answer
+**Jawab:** minimum effort `2` hai.
+
+Heights `1 2 2 / 3 8 2 / 5 3 5`. Left column `1→3→5→3→5` ke steps `|3-1|`, `|5-3|`, `|3-5|`, `|5-3|` sab `2` hain. Path ka cost unka max hai, sum nahi. Beech ka `8` step `6` tak pahunchta hai, jo `2` se bura hai. Dijkstra chhota effort pehle nikalta hai, end pe `2` rehta hai.
+
+```java Dsa17I4.java run
+import java.util.Arrays;
+import java.util.PriorityQueue;
+public class Dsa17I4 {
+    public static void main(String[] args) {
+        // path cost is the max absolute step, not the sum
+        int[][] h = {{1, 2, 2}, {3, 8, 2}, {5, 3, 5}};
+        int rows = 3, cols = 3;
+        int[][] dist = new int[rows][cols];
+        for (int[] row : dist) Arrays.fill(row, Integer.MAX_VALUE);
+        dist[0][0] = 0;
+        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));
+        pq.add(new int[]{0, 0, 0});
+        int[] dr = {-1, 1, 0, 0};
+        int[] dc = {0, 0, -1, 1};
+        while (!pq.isEmpty()) {
+            int[] cur = pq.poll();
+            int e = cur[0], r = cur[1], c = cur[2];
+            if (e != dist[r][c]) continue;
+            for (int k = 0; k < 4; k++) {
+                int nr = r + dr[k], nc = c + dc[k];
+                if (nr < 0 || nc < 0 || nr >= rows || nc >= cols) continue;
+                int ne = Math.max(e, Math.abs(h[nr][nc] - h[r][c]));
+                if (ne < dist[nr][nc]) {
+                    dist[nr][nc] = ne;
+                    pq.add(new int[]{ne, nr, nc});
+                }
+            }
+        }
+        System.out.println(dist[2][2]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+```
+
+**Time and space:** Grid Dijkstra `O(n^2 log n)` time hai 4-direction edges ke saath, aur distance table `O(n^2)` space hai.
+
+**Edges:** `1 by 1` grid pe effort `0`. Ek hi row pe bhi yahi max-step rule chalta hai. Negative height farq `abs` se positive ho jaata hai. Duplicate cell pop pe purana bada effort skip hota hai.
+:::
+
 5. [Swim in Rising Water](https://leetcode.com/problems/swim-in-rising-water/). Time pe Dijkstra `O(n^2 log n)` grid pe.
+
+:::answer
+**Jawab:** pani `t = 3` pe end tak chadh jaata hai.
+
+Grid `0 2 / 1 3`. Start pe time `0` hai. Left se `1` tak time `max(0, 1) = 1`. Wahan se end `3` pe time `max(1, 3) = 3`. Upar se `2` tak time `2`, phir end phir `3`. Dono raaston ka max `3` hai. Chhota time pehle nikalne pe end `3` hi rehta hai.
+
+```java Dsa17I5.java run
+import java.util.Arrays;
+import java.util.PriorityQueue;
+public class Dsa17I5 {
+    public static void main(String[] args) {
+        // time to enter a cell is the max height seen on the path
+        int[][] h = {{0, 2}, {1, 3}};
+        int n = 2;
+        int[][] dist = new int[n][n];
+        for (int[] row : dist) Arrays.fill(row, Integer.MAX_VALUE);
+        dist[0][0] = h[0][0];
+        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));
+        pq.add(new int[]{h[0][0], 0, 0});
+        int[] dr = {-1, 1, 0, 0};
+        int[] dc = {0, 0, -1, 1};
+        while (!pq.isEmpty()) {
+            int[] cur = pq.poll();
+            int t = cur[0], r = cur[1], c = cur[2];
+            if (t != dist[r][c]) continue;
+            for (int k = 0; k < 4; k++) {
+                int nr = r + dr[k], nc = c + dc[k];
+                if (nr < 0 || nc < 0 || nr >= n || nc >= n) continue;
+                int nt = Math.max(t, h[nr][nc]);
+                if (nt < dist[nr][nc]) {
+                    dist[nr][nc] = nt;
+                    pq.add(new int[]{nt, nr, nc});
+                }
+            }
+        }
+        System.out.println(dist[1][1]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+```
+
+**Time and space:** Grid Dijkstra `O(n^2 log n)` time hai aur distance table `O(n^2)` space hai.
+
+**Edges:** `1 by 1` grid pe time usi cell ki height hai. Ek cell `0` ho to time `0`. Negative height is problem ka input nahi. Ek hi raasta ho to us path ka max hi jawab hai.
+:::
+
 6. [01 Matrix](https://leetcode.com/problems/01-matrix/). Multi-source BFS `O(rows * cols)`. Har 0 ek source hai.
+
+:::answer
+**Jawab:** dooriyan `0 0 0`, `0 1 0`, aur `1 2 1` hain.
+
+Saare `0` ek saath queue mein hain, distance `0`. Beech wala `1` apne upar wale `0` se `1` banta hai. Neeche left `1` apne upar wale `0` se `1` banta hai. Neeche beech wala `1` pehle step pe nahi milta, doosre step pe `2` banta hai. Neeche right `1` apne upar wale `0` se `1` hai.
+
+```java Dsa17I6.java run
+import java.util.ArrayDeque;
+public class Dsa17I6 {
+    public static void main(String[] args) {
+        // every 0 is a source, then one step at a time
+        int[][] m = {{0, 0, 0}, {0, 1, 0}, {1, 1, 1}};
+        int rows = 3, cols = 3;
+        int[][] dist = new int[rows][cols];
+        ArrayDeque<int[]> q = new ArrayDeque<>();
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                if (m[r][c] == 0) q.add(new int[]{r, c});
+                else dist[r][c] = -1;
+            }
+        }
+        int[] dr = {-1, 1, 0, 0};
+        int[] dc = {0, 0, -1, 1};
+        while (!q.isEmpty()) {
+            int[] cur = q.removeFirst();
+            for (int k = 0; k < 4; k++) {
+                int r = cur[0] + dr[k], c = cur[1] + dc[k];
+                if (r < 0 || c < 0 || r >= rows || c >= cols || dist[r][c] != -1) continue;
+                dist[r][c] = dist[cur[0]][cur[1]] + 1;
+                q.add(new int[]{r, c});
+            }
+        }
+        for (int r = 0; r < rows; r++) {
+            System.out.println(dist[r][0] + " " + dist[r][1] + " " + dist[r][2]);
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+0 0 0
+0 1 0
+1 2 1
+```
+
+**Time and space:** Multi-source BFS `O(rows * cols)` time hai aur queue `O(rows * cols)` space leti hai.
+
+**Edges:** Saare `0` hon to poori matrix `0` rehti hai. Ek hi `1` aur koi `0` na ho to woh cell `-1` reh jaata hai. Duplicate `0` doosri baar distance nahi badalta. Negative cell is matrix ka case nahi.
+:::
+
 7. [Path with Maximum Probability](https://leetcode.com/problems/path-with-maximum-probability/). Max heap pe Dijkstra. Probabilities multiply hoti hain, add nahi.
+
+:::answer
+**Jawab:** sabse badi probability `0.25` hai.
+
+`0→1` aur `1→2` dono `0.5` hain. Product `0.5 * 0.5 = 0.25`. Direct `0→2` sirf `0.2` hai. Max heap pehle `0.5` wala node `1` nikalta hai, phir `0.25` ko `0.2` se upar likh deta hai. Probabilities judti nahi, gunan hoti hain.
+
+```java Dsa17I7.java run
+import java.util.ArrayList;
+import java.util.List;
+import java.util.PriorityQueue;
+public class Dsa17I7 {
+    static class Node {
+        double p; int u;
+        Node(double p, int u) { this.p = p; this.u = u; }
+    }
+    public static void main(String[] args) {
+        // multiply along the edge, take the larger product first
+        int n = 3;
+        List<List<double[]>> g = new ArrayList<>();
+        for (int i = 0; i < n; i++) g.add(new ArrayList<>());
+        int[][] edges = {{0, 1}, {1, 2}, {0, 2}};
+        double[] succ = {0.5, 0.5, 0.2};
+        for (int i = 0; i < edges.length; i++) {
+            int a = edges[i][0], b = edges[i][1];
+            g.get(a).add(new double[]{b, succ[i]});
+            g.get(b).add(new double[]{a, succ[i]});
+        }
+        double[] best = new double[n];
+        best[0] = 1;
+        PriorityQueue<Node> pq = new PriorityQueue<>((x, y) -> Double.compare(y.p, x.p));
+        pq.add(new Node(1, 0));
+        while (!pq.isEmpty()) {
+            Node cur = pq.poll();
+            if (cur.p < best[cur.u]) continue;
+            for (double[] e : g.get(cur.u)) {
+                int v = (int) e[0];
+                double np = cur.p * e[1];
+                if (np > best[v]) {
+                    best[v] = np;
+                    pq.add(new Node(np, v));
+                }
+            }
+        }
+        System.out.println(best[2]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+0.25
+```
+
+**Time and space:** Max-heap Dijkstra `O((V + E) log V)` time hai aur best array `O(V)` space hai.
+
+**Edges:** Start hi end ho to probability `1`. Koi path na ho to `0`. Ek edge `0` ho to product `0` ho jaata hai. Do same edges mein badi probability rakho.
+:::
+
 ## Summary
 
 - **1. Unweighted hops.** Jab har edge ka cost `1` ho, doori hop count hai.
@@ -318,43 +681,372 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 1. Unweighted graph mein `0` se `3` ke do raaste kaun se hain, aur dono ke hop kitne hain?
 
 :::answer
-`0`, `3` se shuru karo. Dijkstra wali yeh pehli-pop wali soch unhi pe tikti hai: jab aap queue se sabse chhota `d` nikalte ho aur woh `dist[u]` se match karta hai, us node ka distance final maante ho. Negative edge baad mein kisi door ke raaste ko sasta kar sakta hai, us node ke "final" hone ke baad bhi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** raaste `0-1-3` aur `0-2-3` hain, dono ke `2` hop.
+
+Undirected edges `0-1`, `0-2`, `1-3`, `2-3` hain. `0` se `3` tak seedha edge nahi. Pehle path mein do edges hain, isliye hop `3 - 1 = 2`. Doosre path mein bhi do edges hain, hop phir `2`.
+
+```java Dsa17Q1.java run
+public class Dsa17Q1 {
+    static int hops(int[] nodes) { return nodes.length - 1; }
+    public static void main(String[] args) {
+        // each edge in the listed path is one hop
+        int[] first = {0, 1, 3};
+        int[] second = {0, 2, 3};
+        System.out.println("0-1-3 " + hops(first));
+        System.out.println("0-2-3 " + hops(second));
+    }
+}
+```
+
+**Expected output**
+
+```output
+0-1-3 2
+0-2-3 2
+```
+
+**Time and space:** Do path ginnna `O(1)` hai is chaar-node graph pe. BFS se shortest hop `O(V + E)` time aur `O(V)` space hai.
+
+**Edges:** Node `3` gayab ho to dono path toot jaate hain aur distance `-1` rehta hai. Sirf `{0}` ho to hop `0` hai. Negative weight hop count ka hissa nahi. Duplicate edge hop ko `1` se upar nahi badalti jab tak path mein extra node na ho.
 :::
 
 2. `dist` mein `-1` ka matlab kya hai, aur `3` pehli baar kis node se `2` banta hai?
 
 :::answer
-`dist`, `-1`, `3`, `2` se shuru karo. `if (d != dist[u]) continue;` purani entry ko chhodta hai. Jab queue se pair nikle aur uska `d` ab `dist[u]` ke barabar na ho, matlab us node ka behtar distance baad mein mil chuka hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `-1` ka matlab abhi koi raasta nahi. `3` pehli baar node `1` se `2` banta hai.
+
+Shuru mein `dist` ka har slot `-1` hai, sirf `dist[0] = 0`. Queue se `0` nikalta hai aur `1` aur `2` ko `1` likhta hai. Phir `1` nikalta hai. `3` abhi `-1` hai, isliye `dist[3] = 1 + 1 = 2` aur parent `1` likh diya jaata hai.
+
+```java Dsa17Q2.java run
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+public class Dsa17Q2 {
+    public static void main(String[] args) {
+        // -1 means unseen; 3 is first written from node 1
+        List<List<Integer>> g = new ArrayList<>();
+        for (int i = 0; i < 4; i++) g.add(new ArrayList<>());
+        int[][] edges = {{0, 1}, {0, 2}, {1, 3}, {2, 3}};
+        for (int[] e : edges) {
+            g.get(e[0]).add(e[1]);
+            g.get(e[1]).add(e[0]);
+        }
+        int[] dist = new int[4];
+        Arrays.fill(dist, -1);
+        int parent = -1;
+        ArrayDeque<Integer> q = new ArrayDeque<>();
+        q.add(0);
+        dist[0] = 0;
+        while (!q.isEmpty()) {
+            int u = q.removeFirst();
+            for (int v : g.get(u)) {
+                if (dist[v] == -1) {
+                    dist[v] = dist[u] + 1;
+                    if (v == 3 && parent == -1) parent = u;
+                    q.addLast(v);
+                }
+            }
+        }
+        System.out.println(-1);
+        System.out.println(parent);
+        System.out.println(dist[3]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+-1
+1
+2
+```
+
+**Time and space:** Yeh BFS `O(V + E)` time aur `O(V)` space hai.
+
+**Edges:** `3` tak edge hi na ho to parent `-1` rehta hai aur `dist[3]` `-1` rehta hai. Ek node `{0}` pe distance `0` hai, `-1` nahi. Negative weight yahan nahi hai. `1` do baar neighbour ho to pehli visit hi parent rehti hai.
 :::
 
 3. Doosri baar `2` se `3` dikhe to code distance kyun nahi badalta?
 
 :::answer
-`2`, `3` se shuru karo. Unweighted graph pe BFS distance kyun likhta hai, aur pehli visit shortest kyun hoti hai? Weight aane pe Dijkstra edge ko relax kaise karta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** doosri baar bhi distance `2` rehta hai. Code use badalta nahi.
+
+`1` se pehli visit `dist[3] = 2` likh chuki hoti hai. Jab `2` nikalta hai, uska neighbour `3` hai, lekin `dist[3]` ab `-1` nahi hai. Check fail hota hai, `+ 1` dobara nahi chalta. `2` se bhi hop `1 + 1 = 2` hota, purani value ke barabar, isliye likhne ka koi faayda bhi nahi.
+
+```java Dsa17Q3.java run
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+public class Dsa17Q3 {
+    public static void main(String[] args) {
+        // second sight of 3 fails the -1 check, so 2 stays
+        List<List<Integer>> g = new ArrayList<>();
+        for (int i = 0; i < 4; i++) g.add(new ArrayList<>());
+        int[][] edges = {{0, 1}, {0, 2}, {1, 3}, {2, 3}};
+        for (int[] e : edges) {
+            g.get(e[0]).add(e[1]);
+            g.get(e[1]).add(e[0]);
+        }
+        int[] dist = new int[4];
+        Arrays.fill(dist, -1);
+        ArrayDeque<Integer> q = new ArrayDeque<>();
+        q.add(0);
+        dist[0] = 0;
+        int first = -1;
+        int second = -1;
+        while (!q.isEmpty()) {
+            int u = q.removeFirst();
+            for (int v : g.get(u)) {
+                if (v == 3 && dist[v] != -1 && second == -1) second = dist[v];
+                if (dist[v] == -1) {
+                    dist[v] = dist[u] + 1;
+                    if (v == 3) first = dist[v];
+                    q.addLast(v);
+                }
+            }
+        }
+        System.out.println(first);
+        System.out.println(second);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+2
+```
+
+**Time and space:** Check `O(1)` hai. Poori BFS `O(V + E)` time aur `O(V)` space hai.
+
+**Edges:** `3` pehli baar hi na dikhe to distance `-1` rehta hai. Ek hi path ho to doosri visit aati hi nahi. Negative weight pe yeh band karna galat ho sakta hai. Duplicate edge pe bhi pehli `2` rehti hai.
 :::
 
 4. Weighted graph mein `3` ka cost `2` kis path se aata hai? `0-2-3` ka total kya hai?
 
 :::answer
-`3`, `2`, `0-2-3` se shuru karo. --- title: Shortest Path slug: shortest-path section: dsa description: BFS distance on an unweighted graph, and Dijkstra on a tiny weighted graph. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** cost `2` path `0-1-3` se aata hai. `0-2-3` ka total `5` hai.
+
+Directed weights: `0→1` hai `1`, `1→3` hai `1`, `0→2` hai `4`, `2→3` hai `1`. `1 + 1 = 2`. `4 + 1 = 5`. `5` bada hai, isliye `dist[3]` `2` pe rukta hai.
+
+```java Dsa17Q4.java run
+public class Dsa17Q4 {
+    public static void main(String[] args) {
+        // 0-1-3 is 1+1, and 0-2-3 is 4+1
+        int viaLeft = 1 + 1;
+        int viaRight = 4 + 1;
+        System.out.println(viaLeft);
+        System.out.println(viaRight);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+5
+```
+
+**Time and space:** Do path ka jod `O(1)` hai. Dijkstra `O((V + E) log V)` time aur `O(V)` space hai.
+
+**Edges:** `2→3` gayab ho to `5` wala path hi nahi banta, `2` phir bhi rehta hai. Ek edge `0→3` weight `10` ho to `2` behtar rehta hai. Negative weight `5` ko `2` se neeche gira sakta hai. Duplicate `1→3` ho to chhoti weight jeetti hai.
 :::
 
 5. Dijkstra node `3` ko node `2` se pehle queue se kyun nikalta hai?
 
 :::answer
-`3`, `2` se shuru karo. `BfsDistance` do numbers print karta hai: `dist[3]` phir `dist[1]`. `DijkstraDemo` do numbers print karta hai: `dist[3]` phir `dist[2]`. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** node `3` pehle nikalta hai kyunki uska distance `2` hai aur node `2` ka `4` abhi bada hai.
+
+`0` se `dist[1] = 1` aur `dist[2] = 4`. Phir `1` nikalta hai aur `dist[3] = 1 + 1 = 2` likhta hai. Queue mein `{2, 3}` aur `{4, 2}` hain. `2 < 4`, isliye agla pop node `3` hai, node `2` nahi.
+
+```java Dsa17Q5.java run
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.PriorityQueue;
+public class Dsa17Q5 {
+    public static void main(String[] args) {
+        // after node 1, the queue holds 2 for node 3 and 4 for node 2
+        int n = 4;
+        List<List<int[]>> g = new ArrayList<>();
+        for (int i = 0; i < n; i++) g.add(new ArrayList<>());
+        int[][] edges = {{0, 1, 1}, {1, 3, 1}, {0, 2, 4}, {2, 3, 1}};
+        for (int[] e : edges) g.get(e[0]).add(new int[]{e[1], e[2]});
+        int[] dist = new int[n];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+        dist[0] = 0;
+        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));
+        pq.add(new int[]{0, 0});
+        while (!pq.isEmpty()) {
+            int[] cur = pq.poll();
+            int d = cur[0], u = cur[1];
+            if (d != dist[u]) continue;
+            if (u == 3) {
+                // 2 is still waiting at dist 4, so 3 wins the next pop
+                System.out.println(u);
+                System.out.println(d);
+                System.out.println(dist[2]);
+                return;
+            }
+            for (int[] e : g.get(u)) {
+                if (d + e[1] < dist[e[0]]) {
+                    dist[e[0]] = d + e[1];
+                    pq.add(new int[]{dist[e[0]], e[0]});
+                }
+            }
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+2
+4
+```
+
+**Time and space:** Ek pop `O(log V)` hai. Poora Dijkstra `O((V + E) log V)` time aur `O(V)` space hai.
+
+**Edges:** `1→3` na ho to `3` queue mein aata hi nahi aur `2` pehle nikalta. Ek hi node ho to sirf `{0, 0}` nikalta hai. Negative weight is "chhota pehle final hai" wale rule ko tod sakta hai. `2` aur `4` barabar hon to dono pop valid hain, order comparator pe depend karta hai.
 :::
 
 6. `d != dist[u]` wali line kis purani entry ko chhodti hai?
 
 :::answer
-`d != dist[u]` se shuru karo. `if (d != dist[u]) continue;` purani entry ko chhodta hai. Jab queue se pair nikle aur uska `d` ab `dist[u]` ke barabar na ho, matlab us node ka behtar distance baad mein mil chuka hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** is sample mein woh line koi purani entry skip nahi karti. Skip count `0` hai.
+
+Chaar pop hain: `{0,0}`, `{1,1}`, `{2,3}`, `{4,2}`. Har baar `d` us waqt ke `dist[u]` ke barabar hai. Line tab skip karti jab queue mein purana bada pair pada ho aur baad ki relax ne `dist[u]` chhota kar diya ho. Yahan har node ka pehla distance hi aakhri hai, doosra pair banta hi nahi.
+
+```java Dsa17Q6.java run
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.PriorityQueue;
+public class Dsa17Q6 {
+    public static void main(String[] args) {
+        // count pops whose d is no longer dist[u]
+        int n = 4;
+        List<List<int[]>> g = new ArrayList<>();
+        for (int i = 0; i < n; i++) g.add(new ArrayList<>());
+        int[][] edges = {{0, 1, 1}, {1, 3, 1}, {0, 2, 4}, {2, 3, 1}};
+        for (int[] e : edges) g.get(e[0]).add(new int[]{e[1], e[2]});
+        int[] dist = new int[n];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+        dist[0] = 0;
+        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));
+        pq.add(new int[]{0, 0});
+        int skipped = 0;
+        while (!pq.isEmpty()) {
+            int[] cur = pq.poll();
+            int d = cur[0], u = cur[1];
+            System.out.println(d + "," + u);
+            if (d != dist[u]) { skipped++; continue; }
+            for (int[] e : g.get(u)) {
+                if (d + e[1] < dist[e[0]]) {
+                    dist[e[0]] = d + e[1];
+                    pq.add(new int[]{dist[e[0]], e[0]});
+                }
+            }
+        }
+        System.out.println(skipped);
+    }
+}
+```
+
+**Expected output**
+
+```output
+0,0
+1,1
+2,3
+4,2
+0
+```
+
+**Time and space:** Guard `O(1)` hai. Dijkstra `O((V + E) log V)` time aur `O(V)` space hai.
+
+**Edges:** Ek node pe skip `0` rehta hai. Koi edge na ho to sirf `{0,0}` nikalta hai. Negative weight baad mein chhota `d` laa sakti hai, aur purana bada pair tab skip hota hai. Duplicate relax se do pairs banenge to bada wala skip hoga.
 :::
 
 7. Node `2` pe hop count `1` aur Dijkstra `4` kyun kehte hain?
 
 :::answer
-`2`, `1`, `4` se shuru karo. Unweighted graph pe BFS distance kyun likhta hai, aur pehli visit shortest kyun hoti hai? Weight aane pe Dijkstra edge ko relax kaise karta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** node `2` ka hop `1` hai aur Dijkstra cost `4` hai.
+
+Unweighted graph mein `0-2` ek edge hai, isliye BFS `hop[2] = 0 + 1 = 1` likhti hai. Weighted graph mein wahi direction `0→2` ka weight `4` hai. `2` tak doosra raasta hai hi nahi, isliye `dist[2] = 4`. Hop `1` edges ginta hai. `4` weight jodta hai.
+
+```java Dsa17Q7.java run
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.PriorityQueue;
+public class Dsa17Q7 {
+    public static void main(String[] args) {
+        // one undirected edge is hop 1; the directed weight is 4
+        List<List<Integer>> ug = new ArrayList<>();
+        for (int i = 0; i < 4; i++) ug.add(new ArrayList<>());
+        int[][] undirected = {{0, 1}, {0, 2}, {1, 3}, {2, 3}};
+        for (int[] e : undirected) {
+            ug.get(e[0]).add(e[1]);
+            ug.get(e[1]).add(e[0]);
+        }
+        int[] hop = new int[4];
+        Arrays.fill(hop, -1);
+        ArrayDeque<Integer> q = new ArrayDeque<>();
+        q.add(0);
+        hop[0] = 0;
+        while (!q.isEmpty()) {
+            int u = q.removeFirst();
+            for (int v : ug.get(u)) {
+                if (hop[v] == -1) {
+                    hop[v] = hop[u] + 1;
+                    q.addLast(v);
+                }
+            }
+        }
+        List<List<int[]>> g = new ArrayList<>();
+        for (int i = 0; i < 4; i++) g.add(new ArrayList<>());
+        int[][] directed = {{0, 1, 1}, {1, 3, 1}, {0, 2, 4}, {2, 3, 1}};
+        for (int[] e : directed) g.get(e[0]).add(new int[]{e[1], e[2]});
+        int[] dist = new int[4];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+        dist[0] = 0;
+        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));
+        pq.add(new int[]{0, 0});
+        while (!pq.isEmpty()) {
+            int[] cur = pq.poll();
+            if (cur[0] != dist[cur[1]]) continue;
+            for (int[] e : g.get(cur[1])) {
+                if (cur[0] + e[1] < dist[e[0]]) {
+                    dist[e[0]] = cur[0] + e[1];
+                    pq.add(new int[]{dist[e[0]], e[0]});
+                }
+            }
+        }
+        System.out.println(hop[2]);
+        System.out.println(dist[2]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+4
+```
+
+**Time and space:** BFS `O(V + E)` hai. Dijkstra `O((V + E) log V)` time aur `O(V)` space hai.
+
+**Edges:** `0-2` edge na ho to hop `-1` rehta hai aur weight bhi missing rehta hai. Sirf node `2` akela ho to woh start nahi hai. Negative weight `4` ko neeche le jaa sakti hai, yeh code us case ka nahi. Duplicate `0→2` ho to chhoti weight rehti hai, hop phir bhi `1` hai.
 :::
 
 ## Assignment

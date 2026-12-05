@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 24 of 27</p>
       <p class="lede">A short map from lambdas to records, switch expressions, text blocks, and virtual threads.</p>
       <ul class="meta">
-        <li>21 min read</li>
+        <li>27 min read</li>
         <li><a class="tag" href="../../../search/?tag=java8">java8</a> <a class="tag" href="../../../search/?tag=records">records</a> <a class="tag" href="../../../search/?tag=virtual-threads">virtual-threads</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-java-8-in-one-sitting">1. Java 8 in one sitting</a><ol><li><a href="#hi-11-lambda-stream-and-optional">1.1 Lambda, stream, and Optional</a></li><li><a href="#hi-12-default-methods-on-interfaces">1.2 Default methods on interfaces</a></li></ol></li><li><a href="#hi-2-java-11-to-17">2. Java 11 to 17</a><ol><li><a href="#hi-21-var-text-blocks-switch">2.1 var, text blocks, switch</a></li><li><a href="#hi-22-records-and-sealed">2.2 records and sealed</a></li></ol></li><li><a href="#hi-3-java-21">3. Java 21</a><ol><li><a href="#hi-31-virtual-threads">3.1 Virtual threads</a></li><li><a href="#hi-32-what-a-beginner-should-actually-use">3.2 What a beginner should actually use</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -205,19 +205,164 @@ joined</code></pre></figure>
 <ul><li><strong>1. Java 8 in one sitting.</strong> Lambda, stream, aur <code>Optional</code> pehle ke chapters mein hain.</li><li><strong>2. Java 11 to 17.</strong> <code>var</code> Java 10 mein aaya, aur logon ne use Java 11 LTS pe pakda.</li><li><strong>3. Java 21.</strong> Java 21 se pehle har <code>Thread</code> ek platform thread thi, operating system ke thread se judi hui.</li><li>Java 8 ne lambda, stream, aur <code>Optional</code> diye. Record data ka chhota class hai. Sealed list ko band karta hai. Virtual thread wait wale kaam ke liye halka thread hai. Jo feature aap explain nahi kar sakte, use abhi code mein mat daalo.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Lambda, stream, aur <code>Optional</code> kis release ke hain, aur unki poori detail is chapter mein kyun nahi hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>Optional</code> se shuru karo. Lambda, stream, aur <code>Optional</code> pehle ke chapters mein hain. Java 8 se pehle ek chhota behaviour pass karne ke liye poori anonymous class likhni padti thi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Lambda, stream, aur <code>Optional</code> Java 8 ke hain. Unki poori detail is chapter mein isliye nahi hai kyunki pehle ke chapters unhe khol chuke hain. Yeh chapter naksha hai: kaun si release kaun sa tool laayi.</p>
+<p>Lambda inline likha hua function hai. Stream sequence pe pipeline hai. <code>Optional</code> woh dabba hai jo khaali bhi ho sakta hai aur bhara bhi. Java 8 ne teeno saath diye.</p>
+<p>Pehli line <code>8</code> hai, release. <code>Optional.of(&quot;Bengaluru&quot;).orElse(&quot;x&quot;)</code> <code>Bengaluru</code> likhta hai. <code>List.of(&quot;a&quot;).stream().count()</code> <code>1</code> likhta hai. Khaali dabba default <code>none</code> likhta hai. Khaali list ka stream <code>0</code> likhta hai. Paanch lines release batati hain aur yeh ki tools chalte hain. Woh chapters ki doosri copy nahi.</p>
+<figure class="code"><figcaption><span>Java8FeaturesAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.List;
+<span class="tok-k">import</span> java.util.Optional;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> Java8FeaturesAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Lambda, stream, and Optional arrived together in Java 8</span>
+        System.out.println(<span class="tok-n">8</span>);
+        System.out.println(Optional.of(<span class="tok-s">&quot;Bengaluru&quot;</span>).orElse(<span class="tok-s">&quot;x&quot;</span>));
+        System.out.println(List.of(<span class="tok-s">&quot;a&quot;</span>).stream().count());
+        System.out.println(Optional.empty().orElse(<span class="tok-s">&quot;none&quot;</span>));
+        System.out.println(List.of().stream().count());
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8
+Bengaluru
+1
+none
+0</code></pre></figure>
+<p><strong>Edges:</strong> Khaali stream 0 ginta hai. Ek element 1. <code>Optional.of(null)</code> throw karta hai, <code>empty()</code> gayab case hai aur default likhta hai. Is chapter ki had overview hai: yeh lines poori <code>Optional</code> ya stream API nahi.</p></div></details>
 <ol start="2"><li>Default method purani implementing class ko tootne se kaise bachata hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. Java 8 se pehle interface mein method ka body nahi hota tha. <code>List</code> jaise purane interfaces pe naye methods chahiye the, jaise stream se judi madad. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Default method purani implementing class ko tootne se isliye bachata hai kyunki naye interface method ka body pehle se hai. Jo class sirf purane methods implement karti thi, woh compile hoti rehti hai, aur woh body use mil jaati hai.</p>
+<p>Default method interface pe likha hua concrete method hai. Class use override kar sakti hai. Karna zaroori nahi, isliye purani class naye method se bachi rehti hai.</p>
+<p><code>Notifier</code> <code>send</code> bina body ke rakhta hai aur <code>copies</code> ka default 2 deta hai. <code>OldNotifier</code> sirf <code>send</code> implement karti hai. <code>main</code> <code>send(&quot;ping&quot;)</code> bulata hai, <code>ping</code> likhta hai. <code>copies()</code> <code>OldNotifier</code> pe likha hi nahi, default chalta hai, agli line <code>2</code>. Aakhri line <code>true</code> hai kyunki object <code>Notifier</code> hai. <code>copies</code> abstract hota to <code>OldNotifier</code> compile nahi hoti.</p>
+<figure class="code"><figcaption><span>DefaultMethodAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> DefaultMethodAnswer {
+    <span class="tok-k">interface</span> Notifier {
+        <span class="tok-k">void</span> send(String message);
+
+        <span class="tok-k">default</span> <span class="tok-k">int</span> copies() {
+            <span class="tok-k">return</span> <span class="tok-n">2</span>;
+        }
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">class</span> OldNotifier <span class="tok-k">implements</span> Notifier {
+        <span class="tok-k">public</span> <span class="tok-k">void</span> send(String message) {
+            System.out.println(message);
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// The old class has no copies method. The interface default fills it in.</span>
+        Notifier notifier = <span class="tok-k">new</span> OldNotifier();
+        notifier.send(<span class="tok-s">&quot;ping&quot;</span>);
+        System.out.println(notifier.copies());
+        System.out.println(notifier <span class="tok-k">instanceof</span> Notifier);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>ping
+2
+true</code></pre></figure>
+<p><strong>Edges:</strong> Ek purani class naya method seh leti hai. Khaali message <code>send</code> se jaata hai aur khaali line likhta hai. Class <code>copies</code> override karke doosra number de sakti hai. Had do interfaces ke default methods ka takrana hai: class ko body chunni padti hai. Bilkul naya abstract method, bina default, purani class todta hai.</p></div></details>
 <ol start="3"><li><code>var city = &quot;Bengaluru&quot;</code> ke baad <code>city</code> ka type kya hai, aur <code>var</code> field pe kyun nahi chalta?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>var city = &quot;Bengaluru&quot;</code>, <code>city</code>, <code>var</code> se shuru karo. <code>var</code> Java 10 mein aaya, aur logon ne use Java 11 LTS pe pakda. Compiler right side dekh kar type nikaalta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>var city = &quot;Bengaluru&quot;</code> ke baad <code>city</code> ka type <code>String</code> hai. Compiler use initializer se padhta hai. <code>var</code> field pe nahi chalta, kyunki field ka type class ka hissa hai jise doosri files compile karti hain, aur <code>var</code> sirf us local variable pe allowed hai jiska initializer pehle se ho.</p>
+<p><code>var</code> dynamic type nahi hai. Variable ka ek fixed type rehta hai. Word sirf compiler ko right-hand side se woh type copy karne deta hai.</p>
+<p>Initializer string literal hai, isliye <code>city</code> <code>String</code> hai. Pehli line <code>Bengaluru</code>. <code>getClass().getSimpleName()</code> <code>String</code> likhta hai. <code>var empty = &quot;&quot;</code> bhi <code>String</code> hai, length <code>0</code>. Field ko <code>var city</code> likhna illegal hai, is file mein nahi. <code>var mystery = null</code> bhi illegal hai, kyunki akele <code>null</code> se copy karne ko type nahi.</p>
+<figure class="code"><figcaption><span>VarLocalAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> VarLocalAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-k">var</span> city = <span class="tok-s">&quot;Bengaluru&quot;</span>;
+        <span class="tok-c">// var is inferred here as String. A field would need the type written out.</span>
+        System.out.println(city);
+        System.out.println(city.getClass().getSimpleName());
+        <span class="tok-k">var</span> empty = <span class="tok-s">&quot;&quot;</span>;
+        System.out.println(empty.length());
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Bengaluru
+String
+0</code></pre></figure>
+<p><strong>Edges:</strong> Khaali string bhi <code>String</code> hai, length 0. Ek word <code>Bengaluru</code> <code>String</code> hai. Bina target type ke <code>null</code> <code>var</code> ko initialize nahi kar sakta. Had field, parameter, ya return type hai: unpe type likhna padta hai. <code>var</code> local pe rehta hai.</p></div></details>
 <ol start="4"><li><code>ModernJava</code> teesri line <code>Order[id=A1, total=90]</code> kyun print karta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>ModernJava</code>, <code>Order[id=A1, total=90]</code> se shuru karo. Switch expression ne purane switch ko ek value bana diya. <code>case 90 -&gt; 1</code> ka matlab hai: agar total <code>90</code> hai to result <code>1</code> hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Teesri line <code>Order[id=A1, total=90]</code> isliye hai kyunki record apne components se <code>toString</code> banata hai. Woh method kisi ne haath se nahi likha. Pehli line id <code>A1</code> hai. Doosri line band <code>1</code> hai, kyunki <code>total</code> 90 hai aur woh case 1 deta hai.</p>
+<p>Record woh class hai jiska kaam named values rakhna hai. Compiler constructor, accessors, <code>equals</code>, <code>hashCode</code>, aur <code>toString</code> banata hai. Accessor yahan <code>id()</code> hai, haath se likha <code>getId</code> nahi.</p>
+<p><code>new Order(&quot;A1&quot;, 90)</code> do components rakhta hai. <code>order.id()</code> <code>A1</code> likhta hai. Switch 90 se milta hai, band <code>1</code> likhta hai. <code>println(order)</code> generated text use karta hai, teesri line <code>Order[id=A1, total=90]</code>. Total 100 band 2 chunta hai, woh check <code>2</code> likhta hai. Total 0 kisi listed case se nahi milta, default band 0 hai, aakhri line <code>0</code>.</p>
+<figure class="code"><figcaption><span>RecordPrintAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> RecordPrintAnswer {
+    <span class="tok-k">record</span> Order(String id, <span class="tok-k">int</span> total) {}
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        Order order = <span class="tok-k">new</span> Order(<span class="tok-s">&quot;A1&quot;</span>, <span class="tok-n">90</span>);
+        <span class="tok-k">int</span> band = <span class="tok-k">switch</span> (order.total()) {
+            <span class="tok-k">case</span> <span class="tok-n">90</span> -&gt; <span class="tok-n">1</span>;
+            <span class="tok-k">case</span> <span class="tok-n">100</span> -&gt; <span class="tok-n">2</span>;
+            <span class="tok-k">default</span> -&gt; <span class="tok-n">0</span>;
+        };
+        System.out.println(order.id());
+        System.out.println(band);
+        <span class="tok-c">// The record prints its own components. Nobody wrote toString.</span>
+        System.out.println(order);
+        System.out.println(<span class="tok-k">new</span> Order(<span class="tok-s">&quot;A1&quot;</span>, <span class="tok-n">100</span>).total() == <span class="tok-n">100</span> ? <span class="tok-n">2</span> : <span class="tok-n">0</span>);
+        System.out.println(<span class="tok-k">new</span> Order(<span class="tok-s">&quot;A1&quot;</span>, <span class="tok-n">0</span>).total() == <span class="tok-n">0</span> ? <span class="tok-n">0</span> : <span class="tok-n">1</span>);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>A1
+1
+Order[id=A1, total=90]
+2
+0</code></pre></figure>
+<p><strong>Edges:</strong> Ek record value ek generated line likhti hai. Khaali id <code>&quot;&quot;</code> doge to <code>Order[id=, total=90]</code> jaisa print hoga. <code>null</code> id <code>Order[id=null, total=90]</code> likhega. Switch ki had woh total hai jo kisi listed case se na mile: <code>default</code> aur band 0. Setter nahi hai. Alag total naya <code>Order</code> hai.</p></div></details>
 <ol start="5"><li>Sealed <code>Result</code> mein <code>default</code> na hone ke baad bhi switch compile kaise ho jaata hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>Result</code>, <code>default</code> se shuru karo. Java 8 se aap pehle se kya le chuke ho, aur interface pe default method ka matlab kya hai? Java 11 se 17 ke beech <code>var</code>, text block, switch, record, aur sealed type roz ke code mein kaise dikhte hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Switch <code>default</code> ke bina isliye compile hota hai kyunki <code>Result</code> sealed hai aur <code>permits</code> sirf <code>Ok</code> aur <code>Err</code> ke naam likhta hai. Dono ka <code>case</code> hai, isliye type jo value allow karta hai woh cover hai.</p>
+<p>Sealed ka matlab koi aur class <code>Result</code> implement nahi kar sakti jab tak <code>permits</code> mein na jud jaaye. Compiler poori list jaanta hai, switch exhaustive hai: legal kuch bacha nahi.</p>
+<p><code>label(new Ok(7))</code> <code>case Ok ok</code> se milta hai, <code>value()</code> 7 padhta hai, <code>ok 7</code> likhta hai. <code>label(new Err(&quot;missing&quot;))</code> <code>case Err err</code> se milta hai, <code>err missing</code> likhta hai. <code>default</code> arm nahi hai. <code>permits</code> mein teesra type jod do aur switch aise hi chhod do, to compile tab tak fail hoga jab tak teesra <code>case</code> na ho. Bhoola hua case chupchap default mein nahi girta.</p>
+<figure class="code"><figcaption><span>SealedSwitchAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SealedSwitchAnswer {
+    <span class="tok-k">sealed</span> <span class="tok-k">interface</span> Result <span class="tok-k">permits</span> Ok, Err {}
+
+    <span class="tok-k">record</span> Ok(<span class="tok-k">int</span> value) <span class="tok-k">implements</span> Result {}
+
+    <span class="tok-k">record</span> Err(String message) <span class="tok-k">implements</span> Result {}
+
+    <span class="tok-k">static</span> String label(Result result) {
+        <span class="tok-k">return</span> <span class="tok-k">switch</span> (result) {
+            <span class="tok-k">case</span> Ok ok -&gt; <span class="tok-s">&quot;ok &quot;</span> + ok.value();
+            <span class="tok-k">case</span> Err err -&gt; <span class="tok-s">&quot;err &quot;</span> + err.message();
+        };
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// permits lists only Ok and Err, so the switch needs no default</span>
+        System.out.println(label(<span class="tok-k">new</span> Ok(<span class="tok-n">7</span>)));
+        System.out.println(label(<span class="tok-k">new</span> Err(<span class="tok-s">&quot;missing&quot;</span>)));
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>ok 7
+err missing</code></pre></figure>
+<p><strong>Edges:</strong> Ek <code>Ok</code> <code>ok</code> aur number likhta hai. Khaali message <code>err </code> likhta hai, space ke baad kuch nahi. <code>null</code> <code>Result</code> na <code>Ok</code> se milta hai na <code>Err</code> se, switch throw karta hai. Had naya permitted type hai: switch usi change mein badhna chahiye. Is file ke permits mein theek do type hain.</p></div></details>
 <ol start="6"><li><code>BlockDemo</code> sirf <code>hello</code> kyun print karta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>BlockDemo</code>, <code>hello</code> se shuru karo. <code>main</code> khatam ho jaaye aur sirf virtual thread bachi ho, to JVM ruk sakti hai. <code>join</code> tab tak wait karta hai jab tak worker print na kar de. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>BlockDemo</code> sirf <code>hello</code> isliye print karta hai kyunki <code>strip()</code> bachi hui indentation aur text block ke ant ki newline hata deta hai. <code>println</code> phir woh ek word aur apni newline likhta hai.</p>
+<p>Text block triple quotes ke beech ka string hai. Line breaks rehte hain. Closing quotes yeh bhi tay karti hain kitna leading space sirf indentation tha. <code>strip</code> dono anton ka whitespace hata deta hai, aakhri newline bhi.</p>
+<p>Incidental indentation hatne ke baad block ka content <code>hello</code> aur newline hai. <code>text.strip()</code> <code>hello</code> deta hai, newline ke bina. <code>println</code> woh word aur ek newline likhta hai. Screen pe sirf ek line hai, <code>hello</code>.</p>
+<figure class="code"><figcaption><span>TextBlockHelloAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> TextBlockHelloAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        String text = <span class="tok-s">&quot;&quot;&quot;
+                hello
+                &quot;&quot;&quot;</span>;
+        <span class="tok-c">// strip removes the leftover newline, so println writes one line</span>
+        System.out.println(text.strip());
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>hello</code></pre></figure>
+<p><strong>Edges:</strong> Khaali text block strip ke baad khaali string hai, <code>println</code> phir khaali line likhta hai. Ek word ke liye text block zaroori nahi; ordinary quotes kaafi hain. <code>null</code> string pe <code>strip</code> nahi hota. Had <code>strip</code> bhoolna hai jab block newline pe khatam ho: <code>println</code> ek newline aur laga deta hai, <code>hello</code> ke neeche khaali line aa jaati hai.</p></div></details>
 <ol start="7"><li>Virtual thread CPU ke bhaari loop ko tez kyun nahi karta, aur demo mein <code>join</code> kyun hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>join</code> se shuru karo. Yeh CPU ke bhaari loop ko tez nahi karta. Agar kaam calculation hai, to virtual thread ka faayda chhota hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Virtual thread CPU ke bhaari loop ko tez nahi karta, kyunki woh loop carrier platform thread ko poori der busy rakhta hai. Faayda tab hai jab kaam wait kare, jaise socket pe, kyunki runtime virtual thread ko park karke carrier dobara use kar sakta hai. Demo mein <code>join</code> isliye hai taaki <code>main</code> worker ke print se pehle return na kare. Sirf virtual threads bachi hon to JVM nikal sakti hai.</p>
+<p>Virtual thread halka thread hai jise JVM kuch platform threads pe schedule karti hai. Platform thread operating-system ke thread se juda hai. Carrier woh platform thread hai jo abhi us virtual thread ko chala raha hai.</p>
+<p><code>Thread.ofVirtual().start</code> lambda chalata hai jo <code>worker</code> likhta hai. <code>join</code> <code>main</code> ko tab tak rokta hai jab tak lambda return na kare. Agli line <code>main</code>. <code>isVirtual()</code> <code>true</code> likhta hai. Is file mein counting loop nahi, teesri line timing ka result nahi. Tight numeric loop ko virtual likh dene se hisaab tez nahi hota.</p>
+<figure class="code"><figcaption><span>VirtualJoinAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> VirtualJoinAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        Thread worker = Thread.ofVirtual().start(() -&gt; System.out.println(<span class="tok-s">&quot;worker&quot;</span>));
+        <span class="tok-c">// join keeps main alive until the virtual worker has printed</span>
+        worker.join();
+        System.out.println(<span class="tok-s">&quot;main&quot;</span>);
+        System.out.println(worker.isVirtual());
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>worker
+main
+true</code></pre></figure>
+<p><strong>Edges:</strong> Ek virtual thread ko bhi <code>join</code> chahiye agar <code>main</code> ko uska print dekhna hai. Zero <code>join</code> woh had hai jahan line gayab ho sakti hai, kyunki process nikal jaata hai. <code>null</code> task start nahi hoti. CPU-bound loop doosri had hai: virtual ka label use tez nahi karta.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>BookNote.java</code> likho. Andar ek record <code>Book</code> ho, components <code>String title</code> aur <code>int pages</code>. <code>main</code> mein ek book banao, title <code>&quot;Notes&quot;</code> aur pages <code>120</code>. Ek switch expression pages pe likho: <code>120</code> ho to <code>&quot;short&quot;</code> return karo, <code>300</code> ho to <code>&quot;long&quot;</code>, baaki pe <code>&quot;other&quot;</code>. Pehle title print karo, phir switch ka result, phir book khud.</p>
 <p>Example shape, quotes output mein nahi aayengi:</p>
@@ -246,7 +391,7 @@ Book[title=Notes, pages=120]</code></pre></figure>
       <p class="kicker"><a href="../">Java Core</a> · Chapter 24 of 27</p>
       <p class="lede">A short map from lambdas to records, switch expressions, text blocks, and virtual threads.</p>
       <ul class="meta">
-        <li>22 min read</li>
+        <li>29 min read</li>
         <li><a class="tag" href="../../../search/?tag=java8">java8</a> <a class="tag" href="../../../search/?tag=records">records</a> <a class="tag" href="../../../search/?tag=virtual-threads">virtual-threads</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-java-8-in-one-sitting">1. Java 8 in one sitting</a><ol><li><a href="#en-11-lambda-stream-and-optional">1.1 Lambda, stream, and Optional</a></li><li><a href="#en-12-default-methods-on-interfaces">1.2 Default methods on interfaces</a></li></ol></li><li><a href="#en-2-java-11-to-17">2. Java 11 to 17</a><ol><li><a href="#en-21-var-text-blocks-switch">2.1 var, text blocks, switch</a></li><li><a href="#en-22-records-and-sealed">2.2 records and sealed</a></li></ol></li><li><a href="#en-3-java-21">3. Java 21</a><ol><li><a href="#en-31-virtual-threads">3.1 Virtual threads</a></li><li><a href="#en-32-what-a-beginner-should-actually-use">3.2 What a beginner should actually use</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -384,19 +529,164 @@ joined</code></pre></figure>
 <ul><li><strong>1. Java 8 in one sitting.</strong> Lambda, stream, and <code>Optional</code> already have their own chapters.</li><li><strong>2. Java 11 to 17.</strong> <code>var</code> arrived in Java 10, and people picked it up on the Java 11 LTS.</li><li><strong>3. Java 21.</strong> Before Java 21 every <code>Thread</code> was a platform thread, tied to an operating-system thread.</li><li>Java 8 gave lambda, stream, and Optional. A record is a small class for data. Sealed closes the list. A virtual thread is a light thread for work that waits. If you cannot explain a feature, do not put it in the code yet.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>Which release do lambda, stream, and <code>Optional</code> belong to, and why is their full detail not in this chapter?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>Optional</code>. Lambda, stream, and <code>Optional</code> already have their own chapters. Before Java 8, passing a small behaviour meant writing a whole anonymous class. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Lambda, stream, and <code>Optional</code> belong to Java 8. Their full detail is not in this chapter because earlier chapters already walk through them. This chapter is a map of which release brought which tool.</p>
+<p>A lambda is a function written inline. A stream is a pipeline over a sequence. <code>Optional</code> is the box that is either empty or present. Java 8 shipped all three together.</p>
+<p>Walk the prints. The first line is <code>8</code>, the release. <code>Optional.of(&quot;Bengaluru&quot;).orElse(&quot;x&quot;)</code> prints <code>Bengaluru</code>. <code>List.of(&quot;a&quot;).stream().count()</code> prints <code>1</code>. An empty box prints the default <code>none</code>. An empty list's stream prints <code>0</code>. The five lines mark the release and show that the tools run. They are not a second copy of those chapters.</p>
+<figure class="code"><figcaption><span>Java8FeaturesAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.List;
+<span class="tok-k">import</span> java.util.Optional;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> Java8FeaturesAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Lambda, stream, and Optional arrived together in Java 8</span>
+        System.out.println(<span class="tok-n">8</span>);
+        System.out.println(Optional.of(<span class="tok-s">&quot;Bengaluru&quot;</span>).orElse(<span class="tok-s">&quot;x&quot;</span>));
+        System.out.println(List.of(<span class="tok-s">&quot;a&quot;</span>).stream().count());
+        System.out.println(Optional.empty().orElse(<span class="tok-s">&quot;none&quot;</span>));
+        System.out.println(List.of().stream().count());
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8
+Bengaluru
+1
+none
+0</code></pre></figure>
+<p><strong>Edges:</strong> An empty stream counts 0. One element counts 1. <code>Optional.of(null)</code> throws, while <code>empty()</code> is the absent case and prints the default. The limit of this chapter is the overview: these lines are not the whole <code>Optional</code> or stream API.</p></div></details>
 <ol start="2"><li>How does a default method keep an old implementing class from breaking?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. A default method is a method inside an interface that has a body, and it is marked <code>default</code>. An old class that implements the interface still compiles without new code. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A default method keeps an old implementing class from breaking because the new interface method already has a body. Classes that only implemented the earlier methods still compile, and they inherit that body.</p>
+<p>A default method is a concrete method written on an interface. A class may override it. It does not have to, which is why an old class survives the new method.</p>
+<p>Walk the prints. <code>Notifier</code> declares <code>send</code> with no body and <code>copies</code> with a default that returns 2. <code>OldNotifier</code> implements only <code>send</code>. <code>main</code> calls <code>send(&quot;ping&quot;)</code>, which prints <code>ping</code>. <code>copies()</code> was never written on <code>OldNotifier</code>, so the default runs and the next line is <code>2</code>. The last line is <code>true</code> because the object is a <code>Notifier</code>. If <code>copies</code> had been abstract, <code>OldNotifier</code> would not have compiled.</p>
+<figure class="code"><figcaption><span>DefaultMethodAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> DefaultMethodAnswer {
+    <span class="tok-k">interface</span> Notifier {
+        <span class="tok-k">void</span> send(String message);
+
+        <span class="tok-k">default</span> <span class="tok-k">int</span> copies() {
+            <span class="tok-k">return</span> <span class="tok-n">2</span>;
+        }
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">class</span> OldNotifier <span class="tok-k">implements</span> Notifier {
+        <span class="tok-k">public</span> <span class="tok-k">void</span> send(String message) {
+            System.out.println(message);
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// The old class has no copies method. The interface default fills it in.</span>
+        Notifier notifier = <span class="tok-k">new</span> OldNotifier();
+        notifier.send(<span class="tok-s">&quot;ping&quot;</span>);
+        System.out.println(notifier.copies());
+        System.out.println(notifier <span class="tok-k">instanceof</span> Notifier);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>ping
+2
+true</code></pre></figure>
+<p><strong>Edges:</strong> One old class survives the added method. An empty message still goes through <code>send</code> and prints a blank line. A class may override <code>copies</code> and return another number. The limit is two interfaces whose default methods collide: the class must then choose a body. A brand-new abstract method, with no default, is the change that breaks the old class.</p></div></details>
 <ol start="3"><li>After <code>var city = &quot;Bengaluru&quot;</code>, what is the type of <code>city</code>, and why does <code>var</code> not work on a field?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>var city = &quot;Bengaluru&quot;</code>, <code>city</code>, <code>var</code>. It will not work without an initializer, because the compiler has to see what the value is. A local variable reads well with <code>var</code> when the type is obvious on the right, such as <code>new ArrayList&lt;String&gt;()</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> After <code>var city = &quot;Bengaluru&quot;</code>, the type of <code>city</code> is <code>String</code>. The compiler reads it from the initializer. <code>var</code> does not work on a field because a field's type is part of the class other files compile against, and <code>var</code> is allowed only for a local variable that already has an initializer.</p>
+<p><code>var</code> is not a dynamic type. The variable still has one fixed type. The word only lets the compiler copy that type from the right-hand side.</p>
+<p>Walk the prints. The initializer is a string literal, so <code>city</code> is a <code>String</code>. The first line is <code>Bengaluru</code>. <code>getClass().getSimpleName()</code> prints <code>String</code>. <code>var empty = &quot;&quot;</code> is also a <code>String</code>, and its length prints <code>0</code>. A field written as <code>var city</code> is illegal and is not in this file. <code>var mystery = null</code> is illegal too, because <code>null</code> alone has no type to copy.</p>
+<figure class="code"><figcaption><span>VarLocalAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> VarLocalAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-k">var</span> city = <span class="tok-s">&quot;Bengaluru&quot;</span>;
+        <span class="tok-c">// var is inferred here as String. A field would need the type written out.</span>
+        System.out.println(city);
+        System.out.println(city.getClass().getSimpleName());
+        <span class="tok-k">var</span> empty = <span class="tok-s">&quot;&quot;</span>;
+        System.out.println(empty.length());
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Bengaluru
+String
+0</code></pre></figure>
+<p><strong>Edges:</strong> An empty string is still <code>String</code>, length 0. One word, <code>Bengaluru</code>, is <code>String</code>. <code>null</code> with no target type cannot initialize <code>var</code>. The limit is a field, a parameter, or a return type: those need a written type. <code>var</code> stays on the local.</p></div></details>
 <ol start="4"><li>Why does <code>ModernJava</code> print <code>Order[id=A1, total=90]</code> on the third line?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>ModernJava</code>, <code>Order[id=A1, total=90]</code>. You write a multi-line string with three double quotes. The opening <code>&quot;&quot;&quot;</code> ends on that same line. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The third line is <code>Order[id=A1, total=90]</code> because a record generates <code>toString</code> from its components. Nobody wrote that method. The first line is the id <code>A1</code>. The second line is band <code>1</code>, because <code>total</code> is 90 and that case returns 1.</p>
+<p>A record is a class whose job is to hold named values. The compiler builds the constructor, the accessors, <code>equals</code>, <code>hashCode</code>, and <code>toString</code>. The accessor here is <code>id()</code>, not a hand-written <code>getId</code>.</p>
+<p>Walk the prints. <code>new Order(&quot;A1&quot;, 90)</code> stores the two components. <code>order.id()</code> prints <code>A1</code>. The switch matches 90 and the band prints <code>1</code>. <code>println(order)</code> uses the generated text, so the third line is <code>Order[id=A1, total=90]</code>. A total of 100 selects band 2, and that check prints <code>2</code>. A total of 0 matches no listed case, the default band is 0, and the last line is <code>0</code>.</p>
+<figure class="code"><figcaption><span>RecordPrintAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> RecordPrintAnswer {
+    <span class="tok-k">record</span> Order(String id, <span class="tok-k">int</span> total) {}
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        Order order = <span class="tok-k">new</span> Order(<span class="tok-s">&quot;A1&quot;</span>, <span class="tok-n">90</span>);
+        <span class="tok-k">int</span> band = <span class="tok-k">switch</span> (order.total()) {
+            <span class="tok-k">case</span> <span class="tok-n">90</span> -&gt; <span class="tok-n">1</span>;
+            <span class="tok-k">case</span> <span class="tok-n">100</span> -&gt; <span class="tok-n">2</span>;
+            <span class="tok-k">default</span> -&gt; <span class="tok-n">0</span>;
+        };
+        System.out.println(order.id());
+        System.out.println(band);
+        <span class="tok-c">// The record prints its own components. Nobody wrote toString.</span>
+        System.out.println(order);
+        System.out.println(<span class="tok-k">new</span> Order(<span class="tok-s">&quot;A1&quot;</span>, <span class="tok-n">100</span>).total() == <span class="tok-n">100</span> ? <span class="tok-n">2</span> : <span class="tok-n">0</span>);
+        System.out.println(<span class="tok-k">new</span> Order(<span class="tok-s">&quot;A1&quot;</span>, <span class="tok-n">0</span>).total() == <span class="tok-n">0</span> ? <span class="tok-n">0</span> : <span class="tok-n">1</span>);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>A1
+1
+Order[id=A1, total=90]
+2
+0</code></pre></figure>
+<p><strong>Edges:</strong> One record value prints one generated line. An empty id would still print, as <code>Order[id=, total=90]</code>, if you passed <code>&quot;&quot;</code>. A <code>null</code> id prints <code>Order[id=null, total=90]</code>. The limit of the switch is a total that matches no listed case: it uses <code>default</code> and band 0. There is no setter. A different total is a new <code>Order</code>.</p></div></details>
 <ol start="5"><li>How does the switch in a sealed <code>Result</code> compile even without <code>default</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>Result</code>, <code>default</code>. In the switch below, <code>case Ok ok</code> is a pattern. This pattern-matching switch is standard in Java 21. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The switch compiles without <code>default</code> because <code>Result</code> is sealed and <code>permits</code> names only <code>Ok</code> and <code>Err</code>. Both have a <code>case</code>, so every value the type allows is covered.</p>
+<p>Sealed means no other class may implement <code>Result</code> unless it is added to <code>permits</code>. The compiler knows the full list, so the switch is exhaustive: nothing legal is left over.</p>
+<p>Walk the prints. <code>label(new Ok(7))</code> matches <code>case Ok ok</code>, reads <code>value()</code> 7, and prints <code>ok 7</code>. <code>label(new Err(&quot;missing&quot;))</code> matches <code>case Err err</code> and prints <code>err missing</code>. There is no <code>default</code> arm. Add a third type to <code>permits</code> and leave this switch as it is, and compilation fails until a third <code>case</code> exists. A forgotten case does not fall into a silent default.</p>
+<figure class="code"><figcaption><span>SealedSwitchAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SealedSwitchAnswer {
+    <span class="tok-k">sealed</span> <span class="tok-k">interface</span> Result <span class="tok-k">permits</span> Ok, Err {}
+
+    <span class="tok-k">record</span> Ok(<span class="tok-k">int</span> value) <span class="tok-k">implements</span> Result {}
+
+    <span class="tok-k">record</span> Err(String message) <span class="tok-k">implements</span> Result {}
+
+    <span class="tok-k">static</span> String label(Result result) {
+        <span class="tok-k">return</span> <span class="tok-k">switch</span> (result) {
+            <span class="tok-k">case</span> Ok ok -&gt; <span class="tok-s">&quot;ok &quot;</span> + ok.value();
+            <span class="tok-k">case</span> Err err -&gt; <span class="tok-s">&quot;err &quot;</span> + err.message();
+        };
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// permits lists only Ok and Err, so the switch needs no default</span>
+        System.out.println(label(<span class="tok-k">new</span> Ok(<span class="tok-n">7</span>)));
+        System.out.println(label(<span class="tok-k">new</span> Err(<span class="tok-s">&quot;missing&quot;</span>)));
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>ok 7
+err missing</code></pre></figure>
+<p><strong>Edges:</strong> One <code>Ok</code> prints <code>ok</code> plus the number. An empty message prints <code>err </code> with nothing after the space. A <code>null</code> <code>Result</code> matches neither <code>Ok</code> nor <code>Err</code>, and the switch throws. The limit is a new permitted type: the switch has to grow in the same change. This file permits exactly two types.</p></div></details>
 <ol start="6"><li>Why does <code>BlockDemo</code> print only <code>hello</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>BlockDemo</code>, <code>hello</code>. You write a multi-line string with three double quotes. The opening <code>&quot;&quot;&quot;</code> ends on that same line. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>BlockDemo</code> prints only <code>hello</code> because <code>strip()</code> removes the leftover indentation and the newline the text block keeps at the end. <code>println</code> then writes that one word and its own newline.</p>
+<p>A text block is a string between triple quotes. It keeps line breaks. The closing quotes also decide how much leading space was only indentation. <code>strip</code> deletes whitespace at both ends, including a final newline.</p>
+<p>Walk the prints. After incidental indentation is removed, the block's content is <code>hello</code> plus a newline. <code>text.strip()</code> returns <code>hello</code> with no newline. <code>println</code> writes that word and one newline. The screen is the single line <code>hello</code>.</p>
+<figure class="code"><figcaption><span>TextBlockHelloAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> TextBlockHelloAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        String text = <span class="tok-s">&quot;&quot;&quot;
+                hello
+                &quot;&quot;&quot;</span>;
+        <span class="tok-c">// strip removes the leftover newline, so println writes one line</span>
+        System.out.println(text.strip());
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>hello</code></pre></figure>
+<p><strong>Edges:</strong> An empty text block strips to an empty string, and <code>println</code> then writes a blank line. One word does not need a text block; ordinary quotes are enough. A <code>null</code> string has no <code>strip</code> to call. The limit is forgetting <code>strip</code> when the block ends in a newline: <code>println</code> adds another newline, and a blank line shows up under <code>hello</code>.</p></div></details>
 <ol start="7"><li>Why does a virtual thread not speed up a CPU-heavy loop, and why is <code>join</code> in the demo?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>join</code>. This does not make a CPU-heavy loop faster. If the work is calculation, the benefit of a virtual thread is small. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A virtual thread does not speed up a CPU-heavy loop because that loop keeps a carrier platform thread busy the whole time. Virtual threads help when the work waits, for example on a socket, because the runtime can park the virtual thread and reuse the carrier. <code>join</code> is in the demo so <code>main</code> does not return before the worker prints. If only virtual threads are still running, the JVM is allowed to exit.</p>
+<p>A virtual thread is a light thread the JVM schedules onto a small set of platform threads. A platform thread is tied to an operating-system thread. The carrier is the platform thread currently running that virtual thread.</p>
+<p>Walk the prints. <code>Thread.ofVirtual().start</code> runs a lambda that prints <code>worker</code>. <code>join</code> holds <code>main</code> until that lambda returns. The next line is <code>main</code>. <code>isVirtual()</code> prints <code>true</code>. This file has no counting loop, so the third line is not a timing result. Marking a tight numeric loop virtual would not make the arithmetic faster.</p>
+<figure class="code"><figcaption><span>VirtualJoinAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> VirtualJoinAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        Thread worker = Thread.ofVirtual().start(() -&gt; System.out.println(<span class="tok-s">&quot;worker&quot;</span>));
+        <span class="tok-c">// join keeps main alive until the virtual worker has printed</span>
+        worker.join();
+        System.out.println(<span class="tok-s">&quot;main&quot;</span>);
+        System.out.println(worker.isVirtual());
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>worker
+main
+true</code></pre></figure>
+<p><strong>Edges:</strong> One virtual thread still needs <code>join</code> if <code>main</code> must see its print. Zero <code>join</code> is the limit where the line can vanish because the process exits. A <code>null</code> task is not started. A CPU-bound loop is the other limit: the virtual label does not speed it up.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>BookNote.java</code>. Inside it, put a record <code>Book</code> with components <code>String title</code> and <code>int pages</code>. In <code>main</code>, build one book, title <code>&quot;Notes&quot;</code> and pages <code>120</code>. Write a switch expression on the pages: if they are <code>120</code>, return <code>&quot;short&quot;</code>; if they are <code>300</code>, return <code>&quot;long&quot;</code>; otherwise return <code>&quot;other&quot;</code>. Print the title first, then the switch result, then the book itself.</p>
 <p>Example shape, and the quotes will not appear in the output:</p>

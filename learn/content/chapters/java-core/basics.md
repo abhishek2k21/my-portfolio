@@ -484,37 +484,129 @@ Is program ko compile karke chalao. Phir `paid` ko `false` karke phir chalao. Ph
 1. `.java` file aur `.class` file mein farak kya hai, aur kaun si file JVM chalaati hai?
 
 :::answer
-`.java`, `.class` se shuru karo. Java ek language hai, lekin aapka computer seedha `.java` file nahi padhta. Yeh teen step yaad rakhoge to aage ka confusion kam hoga. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `.java` file woh text hai jo aap khud likhte ho. `.class` file us text ka bytecode hai, aur JVM wahi `.class` file chalati hai.
+
+1. `HelloJava.java` kholo. Andar `public class HelloJava` likha hai. Source ka matlab hai woh program jo aap padh sakte ho.
+2. `javac HelloJava.java` us text ko padhta hai. Koi rule toota to compiler ruk jaata hai aur `.class` file banati hi nahi.
+3. Likhai theek ho to `HelloJava.class` ban jaati hai. Bytecode ka matlab hai chhoti instructions jo JVM samajhti hai. Yeh aapka original text nahi hota.
+4. `java HelloJava` JVM start karta hai. JVM `HelloJava.class` load karti hai aur `main` chalati hai. Woh `.java` file dubara nahi kholti.
+
+**Edges:** Khali file mein class nahi hoti, isliye compile ruk jaata hai. `.class` bina `main` ke ban sakti hai, par `java` command ko start karne ka method nahi milta. Public class ka naam file ke naam se alag ho to compiler file ko reject kar deta hai.
 :::
 
 2. Aapke laptop pe program likhna hai. JDK chahiye ya sirf JRE? Kyun?
 
 :::answer
-Sawal ke sample se shuru karo. Program start se run tak kaise jaata hai? JDK, JRE, aur JVM alag cheezein kyun hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Naya program likhna hai to JDK chahiye. Sirf JRE se `javac` nahi milta, isliye `HelloJava.java` compile nahi hogi.
+
+1. JRE ka matlab Java Runtime Environment hai: JVM aur libraries, taaki pehle se bani `.class` chal sake.
+2. JDK ka matlab Java Development Kit hai. Uske andar wahi runtime hota hai, aur `javac` compiler bhi hota hai.
+3. Aap laptop pe source likhte ho. Us source ko bytecode mein badalne wala command `javac` hai. Yeh command JDK ke saath aata hai.
+4. Sirf JRE ho to `java` mil sakta hai aur `javac` nahi. Bina `.class` ke JVM ke paas chalane ko kuch hai hi nahi.
+
+**Edges:** Kisi aur machine pe sirf pehle se compiled `.class` chalani ho to runtime kaafi hai. Aapka naya code, chahe ek hi line ka ho, compile ke liye JDK maangta hai. `javac` PATH pe na ho to command "not found" aata hai. Yeh program ki galti nahi hai.
 :::
 
 3. `int order = 10.5;` compile kyun nahi hota?
 
 :::answer
-`int order = 10.5;` se shuru karo. Iske andar JRE hota hai, aur `javac` bhi hota hai. Debugger aur jar tool bhi isi family mein aate hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `10.5` mein point hai, isliye yeh `double` literal hai. `int` sirf poora number rakhta hai, isliye `int order = 10.5;` compile nahi hota.
+
+1. `order` ka type `int` hai. Is box mein sirf poora number baithta hai, jaise `10` ya `11`.
+2. `10.5` ka matlab das aur aadha hai. Java is number ko `double` maanti hai. `double` point wala number hai.
+3. Aadha hissa `int` box mein seedha nahi ja sakta. Java us aadhe hisse ko chupchaap nahi hataati. Compiler error dekar ruk jaata hai, program chalta hi nahi.
+4. Point rakhna ho to type badlo: `double order = 10.5;`. Poora number chahiye ho to `int order = 10;` likho.
+
+```java BasOrderAnswer.java run
+public class BasOrderAnswer {
+    public static void main(String[] args) {
+        // 10.5 has a fraction, so it lives in a double, not an int
+        double order = 10.5;
+        System.out.println(order);
+    }
+}
+```
+
+**Expected output**
+
+```output
+10.5
+```
+
+**Edges:** `int order = 10;` chal jaata hai. `int order = 10.0;` phir bhi fail hota hai, kyunki `10.0` bhi `double` hai. `int` kabhi `null` nahi hota. Bahut bada number jo `int` ki limit se bahar ho, alag compile error hai.
 :::
 
 4. Variable ka naam `2ndOrder` allowed kyun nahi hai? Ek sahi naam likho.
 
 :::answer
-`2ndOrder` se shuru karo. Naam letter, `_`, ya `$` se shuru ho sakta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `2ndOrder` digit `2` se shuru hota hai, aur Java naam ko digit se shuru nahi hone deti. Sahi naam `order2` hai.
+
+1. Compiler naam ka pehla character dekhta hai. Letter, `_`, ya `$` se shuruat allowed hai.
+2. `2` ek digit hai. `2ndOrder` pe compiler ruk jaata hai, kyunki yeh naam nahi, number jaisa token lagta hai.
+3. `order2` letter `o` se shuru hota hai. Baad ka `2` allowed hai. Beech mein space nahi hai.
+
+```java BasNameAnswer.java run
+public class BasNameAnswer {
+    public static void main(String[] args) {
+        // order2 starts with a letter, so the digit may sit later
+        int order2 = 2;
+        System.out.println(order2);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+```
+
+**Edges:** `_order` aur `$order` compile ho jaate hain, par aam program mein unhe chhodo. `order total` space ki wajah se do tukde ban jaata hai. Ek akshar ka naam `n` allowed hai. `class` ya `int` naam nahi ban sakte, kyunki woh keywords hain.
 :::
 
 5. `String city = null` aur `String city = ""` same kyun nahi hain?
 
 :::answer
-`String city = null`, `String city = ""` se shuru karo. Double quotes use hote hain: `"Abhishek"`. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `null` ka matlab hai `city` kisi String object ko point nahi karti. `""` ek asli object hai jiske andar zero characters hain.
+
+1. `String city = null` reference box ko khali chhodta hai. Reference ka matlab hai object tak pahunchne wala pata. Yahan pata hai hi nahi.
+2. `String city = ""` ek object banata hai. Us object ki length `0` hai. Yeh khali text hai, missing text nahi.
+3. `println` missing reference ko word `null` likh deta hai aur crash nahi karta. `"".length()` number `0` deta hai.
+4. `null` pe `.length()` call karoge to `NullPointerException` aayegi, kyunki call ke liye object chahiye.
+
+```java BasCityAnswer.java run
+public class BasCityAnswer {
+    public static void main(String[] args) {
+        // null prints as the word null; the empty string has length 0
+        String missing = null;
+        String blank = "";
+        System.out.println(missing);
+        System.out.println(blank.length());
+    }
+}
+```
+
+**Expected output**
+
+```output
+null
+0
+```
+
+**Edges:** Sirf ek space `" "` length `1` hai, empty nahi. `int` mein `null` likh hi nahi sakte. Do alag variables dono `""` pakad sakte hain. Farak yeh nahi ki letters alag hain. Farak yeh hai ki ek taraf object hai aur doosri taraf koi object nahi.
 :::
 
 6. `java HelloJava` command mein `.class` kyun nahi likhte?
 
 :::answer
-`java HelloJava`, `.class` se shuru karo. `public class HelloJava` ek type ka naam hai. Is chapter mein class ko sirf program ka dabba samjho. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `java` command class ka naam maangti hai, file ka suffix nahi. Aap `HelloJava` likhte ho, aur JVM khud `HelloJava.class` dhoondh leti hai.
+
+1. Compile ke baad disk pe file ka naam `HelloJava.class` hota hai.
+2. Run command `java HelloJava` hai. Pehla word tool hai. Doosra word class ka naam hai.
+3. `.class` laga doge to JVM us poore text ko class ka naam maan legi, jaise naam hi `HelloJava.class` ho. Aisi class nahi hoti, isliye error aata hai.
+4. `.java` bhi mat lagana. Run time pe source file nahi, class ka naam chahiye.
+
+**Edges:** Galat folder se command chalaoge to class missing lagegi, chahe file kisi aur folder mein ho. Public class ka naam file se alag ho to compile hi nahi hota. Package ho to naam `com.example.HelloJava` jaisa hota hai, phir bhi command pe `.class` nahi likhte.
 :::
 
 ## Assignment

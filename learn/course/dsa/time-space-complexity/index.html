@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 1 of 23</p>
       <p class="lede">Big O ka matlab, ek loop aur nested loop, aur extra space versus in-place.</p>
       <ul class="meta">
-        <li>20 min read</li>
+        <li>32 min read</li>
         <li><a class="tag" href="../../../search/?tag=big-o">big-o</a> <a class="tag" href="../../../search/?tag=time">time</a> <a class="tag" href="../../../search/?tag=space">space</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-counting-the-work">1. Counting the work</a><ol><li><a href="#hi-11-one-loop">1.1 One loop</a></li><li><a href="#hi-12-nested-loops">1.2 Nested loops</a></li></ol></li><li><a href="#hi-2-big-o-names">2. Big O names</a><ol><li><a href="#hi-21-o1-on-on2">2.1 O(1) O(n) O(n^2)</a></li><li><a href="#hi-22-drop-constants-and-smaller-terms">2.2 Drop constants and smaller terms</a></li></ol></li><li><a href="#hi-3-space">3. Space</a><ol><li><a href="#hi-31-an-extra-array">3.1 An extra array</a></li><li><a href="#hi-32-reverse-in-place">3.2 Reverse in place</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -187,22 +187,317 @@ a[right] = t;</code></pre></figure>
 <table><thead><tr><th>Kaam</th><th>Time</th><th>Space</th><th>Kyun</th></tr></thead><tbody><tr><td>One loop</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Har element ek baar. Counter ke ilawa kuch nahi banta.</td></tr><tr><td>Nested loops</td><td><code>O(n^2)</code></td><td><code>O(1)</code></td><td>Har jodi ek baar. Chaar pe lagbhag solah, hazaar pe das lakh.</td></tr><tr><td>Drop constants</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td><code>2n</code> aur <code>n + 10</code> dono <code>O(n)</code> hain. Constant shape nahi badalta.</td></tr><tr><td>Extra array</td><td><code>O(n)</code></td><td><code>O(n)</code></td><td>Nayi tray input jitni lambi hai. Time copy ka bhi <code>O(n)</code> hai.</td></tr><tr><td>Reverse in place</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Do pointers swap karte hain. Doosri poori copy nahi banti.</td></tr></tbody></table>
 <h2 id="hi-interview-practice"><a href="#hi-interview-practice">Interview practice</a></h2>
 <p>Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.</p>
-<ol><li><a href="https://leetcode.com/problems/two-sum/" rel="noopener noreferrer" target="_blank">Two Sum</a>. Nested loop <code>O(n^2)</code> hai. Map se average <code>O(n)</code> ho jaata hai. Khali array aur ek element pe pair nahi hota.</li><li><a href="https://leetcode.com/problems/contains-duplicate/" rel="noopener noreferrer" target="_blank">Contains Duplicate</a>. Sort karke padosi <code>O(n log n)</code> hai. Set average <code>O(n)</code> time aur <code>O(n)</code> space hai.</li><li><a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" rel="noopener noreferrer" target="_blank">Best Time to Buy and Sell Stock</a>. Har din ko har pichhle din se milana <code>O(n^2)</code> hai. Ek min rakhna <code>O(n)</code> hai.</li><li><a href="https://leetcode.com/problems/maximum-subarray/" rel="noopener noreferrer" target="_blank">Maximum Subarray</a>. Har shuru aur ant <code>O(n^2)</code> hai. Kadane ek walk <code>O(n)</code> hai. Sab negative pe sabse kam bura element.</li><li><a href="https://leetcode.com/problems/valid-anagram/" rel="noopener noreferrer" target="_blank">Valid Anagram</a>. Sort <code>O(n log n)</code> hai. 26 counts <code>O(n)</code> time aur <code>O(1)</code> space hain jab alphabet fixed ho.</li><li><a href="https://leetcode.com/problems/product-of-array-except-self/" rel="noopener noreferrer" target="_blank">Product of Array Except Self</a>. Har index ka loop <code>O(n^2)</code> hai. Prefix aur suffix <code>O(n)</code> time hain. Division wala zero alag se tootata hai.</li><li><a href="https://leetcode.com/problems/move-zeroes/" rel="noopener noreferrer" target="_blank">Move Zeroes</a>. Nayi array <code>O(n)</code> space hai. Do pointers in place <code>O(n)</code> time aur <code>O(1)</code> space hain.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/two-sum/" rel="noopener noreferrer" target="_blank">Two Sum</a>. Nested loop <code>O(n^2)</code> hai. Map se average <code>O(n)</code> ho jaata hai. Khali array aur ek element pe pair nahi hota.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> indexes <code>0</code> aur <code>1</code>, values <code>2</code> aur <code>7</code>.</p>
+<p>Har index pe complement <code>target - a[i]</code> dekho. Pehle se dekhe hue value ka index map mein rakho. <code>2</code> aata hai, complement <code>7</code> abhi map mein nahi, <code>2</code> ko index <code>0</code> pe daal do. <code>7</code> aata hai, complement <code>2</code> milta hai, pair <code>0</code> aur <code>1</code> hai. Aage <code>11</code> aur <code>15</code> dekhne ki zaroorat nahi. Har jodi ka do loop <code>n * n</code> checks karta. Map ek walk mein pichhla number dhundh leta hai.</p>
+<figure class="code"><figcaption><span>Dsa01I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa01I1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// remember the index of each value already seen</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">7</span>, <span class="tok-n">11</span>, <span class="tok-n">15</span>};
+        <span class="tok-k">int</span> target = <span class="tok-n">9</span>;
+        <span class="tok-k">int</span> first = -<span class="tok-n">1</span>;
+        <span class="tok-k">int</span> second = -<span class="tok-n">1</span>;
+        java.util.Map&lt;Integer, Integer&gt; seen = <span class="tok-k">new</span> java.util.HashMap&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">int</span> need = target - a[i];
+            <span class="tok-k">if</span> (seen.containsKey(need)) {
+                first = seen.get(need);
+                second = i;
+                <span class="tok-k">break</span>;
+            }
+            seen.put(a[i], i);
+        }
+        System.out.println(first);
+        System.out.println(second);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
+1</code></pre></figure>
+<p><strong>Time and space:</strong> Average <code>O(n)</code> time aur <code>O(n)</code> space hai, map har value ka index rakhti hai.</p>
+<p><strong>Edges:</strong> Khali array aur ek element pe pair nahi milta, dono indexes <code>-1</code> reh sakte hain. Duplicate values ho to pehla index map mein rehta hai jab tak doosra use complement ki tarah na maange.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/contains-duplicate/" rel="noopener noreferrer" target="_blank">Contains Duplicate</a>. Sort karke padosi <code>O(n log n)</code> hai. Set average <code>O(n)</code> time aur <code>O(n)</code> space hai.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>true</code>. <code>1</code> do baar aaya.</p>
+<p>Set mein number daalte jao. <code>add</code> false lautaaye to wahi number pehle aa chuka hai. Walk: <code>1</code> naya hai, <code>2</code> naya hai, <code>3</code> naya hai, doosra <code>1</code> reject hota hai. Sort karke padosi compare bhi sahi hai, uska bill <code>n log n</code> hai. Set average ek walk hai, extra memory numbers ki hai.</p>
+<figure class="code"><figcaption><span>Dsa01I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa01I2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a failed add means this value was stored earlier</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>};
+        java.util.Set&lt;Integer&gt; seen = <span class="tok-k">new</span> java.util.HashSet&lt;&gt;();
+        <span class="tok-k">boolean</span> dup = <span class="tok-l">false</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) {
+            <span class="tok-k">if</span> (!seen.add(x)) dup = <span class="tok-l">true</span>;
+        }
+        System.out.println(dup);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true</code></pre></figure>
+<p><strong>Time and space:</strong> Average <code>O(n)</code> time aur <code>O(n)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali array aur ek element pe duplicate nahi hota, jawab <code>false</code>. Poori unique line bhi <code>false</code>. Sorted hona zaroori nahi, set order nahi maangta.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" rel="noopener noreferrer" target="_blank">Best Time to Buy and Sell Stock</a>. Har din ko har pichhle din se milana <code>O(n^2)</code> hai. Ek min rakhna <code>O(n)</code> hai.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> best profit <code>5</code> hai. Buy <code>1</code>, sell <code>6</code>.</p>
+<p>Prices <code>7, 1, 5, 3, 6, 4</code>. <code>low</code> pehle <code>7</code> hai. <code>1</code> usse chhota hai, <code>low</code> <code>1</code> ban jaata hai. <code>5 - 1 = 4</code>, best <code>4</code>. <code>3</code> bechne se <code>2</code> milta, best nahi badalta. <code>6 - 1 = 5</code>, best <code>5</code>. <code>4 - 1 = 3</code>, chhota. Har din ko har pichhle din se milana square hai. Ek running minimum linear hai, kyunki bechne ka din hamesha kharidne ke baad hai.</p>
+<figure class="code"><figcaption><span>Dsa01I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa01I3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// keep the lowest price so far and the best gap</span>
+        <span class="tok-k">int</span>[] price = {<span class="tok-n">7</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">3</span>, <span class="tok-n">6</span>, <span class="tok-n">4</span>};
+        <span class="tok-k">int</span> low = price[<span class="tok-n">0</span>];
+        <span class="tok-k">int</span> best = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; price.length; i++) {
+            <span class="tok-k">if</span> (price[i] &lt; low) low = price[i];
+            <span class="tok-k">else</span> <span class="tok-k">if</span> (price[i] - low &gt; best) best = price[i] - low;
+        }
+        System.out.println(best);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>5</code></pre></figure>
+<p><strong>Time and space:</strong> Ek walk <code>O(n)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> Ek price pe profit <code>0</code> rakho. Girti hui line pe bhi <code>0</code>, kyunki sell buy se pehle nahi ho sakta. Duplicate prices gap <code>0</code> dete hain.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/maximum-subarray/" rel="noopener noreferrer" target="_blank">Maximum Subarray</a>. Har shuru aur ant <code>O(n^2)</code> hai. Kadane ek walk <code>O(n)</code> hai. Sab negative pe sabse kam bura element.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> mixed row pe <code>6</code>, sab negative pe <code>-1</code>.</p>
+<p>Mixed row pe running piece aur best dono <code>-2</code> se shuru. <code>1</code> akela <code>-2 + 1</code> se bada hai, piece <code>1</code>. <code>-3</code> piece ko <code>-2</code> karta hai, best <code>1</code> pe tikta hai. <code>4</code> naya piece shuru karta hai. <code>-1</code>, <code>2</code>, <code>1</code> usi piece mein judte hain: <code>3</code>, phir <code>5</code>, phir <code>6</code>. <code>-5</code> piece ko <code>1</code> karta hai, best <code>6</code> nahi girta. Aakhri <code>4</code> piece ko <code>5</code> karta hai, <code>6</code> se chhota.</p>
+<p>Sab negative <code>{-3, -1, -2}</code> pe khaali piece allowed nahi. <code>-1</code> akela <code>-3</code> se kam bura hai, wahi best rehta hai. Zero yahan jawab nahi.</p>
+<figure class="code"><figcaption><span>Dsa01I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa01I4 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> maxSum(<span class="tok-k">int</span>[] a) {
+        <span class="tok-k">int</span> best = a[<span class="tok-n">0</span>];
+        <span class="tok-k">int</span> cur = a[<span class="tok-n">0</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; a.length; i++) {
+            <span class="tok-k">int</span> joined = cur + a[i];
+            cur = a[i] &gt; joined ? a[i] : joined;
+            <span class="tok-k">if</span> (cur &gt; best) best = cur;
+        }
+        <span class="tok-k">return</span> best;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one walk for a mixed row, one walk for an all-negative row</span>
+        System.out.println(maxSum(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{-<span class="tok-n">2</span>, <span class="tok-n">1</span>, -<span class="tok-n">3</span>, <span class="tok-n">4</span>, -<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>, -<span class="tok-n">5</span>, <span class="tok-n">4</span>}));
+        System.out.println(maxSum(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{-<span class="tok-n">3</span>, -<span class="tok-n">1</span>, -<span class="tok-n">2</span>}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6
+-1</code></pre></figure>
+<p><strong>Time and space:</strong> Ek walk <code>O(n)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali array pe pehla slot mat padho. Ek element khud best hai. Sab negative ho to sabse kam bura element, zero nahi.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/valid-anagram/" rel="noopener noreferrer" target="_blank">Valid Anagram</a>. Sort <code>O(n log n)</code> hai. 26 counts <code>O(n)</code> time aur <code>O(1)</code> space hain jab alphabet fixed ho.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>true</code>. <code>eat</code> aur <code>tea</code> same letters hain.</p>
+<p><code>26</code> slots. <code>eat</code> pe <code>e</code>, <code>a</code>, <code>t</code> ek-ek badhte hain. <code>tea</code> unhi slots ko ek-ek ghatata hai. Ant mein har slot <code>0</code>. Length pehle barabar hai, dono <code>3</code>. Sort karke strings compare karna bhi sahi hai, bill <code>n log n</code> hai. Fixed alphabet pe count seedha <code>n</code> hai.</p>
+<figure class="code"><figcaption><span>Dsa01I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa01I5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// plus one word, minus the other, on a fixed alphabet</span>
+        String a = <span class="tok-s">&quot;eat&quot;</span>;
+        String b = <span class="tok-s">&quot;tea&quot;</span>;
+        <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length(); i++) count[a.charAt(i) - <span class="tok-s">'a'</span>]++;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; b.length(); i++) count[b.charAt(i) - <span class="tok-s">'a'</span>]--;
+        <span class="tok-k">boolean</span> ok = a.length() == b.length();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> c : count) <span class="tok-k">if</span> (c != <span class="tok-n">0</span>) ok = <span class="tok-l">false</span>;
+        System.out.println(ok);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true</code></pre></figure>
+<p><strong>Time and space:</strong> Count <code>O(n)</code> time aur <code>O(1)</code> space hai jab alphabet <code>26</code> pe atka ho.</p>
+<p><strong>Edges:</strong> Length alag ho to turant <code>false</code>. Khali dono strings <code>true</code>. Ek letter ka farq ant mein koi slot non-zero chhodta hai. Capital letter is <code>26</code> slot array se bahar ja sakta hai.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/product-of-array-except-self/" rel="noopener noreferrer" target="_blank">Product of Array Except Self</a>. Har index ka loop <code>O(n^2)</code> hai. Prefix aur suffix <code>O(n)</code> time hain. Division wala zero alag se tootata hai.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>24, 12, 8, 6</code>.</p>
+<p>Array <code>1, 2, 3, 4</code>. Left se product bharo: index <code>0</code> pe <code>1</code> (uske left mein kuch nahi), index <code>1</code> pe <code>1</code>, index <code>2</code> pe <code>1*2 = 2</code>, index <code>3</code> pe <code>2*3 = 6</code>. Phir right se guna karo: index <code>3</code> pe <code>6 * 1 = 6</code>, index <code>2</code> pe <code>2 * 4 = 8</code>, index <code>1</code> pe <code>1 * 12 = 12</code>, index <code>0</code> pe <code>1 * 24 = 24</code>. Division se zero toot jaata hai, yahan division hai hi nahi. Har index ka alag loop square hota.</p>
+<figure class="code"><figcaption><span>Dsa01I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa01I6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// left product, then right product, no division</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>};
+        <span class="tok-k">int</span>[] out = <span class="tok-k">new</span> <span class="tok-k">int</span>[a.length];
+        <span class="tok-k">int</span> left = <span class="tok-n">1</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            out[i] = left;
+            left *= a[i];
+        }
+        <span class="tok-k">int</span> right = <span class="tok-n">1</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = a.length - <span class="tok-n">1</span>; i &gt;= <span class="tok-n">0</span>; i--) {
+            out[i] *= right;
+            right *= a[i];
+        }
+        System.out.println(out[<span class="tok-n">0</span>]);
+        System.out.println(out[<span class="tok-n">1</span>]);
+        System.out.println(out[<span class="tok-n">2</span>]);
+        System.out.println(out[<span class="tok-n">3</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>24
+12
+8
+6</code></pre></figure>
+<p><strong>Time and space:</strong> Do walks <code>O(n)</code> time hain aur output row <code>O(n)</code> space hai.</p>
+<p><strong>Edges:</strong> Ek element pe jawab <code>1</code> hai, kyunki left aur right dono khaali product <code>1</code> hain. Zero ho to us index ka product baaki numbers ka product hai, doosre indexes <code>0</code> ho jaate hain. Khali input pe output bhi khali hai.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/move-zeroes/" rel="noopener noreferrer" target="_blank">Move Zeroes</a>. Nayi array <code>O(n)</code> space hai. Do pointers in place <code>O(n)</code> time aur <code>O(1)</code> space hain.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1, 3, 12, 0, 0</code>.</p>
+<p>Write pointer <code>0</code> se chalta hai. <code>0</code> skip. <code>1</code> index <code>0</code> pe likho. Doosra <code>0</code> skip. <code>3</code> agle slot pe. <code>12</code> uske baad. Ab teen non-zero likh chuke. Bachi hui do jagah <code>0</code> se bharo. Non-zero ka aapas ka order <code>1</code> phir <code>3</code> phir <code>12</code> wahi hai. Nayi array bhi yahi result de sakti hai, uski extra row <code>n</code> hoti hai. Yahan wahi array kaafi hai.</p>
+<figure class="code"><figcaption><span>Dsa01I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa01I7 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// pack non-zeros forward, then fill the tail with zeros</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">3</span>, <span class="tok-n">12</span>};
+        <span class="tok-k">int</span> w = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) {
+            <span class="tok-k">if</span> (x != <span class="tok-n">0</span>) a[w++] = x;
+        }
+        <span class="tok-k">while</span> (w &lt; a.length) a[w++] = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) System.out.println(x);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+3
+12
+0
+0</code></pre></figure>
+<p><strong>Time and space:</strong> In-place pack <code>O(n)</code> time aur <code>O(1)</code> extra space hai.</p>
+<p><strong>Edges:</strong> Khali array pe kuch nahi likhna. Ek zero wahi rehta hai. Sab non-zero pe tail fill nahi chalti. Order sirf non-zero values ka stable hai, zeros ka nahi.</p></div></details>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
 <ul><li><strong>1. Counting the work.</strong> Aap sochte ho &quot;yeh loop chhota hai&quot;, lekin computer ko aapka feeling nahi dikhta.</li><li><strong>2. Big O names.</strong> Hum yeh poochte hain: <code>n</code> bahut bada ho, to kaun sa term jeetega?</li><li><strong>3. Space.</strong> Extra woh hai jo aapka code input ke upar maangta hai.</li><li>Big O exact step count nahi hai. Yeh growth ka naam hai. Ek loop <code>O(n)</code> hai. Poora nested loop <code>O(n^2)</code> hai. Fixed variables <code>O(1)</code> hain.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li><code>n = 4</code> pe single loop <code>4</code> kyun deta hai, aur nested loop <code>8</code> kyun nahi deta?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>n = 4</code>, <code>4</code>, <code>8</code> se shuru karo. Kyun count karte hain, seconds kyun nahi? Aapka laptop aur doosra server same loop ko alag time denge. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> single loop <code>4</code> deta hai, nested loop <code>16</code> deta hai. <code>8</code> galat hai.</p>
+<p><code>n = 4</code> rakho. Single counter sirf <code>i</code> pe chalta hai: <code>0</code>, phir <code>1</code>, phir <code>2</code>, phir <code>3</code>. Har value pe ek increment. Ant <code>4</code>.</p>
+<p>Nested count alag hai. <code>i = 0</code> pe <code>j</code> bhi <code>0, 1, 2, 3</code> chalta hai, chaar increments. <code>i = 1</code> pe <code>j</code> wapas <code>0</code> se shuru hota hai, chaar aur. <code>i = 2</code> pe chaar aur. <code>i = 3</code> pe chaar aur. <code>4 * 4 = 16</code>. <code>n + n</code> sirf <code>8</code> hai, woh do outer trips ka jod hai, char trips ka product nahi.</p>
+<figure class="code"><figcaption><span>Dsa01Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa01Q1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one pass over n, then n fresh inner passes</span>
+        <span class="tok-k">int</span> n = <span class="tok-n">4</span>;
+        <span class="tok-k">int</span> single = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) single++;
+        <span class="tok-k">int</span> nested = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> j = <span class="tok-n">0</span>; j &lt; n; j++) nested++;
+        }
+        System.out.println(single);
+        System.out.println(nested);
+        System.out.println(n + n);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
+16
+8</code></pre></figure>
+<p><strong>Time and space:</strong> Nested count <code>O(n^2)</code> time aur <code>O(1)</code> space hai, kyunki sirf do counters extra hain.</p>
+<p><strong>Edges:</strong> <code>n = 0</code> pe dono counts <code>0</code> rehte hain. <code>n = 1</code> pe single <code>1</code> aur nested <code>1</code> hai, square tabhi dikhta hai jab <code>n</code> bada ho. Yahan duplicates ka sawal nahi, bounds ka hai.</p></div></details>
 <ol start="2"><li><code>n</code> ko <code>10</code> karo to nested count kitna hoga? Sirf number nahi, multiply ka reason bhi likho.</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>n</code>, <code>10</code> se shuru karo. Ek loop har element ko ek baar chhuta hai. Time <code>O(n)</code> hai, extra space <code>O(1)</code> agar sirf ek counter ho. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> nested count <code>100</code> hai.</p>
+<p><code>n = 10</code>. Bahar wala <code>i</code> das baar aage badhta hai: <code>0</code> se <code>9</code>. Har ek <code>i</code> pe andar wala <code>j</code> phir se <code>0</code> se <code>9</code> tak chalta hai, das increments. Das outer steps guna das inner steps: <code>10 * 10 = 100</code>. <code>10 + 10</code> yahan <code>20</code> hota, woh is loop ka hisaab nahi. Inner counter har outer step pe zero se janam leta hai, isliye multiply likho.</p>
+<figure class="code"><figcaption><span>Dsa01Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa01Q2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 10 outer steps, each one restarts j at 0</span>
+        <span class="tok-k">int</span> n = <span class="tok-n">10</span>;
+        <span class="tok-k">int</span> nested = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> j = <span class="tok-n">0</span>; j &lt; n; j++) nested++;
+        }
+        System.out.println(nested);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>100</code></pre></figure>
+<p><strong>Time and space:</strong> Yeh count <code>O(n^2)</code> time aur <code>O(1)</code> space hai, sirf ek integer badhta hai.</p>
+<p><strong>Edges:</strong> <code>n = 0</code> pe loop body zero baar chalti hai, count <code>0</code>. <code>n = 1</code> pe count <code>1</code>. Unsorted data is sawal mein hai hi nahi, input ek size hai.</p></div></details>
 <ol start="3"><li><code>O(1)</code> ka matlab &quot;ek hi line&quot; kyun nahi hai? Ek example do jo <code>n</code> ke saath nahi badalti.</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>O(1)</code>, <code>n</code> se shuru karo. <code>O(1)</code> ka matlab yeh nahi ki sirf ek line hai. Matlab yeh hai ki kaam <code>n</code> ke saath nahi badhta. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>O(1)</code> ka matlab fixed kaam hai, source ki ek line nahi. Example: pehla slot padhna, <code>n</code> badalne pe bhi ek hi read.</p>
+<p>Do arrays lo, dono ka pehla number <code>8</code>. Pehli length <code>3</code> hai, doosri length <code>8</code> hai. Dono pe <code>row[0]</code> ek slot hai. Lambi row mein saat aur numbers pade hain, unhe yeh read chhuta hi nahi. Teen local variables banana bhi isi family mein hai jab unki ginti input ke saath na badhe. Ek hi source line <code>O(n)</code> ho sakti hai agar us line ke peeche ek loop <code>n</code> tak jaaye. Naam line count se nahi, <code>n</code> ke saath growth se aata hai.</p>
+<figure class="code"><figcaption><span>Dsa01Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa01Q3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// index 0 is one slot on both lengths</span>
+        <span class="tok-k">int</span>[] shortRow = {<span class="tok-n">8</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>};
+        <span class="tok-k">int</span>[] longRow = {<span class="tok-n">8</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">4</span>, <span class="tok-n">4</span>, <span class="tok-n">4</span>, <span class="tok-n">4</span>, <span class="tok-n">4</span>};
+        System.out.println(shortRow.length);
+        System.out.println(shortRow[<span class="tok-n">0</span>]);
+        System.out.println(longRow.length);
+        System.out.println(longRow[<span class="tok-n">0</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+8
+8
+8</code></pre></figure>
+<p><strong>Time and space:</strong> Ek index padhna <code>O(1)</code> time aur <code>O(1)</code> extra space hai.</p>
+<p><strong>Edges:</strong> Khali array pe index <code>0</code> crash karta hai, pehle length dekho. Ek element pe wahi ek slot poora input hai, phir bhi read ki ginti <code>1</code> rehti hai.</p></div></details>
 <ol start="4"><li><code>n^2 + 5n</code> mein bade <code>n</code> pe kaun sa term jeetta hai, aur chhote <code>n</code> pe dono kyun dikhte hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>n^2 + 5n</code>, <code>n</code>, <code>n</code> se shuru karo. <code>n = 4</code> pe square <code>16</code> hai aur <code>5n</code> bhi <code>20</code> hai. <code>n = 1000</code> pe square <code>10</code> lakh hai aur <code>5n</code> sirf <code>5000</code> hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> bade <code>n</code> pe <code>n^2</code> jeetta hai. Chhote <code>n = 4</code> pe <code>5n</code> bhi saaf dikhta hai, aur yahan woh square se bada bhi hai.</p>
+<p><code>n = 4</code>: square <code>16</code>, <code>5 * 4 = 20</code>. Dono numbers ek dusre ke kareeb hain, linear term chhupti nahi. <code>n = 1000</code>: square <code>1000000</code>, <code>5 * 1000 = 5000</code>. <code>5000</code> ab million ke saamne chhota hai. Isliye family ka naam square ka hai, chahe chhote sample pe <code>20</code> bada dikhe. <code>16</code> aur <code>20</code> ko barabar mat bolo. Woh ek run ke numbers hain. Naam bade <code>n</code> ke shape ka hai.</p>
+<figure class="code"><figcaption><span>Dsa01Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa01Q4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// square versus 5n at a small n and a large n</span>
+        <span class="tok-k">int</span> small = <span class="tok-n">4</span>;
+        <span class="tok-k">int</span> large = <span class="tok-n">1000</span>;
+        System.out.println(small * small);
+        System.out.println(<span class="tok-n">5</span> * small);
+        System.out.println(large * large);
+        System.out.println(<span class="tok-n">5</span> * large);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>16
+20
+1000000
+5000</code></pre></figure>
+<p><strong>Time and space:</strong> Dono terms likhna <code>O(1)</code> time aur <code>O(1)</code> space hai; square wale loop ka bill alag se <code>O(n^2)</code> time hota.</p>
+<p><strong>Edges:</strong> <code>n = 0</code> pe square <code>0</code> aur <code>5n</code> bhi <code>0</code>. <code>n = 1</code> pe square <code>1</code> aur <code>5n</code> <code>5</code>, chhota term jeet-sa dikhta hai. Bada <code>n</code> hi naam decide karta hai.</p></div></details>
 <ol start="5"><li>Extra array ki space <code>O(n)</code> kyun hai jab original array pehle se maujood hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>O(n)</code> se shuru karo. <code>new int[a.length]</code> ek naya array banata hai. Usme utne slots hain jitne original mein hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> extra space <code>O(n)</code> hai kyunki <code>copy</code> nayi row hai, original input ka bill nahi.</p>
+<p><code>a</code> mein <code>{1, 2, 3}</code> pehle se pada hai. <code>new int[a.length]</code> teen aur slots maangta hai. Loop unme <code>1</code>, <code>2</code>, <code>3</code> bharta hai. Print dono lengths <code>3</code> dikhati hai: input ki lambai, aur uske upar bani doosri lambai. Input double ho to copy bhi double slots leti hai. Purani row ko dobara extra mat gino. Extra wahi hai jo is method ne input ke upar allocate kiya.</p>
+<figure class="code"><figcaption><span>Dsa01Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa01Q5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the copy is a second row, same length as the input</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span>[] copy = <span class="tok-k">new</span> <span class="tok-k">int</span>[a.length];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) copy[i] = a[i];
+        System.out.println(a.length);
+        System.out.println(copy.length);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+3</code></pre></figure>
+<p><strong>Time and space:</strong> Copy banana <code>O(n)</code> time aur <code>O(n)</code> extra space hai.</p>
+<p><strong>Edges:</strong> Khali input pe copy ki length <code>0</code> hoti hai, loop nahi chalta. Ek element pe copy ki length <code>1</code>. Duplicates copy mein waise hi rehte hain, space unse nahi badalti.</p></div></details>
 <ol start="6"><li>Reverse mein <code>t</code> hata do to kaun si value kho jaati hai? <code>left</code> aur <code>right</code> rukte kyun hain jab woh milte hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>t</code>, <code>left</code>, <code>right</code> se shuru karo. Ek temporary <code>t</code> hai, kyunki swap mein ek value ko ek pal ke liye rakhna padta hai. Array lakh ki ho to bhi yeh teen hi rehte hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>t</code> hataoge to <code>1</code> kho jaata hai. <code>left</code> aur <code>right</code> index <code>1</code> pe milte hain, isliye rukte hain.</p>
+<p>Bina temp ke <code>{1, 2, 3}</code> pe <code>dropped[0] = dropped[2]</code> likhte hi left <code>3</code> ban jaata hai aur purana <code>1</code> gayab. Agli line <code>dropped[2] = dropped[0]</code> phir <code>3</code> hi likhti hai. Dono ends <code>3</code> hain. Beech ka <code>2</code> bachta hai, <code>1</code> nahi.</p>
+<p>Temp ke saath pehla swap <code>1</code> ko <code>t</code> mein rokta hai, left pe <code>3</code> aata hai, right pe <code>1</code> wapas jaata hai. Array <code>{3, 2, 1}</code>. <code>left</code> <code>1</code> ho jaata hai, <code>right</code> <code>1</code> ho jaata hai. <code>left &lt; right</code> ab jhoot hai. Doosri baar swap karoge to wahi pair palat ke purana order laut aayega. Milte hi rukna zaroori hai.</p>
+<figure class="code"><figcaption><span>Dsa01Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa01Q6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// without a temp the old left value is gone</span>
+        <span class="tok-k">int</span>[] dropped = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>};
+        dropped[<span class="tok-n">0</span>] = dropped[<span class="tok-n">2</span>];
+        dropped[<span class="tok-n">2</span>] = dropped[<span class="tok-n">0</span>];
+        System.out.println(dropped[<span class="tok-n">0</span>]);
+        System.out.println(dropped[<span class="tok-n">2</span>]);
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span> left = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> right = a.length - <span class="tok-n">1</span>;
+        <span class="tok-k">while</span> (left &lt; right) {
+            <span class="tok-k">int</span> t = a[left];
+            a[left] = a[right];
+            a[right] = t;
+            left++;
+            right--;
+        }
+        System.out.println(a[<span class="tok-n">0</span>]);
+        System.out.println(a[<span class="tok-n">1</span>]);
+        System.out.println(a[<span class="tok-n">2</span>]);
+        System.out.println(left);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+3
+3
+2
+1
+1</code></pre></figure>
+<p><strong>Time and space:</strong> In-place reverse <code>O(n)</code> time aur <code>O(1)</code> extra space hai, temp ek hi slot hai.</p>
+<p><strong>Edges:</strong> Khali array pe loop shuru hi nahi hota. Ek element pe <code>left</code> aur <code>right</code> dono <code>0</code> hain, swap nahi hota. Do elements pe ek swap hota hai aur koi beech nahi bachta.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>StepCount.java</code> likho. Ek <code>int n = 5</code> rakho. Ek counter single loop se badhao, <code>0</code> se <code>n</code> tak, jaise is chapter mein hai. Doosra counter do nested loops se badhao, dono <code>n</code> tak. Dono counts alag lines pe print karo. Pehli line <code>5</code> honi chahiye. Doosri line <code>25</code> honi chahiye.</p>
 <p>Uske baad ek array <code>{1, 2, 3, 4}</code> banao. Use in-place reverse karo, bina doosre array ke. Swap ke liye ek <code>t</code> rakho. <code>left</code> aur <code>right</code> ko tab tak chalao jab tak <code>left &lt; right</code> hai. Reverse ke baad pehla slot aur aakhri slot print karo. Woh lines <code>4</code> aur <code>1</code> honi chahiye.</p>
@@ -230,7 +525,7 @@ a[right] = t;</code></pre></figure>
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 1 of 23</p>
       <p class="lede">What Big O means, one loop versus a nested loop, and extra space versus in-place work.</p>
       <ul class="meta">
-        <li>22 min read</li>
+        <li>34 min read</li>
         <li><a class="tag" href="../../../search/?tag=big-o">big-o</a> <a class="tag" href="../../../search/?tag=time">time</a> <a class="tag" href="../../../search/?tag=space">space</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-counting-the-work">1. Counting the work</a><ol><li><a href="#en-11-one-loop">1.1 One loop</a></li><li><a href="#en-12-nested-loops">1.2 Nested loops</a></li></ol></li><li><a href="#en-2-big-o-names">2. Big O names</a><ol><li><a href="#en-21-o1-on-on2">2.1 O(1) O(n) O(n^2)</a></li><li><a href="#en-22-drop-constants-and-smaller-terms">2.2 Drop constants and smaller terms</a></li></ol></li><li><a href="#en-3-space">3. Space</a><ol><li><a href="#en-31-an-extra-array">3.1 An extra array</a></li><li><a href="#en-32-reverse-in-place">3.2 Reverse in place</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -351,22 +646,317 @@ a[right] = t;</code></pre></figure>
 <table><thead><tr><th>Operation</th><th>Time</th><th>Space</th><th>Why</th></tr></thead><tbody><tr><td>One loop</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Each element once. Nothing is built besides a counter.</td></tr><tr><td>Nested loops</td><td><code>O(n^2)</code></td><td><code>O(1)</code></td><td>Every pair once. About sixteen on four, a million on a thousand.</td></tr><tr><td>Drop constants</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td><code>2n</code> and <code>n + 10</code> are both <code>O(n)</code>. A constant does not change the shape.</td></tr><tr><td>Extra array</td><td><code>O(n)</code></td><td><code>O(n)</code></td><td>The new tray is as long as the input. The copy time is also <code>O(n)</code>.</td></tr><tr><td>Reverse in place</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Two pointers swap. A second full copy is not built.</td></tr></tbody></table>
 <h2 id="en-interview-practice"><a href="#en-interview-practice">Interview practice</a></h2>
 <p>The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.</p>
-<ol><li><a href="https://leetcode.com/problems/two-sum/" rel="noopener noreferrer" target="_blank">Two Sum</a>. A nested loop is <code>O(n^2)</code>. A map makes the average <code>O(n)</code>. An empty array and one element have no pair.</li><li><a href="https://leetcode.com/problems/contains-duplicate/" rel="noopener noreferrer" target="_blank">Contains Duplicate</a>. Neighbours after a sort are <code>O(n log n)</code>. A set is average <code>O(n)</code> time and <code>O(n)</code> space.</li><li><a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" rel="noopener noreferrer" target="_blank">Best Time to Buy and Sell Stock</a>. Matching every day with every earlier day is <code>O(n^2)</code>. Keeping one minimum is <code>O(n)</code>.</li><li><a href="https://leetcode.com/problems/maximum-subarray/" rel="noopener noreferrer" target="_blank">Maximum Subarray</a>. Every start and end is <code>O(n^2)</code>. Kadane is one walk, <code>O(n)</code>. All negative keeps the least bad element.</li><li><a href="https://leetcode.com/problems/valid-anagram/" rel="noopener noreferrer" target="_blank">Valid Anagram</a>. A sort is <code>O(n log n)</code>. Twenty-six counts are <code>O(n)</code> time and <code>O(1)</code> space when the alphabet is fixed.</li><li><a href="https://leetcode.com/problems/product-of-array-except-self/" rel="noopener noreferrer" target="_blank">Product of Array Except Self</a>. A loop per index is <code>O(n^2)</code>. A prefix and a suffix are <code>O(n)</code> time. The division path breaks on zero.</li><li><a href="https://leetcode.com/problems/move-zeroes/" rel="noopener noreferrer" target="_blank">Move Zeroes</a>. A new array is <code>O(n)</code> space. Two pointers in place are <code>O(n)</code> time and <code>O(1)</code> space.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/two-sum/" rel="noopener noreferrer" target="_blank">Two Sum</a>. A nested loop is <code>O(n^2)</code>. A map makes the average <code>O(n)</code>. An empty array and one element have no pair.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Indexes <code>0</code> and <code>1</code>, the values <code>2</code> and <code>7</code>.</p>
+<p>At each index, look up <code>target - a[i]</code> in a map of values already seen. <code>2</code> arrives first, its partner <code>7</code> is missing, so store <code>2</code> at index <code>0</code>. <code>7</code> arrives, the partner <code>2</code> is present, and the pair is <code>0</code> and <code>1</code>. The later values <code>11</code> and <code>15</code> can stay unread. A pair of loops checks every couple. The map finds the earlier number in one walk.</p>
+<figure class="code"><figcaption><span>Dsa01I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa01I1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// remember the index of each value already seen</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">7</span>, <span class="tok-n">11</span>, <span class="tok-n">15</span>};
+        <span class="tok-k">int</span> target = <span class="tok-n">9</span>;
+        <span class="tok-k">int</span> first = -<span class="tok-n">1</span>;
+        <span class="tok-k">int</span> second = -<span class="tok-n">1</span>;
+        java.util.Map&lt;Integer, Integer&gt; seen = <span class="tok-k">new</span> java.util.HashMap&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">int</span> need = target - a[i];
+            <span class="tok-k">if</span> (seen.containsKey(need)) {
+                first = seen.get(need);
+                second = i;
+                <span class="tok-k">break</span>;
+            }
+            seen.put(a[i], i);
+        }
+        System.out.println(first);
+        System.out.println(second);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
+1</code></pre></figure>
+<p><strong>Time and space:</strong> The average cost is <code>O(n)</code> time and <code>O(n)</code> space, because the map stores an index per value.</p>
+<p><strong>Edges:</strong> An empty array and a one-element array have no pair, so both indexes can stay <code>-1</code>. Duplicate values keep the first index until a later copy asks for that complement.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/contains-duplicate/" rel="noopener noreferrer" target="_blank">Contains Duplicate</a>. Neighbours after a sort are <code>O(n log n)</code>. A set is average <code>O(n)</code> time and <code>O(n)</code> space.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>true</code>. The value <code>1</code> appears twice.</p>
+<p>Insert each number into a set. A failed insert means that number was stored earlier. The walk accepts <code>1</code>, accepts <code>2</code>, accepts <code>3</code>, and rejects the second <code>1</code>. Sorting and then comparing neighbours also works, at <code>O(n log n)</code>. The set is one average walk, and it spends memory on the values.</p>
+<figure class="code"><figcaption><span>Dsa01I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa01I2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a failed add means this value was stored earlier</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>};
+        java.util.Set&lt;Integer&gt; seen = <span class="tok-k">new</span> java.util.HashSet&lt;&gt;();
+        <span class="tok-k">boolean</span> dup = <span class="tok-l">false</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) {
+            <span class="tok-k">if</span> (!seen.add(x)) dup = <span class="tok-l">true</span>;
+        }
+        System.out.println(dup);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true</code></pre></figure>
+<p><strong>Time and space:</strong> The average cost is <code>O(n)</code> time and <code>O(n)</code> space.</p>
+<p><strong>Edges:</strong> An empty array and one element have no duplicate, so the result is <code>false</code>. A fully unique row is also <code>false</code>. The row does not need to be sorted.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" rel="noopener noreferrer" target="_blank">Best Time to Buy and Sell Stock</a>. Matching every day with every earlier day is <code>O(n^2)</code>. Keeping one minimum is <code>O(n)</code>.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The best profit is <code>5</code>, from buying at <code>1</code> and selling at <code>6</code>.</p>
+<p>Prices are <code>7, 1, 5, 3, 6, 4</code>. <code>low</code> starts at <code>7</code>. <code>1</code> is smaller, so <code>low</code> becomes <code>1</code>. <code>5 - 1</code> is <code>4</code>. <code>3</code> only yields <code>2</code>. <code>6 - 1</code> is <code>5</code>, and that replaces the best. <code>4 - 1</code> is <code>3</code>. Matching every day with every earlier day is a square. One running minimum is linear, because the sell day is always after the buy day.</p>
+<figure class="code"><figcaption><span>Dsa01I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa01I3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// keep the lowest price so far and the best gap</span>
+        <span class="tok-k">int</span>[] price = {<span class="tok-n">7</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">3</span>, <span class="tok-n">6</span>, <span class="tok-n">4</span>};
+        <span class="tok-k">int</span> low = price[<span class="tok-n">0</span>];
+        <span class="tok-k">int</span> best = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; price.length; i++) {
+            <span class="tok-k">if</span> (price[i] &lt; low) low = price[i];
+            <span class="tok-k">else</span> <span class="tok-k">if</span> (price[i] - low &gt; best) best = price[i] - low;
+        }
+        System.out.println(best);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>5</code></pre></figure>
+<p><strong>Time and space:</strong> One walk is <code>O(n)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> One price keeps a profit of <code>0</code>. A falling row also stays at <code>0</code>, because a sell cannot come before its buy. Equal prices give a gap of <code>0</code>.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/maximum-subarray/" rel="noopener noreferrer" target="_blank">Maximum Subarray</a>. Every start and end is <code>O(n^2)</code>. Kadane is one walk, <code>O(n)</code>. All negative keeps the least bad element.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>6</code> on the mixed row, and <code>-1</code> when every value is negative.</p>
+<p>The mixed row starts both the running piece and the best at <code>-2</code>. <code>1</code> alone beats <code>-2 + 1</code>, so the piece becomes <code>1</code>. <code>-3</code> pulls the piece to <code>-2</code>, and the best stays at <code>1</code>. <code>4</code> opens a new piece. <code>-1</code>, <code>2</code>, and <code>1</code> stay on that piece: <code>3</code>, then <code>5</code>, then <code>6</code>. <code>-5</code> pulls the piece to <code>1</code>, and the best does not fall. The final <code>4</code> makes the piece <code>5</code>, which is still under <code>6</code>.</p>
+<p>On <code>{-3, -1, -2}</code> an empty piece is not allowed. <code>-1</code> alone is less bad than <code>-3</code>, so the best stays <code>-1</code>. Zero is not an answer here.</p>
+<figure class="code"><figcaption><span>Dsa01I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa01I4 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> maxSum(<span class="tok-k">int</span>[] a) {
+        <span class="tok-k">int</span> best = a[<span class="tok-n">0</span>];
+        <span class="tok-k">int</span> cur = a[<span class="tok-n">0</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; a.length; i++) {
+            <span class="tok-k">int</span> joined = cur + a[i];
+            cur = a[i] &gt; joined ? a[i] : joined;
+            <span class="tok-k">if</span> (cur &gt; best) best = cur;
+        }
+        <span class="tok-k">return</span> best;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one walk for a mixed row, one walk for an all-negative row</span>
+        System.out.println(maxSum(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{-<span class="tok-n">2</span>, <span class="tok-n">1</span>, -<span class="tok-n">3</span>, <span class="tok-n">4</span>, -<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>, -<span class="tok-n">5</span>, <span class="tok-n">4</span>}));
+        System.out.println(maxSum(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{-<span class="tok-n">3</span>, -<span class="tok-n">1</span>, -<span class="tok-n">2</span>}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6
+-1</code></pre></figure>
+<p><strong>Time and space:</strong> One walk is <code>O(n)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> Do not read the first slot of an empty array. One element is itself the best. An all-negative row keeps the least damaging element, and zero is not that answer.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/valid-anagram/" rel="noopener noreferrer" target="_blank">Valid Anagram</a>. A sort is <code>O(n log n)</code>. Twenty-six counts are <code>O(n)</code> time and <code>O(1)</code> space when the alphabet is fixed.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>true</code>. <code>eat</code> and <code>tea</code> hold the same letters.</p>
+<p>Use <code>26</code> slots. <code>eat</code> adds one to <code>e</code>, <code>a</code>, and <code>t</code>. <code>tea</code> subtracts one from those same slots. Every slot ends at <code>0</code>. The lengths match first, both <code>3</code>. Sorting both strings and comparing them also works, at about <code>O(n log n)</code>. On a fixed alphabet the count is a straight <code>O(n)</code>.</p>
+<figure class="code"><figcaption><span>Dsa01I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa01I5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// plus one word, minus the other, on a fixed alphabet</span>
+        String a = <span class="tok-s">&quot;eat&quot;</span>;
+        String b = <span class="tok-s">&quot;tea&quot;</span>;
+        <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length(); i++) count[a.charAt(i) - <span class="tok-s">'a'</span>]++;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; b.length(); i++) count[b.charAt(i) - <span class="tok-s">'a'</span>]--;
+        <span class="tok-k">boolean</span> ok = a.length() == b.length();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> c : count) <span class="tok-k">if</span> (c != <span class="tok-n">0</span>) ok = <span class="tok-l">false</span>;
+        System.out.println(ok);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true</code></pre></figure>
+<p><strong>Time and space:</strong> The count is <code>O(n)</code> time and <code>O(1)</code> space when the alphabet stays at <code>26</code>.</p>
+<p><strong>Edges:</strong> Different lengths return <code>false</code> immediately. Two empty strings are <code>true</code>. One extra letter leaves a slot non-zero. A capital letter can fall outside this <code>26</code>-slot array.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/product-of-array-except-self/" rel="noopener noreferrer" target="_blank">Product of Array Except Self</a>. A loop per index is <code>O(n^2)</code>. A prefix and a suffix are <code>O(n)</code> time. The division path breaks on zero.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>24, 12, 8, 6</code>.</p>
+<p>The row is <code>1, 2, 3, 4</code>. Fill from the left: index <code>0</code> gets <code>1</code> because nothing sits to its left, index <code>1</code> gets <code>1</code>, index <code>2</code> gets <code>2</code>, index <code>3</code> gets <code>6</code>. Then multiply from the right: index <code>3</code> becomes <code>6</code>, index <code>2</code> becomes <code>8</code>, index <code>1</code> becomes <code>12</code>, index <code>0</code> becomes <code>24</code>. Division breaks when a zero appears, and this walk never divides. A fresh loop at every index would be a square.</p>
+<figure class="code"><figcaption><span>Dsa01I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa01I6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// left product, then right product, no division</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>};
+        <span class="tok-k">int</span>[] out = <span class="tok-k">new</span> <span class="tok-k">int</span>[a.length];
+        <span class="tok-k">int</span> left = <span class="tok-n">1</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            out[i] = left;
+            left *= a[i];
+        }
+        <span class="tok-k">int</span> right = <span class="tok-n">1</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = a.length - <span class="tok-n">1</span>; i &gt;= <span class="tok-n">0</span>; i--) {
+            out[i] *= right;
+            right *= a[i];
+        }
+        System.out.println(out[<span class="tok-n">0</span>]);
+        System.out.println(out[<span class="tok-n">1</span>]);
+        System.out.println(out[<span class="tok-n">2</span>]);
+        System.out.println(out[<span class="tok-n">3</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>24
+12
+8
+6</code></pre></figure>
+<p><strong>Time and space:</strong> Two walks are <code>O(n)</code> time, and the output row is <code>O(n)</code> space.</p>
+<p><strong>Edges:</strong> One element answers <code>1</code>, because the empty product on either side is <code>1</code>. A zero makes that index the product of the other numbers and makes the other indexes <code>0</code>. An empty input writes an empty output.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/move-zeroes/" rel="noopener noreferrer" target="_blank">Move Zeroes</a>. A new array is <code>O(n)</code> space. Two pointers in place are <code>O(n)</code> time and <code>O(1)</code> space.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>1, 3, 12, 0, 0</code>.</p>
+<p>A write pointer starts at <code>0</code>. Skip the first <code>0</code>. Write <code>1</code> at index <code>0</code>. Skip the next <code>0</code>. Write <code>3</code>, then <code>12</code>. Three non-zeros are packed. Fill the two leftover slots with <code>0</code>. The non-zero order stays <code>1</code>, then <code>3</code>, then <code>12</code>. A fresh array can hold the same result, and that array costs another <code>n</code> slots. This version reuses the input row.</p>
+<figure class="code"><figcaption><span>Dsa01I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa01I7 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// pack non-zeros forward, then fill the tail with zeros</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">3</span>, <span class="tok-n">12</span>};
+        <span class="tok-k">int</span> w = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) {
+            <span class="tok-k">if</span> (x != <span class="tok-n">0</span>) a[w++] = x;
+        }
+        <span class="tok-k">while</span> (w &lt; a.length) a[w++] = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) System.out.println(x);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+3
+12
+0
+0</code></pre></figure>
+<p><strong>Time and space:</strong> The in-place pack is <code>O(n)</code> time and <code>O(1)</code> extra space.</p>
+<p><strong>Edges:</strong> An empty array writes nothing. A single zero stays a zero. A row with no zeros skips the tail fill. The stable order is the non-zero values only.</p></div></details>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
 <ul><li><strong>1. Counting the work.</strong> You may think &quot;this loop is small,&quot; but the computer does not see your feeling.</li><li><strong>2. Big O names.</strong> We ask: when <code>n</code> is very large, which term wins?</li><li><strong>3. Space.</strong> The caller has already given the input array.</li><li>Big O is not an exact step count. It is the name of the growth. One loop is <code>O(n)</code>. A full nested loop is <code>O(n^2)</code>. Fixed variables are <code>O(1)</code>.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>On <code>n = 4</code>, why does the single loop give <code>4</code>, and why does the nested loop not give <code>8</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>n = 4</code>, <code>4</code>, <code>8</code>. They sit in different variables so that one does not overwrite the other. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The single loop prints <code>4</code>. The nested loop prints <code>16</code>. <code>8</code> is only <code>4 + 4</code>.</p>
+<p>Set <code>n</code> to <code>4</code>. The single counter moves with <code>i</code> through <code>0</code>, <code>1</code>, <code>2</code>, and <code>3</code>. One increment each time. The total is <code>4</code>.</p>
+<p>The nested counter is a grid. On <code>i = 0</code>, <code>j</code> runs <code>0, 1, 2, 3</code>. On <code>i = 1</code>, <code>j</code> starts at <code>0</code> again and runs four more steps. Same for <code>i = 2</code> and <code>i = 3</code>. That is <code>4 * 4 = 16</code>. Adding <code>n</code> to itself counts two outer trips, so it stops at <code>8</code> and misses the other two restarts.</p>
+<figure class="code"><figcaption><span>Dsa01Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa01Q1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one pass over n, then n fresh inner passes</span>
+        <span class="tok-k">int</span> n = <span class="tok-n">4</span>;
+        <span class="tok-k">int</span> single = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) single++;
+        <span class="tok-k">int</span> nested = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> j = <span class="tok-n">0</span>; j &lt; n; j++) nested++;
+        }
+        System.out.println(single);
+        System.out.println(nested);
+        System.out.println(n + n);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
+16
+8</code></pre></figure>
+<p><strong>Time and space:</strong> The nested count is <code>O(n^2)</code> time and <code>O(1)</code> space, with only two counters beyond the input.</p>
+<p><strong>Edges:</strong> On <code>n = 0</code> both counts stay <code>0</code>. On <code>n = 1</code> both counts are <code>1</code>, so the square shows up only when <code>n</code> grows. This question is about bounds, so duplicates do not apply.</p></div></details>
 <ol start="2"><li>If you set <code>n</code> to <code>10</code>, what is the nested count? Write the multiplication reason, not only the number.</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>n</code>, <code>10</code>. The time is <code>O(n)</code>, and the extra space is <code>O(1)</code> when you only keep a counter. A nested loop meets every element with every element. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The nested count is <code>100</code>.</p>
+<p><code>n</code> is <code>10</code>. The outer index takes ten steps, <code>0</code> through <code>9</code>. Each of those steps starts the inner index back at <code>0</code> and lets it run through <code>9</code>, which is ten increments. <code>10 * 10 = 100</code>. A sum such as <code>10 + 10</code> would be <code>20</code>, and that sum never happens here because the inner index is born again on every outer step.</p>
+<figure class="code"><figcaption><span>Dsa01Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa01Q2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 10 outer steps, each one restarts j at 0</span>
+        <span class="tok-k">int</span> n = <span class="tok-n">10</span>;
+        <span class="tok-k">int</span> nested = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> j = <span class="tok-n">0</span>; j &lt; n; j++) nested++;
+        }
+        System.out.println(nested);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>100</code></pre></figure>
+<p><strong>Time and space:</strong> Building this count is <code>O(n^2)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> On <code>n = 0</code> the body runs zero times and the count is <code>0</code>. On <code>n = 1</code> the count is <code>1</code>. There is no array to be unsorted here, only a size.</p></div></details>
 <ol start="3"><li>Why does <code>O(1)</code> not mean &quot;only one line&quot;? Give one example that does not grow with <code>n</code>.</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>O(1)</code>, <code>n</code>. <code>O(1)</code> does not mean there is only one line. It means the work does not grow with <code>n</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>O(1)</code> means the work stays flat as <code>n</code> grows. It does not mean the source has a single line. Reading index <code>0</code> is the example.</p>
+<p>Take a row of length <code>3</code> and a row of length <code>8</code>. Both start with <code>8</code>. Reading <code>[0]</code> touches one slot in each row. The longer row has seven further numbers, and this read never visits them. Three fixed local variables are the same family when their count does not follow the input. One source line can still be <code>O(n)</code> if a loop behind it runs up to <code>n</code>. The name comes from growth with <code>n</code>, from the line count.</p>
+<figure class="code"><figcaption><span>Dsa01Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa01Q3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// index 0 is one slot on both lengths</span>
+        <span class="tok-k">int</span>[] shortRow = {<span class="tok-n">8</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>};
+        <span class="tok-k">int</span>[] longRow = {<span class="tok-n">8</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">4</span>, <span class="tok-n">4</span>, <span class="tok-n">4</span>, <span class="tok-n">4</span>, <span class="tok-n">4</span>};
+        System.out.println(shortRow.length);
+        System.out.println(shortRow[<span class="tok-n">0</span>]);
+        System.out.println(longRow.length);
+        System.out.println(longRow[<span class="tok-n">0</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+8
+8
+8</code></pre></figure>
+<p><strong>Time and space:</strong> Reading one index is <code>O(1)</code> time and <code>O(1)</code> extra space.</p>
+<p><strong>Edges:</strong> An empty array has no index <code>0</code>, so check the length first. One element makes that slot the whole input, and the read count is still <code>1</code>.</p></div></details>
 <ol start="4"><li>In <code>n^2 + 5n</code>, which term wins on a large <code>n</code>, and why are both visible on a small <code>n</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>n^2 + 5n</code>, <code>n</code>, <code>n</code>. We ask: when <code>n</code> is very large, which term wins? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> On a large <code>n</code>, <code>n^2</code> wins. On the small <code>n = 4</code>, <code>5n</code> is still easy to see, and here it is even bigger than the square.</p>
+<p>At <code>n = 4</code> the square is <code>16</code> and <code>5 * 4</code> is <code>20</code>. The two numbers sit next to each other, so the linear term is not hidden. At <code>n = 1000</code> the square is <code>1000000</code> and <code>5 * 1000</code> is <code>5000</code>. Five thousand is small beside a million, so the family name is the square. <code>16</code> and <code>20</code> are results of one small run. They are separate numbers. The name is the shape at large <code>n</code>.</p>
+<figure class="code"><figcaption><span>Dsa01Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa01Q4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// square versus 5n at a small n and a large n</span>
+        <span class="tok-k">int</span> small = <span class="tok-n">4</span>;
+        <span class="tok-k">int</span> large = <span class="tok-n">1000</span>;
+        System.out.println(small * small);
+        System.out.println(<span class="tok-n">5</span> * small);
+        System.out.println(large * large);
+        System.out.println(<span class="tok-n">5</span> * large);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>16
+20
+1000000
+5000</code></pre></figure>
+<p><strong>Time and space:</strong> Writing the two terms is <code>O(1)</code> time and <code>O(1)</code> space; a loop that builds the square would be <code>O(n^2)</code> time.</p>
+<p><strong>Edges:</strong> At <code>n = 0</code> both terms are <code>0</code>. At <code>n = 1</code> the square is <code>1</code> and <code>5n</code> is <code>5</code>, so the smaller term looks larger. A large <code>n</code> is what picks the name.</p></div></details>
 <ol start="5"><li>Why is the space of the extra array <code>O(n)</code> when the original array already exists?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>O(n)</code>. The caller has already given the input array. Extra is what your code asks for on top of the input. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The extra space is <code>O(n)</code> because <code>copy</code> is a new row. The original array is the input, and it is already paid for.</p>
+<p><code>a</code> already holds <code>{1, 2, 3}</code>. <code>new int[a.length]</code> asks for three more slots. The loop fills them with <code>1</code>, <code>2</code>, and <code>3</code>. The two printed lengths are both <code>3</code>: the length of the input, and the length of the second row built on top of it. Double the input and the copy asks for twice as many slots. Do not bill the original row a second time.</p>
+<figure class="code"><figcaption><span>Dsa01Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa01Q5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the copy is a second row, same length as the input</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span>[] copy = <span class="tok-k">new</span> <span class="tok-k">int</span>[a.length];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) copy[i] = a[i];
+        System.out.println(a.length);
+        System.out.println(copy.length);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+3</code></pre></figure>
+<p><strong>Time and space:</strong> Building the copy is <code>O(n)</code> time and <code>O(n)</code> extra space.</p>
+<p><strong>Edges:</strong> An empty input makes a copy of length <code>0</code>, and the loop body does not run. One element makes a copy of length <code>1</code>. Duplicate values stay in the copy, and they do not change the space.</p></div></details>
 <ol start="6"><li>If you remove <code>t</code> from the reverse, which value is lost? Why do <code>left</code> and <code>right</code> stop when they meet?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>t</code>, <code>left</code>, <code>right</code>. There are two indexes, <code>left</code> and <code>right</code>. There is one temporary <code>t</code>, because a swap has to hold one value for a moment. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Dropping <code>t</code> loses <code>1</code>. <code>left</code> and <code>right</code> stop because they meet at index <code>1</code>.</p>
+<p>On <code>{1, 2, 3}</code>, the line <code>dropped[0] = dropped[2]</code> replaces the left <code>1</code> with <code>3</code>. The old <code>1</code> is gone. The next line writes <code>dropped[0]</code> back into index <code>2</code>, and that value is already <code>3</code>. Both ends are <code>3</code>.</p>
+<p>With a temp, the first swap parks <code>1</code>, puts <code>3</code> on the left, and puts <code>1</code> on the right. The row is <code>{3, 2, 1}</code>. <code>left</code> moves to <code>1</code> and <code>right</code> moves to <code>1</code>. <code>left &lt; right</code> is now false, so the middle <code>2</code> stays put. Another swap of that same pair would undo the reverse.</p>
+<figure class="code"><figcaption><span>Dsa01Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa01Q6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// without a temp the old left value is gone</span>
+        <span class="tok-k">int</span>[] dropped = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>};
+        dropped[<span class="tok-n">0</span>] = dropped[<span class="tok-n">2</span>];
+        dropped[<span class="tok-n">2</span>] = dropped[<span class="tok-n">0</span>];
+        System.out.println(dropped[<span class="tok-n">0</span>]);
+        System.out.println(dropped[<span class="tok-n">2</span>]);
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span> left = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> right = a.length - <span class="tok-n">1</span>;
+        <span class="tok-k">while</span> (left &lt; right) {
+            <span class="tok-k">int</span> t = a[left];
+            a[left] = a[right];
+            a[right] = t;
+            left++;
+            right--;
+        }
+        System.out.println(a[<span class="tok-n">0</span>]);
+        System.out.println(a[<span class="tok-n">1</span>]);
+        System.out.println(a[<span class="tok-n">2</span>]);
+        System.out.println(left);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+3
+3
+2
+1
+1</code></pre></figure>
+<p><strong>Time and space:</strong> An in-place reverse is <code>O(n)</code> time and <code>O(1)</code> extra space, because the temp is one slot.</p>
+<p><strong>Edges:</strong> An empty array never enters the loop. One element sets <code>left</code> and <code>right</code> both to <code>0</code>, so there is no swap. Two elements swap once, and nothing sits in the middle.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>StepCount.java</code>. Keep an <code>int n = 5</code>. Grow one counter with a single loop, from <code>0</code> up to <code>n</code>, as in this chapter. Grow a second counter with two nested loops, both up to <code>n</code>. Print the two counts on separate lines. The first line should be <code>5</code>. The second line should be <code>25</code>.</p>
 <p>After that, build an array <code>{1, 2, 3, 4}</code>. Reverse it in place, without a second array. Keep one <code>t</code> for the swap. Move <code>left</code> and <code>right</code> while <code>left &lt; right</code>. After the reverse, print the first slot and the last slot. Those lines should be <code>4</code> and <code>1</code>.</p>

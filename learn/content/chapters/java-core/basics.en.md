@@ -491,37 +491,129 @@ The eight primitive lines and the name line are eight different boxes plus one r
 1. What is the difference between a `.java` file and a `.class` file, and which file does the JVM run?
 
 :::answer
-Start from `.java`, `.class`. Java is a language, but your computer does not read a `.java` file directly. Hold those three steps in mind and the later chapters stay much clearer. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** A `.java` file is the text you write. A `.class` file is the bytecode the compiler writes, and the JVM runs that `.class` file.
+
+1. Open `HelloJava.java`. Inside it the public class is named `HelloJava`. Source means the program text a person can read.
+2. `javac HelloJava.java` reads that text. If a rule is broken, the compiler stops and writes no `.class` file.
+3. When the text is legal, `HelloJava.class` appears. Bytecode means the short instructions the JVM understands. It is not your original sentences.
+4. `java HelloJava` starts the JVM. The JVM loads `HelloJava.class` and calls `main`. It does not open the `.java` file again.
+
+**Edges:** An empty file has no class, so the compiler stops. A `.class` file can exist with no `main`, but then the `java` command has no method to start. If the public class name and the file name differ, the compiler rejects the file.
 :::
 
 2. You want to write a program on your laptop. Do you need the JDK, or is a JRE enough? Why?
 
 :::answer
-Start from the sample in the question. Java's large promise is this: compile once, then run wherever a JVM is present. People call that promise "write once, run anywhere". Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Writing a new program needs the JDK. A JRE alone has no `javac`, so `HelloJava.java` cannot be compiled.
+
+1. JRE means Java Runtime Environment: the JVM plus the libraries that run a `.class` file which already exists.
+2. JDK means Java Development Kit. It includes that runtime and also the `javac` compiler.
+3. You type source on the laptop. The command that turns source into bytecode is `javac`, and that command comes with the JDK.
+4. With only a JRE, `java` may be present and `javac` is not. Without a `.class` file, the JVM has nothing to run.
+
+**Edges:** A machine that only runs an already compiled `.class` file can use a runtime. Your own new code, even one line, still needs the JDK. If `javac` is missing from `PATH`, the shell says the command was not found. That is a setup gap, not a bug in the class.
 :::
 
 3. Why does `int order = 10.5;` fail to compile?
 
 :::answer
-Start from `int order = 10.5;`. In the terminal the commands go in this order. On the run command, write only the class name. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `10.5` contains a decimal point, so it is a `double` literal. An `int` holds only a whole number, so `int order = 10.5;` does not compile.
+
+1. The box named `order` has type `int`. That box stores a whole number such as `10` or `11`.
+2. `10.5` means ten and one half. Java treats this literal as a `double`. A `double` is a number that can keep a fraction.
+3. The half does not fit in an `int` box. Java does not cut it off in silence. The compiler reports an error and the program never starts.
+4. To keep the fraction, change the type: `double order = 10.5;`. To keep a whole number, write `int order = 10;`.
+
+```java BasOrderAnswer.java run
+public class BasOrderAnswer {
+    public static void main(String[] args) {
+        // 10.5 has a fraction, so it lives in a double, not an int
+        double order = 10.5;
+        System.out.println(order);
+    }
+}
+```
+
+**Expected output**
+
+```output
+10.5
+```
+
+**Edges:** `int order = 10;` is legal. `int order = 10.0;` still fails, because `10.0` is also a `double`. An `int` cannot be `null`. A whole number past the `int` limit is a separate compile error.
 :::
 
 4. Why is the variable name `2ndOrder` disallowed? Write one legal name.
 
 :::answer
-Start from `2ndOrder`. You can write that file in Notepad, in VS Code, or in IntelliJ. Inside the file there are words Java already understands: `class`, `public`, `static`, `void`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `2ndOrder` starts with the digit `2`, and a Java name cannot start with a digit. One legal name is `order2`.
+
+1. The compiler looks at the first character of a name. A letter, `_`, or `$` is a legal start.
+2. `2` is a digit. On `2ndOrder` the compiler stops, because the token looks like a number rather than a name.
+3. `order2` starts with the letter `o`. The later `2` is allowed. There is no space in the middle.
+
+```java BasNameAnswer.java run
+public class BasNameAnswer {
+    public static void main(String[] args) {
+        // order2 starts with a letter, so the digit may sit later
+        int order2 = 2;
+        System.out.println(order2);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+```
+
+**Edges:** `_order` and `$order` compile, but everyday programs skip them. `order total` splits into two tokens because of the space. A one-letter name such as `n` is allowed. `class` and `int` cannot be names, because they are keywords.
 :::
 
 5. Why are `String city = null` and `String city = ""` different values?
 
 :::answer
-Start from `String city = null`, `String city = ""`. `String` is a class, so it is outside the primitive list. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `null` means `city` points at no String object. `""` is a real object that contains zero characters.
+
+1. `String city = null` leaves the reference box empty. A reference is the address used to reach an object. Here there is no address.
+2. `String city = ""` builds an object. That object's length is `0`. This is blank text, not a missing value.
+3. `println` writes the word `null` for a missing reference and does not crash. `"".length()` returns the number `0`.
+4. Calling `.length()` on `null` throws `NullPointerException`, because a call needs an object.
+
+```java BasCityAnswer.java run
+public class BasCityAnswer {
+    public static void main(String[] args) {
+        // null prints as the word null; the empty string has length 0
+        String missing = null;
+        String blank = "";
+        System.out.println(missing);
+        System.out.println(blank.length());
+    }
+}
+```
+
+**Expected output**
+
+```output
+null
+0
+```
+
+**Edges:** A single space `" "` has length `1`, so it is not empty. An `int` cannot store `null`. Two variables may both hold `""`. The difference is not a different letter. The difference is that one side has an object and the other side has none.
 :::
 
 6. Why do you leave `.class` off the command `java HelloJava`?
 
 :::answer
-Start from `.class`, `java HelloJava`. It takes the `.class` file and runs those instructions on your operating system. The command `java HelloJava` tells the JVM to start the `main` method of that class. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The `java` command wants the class name, not a file suffix. You write `HelloJava`, and the JVM looks up `HelloJava.class` by itself.
+
+1. After a successful compile, the file on disk is named `HelloJava.class`.
+2. The run command is `java HelloJava`. The first word is the tool. The second word is the class name.
+3. If you add `.class`, the JVM treats that whole text as the class name, as if the class were named `HelloJava.class`. No such class exists, so you get an error.
+4. Do not add `.java` either. At run time the JVM wants a class name, not the source file.
+
+**Edges:** Running the command from the wrong folder looks like a missing class, even when the file sits in another folder. A public class whose name differs from the file never compiles. A package uses a name such as `com.example.HelloJava`, and the command still omits `.class`.
 :::
 
 ## Assignment

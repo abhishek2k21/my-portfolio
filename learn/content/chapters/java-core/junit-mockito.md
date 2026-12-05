@@ -298,43 +298,366 @@ class NotifyTest {
 1. `PriceCalculator` ki `main` `100` aur `0` kyun print karti hai, exception kyun nahi?
 
 :::answer
-`PriceCalculator`, `main`, `100`, `0` se shuru karo. Network, database, aur aaj ki date test ko dheela aur jhootha bana dete hain. Price aur quantity do, result bahar aata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `PriceCalculator` ki `main` `100` aur `0` isliye print karti hai kyunki `total(25, 4)` `25 * 4` hai aur `total(10, 0)` `10 * 0` hai. Dono quantity negative nahi, isliye `qty < 0` wali branch throw nahi karti aur stack trace nahi aata.
+
+`total` legal quantity pe `int` deta hai. `IllegalArgumentException` tab hi aata hai jab `qty` 0 se neeche ho. `main` usi side pe rehti hai jo legal hai.
+
+`total(25, 4)` `4 < 0` check karta hai, jo false hai, multiply karta hai, pehli line `100`. `total(10, 0)` `0 < 0` check karta hai, jo false hai, multiply karta hai, doosri line `0`. Zero allowed hai. Message `"qty"` is path pe banta hi nahi.
+
+```java PriceMainAnswer.java run
+public class PriceMainAnswer {
+    static int total(int price, int qty) {
+        if (qty < 0) {
+            throw new IllegalArgumentException("qty");
+        }
+        return price * qty;
+    }
+
+    public static void main(String[] args) {
+        // Both quantities are allowed, so main prints products and does not throw
+        System.out.println(total(25, 4));
+        System.out.println(total(10, 0));
+    }
+}
+```
+
+```output
+100
+0
+```
+
+**Edges:** Ek item, `total(25, 1)`, `25` likhega. Khaali bill zero quantity hai, exception nahi, `0`. `int` quantity `null` nahi ho sakti. Had `qty < 0` hai, aur `main` use paar nahi karti.
 :::
 
 2. Zero quantity aur negative quantity ka iraada alag kaise hai?
 
 :::answer
-Sawal ke sample se shuru karo. Negative quantity alag iraada hai: woh number nahi, galti hai. `IllegalArgumentException` ka message `"qty"` hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Zero quantity ka iraada "kuch bill mat karo" hai, result number 0 hai. Negative quantity ka iraada "yeh call galat hai" hai, result `IllegalArgumentException` hai jiska message `qty` hai. Dono iraade ek `if` mein nahi milne chahiye, warna legal khaali bill error ban jaayega.
+
+Jo check dono iraadon ko ek method mein band kare, woh chhupa deta hai kaun sa rule toota. Zero product hai. Negative rejection hai.
+
+`total(10, 0)` 0 deta hai, pehli line wahi hai. `total(25, -1)` `qty < 0` mein jaata hai aur throw karta hai. Catch `IllegalArgumentException` likhta hai, phir `qty`. `no-throw` print nahi hota. Zero guard mein gaya hi nahi. Negative product return nahi karta.
+
+```java QtyIntentAnswer.java run
+public class QtyIntentAnswer {
+    static int total(int price, int qty) {
+        if (qty < 0) {
+            throw new IllegalArgumentException("qty");
+        }
+        return price * qty;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(total(10, 0));
+        try {
+            total(25, -1);
+            System.out.println("no-throw");
+        } catch (IllegalArgumentException ex) {
+            // Negative qty is rejected. Zero qty is a real bill of nothing.
+            System.out.println(ex.getClass().getSimpleName());
+            System.out.println(ex.getMessage());
+        }
+    }
+}
+```
+
+```output
+0
+IllegalArgumentException
+qty
+```
+
+Agli fence wahi alag iraada do tests ki shakal mein hai. Yeh yahan nahi chalti. Is page ka compiler plain Java chalata hai, JUnit test dependency hai.
+
+```junit
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+class QtyIntentSnippet {
+    @org.junit.jupiter.api.Test
+    void zeroIsANumber() {
+        assertEquals(0, PriceCalculator.total(10, 0));
+    }
+
+    @org.junit.jupiter.api.Test
+    void negativeIsRejected() {
+        assertThrows(IllegalArgumentException.class, () -> PriceCalculator.total(25, -1));
+    }
+}
+```
+
+**Edges:** Ek ordinary item product rehta hai. Zero khaali quantity hai aur 0 rehta hai. `int` `null` nahi hota. Had `qty < 0` hai. Zero ko usi branch mein daal doge to legal bill exception ban jaayega.
 :::
 
 3. Test private line ki jagah behaviour ko kyun pakadta hai?
 
 :::answer
-Sawal ke sample se shuru karo. Test behaviour ko kyun pakadta hai, private line ko kyun nahi? JUnit ka `@Test`, `assertEquals`, aur `assertThrows` kya kehte hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Test behaviour ko pakadta hai, kyunki behaviour woh hai jo caller dekh sake: 25 guna 4 barabar 100. Private line yeh hai ki yeh version wahan kaise pahuncha. Line pakad loge to loop se multiply pe safai test ko laal kar degi, bill sahi rehte hue.
+
+Contract dikhta hua result hai. Private formula use poora karne ka ek tareeka hai. Caller aur test contract baantte hain, formula nahi.
+
+`byMultiply(25, 4)` `25 * 4` hai aur `100` likhta hai. `byAdd(25, 4)` 25 ko chaar baar jodta hai aur `100` likhta hai. Formula alag hain. Dikhta result nahi. `byMultiply(10, 0)` `0` likhta hai. `byAdd(10, 1)` `10` likhta hai. 100 wala test dono formula pe green rehta hai. Jo test loop ki ginti pakde, woh `byMultiply` pe fail hoga, bill ke bina badle.
+
+```java BehaviourHoldAnswer.java run
+public class BehaviourHoldAnswer {
+    static int byMultiply(int price, int qty) {
+        return price * qty;
+    }
+
+    static int byAdd(int price, int qty) {
+        int sum = 0;
+        for (int i = 0; i < qty; i++) {
+            sum = sum + price;
+        }
+        return sum;
+    }
+
+    public static void main(String[] args) {
+        // Two private formulas, one visible result
+        System.out.println(byMultiply(25, 4));
+        System.out.println(byAdd(25, 4));
+        System.out.println(byMultiply(10, 0));
+        System.out.println(byAdd(10, 1));
+    }
+}
+```
+
+```output
+100
+100
+0
+10
+```
+
+Agli fence 100 ko pakadti hai, loop ka zikr nahi karti. Yeh yahan nahi chalti.
+
+```junit
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class BehaviourSnippet {
+    @org.junit.jupiter.api.Test
+    void priceTimesQty() {
+        // Lock the result, not the private formula
+        assertEquals(100, PriceCalculator.total(25, 4));
+    }
+}
+```
+
+**Edges:** Zero quantity contract ka hissa hai aur dono formula 0 dete hain. Ek item price deta hai, isliye `byAdd(10, 1)` `10` likhta hai. Is method ka koi `null` collaborator nahi. Had private helper ki line count assert karna hai: agla rename sahi result ko toota dikha dega.
 :::
 
 4. `assertEquals` ke pehle argument ko expected kyun kehte hain?
 
 :::answer
-`assertEquals` se shuru karo. Test behaviour ko kyun pakadta hai, private line ko kyun nahi? JUnit ka `@Test`, `assertEquals`, aur `assertThrows` kya kehte hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `assertEquals` ke pehle argument ko expected isliye kehte hain kyunki woh value hai jo aap chahte the. Doosra argument actual hai, jo code ne diya. Failure ka text expected versus actual likha jaata hai. Numbers ulta kar do to woh sentence galat side ko dosh dega.
+
+Runner positions use karta hai. Naam `expected` aur `actual` tabhi padhne mein madad karte hain jab order wahi rahe.
+
+`expected` 100 hai. `actual` `25 * 4` hai, woh bhi 100. Lines `100`, `100`, aur `true`. `wrong` 99 hai. `expected == wrong` `false` likhta hai. JUnit failure mein wahi positions message ban jaati hain: 100 chahiye tha, 99 mila. Ulta likhoge to asli bug aise bayaan hoga jaise code ne woh number diya ho jo aap chahte the.
+
+```java ExpectedFirstAnswer.java run
+public class ExpectedFirstAnswer {
+    public static void main(String[] args) {
+        int expected = 100;
+        int actual = 25 * 4;
+        // The wanted value is named first so a failure can say expected versus actual
+        System.out.println(expected);
+        System.out.println(actual);
+        System.out.println(expected == actual);
+        int wrong = 99;
+        System.out.println(expected == wrong);
+    }
+}
+```
+
+```output
+100
+100
+true
+false
+```
+
+Agli fence 100 ko pehle slot mein rakhti hai. Yeh yahan nahi chalti.
+
+```junit
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class ExpectedFirstSnippet {
+    @org.junit.jupiter.api.Test
+    void wantedThenActual() {
+        assertEquals(100, PriceCalculator.total(25, 4));
+    }
+}
+```
+
+**Edges:** Barabar values pass hoti hain, chahe wanted 0 ho aur actual 0. Ek hatka hua actual 99 fail karta hai. Do `null` references alag overload use karte hain, yeh `int` wala case nahi. Had arguments ko ulta karna hai: test asli bug pe fail ho sakta hai aur use ulta bayaan kar sakta hai.
 :::
 
 5. `assertThrows` tab fail kab hota hai jab function koi number de de?
 
 :::answer
-`assertThrows` se shuru karo. Agar function exception na phenke aur koi number de de, to test laal hota hai. Agar koi doosri exception aaye, jaise `NullPointerException`, to test laal hota hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `assertThrows` tab fail hota hai jab function koi number de de, kyunki assertion tabhi pass hoti hai jab lambda diye hue type ko throw kare. Normal return ka matlab woh exception hui hi nahi, test laal ho jaata hai.
+
+`assertThrows(type, lambda)` lambda chalata hai, exception pakadta hai, aur type milata hai. Exception na ho to failure. Doosra exception type bhi failure hai.
+
+`total(25, 4)` 100 deta hai. Lines `100` aur `returned-number`. `total(10, 0)` 0 deta hai, woh bhi return hai, isliye zero ke gird `assertThrows` bhi isi tarah fail hoga. Negative call hi `IllegalArgumentException` phenkti hai. Kisi aur bug se `NullPointerException` aaye to woh assertion khush nahi hogi jo `IllegalArgumentException` maangti ho.
+
+```java ThrowsFailAnswer.java run
+public class ThrowsFailAnswer {
+    static int total(int price, int qty) {
+        if (qty < 0) {
+            throw new IllegalArgumentException("qty");
+        }
+        return price * qty;
+    }
+
+    public static void main(String[] args) {
+        int value = total(25, 4);
+        // A returned number means the exception never happened
+        System.out.println(value);
+        System.out.println("returned-number");
+        System.out.println(total(10, 0));
+    }
+}
+```
+
+```output
+100
+returned-number
+0
+```
+
+Agli fence woh assertion hai jo laal hoti hai, kyunki call 100 deti hai. Yeh yahan nahi chalti.
+
+```junit
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+class ThrowsFailSnippet {
+    @org.junit.jupiter.api.Test
+    void returnIsNotAThrow() {
+        // Fails on purpose: total(25, 4) returns 100
+        assertThrows(IllegalArgumentException.class, () -> PriceCalculator.total(25, 4));
+    }
+}
+```
+
+**Edges:** Jo throw milta hai, `total(25, -1)`, wahi pass wala case hai. Return hua 0 khaali quantity hai aur `assertThrows` ko phir bhi fail karta hai. `null` lambda test nahi hai. Had doosra exception type hai: kuch throw hua, test phir bhi fail, kyunki type nahi milta.
 :::
 
 6. `ConsoleNotifier` aur `Mockito.mock` dono `Notifier` hain. Test print ki jagah fake kyun chunta hai?
 
 :::answer
-`ConsoleNotifier`, `Mockito.mock`, `Notifier` se shuru karo. Test mein aap doosri implementation de sakte ho. Haath se bhi fake likh sakte ho: ek class jo last message ek field mein rakh le. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Test print ki jagah fake isliye chunta hai kyunki fake message wahan rakhta hai jahan assertion use padh sake. Console print side effect hai, insaan padh sakta hai, baad ki assertion screen kuredhe bina use nahi dekh sakti. `ConsoleNotifier` aur `Mockito.mock` dono `Notifier` ho sakte hain, isliye test ke neeche wale code ko farak nahi padta uske haath mein kaun sa object hai.
+
+Fake test double hai, wahi interface, aur woh facts rakhta hai jo test check karega. `Mockito.mock` woh double banata hai. Haath se likha recorder wahi chhota kaam karta hai.
+
+`RecordingNotifier.send` `last` store karta hai, print nahi karta. `send("saved")` `last` set karta hai. Lines `saved` aur `console-lines:0`. Console notifier `saved` screen pe likh deta aur equality check ke paas padhne ko kuch nahi chhodta.
+
+```java FakeNotifierAnswer.java run
+public class FakeNotifierAnswer {
+    interface Notifier {
+        void send(String message);
+    }
+
+    static final class RecordingNotifier implements Notifier {
+        String last;
+
+        public void send(String message) {
+            last = message;
+        }
+    }
+
+    public static void main(String[] args) {
+        RecordingNotifier fake = new RecordingNotifier();
+        // The fake stores the message. It does not print it.
+        fake.send("saved");
+        System.out.println(fake.last);
+        System.out.println("console-lines:0");
+    }
+}
+```
+
+```output
+saved
+console-lines:0
+```
+
+Agli fence usi fake ki Mockito shakal hai. Yeh yahan nahi chalti. Mockito test dependency hai, JUnit ki tarah.
+
+```junit
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+
+class FakeNotifierSnippet {
+    @org.junit.jupiter.api.Test
+    void fakeRecordsTheSend() {
+        Notifier notifier = mock(Notifier.class);
+        notifier.send("saved");
+        verify(notifier).send("saved");
+    }
+}
+```
+
+**Edges:** Koi `send` na ho to `last` `null` rehta hai, khaali case. Ek `send` ek string rakhta hai. Doosra `send` `last` ko overwrite kar deta hai jab tak calls ki ginti alag na rakho. Had asli console ke against assert karna hai: test side effect padhne lagta hai, message check karne ki jagah.
 :::
 
 7. `send` void hai to `when(...).thenReturn` kyun nahi chahiye, aur `verify` kya pakadta hai?
 
 :::answer
-`send`, `when(...).thenReturn`, `verify` se shuru karo. `when(...).thenReturn(...)` tab chahiye jab method koi value deti hai aur aap woh value fake se chahte ho. Void method pe fake pehle se kuch nahi karta. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `send` void hai, isliye `when(...).thenReturn` nahi chahiye. Fake karne ko koi value hai hi nahi. `verify` pakadta hai ki `send` us argument ke saath hua ya nahi. Void method pe mock pehle se kuch nahi karta, return stub karne ki zaroorat nahi.
+
+`thenReturn` us method ke liye value deta hai jo value return karti hai. `doNothing().when(notifier).send("saved")` sirf wahi default likh kar dikhata hai. `verify(notifier).send("saved")` test ko tab fail karta hai jab woh call us text ke saath na hui ho.
+
+Recorder ka `send` `calls` mein 1 jodta hai aur `last` store karta hai. Ek `send("saved")` chalta hai. Lines `1` aur `saved`. Stub karne ko return nahi. `"saved"` ki check is call se milti hai. `"ok"` ki check, ya aisa save jo `send` bhool jaaye, fail hogi.
+
+```java VerifyVoidAnswer.java run
+public class VerifyVoidAnswer {
+    interface Notifier {
+        void send(String message);
+    }
+
+    static final class RecordingNotifier implements Notifier {
+        int calls;
+        String last;
+
+        public void send(String message) {
+            calls = calls + 1;
+            last = message;
+        }
+    }
+
+    public static void main(String[] args) {
+        RecordingNotifier fake = new RecordingNotifier();
+        fake.send("saved");
+        // send returns nothing, so the check is the recorded call, not a return value
+        System.out.println(fake.calls);
+        System.out.println(fake.last);
+    }
+}
+```
+
+```output
+1
+saved
+```
+
+Agli fence void `send` pe `verify` hai. `thenReturn` nahi hai. Yeh yahan nahi chalti.
+
+```junit
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+
+class VerifyVoidSnippet {
+    @org.junit.jupiter.api.Test
+    void voidSendIsVerified() {
+        Notifier notifier = mock(Notifier.class);
+        notifier.send("saved");
+        verify(notifier).send("saved");
+    }
+}
+```
+
+**Edges:** Zero calls `verify` ko fail karti hain. Ek galat message bhi fail karta hai. `null` message alag argument hai, `"saved"` se nahi milta. Had woh method hai jo value return kare: `thenReturn` wahin lagta hai. `void` pe check `verify` hai.
 :::
 
 ## Assignment

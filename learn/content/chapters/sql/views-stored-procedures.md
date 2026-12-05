@@ -370,37 +370,170 @@ Is lesson mein trigger ki body nahi hai. Body ke andar semicolon hote hain, aur 
 1. `delhi` view mein salary kyun nahi hai, aur Rahul kyun result mein nahi aata?
 
 :::answer
-`delhi` se shuru karo. View `delhi` un rows ko rakhti hai jinka `city` Delhi hai, aur select list mein sirf `id` aur `name` hain. Matlab salary is result mein aati hi nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `delhi` view mein salary isliye nahi hai kyunki `SELECT` sirf `id, name` leta hai. Rahul result mein nahi aata, kyunki uski city Pune hai. Naam Asha aur Neha hain.
+
+1. View ek bachi hui query hai. `delhi` ka matlab hai `emp` se woh rows jinki city Delhi ho, aur unme se sirf id aur name.
+2. Salary view ki list mein hai hi nahi. Base table mein Asha ki salary `900` hai, lekin yeh query woh column maangti nahi.
+3. Rahul ki city Pune hai. `WHERE city = 'Delhi'` use chhod deta hai. Delhi ki do rows Asha aur Neha hain.
+4. `ORDER BY id` Asha ko pehle rakhta hai, phir Neha. Primary key `id` hai. Primary key woh column hai jo row ko pehchanta hai.
+
+```sql
+CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, salary INT, city TEXT);
+INSERT INTO emp VALUES (1, 'Asha', 900, 'Delhi'), (2, 'Rahul', 400, 'Pune'), (3, 'Neha', 700, 'Delhi');
+CREATE VIEW delhi AS SELECT id, name FROM emp WHERE city = 'Delhi';
+SELECT name FROM delhi ORDER BY id;
+```
+
+**Expected output**
+
+```output
+name
+Asha
+Neha
+```
+
+**Edges:** Khali `emp` pe view sirf header deti hai. Delhi ki salary NULL ho to bhi naam aata hai, kyunki view salary padhti hi nahi. Doosra Rahul Delhi mein ho to teen naam aa jaate. `SELECT *` view se bhi sirf id aur name deta hai, salary nahi.
 :::
 
 2. `city_pay` mein Delhi `1600` aur Pune `400` kaise bante hain? `ORDER BY city` pehle kaun si city rakhta hai?
 
 :::answer
-`city_pay`, `1600`, `400`, `ORDER BY city` se shuru karo. `city_pay` har city ka `SUM(salary)` rakhti hai. Delhi ki do salaries `900` aur `700` hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Delhi `1600` hai, kyunki `900 + 700`. Pune `400` hai, Rahul ki salary. `ORDER BY city` Delhi ko pehle rakhta hai, phir Pune.
+
+1. View `city_pay` har city ka `SUM(salary)` nikal kar rakhti hai. View saved query hai, alag se copy nahi.
+2. Delhi mein Asha `900` aur Neha `700` hain. `900 + 700 = 1600`.
+3. Pune mein sirf Rahul `400` hai. Total `400` hai.
+4. `ORDER BY city` text order hai. `Delhi` `Pune` se pehle aata hai, total ke size se nahi.
+
+```sql
+CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, salary INT, city TEXT);
+INSERT INTO emp VALUES (1, 'Asha', 900, 'Delhi'), (2, 'Rahul', 400, 'Pune'), (3, 'Neha', 700, 'Delhi');
+CREATE VIEW city_pay AS SELECT city, SUM(salary) AS total FROM emp GROUP BY city;
+SELECT city, total FROM city_pay ORDER BY city;
+```
+
+**Expected output**
+
+```output
+city|total
+Delhi|1600
+Pune|400
+```
+
+**Edges:** Khali table pe view sirf header deti hai, `0` wali city line nahi. NULL salary jod mein nahi aati. NULL city apna group banati hai. Doosri Delhi row `100` ki ho to Delhi `1700` ho jaata hai. `HAVING` view ke andar likho to chhoti city result se gayab ho sakti hai.
 :::
 
 3. `emp` ka naam update karne ke baad `delhi` `Asha K` kyun dikhata hai? Yeh copy hoti to kya hota?
 
 :::answer
-`emp`, `delhi`, `Asha K` se shuru karo. Doosri script wahi table aur wahi `delhi` view banati hai. Phir woh view ko nahi, `emp` ko update karti hai: id `1` ka naam `Asha K` ho jaata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `emp` ka naam `Asha K` hote hi view `delhi` `Asha K` dikhata hai. View copy hoti to purana naam `Asha` pada rehta.
+
+1. View rows ki doosri copy nahi hai. Padhte waqt engine `emp` ki current rows pe query chalata hai.
+2. `UPDATE emp SET name = 'Asha K' WHERE id = 1` base table badalta hai. Id `1` ab bhi Delhi mein hai.
+3. `SELECT name FROM delhi` ab pehli line `Asha K` deti hai. Neha doosri line hai. Rahul ab bhi view mein nahi.
+4. Agar `delhi` ne rows copy kar li hoti, to base update ke baad bhi pehla naam `Asha` rehta. Yahan naya naam turant dikhta hai, isliye yeh copy nahi hai.
+
+```sql
+CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, salary INT, city TEXT);
+INSERT INTO emp VALUES (1, 'Asha', 900, 'Delhi'), (2, 'Rahul', 400, 'Pune'), (3, 'Neha', 700, 'Delhi');
+CREATE VIEW delhi AS SELECT id, name FROM emp WHERE city = 'Delhi';
+UPDATE emp SET name = 'Asha K' WHERE id = 1;
+SELECT name FROM delhi ORDER BY id;
+```
+
+**Expected output**
+
+```output
+name
+Asha K
+Neha
+```
+
+**Edges:** Update id `99` pe `0` rows chhedta hai aur view purane naam rakhti hai. Asha ki city Pune kar do to woh `delhi` se gayab ho jaati hai. Khali table pe update chup hai aur view sirf header deti hai. View pe seedha update alag sawal hai. SQLite use rokta hai.
 :::
 
 4. SQLite `UPDATE delhi` pe kaun sa exact message deti hai, aur woh statement checked script mein kyun nahi hai?
 
 :::answer
-`UPDATE delhi` se shuru karo. Agar statement `UPDATE delhi SET name = 'Asha K' WHERE id = 1` ho, SQLite yeh message deti hai: `cannot modify delhi because it is a view`. Yeh failing `UPDATE` is chapter ke checked script mein nahi hai, kyunki script wahin ruk jaati hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** SQLite ka exact message `cannot modify delhi because it is a view` hai. Woh `UPDATE` checked script mein isliye nahi hai kyunki runner pehli error pe ruk jaata hai aur baaki script nahi chalti.
+
+1. `sqlite_master` dikhata hai ki `delhi` ka type `view` hai, `table` nahi. View saved query hai.
+2. Statement `UPDATE delhi SET name = 'Asha K' WHERE id = 1` view ko table ki tarah likhna chahti hai. SQLite is shape ki view ko modify nahi karti.
+3. Error text bilkul yeh hai: `cannot modify delhi because it is a view`. Koi row nahi badalti.
+4. Base table `emp` ka update chalata hai aur view agle read pe naya naam dikhati hai. Failing statement ko success script mein daalne se yahi message pe rukawat aa jaati hai.
+
+```sql
+CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, city TEXT);
+INSERT INTO emp VALUES (1, 'Asha', 'Delhi');
+CREATE VIEW delhi AS SELECT id, name FROM emp WHERE city = 'Delhi';
+SELECT type, name FROM sqlite_master WHERE name = 'delhi';
+```
+
+**Expected output**
+
+```output
+type|name
+view|delhi
+```
+
+**Edges:** Galat view naam pe message `no such table` hota hai, view wala message nahi. Khali base table error ko nahi badalti. `DROP VIEW` ke baad naam catalog se jaata hai. Kuch engines simple view ko update karte hain. Is SQLite script ka message wahi upar wala hai.
 :::
 
 5. `CREATE PROCEDURE` block ko lesson ne kyun execute nahi kiya, aur `DOUBLE_IT(21)` kya print karta hai?
 
 :::answer
-`CREATE PROCEDURE`, `DOUBLE_IT(21)` se shuru karo. Aggregate view `SUM` ko kaise save karta hai? Base table ka update view mein kyun dikhta hai, aur SQLite view pe `UPDATE` kyun rokta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `CREATE PROCEDURE` lesson ne execute nahi kiya, kyunki SQLite us statement pe `near "PROCEDURE": syntax error` dekar ruk jaati hai. H2 alias `DOUBLE_IT(21)` `42` print karta hai.
+
+1. MySQL procedure `CREATE PROCEDURE` se banta hai, `IN` aur `OUT` ke saath. Yeh syntax SQLite ka nahi hai. Checked SQL mein daalne se runner error pe rukta hai.
+2. Jo yahan chalta hai woh H2 ka `CREATE ALIAS` hai. Java method SQL function ban jaata hai. Yeh stored procedure ka chalta hua cousin hai, wahi MySQL statement nahi.
+3. `DOUBLE_IT` argument ko do se guna karta hai. `21 * 2 = 42`. `PreparedStatement` `21` ko `?` pe baandhta hai.
+4. Program sirf `42` chhapta hai. Memory database `jdbc:h2:mem:ViewAnsDouble` connection ke saath khatam ho jaati hai.
+
+```java ViewAnsDouble.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
+public class ViewAnsDouble {
+    public static void main(String[] args) throws Exception {
+        // H2 alias stands in for a procedure. The argument 21 comes back doubled.
+        try (Connection c = DriverManager.getConnection("jdbc:h2:mem:ViewAnsDouble");
+             Statement st = c.createStatement()) {
+            st.execute("CREATE ALIAS DOUBLE_IT AS 'int doubleIt(int x) { return x * 2; }'");
+            try (PreparedStatement ps = c.prepareStatement("SELECT DOUBLE_IT(?)")) {
+                ps.setInt(1, 21);
+                try (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    System.out.println(rs.getInt(1));
+                }
+            }
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+42
+```
+
+**Edges:** `DOUBLE_IT(0)` `0` deta hai. Negative `21` ki jagah `-21` ho to result `-42` hai. Alias galat Java type se fail hota hai, `42` nahi chhapta. SQLite connection pe yahi alias statement nahi chalti. NULL argument H2 mein NULL result de sakta hai, guna zero nahi banta.
 :::
 
 6. Database mein logic rakhne se test aur version mushkil kyun hote hain? Trigger kis write pe chalta hai?
 
 :::answer
-Sawal ke sample se shuru karo. Database mein logic data ke paas hota hai. Har app ek hi rule call karti hai, chahe woh Java ho ya koi aur client. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Database mein logic rakhoge to test ke liye database chahiye aur rule git ke release ke saath apne aap version nahi hota. Trigger insert wali write pe chalta hai. Audit line `insert Asha` hoti.
+
+1. App ke function ko test seedha bula sakta hai. Database ka procedure tabhi chalta hai jab connection aur schema hon. Do services purana aur naya rule ek saath dekh sakti hain.
+2. Procedure ka diff tab dikhta hai jab koi use alag file mein save kare. Sirf live database mein pada rule code review se chhoot sakta hai.
+3. Trigger woh saved action hai jo engine kisi write pe khud chalata hai. Yahan `AFTER INSERT ON emp` hai. Insert Asha hote hi trigger `audit` mein `insert Asha` likhta hai.
+4. `SELECT` trigger ko nahi chalaata. Sirf likhai chalaati hai. Update ya delete pe yeh trigger nahi chalta, kyunki woh `INSERT` pe bana hai.
+
+**Edges:** Khali `emp` pe koi insert nahi, to audit bhi khali rehti hai. Doosri insert doosri audit row banati hai. Insert constraint se fail ho to `AFTER INSERT` trigger nahi chalta. `NEW.name` NULL ho aur column allow kare to action `insert ` ke baad khali jud sakta hai. Trigger ko bhool jao to likhai chup chap ho jaati hai, audit line nahi banti.
 :::
 
 ## Assignment

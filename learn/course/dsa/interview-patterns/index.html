@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 23 of 23</p>
       <p class="lede">Pick two pointers or a window from the shape of the problem, and a small clue-to-tool map.</p>
       <ul class="meta">
-        <li>24 min read</li>
+        <li>36 min read</li>
         <li><a class="tag" href="../../../search/?tag=patterns">patterns</a> <a class="tag" href="../../../search/?tag=interviews">interviews</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-name-the-shape-first">1. Name the shape first</a><ol><li><a href="#hi-11-clue-then-tool">1.1 Clue then tool</a></li><li><a href="#hi-12-do-not-start-coding-blind">1.2 Do not start coding blind</a></li></ol></li><li><a href="#hi-2-two-solved-sketches">2. Two solved sketches</a><ol><li><a href="#hi-21-sorted-pair">2.1 Sorted pair</a></li><li><a href="#hi-22-fixed-window">2.2 Fixed window</a></li></ol></li><li><a href="#hi-3-a-pocket-list">3. A pocket list</a><ol><li><a href="#hi-31-four-clues">3.1 Four clues</a></li><li><a href="#hi-32-what-to-do-when-the-clue-is-new">3.2 What to do when the clue is new</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -192,24 +192,417 @@ bfs</code></pre></figure>
 <table><thead><tr><th>Kaam</th><th>Time</th><th>Space</th><th>Kyun</th></tr></thead><tbody><tr><td>Sorted pair, two pointers</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Sorted zaroori. Unsorted pe galat.</td></tr><tr><td>Fixed or growing window</td><td><code>O(n)</code></td><td><code>O(1) or O(k)</code></td><td>Start sirf aage badhe to total <code>O(n)</code>.</td></tr><tr><td>Exact key, hash map</td><td><code>O(n) average</code></td><td><code>O(n)</code></td><td>Worst chain <code>O(n)</code>. Order nahi milta.</td></tr><tr><td>Next greater, stack</td><td><code>O(n)</code></td><td><code>O(n)</code></td><td>Har index ek baar push aur pop.</td></tr><tr><td>Top k, heap</td><td><code>O(n log k)</code></td><td><code>O(k)</code></td><td>Poora sort <code>O(n log n)</code> se sasta jab <code>k</code> chhota ho.</td></tr><tr><td>Overlapping subproblems, DP</td><td><code>O(n) or O(nW)</code></td><td><code>O(1) to O(nW)</code></td><td>Stairs do variables. Knapsack capacity wali table.</td></tr></tbody></table>
 <h2 id="hi-interview-practice"><a href="#hi-interview-practice">Interview practice</a></h2>
 <p>Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.</p>
-<ol><li><a href="https://leetcode.com/problems/two-sum/" rel="noopener noreferrer" target="_blank">Two Sum</a>. Unsorted exact pair, map. Sorted ho to two pointers.</li><li><a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/" rel="noopener noreferrer" target="_blank">Longest Substring Without Repeating Characters</a>. Window <code>O(n)</code>. Clue: contiguous, no repeat.</li><li><a href="https://leetcode.com/problems/number-of-islands/" rel="noopener noreferrer" target="_blank">Number of Islands</a>. Grid graph <code>O(rows * cols)</code>. Clue: connected component.</li><li><a href="https://leetcode.com/problems/course-schedule/" rel="noopener noreferrer" target="_blank">Course Schedule</a>. Directed cycle <code>O(V + E)</code>. Clue: prerequisites.</li><li><a href="https://leetcode.com/problems/merge-intervals/" rel="noopener noreferrer" target="_blank">Merge Intervals</a>. Sort <code>O(n log n)</code> phir ek walk. Clue: overlap.</li><li><a href="https://leetcode.com/problems/binary-search/" rel="noopener noreferrer" target="_blank">Binary Search</a>. Sorted exact value <code>O(log n)</code>. Unsorted pe mat lagaana.</li><li><a href="https://leetcode.com/problems/top-k-frequent-elements/" rel="noopener noreferrer" target="_blank">Top K Frequent Elements</a>. Count plus heap <code>O(n log k)</code>. Clue: top k.</li><li><a href="https://leetcode.com/problems/climbing-stairs/" rel="noopener noreferrer" target="_blank">Climbing Stairs</a>. DP <code>O(n)</code> <code>O(1)</code>. Clue: previous answers add.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/two-sum/" rel="noopener noreferrer" target="_blank">Two Sum</a>. Unsorted exact pair, map. Sorted ho to two pointers.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> indexes <code>0+1</code> hain. Values <code>2</code> aur <code>7</code> hain, jod <code>9</code>.</p>
+<p>Array unsorted hai, isliye map. Index <code>0</code> pe <code>2</code> store hota hai. Index <code>1</code> pe need <code>9 - 7 = 2</code> pehle se map mein hai. Pair <code>0+1</code>. Sorted hota to do pointers chalte, yahan order ka bharosa nahi.</p>
+<figure class="code"><figcaption><span>Dsa23I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23I1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// unsorted exact pair: remember the index of the complement</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">7</span>, <span class="tok-n">11</span>, <span class="tok-n">15</span>};
+        <span class="tok-k">int</span> target = <span class="tok-n">9</span>;
+        Map&lt;Integer, Integer&gt; seen = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        String pair = <span class="tok-s">&quot;none&quot;</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">int</span> need = target - a[i];
+            <span class="tok-k">if</span> (seen.containsKey(need)) {
+                pair = seen.get(need) + <span class="tok-s">&quot;+&quot;</span> + i;
+                <span class="tok-k">break</span>;
+            }
+            seen.put(a[i], i);
+        }
+        System.out.println(pair);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0+1</code></pre></figure>
+<p><strong>Time and space:</strong> Ek walk <code>O(n)</code> time hai. Map <code>O(n)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali array pe <code>none</code>. Ek element complement nahi banata, <code>none</code>. Do same values target unke dugne ke barabar ho to pehla index kaam aata hai. Negative value map mein waise hi rehti hai. Sorted ho to two pointers <code>O(1)</code> extra space le sakte hain.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/" rel="noopener noreferrer" target="_blank">Longest Substring Without Repeating Characters</a>. Window <code>O(n)</code>. Clue: contiguous, no repeat.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>abcabcbb</code> ki lambai <code>3</code> hai. Khali string <code>0</code> hai.</p>
+<p><code>abc</code> lambai <code>3</code> tak jaati hai. Doosra <code>a</code> start ko purane <code>a</code> ke baad le jaata hai. Aage ke repeats <code>3</code> se upar nahi jaane dete. Window contiguous hai aur repeat nahi. Khali string mein loop nahi chalti, best <code>0</code>.</p>
+<figure class="code"><figcaption><span>Dsa23I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23I2 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> length(String s) {
+        <span class="tok-k">int</span>[] last = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">128</span>];
+        Arrays.fill(last, -<span class="tok-n">1</span>);
+        <span class="tok-k">int</span> start = <span class="tok-n">0</span>, best = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">int</span> c = s.charAt(i);
+            <span class="tok-k">if</span> (last[c] &gt;= start) start = last[c] + <span class="tok-n">1</span>;
+            last[c] = i;
+            best = Math.max(best, i - start + <span class="tok-n">1</span>);
+        }
+        <span class="tok-k">return</span> best;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// contiguous window, start jumps past the previous copy</span>
+        System.out.println(length(<span class="tok-s">&quot;abcabcbb&quot;</span>));
+        System.out.println(length(<span class="tok-s">&quot;&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+0</code></pre></figure>
+<p><strong>Time and space:</strong> Walk <code>O(n)</code> time hai. Fixed <code>128</code> slots <code>O(1)</code> space hain.</p>
+<p><strong>Edges:</strong> Khali string <code>0</code>. Ek character <code>1</code>. Saare same characters <code>1</code>. Poori unique string <code>n</code>. Unicode <code>128</code> se bahar ho to map chahiye.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/number-of-islands/" rel="noopener noreferrer" target="_blank">Number of Islands</a>. Grid graph <code>O(rows * cols)</code>. Clue: connected component.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>2</code> islands hain.</p>
+<p>Grid <code>1 1 0 / 0 1 0 / 0 0 1</code>. Upar left ka <code>1</code> apne right aur neeche wale <code>1</code> se juda hai, ek component. Neeche right ka <code>1</code> alag hai, paani beech mein hai. Doosra <code>1</code> naya count hai.</p>
+<figure class="code"><figcaption><span>Dsa23I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23I3 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> islands(<span class="tok-k">int</span>[][] g) {
+        <span class="tok-k">int</span> count = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> r = <span class="tok-n">0</span>; r &lt; g.length; r++) {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> c = <span class="tok-n">0</span>; c &lt; g[<span class="tok-n">0</span>].length; c++) {
+                <span class="tok-k">if</span> (g[r][c] == <span class="tok-n">1</span>) {
+                    count++;
+                    clear(g, r, c);
+                }
+            }
+        }
+        <span class="tok-k">return</span> count;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> clear(<span class="tok-k">int</span>[][] g, <span class="tok-k">int</span> r, <span class="tok-k">int</span> c) {
+        <span class="tok-k">if</span> (r &lt; <span class="tok-n">0</span> || c &lt; <span class="tok-n">0</span> || r &gt;= g.length || c &gt;= g[<span class="tok-n">0</span>].length || g[r][c] != <span class="tok-n">1</span>) <span class="tok-k">return</span>;
+        g[r][c] = <span class="tok-n">0</span>;
+        clear(g, r + <span class="tok-n">1</span>, c);
+        clear(g, r - <span class="tok-n">1</span>, c);
+        clear(g, r, c + <span class="tok-n">1</span>);
+        clear(g, r, c - <span class="tok-n">1</span>);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one flood fill per connected component of land</span>
+        <span class="tok-k">int</span>[][] g = {{<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>}, {<span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>}, {<span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">1</span>}};
+        System.out.println(islands(g));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure>
+<p><strong>Time and space:</strong> Har cell ek baar, <code>O(rows * cols)</code> time. Recursion stack worst <code>O(rows * cols)</code> space.</p>
+<p><strong>Edges:</strong> Khali grid <code>0</code>, lekin <code>g[0]</code> tab mat padhna jab rows <code>0</code> hon. Saare <code>0</code> pe <code>0</code>. Ek <code>1</code> pe <code>1</code>. Diagonal touch is code mein alag island hai, chaar direction hi hain.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/course-schedule/" rel="noopener noreferrer" target="_blank">Course Schedule</a>. Directed cycle <code>O(V + E)</code>. Clue: prerequisites.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>[[1,0]]</code> pe finish true hai. <code>[[1,0],[0,1]]</code> cycle hai, false.</p>
+<p>Pehle graph <code>0 → 1</code>. <code>0</code> ki indegree <code>0</code> hai, phir <code>1</code> khul jaati hai, dono courses dikhte hain. Doosra graph <code>0 → 1</code> aur <code>1 → 0</code>. Kisi ki indegree zero nahi rehti, queue khali, <code>seen</code> <code>2</code> nahi banata.</p>
+<figure class="code"><figcaption><span>Dsa23I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23I4 {
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> can(<span class="tok-k">int</span> n, <span class="tok-k">int</span>[][] pre) {
+        List&lt;List&lt;Integer&gt;&gt; g = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) g.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
+        <span class="tok-k">int</span>[] indeg = <span class="tok-k">new</span> <span class="tok-k">int</span>[n];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : pre) {
+            g.get(e[<span class="tok-n">1</span>]).add(e[<span class="tok-n">0</span>]);
+            indeg[e[<span class="tok-n">0</span>]]++;
+        }
+        ArrayDeque&lt;Integer&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) <span class="tok-k">if</span> (indeg[i] == <span class="tok-n">0</span>) q.add(i);
+        <span class="tok-k">int</span> seen = <span class="tok-n">0</span>;
+        <span class="tok-k">while</span> (!q.isEmpty()) {
+            <span class="tok-k">int</span> u = q.removeFirst();
+            seen++;
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> v : g.get(u)) {
+                <span class="tok-k">if</span> (--indeg[v] == <span class="tok-n">0</span>) q.add(v);
+            }
+        }
+        <span class="tok-k">return</span> seen == n;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a course can be taken only after its prerequisites, unless a cycle remains</span>
+        System.out.println(can(<span class="tok-n">2</span>, <span class="tok-k">new</span> <span class="tok-k">int</span>[][]{{<span class="tok-n">1</span>, <span class="tok-n">0</span>}}));
+        System.out.println(can(<span class="tok-n">2</span>, <span class="tok-k">new</span> <span class="tok-k">int</span>[][]{{<span class="tok-n">1</span>, <span class="tok-n">0</span>}, {<span class="tok-n">0</span>, <span class="tok-n">1</span>}}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false</code></pre></figure>
+<p><strong>Time and space:</strong> Kahn ka walk <code>O(V + E)</code> time hai. Indegree aur list <code>O(V + E)</code> space hain.</p>
+<p><strong>Edges:</strong> Koi prerequisite na ho to sab indegree <code>0</code>, true. Ek course pe true. Do courses ek doosre pe depend karein to false. Duplicate edge indegree ko extra badha sakti hai, use ek baar hi gino.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/merge-intervals/" rel="noopener noreferrer" target="_blank">Merge Intervals</a>. Sort <code>O(n log n)</code> phir ek walk. Clue: overlap.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> merged intervals <code>1-6</code>, <code>8-10</code>, aur <code>15-18</code> hain.</p>
+<p>Sort ke baad <code>[1,3]</code> aur <code>[2,6]</code> overlap karte hain, end <code>6</code>. <code>[8,10]</code> <code>6</code> ke baad shuru hota hai, naya tukda. <code>[15,18]</code> bhi alag hai. Overlap ka clue yahi chubhta hua start hai.</p>
+<figure class="code"><figcaption><span>Dsa23I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23I5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// sort by start, then extend the end while the next start overlaps</span>
+        <span class="tok-k">int</span>[][] a = {{<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">6</span>}, {<span class="tok-n">8</span>, <span class="tok-n">10</span>}, {<span class="tok-n">15</span>, <span class="tok-n">18</span>}};
+        Arrays.sort(a, (x, y) -&gt; Integer.compare(x[<span class="tok-n">0</span>], y[<span class="tok-n">0</span>]));
+        <span class="tok-k">int</span> start = a[<span class="tok-n">0</span>][<span class="tok-n">0</span>], end = a[<span class="tok-n">0</span>][<span class="tok-n">1</span>];
+        StringBuilder out = <span class="tok-k">new</span> StringBuilder();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; a.length; i++) {
+            <span class="tok-k">if</span> (a[i][<span class="tok-n">0</span>] &lt;= end) end = Math.max(end, a[i][<span class="tok-n">1</span>]);
+            <span class="tok-k">else</span> {
+                <span class="tok-k">if</span> (out.length() &gt; <span class="tok-n">0</span>) out.append(<span class="tok-s">' '</span>);
+                out.append(start).append(<span class="tok-s">'-'</span>).append(end);
+                start = a[i][<span class="tok-n">0</span>];
+                end = a[i][<span class="tok-n">1</span>];
+            }
+        }
+        <span class="tok-k">if</span> (out.length() &gt; <span class="tok-n">0</span>) out.append(<span class="tok-s">' '</span>);
+        out.append(start).append(<span class="tok-s">'-'</span>).append(end);
+        System.out.println(out);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1-6 8-10 15-18</code></pre></figure>
+<p><strong>Time and space:</strong> Sort <code>O(n log n)</code> time hai. Walk <code>O(n)</code> hai. Extra space <code>O(1)</code> hai output ke alawa.</p>
+<p><strong>Edges:</strong> Khali list pe <code>a[0]</code> mat padhna. Ek interval wahi rehta hai. Touch <code>[1,3]</code> aur <code>[3,4]</code> is <code>&lt;=</code> pe mil jaate hain. Duplicate same interval ek hi rehta hai.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/binary-search/" rel="noopener noreferrer" target="_blank">Binary Search</a>. Sorted exact value <code>O(log n)</code>. Unsorted pe mat lagaana.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>9</code> index <code>4</code> pe hai. <code>2</code> maujood nahi, <code>-1</code>.</p>
+<p>Array <code>-1, 0, 3, 5, 9, 12</code>. Mid shuru mein <code>3</code> ya <code>5</code> ke aas-paas hai, <code>9</code> usse bada hai, right aadha rehta hai. <code>9</code> milta hai index <code>4</code>. <code>2</code> <code>0</code> aur <code>3</code> ke beech mein gayab hai, pointers cross ho jaate hain, <code>-1</code>.</p>
+<figure class="code"><figcaption><span>Dsa23I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23I6 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> find(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> target) {
+        <span class="tok-k">int</span> lo = <span class="tok-n">0</span>, hi = a.length - <span class="tok-n">1</span>;
+        <span class="tok-k">while</span> (lo &lt;= hi) {
+            <span class="tok-k">int</span> mid = (lo + hi) &gt;&gt;&gt; <span class="tok-n">1</span>;
+            <span class="tok-k">if</span> (a[mid] == target) <span class="tok-k">return</span> mid;
+            <span class="tok-k">if</span> (a[mid] &lt; target) lo = mid + <span class="tok-n">1</span>;
+            <span class="tok-k">else</span> hi = mid - <span class="tok-n">1</span>;
+        }
+        <span class="tok-k">return</span> -<span class="tok-n">1</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// sorted exact value, half the range falls away each step</span>
+        <span class="tok-k">int</span>[] a = {-<span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>, <span class="tok-n">9</span>, <span class="tok-n">12</span>};
+        System.out.println(find(a, <span class="tok-n">9</span>));
+        System.out.println(find(a, <span class="tok-n">2</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
+-1</code></pre></figure>
+<p><strong>Time and space:</strong> Sorted exact value <code>O(log n)</code> time hai. Extra space <code>O(1)</code> hai.</p>
+<p><strong>Edges:</strong> Khali array <code>hi = -1</code>, loop nahi, <code>-1</code>. Ek element match ho to <code>0</code>, warna <code>-1</code>. Unsorted pe yeh half rakhna galat hai. Duplicate <code>9</code> pe pehla mid jo barabar ho wahi index hai, leftmost ka promise nahi.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/top-k-frequent-elements/" rel="noopener noreferrer" target="_blank">Top K Frequent Elements</a>. Count plus heap <code>O(n log k)</code>. Clue: top k.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> top <code>2</code> frequent <code>1</code> aur <code>2</code> hain.</p>
+<p><code>1</code> teen baar, <code>2</code> do baar, <code>3</code> ek baar. Min-heap size <code>2</code> se badi ho to sabse kam frequency nikal jaati hai, <code>3</code> bahar. Bache <code>1</code> aur <code>2</code>. Frequency se sort karke print <code>1 2</code>.</p>
+<figure class="code"><figcaption><span>Dsa23I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.List;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23I7 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// keep a min-heap of size k by frequency</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span> k = <span class="tok-n">2</span>;
+        Map&lt;Integer, Integer&gt; count = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : a) count.merge(v, <span class="tok-n">1</span>, Integer::sum);
+        PriorityQueue&lt;<span class="tok-k">int</span>[]&gt; pq = <span class="tok-k">new</span> PriorityQueue&lt;&gt;((x, y) -&gt; Integer.compare(x[<span class="tok-n">1</span>], y[<span class="tok-n">1</span>]));
+        <span class="tok-k">for</span> (Map.Entry&lt;Integer, Integer&gt; e : count.entrySet()) {
+            pq.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{e.getKey(), e.getValue()});
+            <span class="tok-k">if</span> (pq.size() &gt; k) pq.poll();
+        }
+        List&lt;<span class="tok-k">int</span>[]&gt; top = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        <span class="tok-k">while</span> (!pq.isEmpty()) top.add(pq.poll());
+        top.sort((x, y) -&gt; y[<span class="tok-n">1</span>] == x[<span class="tok-n">1</span>] ? Integer.compare(x[<span class="tok-n">0</span>], y[<span class="tok-n">0</span>]) : Integer.compare(y[<span class="tok-n">1</span>], x[<span class="tok-n">1</span>]));
+        System.out.println(top.get(<span class="tok-n">0</span>)[<span class="tok-n">0</span>] + <span class="tok-s">&quot; &quot;</span> + top.get(<span class="tok-n">1</span>)[<span class="tok-n">0</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 2</code></pre></figure>
+<p><strong>Time and space:</strong> Count <code>O(n)</code>. Heap <code>O(n log k)</code> time hai. Heap <code>O(k)</code> space hai.</p>
+<p><strong>Edges:</strong> <code>k = 1</code> pe sirf <code>1</code>. Khali array pe heap khali, <code>k</code> elements nahi. Saari frequencies barabar hon to tie value se toot-ti hai. Duplicate values count mein judte hain, alag entries nahi rehte.</p></div></details>
+<ol start="8"><li><a href="https://leetcode.com/problems/climbing-stairs/" rel="noopener noreferrer" target="_blank">Climbing Stairs</a>. DP <code>O(n)</code> <code>O(1)</code>. Clue: previous answers add.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>n = 3</code> pe <code>3</code> raaste hain. <code>n = 1</code> pe <code>1</code> raasta hai.</p>
+<p><code>ways(1) = 1</code>, <code>ways(2) = 2</code>, <code>ways(3) = 2 + 1 = 3</code>. Raaste <code>1+1+1</code>, <code>1+2</code>, aur <code>2+1</code>. Clue yeh hai ki bada jawab pichle do chhote jawabon ka jod hai. Do variables poori table ki jagah kaafi hain.</p>
+<figure class="code"><figcaption><span>Dsa23I8.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23I8 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> ways(<span class="tok-k">int</span> n) {
+        <span class="tok-k">if</span> (n &lt;= <span class="tok-n">2</span>) <span class="tok-k">return</span> n;
+        <span class="tok-k">int</span> a = <span class="tok-n">1</span>, b = <span class="tok-n">2</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">3</span>; i &lt;= n; i++) {
+            <span class="tok-k">int</span> c = a + b;
+            a = b;
+            b = c;
+        }
+        <span class="tok-k">return</span> b;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// previous answers add: ways(3) is ways(2) + ways(1)</span>
+        System.out.println(ways(<span class="tok-n">3</span>));
+        System.out.println(ways(<span class="tok-n">1</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+1</code></pre></figure>
+<p><strong>Time and space:</strong> DP <code>O(n)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> <code>n = 1</code> aur <code>n = 2</code> base hain. <code>n = 0</code> is code mein <code>0</code>. Negative loop se pehle return ho jaata hai. Overlap na ho to store ki zaroorat kam padti hai, yahan <code>ways(1)</code> do branches mein dohraata hai.</p></div></details>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
 <ul><li><strong>1. Name the shape first.</strong> Clue woh chhota hissa hai jo sawal ke sentence mein chhupa hai.</li><li><strong>2. Two solved sketches.</strong> Do indexes chahiye jinpar values ka jod <code>6</code> ho.</li><li><strong>3. A pocket list.</strong> PatternMap ki <code>tool</code> method chaar clues jaanti hai.</li><li>pehle clue ka naam, phir tool. Sorted pair pe two pointers. Fixed <code>k</code> pe sliding window. Prefix pe trie. Shortest hops pe BFS. Chhota jawab baar baar aaye to dynamic programming. Ek value sorted array mein ho to binary search. Aakhri khula bracket pehle band ho to stack.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Array <code>1, 2, 4, 7</code> aur target <code>6</code> pe <code>i</code> aur <code>j</code> kaun se indexes pe rukte hain? Wahan values kya hain? Print mein <code>1+2</code> indexes hain ya values?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>1, 2, 4, 7</code>, <code>6</code>, <code>i</code>, <code>j</code> se shuru karo. Pehli sketch sorted array <code>1, 2, 4, 7</code> hai. Two pointers indexes <code>1</code> aur <code>2</code> pe rukte hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>i</code> aur <code>j</code> indexes <code>1</code> aur <code>2</code> pe rukte hain. Wahan values <code>2</code> aur <code>4</code> hain. Print <code>1+2</code> indexes hai, values nahi.</p>
+<p>Pehle <code>1+7 = 8</code>, <code>j</code> ghata. Phir <code>1+4 = 5</code>, <code>i</code> badha. Phir <code>2+4 = 6</code>, indexes <code>1</code> aur <code>2</code>. Code <code>i + &quot;+&quot; + j</code> likhta hai, <code>a[i]</code> nahi.</p>
+<figure class="code"><figcaption><span>Dsa23Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23Q1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the printed 1+2 is the indexes, while 2 and 4 are the values</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>, <span class="tok-n">7</span>};
+        <span class="tok-k">int</span> i = <span class="tok-n">0</span>, j = a.length - <span class="tok-n">1</span>, target = <span class="tok-n">6</span>;
+        String pair = <span class="tok-s">&quot;none&quot;</span>;
+        <span class="tok-k">while</span> (i &lt; j) {
+            <span class="tok-k">int</span> sum = a[i] + a[j];
+            <span class="tok-k">if</span> (sum == target) { pair = i + <span class="tok-s">&quot;+&quot;</span> + j; <span class="tok-k">break</span>; }
+            <span class="tok-k">if</span> (sum &lt; target) i++;
+            <span class="tok-k">else</span> j--;
+        }
+        System.out.println(i);
+        System.out.println(j);
+        System.out.println(a[i]);
+        System.out.println(a[j]);
+        System.out.println(pair);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2
+2
+4
+1+2</code></pre></figure>
+<p><strong>Time and space:</strong> Sorted pair <code>O(n)</code> time hai aur do indexes <code>O(1)</code> space hain.</p>
+<p><strong>Edges:</strong> Target <code>3</code> indexes <code>0</code> aur <code>1</code> pe milta hai, values <code>1</code> aur <code>2</code>. Target <code>100</code> pe pair <code>none</code> rehta hai. Ek element pe <code>i &lt; j</code> false, loop nahi. Khali array pe <code>j = -1</code>, use mat chalana. Duplicate values ho to pehla match ruk jaata hai.</p></div></details>
 <ol start="2"><li>Pehla jod <code>8</code> hone pe <code>j</code> kyun ghatta hai, aur doosra jod <code>5</code> hone pe <code>i</code> kyun badhta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>8</code>, <code>j</code>, <code>5</code>, <code>i</code> se shuru karo. Pattern us shape ka naam hai jo aap pehle solve kar chuke ho. Interview mein naya sawal aksar purani shape pe baitha hota hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> pehla jod <code>8</code> target <code>6</code> se bada hai, isliye <code>j</code> <code>3</code> se <code>2</code> ho jaata hai. Doosra jod <code>5</code> chhota hai, isliye <code>i</code> <code>0</code> se <code>1</code> ho jaata hai.</p>
+<p><code>a[3]</code> value <code>7</code> badi hai, right ko ghatao. <code>a[0]</code> value <code>1</code> chhoti pad jaati hai jab saath wala <code>4</code> ho, left ko badhao. Sorted hone ki wajah se yeh direction safe hai.</p>
+<figure class="code"><figcaption><span>Dsa23Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23Q2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// too big moves j left; too small moves i right</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>, <span class="tok-n">7</span>};
+        <span class="tok-k">int</span> i = <span class="tok-n">0</span>, j = <span class="tok-n">3</span>, target = <span class="tok-n">6</span>;
+        <span class="tok-k">int</span> first = a[i] + a[j];
+        j--;
+        <span class="tok-k">int</span> second = a[i] + a[j];
+        i++;
+        System.out.println(first);
+        System.out.println(j);
+        System.out.println(second);
+        System.out.println(i);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8
+2
+5
+1</code></pre></figure>
+<p><strong>Time and space:</strong> Do kadam <code>O(1)</code> hain. Poora pair <code>O(n)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> Jod barabar ho to koi pointer nahi hilta, <code>break</code>. Ek element pe yeh do sums hain hi nahi. Khali array pe index <code>3</code> hai hi nahi. Negative target pe <code>j</code> jaldi ghatega agar values positive hon.</p></div></details>
 <ol start="3"><li>Window <code>2, 1, 5</code>, phir <code>1, 5, 1</code>, phir <code>5, 1, 3</code> ke sums kya hain? Best <code>9</code> kaun si window hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>2, 1, 5</code>, <code>1, 5, 1</code>, <code>5, 1, 3</code>, <code>9</code> se shuru karo. Pehli sketch sorted array <code>1, 2, 4, 7</code> hai. Two pointers indexes <code>1</code> aur <code>2</code> pe rukte hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> sums <code>8</code>, <code>7</code>, aur <code>9</code> hain. Best <code>9</code> window <code>5, 1, 3</code> hai.</p>
+<p><code>2+1+5 = 8</code>. Slide <code>8+1-2 = 7</code>, window <code>1, 5, 1</code>. Slide <code>7+3-1 = 9</code>, window <code>5, 1, 3</code>. <code>9</code> teeno mein sabse bada hai.</p>
+<figure class="code"><figcaption><span>Dsa23Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23Q3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the best 9 is the last window, 5 + 1 + 3</span>
+        <span class="tok-k">int</span>[] b = {<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span> k = <span class="tok-n">3</span>;
+        <span class="tok-k">int</span> sum = b[<span class="tok-n">0</span>] + b[<span class="tok-n">1</span>] + b[<span class="tok-n">2</span>];
+        System.out.println(sum);
+        sum += b[<span class="tok-n">3</span>] - b[<span class="tok-n">0</span>];
+        System.out.println(sum);
+        sum += b[<span class="tok-n">4</span>] - b[<span class="tok-n">1</span>];
+        System.out.println(sum);
+        System.out.println(b[<span class="tok-n">2</span>] + <span class="tok-s">&quot;,&quot;</span> + b[<span class="tok-n">3</span>] + <span class="tok-s">&quot;,&quot;</span> + b[<span class="tok-n">4</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8
+7
+9
+5,1,3</code></pre></figure>
+<p><strong>Time and space:</strong> Slides <code>O(n)</code> time aur <code>O(1)</code> space hain.</p>
+<p><strong>Edges:</strong> <code>k = 1</code> pe har element khud window hai. <code>k</code> length ke barabar ho to ek hi sum. Khali array pe pehli window nahi banti. Negative numbers pe bhi pehli window se seed karo, zero se nahi.</p></div></details>
 <ol start="4"><li><code>t = 4</code> pe code kaun sa number jodta hai aur kaun sa ghatata hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>t = 4</code> se shuru karo. Window pe bhi har block ko zero se jod sakte ho. Length <code>3</code> ki har window ka sum alag se nikal jaayega. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>t = 4</code> pe code <code>3</code> jodta hai aur <code>1</code> ghatata hai.</p>
+<p><code>b[4] = 3</code> naya right hai. <code>t - k = 1</code>, <code>b[1] = 1</code> purana left hai jo window se bahar jaata hai. <code>7 + 3 - 1 = 9</code>.</p>
+<figure class="code"><figcaption><span>Dsa23Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23Q4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// t - k is the index that leaves when t arrives</span>
+        <span class="tok-k">int</span>[] b = {<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span> t = <span class="tok-n">4</span>, k = <span class="tok-n">3</span>;
+        System.out.println(b[t]);
+        System.out.println(b[t - k]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+1</code></pre></figure>
+<p><strong>Time and space:</strong> Ek slide <code>O(1)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> <code>t = 3</code> pe add <code>1</code> aur subtract <code>2</code> hota, <code>t - k = 0</code>. <code>k = 1</code> pe subtract <code>b[t - 1]</code> hai. Khali array pe index <code>4</code> hai hi nahi. Negative <code>b[t]</code> bhi add hota hai, rule nahi badalta.</p></div></details>
 <ol start="5"><li><code>tool(&quot;sorted-pair&quot;)</code>, <code>tool(&quot;prefix-word&quot;)</code>, aur <code>tool(&quot;shortest-hops&quot;)</code> kya return karte hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>tool(&quot;sorted-pair&quot;)</code>, <code>tool(&quot;prefix-word&quot;)</code>, <code>tool(&quot;shortest-hops&quot;)</code> se shuru karo. Map teen clues ko teen tools pe le jaata hai. Code mein chautha clue bhi hai, <code>k-window</code>, jo sliding window return karta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> return <code>two pointers</code>, <code>trie</code>, aur <code>bfs</code> hain.</p>
+<p><code>sorted-pair</code> do ends ka jod hai, two pointers. <code>prefix-word</code> shuruat ka sawal hai, trie. <code>shortest-hops</code> har edge ek hop, bfs. Teeno <code>main</code> ki lines yahi hain.</p>
+<figure class="code"><figcaption><span>Dsa23Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23Q5 {
+    <span class="tok-k">static</span> String tool(String clue) {
+        <span class="tok-k">if</span> (clue.equals(<span class="tok-s">&quot;sorted-pair&quot;</span>)) <span class="tok-k">return</span> <span class="tok-s">&quot;two pointers&quot;</span>;
+        <span class="tok-k">if</span> (clue.equals(<span class="tok-s">&quot;k-window&quot;</span>)) <span class="tok-k">return</span> <span class="tok-s">&quot;sliding window&quot;</span>;
+        <span class="tok-k">if</span> (clue.equals(<span class="tok-s">&quot;prefix-word&quot;</span>)) <span class="tok-k">return</span> <span class="tok-s">&quot;trie&quot;</span>;
+        <span class="tok-k">if</span> (clue.equals(<span class="tok-s">&quot;shortest-hops&quot;</span>)) <span class="tok-k">return</span> <span class="tok-s">&quot;bfs&quot;</span>;
+        <span class="tok-k">return</span> <span class="tok-s">&quot;restate the clue&quot;</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// three clues from main, three tool names</span>
+        System.out.println(tool(<span class="tok-s">&quot;sorted-pair&quot;</span>));
+        System.out.println(tool(<span class="tok-s">&quot;prefix-word&quot;</span>));
+        System.out.println(tool(<span class="tok-s">&quot;shortest-hops&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>two pointers
+trie
+bfs</code></pre></figure>
+<p><strong>Time and space:</strong> Teen string checks <code>O(1)</code> time aur <code>O(1)</code> extra space hain.</p>
+<p><strong>Edges:</strong> Anjaan clue <code>restate the clue</code> return karta hai. Khali string bhi wahi. <code>k-window</code> method mein hai aur in teen calls mein nahi. Duplicate call same string dubara deti hai.</p></div></details>
 <ol start="6"><li><code>k-window</code> method mein hai. <code>main</code> use print kyun nahi karti, aur return text kya hoga agar call kiya jaaye?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>k-window</code>, <code>main</code> se shuru karo. Continuous <code>k</code> numbers ka sum, ya us jaisa fixed block. PatternPick ka neeche wala hissa yahi hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>main</code> <code>k-window</code> print nahi karti kyunki woh teen calls <code>sorted-pair</code>, <code>prefix-word</code>, aur <code>shortest-hops</code> hain. Call karo to text <code>sliding window</code> hai.</p>
+<p>Method mein <code>if</code> maujood hai. <code>main</code> use chhedti nahi, isliye output ki teen lines mein yeh naam nahi aata. Return fixed string hai, array ka sum nahi.</p>
+<figure class="code"><figcaption><span>Dsa23Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23Q6 {
+    <span class="tok-k">static</span> String tool(String clue) {
+        <span class="tok-k">if</span> (clue.equals(<span class="tok-s">&quot;sorted-pair&quot;</span>)) <span class="tok-k">return</span> <span class="tok-s">&quot;two pointers&quot;</span>;
+        <span class="tok-k">if</span> (clue.equals(<span class="tok-s">&quot;k-window&quot;</span>)) <span class="tok-k">return</span> <span class="tok-s">&quot;sliding window&quot;</span>;
+        <span class="tok-k">if</span> (clue.equals(<span class="tok-s">&quot;prefix-word&quot;</span>)) <span class="tok-k">return</span> <span class="tok-s">&quot;trie&quot;</span>;
+        <span class="tok-k">if</span> (clue.equals(<span class="tok-s">&quot;shortest-hops&quot;</span>)) <span class="tok-k">return</span> <span class="tok-s">&quot;bfs&quot;</span>;
+        <span class="tok-k">return</span> <span class="tok-s">&quot;restate the clue&quot;</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// main prints three other clues, so k-window stays unprinted</span>
+        String[] printed = {<span class="tok-s">&quot;sorted-pair&quot;</span>, <span class="tok-s">&quot;prefix-word&quot;</span>, <span class="tok-s">&quot;shortest-hops&quot;</span>};
+        <span class="tok-k">boolean</span> shown = <span class="tok-l">false</span>;
+        <span class="tok-k">for</span> (String clue : printed) <span class="tok-k">if</span> (clue.equals(<span class="tok-s">&quot;k-window&quot;</span>)) shown = <span class="tok-l">true</span>;
+        System.out.println(tool(<span class="tok-s">&quot;k-window&quot;</span>));
+        System.out.println(shown);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>sliding window
+false</code></pre></figure>
+<p><strong>Time and space:</strong> Ek equals check <code>O(1)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> Galat spelling <code>k window</code> ho to <code>restate the clue</code>. Khali clue bhi wahi. <code>k-window</code> do baar call karo to dono baar same text. Case farak kare <code>K-window</code> match nahi karega.</p></div></details>
 <ol start="7"><li>Sorted array mein sirf yeh poochha jaaye ki <code>4</code> maujood hai. Two pointers ki jagah kaun sa tool aur kaun sa chapter?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>4</code> se shuru karo. Clue woh chhota hissa hai jo sawal ke sentence mein chhupa hai. Sorted array aur do numbers ka target sum ho, to clue pair hai, tool two pointers hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> tool binary search hai, chapter Binary Search. <code>4</code> index <code>2</code> pe hai.</p>
+<p>Sawal ek value ka hai, do numbers ke jod ka nahi. Array sorted hai. Mid <code>2</code> ya <code>4</code> ke aas-paas aata hai aur <code>4</code> barabar milta hai. Two pointers pair ke liye the, yahan ek number dhoondhna half range phenkne ka kaam hai.</p>
+<figure class="code"><figcaption><span>Dsa23Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23Q7 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> find(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> target) {
+        <span class="tok-k">int</span> lo = <span class="tok-n">0</span>, hi = a.length - <span class="tok-n">1</span>;
+        <span class="tok-k">while</span> (lo &lt;= hi) {
+            <span class="tok-k">int</span> mid = (lo + hi) &gt;&gt;&gt; <span class="tok-n">1</span>;
+            <span class="tok-k">if</span> (a[mid] == target) <span class="tok-k">return</span> mid;
+            <span class="tok-k">if</span> (a[mid] &lt; target) lo = mid + <span class="tok-n">1</span>;
+            <span class="tok-k">else</span> hi = mid - <span class="tok-n">1</span>;
+        }
+        <span class="tok-k">return</span> -<span class="tok-n">1</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one sorted value is binary search, not a two-pointer pair</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>, <span class="tok-n">7</span>};
+        System.out.println(find(a, <span class="tok-n">4</span>));
+        System.out.println(<span class="tok-s">&quot;binary search&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+binary search</code></pre></figure>
+<p><strong>Time and space:</strong> Binary search <code>O(log n)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> <code>4</code> na ho to <code>-1</code>. Ek element <code>4</code> ho to index <code>0</code>. Khali array <code>-1</code>. Unsorted array pe binary search mat lagana. Duplicate <code>4</code> jo bhi mid pehle barabar ho wahi dega.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Teen interview sentences likho, har ek ke neeche tool ka naam, chapter ka naam, aur ek chhota number ya word jo us chapter se aata hai. Pehli sentence: sorted array mein ek value dhoondhni hai. Tool binary search hona chahiye, example ke taur pe array <code>1, 2, 4, 7</code> mein <code>4</code> ka index. Doosri sentence: brackets <code>([])</code> sahi hain aur <code>([)]</code> galat hain. Tool stack hona chahiye. Teesri sentence: words <code>cat</code>, <code>car</code>, <code>dog</code> mein se <code>ca</code> se shuru hone wale kitne hain. Tool trie hona chahiye, ginti <code>2</code>.</p>
 <p>Phir do aur sentences apne shabdon mein likho. Ek stairs: <code>n = 4</code> pe tareeke kitne hain, tool dynamic programming, jawab <code>5</code>. Ek graph: har sadak ek hop hai, ghar se office kam se kam hops mein, tool BFS. Aakhri paragraph mein likho ki PatternPick ki pehli line indexes <code>1</code> aur <code>2</code> kyun print karti hai, values <code>2</code> aur <code>4</code> kyun nahi, aur doosri line <code>9</code> kaun si teen numbers ka sum hai. Nayi Java file mat banana. Paanch sentences aur woh aakhri paragraph assignment hain.</p>
@@ -232,7 +625,7 @@ bfs</code></pre></figure>
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 23 of 23</p>
       <p class="lede">Pick two pointers or a window from the shape of the problem, and a small clue-to-tool map.</p>
       <ul class="meta">
-        <li>27 min read</li>
+        <li>41 min read</li>
         <li><a class="tag" href="../../../search/?tag=patterns">patterns</a> <a class="tag" href="../../../search/?tag=interviews">interviews</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-name-the-shape-first">1. Name the shape first</a><ol><li><a href="#en-11-clue-then-tool">1.1 Clue then tool</a></li><li><a href="#en-12-do-not-start-coding-blind">1.2 Do not start coding blind</a></li></ol></li><li><a href="#en-2-two-solved-sketches">2. Two solved sketches</a><ol><li><a href="#en-21-sorted-pair">2.1 Sorted pair</a></li><li><a href="#en-22-fixed-window">2.2 Fixed window</a></li></ol></li><li><a href="#en-3-a-pocket-list">3. A pocket list</a><ol><li><a href="#en-31-four-clues">3.1 Four clues</a></li><li><a href="#en-32-what-to-do-when-the-clue-is-new">3.2 What to do when the clue is new</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -355,24 +748,417 @@ bfs</code></pre></figure>
 <table><thead><tr><th>Operation</th><th>Time</th><th>Space</th><th>Why</th></tr></thead><tbody><tr><td>Sorted pair, two pointers</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>The array must be sorted. Unsorted input makes it wrong.</td></tr><tr><td>Fixed or growing window</td><td><code>O(n)</code></td><td><code>O(1) or O(k)</code></td><td>When start only moves forward, the total is <code>O(n)</code>.</td></tr><tr><td>Exact key, hash map</td><td><code>O(n) average</code></td><td><code>O(n)</code></td><td>A worst chain is <code>O(n)</code>. You do not get order.</td></tr><tr><td>Next greater, stack</td><td><code>O(n)</code></td><td><code>O(n)</code></td><td>Each index is pushed once and popped once.</td></tr><tr><td>Top k, heap</td><td><code>O(n log k)</code></td><td><code>O(k)</code></td><td>Cheaper than a full sort <code>O(n log n)</code> when <code>k</code> is small.</td></tr><tr><td>Overlapping subproblems, DP</td><td><code>O(n) or O(nW)</code></td><td><code>O(1) to O(nW)</code></td><td>Stairs use two variables. Knapsack uses the capacity table.</td></tr></tbody></table>
 <h2 id="en-interview-practice"><a href="#en-interview-practice">Interview practice</a></h2>
 <p>The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.</p>
-<ol><li><a href="https://leetcode.com/problems/two-sum/" rel="noopener noreferrer" target="_blank">Two Sum</a>. An unsorted exact pair is a map. If it is sorted, use two pointers.</li><li><a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/" rel="noopener noreferrer" target="_blank">Longest Substring Without Repeating Characters</a>. A window, <code>O(n)</code>. The clue is contiguous and no repeat.</li><li><a href="https://leetcode.com/problems/number-of-islands/" rel="noopener noreferrer" target="_blank">Number of Islands</a>. A grid graph, <code>O(rows * cols)</code>. The clue is a connected component.</li><li><a href="https://leetcode.com/problems/course-schedule/" rel="noopener noreferrer" target="_blank">Course Schedule</a>. A directed cycle, <code>O(V + E)</code>. The clue is prerequisites.</li><li><a href="https://leetcode.com/problems/merge-intervals/" rel="noopener noreferrer" target="_blank">Merge Intervals</a>. Sort in <code>O(n log n)</code> then one walk. The clue is overlap.</li><li><a href="https://leetcode.com/problems/binary-search/" rel="noopener noreferrer" target="_blank">Binary Search</a>. A sorted exact value is <code>O(log n)</code>. Do not use it on unsorted data.</li><li><a href="https://leetcode.com/problems/top-k-frequent-elements/" rel="noopener noreferrer" target="_blank">Top K Frequent Elements</a>. A count plus a heap is <code>O(n log k)</code>. The clue is top k.</li><li><a href="https://leetcode.com/problems/climbing-stairs/" rel="noopener noreferrer" target="_blank">Climbing Stairs</a>. DP is <code>O(n)</code> and <code>O(1)</code>. The clue is that previous answers add.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/two-sum/" rel="noopener noreferrer" target="_blank">Two Sum</a>. An unsorted exact pair is a map. If it is sorted, use two pointers.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The indexes are <code>0+1</code>. The values are <code>2</code> and <code>7</code>, and the sum is <code>9</code>.</p>
+<p>The array is unsorted, so the tool is a map. Index <code>0</code> stores <code>2</code>. At index <code>1</code> the need <code>9 - 7 = 2</code> is already in the map. The pair is <code>0+1</code>. If it were sorted, two pointers would do it. Here the order is not trusted.</p>
+<figure class="code"><figcaption><span>Dsa23I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23I1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// unsorted exact pair: remember the index of the complement</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">7</span>, <span class="tok-n">11</span>, <span class="tok-n">15</span>};
+        <span class="tok-k">int</span> target = <span class="tok-n">9</span>;
+        Map&lt;Integer, Integer&gt; seen = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        String pair = <span class="tok-s">&quot;none&quot;</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">int</span> need = target - a[i];
+            <span class="tok-k">if</span> (seen.containsKey(need)) {
+                pair = seen.get(need) + <span class="tok-s">&quot;+&quot;</span> + i;
+                <span class="tok-k">break</span>;
+            }
+            seen.put(a[i], i);
+        }
+        System.out.println(pair);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0+1</code></pre></figure>
+<p><strong>Time and space:</strong> One walk is <code>O(n)</code> time. The map is <code>O(n)</code> space.</p>
+<p><strong>Edges:</strong> An empty array stays <code>none</code>. One element cannot form a complement, so it stays <code>none</code>. Two equal values work when the target is their double, using the first index. A negative value stays in the map as itself. A sorted array can use two pointers and <code>O(1)</code> extra space.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/" rel="noopener noreferrer" target="_blank">Longest Substring Without Repeating Characters</a>. A window, <code>O(n)</code>. The clue is contiguous and no repeat.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>abcabcbb</code> has length <code>3</code>. An empty string is <code>0</code>.</p>
+<p><code>abc</code> reaches length <code>3</code>. The second <code>a</code> moves the start to just after the old <code>a</code>. Later repeats never push the length past <code>3</code>. The window is contiguous and has no repeat. An empty string never enters the loop, so the best stays <code>0</code>.</p>
+<figure class="code"><figcaption><span>Dsa23I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23I2 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> length(String s) {
+        <span class="tok-k">int</span>[] last = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">128</span>];
+        Arrays.fill(last, -<span class="tok-n">1</span>);
+        <span class="tok-k">int</span> start = <span class="tok-n">0</span>, best = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">int</span> c = s.charAt(i);
+            <span class="tok-k">if</span> (last[c] &gt;= start) start = last[c] + <span class="tok-n">1</span>;
+            last[c] = i;
+            best = Math.max(best, i - start + <span class="tok-n">1</span>);
+        }
+        <span class="tok-k">return</span> best;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// contiguous window, start jumps past the previous copy</span>
+        System.out.println(length(<span class="tok-s">&quot;abcabcbb&quot;</span>));
+        System.out.println(length(<span class="tok-s">&quot;&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+0</code></pre></figure>
+<p><strong>Time and space:</strong> The walk is <code>O(n)</code> time. The fixed <code>128</code> slots are <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> An empty string is <code>0</code>. One character is <code>1</code>. All equal characters are <code>1</code>. A fully unique string is <code>n</code>. A character outside <code>128</code> needs a map.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/number-of-islands/" rel="noopener noreferrer" target="_blank">Number of Islands</a>. A grid graph, <code>O(rows * cols)</code>. The clue is a connected component.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> There are <code>2</code> islands.</p>
+<p>The grid is <code>1 1 0 / 0 1 0 / 0 0 1</code>. The top-left <code>1</code> connects to the <code>1</code> on its right and the <code>1</code> below that, one component. The bottom-right <code>1</code> is separate, with water between them. That second <code>1</code> is a new count.</p>
+<figure class="code"><figcaption><span>Dsa23I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23I3 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> islands(<span class="tok-k">int</span>[][] g) {
+        <span class="tok-k">int</span> count = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> r = <span class="tok-n">0</span>; r &lt; g.length; r++) {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> c = <span class="tok-n">0</span>; c &lt; g[<span class="tok-n">0</span>].length; c++) {
+                <span class="tok-k">if</span> (g[r][c] == <span class="tok-n">1</span>) {
+                    count++;
+                    clear(g, r, c);
+                }
+            }
+        }
+        <span class="tok-k">return</span> count;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> clear(<span class="tok-k">int</span>[][] g, <span class="tok-k">int</span> r, <span class="tok-k">int</span> c) {
+        <span class="tok-k">if</span> (r &lt; <span class="tok-n">0</span> || c &lt; <span class="tok-n">0</span> || r &gt;= g.length || c &gt;= g[<span class="tok-n">0</span>].length || g[r][c] != <span class="tok-n">1</span>) <span class="tok-k">return</span>;
+        g[r][c] = <span class="tok-n">0</span>;
+        clear(g, r + <span class="tok-n">1</span>, c);
+        clear(g, r - <span class="tok-n">1</span>, c);
+        clear(g, r, c + <span class="tok-n">1</span>);
+        clear(g, r, c - <span class="tok-n">1</span>);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one flood fill per connected component of land</span>
+        <span class="tok-k">int</span>[][] g = {{<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>}, {<span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>}, {<span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">1</span>}};
+        System.out.println(islands(g));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure>
+<p><strong>Time and space:</strong> Every cell is visited once, <code>O(rows * cols)</code> time. The recursion stack is worst-case <code>O(rows * cols)</code> space.</p>
+<p><strong>Edges:</strong> An empty grid is <code>0</code>, but do not read <code>g[0]</code> when the row count is <code>0</code>. All zeros are <code>0</code>. One <code>1</code> is <code>1</code>. A diagonal touch is a separate island in this code, because only four directions count.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/course-schedule/" rel="noopener noreferrer" target="_blank">Course Schedule</a>. A directed cycle, <code>O(V + E)</code>. The clue is prerequisites.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>[[1,0]]</code> can finish, true. <code>[[1,0],[0,1]]</code> is a cycle, false.</p>
+<p>The first graph is <code>0 → 1</code>. Course <code>0</code> has indegree <code>0</code>, then <code>1</code> opens, and both courses are seen. The second graph is <code>0 → 1</code> and <code>1 → 0</code>. Nobody keeps indegree zero, the queue stays empty, and <code>seen</code> never reaches <code>2</code>.</p>
+<figure class="code"><figcaption><span>Dsa23I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23I4 {
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> can(<span class="tok-k">int</span> n, <span class="tok-k">int</span>[][] pre) {
+        List&lt;List&lt;Integer&gt;&gt; g = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) g.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
+        <span class="tok-k">int</span>[] indeg = <span class="tok-k">new</span> <span class="tok-k">int</span>[n];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : pre) {
+            g.get(e[<span class="tok-n">1</span>]).add(e[<span class="tok-n">0</span>]);
+            indeg[e[<span class="tok-n">0</span>]]++;
+        }
+        ArrayDeque&lt;Integer&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) <span class="tok-k">if</span> (indeg[i] == <span class="tok-n">0</span>) q.add(i);
+        <span class="tok-k">int</span> seen = <span class="tok-n">0</span>;
+        <span class="tok-k">while</span> (!q.isEmpty()) {
+            <span class="tok-k">int</span> u = q.removeFirst();
+            seen++;
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> v : g.get(u)) {
+                <span class="tok-k">if</span> (--indeg[v] == <span class="tok-n">0</span>) q.add(v);
+            }
+        }
+        <span class="tok-k">return</span> seen == n;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a course can be taken only after its prerequisites, unless a cycle remains</span>
+        System.out.println(can(<span class="tok-n">2</span>, <span class="tok-k">new</span> <span class="tok-k">int</span>[][]{{<span class="tok-n">1</span>, <span class="tok-n">0</span>}}));
+        System.out.println(can(<span class="tok-n">2</span>, <span class="tok-k">new</span> <span class="tok-k">int</span>[][]{{<span class="tok-n">1</span>, <span class="tok-n">0</span>}, {<span class="tok-n">0</span>, <span class="tok-n">1</span>}}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false</code></pre></figure>
+<p><strong>Time and space:</strong> Kahn's walk is <code>O(V + E)</code> time. The indegree array and the lists are <code>O(V + E)</code> space.</p>
+<p><strong>Edges:</strong> No prerequisites means every indegree is <code>0</code>, true. One course is true. Two courses that depend on each other are false. A duplicate edge can raise indegree an extra time, so count it once.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/merge-intervals/" rel="noopener noreferrer" target="_blank">Merge Intervals</a>. Sort in <code>O(n log n)</code> then one walk. The clue is overlap.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The merged intervals are <code>1-6</code>, <code>8-10</code>, and <code>15-18</code>.</p>
+<p>After the sort, <code>[1,3]</code> and <code>[2,6]</code> overlap, so the end becomes <code>6</code>. <code>[8,10]</code> starts after <code>6</code>, a new piece. <code>[15,18]</code> is separate too. The clue is a start that lands inside the current end.</p>
+<figure class="code"><figcaption><span>Dsa23I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23I5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// sort by start, then extend the end while the next start overlaps</span>
+        <span class="tok-k">int</span>[][] a = {{<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">6</span>}, {<span class="tok-n">8</span>, <span class="tok-n">10</span>}, {<span class="tok-n">15</span>, <span class="tok-n">18</span>}};
+        Arrays.sort(a, (x, y) -&gt; Integer.compare(x[<span class="tok-n">0</span>], y[<span class="tok-n">0</span>]));
+        <span class="tok-k">int</span> start = a[<span class="tok-n">0</span>][<span class="tok-n">0</span>], end = a[<span class="tok-n">0</span>][<span class="tok-n">1</span>];
+        StringBuilder out = <span class="tok-k">new</span> StringBuilder();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; a.length; i++) {
+            <span class="tok-k">if</span> (a[i][<span class="tok-n">0</span>] &lt;= end) end = Math.max(end, a[i][<span class="tok-n">1</span>]);
+            <span class="tok-k">else</span> {
+                <span class="tok-k">if</span> (out.length() &gt; <span class="tok-n">0</span>) out.append(<span class="tok-s">' '</span>);
+                out.append(start).append(<span class="tok-s">'-'</span>).append(end);
+                start = a[i][<span class="tok-n">0</span>];
+                end = a[i][<span class="tok-n">1</span>];
+            }
+        }
+        <span class="tok-k">if</span> (out.length() &gt; <span class="tok-n">0</span>) out.append(<span class="tok-s">' '</span>);
+        out.append(start).append(<span class="tok-s">'-'</span>).append(end);
+        System.out.println(out);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1-6 8-10 15-18</code></pre></figure>
+<p><strong>Time and space:</strong> The sort is <code>O(n log n)</code> time. The walk is <code>O(n)</code>. Extra space is <code>O(1)</code> aside from the output.</p>
+<p><strong>Edges:</strong> An empty list must not read <code>a[0]</code>. One interval stays itself. Touching <code>[1,3]</code> and <code>[3,4]</code> merge under this <code>&lt;=</code>. A duplicate of the same interval stays one interval.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/binary-search/" rel="noopener noreferrer" target="_blank">Binary Search</a>. A sorted exact value is <code>O(log n)</code>. Do not use it on unsorted data.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>9</code> is at index <code>4</code>. <code>2</code> is absent, so the result is <code>-1</code>.</p>
+<p>The array is <code>-1, 0, 3, 5, 9, 12</code>. The first mid sits near <code>3</code> or <code>5</code>, <code>9</code> is larger, and the right half remains. <code>9</code> is found at index <code>4</code>. <code>2</code> is missing between <code>0</code> and <code>3</code>, the pointers cross, and the result is <code>-1</code>.</p>
+<figure class="code"><figcaption><span>Dsa23I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23I6 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> find(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> target) {
+        <span class="tok-k">int</span> lo = <span class="tok-n">0</span>, hi = a.length - <span class="tok-n">1</span>;
+        <span class="tok-k">while</span> (lo &lt;= hi) {
+            <span class="tok-k">int</span> mid = (lo + hi) &gt;&gt;&gt; <span class="tok-n">1</span>;
+            <span class="tok-k">if</span> (a[mid] == target) <span class="tok-k">return</span> mid;
+            <span class="tok-k">if</span> (a[mid] &lt; target) lo = mid + <span class="tok-n">1</span>;
+            <span class="tok-k">else</span> hi = mid - <span class="tok-n">1</span>;
+        }
+        <span class="tok-k">return</span> -<span class="tok-n">1</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// sorted exact value, half the range falls away each step</span>
+        <span class="tok-k">int</span>[] a = {-<span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>, <span class="tok-n">9</span>, <span class="tok-n">12</span>};
+        System.out.println(find(a, <span class="tok-n">9</span>));
+        System.out.println(find(a, <span class="tok-n">2</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
+-1</code></pre></figure>
+<p><strong>Time and space:</strong> A sorted exact value is <code>O(log n)</code> time. Extra space is <code>O(1)</code>.</p>
+<p><strong>Edges:</strong> An empty array has <code>hi = -1</code>, the loop does not run, and the result is <code>-1</code>. One element returns <code>0</code> on a match and <code>-1</code> otherwise. Unsorted data makes this half-range choice wrong. A duplicate <code>9</code> returns whichever mid hits it first, not a promise of the leftmost one.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/top-k-frequent-elements/" rel="noopener noreferrer" target="_blank">Top K Frequent Elements</a>. A count plus a heap is <code>O(n log k)</code>. The clue is top k.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The top <code>2</code> frequent values are <code>1</code> and <code>2</code>.</p>
+<p><code>1</code> appears three times, <code>2</code> twice, and <code>3</code> once. When the min-heap grows past size <code>2</code>, the smallest frequency leaves, which is <code>3</code>. <code>1</code> and <code>2</code> remain. Sort by frequency and the print is <code>1 2</code>.</p>
+<figure class="code"><figcaption><span>Dsa23I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.List;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23I7 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// keep a min-heap of size k by frequency</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span> k = <span class="tok-n">2</span>;
+        Map&lt;Integer, Integer&gt; count = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : a) count.merge(v, <span class="tok-n">1</span>, Integer::sum);
+        PriorityQueue&lt;<span class="tok-k">int</span>[]&gt; pq = <span class="tok-k">new</span> PriorityQueue&lt;&gt;((x, y) -&gt; Integer.compare(x[<span class="tok-n">1</span>], y[<span class="tok-n">1</span>]));
+        <span class="tok-k">for</span> (Map.Entry&lt;Integer, Integer&gt; e : count.entrySet()) {
+            pq.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{e.getKey(), e.getValue()});
+            <span class="tok-k">if</span> (pq.size() &gt; k) pq.poll();
+        }
+        List&lt;<span class="tok-k">int</span>[]&gt; top = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        <span class="tok-k">while</span> (!pq.isEmpty()) top.add(pq.poll());
+        top.sort((x, y) -&gt; y[<span class="tok-n">1</span>] == x[<span class="tok-n">1</span>] ? Integer.compare(x[<span class="tok-n">0</span>], y[<span class="tok-n">0</span>]) : Integer.compare(y[<span class="tok-n">1</span>], x[<span class="tok-n">1</span>]));
+        System.out.println(top.get(<span class="tok-n">0</span>)[<span class="tok-n">0</span>] + <span class="tok-s">&quot; &quot;</span> + top.get(<span class="tok-n">1</span>)[<span class="tok-n">0</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 2</code></pre></figure>
+<p><strong>Time and space:</strong> The count is <code>O(n)</code>. The heap is <code>O(n log k)</code> time. The heap is <code>O(k)</code> space.</p>
+<p><strong>Edges:</strong> <code>k = 1</code> keeps only <code>1</code>. An empty array leaves the heap empty, so there are not <code>k</code> elements. Equal frequencies break the tie by value. Duplicate values add into the count. They do not stay as separate entries.</p></div></details>
+<ol start="8"><li><a href="https://leetcode.com/problems/climbing-stairs/" rel="noopener noreferrer" target="_blank">Climbing Stairs</a>. DP is <code>O(n)</code> and <code>O(1)</code>. The clue is that previous answers add.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>n = 3</code> has <code>3</code> paths. <code>n = 1</code> has <code>1</code> path.</p>
+<p><code>ways(1) = 1</code>, <code>ways(2) = 2</code>, and <code>ways(3) = 2 + 1 = 3</code>. The paths are <code>1+1+1</code>, <code>1+2</code>, and <code>2+1</code>. The clue is that the larger answer is the sum of the two previous smaller answers. Two variables are enough instead of a full table.</p>
+<figure class="code"><figcaption><span>Dsa23I8.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23I8 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> ways(<span class="tok-k">int</span> n) {
+        <span class="tok-k">if</span> (n &lt;= <span class="tok-n">2</span>) <span class="tok-k">return</span> n;
+        <span class="tok-k">int</span> a = <span class="tok-n">1</span>, b = <span class="tok-n">2</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">3</span>; i &lt;= n; i++) {
+            <span class="tok-k">int</span> c = a + b;
+            a = b;
+            b = c;
+        }
+        <span class="tok-k">return</span> b;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// previous answers add: ways(3) is ways(2) + ways(1)</span>
+        System.out.println(ways(<span class="tok-n">3</span>));
+        System.out.println(ways(<span class="tok-n">1</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+1</code></pre></figure>
+<p><strong>Time and space:</strong> The DP is <code>O(n)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> <code>n = 1</code> and <code>n = 2</code> are the bases. <code>n = 0</code> returns <code>0</code> in this code. A negative returns before the loop. If there were no overlap, the store would matter less. Here <code>ways(1)</code> is reused by two branches.</p></div></details>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
 <ul><li><strong>1. Name the shape first.</strong> A clue is the small piece hidden in the sentence of the question.</li><li><strong>2. Two solved sketches.</strong> Two indexes are needed whose values add up to <code>6</code>.</li><li><strong>3. A pocket list.</strong> The <code>tool</code> method of PatternMap knows four clues.</li><li>Read the trace again, including the empty input and the one-item case.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>On the array <code>1, 2, 4, 7</code> and target <code>6</code>, at which indexes do <code>i</code> and <code>j</code> stop? What are the values there? In the print, is <code>1+2</code> the indexes or the values?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>1, 2, 4, 7</code>, <code>6</code>, <code>i</code>, <code>j</code>. The first sketch is the sorted array <code>1, 2, 4, 7</code>. Two pointers stop at indexes <code>1</code> and <code>2</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>i</code> and <code>j</code> stop at indexes <code>1</code> and <code>2</code>. The values there are <code>2</code> and <code>4</code>. In the print, <code>1+2</code> is the indexes, not the values.</p>
+<p>First <code>1+7 = 8</code>, so <code>j</code> decreases. Then <code>1+4 = 5</code>, so <code>i</code> increases. Then <code>2+4 = 6</code>, indexes <code>1</code> and <code>2</code>. The code writes <code>i + &quot;+&quot; + j</code>, not <code>a[i]</code>.</p>
+<figure class="code"><figcaption><span>Dsa23Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23Q1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the printed 1+2 is the indexes, while 2 and 4 are the values</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>, <span class="tok-n">7</span>};
+        <span class="tok-k">int</span> i = <span class="tok-n">0</span>, j = a.length - <span class="tok-n">1</span>, target = <span class="tok-n">6</span>;
+        String pair = <span class="tok-s">&quot;none&quot;</span>;
+        <span class="tok-k">while</span> (i &lt; j) {
+            <span class="tok-k">int</span> sum = a[i] + a[j];
+            <span class="tok-k">if</span> (sum == target) { pair = i + <span class="tok-s">&quot;+&quot;</span> + j; <span class="tok-k">break</span>; }
+            <span class="tok-k">if</span> (sum &lt; target) i++;
+            <span class="tok-k">else</span> j--;
+        }
+        System.out.println(i);
+        System.out.println(j);
+        System.out.println(a[i]);
+        System.out.println(a[j]);
+        System.out.println(pair);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2
+2
+4
+1+2</code></pre></figure>
+<p><strong>Time and space:</strong> A sorted pair is <code>O(n)</code> time and the two indexes are <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> Target <code>3</code> is found at indexes <code>0</code> and <code>1</code>, values <code>1</code> and <code>2</code>. Target <code>100</code> leaves the pair as <code>none</code>. One element makes <code>i &lt; j</code> false, so the loop does not run. An empty array has <code>j = -1</code> and should not be run. Duplicate values stop at the first match.</p></div></details>
 <ol start="2"><li>When the first sum is <code>8</code>, why does <code>j</code> decrease, and when the second sum is <code>5</code>, why does <code>i</code> increase?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>8</code>, <code>j</code>, <code>5</code>, <code>i</code>. The first sketch is the sorted array <code>1, 2, 4, 7</code>. Two pointers stop at indexes <code>1</code> and <code>2</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The first sum <code>8</code> is larger than target <code>6</code>, so <code>j</code> moves from <code>3</code> to <code>2</code>. The second sum <code>5</code> is smaller, so <code>i</code> moves from <code>0</code> to <code>1</code>.</p>
+<p><code>a[3]</code> is the value <code>7</code>, which is too big, so the right side decreases. <code>a[0]</code> is the value <code>1</code>, which is too small once it is paired with <code>4</code>, so the left side increases. The sorted order is what makes that direction safe.</p>
+<figure class="code"><figcaption><span>Dsa23Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23Q2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// too big moves j left; too small moves i right</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>, <span class="tok-n">7</span>};
+        <span class="tok-k">int</span> i = <span class="tok-n">0</span>, j = <span class="tok-n">3</span>, target = <span class="tok-n">6</span>;
+        <span class="tok-k">int</span> first = a[i] + a[j];
+        j--;
+        <span class="tok-k">int</span> second = a[i] + a[j];
+        i++;
+        System.out.println(first);
+        System.out.println(j);
+        System.out.println(second);
+        System.out.println(i);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8
+2
+5
+1</code></pre></figure>
+<p><strong>Time and space:</strong> The two steps are <code>O(1)</code>. The full pair is <code>O(n)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> An equal sum moves no pointer. It breaks. One element does not have these two sums. An empty array has no index <code>3</code>. A negative target makes <code>j</code> decrease quickly when the values are positive.</p></div></details>
 <ol start="3"><li>What are the sums of the windows <code>2, 1, 5</code>, then <code>1, 5, 1</code>, then <code>5, 1, 3</code>? Which window is the best <code>9</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>2, 1, 5</code>, <code>1, 5, 1</code>, <code>5, 1, 3</code>, <code>9</code>. The first line of the notebook should be the clue, the second line the name of the tool, and the third line the loop from that chapter. PatternPick keeps that order in the print. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The sums are <code>8</code>, <code>7</code>, and <code>9</code>. The best <code>9</code> is the window <code>5, 1, 3</code>.</p>
+<p><code>2+1+5 = 8</code>. The slide <code>8+1-2 = 7</code> is the window <code>1, 5, 1</code>. The slide <code>7+3-1 = 9</code> is the window <code>5, 1, 3</code>. <code>9</code> is the largest of the three.</p>
+<figure class="code"><figcaption><span>Dsa23Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23Q3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the best 9 is the last window, 5 + 1 + 3</span>
+        <span class="tok-k">int</span>[] b = {<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span> k = <span class="tok-n">3</span>;
+        <span class="tok-k">int</span> sum = b[<span class="tok-n">0</span>] + b[<span class="tok-n">1</span>] + b[<span class="tok-n">2</span>];
+        System.out.println(sum);
+        sum += b[<span class="tok-n">3</span>] - b[<span class="tok-n">0</span>];
+        System.out.println(sum);
+        sum += b[<span class="tok-n">4</span>] - b[<span class="tok-n">1</span>];
+        System.out.println(sum);
+        System.out.println(b[<span class="tok-n">2</span>] + <span class="tok-s">&quot;,&quot;</span> + b[<span class="tok-n">3</span>] + <span class="tok-s">&quot;,&quot;</span> + b[<span class="tok-n">4</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8
+7
+9
+5,1,3</code></pre></figure>
+<p><strong>Time and space:</strong> The slides are <code>O(n)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> <code>k = 1</code> makes every element its own window. If <code>k</code> equals the length, there is one sum. An empty array cannot build the first window. On negative numbers, seed from the first window, not from zero.</p></div></details>
 <ol start="4"><li>At <code>t = 4</code>, which number does the code add and which number does it subtract?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>t = 4</code>. The map takes three clues to three tools. The tool for <code>sorted-pair</code> is two pointers. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> At <code>t = 4</code> the code adds <code>3</code> and subtracts <code>1</code>.</p>
+<p><code>b[4] = 3</code> is the new right. <code>t - k = 1</code>, so <code>b[1] = 1</code> is the old left that leaves the window. <code>7 + 3 - 1 = 9</code>.</p>
+<figure class="code"><figcaption><span>Dsa23Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23Q4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// t - k is the index that leaves when t arrives</span>
+        <span class="tok-k">int</span>[] b = {<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span> t = <span class="tok-n">4</span>, k = <span class="tok-n">3</span>;
+        System.out.println(b[t]);
+        System.out.println(b[t - k]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+1</code></pre></figure>
+<p><strong>Time and space:</strong> One slide is <code>O(1)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> At <code>t = 3</code> the add is <code>1</code> and the subtract is <code>2</code>, because <code>t - k = 0</code>. With <code>k = 1</code> the subtract is <code>b[t - 1]</code>. An empty array has no index <code>4</code>. A negative <code>b[t]</code> is still added. The rule does not change.</p></div></details>
 <ol start="5"><li>What do <code>tool(&quot;sorted-pair&quot;)</code>, <code>tool(&quot;prefix-word&quot;)</code>, and <code>tool(&quot;shortest-hops&quot;)</code> return?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>tool(&quot;sorted-pair&quot;)</code>, <code>tool(&quot;prefix-word&quot;)</code>, <code>tool(&quot;shortest-hops&quot;)</code>. The map takes three clues to three tools. The tool for <code>sorted-pair</code> is two pointers. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The returns are <code>two pointers</code>, <code>trie</code>, and <code>bfs</code>.</p>
+<p><code>sorted-pair</code> is a sum from the two ends, so two pointers. <code>prefix-word</code> is a question about the start of words, so a trie. <code>shortest-hops</code> treats every edge as one hop, so bfs. Those are the three lines from <code>main</code>.</p>
+<figure class="code"><figcaption><span>Dsa23Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23Q5 {
+    <span class="tok-k">static</span> String tool(String clue) {
+        <span class="tok-k">if</span> (clue.equals(<span class="tok-s">&quot;sorted-pair&quot;</span>)) <span class="tok-k">return</span> <span class="tok-s">&quot;two pointers&quot;</span>;
+        <span class="tok-k">if</span> (clue.equals(<span class="tok-s">&quot;k-window&quot;</span>)) <span class="tok-k">return</span> <span class="tok-s">&quot;sliding window&quot;</span>;
+        <span class="tok-k">if</span> (clue.equals(<span class="tok-s">&quot;prefix-word&quot;</span>)) <span class="tok-k">return</span> <span class="tok-s">&quot;trie&quot;</span>;
+        <span class="tok-k">if</span> (clue.equals(<span class="tok-s">&quot;shortest-hops&quot;</span>)) <span class="tok-k">return</span> <span class="tok-s">&quot;bfs&quot;</span>;
+        <span class="tok-k">return</span> <span class="tok-s">&quot;restate the clue&quot;</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// three clues from main, three tool names</span>
+        System.out.println(tool(<span class="tok-s">&quot;sorted-pair&quot;</span>));
+        System.out.println(tool(<span class="tok-s">&quot;prefix-word&quot;</span>));
+        System.out.println(tool(<span class="tok-s">&quot;shortest-hops&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>two pointers
+trie
+bfs</code></pre></figure>
+<p><strong>Time and space:</strong> Three string checks are <code>O(1)</code> time and <code>O(1)</code> extra space.</p>
+<p><strong>Edges:</strong> An unknown clue returns <code>restate the clue</code>. An empty string does too. <code>k-window</code> is in the method and is not one of these three calls. A duplicate call returns the same string again.</p></div></details>
 <ol start="6"><li><code>k-window</code> is in the method. Why does <code>main</code> not print it, and what would the returned text be if it were called?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>k-window</code>, <code>main</code>. The sum of <code>k</code> continuous numbers, or a fixed block like that. The method returns it if you call <code>tool(&quot;k-window&quot;)</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>main</code> does not print <code>k-window</code> because its three calls are <code>sorted-pair</code>, <code>prefix-word</code>, and <code>shortest-hops</code>. If it were called, the text would be <code>sliding window</code>.</p>
+<p>The <code>if</code> is in the method. <code>main</code> never calls it, so the three output lines do not contain that name. The return is a fixed string, not a window sum.</p>
+<figure class="code"><figcaption><span>Dsa23Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23Q6 {
+    <span class="tok-k">static</span> String tool(String clue) {
+        <span class="tok-k">if</span> (clue.equals(<span class="tok-s">&quot;sorted-pair&quot;</span>)) <span class="tok-k">return</span> <span class="tok-s">&quot;two pointers&quot;</span>;
+        <span class="tok-k">if</span> (clue.equals(<span class="tok-s">&quot;k-window&quot;</span>)) <span class="tok-k">return</span> <span class="tok-s">&quot;sliding window&quot;</span>;
+        <span class="tok-k">if</span> (clue.equals(<span class="tok-s">&quot;prefix-word&quot;</span>)) <span class="tok-k">return</span> <span class="tok-s">&quot;trie&quot;</span>;
+        <span class="tok-k">if</span> (clue.equals(<span class="tok-s">&quot;shortest-hops&quot;</span>)) <span class="tok-k">return</span> <span class="tok-s">&quot;bfs&quot;</span>;
+        <span class="tok-k">return</span> <span class="tok-s">&quot;restate the clue&quot;</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// main prints three other clues, so k-window stays unprinted</span>
+        String[] printed = {<span class="tok-s">&quot;sorted-pair&quot;</span>, <span class="tok-s">&quot;prefix-word&quot;</span>, <span class="tok-s">&quot;shortest-hops&quot;</span>};
+        <span class="tok-k">boolean</span> shown = <span class="tok-l">false</span>;
+        <span class="tok-k">for</span> (String clue : printed) <span class="tok-k">if</span> (clue.equals(<span class="tok-s">&quot;k-window&quot;</span>)) shown = <span class="tok-l">true</span>;
+        System.out.println(tool(<span class="tok-s">&quot;k-window&quot;</span>));
+        System.out.println(shown);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>sliding window
+false</code></pre></figure>
+<p><strong>Time and space:</strong> One equals check is <code>O(1)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> A wrong spelling such as <code>k window</code> returns <code>restate the clue</code>. An empty clue does too. Calling <code>k-window</code> twice returns the same text both times. A different case, <code>K-window</code>, does not match.</p></div></details>
 <ol start="7"><li>In a sorted array the only question is whether <code>4</code> is present. Which tool and which chapter replace two pointers?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>4</code>. A clue is the small piece hidden in the sentence of the question. If there is a sorted array and a target sum of two numbers, the clue is a pair, and the tool is two pointers. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The tool is binary search, and the chapter is Binary Search. <code>4</code> is at index <code>2</code>.</p>
+<p>The question asks for one value, not the sum of two numbers. The array is sorted. The mid lands near <code>2</code> or <code>4</code> and finds <code>4</code> equal. Two pointers were for a pair. Finding one number throws away half the range.</p>
+<figure class="code"><figcaption><span>Dsa23Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa23Q7 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> find(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> target) {
+        <span class="tok-k">int</span> lo = <span class="tok-n">0</span>, hi = a.length - <span class="tok-n">1</span>;
+        <span class="tok-k">while</span> (lo &lt;= hi) {
+            <span class="tok-k">int</span> mid = (lo + hi) &gt;&gt;&gt; <span class="tok-n">1</span>;
+            <span class="tok-k">if</span> (a[mid] == target) <span class="tok-k">return</span> mid;
+            <span class="tok-k">if</span> (a[mid] &lt; target) lo = mid + <span class="tok-n">1</span>;
+            <span class="tok-k">else</span> hi = mid - <span class="tok-n">1</span>;
+        }
+        <span class="tok-k">return</span> -<span class="tok-n">1</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one sorted value is binary search, not a two-pointer pair</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>, <span class="tok-n">7</span>};
+        System.out.println(find(a, <span class="tok-n">4</span>));
+        System.out.println(<span class="tok-s">&quot;binary search&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+binary search</code></pre></figure>
+<p><strong>Time and space:</strong> Binary search is <code>O(log n)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> If <code>4</code> is absent, the result is <code>-1</code>. One element <code>4</code> is index <code>0</code>. An empty array is <code>-1</code>. Do not run binary search on an unsorted array. A duplicate <code>4</code> returns whichever mid matches first.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write three interview sentences. Under each one, write the name of the tool, the name of the chapter, and one small number or word that comes from that chapter. The first sentence: a value must be found in a sorted array. The tool should be binary search, and as an example the index of <code>4</code> in the array <code>1, 2, 4, 7</code>. The second sentence: the brackets <code>([])</code> are correct and <code>([)]</code> are wrong. The tool should be a stack. The third sentence: among the words <code>cat</code>, <code>car</code>, and <code>dog</code>, how many start with <code>ca</code>. The tool should be a trie, and the count is <code>2</code>.</p>
 <p>Then write two more sentences in your own words. One is stairs: how many ways are there at <code>n = 4</code>, the tool is dynamic programming, and the answer is <code>5</code>. One is a graph: every road is one hop, and the fewest hops from home to the office, the tool is BFS. In the last paragraph, write why the first line of PatternPick prints the indexes <code>1</code> and <code>2</code>, not the values <code>2</code> and <code>4</code>, and which three numbers add up to the <code>9</code> on the second line. Do not build a new Java file. Five sentences and that last paragraph are the assignment.</p>

@@ -261,37 +261,243 @@ Permission and missing are different. On a missing file, `exists` can return fal
 1. When does `Path.of("note.txt")` create a file, and when does it not? What does the working directory mean?
 
 :::answer
-Start from `Path.of("note.txt")`. It is only an object that holds the relative name. Relative means the name is joined to the current working directory. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `Path.of("note.txt")` does not create a file. It builds a `Path` that stores the name. Bytes appear only when something writes them, such as `Files.writeString`. The working directory is the folder the JVM was started in. A relative path is resolved from that folder.
+
+A `Path` is an address. `Files.exists` asks whether a file sits at that address right now.
+
+Walk the prints. `Path.of("scratch-note.txt")` stores a relative name and writes nothing. The first line is `false` from `exists`. The second line is `false` from `isAbsolute()`, so the name hangs off the working directory rather than a root. The third line is the file name `scratch-note.txt`. `writeString` then stores `hi` and a newline, and the fourth line is `true`.
+
+```java PathOnlyAnswer.java run
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+public class PathOnlyAnswer {
+    public static void main(String[] args) throws Exception {
+        Path path = Path.of("scratch-note.txt");
+        // Path.of only stores the name. The file appears at writeString.
+        System.out.println(Files.exists(path));
+        System.out.println(path.isAbsolute());
+        System.out.println(path.getFileName());
+        Files.writeString(path, "hi\n");
+        System.out.println(Files.exists(path));
+    }
+}
+```
+
+```output
+false
+false
+scratch-note.txt
+true
+```
+
+**Edges:** Before the write, the path is a name with no bytes. One `writeString` creates one file. This call does not pass a `null` name; `Path.of` needs a real string. The limit of `exists` is the next instant: a later `readString` can still fail if something deletes the file in between.
 :::
 
 2. How does `writeString` keep new text when an old file is already there? What does the trailing newline in the string do in the output?
 
 :::answer
-Start from `writeString`. `Files.writeString(path, "java\nsql\n")` writes the whole string to disk. If the file already exists, it removes the old text and keeps this new text. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `writeString` keeps the new text by replacing the whole file. The previous bytes are discarded, not appended. The trailing newline inside `"java\nsql\n"` is a real character, so the next print starts on the following line instead of sticking to `sql`.
+
+Overwrite means the new string becomes the entire contents.
+
+Walk the prints. The first `writeString` stores `old` plus a newline. The second `writeString` stores `java`, a newline, `sql`, and a newline. `readString` returns that second string only. `print` writes it, and because it already ends with a newline, `END` lands on its own line. The screen is `java`, then `sql`, then `END`. The file does not contain `END`.
+
+```java WriteReplaceAnswer.java run
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+public class WriteReplaceAnswer {
+    public static void main(String[] args) throws Exception {
+        Path path = Path.of("twice.txt");
+        Files.writeString(path, "old\n");
+        Files.writeString(path, "java\nsql\n");
+        // The second write replaces the whole file. The string ends with a newline.
+        System.out.print(Files.readString(path));
+        System.out.println("END");
+    }
+}
+```
+
+```output
+java
+sql
+END
+```
+
+**Edges:** A missing file is created by the first write. One existing file is replaced, not extended. An empty-string write would leave an empty file, and `END` would sit on the first line. The limit is that trailing newline: remove it and `END` would be glued to `sql`.
 :::
 
 3. Why do `print(text)` and `println(text)` give different screens for this note? Does `true` get written inside the file, or on the screen?
 
 :::answer
-Start from `print(text)`, `println(text)`, `true`. Use a read, when you need the text and the file must exist. The missing-file program asks only the first question. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `print(text)` writes the characters and stops. `println(text)` writes those same characters and then one extra newline. This note already ends with a newline, so `println` produces a blank line. `true` is the screen answer from `Files.exists`. It is not a character stored in the file.
+
+`text` is the string read back from disk: `java`, newline, `sql`, newline.
+
+Walk the prints. `print(text)` writes `java`, a newline, `sql`, and a newline, so the cursor is already on the next line when `println("MARKER")` writes the first `MARKER`. `println(text)` writes the note again and then another newline, so a blank line appears before the second `MARKER`. `exists` prints `true` because the write has happened. `contains("true")` prints `false` because the file bytes are only the note.
+
+```java PrintVsPrintlnAnswer.java run
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+public class PrintVsPrintlnAnswer {
+    public static void main(String[] args) throws Exception {
+        Path path = Path.of("screen-note.txt");
+        Files.writeString(path, "java\nsql\n");
+        String text = Files.readString(path);
+        System.out.print(text);
+        System.out.println("MARKER");
+        System.out.println(text);
+        System.out.println("MARKER");
+        // exists is a screen answer. The letters t-r-u-e are not in the file.
+        System.out.println(Files.exists(path));
+        System.out.println(Files.readString(path).contains("true"));
+    }
+}
+```
+
+```output
+java
+sql
+MARKER
+java
+sql
+
+MARKER
+true
+false
+```
+
+**Edges:** One trailing newline in the file is enough to put `MARKER` on its own line after `print`. An empty file would show no note lines and, after a write of `""`, `exists` would still be `true`. The word `true` on the screen is not file content. The limit is `println` on a string that already ends in a newline: you get a blank line.
 :::
 
 4. Why does `writeString` not ask you for a reader, and why does `BufferedReader` ask for `try-with-resources`?
 
 :::answer
-Start from `writeString`, `BufferedReader`, `try-with-resources`. When you want to read line by line, you ask for a `BufferedReader`. `Files.newBufferedReader(path)` returns a reader. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `writeString` does not ask you for a reader because it opens the file, writes, and closes before it returns. A `BufferedReader` from `newBufferedReader` stays open until `close`, so it belongs in `try-with-resources`. That form calls `close` when the block ends and also when an exception leaves the block.
+
+`try-with-resources` means the resource is declared in the parentheses of `try`. `readLine` returns one line with the newline removed, or `null` when no line is left.
+
+Walk the prints. `writeString` stores `java\nsql\n` and `main` never holds a reader for that call. Inside the `try`, the first `readLine` prints `java`, the second prints `sql`, and the third is `null`, so the third line is `true`. The reader closes as the block ends. A second file written as `""` has no line, its first `readLine` is `null`, and the last line is `true`.
+
+```java ReaderCloseAnswer.java run
+import java.io.BufferedReader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+public class ReaderCloseAnswer {
+    public static void main(String[] args) throws Exception {
+        Path path = Path.of("lines.txt");
+        Files.writeString(path, "java\nsql\n");
+        try (BufferedReader reader = Files.newBufferedReader(path)) {
+            // readLine drops the newline and returns null when the file is finished
+            System.out.println(reader.readLine());
+            System.out.println(reader.readLine());
+            System.out.println(reader.readLine() == null);
+        }
+        Path empty = Path.of("empty.txt");
+        Files.writeString(empty, "");
+        try (BufferedReader reader = Files.newBufferedReader(empty)) {
+            System.out.println(reader.readLine() == null);
+        }
+    }
+}
+```
+
+```output
+java
+sql
+true
+true
+```
+
+**Edges:** An empty file makes the first `readLine` return `null`. One line would print that line and then `null`. This run does not open a `null` reader. The limit is a bare `newBufferedReader` whose `close` sits on a later line: an exception before that line skips `close`. The `try` form does not skip it.
 :::
 
 5. Why does `MissingFile` not throw? What will `readString` do on that same missing path?
 
 :::answer
-Start from `MissingFile`, `readString`. `Files.exists(path)` asks whether this path is an existing file right now. This program never wrote `no-such-note.txt`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `MissingFile` does not throw because `Files.exists` treats a missing path as the ordinary answer `false`. `readString` on that same path throws `NoSuchFileException`, a kind of `IOException`, because it was asked for bytes that are not there.
+
+`exists` is a yes-or-no question. `readString` is a demand for the text. A missing name can answer "no" and still be unable to supply bytes.
+
+Walk the prints. `Path.of("no-such-note.txt")` stores the name. This program never writes it. `exists` prints `false` and does not throw. `readString` then fails, the `NoSuchFileException` catch runs, and the second line is `NoSuchFileException`. `read-ok` is not printed.
+
+```java MissingExistsAnswer.java run
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.Path;
+
+public class MissingExistsAnswer {
+    public static void main(String[] args) {
+        Path path = Path.of("no-such-note.txt");
+        // exists treats a missing name as false. readString treats it as a failure.
+        System.out.println(Files.exists(path));
+        try {
+            Files.readString(path);
+            System.out.println("read-ok");
+        } catch (NoSuchFileException ex) {
+            System.out.println("NoSuchFileException");
+        } catch (Exception ex) {
+            System.out.println(ex.getClass().getSimpleName());
+        }
+    }
+}
+```
+
+```output
+false
+NoSuchFileException
+```
+
+**Edges:** A missing path is `false` for `exists`, not an exception. One created file at that name would make `exists` print `true`. A `null` path is not passed here. The limit is `readString` when the text is required: absence becomes `NoSuchFileException`, and an empty `catch` must not hide that failure.
 :::
 
 6. How does an empty `catch` turn a note save into a lie? Why is `throws Exception` fine on a lesson `main`, and why does a service method need more care?
 
 :::answer
-Start from `catch`, `throws Exception`, `main`. Every checked exception can hide in it, not only `IOException`. On a small `main` that is fine, because the whole program is that method. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** An empty `catch` turns a failed save into a lie because the word `saved` stays in place after the write threw. The caller hears success. The disk has no note. `throws Exception` is acceptable on a lesson `main` because that method is the whole program and a failure still prints a stack trace. A service method needs more care: declare `throws IOException`, or catch it where you can log the reason and tell the user the save failed.
+
+An empty `catch` is a handler that sees the exception and does nothing with it.
+
+Walk the prints. `createDirectory` makes `not-a-file` a folder. `writeString` on a folder throws `IOException`. The first `catch` is empty, so `status` stays `"saved"`. The first two lines are `saved` and `false`, because `isRegularFile` is false for a directory. The second attempt sets `honest` to `not-saved` inside the `catch`, and the third line tells the truth.
+
+```java EmptyCatchAnswer.java run
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+public class EmptyCatchAnswer {
+    public static void main(String[] args) throws Exception {
+        Path path = Path.of("not-a-file");
+        Files.createDirectory(path);
+        String status = "saved";
+        try {
+            Files.writeString(path, "note");
+        } catch (IOException ex) {
+            // Empty catch keeps the success word even though the write failed
+        }
+        System.out.println(status);
+        System.out.println(Files.isRegularFile(path));
+        String honest = "saved";
+        try {
+            Files.writeString(path, "note");
+        } catch (IOException ex) {
+            honest = "not-saved";
+        }
+        System.out.println(honest);
+    }
+}
+```
+
+```output
+saved
+false
+not-saved
+```
+
+**Edges:** One failed write must not report success. A file that really was written can say saved. A `null` log message inside the `catch` is still a lie if the next line says saved. The limit of `throws Exception` is a service method: it hides which checked failure the caller must handle. On a lesson `main`, that wide `throws` is only a shortcut so the stack trace stays visible.
 :::
 
 ## Assignment

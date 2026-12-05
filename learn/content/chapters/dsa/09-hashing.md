@@ -358,13 +358,370 @@ Collision bucket `1` mein `1, 5, 9` ki chain `3` hai. Average chain chhoti hai, 
 Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
 
 1. [Two Sum](https://leetcode.com/problems/two-sum/). Map average `O(n)`. Same index ko pair mat banana. Do copies of one value allowed hain.
+
+:::answer
+**Jawab:** indexes `0,1` hain.
+
+`2, 7, 11, 15`, target `9`. Index `0` pe `2` ka partner `7` map mein nahi. `2` ko `0` ke saath rakh lo. Index `1` pe `7` ka partner `2` milta hai, purana index `0`. Return `0,1`. `11` aur `15` is call mein store nahi hote. Same index tab banta jab `put` check se pehle ho. Do alag `5` allowed hain, kyunki pehla pehle se pada hota hai.
+
+```java Dsa09I1.java run
+import java.util.HashMap;
+import java.util.Map;
+public class Dsa09I1 {
+    public static void main(String[] args) {
+        // ask for the partner before storing the current index
+        int[] a = {2, 7, 11, 15};
+        int target = 9;
+        Map<Integer, Integer> seen = new HashMap<>();
+        String answer = "none";
+        for (int i = 0; i < a.length; i++) {
+            int need = target - a[i];
+            if (seen.containsKey(need)) {
+                answer = seen.get(need) + "," + i;
+                break;
+            }
+            seen.put(a[i], i);
+        }
+        System.out.println(answer);
+    }
+}
+```
+
+**Expected output**
+
+```output
+0,1
+```
+
+**Time and space:** Ek scan average `O(n)` time aur map `O(n)` space hai.
+
+**Edges:** Khali array `none`. Ek number pair nahi banata. Do copies of `5` target `10` pe alag indexes hain. Same index ko pair mat banana.
+:::
+
 2. [Group Anagrams](https://leetcode.com/problems/group-anagrams/). Count key `O(nk)`. Sort key `O(nk log k)`. Khali string apna group.
+
+:::answer
+**Jawab:** teen groups `eat tea ate`, `tan nat`, aur `bat`.
+
+`eat` ki count key `a:1 e:1 t:1` hai. `tea` aur `ate` wahi key banate hain, isliye usi list mein judte hain. `tan` aur `nat` doosri key hain. `bat` akela rehta hai. Count key har word pe `O(k)` hai, poora `O(nk)`. Sort key `O(k log k)` per word hai. Khali string ki key sab zeros hai, woh apna group hai.
+
+```java Dsa09I2.java run
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+public class Dsa09I2 {
+    public static void main(String[] args) {
+        // 26 counts are the key, first-seen order keeps the groups stable
+        String[] words = {"eat", "tea", "tan", "ate", "nat", "bat"};
+        Map<String, List<String>> groups = new LinkedHashMap<>();
+        for (String w : words) {
+            int[] count = new int[26];
+            for (int i = 0; i < w.length(); i++) count[w.charAt(i) - 'a']++;
+            StringBuilder key = new StringBuilder();
+            for (int c : count) key.append(c).append('#');
+            groups.computeIfAbsent(key.toString(), k -> new ArrayList<>()).add(w);
+        }
+        for (List<String> g : groups.values()) System.out.println(String.join(" ", g));
+    }
+}
+```
+
+**Expected output**
+
+```output
+eat tea ate
+tan nat
+bat
+```
+
+**Time and space:** Count key `O(nk)` time hai aur groups `O(nk)` space hain.
+
+**Edges:** Khali string apna group hai. Do khali strings ek group hain. Ek word akela group hai. Case ya digit aaye to `26` slots chhote padte hain.
+:::
+
 3. [Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/). Counts `O(n)`, phir heap `O(n log k)`. Order of ties alag ho sakta hai.
+
+:::answer
+**Jawab:** `1` aur `2`.
+
+`1, 1, 1, 2, 2, 3` pe counts `1 → 3`, `2 → 2`, `3 → 1` hain. Min-heap size `k = 2` frequency se chalti hai. `3` sabse kamzor hai, poll ho kar nikal jaata hai. Bachte hain `2` (freq `2`) aur `1` (freq `3`). Counts `O(n)`. Heap `O(n log k)`. Barabar frequency pe order alag ho sakta hai.
+
+```java Dsa09I3.java run
+import java.util.HashMap;
+import java.util.Map;
+import java.util.PriorityQueue;
+public class Dsa09I3 {
+    public static void main(String[] args) {
+        // min-heap of size k drops the smallest frequency
+        int[] a = {1, 1, 1, 2, 2, 3};
+        int k = 2;
+        Map<Integer, Integer> count = new HashMap<>();
+        for (int v : a) count.put(v, count.getOrDefault(v, 0) + 1);
+        PriorityQueue<Integer> heap = new PriorityQueue<>((x, y) -> count.get(x) - count.get(y));
+        for (int v : count.keySet()) {
+            heap.add(v);
+            if (heap.size() > k) heap.poll();
+        }
+        int[] out = new int[k];
+        for (int i = k - 1; i >= 0; i--) out[i] = heap.poll();
+        System.out.println(out[0]);
+        System.out.println(out[1]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+```
+
+**Time and space:** Counts `O(n)` time hain, heap `O(n log k)` time hai, space `O(n)` hai.
+
+**Edges:** `k = 1` pe sabse frequent ek number. Khali array pe koi answer nahi. Sab frequency `1` ho to koi bhi `k` numbers chalenge. Tie ka order fixed nahi.
+:::
+
 4. [Longest Consecutive Sequence](https://leetcode.com/problems/longest-consecutive-sequence/). Set average `O(n)`. Sirf us number se shuru karo jiska `x - 1` missing ho.
+
+:::answer
+**Jawab:** lambai `4` hai. Sequence `1, 2, 3, 4` hai.
+
+`100, 4, 200, 1, 3, 2` set mein hain. `1` ka `0` missing hai, isliye yahin se ginti shuru: `1` hai, `2` hai, `3` hai, `4` hai, `5` nahi. Lambai `4`. `2` se shuru nahi karte, kyunki `1` maujood hai. `100` akela `1` hai. `200` akela `1` hai. Best `4`. Set average `O(n)`, kyunki har number sirf ek streak ke andar aage badhta hai.
+
+```java Dsa09I4.java run
+import java.util.HashSet;
+import java.util.Set;
+public class Dsa09I4 {
+    public static void main(String[] args) {
+        // start a streak only when x - 1 is missing
+        int[] a = {100, 4, 200, 1, 3, 2};
+        Set<Integer> set = new HashSet<>();
+        for (int v : a) set.add(v);
+        int best = 0;
+        for (int v : set) {
+            if (set.contains(v - 1)) continue;
+            int len = 1;
+            while (set.contains(v + len)) len++;
+            if (len > best) best = len;
+        }
+        System.out.println(best);
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+```
+
+**Time and space:** Set walk average `O(n)` time aur `O(n)` space hai.
+
+**Edges:** Khali array `0`. Ek number `1`. Duplicates set mein ek hi baar baithte hain, streak nahi badhti. Har number se streak shuru karoge to wahi jawab, par time `O(n^2)` ho sakta hai.
+:::
+
 5. [Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/). Prefix sum ki frequency `O(n)`. Zero aur negative prefix ko bhoolna galat count deta hai.
+
+:::answer
+**Jawab:** count `2` hai.
+
+`1, 1, 1`, `k = 2`. Prefix `0` ki frequency `1` se shuru karo. Pehla `1` prefix `1` banata hai, `1 - 2 = -1` map mein nahi. Doosra `1` prefix `2` banata hai, `2 - 2 = 0` ek baar pada hai, count `1`. Teesra `1` prefix `3` banata hai, `3 - 2 = 1` ek baar pada hai, count `2`. Woh do subarrays indexes `0..1` aur `1..2` hain. Zero prefix bhoolne se pehli window ki ginti `1` reh jaati. Negative prefix bhi asli key hai.
+
+```java Dsa09I5.java run
+import java.util.HashMap;
+import java.util.Map;
+public class Dsa09I5 {
+    public static void main(String[] args) {
+        // prefix frequency, including the starting 0
+        int[] a = {1, 1, 1};
+        int k = 2;
+        Map<Integer, Integer> freq = new HashMap<>();
+        freq.put(0, 1);
+        int prefix = 0;
+        int count = 0;
+        for (int v : a) {
+            prefix += v;
+            count += freq.getOrDefault(prefix - k, 0);
+            freq.put(prefix, freq.getOrDefault(prefix, 0) + 1);
+        }
+        System.out.println(count);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+```
+
+**Time and space:** Prefix frequency `O(n)` time aur `O(n)` space hai.
+
+**Edges:** Khali array `0`. Ek element `k` ke barabar ho to `1`, warna `0`. `k = 0` pe zero-sum windows ginni padti hain. Negative prefix ko skip karoge to count galat ho jaata hai.
+:::
+
 6. [First Unique Character](https://leetcode.com/problems/first-unique-character-in-a-string/). Do scans `O(n)`. Koi unique na ho to `-1`.
+
+:::answer
+**Jawab:** index `0` hai. Letter `l` hai.
+
+`leetcode`. Pehli scan: `l` ek, `e` teen, `t` ek, `c` ek, `o` ek, `d` ek. Doosri scan left se: index `0` pe `l` ka count `1`. Wahin ruk jao. `aabb` pe koi count `1` nahi, jawab `-1`. Do scans `O(n)`.
+
+```java Dsa09I6.java run
+import java.util.HashMap;
+import java.util.Map;
+public class Dsa09I6 {
+    public static void main(String[] args) {
+        // count first, then the leftmost index whose count is 1
+        String s = "leetcode";
+        Map<Character, Integer> count = new HashMap<>();
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            count.put(c, count.getOrDefault(c, 0) + 1);
+        }
+        int answer = -1;
+        for (int i = 0; i < s.length(); i++) {
+            if (count.get(s.charAt(i)) == 1) {
+                answer = i;
+                break;
+            }
+        }
+        System.out.println(answer);
+    }
+}
+```
+
+**Expected output**
+
+```output
+0
+```
+
+**Time and space:** Do scans `O(n)` time hain aur map `O(k)` space hai, `k` alag letters.
+
+**Edges:** Khali string `-1`. Ek letter index `0`. `aabb` jaisa har letter repeat ho to `-1`. Pehla unique baad mein bhi ho sakta hai, jaise `aabbc` pe index `4`.
+:::
+
 7. [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/). Set average `O(n)` time `O(n)` space. Sort `O(n log n)` time `O(1)` extra ho sakta hai.
+
+:::answer
+**Jawab:** `true`.
+
+`1, 2, 3, 1`. `1` set mein pehli baar jaata hai. `2` aur `3` naye hain. Doosra `1` pehle se pada hai, isliye `true`. Set average `O(n)` time aur `O(n)` space. Sort karke padosi compare `O(n log n)` time hai aur extra space `O(1)` ho sakta hai, array ko badalne ki keemat pe.
+
+```java Dsa09I7.java run
+import java.util.HashSet;
+import java.util.Set;
+public class Dsa09I7 {
+    public static void main(String[] args) {
+        // a repeated add means the value was already seen
+        int[] a = {1, 2, 3, 1};
+        Set<Integer> seen = new HashSet<>();
+        boolean dup = false;
+        for (int v : a) {
+            if (!seen.add(v)) dup = true;
+        }
+        System.out.println(dup);
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+```
+
+**Time and space:** Set average `O(n)` time aur `O(n)` space hai.
+
+**Edges:** Khali array `false`. Ek number `false`. Sab alag ho to `false`. Sort wala raasta order badal deta hai, set order nahi chhedta.
+:::
+
 8. [Design HashMap](https://leetcode.com/problems/design-hashmap/). Chaining khud likho. Collision aur resize ka bill bolo.
+
+:::answer
+**Jawab:** `get` lines `1`, `-1`, `1`, `-1` hain.
+
+`put(1, 1)` aur `put(2, 2)`. `get(1)` `1` deta hai. `get(3)` missing hai, `-1`. `put(2, 1)` value overwrite karta hai, `get(2)` `1`. `remove(2)` ke baad `get(2)` `-1`. Chaining: key `1` aur `5` dono `capacity 4` pe bucket `1` mein ek list banate hain. Lookup us list ki lambai hai, worst `O(n)`. Load `0.75` pe capacity `4` se `8` hoti hai, resize `O(n)`, kai puts pe amortized `O(1)`.
+
+```java Dsa09I8.java run
+public class Dsa09I8 {
+    static class Map {
+        static class Node {
+            int key, val;
+            Node next;
+            Node(int key, int val) { this.key = key; this.val = val; }
+        }
+        Node[] buckets = new Node[4];
+        int size;
+        void insert(int key, int val) {
+            int i = Math.floorMod(key, buckets.length);
+            for (Node n = buckets[i]; n != null; n = n.next) {
+                if (n.key == key) { n.val = val; return; }
+            }
+            Node n = new Node(key, val);
+            n.next = buckets[i];
+            buckets[i] = n;
+            size++;
+        }
+        void put(int key, int val) {
+            insert(key, val);
+            if (size > buckets.length * 0.75) {
+                Node[] old = buckets;
+                buckets = new Node[old.length * 2];
+                size = 0;
+                for (Node head : old) for (Node n = head; n != null; n = n.next) insert(n.key, n.val);
+            }
+        }
+        int get(int key) {
+            int i = Math.floorMod(key, buckets.length);
+            for (Node n = buckets[i]; n != null; n = n.next) if (n.key == key) return n.val;
+            return -1;
+        }
+        void remove(int key) {
+            int i = Math.floorMod(key, buckets.length);
+            Node prev = null;
+            for (Node n = buckets[i]; n != null; n = n.next) {
+                if (n.key == key) {
+                    if (prev == null) buckets[i] = n.next;
+                    else prev.next = n.next;
+                    size--;
+                    return;
+                }
+                prev = n;
+            }
+        }
+    }
+    public static void main(String[] args) {
+        // chaining: update replaces a value, a missing key is -1
+        Map map = new Map();
+        map.put(1, 1);
+        map.put(2, 2);
+        System.out.println(map.get(1));
+        System.out.println(map.get(3));
+        map.put(2, 1);
+        System.out.println(map.get(2));
+        map.remove(2);
+        System.out.println(map.get(2));
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+-1
+1
+-1
+```
+
+**Time and space:** Average put aur get `O(1)` hain, space `O(n)`. Worst chain `O(n)`. Resize `O(n)`, amortized `O(1)`.
+
+**Edges:** Khali map pe `get` `-1`. Same key dobara `put` naya node nahi banati. `remove` missing key pe kuch nahi girta. Capacity `0` se shuru mat karna, bucket index toot jaata hai.
+:::
 ## Summary
 
 - **1. Remember what you saw.** Two sum ka sawal yeh hai: do alag indexes dhoondo jinpe numbers ka sum target ho.
@@ -378,43 +735,332 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 1. `2, 7, 11, 15` aur target `9` pe `need` pehle kiska `7` banta hai, aur answer `0,1` kab return hota hai?
 
 :::answer
-`2, 7, 11, 15`, `9`, `need`, `7` se shuru karo. Pehle poocho, phir current number ko map mein daalo. Ulta karoge to current number khud ko dhoondh lega. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** pehla `need` `7` hai, number `2` ka. Answer `0,1` tab return hota hai jab index `1` pe `7` aata hai.
+
+`2, 7, 11, 15`, target `9`. `i = 0`, `9 - 2 = 7`. Map khali hai, `7` nahi milta, `2` index `0` pe store hota hai. `i = 1`, `9 - 7 = 2`. `2` map mein hai, index `0`. Yahi return hai. `11` ka `need` ` -2` is call tak aata hi nahi.
+
+```java Dsa09Q1.java run
+import java.util.HashMap;
+import java.util.Map;
+public class Dsa09Q1 {
+    public static void main(String[] args) {
+        // first need is 7, the hit is the pair 0,1
+        int[] a = {2, 7, 11, 15};
+        int target = 9;
+        Map<Integer, Integer> seen = new HashMap<>();
+        int firstNeed = target - a[0];
+        String answer = "none";
+        for (int i = 0; i < a.length; i++) {
+            int need = target - a[i];
+            if (seen.containsKey(need)) {
+                answer = seen.get(need) + "," + i;
+                break;
+            }
+            seen.put(a[i], i);
+        }
+        System.out.println(firstNeed);
+        System.out.println(answer);
+    }
+}
+```
+
+**Expected output**
+
+```output
+7
+0,1
+```
+
+**Time and space:** Scan average `O(n)` time aur map `O(n)` space hai.
+
+**Edges:** Khali array pe `need` nikalta hi nahi. Ek element store hokar `none` chhodta hai. Target ka partner missing ho to loop ant tak `none` hai.
 :::
 
 2. `put` se pehle `containsKey` kyun hai? Sirf `5` aur target `10` pe ulta order same index ko pair kyun bana deta?
 
 :::answer
-`put`, `containsKey`, `5`, `10` se shuru karo. Pehle poocho, phir current number ko map mein daalo. Ulta karoge to current number khud ko dhoondh lega. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** check pehle isliye hai taaki current number khud ko partner na maan le. Ulta order akela `5` target `10` pe index `0,0` bana deta hai.
+
+Sahi order: `need` `5` poocho jab map khali hai, phir `5` store karo. Doosra `5` hai hi nahi, jawab `none`. Ulta: pehle `put(5, 0)`, phir `containsKey(5)` haan, aur dono indexes `0` hain. Wahi jhootha pair hai.
+
+```java Dsa09Q2.java run
+import java.util.HashMap;
+import java.util.Map;
+public class Dsa09Q2 {
+    public static void main(String[] args) {
+        // put first lets the only 5 find itself
+        int[] a = {5};
+        int target = 10;
+        Map<Integer, Integer> early = new HashMap<>();
+        early.put(a[0], 0);
+        String reversed = early.containsKey(target - a[0]) ? early.get(target - a[0]) + ",0" : "none";
+        Map<Integer, Integer> seen = new HashMap<>();
+        String correct = "none";
+        for (int i = 0; i < a.length; i++) {
+            int need = target - a[i];
+            if (seen.containsKey(need)) correct = seen.get(need) + "," + i;
+            seen.put(a[i], i);
+        }
+        System.out.println(correct);
+        System.out.println(reversed);
+    }
+}
+```
+
+**Expected output**
+
+```output
+none
+0,0
+```
+
+**Time and space:** Check aur put `O(1)` average hain, space ek entry `O(1)` hai.
+
+**Edges:** Khali array pe `put` hota hi nahi. Do alag `5` pe pehle wala store reh chuka hota hai, doosra use sachchi jagah se dhoondhta hai. Ek hi index wala pair missing case hai, crash nahi.
 :::
 
 3. `1, 2, 3` aur target `7` `none` kyun hai? Teenon ka sum `6` is sawal ka answer kyun nahi?
 
 :::answer
-`1, 2, 3`, `7`, `none`, `6` se shuru karo. Pehle poocho, phir current number ko map mein daalo. Ulta karoge to current number khud ko dhoondh lega. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `none`, kyunki koi do indexes `7` nahi banate. Teenon ka sum `6` do numbers ka pair nahi hai.
+
+`i = 0`, `1`, need `6`, miss, store. `i = 1`, `2`, need `5`, miss, store. `i = 2`, `3`, need `4`, miss, store. Pairs: `1+2=3`, `1+3=4`, `2+3=5`. `6` teen numbers ka jod hai, sawal do indexes ka hai.
+
+```java Dsa09Q3.java run
+import java.util.HashMap;
+import java.util.Map;
+public class Dsa09Q3 {
+    public static void main(String[] args) {
+        // every pair misses 7, and 6 is three numbers
+        int[] a = {1, 2, 3};
+        int target = 7;
+        Map<Integer, Integer> seen = new HashMap<>();
+        String answer = "none";
+        for (int i = 0; i < a.length; i++) {
+            int need = target - a[i];
+            if (seen.containsKey(need)) answer = seen.get(need) + "," + i;
+            seen.put(a[i], i);
+        }
+        System.out.println(answer);
+        System.out.println(a[0] + a[1] + a[2]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+none
+6
+```
+
+**Time and space:** Scan average `O(n)` time aur teen keys `O(n)` space hain.
+
+**Edges:** Khali array `none`. Ek number `none`. Do numbers ka sum target ho to indexes milte hain, teesra number us pair ko nahi badalta.
 :::
 
 4. `aabbc` ki pehli scan mein `a` ki value `1` se `2` kaise banti hai, aur `getOrDefault` `0` kyun deta hai?
 
 :::answer
-`aabbc`, `a`, `1`, `2` se shuru karo. `count` ek `Map<Character, Integer>` hai. `getOrDefault(c, 0)` missing key pe `0` deta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** pehla `a` missing key se `0 + 1 = 1` banata hai. Doosra `a` purana `1` padh kar `2` likhta hai. `getOrDefault` `0` isliye deta hai kyunki pehli baar key hai hi nahi.
+
+`get` missing pe `null` deta. `null + 1` crash hai. Default `0` pehli ginti ko number bana deta hai. `b` bhi `1` se `2` hota hai. `c` `1` pe rukta hai.
+
+```java Dsa09Q4.java run
+import java.util.HashMap;
+import java.util.Map;
+public class Dsa09Q4 {
+    public static void main(String[] args) {
+        // missing a starts at 0, the second a overwrites 1 with 2
+        String s = "aabbc";
+        Map<Character, Integer> count = new HashMap<>();
+        int first = 0;
+        int second = 0;
+        int seenA = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            int old = count.getOrDefault(c, 0);
+            count.put(c, old + 1);
+            if (c == 'a') {
+                seenA++;
+                if (seenA == 1) first = count.get(c);
+                if (seenA == 2) second = count.get(c);
+            }
+        }
+        System.out.println(first);
+        System.out.println(second);
+        System.out.println(count.getOrDefault('z', 0));
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+0
+```
+
+**Time and space:** Ek scan `O(n)` time hai aur teen keys `O(k)` space hain.
+
+**Edges:** Khali string pe koi put nahi, missing key phir bhi `0`. Ek letter count `1` pe rukta hai. `get` bina default ke `null` dega, usme jodna crash hai.
 :::
 
 5. Doosra loop map ki keys pe kyun nahi chalta? String ke order se pehla unique kaise pakka hota hai?
 
 :::answer
-Sawal ke sample se shuru karo. Doosra loop phir string pe left se chalta hai, map ki keys pe nahi. Index `1` pe phir `a`, count `2`, chhodo. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** doosra loop string pe chalta hai, keys pe nahi. `aabbc` mein pehla count `1` index `4` ka `c` hai.
+
+Indexes `0` aur `1` `a` count `2`. Indexes `2` aur `3` `b` count `2`. Index `4` `c` count `1`, break. Map ki keys ke paas index nahi hota. `ab` pe left scan `a` deta hai. Keys ko ulta sort karke pehla count `1` uthaoge to `b` milta hai, jo pehla nahi hai.
+
+```java Dsa09Q5.java run
+import java.util.HashMap;
+import java.util.Map;
+public class Dsa09Q5 {
+    static char firstInString(String s, Map<Character, Integer> count) {
+        for (int i = 0; i < s.length(); i++) {
+            if (count.get(s.charAt(i)) == 1) return s.charAt(i);
+        }
+        return '?';
+    }
+    public static void main(String[] args) {
+        // string order picks c at index 4; key order can pick the wrong unique
+        String s = "aabbc";
+        Map<Character, Integer> count = new HashMap<>();
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            count.put(c, count.getOrDefault(c, 0) + 1);
+        }
+        int index = -1;
+        for (int i = 0; i < s.length(); i++) {
+            if (count.get(s.charAt(i)) == 1) { index = i; break; }
+        }
+        String ab = "ab";
+        Map<Character, Integer> both = new HashMap<>();
+        both.put('a', 1);
+        both.put('b', 1);
+        char byKeyDesc = 'a' > 'b' ? 'a' : 'b';
+        System.out.println(s.charAt(index));
+        System.out.println(index);
+        System.out.println(firstInString(ab, both));
+        System.out.println(byKeyDesc);
+    }
+}
+```
+
+**Expected output**
+
+```output
+c
+4
+a
+b
+```
+
+**Time and space:** Do scans `O(n)` time hain aur map `O(k)` space hai.
+
+**Edges:** Khali string pe loop kuch nahi chunta. Ek unique letter usi index pe milta hai. Do uniques hon to left wala jeetta hai, chahe key iteration use baad mein dikhaye.
 :::
 
 6. `'?'` output mein kab aata, aur `aabbc` mein woh print kyun nahi hota?
 
 :::answer
-`'?'`, `aabbc` se shuru karo. `count` ek `Map<Character, Integer>` hai. `getOrDefault(c, 0)` missing key pe `0` deta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `'?'` tab aata hai jab koi count `1` na ho. `aabbc` mein `c` mil jaata hai, isliye `?` print nahi hota.
+
+`answer` shuru mein `'?'` hai. `aabb` pe `a` aur `b` dono `2` hain, loop `answer` ko chhuta nahi, print `?`. `aabbc` pe index `4` count `1` hai, `answer` `c` ban kar break ho jaata hai.
+
+```java Dsa09Q6.java run
+import java.util.HashMap;
+import java.util.Map;
+public class Dsa09Q6 {
+    static char first(String s) {
+        Map<Character, Integer> count = new HashMap<>();
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            count.put(c, count.getOrDefault(c, 0) + 1);
+        }
+        char answer = '?';
+        for (int i = 0; i < s.length(); i++) {
+            if (count.get(s.charAt(i)) == 1) {
+                answer = s.charAt(i);
+                break;
+            }
+        }
+        return answer;
+    }
+    public static void main(String[] args) {
+        // aabb never replaces the placeholder, aabbc replaces it with c
+        System.out.println(first("aabb"));
+        System.out.println(first("aabbc"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+?
+c
+```
+
+**Time and space:** Do scans `O(n)` time hain aur map `O(k)` space hai.
+
+**Edges:** Khali string `?` rehti hai. Ek letter usi letter se placeholder hatata hai. Sab repeats hon to `?` hi rehta hai, crash nahi.
 :::
 
 7. Map tez lookup ke badle kaun si extra cheez leta hai, aur use seedha print karna answer ko kyun hila deta hai?
 
 :::answer
-Sawal ke sample se shuru karo. Two sum mein number ko index se kaise yaad rakhte hain, aur partner pehle aa chuka hai ya nahi, yeh kaise poochte hain? Ek string mein har character ki frequency ginne ke baad pehla unique character kaise milta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** map extra entries leta hai. Seedha print order ko hila deta hai, kyunki `HashMap` key order ka wada nahi karta.
+
+`2, 7` wale hit tak sirf `2` store hua hai, ek entry, jawab string `0,1` hai. `1, 2, 3` target `7` pe teen entries rehti hain aur jawab `none` hai. `aabbc` teen counts rakhta hai aur print `c` hai. Map ko `println` karoge to line `0,1` ki jagah `{2=0}` jaisi dump ban sakti hai, aur agle run mein key ka order badal sakta hai.
+
+```java Dsa09Q7.java run
+import java.util.HashMap;
+import java.util.Map;
+public class Dsa09Q7 {
+    public static void main(String[] args) {
+        // print the built answer, not the map
+        int[] a = {2, 7, 11, 15};
+        Map<Integer, Integer> seen = new HashMap<>();
+        String pair = "none";
+        int stored = 0;
+        for (int i = 0; i < a.length; i++) {
+            int need = 9 - a[i];
+            if (seen.containsKey(need)) { pair = seen.get(need) + "," + i; stored = seen.size(); break; }
+            seen.put(a[i], i);
+        }
+        Map<Character, Integer> count = new HashMap<>();
+        String s = "aabbc";
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            count.put(c, count.getOrDefault(c, 0) + 1);
+        }
+        char unique = '?';
+        for (int i = 0; i < s.length(); i++) {
+            if (count.get(s.charAt(i)) == 1) { unique = s.charAt(i); break; }
+        }
+        System.out.println(pair);
+        System.out.println(stored);
+        System.out.println(unique);
+        System.out.println(count.size());
+    }
+}
+```
+
+**Expected output**
+
+```output
+0,1
+1
+c
+3
+```
+
+**Time and space:** Dono scans average `O(n)` time hain. Two sum `O(n)` entries le sakta hai, frequency `O(k)` entries leti hai.
+
+**Edges:** Khali input pe map khali rehta hai aur pair `none` hai. Ek item ek entry ban sakta hai, pair nahi. Duplicate keys nayi entry nahi, purani value overwrite hoti hai.
 :::
 
 ## Assignment

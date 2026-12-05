@@ -260,12 +260,284 @@ Coins `10, 5, 1` se amount `16`: ek `10`, ek `5`, ek `1`, teen coins, leftover `
 Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
 
 1. [Jump Game](https://leetcode.com/problems/jump-game/). Ek max reach `O(n)`. Aakhri index reach ho ya na ho. `0` jump beech mein phansa sakta hai.
+
+:::answer
+**Jawab:** `2, 3, 1, 1, 4` end tak pahunchta hai. `3, 2, 1, 0, 4` beech ke `0` pe atak jaata hai.
+
+Pehle array mein reach `0` se `2`, phir index `1` se `1+3 = 4` ho jaata hai. Last index `4` us reach ke andar hai. Doosre array mein index `3` tak reach `3` hai, wahan jump `0` hai, index `4` reach se bahar padta hai.
+
+```java Dsa18I1.java run
+public class Dsa18I1 {
+    static boolean can(int[] a) {
+        int reach = 0;
+        for (int i = 0; i < a.length; i++) {
+            if (i > reach) return false;
+            reach = Math.max(reach, i + a[i]);
+        }
+        return true;
+    }
+    public static void main(String[] args) {
+        // one running max reach, stop if the index is past it
+        System.out.println(can(new int[]{2, 3, 1, 1, 4}));
+        System.out.println(can(new int[]{3, 2, 1, 0, 4}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+false
+```
+
+**Time and space:** Ek walk `O(n)` time hai aur reach ek number hai, space `O(1)`.
+
+**Edges:** Ek element `0` pe answer true hai, woh khud end hai. Khali array is problem ka input nahi. Beech mein `0` aur reach usse aage na ho to false. Negative jump is statement mein nahi aata.
+:::
+
 2. [Jump Game II](https://leetcode.com/problems/jump-game-ii/). BFS layers jaise `O(n)` jumps. Current end aur farthest.
+
+:::answer
+**Jawab:** `2, 3, 1, 1, 4` pe `2` jumps lagte hain.
+
+Index `0` pe far `2` hai aur end bhi `0` tha, isliye pehli jump ke baad end `2` ho jaata hai. Index `1` far ko `4` kar deta hai. Index `2` end se milta hai, doosri jump, naya end `4`. Last index tak do layers hain.
+
+```java Dsa18I2.java run
+public class Dsa18I2 {
+    static int jumps(int[] a) {
+        int jump = 0, end = 0, far = 0;
+        for (int i = 0; i < a.length - 1; i++) {
+            far = Math.max(far, i + a[i]);
+            if (i == end) {
+                jump++;
+                end = far;
+            }
+        }
+        return jump;
+    }
+    public static void main(String[] args) {
+        // each time i hits the current end, one layer is spent
+        System.out.println(jumps(new int[]{2, 3, 1, 1, 4}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+```
+
+**Time and space:** Ek walk `O(n)` time hai. End aur farthest do numbers hain, space `O(1)`.
+
+**Edges:** Ek element pe loop nahi chalti, jumps `0`. Do elements `1, 0` shape mein ek jump. `0` beech mein ho aur end usse aage na badhe to far atak sakta hai. Negative jump is problem mein nahi.
+:::
+
 3. [Gas Station](https://leetcode.com/problems/gas-station/). Ek walk `O(n)`. Total gas kam ho to `-1`. Start wahan se jahan tank zero se neeche gira.
+
+:::answer
+**Jawab:** start index `3` hai. Total gas kam ho to `-1`.
+
+`1-3`, `2-4`, `3-5` teeno tank ko zero se neeche girate hain, isliye start `1`, phir `2`, phir `3` ho jaata hai. `4-1 = 3` tank ko `3` karta hai. `5-2 = 3` tank ko `6` karta hai. Total `0` hai, start `3` rehta hai. `gas 2` aur `cost 3` pe total `-1` hai, jawab `-1`.
+
+```java Dsa18I3.java run
+public class Dsa18I3 {
+    static int start(int[] gas, int[] cost) {
+        int tank = 0, total = 0, start = 0;
+        for (int i = 0; i < gas.length; i++) {
+            int gain = gas[i] - cost[i];
+            tank += gain;
+            total += gain;
+            if (tank < 0) {
+                start = i + 1;
+                tank = 0;
+            }
+        }
+        return total < 0 ? -1 : start;
+    }
+    public static void main(String[] args) {
+        // restart wherever the running tank drops below zero
+        System.out.println(start(new int[]{1, 2, 3, 4, 5}, new int[]{3, 4, 5, 1, 2}));
+        System.out.println(start(new int[]{2}, new int[]{3}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+-1
+```
+
+**Time and space:** Ek walk `O(n)` time hai aur tank, total, start teen numbers hain, space `O(1)`.
+
+**Edges:** Khali arrays pe loop nahi chalti, total `0`, start `0`, lekin station hai hi nahi. Ek station jahan gas cost ke barabar ho, start `0`. Total negative ho to `-1`. Duplicate station values allowed hain, rule wahi rehta hai.
+:::
+
 4. [Non-overlapping Intervals](https://leetcode.com/problems/non-overlapping-intervals/). End se sort `O(n log n)`, phir activity jaisa walk. Hatane ki ginti.
+
+:::answer
+**Jawab:** ek interval hatana padta hai. Woh `[1, 3]` hai.
+
+End se sort: `[1,2]`, `[2,3]`, `[1,3]`, `[3,4]`. Pehla end `2`. `[2,3]` ka start `2` barabar hai, rakho, end `3`. `[1,3]` ka start `1` us `3` se pehle hai, hatao. `[3,4]` ka start `3` barabar hai, rakho. Hatane ki ginti `1`.
+
+```java Dsa18I4.java run
+import java.util.Arrays;
+public class Dsa18I4 {
+    public static void main(String[] args) {
+        // sort by end, then drop a start that lands before that end
+        int[][] a = {{1, 2}, {2, 3}, {3, 4}, {1, 3}};
+        Arrays.sort(a, (x, y) -> Integer.compare(x[1], y[1]));
+        int end = a[0][1];
+        int remove = 0;
+        for (int i = 1; i < a.length; i++) {
+            if (a[i][0] < end) remove++;
+            else end = a[i][1];
+        }
+        System.out.println(remove);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+```
+
+**Time and space:** Sort `O(n log n)` time hai. Walk `O(n)` hai. Extra space `O(1)` hai, sort ka space alag.
+
+**Edges:** Khali list pe hatane ko `0` rakho, `a[0]` mat padhna. Ek interval pe `0`. Back to back `[1,2]` aur `[2,3]` overlap nahi, `start < end` strict hai. Duplicate same interval doosra hataata hai.
+:::
+
 5. [Partition Labels](https://leetcode.com/problems/partition-labels/). Last index of each letter `O(n)`. Cut jab window us last tak pahunch jaaye.
+
+:::answer
+**Jawab:** tukde `9`, `7`, aur `8` hain.
+
+`a` ka last index `8` hai, `b` ka `5`, lekin window `8` tak khinchti hai. Index `8` pe cut, lambai `9`, string `ababcbaca`. Agla last `e` aur `g` aur `d` ko `15` tak le jaata hai, lambai `7`. Bacha hua `hijhklij` lambai `8`.
+
+```java Dsa18I5.java run
+public class Dsa18I5 {
+    public static void main(String[] args) {
+        // cut when the scan reaches the farthest last index in the window
+        String s = "ababcbacadefegdehijhklij";
+        int[] last = new int[26];
+        for (int i = 0; i < s.length(); i++) last[s.charAt(i) - 'a'] = i;
+        int start = 0, end = 0;
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < s.length(); i++) {
+            end = Math.max(end, last[s.charAt(i) - 'a']);
+            if (i == end) {
+                if (out.length() > 0) out.append(' ');
+                out.append(i - start + 1);
+                start = i + 1;
+            }
+        }
+        System.out.println(out);
+    }
+}
+```
+
+**Expected output**
+
+```output
+9 7 8
+```
+
+**Time and space:** Last index aur ek walk `O(n)` time hain. `26` slots `O(1)` space hain.
+
+**Edges:** Khali string pe koi tukda nahi. Ek letter ki lambai `1`. Saare same letters ek tukda, lambai `n`. Do alag letters pe do tukde `1 1` ho sakte hain.
+:::
+
 6. [Hand of Straights](https://leetcode.com/problems/hand-of-straights/). Sort ya map. Group size `k`. Bachi hui card false.
+
+:::answer
+**Jawab:** `1,2,3,6,2,3,4,7,8` group size `3` pe true hai. `1,2,3,4` size `3` pe false hai.
+
+Nau cards teen groups banate hain: `1,2,3`, phir bacha `2,3,4`, phir `6,7,8`. Chaar cards `3` se divide nahi hote, `4 % 3 = 1`, ek card bachta hai, false.
+
+```java Dsa18I6.java run
+import java.util.TreeMap;
+public class Dsa18I6 {
+    static boolean hand(int[] cards, int k) {
+        if (cards.length % k != 0) return false;
+        TreeMap<Integer, Integer> map = new TreeMap<>();
+        for (int x : cards) map.merge(x, 1, Integer::sum);
+        while (!map.isEmpty()) {
+            int start = map.firstKey();
+            for (int i = 0; i < k; i++) {
+                int v = start + i;
+                Integer has = map.get(v);
+                if (has == null) return false;
+                if (has == 1) map.remove(v);
+                else map.put(v, has - 1);
+            }
+        }
+        return true;
+    }
+    public static void main(String[] args) {
+        // every group must be k consecutive values
+        System.out.println(hand(new int[]{1, 2, 3, 6, 2, 3, 4, 7, 8}, 3));
+        System.out.println(hand(new int[]{1, 2, 3, 4}, 3));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+false
+```
+
+**Time and space:** Map `O(n log n)` time hai kyunki har card ek baar insert hota hai. Space `O(n)` hai.
+
+**Edges:** Khali hand aur `k > 0` pe true, koi card bacha nahi. `k = 1` pe har card akela group hai, true. `k` length se bada ho to false. Duplicate values group ke andar consecutive chain tod sakte hain agar count kam pad jaaye.
+:::
+
 7. [Assign Cookies](https://leetcode.com/problems/assign-cookies/). Dono sort `O(n log n)`, phir do pointers. Sabse chhota bachcha jo satisfy ho.
+
+:::answer
+**Jawab:** `1` bachcha satisfy hota hai. Khali cookie pe `0`.
+
+Bachche `1, 2, 3`. Cookies `1, 1`. Pehli cookie `1` pehle bachche `1` ko milti hai. Doosri cookie `1` doosre bachche `2` se chhoti hai, isliye cookie aage badhti hai aur bachcha nahi. Cookies khatam. Count `1`. Khali cookie array pe loop nahi chalti, count `0`.
+
+```java Dsa18I7.java run
+import java.util.Arrays;
+public class Dsa18I7 {
+    static int content(int[] child, int[] cookie) {
+        Arrays.sort(child);
+        Arrays.sort(cookie);
+        int i = 0, j = 0;
+        while (i < child.length && j < cookie.length) {
+            if (cookie[j] >= child[i]) i++;
+            j++;
+        }
+        return i;
+    }
+    public static void main(String[] args) {
+        // give the smallest fitting cookie to the smallest child
+        System.out.println(content(new int[]{1, 2, 3}, new int[]{1, 1}));
+        System.out.println(content(new int[]{1, 2}, new int[]{}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+0
+```
+
+**Time and space:** Dono sort `O(n log n)` time hain. Do pointers `O(n)` hain. Extra space `O(1)` hai.
+
+**Edges:** Khali bachche pe `0`. Ek cookie exactly barabar ho to woh bachcha mil jaata hai. Cookie negative ho to koi positive greed satisfy nahi hoti. Duplicate cookies chhote bachchon ko ek ek karke mil sakti hain.
+:::
+
 ## Summary
 
 - **1. A local rule.** Greedy mein aap poore future ko ek saath try nahi karte.
@@ -278,43 +550,242 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 1. `(2,4)` skip kyun hoti hai jab `(3,5)` chun li jaati hai?
 
 :::answer
-`(2,4)`, `(3,5)` se shuru karo. Kaun si teen chuni, woh aap trace se jaante ho. Agar output `4` aaye, to overlap check hatt gaya hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `(2,4)` skip hoti hai kyunki start `2` end `3` se pehle hai. `(3,5)` chunti hai kyunki `3 >= 3`.
+
+Pehli meeting `(1,3)` le chuke hain, end `3` hai. `(2,4)` us meeting ke andar shuru hoti hai, `2 >= 3` false. `(3,5)` usi minute pe shuru hoti hai, `3 >= 3` true, count badhta hai aur naya end `5` ho jaata hai.
+
+```java Dsa18Q1.java run
+public class Dsa18Q1 {
+    public static void main(String[] args) {
+        // (2,4) starts before end 3; (3,5) starts on that end
+        int end = 3;
+        int startSkip = 2;
+        int startTake = 3;
+        System.out.println(startSkip >= end);
+        System.out.println(startTake >= end);
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+true
+```
+
+**Time and space:** Ek comparison `O(1)` time aur `O(1)` space hai. Poori sorted walk `O(n)` hai.
+
+**Edges:** Khali list pe pehli meeting hai hi nahi. Ek meeting pe skip ka sawal nahi. Start negative ho to woh end `3` se pehle hi padegi. Do meetings same start `2` hon to dono skip hoti hain jab tak end `3` hai.
 :::
 
 2. `count` shuru mein `0` kyun nahi hai?
 
 :::answer
-`count`, `0` se shuru karo. Pehli meeting seedha chun li gayi hai, loop se pehle. `end` uski finish hai, `a[0][1]`, matlab `3`. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `count` `1` se shuru hota hai kyunki `(1,3)` loop se pehle chun li gayi hai. Uska end `3` hai.
+
+`0` se shuru karoge to pehli meeting ka hisaab gayab ho jaayega aur aakhri print `3` ki jagah `2` ban sakta hai. Loop index `1` se chalti hai, isliye seed `1` hi pehli choice hai.
+
+```java Dsa18Q2.java run
+public class Dsa18Q2 {
+    public static void main(String[] args) {
+        // the first meeting is taken before the loop, so count starts at 1
+        int[][] a = {{1, 3}, {2, 4}, {3, 5}, {5, 7}};
+        int count = 1;
+        int end = a[0][1];
+        System.out.println(count);
+        System.out.println(end);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+3
+```
+
+**Time and space:** Seed `O(1)` time aur `O(1)` space hai.
+
+**Edges:** Khali array pe `a[0]` girta hai, is sample ka case nahi. Ek meeting pe count `1` rehta hai, loop ek baar bhi nahi chalti. Negative end ho to agli meeting ka `>=` us negative se compare hoga. Duplicate pehli meeting do baar count nahi hoti.
 :::
 
 3. `>=` ki jagah `>` karoge to kaun si meetings girengi?
 
 :::answer
-`>=`, `>` se shuru karo. Safe ko mehsoos karne ka chhota tareeka yeh hai. Activities mein agar aap koi aur pehli meeting choose karo jo baad mein khatam hoti hai, to room baad mein khali hoga. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `(3,5)` girti hai. Count `3` se `2` ho jaata hai.
+
+`>` pe `(2,4)` pehle jaisi skip rehti hai, start `2` end `3` se chhota hai. `(3,5)` ka start `3` end `3` ke barabar hai, `3 > 3` false, yeh nayi meeting girti hai. End `3` hi rehta hai. `(5,7)` ka start `5` us `3` se bada hai, woh phir bhi chun li jaati hai. Count `2`.
+
+```java Dsa18Q3.java run
+public class Dsa18Q3 {
+    public static void main(String[] args) {
+        // strict > rejects the meeting that starts exactly at the end
+        int[][] a = {{1, 3}, {2, 4}, {3, 5}, {5, 7}};
+        int count = 1;
+        int end = a[0][1];
+        String fell = "";
+        for (int i = 1; i < a.length; i++) {
+            if (a[i][0] > end) {
+                count++;
+                end = a[i][1];
+            } else if (a[i][0] == end) {
+                fell = a[i][0] + "," + a[i][1];
+            }
+        }
+        System.out.println(fell);
+        System.out.println(count);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3,5
+2
+```
+
+**Time and space:** Walk `O(n)` time aur `O(1)` space hai.
+
+**Edges:** Koi meeting end ke barabar na ho to `>` aur `>=` same count dete hain. Ek meeting pe koi girti nahi. Khali list pe `a[0]` girta hai. Negative start `>` test mein bhi skip rehti hai.
 :::
 
 4. File activities ko sort kyun nahi karti? Array ka order kya maan ke chalti hai?
 
 :::answer
-Sawal ke sample se shuru karo. File ka array yeh hai: `{1, 3}`, `{2, 4}`, `{3, 5}`, `{5, 7}`. Agar aap pairs ko bigad kar daaloge, loop galat pehli meeting utha lega, kyunki woh index `0` ko hi sabse pehle khatam hone wali maanti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** file sort nahi karti. Woh maan ke chalti hai ki ends pehle se `3, 4, 5, 7` hain.
+
+Array `{{1,3},{2,4},{3,5},{5,7}}` hai. Loop index `0` ko sabse jaldi khatam hone wali maanti hai. Ends badhte hue hain, isliye yahi order safe hai. Pairs bigad doge to pehli choice galat meeting ho sakti hai.
+
+```java Dsa18Q4.java run
+public class Dsa18Q4 {
+    public static void main(String[] args) {
+        // the file trusts index 0 as the earliest finish
+        int[][] a = {{1, 3}, {2, 4}, {3, 5}, {5, 7}};
+        for (int[] row : a) System.out.println(row[1]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+4
+5
+7
+```
+
+**Time and space:** Ends padhna `O(n)` time aur `O(1)` extra space hai. Sort alag se `O(n log n)` hota.
+
+**Edges:** Khali array pe koi end nahi. Ek pair pe wahi uska end maan lo. Negative end pehle aa jaye to bina sort ke woh pehli choice nahi banegi. Duplicate end `3, 3` pe file order ko hi pehla maanti hai.
 :::
 
 5. `16` pe `10`, `5`, `1` kitni baar lagte hain? Division ki teen steps likho.
 
 :::answer
-`16`, `10`, `5`, `1` se shuru karo. Coins `10, 5, 1` se amount `16`: ek `10`, ek `5`, ek `1`, teen coins, leftover `0`. Denominations sorted hon to har coin ek baar amount se divide hota hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `10` ek baar, `5` ek baar, `1` ek baar. Steps `16/10`, `6/5`, `1/1` hain.
+
+`16 / 10 = 1`, bacha `6`. `6 / 5 = 1`, bacha `1`. `1 / 1 = 1`, bacha `0`. Teen coins `10 + 5 + 1` hain.
+
+```java Dsa18Q5.java run
+public class Dsa18Q5 {
+    public static void main(String[] args) {
+        // integer division, then the remainder becomes the next amount
+        int[] coins = {10, 5, 1};
+        int amount = 16;
+        for (int coin : coins) {
+            System.out.println((amount / coin) + " " + (amount % coin));
+            amount %= coin;
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 6
+1 1
+1 0
+```
+
+**Time and space:** Teen fixed coins pe `O(1)` time aur `O(1)` space hai.
+
+**Edges:** Amount `0` pe teeno counts `0` aur leftover `0`. Ek coin `1` ho to count amount jitna hai. Negative amount is loop ka case nahi. Duplicate `10` do baar likh doge to doosri `10` leftover pe `0` degi.
 :::
 
 6. Amount `23` pe `5` wala coin zero baar kyun lagta hai?
 
 :::answer
-`23`, `5` se shuru karo. Beech ka coin zero baar bhi lag sakta hai. `3 / 5 = 0`, `used` nahi badalta, leftover `3` rehta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `5` zero baar lagta hai kyunki do `10` ke baad bacha `3` hai, aur `3 / 5 = 0`.
+
+`23 / 10 = 2`, leftover `3`. `3 / 5 = 0`, used nahi badalta, leftover `3` rehta hai. `3 / 1 = 3`. Total coins `2 + 0 + 3 = 5`. Alag `if` ki zaroorat nahi, division ka `0` hi skip hai.
+
+```java Dsa18Q6.java run
+public class Dsa18Q6 {
+    public static void main(String[] args) {
+        // 3 is smaller than 5, so the middle division is zero
+        int[] coins = {10, 5, 1};
+        int amount = 23;
+        for (int coin : coins) {
+            System.out.println(amount / coin);
+            amount %= coin;
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+0
+3
+```
+
+**Time and space:** Teen coins `O(1)` time aur `O(1)` space hain.
+
+**Edges:** Amount `5` pe `5` ek baar lagta hai. Amount `0` pe `5` phir zero. Ek coin list mein `5` na ho to yeh step aata hi nahi. Negative amount division ka sign ulat sakta hai, yeh sample non-negative hai.
 :::
 
 7. Coins `4`, `3`, `1` aur amount `6` pe largest-first teen coins kyun ginta hai, jab do `3` kaafi hain?
 
 :::answer
-`4`, `3`, `1`, `6` se shuru karo. Sabse bada pehle: ek `4`, bacha `2`, phir do `1`. Do `3` milkar `6` ko do coins mein bana dete hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** largest-first `3` coins ginta hai: ek `4` aur do `1`. Do `3` se kaam `2` coins mein ho jaata hai.
+
+`6 / 4 = 1`, bacha `2`. `2 / 3 = 0`. `2 / 1 = 2`. Total `3`. `4` do `3` ka multiple nahi hai, isliye pehli choice wapas nahi khulti aur behtar `3+3` chhoot jaata hai.
+
+```java Dsa18Q7.java run
+public class Dsa18Q7 {
+    static int greedy(int[] coins, int amount) {
+        int used = 0;
+        for (int coin : coins) {
+            used += amount / coin;
+            amount %= coin;
+        }
+        return used;
+    }
+    public static void main(String[] args) {
+        // 4 then two 1s is 3 coins; two 3s is the better 2
+        System.out.println(greedy(new int[]{4, 3, 1}, 6));
+        System.out.println(6 / 3);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+2
+```
+
+**Time and space:** Coin list jitna time, yahan `O(1)`, space `O(1)`.
+
+**Edges:** Amount `0` pe count `0`. Sirf coin `1` ho to count `6`. Negative coin is division ko tod sakti hai. Duplicate `3, 3, 1` pe pehli `3` do baar lagti hai aur doosri `3` zero, count `2` ban jaata hai.
 :::
 
 ## Assignment

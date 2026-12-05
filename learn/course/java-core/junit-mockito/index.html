@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 27 of 27</p>
       <p class="lede">A pure function, JUnit assertions, and a Mockito fake of a notifier.</p>
       <ul class="meta">
-        <li>19 min read</li>
+        <li>27 min read</li>
         <li><a class="tag" href="../../../search/?tag=junit">junit</a> <a class="tag" href="../../../search/?tag=mockito">mockito</a> <a class="tag" href="../../../search/?tag=testing">testing</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-why-tests">1. Why tests</a><ol><li><a href="#hi-11-a-check-you-can-rerun">1.1 A check you can rerun</a></li><li><a href="#hi-12-test-the-behaviour-not-the-private-lines">1.2 Test the behaviour not the private lines</a></li></ol></li><li><a href="#hi-2-junit-5">2. JUnit 5</a><ol><li><a href="#hi-21-test-and-assertequals">2.1 @Test and assertEquals</a></li><li><a href="#hi-22-assertthrows">2.2 assertThrows</a></li></ol></li><li><a href="#hi-3-mockito">3. Mockito</a><ol><li><a href="#hi-31-a-fake-collaborator">3.1 A fake collaborator</a></li><li><a href="#hi-32-when-and-verify">3.2 when and verify</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -206,19 +206,255 @@
 <ul><li><strong>1. Why tests.</strong> Ek baar <code>main</code> chala kar <code>100</code> dekh lena ek experiment hai.</li><li><strong>2. JUnit 5.</strong> JUnit 5 woh library hai jo test methods dhundhti hai aur unhe chalati hai.</li><li><strong>3. Mockito.</strong> Use ek <code>Notifier</code> chahiye jo message le jaaye.</li><li>test behaviour pakadta hai. <code>assertEquals</code> mein pehle expected, phir actual. <code>assertThrows</code> exception ka type pakadta hai. Void fake pe <code>thenReturn</code> nahi hota. <code>verify</code> batata hai ki <code>send(&quot;saved&quot;)</code> hua. JUnit aur Mockito ke samples is page pe chalte nahi. Unhe Maven ki test dependency chahiye.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li><code>PriceCalculator</code> ki <code>main</code> <code>100</code> aur <code>0</code> kyun print karti hai, exception kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>PriceCalculator</code>, <code>main</code>, <code>100</code>, <code>0</code> se shuru karo. Network, database, aur aaj ki date test ko dheela aur jhootha bana dete hain. Price aur quantity do, result bahar aata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>PriceCalculator</code> ki <code>main</code> <code>100</code> aur <code>0</code> isliye print karti hai kyunki <code>total(25, 4)</code> <code>25 * 4</code> hai aur <code>total(10, 0)</code> <code>10 * 0</code> hai. Dono quantity negative nahi, isliye <code>qty &lt; 0</code> wali branch throw nahi karti aur stack trace nahi aata.</p>
+<p><code>total</code> legal quantity pe <code>int</code> deta hai. <code>IllegalArgumentException</code> tab hi aata hai jab <code>qty</code> 0 se neeche ho. <code>main</code> usi side pe rehti hai jo legal hai.</p>
+<p><code>total(25, 4)</code> <code>4 &lt; 0</code> check karta hai, jo false hai, multiply karta hai, pehli line <code>100</code>. <code>total(10, 0)</code> <code>0 &lt; 0</code> check karta hai, jo false hai, multiply karta hai, doosri line <code>0</code>. Zero allowed hai. Message <code>&quot;qty&quot;</code> is path pe banta hi nahi.</p>
+<figure class="code"><figcaption><span>PriceMainAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PriceMainAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> total(<span class="tok-k">int</span> price, <span class="tok-k">int</span> qty) {
+        <span class="tok-k">if</span> (qty &lt; <span class="tok-n">0</span>) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;qty&quot;</span>);
+        }
+        <span class="tok-k">return</span> price * qty;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Both quantities are allowed, so main prints products and does not throw</span>
+        System.out.println(total(<span class="tok-n">25</span>, <span class="tok-n">4</span>));
+        System.out.println(total(<span class="tok-n">10</span>, <span class="tok-n">0</span>));
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>100
+0</code></pre></figure>
+<p><strong>Edges:</strong> Ek item, <code>total(25, 1)</code>, <code>25</code> likhega. Khaali bill zero quantity hai, exception nahi, <code>0</code>. <code>int</code> quantity <code>null</code> nahi ho sakti. Had <code>qty &lt; 0</code> hai, aur <code>main</code> use paar nahi karti.</p></div></details>
 <ol start="2"><li>Zero quantity aur negative quantity ka iraada alag kaise hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. Negative quantity alag iraada hai: woh number nahi, galti hai. <code>IllegalArgumentException</code> ka message <code>&quot;qty&quot;</code> hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Zero quantity ka iraada &quot;kuch bill mat karo&quot; hai, result number 0 hai. Negative quantity ka iraada &quot;yeh call galat hai&quot; hai, result <code>IllegalArgumentException</code> hai jiska message <code>qty</code> hai. Dono iraade ek <code>if</code> mein nahi milne chahiye, warna legal khaali bill error ban jaayega.</p>
+<p>Jo check dono iraadon ko ek method mein band kare, woh chhupa deta hai kaun sa rule toota. Zero product hai. Negative rejection hai.</p>
+<p><code>total(10, 0)</code> 0 deta hai, pehli line wahi hai. <code>total(25, -1)</code> <code>qty &lt; 0</code> mein jaata hai aur throw karta hai. Catch <code>IllegalArgumentException</code> likhta hai, phir <code>qty</code>. <code>no-throw</code> print nahi hota. Zero guard mein gaya hi nahi. Negative product return nahi karta.</p>
+<figure class="code"><figcaption><span>QtyIntentAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> QtyIntentAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> total(<span class="tok-k">int</span> price, <span class="tok-k">int</span> qty) {
+        <span class="tok-k">if</span> (qty &lt; <span class="tok-n">0</span>) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;qty&quot;</span>);
+        }
+        <span class="tok-k">return</span> price * qty;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        System.out.println(total(<span class="tok-n">10</span>, <span class="tok-n">0</span>));
+        <span class="tok-k">try</span> {
+            total(<span class="tok-n">25</span>, -<span class="tok-n">1</span>);
+            System.out.println(<span class="tok-s">&quot;no-throw&quot;</span>);
+        } <span class="tok-k">catch</span> (IllegalArgumentException ex) {
+            <span class="tok-c">// Negative qty is rejected. Zero qty is a real bill of nothing.</span>
+            System.out.println(ex.getClass().getSimpleName());
+            System.out.println(ex.getMessage());
+        }
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
+IllegalArgumentException
+qty</code></pre></figure>
+<p>Agli fence wahi alag iraada do tests ki shakal mein hai. Yeh yahan nahi chalti. Is page ka compiler plain Java chalata hai, JUnit test dependency hai.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertEquals;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertThrows;
+
+<span class="tok-k">class</span> QtyIntentSnippet {
+    <span class="tok-a">@org</span>.junit.jupiter.api.Test
+    <span class="tok-k">void</span> zeroIsANumber() {
+        assertEquals(<span class="tok-n">0</span>, PriceCalculator.total(<span class="tok-n">10</span>, <span class="tok-n">0</span>));
+    }
+
+    <span class="tok-a">@org</span>.junit.jupiter.api.Test
+    <span class="tok-k">void</span> negativeIsRejected() {
+        assertThrows(IllegalArgumentException.<span class="tok-k">class</span>, () -&gt; PriceCalculator.total(<span class="tok-n">25</span>, -<span class="tok-n">1</span>));
+    }
+}</code></pre></figure>
+<p><strong>Edges:</strong> Ek ordinary item product rehta hai. Zero khaali quantity hai aur 0 rehta hai. <code>int</code> <code>null</code> nahi hota. Had <code>qty &lt; 0</code> hai. Zero ko usi branch mein daal doge to legal bill exception ban jaayega.</p></div></details>
 <ol start="3"><li>Test private line ki jagah behaviour ko kyun pakadta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. Test behaviour ko kyun pakadta hai, private line ko kyun nahi? JUnit ka <code>@Test</code>, <code>assertEquals</code>, aur <code>assertThrows</code> kya kehte hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Test behaviour ko pakadta hai, kyunki behaviour woh hai jo caller dekh sake: 25 guna 4 barabar 100. Private line yeh hai ki yeh version wahan kaise pahuncha. Line pakad loge to loop se multiply pe safai test ko laal kar degi, bill sahi rehte hue.</p>
+<p>Contract dikhta hua result hai. Private formula use poora karne ka ek tareeka hai. Caller aur test contract baantte hain, formula nahi.</p>
+<p><code>byMultiply(25, 4)</code> <code>25 * 4</code> hai aur <code>100</code> likhta hai. <code>byAdd(25, 4)</code> 25 ko chaar baar jodta hai aur <code>100</code> likhta hai. Formula alag hain. Dikhta result nahi. <code>byMultiply(10, 0)</code> <code>0</code> likhta hai. <code>byAdd(10, 1)</code> <code>10</code> likhta hai. 100 wala test dono formula pe green rehta hai. Jo test loop ki ginti pakde, woh <code>byMultiply</code> pe fail hoga, bill ke bina badle.</p>
+<figure class="code"><figcaption><span>BehaviourHoldAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BehaviourHoldAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> byMultiply(<span class="tok-k">int</span> price, <span class="tok-k">int</span> qty) {
+        <span class="tok-k">return</span> price * qty;
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">int</span> byAdd(<span class="tok-k">int</span> price, <span class="tok-k">int</span> qty) {
+        <span class="tok-k">int</span> sum = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; qty; i++) {
+            sum = sum + price;
+        }
+        <span class="tok-k">return</span> sum;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Two private formulas, one visible result</span>
+        System.out.println(byMultiply(<span class="tok-n">25</span>, <span class="tok-n">4</span>));
+        System.out.println(byAdd(<span class="tok-n">25</span>, <span class="tok-n">4</span>));
+        System.out.println(byMultiply(<span class="tok-n">10</span>, <span class="tok-n">0</span>));
+        System.out.println(byAdd(<span class="tok-n">10</span>, <span class="tok-n">1</span>));
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>100
+100
+0
+10</code></pre></figure>
+<p>Agli fence 100 ko pakadti hai, loop ka zikr nahi karti. Yeh yahan nahi chalti.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertEquals;
+
+<span class="tok-k">class</span> BehaviourSnippet {
+    <span class="tok-a">@org</span>.junit.jupiter.api.Test
+    <span class="tok-k">void</span> priceTimesQty() {
+        <span class="tok-c">// Lock the result, not the private formula</span>
+        assertEquals(<span class="tok-n">100</span>, PriceCalculator.total(<span class="tok-n">25</span>, <span class="tok-n">4</span>));
+    }
+}</code></pre></figure>
+<p><strong>Edges:</strong> Zero quantity contract ka hissa hai aur dono formula 0 dete hain. Ek item price deta hai, isliye <code>byAdd(10, 1)</code> <code>10</code> likhta hai. Is method ka koi <code>null</code> collaborator nahi. Had private helper ki line count assert karna hai: agla rename sahi result ko toota dikha dega.</p></div></details>
 <ol start="4"><li><code>assertEquals</code> ke pehle argument ko expected kyun kehte hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>assertEquals</code> se shuru karo. Test behaviour ko kyun pakadta hai, private line ko kyun nahi? JUnit ka <code>@Test</code>, <code>assertEquals</code>, aur <code>assertThrows</code> kya kehte hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>assertEquals</code> ke pehle argument ko expected isliye kehte hain kyunki woh value hai jo aap chahte the. Doosra argument actual hai, jo code ne diya. Failure ka text expected versus actual likha jaata hai. Numbers ulta kar do to woh sentence galat side ko dosh dega.</p>
+<p>Runner positions use karta hai. Naam <code>expected</code> aur <code>actual</code> tabhi padhne mein madad karte hain jab order wahi rahe.</p>
+<p><code>expected</code> 100 hai. <code>actual</code> <code>25 * 4</code> hai, woh bhi 100. Lines <code>100</code>, <code>100</code>, aur <code>true</code>. <code>wrong</code> 99 hai. <code>expected == wrong</code> <code>false</code> likhta hai. JUnit failure mein wahi positions message ban jaati hain: 100 chahiye tha, 99 mila. Ulta likhoge to asli bug aise bayaan hoga jaise code ne woh number diya ho jo aap chahte the.</p>
+<figure class="code"><figcaption><span>ExpectedFirstAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ExpectedFirstAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-k">int</span> expected = <span class="tok-n">100</span>;
+        <span class="tok-k">int</span> actual = <span class="tok-n">25</span> * <span class="tok-n">4</span>;
+        <span class="tok-c">// The wanted value is named first so a failure can say expected versus actual</span>
+        System.out.println(expected);
+        System.out.println(actual);
+        System.out.println(expected == actual);
+        <span class="tok-k">int</span> wrong = <span class="tok-n">99</span>;
+        System.out.println(expected == wrong);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>100
+100
+true
+false</code></pre></figure>
+<p>Agli fence 100 ko pehle slot mein rakhti hai. Yeh yahan nahi chalti.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertEquals;
+
+<span class="tok-k">class</span> ExpectedFirstSnippet {
+    <span class="tok-a">@org</span>.junit.jupiter.api.Test
+    <span class="tok-k">void</span> wantedThenActual() {
+        assertEquals(<span class="tok-n">100</span>, PriceCalculator.total(<span class="tok-n">25</span>, <span class="tok-n">4</span>));
+    }
+}</code></pre></figure>
+<p><strong>Edges:</strong> Barabar values pass hoti hain, chahe wanted 0 ho aur actual 0. Ek hatka hua actual 99 fail karta hai. Do <code>null</code> references alag overload use karte hain, yeh <code>int</code> wala case nahi. Had arguments ko ulta karna hai: test asli bug pe fail ho sakta hai aur use ulta bayaan kar sakta hai.</p></div></details>
 <ol start="5"><li><code>assertThrows</code> tab fail kab hota hai jab function koi number de de?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>assertThrows</code> se shuru karo. Agar function exception na phenke aur koi number de de, to test laal hota hai. Agar koi doosri exception aaye, jaise <code>NullPointerException</code>, to test laal hota hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>assertThrows</code> tab fail hota hai jab function koi number de de, kyunki assertion tabhi pass hoti hai jab lambda diye hue type ko throw kare. Normal return ka matlab woh exception hui hi nahi, test laal ho jaata hai.</p>
+<p><code>assertThrows(type, lambda)</code> lambda chalata hai, exception pakadta hai, aur type milata hai. Exception na ho to failure. Doosra exception type bhi failure hai.</p>
+<p><code>total(25, 4)</code> 100 deta hai. Lines <code>100</code> aur <code>returned-number</code>. <code>total(10, 0)</code> 0 deta hai, woh bhi return hai, isliye zero ke gird <code>assertThrows</code> bhi isi tarah fail hoga. Negative call hi <code>IllegalArgumentException</code> phenkti hai. Kisi aur bug se <code>NullPointerException</code> aaye to woh assertion khush nahi hogi jo <code>IllegalArgumentException</code> maangti ho.</p>
+<figure class="code"><figcaption><span>ThrowsFailAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ThrowsFailAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> total(<span class="tok-k">int</span> price, <span class="tok-k">int</span> qty) {
+        <span class="tok-k">if</span> (qty &lt; <span class="tok-n">0</span>) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;qty&quot;</span>);
+        }
+        <span class="tok-k">return</span> price * qty;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-k">int</span> value = total(<span class="tok-n">25</span>, <span class="tok-n">4</span>);
+        <span class="tok-c">// A returned number means the exception never happened</span>
+        System.out.println(value);
+        System.out.println(<span class="tok-s">&quot;returned-number&quot;</span>);
+        System.out.println(total(<span class="tok-n">10</span>, <span class="tok-n">0</span>));
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>100
+returned-number
+0</code></pre></figure>
+<p>Agli fence woh assertion hai jo laal hoti hai, kyunki call 100 deti hai. Yeh yahan nahi chalti.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertThrows;
+
+<span class="tok-k">class</span> ThrowsFailSnippet {
+    <span class="tok-a">@org</span>.junit.jupiter.api.Test
+    <span class="tok-k">void</span> returnIsNotAThrow() {
+        <span class="tok-c">// Fails on purpose: total(25, 4) returns 100</span>
+        assertThrows(IllegalArgumentException.<span class="tok-k">class</span>, () -&gt; PriceCalculator.total(<span class="tok-n">25</span>, <span class="tok-n">4</span>));
+    }
+}</code></pre></figure>
+<p><strong>Edges:</strong> Jo throw milta hai, <code>total(25, -1)</code>, wahi pass wala case hai. Return hua 0 khaali quantity hai aur <code>assertThrows</code> ko phir bhi fail karta hai. <code>null</code> lambda test nahi hai. Had doosra exception type hai: kuch throw hua, test phir bhi fail, kyunki type nahi milta.</p></div></details>
 <ol start="6"><li><code>ConsoleNotifier</code> aur <code>Mockito.mock</code> dono <code>Notifier</code> hain. Test print ki jagah fake kyun chunta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>ConsoleNotifier</code>, <code>Mockito.mock</code>, <code>Notifier</code> se shuru karo. Test mein aap doosri implementation de sakte ho. Haath se bhi fake likh sakte ho: ek class jo last message ek field mein rakh le. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Test print ki jagah fake isliye chunta hai kyunki fake message wahan rakhta hai jahan assertion use padh sake. Console print side effect hai, insaan padh sakta hai, baad ki assertion screen kuredhe bina use nahi dekh sakti. <code>ConsoleNotifier</code> aur <code>Mockito.mock</code> dono <code>Notifier</code> ho sakte hain, isliye test ke neeche wale code ko farak nahi padta uske haath mein kaun sa object hai.</p>
+<p>Fake test double hai, wahi interface, aur woh facts rakhta hai jo test check karega. <code>Mockito.mock</code> woh double banata hai. Haath se likha recorder wahi chhota kaam karta hai.</p>
+<p><code>RecordingNotifier.send</code> <code>last</code> store karta hai, print nahi karta. <code>send(&quot;saved&quot;)</code> <code>last</code> set karta hai. Lines <code>saved</code> aur <code>console-lines:0</code>. Console notifier <code>saved</code> screen pe likh deta aur equality check ke paas padhne ko kuch nahi chhodta.</p>
+<figure class="code"><figcaption><span>FakeNotifierAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> FakeNotifierAnswer {
+    <span class="tok-k">interface</span> Notifier {
+        <span class="tok-k">void</span> send(String message);
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">final</span> <span class="tok-k">class</span> RecordingNotifier <span class="tok-k">implements</span> Notifier {
+        String last;
+
+        <span class="tok-k">public</span> <span class="tok-k">void</span> send(String message) {
+            last = message;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        RecordingNotifier fake = <span class="tok-k">new</span> RecordingNotifier();
+        <span class="tok-c">// The fake stores the message. It does not print it.</span>
+        fake.send(<span class="tok-s">&quot;saved&quot;</span>);
+        System.out.println(fake.last);
+        System.out.println(<span class="tok-s">&quot;console-lines:0&quot;</span>);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>saved
+console-lines:0</code></pre></figure>
+<p>Agli fence usi fake ki Mockito shakal hai. Yeh yahan nahi chalti. Mockito test dependency hai, JUnit ki tarah.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> org.mockito.Mockito.mock;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.mockito.Mockito.verify;
+
+<span class="tok-k">class</span> FakeNotifierSnippet {
+    <span class="tok-a">@org</span>.junit.jupiter.api.Test
+    <span class="tok-k">void</span> fakeRecordsTheSend() {
+        Notifier notifier = mock(Notifier.<span class="tok-k">class</span>);
+        notifier.send(<span class="tok-s">&quot;saved&quot;</span>);
+        verify(notifier).send(<span class="tok-s">&quot;saved&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Edges:</strong> Koi <code>send</code> na ho to <code>last</code> <code>null</code> rehta hai, khaali case. Ek <code>send</code> ek string rakhta hai. Doosra <code>send</code> <code>last</code> ko overwrite kar deta hai jab tak calls ki ginti alag na rakho. Had asli console ke against assert karna hai: test side effect padhne lagta hai, message check karne ki jagah.</p></div></details>
 <ol start="7"><li><code>send</code> void hai to <code>when(...).thenReturn</code> kyun nahi chahiye, aur <code>verify</code> kya pakadta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>send</code>, <code>when(...).thenReturn</code>, <code>verify</code> se shuru karo. <code>when(...).thenReturn(...)</code> tab chahiye jab method koi value deti hai aur aap woh value fake se chahte ho. Void method pe fake pehle se kuch nahi karta. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>send</code> void hai, isliye <code>when(...).thenReturn</code> nahi chahiye. Fake karne ko koi value hai hi nahi. <code>verify</code> pakadta hai ki <code>send</code> us argument ke saath hua ya nahi. Void method pe mock pehle se kuch nahi karta, return stub karne ki zaroorat nahi.</p>
+<p><code>thenReturn</code> us method ke liye value deta hai jo value return karti hai. <code>doNothing().when(notifier).send(&quot;saved&quot;)</code> sirf wahi default likh kar dikhata hai. <code>verify(notifier).send(&quot;saved&quot;)</code> test ko tab fail karta hai jab woh call us text ke saath na hui ho.</p>
+<p>Recorder ka <code>send</code> <code>calls</code> mein 1 jodta hai aur <code>last</code> store karta hai. Ek <code>send(&quot;saved&quot;)</code> chalta hai. Lines <code>1</code> aur <code>saved</code>. Stub karne ko return nahi. <code>&quot;saved&quot;</code> ki check is call se milti hai. <code>&quot;ok&quot;</code> ki check, ya aisa save jo <code>send</code> bhool jaaye, fail hogi.</p>
+<figure class="code"><figcaption><span>VerifyVoidAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> VerifyVoidAnswer {
+    <span class="tok-k">interface</span> Notifier {
+        <span class="tok-k">void</span> send(String message);
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">final</span> <span class="tok-k">class</span> RecordingNotifier <span class="tok-k">implements</span> Notifier {
+        <span class="tok-k">int</span> calls;
+        String last;
+
+        <span class="tok-k">public</span> <span class="tok-k">void</span> send(String message) {
+            calls = calls + <span class="tok-n">1</span>;
+            last = message;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        RecordingNotifier fake = <span class="tok-k">new</span> RecordingNotifier();
+        fake.send(<span class="tok-s">&quot;saved&quot;</span>);
+        <span class="tok-c">// send returns nothing, so the check is the recorded call, not a return value</span>
+        System.out.println(fake.calls);
+        System.out.println(fake.last);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+saved</code></pre></figure>
+<p>Agli fence void <code>send</code> pe <code>verify</code> hai. <code>thenReturn</code> nahi hai. Yeh yahan nahi chalti.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> org.mockito.Mockito.mock;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.mockito.Mockito.verify;
+
+<span class="tok-k">class</span> VerifyVoidSnippet {
+    <span class="tok-a">@org</span>.junit.jupiter.api.Test
+    <span class="tok-k">void</span> voidSendIsVerified() {
+        Notifier notifier = mock(Notifier.<span class="tok-k">class</span>);
+        notifier.send(<span class="tok-s">&quot;saved&quot;</span>);
+        verify(notifier).send(<span class="tok-s">&quot;saved&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Edges:</strong> Zero calls <code>verify</code> ko fail karti hain. Ek galat message bhi fail karta hai. <code>null</code> message alag argument hai, <code>&quot;saved&quot;</code> se nahi milta. Had woh method hai jo value return kare: <code>thenReturn</code> wahin lagta hai. <code>void</code> pe check <code>verify</code> hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Apni notebook mein, ya ek alag Maven test folder mein, <code>total</code> ke liye do checks likho. Pehla: <code>assertEquals(100, PriceCalculator.total(25, 4))</code>. Doosra: quantity <code>-1</code> pe <code>assertThrows</code> se <code>IllegalArgumentException</code>. Class ka naam <code>PriceCalculatorTest</code> rakh sakte ho. Use is chapter ki running Java file mat banana. Yahan woh <code>junit</code> sample pehle se dikha hai, chalta nahi.</p>
 <p>Agar aap Maven use kar rahe ho, to <code>junit-jupiter</code> <code>test</code> scope pe ho, file <code>src/test/java</code> mein ho, aur <code>mvn test</code> chalao. Is page ka builder us test ko nahi chalayega.</p>
@@ -244,7 +480,7 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 27 of 27</p>
       <p class="lede">A pure function, JUnit assertions, and a Mockito fake of a notifier.</p>
       <ul class="meta">
-        <li>21 min read</li>
+        <li>28 min read</li>
         <li><a class="tag" href="../../../search/?tag=junit">junit</a> <a class="tag" href="../../../search/?tag=mockito">mockito</a> <a class="tag" href="../../../search/?tag=testing">testing</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-why-tests">1. Why tests</a><ol><li><a href="#en-11-a-check-you-can-rerun">1.1 A check you can rerun</a></li><li><a href="#en-12-test-the-behaviour-not-the-private-lines">1.2 Test the behaviour not the private lines</a></li></ol></li><li><a href="#en-2-junit-5">2. JUnit 5</a><ol><li><a href="#en-21-test-and-assertequals">2.1 @Test and assertEquals</a></li><li><a href="#en-22-assertthrows">2.2 assertThrows</a></li></ol></li><li><a href="#en-3-mockito">3. Mockito</a><ol><li><a href="#en-31-a-fake-collaborator">3.1 A fake collaborator</a></li><li><a href="#en-32-when-and-verify">3.2 when and verify</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -383,19 +619,255 @@
 <ul><li><strong>1. Why tests.</strong> Running <code>main</code> once and seeing <code>100</code> is an experiment.</li><li><strong>2. JUnit 5.</strong> JUnit 5 is the library that finds test methods and runs them.</li><li><strong>3. Mockito.</strong> It needs a <code>Notifier</code> that carries a message away.</li><li>a test holds behaviour. In assertEquals, expected comes first, then actual. assertThrows holds the type of the exception. A void fake has no thenReturn. verify says that send(&quot;saved&quot;) happened. The JUnit and Mockito samples do not run on this page. They need Maven's test dependency.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>Why does <code>main</code> in <code>PriceCalculator</code> print <code>100</code> and <code>0</code>, and not an exception?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>main</code>, <code>PriceCalculator</code>, <code>100</code>, <code>0</code>. A network, a database, and today's date make a test slow and false. Give it a price and a quantity, and a result comes out. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>main</code> prints <code>100</code> and <code>0</code> because <code>total(25, 4)</code> is <code>25 * 4</code> and <code>total(10, 0)</code> is <code>10 * 0</code>. Neither quantity is negative, so the <code>qty &lt; 0</code> branch never throws and there is no stack trace.</p>
+<p><code>total</code> returns an <code>int</code> for a legal quantity. It throws <code>IllegalArgumentException</code> only when <code>qty</code> is below 0. <code>main</code> is the path that stays on the legal side.</p>
+<p>Walk the prints. <code>total(25, 4)</code> tests <code>4 &lt; 0</code>, which is false, multiplies, and the first line is <code>100</code>. <code>total(10, 0)</code> tests <code>0 &lt; 0</code>, which is false, multiplies, and the second line is <code>0</code>. Zero is allowed. The message <code>&quot;qty&quot;</code> is never built on this path.</p>
+<figure class="code"><figcaption><span>PriceMainAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PriceMainAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> total(<span class="tok-k">int</span> price, <span class="tok-k">int</span> qty) {
+        <span class="tok-k">if</span> (qty &lt; <span class="tok-n">0</span>) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;qty&quot;</span>);
+        }
+        <span class="tok-k">return</span> price * qty;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Both quantities are allowed, so main prints products and does not throw</span>
+        System.out.println(total(<span class="tok-n">25</span>, <span class="tok-n">4</span>));
+        System.out.println(total(<span class="tok-n">10</span>, <span class="tok-n">0</span>));
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>100
+0</code></pre></figure>
+<p><strong>Edges:</strong> One item, <code>total(25, 1)</code>, would print <code>25</code>. An empty bill is the zero quantity, and it prints <code>0</code> rather than an exception. An <code>int</code> quantity cannot be <code>null</code>. The limit is <code>qty &lt; 0</code>, and <code>main</code> does not cross it.</p></div></details>
 <ol start="2"><li>How is the intention of a zero quantity different from a negative quantity?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. A negative quantity is a different intention: it is not a number, it is a mistake. The message of <code>IllegalArgumentException</code> is <code>&quot;qty&quot;</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Zero quantity means &quot;bill nothing,&quot; and the result is the number 0. Negative quantity means &quot;this call is invalid,&quot; and the result is <code>IllegalArgumentException</code> with message <code>qty</code>. The two intentions must not share one <code>if</code>, or a legal empty bill becomes an error.</p>
+<p>A check that locks both intentions in one method hides which rule broke. Zero is a product. Negative is a rejection.</p>
+<p>Walk the prints. <code>total(10, 0)</code> returns 0, and that is the first line. <code>total(25, -1)</code> enters <code>qty &lt; 0</code> and throws. The catch prints <code>IllegalArgumentException</code> and then <code>qty</code>. <code>no-throw</code> is not printed. Zero did not enter the guard. Negative did not return a product.</p>
+<figure class="code"><figcaption><span>QtyIntentAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> QtyIntentAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> total(<span class="tok-k">int</span> price, <span class="tok-k">int</span> qty) {
+        <span class="tok-k">if</span> (qty &lt; <span class="tok-n">0</span>) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;qty&quot;</span>);
+        }
+        <span class="tok-k">return</span> price * qty;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        System.out.println(total(<span class="tok-n">10</span>, <span class="tok-n">0</span>));
+        <span class="tok-k">try</span> {
+            total(<span class="tok-n">25</span>, -<span class="tok-n">1</span>);
+            System.out.println(<span class="tok-s">&quot;no-throw&quot;</span>);
+        } <span class="tok-k">catch</span> (IllegalArgumentException ex) {
+            <span class="tok-c">// Negative qty is rejected. Zero qty is a real bill of nothing.</span>
+            System.out.println(ex.getClass().getSimpleName());
+            System.out.println(ex.getMessage());
+        }
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
+IllegalArgumentException
+qty</code></pre></figure>
+<p>The next fence is the same split written as two tests. It is not executed here. This page compiles plain Java, and JUnit is a test dependency.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertEquals;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertThrows;
+
+<span class="tok-k">class</span> QtyIntentSnippet {
+    <span class="tok-a">@org</span>.junit.jupiter.api.Test
+    <span class="tok-k">void</span> zeroIsANumber() {
+        assertEquals(<span class="tok-n">0</span>, PriceCalculator.total(<span class="tok-n">10</span>, <span class="tok-n">0</span>));
+    }
+
+    <span class="tok-a">@org</span>.junit.jupiter.api.Test
+    <span class="tok-k">void</span> negativeIsRejected() {
+        assertThrows(IllegalArgumentException.<span class="tok-k">class</span>, () -&gt; PriceCalculator.total(<span class="tok-n">25</span>, -<span class="tok-n">1</span>));
+    }
+}</code></pre></figure>
+<p><strong>Edges:</strong> One ordinary item stays a product. Zero is the empty quantity and stays 0. There is no <code>null</code> <code>int</code>. The limit is <code>qty &lt; 0</code>. Folding zero into that same branch would turn a legal bill into an exception.</p></div></details>
 <ol start="3"><li>Why does a test hold behaviour instead of a private line?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. Why does a test hold the behaviour, and not a private line? What do JUnit's <code>@Test</code>, <code>assertEquals</code>, and <code>assertThrows</code> say? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A test holds behaviour because behaviour is what a caller can see: 25 times 4 is 100. A private line is how this version gets there. Lock the line, and a cleanup that switches from a loop to a multiply turns the test red while the bill stays correct.</p>
+<p>The contract is the visible result. The private formula is one way to meet it. Callers and tests share the contract, not the formula.</p>
+<p>Walk the prints. <code>byMultiply(25, 4)</code> is <code>25 * 4</code> and prints <code>100</code>. <code>byAdd(25, 4)</code> adds 25 four times and prints <code>100</code>. The formulas differ. The visible result does not. <code>byMultiply(10, 0)</code> prints <code>0</code>. <code>byAdd(10, 1)</code> prints <code>10</code>. A test on 100 stays green for both formulas. A test that counted loop trips would fail on <code>byMultiply</code> with no change in the bill.</p>
+<figure class="code"><figcaption><span>BehaviourHoldAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BehaviourHoldAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> byMultiply(<span class="tok-k">int</span> price, <span class="tok-k">int</span> qty) {
+        <span class="tok-k">return</span> price * qty;
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">int</span> byAdd(<span class="tok-k">int</span> price, <span class="tok-k">int</span> qty) {
+        <span class="tok-k">int</span> sum = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; qty; i++) {
+            sum = sum + price;
+        }
+        <span class="tok-k">return</span> sum;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Two private formulas, one visible result</span>
+        System.out.println(byMultiply(<span class="tok-n">25</span>, <span class="tok-n">4</span>));
+        System.out.println(byAdd(<span class="tok-n">25</span>, <span class="tok-n">4</span>));
+        System.out.println(byMultiply(<span class="tok-n">10</span>, <span class="tok-n">0</span>));
+        System.out.println(byAdd(<span class="tok-n">10</span>, <span class="tok-n">1</span>));
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>100
+100
+0
+10</code></pre></figure>
+<p>The next fence locks 100 and does not mention the loop. It is not executed here.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertEquals;
+
+<span class="tok-k">class</span> BehaviourSnippet {
+    <span class="tok-a">@org</span>.junit.jupiter.api.Test
+    <span class="tok-k">void</span> priceTimesQty() {
+        <span class="tok-c">// Lock the result, not the private formula</span>
+        assertEquals(<span class="tok-n">100</span>, PriceCalculator.total(<span class="tok-n">25</span>, <span class="tok-n">4</span>));
+    }
+}</code></pre></figure>
+<p><strong>Edges:</strong> Zero quantity is part of the contract and returns 0 from both formulas. One item returns the price, which is why <code>byAdd(10, 1)</code> prints <code>10</code>. This method has no <code>null</code> collaborator. The limit is asserting a private helper's line count: the next rename makes a true result look broken.</p></div></details>
 <ol start="4"><li>Why is the first argument of <code>assertEquals</code> called expected?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>assertEquals</code>. The first is expected, and the second is actual. Read <code>assertEquals(100, PriceCalculator.total(25, 4))</code> as: the hope is <code>100</code>, and what the function gave is the actual. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The first argument of <code>assertEquals</code> is called expected because it is the value you wanted. The second argument is the actual value the code produced. Failure text is written as expected versus actual. Swap the numbers and that sentence blames the wrong side.</p>
+<p>The positions are what the runner uses. The names <code>expected</code> and <code>actual</code> are only a reading aid if you keep them in that order.</p>
+<p>Walk the prints. <code>expected</code> is 100. <code>actual</code> is <code>25 * 4</code>, also 100. The lines are <code>100</code>, <code>100</code>, and <code>true</code>. <code>wrong</code> is 99. <code>expected == wrong</code> prints <code>false</code>. In a JUnit failure those positions become the message: wanted 100, got 99. Written backwards, a real bug would be described as if the code had produced the number you wanted.</p>
+<figure class="code"><figcaption><span>ExpectedFirstAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ExpectedFirstAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-k">int</span> expected = <span class="tok-n">100</span>;
+        <span class="tok-k">int</span> actual = <span class="tok-n">25</span> * <span class="tok-n">4</span>;
+        <span class="tok-c">// The wanted value is named first so a failure can say expected versus actual</span>
+        System.out.println(expected);
+        System.out.println(actual);
+        System.out.println(expected == actual);
+        <span class="tok-k">int</span> wrong = <span class="tok-n">99</span>;
+        System.out.println(expected == wrong);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>100
+100
+true
+false</code></pre></figure>
+<p>The next fence puts 100 in the first slot. It is not executed here.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertEquals;
+
+<span class="tok-k">class</span> ExpectedFirstSnippet {
+    <span class="tok-a">@org</span>.junit.jupiter.api.Test
+    <span class="tok-k">void</span> wantedThenActual() {
+        assertEquals(<span class="tok-n">100</span>, PriceCalculator.total(<span class="tok-n">25</span>, <span class="tok-n">4</span>));
+    }
+}</code></pre></figure>
+<p><strong>Edges:</strong> Equal values pass, including a wanted 0 and an actual 0. One-off actual 99 fails. Two <code>null</code> references use a different overload and are not this <code>int</code> case. The limit is swapping the arguments: the test can still fail for a real bug and describe it backwards.</p></div></details>
 <ol start="5"><li>When does <code>assertThrows</code> fail if the function returns a number?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>assertThrows</code>. If the function does not throw and returns some number, the test goes red. If a different exception arrives, such as <code>NullPointerException</code>, the test goes red. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>assertThrows</code> fails when the function returns a number because the assertion passes only when the lambda throws the named type. A normal return means that exception never happened, so the test goes red.</p>
+<p><code>assertThrows(type, lambda)</code> runs the lambda, catches an exception, and checks the type. No exception is a failure. A different exception type is also a failure.</p>
+<p>Walk the prints. <code>total(25, 4)</code> returns 100. The lines are <code>100</code> and <code>returned-number</code>. <code>total(10, 0)</code> returns 0, which is also a return, so an <code>assertThrows</code> wrapped around zero would fail the same way. The negative call is the one that throws <code>IllegalArgumentException</code>. A <code>NullPointerException</code> from some other bug would not satisfy an assertion that named <code>IllegalArgumentException</code>.</p>
+<figure class="code"><figcaption><span>ThrowsFailAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ThrowsFailAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> total(<span class="tok-k">int</span> price, <span class="tok-k">int</span> qty) {
+        <span class="tok-k">if</span> (qty &lt; <span class="tok-n">0</span>) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;qty&quot;</span>);
+        }
+        <span class="tok-k">return</span> price * qty;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-k">int</span> value = total(<span class="tok-n">25</span>, <span class="tok-n">4</span>);
+        <span class="tok-c">// A returned number means the exception never happened</span>
+        System.out.println(value);
+        System.out.println(<span class="tok-s">&quot;returned-number&quot;</span>);
+        System.out.println(total(<span class="tok-n">10</span>, <span class="tok-n">0</span>));
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>100
+returned-number
+0</code></pre></figure>
+<p>The next fence is the assertion that goes red, because the call returns 100. It is not executed here.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertThrows;
+
+<span class="tok-k">class</span> ThrowsFailSnippet {
+    <span class="tok-a">@org</span>.junit.jupiter.api.Test
+    <span class="tok-k">void</span> returnIsNotAThrow() {
+        <span class="tok-c">// Fails on purpose: total(25, 4) returns 100</span>
+        assertThrows(IllegalArgumentException.<span class="tok-k">class</span>, () -&gt; PriceCalculator.total(<span class="tok-n">25</span>, <span class="tok-n">4</span>));
+    }
+}</code></pre></figure>
+<p><strong>Edges:</strong> The matching throw, <code>total(25, -1)</code>, is the case that passes. A returned 0 is the empty quantity and still fails <code>assertThrows</code>. A <code>null</code> lambda is not a test. The limit is a different exception type: something was thrown, and the test still fails because the type does not match.</p></div></details>
 <ol start="6"><li><code>ConsoleNotifier</code> and <code>Mockito.mock</code> are both a <code>Notifier</code>. Why does a test choose the fake instead of the print?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>ConsoleNotifier</code>, <code>Mockito.mock</code>, <code>Notifier</code>. In a test you can give a different implementation. You can also write a fake by hand: a class that keeps the last message in a field. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A test chooses the fake instead of <code>ConsoleNotifier</code> because the fake stores the message where an assertion can read it. A console print is a side effect a person can read and a later assertion cannot see without scraping the screen. Both can be a <code>Notifier</code>, so the code under test does not care which object it holds.</p>
+<p>A fake is a test double with the same interface that keeps the facts the test will check. <code>Mockito.mock</code> builds that double. A hand-written recorder does the same small job.</p>
+<p>Walk the prints. <code>RecordingNotifier.send</code> stores <code>last</code> and does not print. <code>send(&quot;saved&quot;)</code> sets <code>last</code>. The lines are <code>saved</code> and <code>console-lines:0</code>. A console notifier would have written <code>saved</code> to the screen and left nothing for an equality check to read back.</p>
+<figure class="code"><figcaption><span>FakeNotifierAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> FakeNotifierAnswer {
+    <span class="tok-k">interface</span> Notifier {
+        <span class="tok-k">void</span> send(String message);
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">final</span> <span class="tok-k">class</span> RecordingNotifier <span class="tok-k">implements</span> Notifier {
+        String last;
+
+        <span class="tok-k">public</span> <span class="tok-k">void</span> send(String message) {
+            last = message;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        RecordingNotifier fake = <span class="tok-k">new</span> RecordingNotifier();
+        <span class="tok-c">// The fake stores the message. It does not print it.</span>
+        fake.send(<span class="tok-s">&quot;saved&quot;</span>);
+        System.out.println(fake.last);
+        System.out.println(<span class="tok-s">&quot;console-lines:0&quot;</span>);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>saved
+console-lines:0</code></pre></figure>
+<p>The next fence is the Mockito shape of that fake. It is not executed here. Mockito is a test dependency, same as JUnit.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> org.mockito.Mockito.mock;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.mockito.Mockito.verify;
+
+<span class="tok-k">class</span> FakeNotifierSnippet {
+    <span class="tok-a">@org</span>.junit.jupiter.api.Test
+    <span class="tok-k">void</span> fakeRecordsTheSend() {
+        Notifier notifier = mock(Notifier.<span class="tok-k">class</span>);
+        notifier.send(<span class="tok-s">&quot;saved&quot;</span>);
+        verify(notifier).send(<span class="tok-s">&quot;saved&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Edges:</strong> No <code>send</code> leaves <code>last</code> as <code>null</code>, the empty case. One <code>send</code> stores one string. A second <code>send</code> overwrites <code>last</code> unless you also count calls. The limit is asserting against the real console: the test becomes a reading of a side effect instead of a check of the message.</p></div></details>
 <ol start="7"><li><code>send</code> is void, so why is <code>when(...).thenReturn</code> not needed, and what does <code>verify</code> catch?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>send</code>, <code>when(...).thenReturn</code>, <code>verify</code>. <code>when(...).thenReturn(...)</code> is needed when a method returns a value and you want that value from the fake. On a void method the fake already does nothing. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>when(...).thenReturn</code> is not needed because <code>send</code> is void and there is no value to fake. <code>verify</code> catches whether <code>send</code> was called with the argument you name. A mock already does nothing on a void method, so you do not stub a return.</p>
+<p><code>thenReturn</code> supplies a value for a method that returns one. <code>doNothing().when(notifier).send(&quot;saved&quot;)</code> only writes down that default. <code>verify(notifier).send(&quot;saved&quot;)</code> fails the test unless that call happened with that text.</p>
+<p>Walk the prints. The recorder's <code>send</code> adds 1 to <code>calls</code> and stores <code>last</code>. One <code>send(&quot;saved&quot;)</code> runs. The lines are <code>1</code> and <code>saved</code>. There is no return to stub. A check for <code>&quot;saved&quot;</code> matches this call. A check for <code>&quot;ok&quot;</code>, or a save that never called <code>send</code>, would fail.</p>
+<figure class="code"><figcaption><span>VerifyVoidAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> VerifyVoidAnswer {
+    <span class="tok-k">interface</span> Notifier {
+        <span class="tok-k">void</span> send(String message);
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">final</span> <span class="tok-k">class</span> RecordingNotifier <span class="tok-k">implements</span> Notifier {
+        <span class="tok-k">int</span> calls;
+        String last;
+
+        <span class="tok-k">public</span> <span class="tok-k">void</span> send(String message) {
+            calls = calls + <span class="tok-n">1</span>;
+            last = message;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        RecordingNotifier fake = <span class="tok-k">new</span> RecordingNotifier();
+        fake.send(<span class="tok-s">&quot;saved&quot;</span>);
+        <span class="tok-c">// send returns nothing, so the check is the recorded call, not a return value</span>
+        System.out.println(fake.calls);
+        System.out.println(fake.last);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+saved</code></pre></figure>
+<p>The next fence is <code>verify</code> on a void <code>send</code>. There is no <code>thenReturn</code>. It is not executed here.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> org.mockito.Mockito.mock;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.mockito.Mockito.verify;
+
+<span class="tok-k">class</span> VerifyVoidSnippet {
+    <span class="tok-a">@org</span>.junit.jupiter.api.Test
+    <span class="tok-k">void</span> voidSendIsVerified() {
+        Notifier notifier = mock(Notifier.<span class="tok-k">class</span>);
+        notifier.send(<span class="tok-s">&quot;saved&quot;</span>);
+        verify(notifier).send(<span class="tok-s">&quot;saved&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Edges:</strong> Zero calls fails <code>verify</code>. One wrong message fails it too. A <code>null</code> message is a different argument and does not match <code>&quot;saved&quot;</code>. The limit is a method that returns a value: that is when <code>thenReturn</code> belongs. On <code>void</code>, <code>verify</code> is the check.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>In your notebook, or in a separate Maven test folder, write two checks for <code>total</code>. The first: <code>assertEquals(100, PriceCalculator.total(25, 4))</code>. The second: <code>assertThrows</code> of <code>IllegalArgumentException</code> on quantity <code>-1</code>. You may name the class <code>PriceCalculatorTest</code>. Do not turn it into a running Java file of this chapter. The <code>junit</code> sample is already shown here, and it does not run.</p>
 <p>If you are using Maven, keep <code>junit-jupiter</code> on the <code>test</code> scope, put the file in <code>src/test/java</code>, and run <code>mvn test</code>. The builder of this page will not run that test.</p>

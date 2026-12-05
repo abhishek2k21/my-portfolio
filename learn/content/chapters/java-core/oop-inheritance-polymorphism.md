@@ -274,43 +274,293 @@ manager
 1. `Bike` agar `fuel` na likhe to `new Bike().fuel()` kya return karega, aur kyun?
 
 :::answer
-`Bike`, `fuel`, `new Bike().fuel()` se shuru karo. Agar Bike `fuel(int litres)` likhe, to woh override nahi hai. Woh overload hai, ya sirf ek nayi method hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `Bike` agar `fuel` na likhe to `new Bike().fuel()` `"unknown"` return karta hai, kyunki Bike ko Vehicle wali body pehle se milti hai.
+
+1. `extends` ka matlab hai Bike, Vehicle ki child hai. Child parent ke methods use kar sakti hai jab tak khud nayi body na likhe.
+2. Vehicle ki `fuel` koi parameter nahi leti aur `"unknown"` return karti hai.
+3. Bike ke andar `fuel` likha hi nahi. Call `new Bike().fuel()` Bike pe method dhoondhti hai, nahi milta, to parent ki body chalti hai.
+4. Result `"unknown"` hai. Bike khali class nahi hoti. Parent ka method uske paas hota hai.
+
+```java InhFuelAnswer.java run
+public class InhFuelAnswer {
+    static class Vehicle {
+        String fuel() {
+            return "unknown";
+        }
+    }
+
+    static class Bike extends Vehicle {
+    }
+
+    public static void main(String[] args) {
+        // Bike writes no fuel method, so the parent body answers
+        System.out.println(new Bike().fuel());
+    }
+}
+```
+
+**Expected output**
+
+```output
+unknown
+```
+
+**Edges:** Bike khud `"petrol"` likhe to yahi call `"petrol"` degi. `new Vehicle().fuel()` bhi `"unknown"` hai, kyunki object hi parent hai. Koi Bike object na ho to call hai hi nahi. `fuel` ka return `null` tab hoga jab parent `null` return kare. Yahan parent `"unknown"` return karti hai, `null` nahi.
 :::
 
 2. `super.fuel()` Bike ke andar se kaun si body chalata hai?
 
 :::answer
-`super.fuel()` se shuru karo. Method ke andar `super.fuel()` Vehicle wali body chalaata hai, chahe aap Bike ke andar ho. Child agar apna text parent ke text ke saath jodna chahe, to pehle `super` se parent ka jawab lo, phir apna hissa lagao. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `super.fuel()` Bike ke andar se Vehicle wali body chalata hai. Result `"unknown"` hai, chahe call Bike ke code mein likhi ho.
+
+1. `super` parent ko kehta hai. Yahan parent `Vehicle` hai.
+2. Bike ka method `fromParent` andar `super.fuel()` likhta hai. Woh line Bike ki apni `"petrol"` body nahi chalti. Woh seedha parent ki body mein jaati hai.
+3. Vehicle `return "unknown"` karti hai. Wahi String wapas aata hai.
+4. Agar Bike `super` ki jagah apna `"petrol"` return karti, to parent ki body is call mein chalti hi nahi.
+
+```java InhSuperAnswer.java run
+public class InhSuperAnswer {
+    static class Vehicle {
+        String fuel() {
+            return "unknown";
+        }
+    }
+
+    static class Bike extends Vehicle {
+        String fromParent() {
+            return super.fuel();
+        }
+    }
+
+    public static void main(String[] args) {
+        // super.fuel() starts in Vehicle even though the call sits inside Bike
+        System.out.println(new Bike().fromParent());
+    }
+}
+```
+
+**Expected output**
+
+```output
+unknown
+```
+
+**Edges:** Parent ke paas `fuel` na ho to `super.fuel()` compile nahi hota. Bike `super.fuel()` ko apne text ke saath jod sakti hai, jaise parent ka word plus `" petrol"`. Ek hi object pe `super` phir bhi parent ki body hi chalata hai. `null` return tab aayega jab parent `null` de. Yahan text `"unknown"` hai.
 :::
 
 3. `fuel(int litres)` `fuel()` ko override kyun nahi karta?
 
 :::answer
-`fuel(int litres)`, `fuel()` se shuru karo. Agar Bike `fuel(int litres)` likhe, to woh override nahi hai. Woh overload hai, ya sirf ek nayi method hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `fuel(int litres)` `fuel()` ko override nahi karta, kyunki parameter list alag hai. Bina argument wali call parent ki body chalati hai aur `"unknown"` deti hai.
+
+1. Override tab hota hai jab naam same ho aur parameters same hon. Signature ka matlab hai naam plus parameter list.
+2. `fuel()` ki list khali hai. `fuel(int litres)` ki list ek `int` hai. Yeh do alag methods hain.
+3. `Vehicle parked = new Bike()` ke baad `parked.fuel()` bina argument ke parent wali body chalti hai. Print `"unknown"`.
+4. `new Bike().fuel(2)` Bike ki nayi method chalati hai aur `"petrol"` deti hai. Aap sochoge override ho gaya. Hua nahi. `2` sirf us doosri method tak pahuncha.
+
+```java InhSigAnswer.java run
+public class InhSigAnswer {
+    static class Vehicle {
+        String fuel() {
+            return "unknown";
+        }
+    }
+
+    static class Bike extends Vehicle {
+        String fuel(int litres) {
+            return "petrol";
+        }
+    }
+
+    public static void main(String[] args) {
+        // no-argument fuel() is still the parent; the int method is a different list
+        Vehicle parked = new Bike();
+        System.out.println(parked.fuel());
+        System.out.println(new Bike().fuel(2));
+    }
+}
+```
+
+**Expected output**
+
+```output
+unknown
+petrol
+```
+
+**Edges:** `fuel(0)` bhi nayi method hai, override nahi. `fuel()` hataoge to bina argument wali call phir bhi parent se `"unknown"` degi. Do methods same list ki hon, dono `fuel()`, tab override hai. `null` litres yahan nahi, type `int` hai. Galat naam `fueL()` bhi override nahi hai.
 :::
 
 4. Overloading compile time pe choose hoti hai. Overriding kab choose hoti hai?
 
 :::answer
-Sawal ke sample se shuru karo. Overloading compile time pe arguments se choose hoti hai. `area(4)` aur `area(4, 5)` isi tarah the. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Overriding run time pe choose hoti hai, jab call hoti hai aur Java dekhti hai ki object asal mein kaun si class ka hai. Overload compile time pe arguments se choose hota hai.
+
+1. `plain` ek `Vehicle` object hai. `plain.fuel()` Vehicle ki body chalata hai, `"unknown"`.
+2. `parked` variable ka type `Vehicle` hai, par `new Bike()` ne Bike object banaya. Override ka matlab hai child ne same `fuel()` ki body badal di.
+3. Call likhte waqt dono lines `fuel()` hi dikhti hain. Compiler itna check karta hai ki `Vehicle` pe `fuel()` hai.
+4. Body chunte waqt Java variable ka type nahi dekhti. Woh object dekhti hai. Bike object pe Bike ki body chalti hai, `"petrol"`. Isi ko dynamic dispatch kehte hain: run time pe asli object body chunta hai.
+
+```java InhWhenAnswer.java run
+public class InhWhenAnswer {
+    static class Vehicle {
+        String fuel() {
+            return "unknown";
+        }
+    }
+
+    static class Bike extends Vehicle {
+        @Override
+        String fuel() {
+            return "petrol";
+        }
+    }
+
+    public static void main(String[] args) {
+        // the call is written once; the object present at run time picks the body
+        Vehicle plain = new Vehicle();
+        Vehicle parked = new Bike();
+        System.out.println(plain.fuel());
+        System.out.println(parked.fuel());
+    }
+}
+```
+
+**Expected output**
+
+```output
+unknown
+petrol
+```
+
+**Edges:** Dono variables `Vehicle` hon aur dono objects `Vehicle` hon to dono calls `"unknown"` deti hain. Ek hi Bike object do `Vehicle` variables se pakdo to dono calls `"petrol"` deti hain. Bike `fuel` likhe hi nahi to Bike object bhi `"unknown"` deta hai. `null` reference pe `fuel()` crash karta hai, dispatch tak pahunchta hi nahi.
 :::
 
 5. `@Override` hataoge aur naam sahi ho to output kyun nahi badalta? Naam galat ho to annotation kya bachata hai?
 
 :::answer
-`@Override` se shuru karo. Bina annotation ke typo ek nayi method bana deta hai. `parked.fuel()` phir bhi `"unknown"` print karti hai, kyunki asli `fuel` parent wali hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `@Override` hataoge aur naam `fuel` plus khali parameter list sahi ho to output nahi badalta, `"petrol"` hi rehta hai. Naam galat ho to annotation compile error dekar aapko nayi method se bachata hai.
+
+1. Annotation ek check hai. Woh behaviour nahi badalta jab signature pehle se parent se match karta ho.
+2. Bina `@Override` ke bhi `String fuel()` Bike pe parent ki `fuel()` ko replace karti hai. `parked.fuel()` `"petrol"` deta hai.
+3. Naam `fueL` likh doge aur annotation na ho to compiler nayi method maan leta hai. `parked.fuel()` parent ki body chalata hai aur `"unknown"` print hota hai. Program chal jaata hai, override hota nahi.
+4. `@Override` us galat naam pe ruk jaata hai. Error compile pe aata hai, galat output ke ghante baad nahi.
+
+```java InhAnnAnswer.java run
+public class InhAnnAnswer {
+    static class Vehicle {
+        String fuel() {
+            return "unknown";
+        }
+    }
+
+    static class Bike extends Vehicle {
+        String fuel() {
+            return "petrol";
+        }
+    }
+
+    public static void main(String[] args) {
+        // the name and parameter list already match, so the annotation is only a check
+        Vehicle parked = new Bike();
+        System.out.println(parked.fuel());
+    }
+}
+```
+
+**Expected output**
+
+```output
+petrol
+```
+
+**Edges:** Annotation sahi signature pe lagao ya hatao, ek Bike object ka result `"petrol"` rehta hai. Parent object pe annotation ki koi zaroorat nahi, call `"unknown"` deti hai. Extra parameter ke saath annotation lagao to compile fail. Annotation hatao aur parameter jod do to program chalega aur purani `fuel()` parent wali rahegi.
 :::
 
 6. `Vehicle parked = new Bike()` mein `parked.fuel()` `"petrol"` kyun deta hai, `"unknown"` kyun nahi?
 
 :::answer
-`Vehicle parked = new Bike()`, `parked.fuel()`, `"petrol"`, `"unknown"` se shuru karo. `Vehicle` ki `fuel` method `"unknown"` return karti hai. `Bike` ne apni `fuel` likhi hai, isliye Bike pe call `"petrol"` deti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `Vehicle parked = new Bike()` mein `parked.fuel()` `"petrol"` deta hai, `"unknown"` nahi, kyunki object Bike hai aur Bike ne `fuel()` override ki hai.
+
+1. Left side `Vehicle` permission hai: aap `fuel()` call kar sakte ho, kyunki parent pe yeh method hai.
+2. Right side `new Bike()` heap pe Bike banata hai. Variable ka type object ko Vehicle mein nahi badalta.
+3. Call aati hai. Java object ki class dekhti hai. Bike ki body `return "petrol"` hai.
+4. `"unknown"` tab aata jab Bike override na kare, ya object sach mein `Vehicle` ho. Is run mein object Bike hai.
+
+```java InhParkAnswer.java run
+public class InhParkAnswer {
+    static class Vehicle {
+        String fuel() {
+            return "unknown";
+        }
+    }
+
+    static class Bike extends Vehicle {
+        @Override
+        String fuel() {
+            return "petrol";
+        }
+    }
+
+    public static void main(String[] args) {
+        // parked is typed as Vehicle, but the object on the heap is a Bike
+        Vehicle parked = new Bike();
+        System.out.println(parked.fuel());
+    }
+}
+```
+
+**Expected output**
+
+```output
+petrol
+```
+
+**Edges:** `Vehicle parked = new Vehicle()` `"unknown"` deta hai. `Bike parkedBike = new Bike()` bhi `"petrol"` deta hai, variable ka type Bike hone se result nahi badalta. `parked` `null` ho to `fuel()` crash karta hai. Do Bike objects dono `"petrol"` dete hain. Ek aur child jo `fuel` na likhe, woh `"unknown"` degi.
 :::
 
 7. `parked instanceof Bike` true kyun hai jab variable ka type `Vehicle` hai?
 
 :::answer
-`parked instanceof Bike`, `Vehicle` se shuru karo. `parked instanceof Bike` true hai, kyunki heap pe Bike hai. Variable `Vehicle` likha hai, yeh check ko false nahi banata. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `parked instanceof Bike` true hai kyunki heap pe object Bike hai. Variable pe `Vehicle` likha hone se yeh check false nahi hota.
+
+1. `instanceof` poochta hai: kya yeh object is class ka hai, ya is class ki child ka hai? Yeh variable ke likhe hue type se nahi poochta.
+2. `new Bike()` ne Bike banaya. `parked` usi ka reference hai, type `Vehicle` hone ke bawajood.
+3. Bike, Bike hai, isliye pehla check true. Bike, Vehicle ki child hai, isliye `parked instanceof Vehicle` bhi true hai.
+4. Reference type sirf itna kahta hai kaun si methods call ho sakti hain. Asli class `instanceof` dekhta hai.
+
+```java InhInstAnswer.java run
+public class InhInstAnswer {
+    static class Vehicle {
+        String fuel() {
+            return "unknown";
+        }
+    }
+
+    static class Bike extends Vehicle {
+        @Override
+        String fuel() {
+            return "petrol";
+        }
+    }
+
+    public static void main(String[] args) {
+        // instanceof looks at the object, not at the type written on the variable
+        Vehicle parked = new Bike();
+        System.out.println(parked instanceof Bike);
+        System.out.println(parked instanceof Vehicle);
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+true
+```
+
+**Edges:** `new Vehicle()` pe `instanceof Bike` false hai aur `instanceof Vehicle` true hai. `parked` `null` ho to `instanceof` false deta hai, crash nahi. Ek hi Bike do variables se check karo to dono true dete hain. Koi aur child, jo Bike na ho, `instanceof Bike` false degi.
 :::
 
 ## Assignment

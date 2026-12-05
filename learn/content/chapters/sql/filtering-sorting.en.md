@@ -498,37 +498,232 @@ Logical order is what the result means. The engine may use an index and do less 
 1. Why is `city = 'Delhi' AND veg = 1` only id 1 in the sample? Why does Spice drop?
 
 :::answer
-Start from `city = 'Delhi' AND veg = 1`. The sample table `place` holds Anand in Delhi with rating 5 and veg 1, Spice in Delhi with rating 3 and veg 0, Coast in Pune with rating NULL and veg 1, and Anand in Pune with rating 4 and veg 1. `city = 'Delhi' AND veg = 1` is only the first row. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Only id `1`, Anand, comes back from this filter. Spice is in Delhi, but `veg` is `0`, so `AND` drops that row.
+
+1. `AND` is true only when both parts are true. `city = 'Delhi'` is true for Anand and for Spice.
+2. `veg = 1` is true only for Anand. Spice has `veg` `0`, so that row is marked non-veg. The two conditions are not both true for Spice.
+3. Coast and the Pune Anand are not in Delhi, so the first part drops them on its own.
+4. `ORDER BY id` keeps the one remaining row at id `1`. The primary key is `id`. A primary key is the column that identifies each row.
+
+```sql
+CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id, name FROM place WHERE city = 'Delhi' AND veg = 1 ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|name
+1|Anand
+```
+
+**Edges:** An empty table prints only the header. A NULL city makes `city = 'Delhi'` unknown, so the row drops. `veg` cannot be NULL here because the column is `NOT NULL`. Writing only `veg = 1` would also keep the veg rows from Pune.
 :::
 
 2. Why does `rating > 3 OR city = 'Pune'` keep Coast when the rating is NULL?
 
 :::answer
-Start from `rating > 3 OR city = 'Pune'`. `city IN ('Delhi','Pune')` means either of those two. An empty `IN` list is an error on some engines and a surprise on others. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Ids `1`, `3`, and `4` come back. Coast has a NULL rating and still stays, because `city = 'Pune'` is true and `OR` accepts one true part.
+
+1. `OR` is true when at least one part is true. An unknown part can still leave the whole condition true when the other part is true.
+2. Id `1` has rating `5`, which is greater than `3`. The row stays even though the city is Delhi.
+3. Id `2`, Spice, has rating `3`. That is not greater than `3`, and the city is Delhi, not Pune. Both parts fail. Spice drops.
+4. Id `3`, Coast, has a NULL rating. `NULL > 3` is unknown. The city is Pune, which is true. `OR` keeps the row. Id `4` has rating `4` and city Pune, so it stays too.
+
+```sql
+CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id, name FROM place WHERE rating > 3 OR city = 'Pune' ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|name
+1|Anand
+3|Coast
+4|Anand
+```
+
+**Edges:** An empty table returns no id. When both parts are unknown, such as a NULL rating and a NULL city, `OR` stays unknown and `WHERE` drops the row. `AND` would drop Coast here, because the rating part is unknown.
 :::
 
 3. What do `1 AND NULL`, `0 AND NULL`, `1 OR NULL`, and `0 OR NULL` return?
 
 :::answer
-Start from `1 AND NULL`, `0 AND NULL`, `1 OR NULL`, `0 OR NULL`. Why is a comparison against NULL unknown? In what order do `AND`, `OR`, and `NOT` run, and how does unknown break them? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `1 AND NULL` is NULL, `0 AND NULL` is `0`, `1 OR NULL` is `1`, and `0 OR NULL` is NULL.
+
+1. SQL has three results: true, false, and unknown. NULL turns a comparison into unknown. In this select, `1` behaves as true and `0` behaves as false.
+2. In `AND`, one false makes the whole condition false, even when the other part is unknown. That is why `0 AND NULL` is the number `0`.
+3. True combined with unknown stays unknown under `AND`. `1 AND NULL` prints NULL. The decision cannot be made yet.
+4. In `OR`, one true is enough. `1 OR NULL` is the number `1`. False combined with unknown stays unknown, so `0 OR NULL` is NULL.
+
+```sql
+SELECT (1 AND NULL) AS one_and_null,
+       (0 AND NULL) AS zero_and_null,
+       (1 OR NULL) AS one_or_null,
+       (0 OR NULL) AS zero_or_null;
+```
+
+**Expected output**
+
+```output
+one_and_null|zero_and_null|one_or_null|zero_or_null
+NULL|0|1|NULL
+```
+
+**Edges:** `WHERE` drops unknown the way it drops false, even though the printed result is NULL. `NULL AND NULL` is also NULL. `1 OR 1` is simply `1`, with no unknown part. An empty table does not change this expression, because no row was read.
 :::
 
 4. Is 4 inside `rating BETWEEN 4 AND 5`? Why is a NULL rating outside?
 
 :::answer
-Start from `rating BETWEEN 4 AND 5`. `city IN ('Delhi','Pune')` means either of those two. An empty `IN` list is an error on some engines and a surprise on others. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `4` is included in `BETWEEN 4 AND 5`. Ids `1` and `4` come back. Coast's NULL rating stays outside.
+
+1. `BETWEEN 4 AND 5` means `rating >= 4 AND rating <= 5`. Both ends count. Id `4` has rating `4`, so it is inside. Id `1` has rating `5`, so it is inside too.
+2. Id `2` has rating `3`. `3` is below the low end.
+3. Id `3` has a NULL rating. `NULL >= 4` is unknown. `WHERE` does not keep unknown, so Coast is not in this range.
+4. The range is closed. To leave `4` out, write `rating > 4 AND rating <= 5`. `BETWEEN` does not do that by itself.
+
+```sql
+CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id FROM place WHERE rating BETWEEN 4 AND 5 ORDER BY id;
+SELECT id FROM place WHERE rating IS NULL ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id
+1
+4
+
+id
+3
+```
+
+**Edges:** An empty table prints only a header for both queries. A rating of `6` is outside the range. `BETWEEN 5 AND 4`, written backwards, returns no row in SQLite because the low end is above the high end. No form of `BETWEEN` pulls NULL into the range. `IS NULL` has to be written beside it.
 :::
 
 5. Which of `LIKE 'A%'` and `LIKE '%a%'` has a leading wildcard, and what is the default case rule?
 
 :::answer
-Start from `LIKE 'A%'`, `LIKE '%a%'`. In `LIKE 'A%'`, `%` means "anything, including empty". SQLite's default `LIKE` ignores ASCII case, so `a%` can also match Anand. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `LIKE '%a%'` is the pattern with a leading wildcard. `LIKE 'A%'` is a prefix, with no leading wildcard. SQLite's default `LIKE` ignores case for ASCII letters, so `'Anand' LIKE 'a%'` is true.
+
+1. `%` stands for a piece of any length, including an empty piece. `A%` means the first character is `A` and the rest can be anything. There is no leading wildcard, because the pattern starts with a letter.
+2. `%a%` looks for an `a` anywhere. The `%` sits at the front. That is the leading wildcard. An index cannot jump straight to that pattern.
+3. `A%` returns both Anand rows, id `1` and id `4`. Spice and Coast do not start with `A`.
+4. `%a%` keeps Anand and Coast, because those names contain `a`. Spice has no `a`, so it drops. The default rule is case-blind, so `A` and `a` count as the same letter.
+
+```sql
+CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id, name FROM place WHERE name LIKE 'A%' ORDER BY id;
+SELECT id, name FROM place WHERE name LIKE '%a%' ORDER BY id;
+SELECT 'Anand' LIKE 'a%' AS default_like_ignores_ascii_case;
+```
+
+**Expected output**
+
+```output
+id|name
+1|Anand
+4|Anand
+
+id|name
+1|Anand
+3|Coast
+4|Anand
+
+default_like_ignores_ascii_case
+1
+```
+
+**Edges:** An empty table prints only a header for both name queries. A NULL name does not match `LIKE`. After `PRAGMA case_sensitive_like = ON`, `'Anand' LIKE 'a%'` becomes false. `_` stands for one character, which is different from `%`.
 :::
 
 6. Why does `ORDER BY rating DESC LIMIT 2` return id 1 and 4? Why does the offset query return id 2 and 3?
 
 :::answer
-Start from `ORDER BY rating DESC LIMIT 2`. Why is a comparison against NULL unknown? In what order do `AND`, `OR`, and `NOT` run, and how does unknown break them? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `ORDER BY rating DESC LIMIT 2` returns id `1` and id `4`. The next query, `ORDER BY id LIMIT 2 OFFSET 1`, returns id `2` and id `3`.
+
+1. The ratings are `5`, `3`, NULL, and `4`. `DESC` puts the larger rating first. SQLite treats NULL as smaller than numbers, so under `DESC` the NULL sorts last.
+2. The first two rows are id `1` (rating `5`) and id `4` (rating `4`). Spice, rating `3`, stays in third place. Coast's NULL rating is outside this cut.
+3. The second query sorts by id: `1`, `2`, `3`, `4`. `OFFSET 1` skips the first row. `LIMIT 2` takes the next two. Those are id `2` and id `3`.
+4. `ORDER BY` has to be applied before `LIMIT` cuts. With no order, "the first two" depends on the engine's plan.
+
+```sql
+CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id, name, rating FROM place ORDER BY rating DESC LIMIT 2;
+SELECT id FROM place ORDER BY id LIMIT 2 OFFSET 1;
+```
+
+**Expected output**
+
+```output
+id|name|rating
+1|Anand|5
+4|Anand|4
+
+id
+2
+3
+```
+
+**Edges:** An empty table prints only a header for both queries. `OFFSET 10` on a shorter table leaves only the header and raises no error. Two equal ratings have no promised order under `DESC` until a second column is added to `ORDER BY`. `LIMIT 0` returns no data row.
 :::
 
 ## Assignment

@@ -275,43 +275,242 @@ Pehli `2` rows hain. Doosri `2` pehli row ke subjects hain. `90` ek cell hai. Te
 1. Array ki size baad mein badal kyun nahi sakte? Naya din add karna ho to kya karna padta hai?
 
 :::answer
-Sawal ke sample se shuru karo. Jab aap `int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};` likhte ho, Java saat slots ka ek array banati hai aur values bhar deti hai. Aathwa din aaya to aap usi array mein aathwa slot nahi khol sakte. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Array ki length object ke saath band hoti hai, isliye baad mein slot nahi khulta. Naya din chahiye to naya array banao aur purane saat numbers copy karo.
+
+1. `steps` mein saat values hain: `3000, 5200, 4100, 8000, 2500, 6000, 7000`. Length `7` usi object pe likhi hai.
+2. Aathwa din `4500` usi object mein nahi daal sakte. Index `7` us object mein hai hi nahi.
+3. Naya array `length + 1` size ka banao, yaani `8`. Purane slots `0` se `6` copy karo. Phir `next[7] = 4500`.
+4. Purana `steps` ab bhi length `7` dikhata hai. Naya array length `8` dikhata hai aur aakhri slot `4500` hai.
+
+```java ArrGrowAnswer.java run
+public class ArrGrowAnswer {
+    public static void main(String[] args) {
+        // the old array stays length 7; the eighth day lives in a new array
+        int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};
+        int[] next = new int[steps.length + 1];
+        for (int i = 0; i < steps.length; i++) {
+            next[i] = steps[i];
+        }
+        next[7] = 4500;
+        System.out.println(steps.length);
+        System.out.println(next.length);
+        System.out.println(next[7]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+7
+8
+4500
+```
+
+**Time and space:** Saat slots copy karna `O(n)` time hai aur naya array `O(n)` extra space leta hai. Yahan `n` `7` hai.
+
+**Edges:** Length `0` ki array copy karoge to naya array sirf naye din ka hota hai, copy karne ko kuch nahi. Length `1` pe ek hi number copy hota hai. Do same steps, jaise do din `3000`, dono copy ho jaate hain. `null` array pe `.length` `NullPointerException` deta hai.
 :::
 
 2. `steps` ki length `7` hai. Valid indexes kaun se hain, aur `steps[7]` kya karta hai?
 
 :::answer
-`steps`, `7`, `steps[7]` se shuru karo. Index slot ka offset hai, pehla number nahi. Offset `0` ka matlab hai shuru se zero kadam. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Length `7` pe valid indexes `0, 1, 2, 3, 4, 5, 6` hain. `steps[7]` aathwa slot maangta hai, jo hai hi nahi, isliye program `ArrayIndexOutOfBoundsException` se rukta hai.
+
+1. Index ek offset hai. Offset ka matlab hai shuru se kitne slot door. `0` pehla din hai, value `3000`.
+2. Aakhri valid offset `length - 1` hai, yaani `6`. `steps[6]` ki value `7000` hai.
+3. `7` length ke barabar hai. Woh agla slot hota, par slots sirf saat hain, indexes zero se gine gaye.
+4. Java index ko run time pe check karti hai. Slot missing ho to woh galat number nahi deti. Woh exception throw karke rukti hai. Neeche wala program `7` ko padhta nahi, taaki output mil sake.
+
+```java ArrIndexAnswer.java run
+public class ArrIndexAnswer {
+    public static void main(String[] args) {
+        // valid indexes run from 0 through length - 1, so 7 is past the end
+        int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};
+        System.out.println(steps.length);
+        System.out.println(steps[0]);
+        System.out.println(steps[6]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+7
+3000
+7000
+```
+
+**Edges:** Length `0` pe koi valid index nahi, `steps[0]` bhi crash karta hai. Length `1` pe sirf index `0` valid hai. Do slots ki value same ho, jaise do baar `3000`, to indexes phir bhi alag rehte hain. Negative index, jaise `-1`, bhi `ArrayIndexOutOfBoundsException` hai.
 :::
 
 3. `steps.length` parentheses ke bina kyun likhte hain? `String` pe `length()` kyun hota hai?
 
 :::answer
-`steps.length`, `String`, `length()` se shuru karo. `length` array pe ek field hai, method nahi. Isliye `steps.length` likhte hain, `steps.length()` nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `steps.length` parentheses ke bina hai kyunki array pe `length` ek field hai. `String` pe `length()` method hai, isliye wahan parentheses zaroori hain.
+
+1. Field ka matlab hai object pe pada hua number, jo aap seedha padhte ho. `steps.length` saat dinon ka count `7` padhta hai.
+2. Method ka matlab hai call, jo kaam karke result deti hai. `"Abhishek".length()` characters gin kar `8` deti hai.
+3. `steps.length()` compile nahi hota, kyunki array pe us naam ka method nahi hai. `"Abhishek".length` bhi compile nahi hota, kyunki String pe field nahi, method hai.
+4. Dono length batate hain. Call ka tarika alag hai.
+
+```java ArrLenAnswer.java run
+public class ArrLenAnswer {
+    public static void main(String[] args) {
+        // array length is a field; String length is a method call
+        int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};
+        String name = "Abhishek";
+        System.out.println(steps.length);
+        System.out.println(name.length());
+    }
+}
+```
+
+**Expected output**
+
+```output
+7
+8
+```
+
+**Edges:** Khali array ki field `0` hoti hai, parentheses phir bhi nahi lagte. Ek item ki array pe field `1` hai. `null` array pe `.length` crash karti hai. String `""` pe `length()` `0` deta hai. `null` String pe `length()` `NullPointerException` deta hai. Duplicate numbers length nahi badalte.
 :::
 
 4. for-each mein `day = 0` array ko zero kyun nahi karta?
 
 :::answer
-`day = 0` se shuru karo. Array ki size fixed kyun hai, aur index `0` se kyun shuru hota hai? Ek slot ko bracket se kaise padhte hain, aur for-each loop index ke bina kaise chalata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `day = 0` array ko zero nahi karta, kyunki `day` slot khud nahi hai. Woh us `int` ki copy hai.
+
+1. `for (int day : steps)` har value ko `day` mein deta hai. Colon yahan "in" padho: `steps` ki har value, ek ek karke.
+2. `int` primitive hai. Primitive ka matlab hai value seedha box mein, reference nahi. `day` pehle din ki copy `3000` pakadta hai.
+3. `day = 0` sirf us copy ko zero karta hai. Slot `steps[0]` `3000` rehta hai, aur `steps[6]` `7000` rehta hai.
+4. Slot badalna ho to index wala loop likho aur `steps[i] = 0` assign karo. For-each index deta hi nahi.
+
+```java ArrEachAnswer.java run
+public class ArrEachAnswer {
+    public static void main(String[] args) {
+        // day is a copy of the int, so writing 0 does not touch the slot
+        int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};
+        for (int day : steps) {
+            day = 0;
+        }
+        System.out.println(steps[0]);
+        System.out.println(steps[6]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3000
+7000
+```
+
+**Time and space:** Saat values dekhna `O(n)` time hai aur `O(1)` extra space, kyunki `day` ek hi box baar baar reuse hota hai.
+
+**Edges:** Khali array pe for-each body zero baar chalti hai, crash nahi. Ek item pe copy zero karoge to woh akela slot phir bhi purana number dikhata hai. Duplicate values, do din `3000`, dono copies alag alag zero hoti hain aur slots nahi badalte. `null` array pe for-each `NullPointerException` deta hai.
 :::
 
 5. `marks.length` `4` kyun nahi hai, jab table mein chaar numbers hain?
 
 :::answer
-`marks.length`, `4` se shuru karo. Poora total chahiye ho to pehle har row lo, phir us row ke andar loop chalao. Ek `length` se chaaron numbers ka count expect mat karo. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `marks.length` `2` hai, `4` nahi, kyunki yeh bahari array ki length hai. Yeh rows ginti hai, table ke chaaron numbers nahi.
+
+1. Table do rows hai: `{70, 80}` aur `{90, 85}`. Cells kul `70, 80, 90, 85` hain, chaar numbers.
+2. `marks` khud un rows ka array hai. `marks.length` poochta hai kitni rows hain. Jawab `2` hai.
+3. Har row ka apna array hai. Pehli row ki length `2`, doosri ki length `2`. Dono jodoge to cells `4` bante hain.
+4. Ek `length` se chaaron cells ki ummeed mat rakho. Poora total chahiye to har row ke andar alag se gino.
+
+```java ArrMarksAnswer.java run
+public class ArrMarksAnswer {
+    public static void main(String[] args) {
+        // outer length counts rows, not every cell in the table
+        int[][] marks = {
+            {70, 80},
+            {90, 85}
+        };
+        System.out.println(marks.length);
+        System.out.println(marks[0].length + marks[1].length);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+4
+```
+
+**Edges:** Ek hi row ho to `marks.length` `1` hai, chahe us row mein chaar numbers hon. Zero rows pe bahari length `0` hai, aur `marks[0]` crash karega. Do rows ki length alag ho sakti hai, jaise ek row mein `2` numbers aur doosri mein `1`. `null` row pe `.length` crash karti hai.
 :::
 
 6. `marks[0].length` aur `marks.length` kis-kis array ki field hain?
 
 :::answer
-`marks[0].length`, `marks.length` se shuru karo. `marks.length` bahari array ki field hai. `marks[0].length` andar wale array ki field hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `marks.length` bahari array ki field hai, jo rows ginti hai. `marks[0].length` pehli row wale andar ke array ki field hai.
+
+1. `marks` do rows ka array hai, isliye `marks.length` `2` hai.
+2. `marks[0]` pehli row hai, `{70, 80}`. Woh khud ek `int[]` hai, isliye uske paas apni `length` field hai. Woh `2` hai.
+3. `marks[1].length` doosri row `{90, 85}` ki field hoti. Yeh `marks.length` nahi hai.
+4. Dono fields hain, method calls nahi. Parentheses mat lagana.
+
+```java ArrRowAnswer.java run
+public class ArrRowAnswer {
+    public static void main(String[] args) {
+        // marks.length is the outer array; marks[0].length is the first row
+        int[][] marks = {
+            {70, 80},
+            {90, 85}
+        };
+        System.out.println(marks.length);
+        System.out.println(marks[0].length);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+2
+```
+
+**Edges:** Bahari length `1` ho to sirf `marks[0]` hai, `marks[1]` crash karta hai. Ek row khali ho to `marks[0].length` `0` hai, chahe bahari length `2` ho. `marks[0]` agar `null` ho to `.length` `NullPointerException` deta hai. Do rows same length ki hon, yahan dono `2`, phir bhi woh do alag fields hain.
 :::
 
 7. Aakhri din print karne ka index `steps.length` kyun nahi hona chahiye?
 
 :::answer
-`steps.length` se shuru karo. `steps[7]` length `7` wale array pe crash karta hai. Java index ko runtime pe check karti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Aakhri din ka index `steps.length` nahi hona chahiye, kyunki length `7` hai aur `7` valid slot nahi. Aakhri index `length - 1` hai, yaani `6`, aur wahan `7000` hai.
+
+1. Length batati hai kitne slots hain. Index batata hai kaun sa slot. Yeh do numbers ek jaise nahi hote.
+2. Slots `0` se shuru hote hain, isliye aakhri slot `7 - 1 = 6` pe hai.
+3. `steps[steps.length]` wahi `steps[7]` hai. Woh `ArrayIndexOutOfBoundsException` se rukta hai.
+4. Print karne se pehle `int last = steps.length - 1` rakho, phir `steps[last]` padho.
+
+```java ArrLastAnswer.java run
+public class ArrLastAnswer {
+    public static void main(String[] args) {
+        // last valid index is length - 1, which is 6 when length is 7
+        int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};
+        int last = steps.length - 1;
+        System.out.println(last);
+        System.out.println(steps[last]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+6
+7000
+```
+
+**Edges:** Length `1` pe aakhri index `0` hai, pehla aur aakhri same slot. Length `0` pe `length - 1` minus `1` ban jaata hai, aur `steps[-1]` crash karta hai. Duplicate aakhri value, do din `7000`, index phir bhi `6` hi rehta hai. `null` array pe `.length` crash karti hai, index tak pahunchte hi nahi.
 :::
 
 ## Assignment

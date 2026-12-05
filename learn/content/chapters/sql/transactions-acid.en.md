@@ -413,37 +413,149 @@ wait
 1. Why is the dry run inside the transfer 70 and 70, and why does the `SELECT` show 100 and 40?
 
 :::answer
-Start from `SELECT`. The transfer subtracts 30 from id 1 and adds 30 to id 2. Inside the group, a `SELECT` would have seen 70 and 70. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Inside the transfer the balances are `70` and `70`. After `ROLLBACK`, the `SELECT` shows `100` and `40`.
+
+1. The start is `100` on id `1` and `40` on id `2`. The primary key is `id`. A primary key is the column that identifies a row.
+2. A transaction is a group of writes. `BEGIN` opens the group. The first update subtracts `30` and the second adds `30`. The middle read is `70` and `70`. Nothing is committed yet.
+3. `ROLLBACK` erases every write in the group. A commit would have kept `70` and `70`.
+4. The last `SELECT` is outside the transaction. It reads the committed values: `100` then `40`. The inner `70` values are not in that last result.
+
+```sql
+CREATE TABLE acc (id INT PRIMARY KEY, bal INT NOT NULL);
+INSERT INTO acc VALUES (1, 100), (2, 40);
+BEGIN;
+UPDATE acc SET bal = bal - 30 WHERE id = 1;
+UPDATE acc SET bal = bal + 30 WHERE id = 2;
+SELECT id, bal FROM acc ORDER BY id;
+ROLLBACK;
+SELECT id, bal FROM acc ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|bal
+1|70
+2|70
+
+id|bal
+1|100
+2|40
+```
+
+**Edges:** On an empty table the updates touch `0` rows and the middle read prints only a header. `WHERE id = 99` leaves one side quiet while the other side can still change by `30`, so the pair can split. A second connection does not see these `70` values until the first one commits. Without `BEGIN`, each update can commit on its own.
 :::
 
 2. Why does `ROLLBACK TO sp` undo 10 and leave 70? What does `ROLLBACK` without `TO` do?
 
 :::answer
-Start from `ROLLBACK TO sp`, `ROLLBACK`, `TO`. Why does the transfer rollback restore 100 and 40? Why does a savepoint keep 70 and undo 10? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `ROLLBACK TO sp` undoes only `10` and leaves `70`. `ROLLBACK` without `TO` undoes the whole transaction, so the second table returns to `100`.
+
+1. The first table moves from `100` to `70`, then savepoint `sp` stores a bookmark. A savepoint is a mark inside a transaction, not a new transaction.
+2. After that the balance becomes `10`. `ROLLBACK TO sp` removes only the writes after the bookmark. `70` happened before the bookmark, so it stays. `COMMIT` makes that `70` final.
+3. The second table starts again at `100`. The script writes `70` and then `10`. `ROLLBACK` with no `TO` removes the whole group.
+4. The last read is `100`. Neither `70` nor `10` remains. The value from before the group opened is back.
+
+```sql
+CREATE TABLE acc (id INT PRIMARY KEY, bal INT NOT NULL);
+INSERT INTO acc VALUES (1, 100);
+BEGIN;
+UPDATE acc SET bal = 70 WHERE id = 1;
+SAVEPOINT sp;
+UPDATE acc SET bal = 10 WHERE id = 1;
+ROLLBACK TO sp;
+COMMIT;
+SELECT bal AS after_savepoint FROM acc WHERE id = 1;
+CREATE TABLE acc2 (id INT PRIMARY KEY, bal INT NOT NULL);
+INSERT INTO acc2 VALUES (1, 100);
+BEGIN;
+UPDATE acc2 SET bal = 70 WHERE id = 1;
+UPDATE acc2 SET bal = 10 WHERE id = 1;
+ROLLBACK;
+SELECT bal AS after_full_rollback FROM acc2 WHERE id = 1;
+```
+
+**Expected output**
+
+```output
+after_savepoint
+70
+
+after_full_rollback
+100
+```
+
+**Edges:** A wrong savepoint name makes SQLite raise an error, and the `70` does not change by itself. An empty table still has no balance row after these updates. With two savepoints, `ROLLBACK TO` returns to the named mark and keeps the writes from before it. After commit, `ROLLBACK` does not erase that `70`.
 :::
 
 3. What is one line each for atomicity, consistency, isolation, and durability? Why is there no crash demo?
 
 :::answer
-Start from the sample in the question. Why does the transfer rollback restore 100 and 40? Why does a savepoint keep 70 and undo 10? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Atomicity: both updates stay together or go back together. Consistency: rules such as `NOT NULL` are still true at the end. Isolation: another session does not have to see half of the transfer. Durability: after commit, a crash does not forget the value. There is no crash demo because this runner uses a memory database that disappears with the process.
+
+1. Atomicity means the group does not commit halfway. A `30` that left one account and never arrived in the other does not remain at the end.
+2. Consistency means the rules still hold after the transaction. If balance is `NOT NULL`, a NULL balance will not be saved. A primary key will reject a repeated id. A primary key is the column that identifies a row.
+3. Isolation means another transaction does not have to see the middle `70` before commit, depending on the isolation level.
+4. Durability means the value can come back after commit even if the process dies. The proof needs a file database, a commit, a killed process, and a new process that reads the file. A memory database leaves with the process, so that demo does not run here.
+
+**Edges:** A write that breaks a rule can roll the whole group back, not only that one line. A read-only transaction is still an atomic group, even with zero writes. Isolation level `READ UNCOMMITTED` does not change durability. A committed file can still have a very small loss window if the disk flush is late. This lesson does not measure that window.
 :::
 
 4. Why is the SQLite rollback box not a dirty read?
 
 :::answer
-Start from the sample in the question. 100 is the first row, and 40 is the second. The inner 70 values are not in this output, because rollback removed them before any commit. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** This SQLite box is not a dirty read. The `SELECT` runs after rollback and shows `100` and `40`. No second session read the uncommitted `70`.
+
+1. A dirty read means another transaction reads a value that is not committed yet. The reader here is the same connection that wrote.
+2. In the middle the balance would be `70`, and `ROLLBACK` then erases it. The query result is the one from after that rollback.
+3. The result is the committed start, `100` and `40`. The uncommitted `70` is nowhere in this output.
+4. A dirty read would show up if a second connection under `READ UNCOMMITTED` read `70`, and the first connection rolled back afterward. This script never opens a second connection.
+
+```sql
+CREATE TABLE acc (id INT PRIMARY KEY, bal INT NOT NULL);
+INSERT INTO acc VALUES (1, 100), (2, 40);
+BEGIN;
+UPDATE acc SET bal = bal - 30 WHERE id = 1;
+UPDATE acc SET bal = bal + 30 WHERE id = 2;
+ROLLBACK;
+SELECT id, bal FROM acc ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|bal
+1|100
+2|40
+```
+
+**Edges:** An empty table still prints only a header after rollback. After a commit, `70` and `70` are not dirty. That is a committed read. One connection reading its own middle data is not a dirty read. A second connection under the default sees a wait or the old value, not `70`.
 :::
 
 5. In the H2 output, what do 40 then 100, 100 then 70, 1 then 2, and a final 90 mean?
 
 :::answer
-Start from the sample in the question. Why does the transfer rollback restore 100 and 40? Why does a savepoint keep 70 and undo 10? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `40` then `100` is a dirty read. `100` then `70` is a non-repeatable read. `1` then `2` is a phantom-style count. The final `90` is a lost update, and the subtraction of `30` disappeared.
+
+1. Dirty: A sets the balance to `40` and does not commit. B, on `READ UNCOMMITTED`, sees `40`. A rolls back. B then sees the committed `100`. The middle `40` was never committed.
+2. Non-repeatable: both sessions are on `READ COMMITTED`. A first reads `100`. B writes `70` and commits. A reads again and sees `70`. Same row, one transaction, two values.
+3. Phantom-style: A sees count `1`. B inserts a new row and commits. A counts again and sees `2`. The old row did not change. A new row arrived in the range. The program is on read committed.
+4. Lost: both read `100`. A writes `100 - 30`, which is `70`, and commits. B commits `90` from the old `100 - 10`. The final value is `90`. A's `30` is gone because B never read `70`.
+
+**Edges:** If B reads `70`, the lost update writes `60`, not `90`. An empty table can move a count from `0` to `1`, which is not the `1` then `2` sample. A dirty value that was rolled back should not remain on the next read. Repeatable read can keep the old row at `100` and still allow a new row to appear. This H2 output did not set that level.
 :::
 
 6. What is the difference between a shared lock and an exclusive lock, and who can become the victim in a deadlock?
 
 :::answer
-Start from the sample in the question. Why does the transfer rollback restore 100 and 40? Why does a savepoint keep 70 and undo 10? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Many readers can hold a shared lock at the same time. One writer holds an exclusive lock, and other readers and writers wait. In a deadlock the victim is the transaction the engine or a timeout aborts. Either waiter can become the victim.
+
+1. A shared lock means a row is being read, and another reader may read it too. A writer needs an exclusive lock, so it waits until the shared locks are released.
+2. An exclusive lock means a write is in progress. Another exclusive lock, and a new shared lock, wait.
+3. A deadlock appears when A holds row `1` and wants row `2`, while B holds row `2` and wants row `1`. Both wait. The circle does not break by itself.
+4. The engine picks one transaction as the victim and rolls it back, or the wait hits a timeout. The other transaction can move forward. The victim's work goes back. Which one is the victim is not promised to be A or B in advance.
+
+**Edges:** Readers alone do not build a deadlock out of shared locks. Two writers on one row stand in a line, not in a circle. An empty table has no row to lock until the insert itself takes a lock. After a victim, the application has to run the transaction again. The engine does not always abort the same transaction.
 :::
 
 ## Assignment

@@ -267,43 +267,237 @@ Printing a maximum heap number is not the way to learn this chapter. That number
 1. Why does `depth(4)` return four, and why is each call's `left` separate?
 
 :::answer
-Start from `depth(4)`, `left`. The frame for `depth(4)` holds `4` while the frame below holds `3`. After the return, the lower frame goes away, and the upper one adds its `1` and returns itself. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `depth(4)` returns 4 because each call returns 1 plus `depth(left - 1)`, and `depth(0)` returns 0. Four additions of 1 make 4. Each call's `left` is separate because each call has its own stack frame, and the parameter lives in that frame.
+
+A stack frame is the private slice of one call. It holds that call's parameters and locals. `left` is not one shared variable on the heap.
+
+Walk the prints. `depth(4)` sees 4, so it calls `depth(3)`. That frame's `left` is 3, then 2, then 1, then `depth(0)`, which returns 0 and stops. The frame with 1 returns `1 + 0`. The frame with 2 returns `1 + 1`. Then `1 + 2`, then `1 + 3`, which is 4. The first line is `4`. `depth(0)` prints `0`. `depth(1)` prints `1`.
+
+```java StackDepthAnswer.java run
+public class StackDepthAnswer {
+    static int depth(int left) {
+        if (left == 0) {
+            return 0;
+        }
+        return 1 + depth(left - 1);
+    }
+
+    public static void main(String[] args) {
+        // Each call keeps its own left. depth(4) adds one four times.
+        System.out.println(depth(4));
+        System.out.println(depth(0));
+        System.out.println(depth(1));
+    }
+}
+```
+
+```output
+4
+0
+1
+```
+
+**Edges:** Zero is the stop: one frame returns 0 and makes no further call. One step, `depth(1)`, returns 1. `left` is an `int`, so a `null` argument is not possible. The limit is deleting `left == 0`. The frames never stop, and that thread's stack throws `StackOverflowError`. This program keeps the stop.
 :::
 
 2. Where does the variable `String name` live, and where does the `String` object live?
 
 :::answer
-Start from `String name`, `String`. The heap is the shared area where objects are created. An `ArrayList`, a `String`, and your order object all live on the heap. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The variable `String name` lives in `main`'s stack frame and holds a reference. The `String` object, the characters of `"Abhishek"`, lives on the heap.
+
+A reference is a small value that says where the object is. The frame goes away when `main` returns. The object stays while some reference can still reach it. A string literal may also be kept by the pool, which is still part of the heap's world.
+
+Walk the prints. `name` is set to `"Abhishek"`. The first line is that text. `length()` reads the heap object and prints `8`. The empty string `""` is still an object, and its length prints `0`. Then `name` is assigned `null`: the variable remains in the frame and points at no object. The last line is `true`.
+
+```java NameHeapAnswer.java run
+public class NameHeapAnswer {
+    public static void main(String[] args) {
+        String name = "Abhishek";
+        // The variable sits in the frame. The characters sit on the heap.
+        System.out.println(name);
+        System.out.println(name.length());
+        System.out.println("".length());
+        name = null;
+        System.out.println(name == null);
+    }
+}
+```
+
+```output
+Abhishek
+8
+0
+true
+```
+
+**Edges:** `null` means the variable is there and the object is not, so `length` must not be called on it. An empty string is one object of length 0, not null. One character would still be a heap object with a reference in the frame. The limit is thinking the characters sit inside the local variable. Only the reference does.
 :::
 
 3. What does unreachable mean, and why does `System.gc` not turn it into a guarantee?
 
 :::answer
-Start from `System.gc`. Why are the stack and the heap different? How does the collector find an unreachable object, and what do young and old mean in simple words? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Unreachable means no root can follow references to the object. Roots include live stack locals and static fields. `System.gc` does not turn that into a guarantee. It is a hint, and the runtime may ignore it.
+
+The collector reclaims unreachable objects later, on its own schedule. Dropping the last reference does not mean the bytes came back on the next line.
+
+Walk the prints. `new String("order-1")` allocates an object, and the local `order` is a root pointing at it. The first line is `order-1`. `order = null` drops that root. If nothing else points at the object, it is unreachable. `System.gc()` asks for a collection and does not promise one. The last line is `true` because the variable is null, whether or not a collection ran.
+
+```java UnreachableHintAnswer.java run
+public class UnreachableHintAnswer {
+    public static void main(String[] args) {
+        String order = new String("order-1");
+        System.out.println(order);
+        order = null;
+        System.gc();
+        // gc is a hint. The reference is already null either way.
+        System.out.println(order == null);
+    }
+}
+```
+
+```output
+order-1
+true
+```
+
+**Edges:** One extra reference, such as a list that still holds the string, keeps the object reachable. An empty local that was never assigned is just null, with no object to collect. `System.gc` on an object you still reference changes nothing about reachability. The limit is reading the call as "memory returned on this line." It did not.
 :::
 
 4. What is the difference between the young area and the old area, in simple words?
 
 :::answer
-Start from the sample in the question. Why are the stack and the heap different? How does the collector find an unreachable object, and what do young and old mean in simple words? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The young area is where new objects are allocated, and most of them die at the next minor collection. The old area holds objects that survived several collections, and it is collected less often.
+
+A minor collection looks through young objects. Promotion moves a survivor into the old area. This program cannot print a generation number. It shows a new local next to a static root that can keep an object for a long time.
+
+Walk the prints. `new String("ticket")` is a fresh allocation, the kind that starts in the young area. The first line is `ticket`. When `main` returns, that local stops being a root. `kept` is static, so it is a root for as long as the class stays loaded. `kept.add("kept")` stores one string on that chain. The second line is `1`.
+
+```java YoungOldAnswer.java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class YoungOldAnswer {
+    static List<String> kept = new ArrayList<>();
+
+    public static void main(String[] args) {
+        String ticket = new String("ticket");
+        System.out.println(ticket);
+        // A static list is a long-lived root. The local name dies with main.
+        kept.add("kept");
+        System.out.println(kept.size());
+    }
+}
+```
+
+```output
+ticket
+1
+```
+
+**Edges:** A brand-new object starts young. One static reference can keep it long enough for a later collection to promote it. An object with no root is not promoted; it can be reclaimed from young space. The limit of this printout is that `1` is a list size, not a report of which area the runtime chose. `System.gc` still does not promise a promotion.
 :::
 
 5. Why does the collector not take the objects in a static list that only calls `add`?
 
 :::answer
-Start from `add`. A leak in Java does not mean a forgotten `free` the way it does in C. Here a leak means: you are holding a reference you no longer need. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The collector does not take those objects because the static list is a root and `add` only lengthens the chain. An object a root can reach is reachable, so it is not garbage.
+
+A leak here is not a forgotten `free`. It is a reference you still hold after the request that needed the object is over.
+
+Walk the prints. `held` is static, so it lives as long as the class is loaded. `add("order-1")` stores one string. Nothing calls `remove` or `clear`. The lines are `1` and `order-1`. The collector can see the static field, then the list, then the string. It leaves the string in place.
+
+```java StaticHoldAnswer.java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class StaticHoldAnswer {
+    static List<String> held = new ArrayList<>();
+
+    public static void main(String[] args) {
+        held.add("order-1");
+        // The static list is a root, so the collector must leave the string alone
+        System.out.println(held.size());
+        System.out.println(held.get(0));
+    }
+}
+```
+
+```output
+1
+order-1
+```
+
+**Edges:** An empty static list holds no elements, and the list object itself stays reachable. One added string is enough to remain if you never remove it. Assigning the static field to `null` would drop the whole chain. The limit is a cache that only calls `add`. The class name does not make the objects unreachable.
 :::
 
 6. Why does `LeakSketch` print two numbers, `2` then `0`?
 
 :::answer
-Start from `LeakSketch`, `2`, `0`. public class LeakSketch { public static void main(String[] args) { // Local list: add two names, then drop them with clear. List<String> held = new ArrayList<>(); held.add("order-1"); held.add("order-2"); System.out.println(held.size()); held.clear(); System.out.println(held.size()); } } ``` Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `LeakSketch` prints `2` then `0` because two strings are added to a local list, the size is printed, `clear` drops the inner references, and the size is printed again.
+
+`clear` empties the list. It does not destroy the list object. The list stays reachable from `main` until `main` returns. The strings become unreachable if no other root points at them.
+
+Walk the prints. `local` is a new `ArrayList` in `main`, not a static field. Two `add` calls store `"order-1"` and `"order-2"`. The first line is `2`. `clear` removes both slots. The second line is `0`. This run does not fill the heap. It shows the inner references leaving.
+
+```java LeakClearAnswer.java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class LeakClearAnswer {
+    public static void main(String[] args) {
+        List<String> local = new ArrayList<>();
+        local.add("order-1");
+        local.add("order-2");
+        System.out.println(local.size());
+        local.clear();
+        // clear drops the inner references. The list object itself is still local.
+        System.out.println(local.size());
+    }
+}
+```
+
+```output
+2
+0
+```
+
+**Edges:** One `add` then `clear` would print `1` then `0`. An empty list prints `0` and `0`. A `null` list cannot be cleared. The limit is making that list static and only calling `add`: the second number would stay above 0, and the collector would not take the strings.
 :::
 
 7. Why do `OutOfMemoryError` and `StackOverflowError` fill different places?
 
 :::answer
-Start from `OutOfMemoryError`, `StackOverflowError`. Why are the stack and the heap different? How does the collector find an unreachable object, and what do young and old mean in simple words? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `OutOfMemoryError` and `StackOverflowError` fill different places. The first means the heap could not satisfy an allocation, often because too many objects are still reachable or one array is huge. The second means one thread could not push another stack frame, often because recursion has no stop.
+
+The heap is the shared object area. Each thread has its own stack. Filling one does not mean the other is full. Both types are `Error`. Catching them and carrying on is not a repair.
+
+Walk the prints. `depth(4)` still stops when `left` is 0, so it returns 4 and the first line is `4`. The program then prints the two place names, `heap` and `stack`, and returns. It does not allocate until the heap fails, and it does not recurse until the stack fails.
+
+```java TwoErrorsAnswer.java run
+public class TwoErrorsAnswer {
+    static int depth(int left) {
+        if (left == 0) {
+            return 0;
+        }
+        return 1 + depth(left - 1);
+    }
+
+    public static void main(String[] args) {
+        // Stop while the stack and the heap still have room
+        System.out.println(depth(4));
+        System.out.println("heap");
+        System.out.println("stack");
+    }
+}
+```
+
+```output
+4
+heap
+stack
+```
+
+**Edges:** `depth(0)` uses one frame and returns 0. One more frame per call stays safe only while the stop can be reached. A `null` slot inside a giant list still occupies heap. The limit is producing either error on purpose. This page names the two places and returns before either one.
 :::
 
 ## Assignment

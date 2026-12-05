@@ -322,12 +322,330 @@ Space walk pe depend karta hai. Preorder aur inorder recursion stack tree ki hei
 Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
 
 1. [Binary Tree Inorder Traversal](https://leetcode.com/problems/binary-tree-inorder-traversal/). Recursive `O(n)` time `O(h)` space. Khali tree khali list.
+
+:::answer
+**Jawab:** `4 2 1 3`.
+
+Tree `1` ke left `2`, right `3`, aur `2` ke left `4`. Inorder pehle left, phir node, phir right. `1` se left `2`. `2` se left `4`. `4` ka left `null`, return. `4` likho. `2` likho. `2` ka right `null`. `1` likho. Phir `3`. Khali tree khali line. Recursive `O(n)` time, stack height `O(h)`.
+
+```java Dsa13I1.java run
+public class Dsa13I1 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static void in(Node n, StringBuilder sb) {
+        if (n == null) return;
+        in(n.left, sb);
+        if (sb.length() > 0) sb.append(' ');
+        sb.append(n.value);
+        in(n.right, sb);
+    }
+    public static void main(String[] args) {
+        // left, node, right on 1 with left 2 and right 3, and 4 under 2
+        Node root = new Node(1);
+        root.left = new Node(2);
+        root.right = new Node(3);
+        root.left.left = new Node(4);
+        StringBuilder sb = new StringBuilder();
+        in(root, sb);
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+4 2 1 3
+```
+
+**Time and space:** Walk `O(n)` time hai aur recursion stack `O(h)` space hai.
+
+**Edges:** Khali tree khali line. Ek root sirf woh number. Skewed chain pe `h = n`, stack `O(n)`. Null child print nahi hota.
+:::
+
 2. [Maximum Depth of Binary Tree](https://leetcode.com/problems/maximum-depth-of-binary-tree/). DFS `O(n)`. Khali tree depth `0`. Ek node depth `1`.
+
+:::answer
+**Jawab:** depth `3` hai.
+
+`null` ki depth `0`. `4` leaf hai, `1 + 0`. `2` ki depth `1 + 1 = 2`, kyunki left `4` gehra hai. `3` ki depth `1`. Root `1 + max(2, 1) = 3`. Raasta `1-2-4` teen nodes hai. DFS har node ek baar, `O(n)`.
+
+```java Dsa13I2.java run
+public class Dsa13I2 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static int depth(Node n) {
+        if (n == null) return 0;
+        int left = depth(n.left);
+        int right = depth(n.right);
+        return 1 + Math.max(left, right);
+    }
+    public static void main(String[] args) {
+        // the deepest path is 1-2-4, three nodes
+        Node root = new Node(1);
+        root.left = new Node(2);
+        root.right = new Node(3);
+        root.left.left = new Node(4);
+        System.out.println(depth(root));
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+```
+
+**Time and space:** DFS `O(n)` time hai aur stack `O(h)` space hai.
+
+**Edges:** Khali tree `0`. Ek node `1`. Doosra child gehra ho to `max` wahi leta hai. Negative value depth nahi badalti, depth nodes gin-ti hai.
+:::
+
 3. [Binary Tree Level Order Traversal](https://leetcode.com/problems/binary-tree-level-order-traversal/). BFS `O(n)` time `O(w)` space. Levels alag lists hon.
+
+:::answer
+**Jawab:** teen lines `1`, `2 3`, aur `4`.
+
+Queue pehle `1`. Level ka size `1`, `1` nikalta hai, peeche `2` phir `3`. Agle level ka size `2`. `2` nikalta hai aur `4` peeche lagta hai. `3` ke bachche nahi. Aakhri level sirf `4`. Levels alag lists hain. BFS `O(n)` time, queue width `O(w)`.
+
+```java Dsa13I3.java run
+import java.util.ArrayDeque;
+import java.util.Deque;
+public class Dsa13I3 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // each queue size is one level, printed on its own line
+        Node root = new Node(1);
+        root.left = new Node(2);
+        root.right = new Node(3);
+        root.left.left = new Node(4);
+        Deque<Node> q = new ArrayDeque<>();
+        q.add(root);
+        while (!q.isEmpty()) {
+            int size = q.size();
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < size; i++) {
+                Node n = q.removeFirst();
+                if (sb.length() > 0) sb.append(' ');
+                sb.append(n.value);
+                if (n.left != null) q.addLast(n.left);
+                if (n.right != null) q.addLast(n.right);
+            }
+            System.out.println(sb);
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2 3
+4
+```
+
+**Time and space:** BFS `O(n)` time hai aur queue `O(w)` space hai.
+
+**Edges:** Khali tree pe queue shuru hi nahi hoti. Ek node ek line. Null child queue mein nahi jaata. Poora level bhara ho to `w` `O(n)` ho sakta hai.
+:::
+
 4. [Same Tree](https://leetcode.com/problems/same-tree/). Dono ek saath `O(n)`. Null aur value dono match hone chahiye.
+
+:::answer
+**Jawab:** `true`.
+
+Dono trees `1`, left `2` with left `4`, right `3`. Dono null hon to match. Ek null ho to `false`. Values `1`, `2`, `4`, `3` dono taraf same hain. Walk dono ko saath le jaati hai, `O(n)`.
+
+```java Dsa13I4.java run
+public class Dsa13I4 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static Node sample() {
+        Node root = new Node(1);
+        root.left = new Node(2);
+        root.right = new Node(3);
+        root.left.left = new Node(4);
+        return root;
+    }
+    static boolean same(Node a, Node b) {
+        if (a == null && b == null) return true;
+        if (a == null || b == null) return false;
+        return a.value == b.value && same(a.left, b.left) && same(a.right, b.right);
+    }
+    public static void main(String[] args) {
+        // both null and the value have to match at every step
+        System.out.println(same(sample(), sample()));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+```
+
+**Time and space:** Saath ki walk `O(n)` time hai aur stack `O(h)` space hai.
+
+**Edges:** Dono khali `true`. Ek khali `false`. Value `1` vs `2` `false`, chahe shape same ho. Extra child ek taraf `false`.
+:::
+
 5. [Invert Binary Tree](https://leetcode.com/problems/invert-binary-tree/). Har node ek baar `O(n)`. Khali tree null rehta hai.
+
+:::answer
+**Jawab:** preorder `1 3 2 4`.
+
+`1` ke left aur right badal jaate hain: left `3`, right `2`. `2` ka left `4` right ban jaata hai. Preorder pehle `1`, phir naya left `3`, phir `2`, phir `4`. Har node ek baar, `O(n)`. Khali tree `null` rehta hai.
+
+```java Dsa13I5.java run
+public class Dsa13I5 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static void invert(Node n) {
+        if (n == null) return;
+        Node tmp = n.left;
+        n.left = n.right;
+        n.right = tmp;
+        invert(n.left);
+        invert(n.right);
+    }
+    static void pre(Node n, StringBuilder sb) {
+        if (n == null) return;
+        if (sb.length() > 0) sb.append(' ');
+        sb.append(n.value);
+        pre(n.left, sb);
+        pre(n.right, sb);
+    }
+    public static void main(String[] args) {
+        // swap children, then read preorder
+        Node root = new Node(1);
+        root.left = new Node(2);
+        root.right = new Node(3);
+        root.left.left = new Node(4);
+        invert(root);
+        StringBuilder sb = new StringBuilder();
+        pre(root, sb);
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 3 2 4
+```
+
+**Time and space:** Har node ek baar, `O(n)` time, stack `O(h)` space.
+
+**Edges:** Khali tree `null`. Ek node wahi rehti hai. Leaf ka swap kuch nahi badalta. Do baar invert purani shape wapas laata hai.
+:::
+
 6. [Diameter of Binary Tree](https://leetcode.com/problems/diameter-of-binary-tree/). Har node pe height `O(n)` total, agar height dobara se na nikalo. Edge count node count se alag hai.
+
+:::answer
+**Jawab:** diameter `3` edges hai.
+
+`null` height `0`. `4` height `1`. `2` height `2`. `3` height `1`. Root pe left height `2` aur right height `1`, jod `3`. Wahi path `4-2-1-3` ki teen edges hain. Chaar nodes hain, edges teen. Height har node pe ek baar, total `O(n)`. Har node se height dobara nikaaloge to `O(n^2)` ho sakta hai.
+
+```java Dsa13I6.java run
+public class Dsa13I6 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static int best;
+    static int height(Node n) {
+        if (n == null) return 0;
+        int left = height(n.left);
+        int right = height(n.right);
+        if (left + right > best) best = left + right;
+        return 1 + Math.max(left, right);
+    }
+    public static void main(String[] args) {
+        // edges through a node are left height plus right height
+        Node root = new Node(1);
+        root.left = new Node(2);
+        root.right = new Node(3);
+        root.left.left = new Node(4);
+        best = 0;
+        height(root);
+        System.out.println(best);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+```
+
+**Time and space:** Ek height walk `O(n)` time hai aur stack `O(h)` space hai.
+
+**Edges:** Khali tree `0`. Ek node `0` edges. Ek lambi chain pe diameter edges `n - 1` hain, node count nahi. Height dobara se nikaalna bill badha deta hai.
+:::
+
 7. [Path Sum](https://leetcode.com/problems/path-sum/). DFS `O(n)`. Leaf pe hi target check karo. Negative values ho sakti hain.
+
+:::answer
+**Jawab:** `true`. Path `1-2-4` ka sum `7` hai.
+
+Target `7`. Root `1` ke baad bacha `6`. `2` ke baad bacha `4`. `4` leaf hai aur bacha `0`, match. `3` leaf hai, `7 - 1 - 3 = 3`, match nahi. Beech ke node pe target mat maano, `1-2` sum `3` leaf nahi hai. DFS `O(n)`. Negative value bache hue sum ko badha sakti hai, isliye early stop sirf leaf pe hai.
+
+```java Dsa13I7.java run
+public class Dsa13I7 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static boolean path(Node n, int left) {
+        if (n == null) return false;
+        left -= n.value;
+        if (n.left == null && n.right == null) return left == 0;
+        return path(n.left, left) || path(n.right, left);
+    }
+    public static void main(String[] args) {
+        // only a leaf may accept the remaining target
+        Node root = new Node(1);
+        root.left = new Node(2);
+        root.right = new Node(3);
+        root.left.left = new Node(4);
+        System.out.println(path(root, 7));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+```
+
+**Time and space:** DFS `O(n)` time hai aur stack `O(h)` space hai.
+
+**Edges:** Khali tree `false`. Ek node target ke barabar ho to `true`. Target `3` is tree pe `false` hai, `1+2` leaf nahi. Negative node sum ko upar le ja sakti hai, phir bhi leaf tak chalo.
+:::
 ## Summary
 
 - **1. A binary tree.** Binary tree mein har node ke paas ek value hoti hai, aur zyada se zyada do children: left aur right.
@@ -340,43 +658,305 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 1. Is tree ka root kaun hai, aur 4 ka parent kaun hai?
 
 :::answer
-Sawal ke sample se shuru karo. Binary tree mein root aur children ka matlab kya hai, aur null ka matlab khaali seat kyun hai? Depth-first walk mein preorder aur inorder ka print order alag kyun hota hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** root `1` hai. `4` ka parent `2` hai.
+
+`1` ka left `2` hai aur right `3`. `2` ka left `4` hai. `4` ke upar seedha `2` hai. Root ka parent nahi hai.
+
+```java Dsa13Q1.java run
+public class Dsa13Q1 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // 1 is the root, and 4 hangs from 2
+        Node root = new Node(1);
+        root.left = new Node(2);
+        root.right = new Node(3);
+        root.left.left = new Node(4);
+        System.out.println(root.value);
+        System.out.println(root.left.value);
+        System.out.println(root.left.left.value);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+4
+```
+
+**Time and space:** Teen links `O(1)` time aur `O(1)` space hain.
+
+**Edges:** Khali tree ka root `null` hai, parent nahi. Ek node khud root hai, uska child nahi. `4` ka child `null` hai, woh kisi ka parent nahi is drawing mein.
 :::
 
 2. 2 ka right child null hai. Null aur value 0 mein farak kya hai?
 
 :::answer
-Sawal ke sample se shuru karo. Null ka matlab hai reference kisi node ko point nahi karta. Iska matlab "right child ki value zero hai" mat lena. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `2` ka right `null` hai, koi node nahi. Value `0` ek asli node hai, reference khali nahi.
+
+`null` ka matlab seat khali hai. `new Node(0)` ka value `0` hai aur object maujood hai. Dono ko ek mat samjho. Walk `null` pe return karti hai. Value `0` print ho sakti hai.
+
+```java Dsa13Q2.java run
+public class Dsa13Q2 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // null is an empty seat, 0 is a real node value
+        Node two = new Node(2);
+        Node zero = new Node(0);
+        System.out.println(two.right == null);
+        System.out.println(zero.value);
+        System.out.println(zero == null);
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+0
+false
+```
+
+**Time and space:** Do nodes `O(1)` time aur `O(1)` space hain.
+
+**Edges:** Khali tree ka head `null` hai, value `0` nahi. Ek node value `0` depth `1` hai. `null.value` padhna crash hai, `0` padhna safe hai.
 :::
 
 3. Preorder `1 2 4 3` kyun hai? 4, 3 se pehle kyun aata hai?
 
 :::answer
-`1 2 4 3` se shuru karo. Binary tree mein root aur children ka matlab kya hai, aur null ka matlab khaali seat kyun hai? Depth-first walk mein preorder aur inorder ka print order alag kyun hota hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** preorder `1 2 4 3` hai. `4` `3` se pehle aata hai kyunki poori left gali pehle khatam hoti hai.
+
+Pehle node `1`. Phir left `2`. Phir `2` ka left `4`. `4` ke bachche `null`. Tab right `3` shuru hota hai. `3` level pe `2` ke barabar hai, par preorder level nahi dekhta.
+
+```java Dsa13Q3.java run
+public class Dsa13Q3 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static void pre(Node n, StringBuilder sb) {
+        if (n == null) return;
+        if (sb.length() > 0) sb.append(' ');
+        sb.append(n.value);
+        pre(n.left, sb);
+        pre(n.right, sb);
+    }
+    public static void main(String[] args) {
+        // finish the whole left path before the right child of the root
+        Node root = new Node(1);
+        root.left = new Node(2);
+        root.right = new Node(3);
+        root.left.left = new Node(4);
+        StringBuilder sb = new StringBuilder();
+        pre(root, sb);
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 2 4 3
+```
+
+**Time and space:** Preorder `O(n)` time aur stack `O(h)` space hai.
+
+**Edges:** Khali tree khali line. Ek node sirf woh number. `4` ka right `null` ho to walk return karti hai, `3` uske baad aata hai.
 :::
 
 4. Inorder mein 4 sabse pehle kyun print hota hai?
 
 :::answer
-Sawal ke sample se shuru karo. Binary tree mein root aur children ka matlab kya hai, aur null ka matlab khaali seat kyun hai? Depth-first walk mein preorder aur inorder ka print order alag kyun hota hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `4` pehle print hota hai kyunki woh leftmost node hai. Inorder left ko node se pehle likhta hai.
+
+`1` se pehle left `2`. `2` se pehle left `4`. `4` ka left `null`, isliye pehli value `4` hai. Phir `2`, phir `1`, phir `3`. Line `4 2 1 3`.
+
+```java Dsa13Q4.java run
+public class Dsa13Q4 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static void in(Node n, StringBuilder sb) {
+        if (n == null) return;
+        in(n.left, sb);
+        if (sb.length() > 0) sb.append(' ');
+        sb.append(n.value);
+        in(n.right, sb);
+    }
+    public static void main(String[] args) {
+        // the leftmost node is written before every ancestor
+        Node root = new Node(1);
+        root.left = new Node(2);
+        root.right = new Node(3);
+        root.left.left = new Node(4);
+        StringBuilder sb = new StringBuilder();
+        in(root, sb);
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+4 2 1 3
+```
+
+**Time and space:** Inorder `O(n)` time aur stack `O(h)` space hai.
+
+**Edges:** Khali tree pe pehli value nahi. Ek node pe wahi pehli value hai. Left `null` ho to node khud pehle aata hai, jaise `3`.
 :::
 
 5. Level order mein 3, 4 se pehle kyun aata hai?
 
 :::answer
-Sawal ke sample se shuru karo. Binary tree mein root aur children ka matlab kya hai, aur null ka matlab khaali seat kyun hai? Depth-first walk mein preorder aur inorder ka print order alag kyun hota hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `3` `4` se pehle aata hai kyunki `3` queue mein `4` se pehle hai. Line `1 2 3 4`.
+
+`1` nikalta hai aur peeche `2`, phir `3` lagata hai. `2` nikalta hai aur `4` ko `3` ke peeche lagata hai. `3` pehle se line mein khada hai, isliye `4` se pehle nikalta hai. Preorder mein `4` pehle tha. Yahan level pehle khatam hota hai.
+
+```java Dsa13Q5.java run
+import java.util.ArrayDeque;
+import java.util.Deque;
+public class Dsa13Q5 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // 3 is queued before 4, so 3 is printed first
+        Node root = new Node(1);
+        root.left = new Node(2);
+        root.right = new Node(3);
+        root.left.left = new Node(4);
+        Deque<Node> q = new ArrayDeque<>();
+        q.add(root);
+        StringBuilder sb = new StringBuilder();
+        while (!q.isEmpty()) {
+            Node n = q.removeFirst();
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(n.value);
+            if (n.left != null) q.addLast(n.left);
+            if (n.right != null) q.addLast(n.right);
+        }
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 2 3 4
+```
+
+**Time and space:** Level order `O(n)` time aur queue `O(w)` space hai.
+
+**Edges:** Khali tree pe line khali. Ek node pe `3` aur `4` hain hi nahi. `3` ke bachche `null` hon to queue mein nayi entry nahi judti.
 :::
 
 6. `if (n == null) return;` hata den to `pre` kis jagah gir sakta hai?
 
 :::answer
-`if (n == null) return;`, `pre` se shuru karo. Null ka matlab hai reference kisi node ko point nahi karta. Iska matlab "right child ki value zero hai" mat lena. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `pre` `2` ke right `null` pe gir sakta hai. `n.value` `NullPointerException` deta hai.
+
+Check hataoge to null child pe method rukti nahi. `2` ka right `null` hai. Us reference pe `.value` padhte hi crash. `4` ke left aur right, aur `3` ke dono bachche, wahi jagah hain. Khali tree pe root hi `null` hai, pehli line girti hai.
+
+```java Dsa13Q6.java run
+public class Dsa13Q6 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // the right of 2 is null, and reading value there throws
+        Node two = new Node(2);
+        two.left = new Node(4);
+        Node missing = two.right;
+        try {
+            int ignored = missing.value;
+            System.out.println(ignored);
+        } catch (NullPointerException ex) {
+            System.out.println(ex.getClass().getSimpleName());
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+NullPointerException
+```
+
+**Time and space:** Ek null read `O(1)` time hai. Asli walk `O(n)` time hai jab null pe return ho.
+
+**Edges:** Khali tree pe pehli call hi girti hai. Ek node ke dono bachche `null` hain, unpe bhi girti hai. Check wapas lagao to `null` print nahi hota aur crash nahi hota.
 :::
 
 7. Queue mein left se pehle right daaloge to level order ki line kya banegi?
 
 :::answer
-Sawal ke sample se shuru karo. Agar left aur right ka order ulat do, matlab pehle right queue mein jaaye, phir left, to line `1 3 2 4` banegi. 1 ke baad pehle 3 niklega, phir 2, aur 4 tab judega jab 2 niklega. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** line `1 3 2 4` banegi.
+
+`1` pehle right `3` lagata hai, phir left `2`. `3` pehle nikalta hai, uske bachche nahi. `2` baad mein nikalta hai aur `4` peeche lagata hai. `4` aakhri hai. Left-pehle wala order `1 2 3 4` tha. Yahan ek level ke andar right pehle hai.
+
+```java Dsa13Q7.java run
+import java.util.ArrayDeque;
+import java.util.Deque;
+public class Dsa13Q7 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // right child enters the queue before the left child
+        Node root = new Node(1);
+        root.left = new Node(2);
+        root.right = new Node(3);
+        root.left.left = new Node(4);
+        Deque<Node> q = new ArrayDeque<>();
+        q.add(root);
+        StringBuilder sb = new StringBuilder();
+        while (!q.isEmpty()) {
+            Node n = q.removeFirst();
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(n.value);
+            if (n.right != null) q.addLast(n.right);
+            if (n.left != null) q.addLast(n.left);
+        }
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 3 2 4
+```
+
+**Time and space:** Walk `O(n)` time aur queue `O(w)` space hai.
+
+**Edges:** Khali tree pe line khali. Ek node pe order badalne se line nahi badalti. `3` ka koi child nahi, isliye `2` ke baad seedha `4` aata hai.
 :::
 
 ## Assignment

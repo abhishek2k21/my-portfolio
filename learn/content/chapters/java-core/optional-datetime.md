@@ -254,37 +254,256 @@ Pehli line mahina hai, ek. Doosri line extra din hai, zero. Teesri line start ki
 1. `cityOf("XXX")` `null` kyun nahi lauti? Khaali optional aur `null` mein farak kya hai caller ke liye?
 
 :::answer
-`cityOf("XXX")`, `null`, `null` se shuru karo. `cityOf` ka kaam sheher ka naam dena hai jab code pata ho. `null` lauta dete to `main` ko har call pe check likhna padta. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `cityOf("XXX")` `null` nahi lauti. Woh khaali `Optional` lauti hai. Caller us box pe `orElse` chala sakta hai. Seedha `null` milta to agla method call `NullPointerException` de deta, kyunki reference kisi object pe hota hi nahi.
+
+`Optional` ek chhota dabba hai. Do shakal hain: andar value hai, ya dabba khaali hai. Khaali dabba bhi ek object hai. `null` ka matlab hai reference gayab hai.
+
+`"BLR".equals("XXX")` false hai, isliye method `Optional.empty()` deti hai. Pehli line poochti hai kya result `null` hai, aur `false` aata hai kyunki dabba mila. Doosri line khaali dabba `orElse("unknown")` se kholti hai, isliye `unknown`. Teesri line `"BLR"` hai: dabbe mein `"Bengaluru"` hai, `orElse` use hi rakhta hai. Chauthi line code `null` hai. Constant `equals` ke left pe hai, comparison false, crash nahi, phir `unknown`. Paanchvi line khaali string hai. Woh `"BLR"` nahi, isliye `unknown`.
+
+```java OptEmptyAnswer.java run
+import java.util.Optional;
+
+public class OptEmptyAnswer {
+    static Optional<String> cityOf(String code) {
+        if ("BLR".equals(code)) {
+            return Optional.of("Bengaluru");
+        }
+        return Optional.empty();
+    }
+
+    public static void main(String[] args) {
+        // XXX is unknown, so the box is empty rather than a null reference
+        System.out.println(cityOf("XXX") == null);
+        System.out.println(cityOf("XXX").orElse("unknown"));
+        System.out.println(cityOf("BLR").orElse("unknown"));
+        System.out.println(cityOf(null).orElse("unknown"));
+        System.out.println(cityOf("").orElse("unknown"));
+    }
+}
+```
+
+```output
+false
+unknown
+Bengaluru
+unknown
+unknown
+```
+
+**Edges:** `null` code empty path pe rehta hai aur program nahi girta. Ek known code `"BLR"` hi bhara dabba hai. Khaali string bhi ek missing code hai, screen pe `"XXX"` jaisa hi `unknown`.
 :::
 
 2. `Optional.of(null)` kya karta hai? `empty()` usse alag kyun hai? `ofNullable` kab beech ka raasta hai?
 
 :::answer
-`Optional.of(null)`, `empty()`, `ofNullable` se shuru karo. Khaali box aur `of(null)` ek cheez nahi hain. `Optional.ofNullable(name)` beech ka form hai: name null ho to empty, warna box. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `Optional.of(null)` turant `NullPointerException` deta hai. Box banta hi nahi. `empty()` alag hai: woh sahi khaali dabba hai, exception nahi. `ofNullable` beech ka raasta hai. Argument `null` ho to empty, warna `of` ki tarah box.
+
+`of` ka matlab hai value pehle se asli hai. `empty` ka matlab hai result hi "nahi mila" hai. `ofNullable` tab use karo jab haath mein ek variable ho jo null ho sakta hai.
+
+`try` `Optional.of(null)` bulata hai. Call wahin fail hoti hai, catch `of-null:NullPointerException` likhta hai. `Optional.empty().isPresent()` `false` hai: dabba hai, value nahi. `Optional.ofNullable(null).isPresent()` bhi `false` hai, lekin throw nahi hua. `Optional.ofNullable("Bengaluru").orElse("unknown")` value pakadta hai, isliye aakhri line `Bengaluru` hai, default nahi.
+
+```java OptOfNullAnswer.java run
+import java.util.Optional;
+
+public class OptOfNullAnswer {
+    public static void main(String[] args) {
+        try {
+            Optional.of(null);
+            System.out.println("of-null:ok");
+        } catch (NullPointerException ex) {
+            // of rejects null immediately
+            System.out.println("of-null:NullPointerException");
+        }
+        System.out.println(Optional.empty().isPresent());
+        System.out.println(Optional.ofNullable(null).isPresent());
+        System.out.println(Optional.ofNullable("Bengaluru").orElse("unknown"));
+    }
+}
+```
+
+```output
+of-null:NullPointerException
+false
+false
+Bengaluru
+```
+
+**Edges:** `of(null)` crash hai. `empty()` "nahi mila" ka sahi roop hai. Ek non-null naam bhara dabba banta hai. `ofNullable(null)` woh had hai jahan null variable empty ban jaata hai, exception nahi.
 :::
 
 3. `orElse("unknown")` BLR pe Bengaluru kyun deta hai aur XXX pe unknown kyun? `get()` khaali box pe kya karta hai?
 
 :::answer
-`orElse("unknown")`, `get()` se shuru karo. `cityOf("BLR")` value deta hai, isliye pehli line Bengaluru hai. `cityOf("XXX")` khaali hai, isliye doosri line unknown hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `orElse("unknown")` bhare box pe andar ki value deta hai aur khaali box pe default. Isliye BLR pe `Bengaluru` aata hai aur XXX pe `unknown`. `get()` khaali box pe `NoSuchElementException` phenkta hai, kyunki uske paas default hai hi nahi.
+
+`orElse` dabbe ko ordinary `String` bana deta hai. `get` bhi kholta hai, lekin khaali hone pe woh normal jawab nahi, failure hai.
+
+`cityOf("BLR")` `"Bengaluru"` rakhta hai, `orElse` wahi string deta hai, pehli line `Bengaluru`. `cityOf("XXX")` empty hai, isliye `orElse` `"unknown"` deta hai. `try` dubara `cityOf("XXX").get()` bulata hai. Element nahi hai, catch chalta hai, teesri line `get:NoSuchElementException`. Exception pakdi gayi, isliye process phir bhi theek se khatam hota hai.
+
+```java OptOrElseAnswer.java run
+import java.util.NoSuchElementException;
+import java.util.Optional;
+
+public class OptOrElseAnswer {
+    static Optional<String> cityOf(String code) {
+        if ("BLR".equals(code)) {
+            return Optional.of("Bengaluru");
+        }
+        return Optional.empty();
+    }
+
+    public static void main(String[] args) {
+        System.out.println(cityOf("BLR").orElse("unknown"));
+        System.out.println(cityOf("XXX").orElse("unknown"));
+        try {
+            // get on an empty box has no value to return
+            cityOf("XXX").get();
+            System.out.println("get:ok");
+        } catch (NoSuchElementException ex) {
+            System.out.println("get:NoSuchElementException");
+        }
+    }
+}
+```
+
+```output
+Bengaluru
+unknown
+get:NoSuchElementException
+```
+
+**Edges:** Ek bhara box apna sheher deta hai, default nahi. Khaali box `orElse` se `unknown` likhta hai. `get` khaali pe throw karta hai, yahi had hai. Default `null` doge to caller ke haath `null` wapas aa jaayega. Yeh run aisa nahi karta.
 :::
 
 4. `Optional` field mein rakhna kyun theek nahi maana jaata? Do missing haalat ka matlab kya hai?
 
 :::answer
-`Optional` se shuru karo. Abhishek, ek code `BLR` sheher Bengaluru hai. Bhool se us `null` pe method call ho to `NullPointerException` aata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Field mein `Optional` rakhna theek nahi maana jaata, kyunki ek missing sheher ki do shakal ban jaati hain. Field khud `null` ho sakti hai, aur field ke andar ka dabba khaali bhi ho sakta hai. Padhne wale ko dono check karne padte hain, aur ek check bhool jaata hai.
+
+`Optional` return ke liye hai: method bolti hai result gayab ho sakta hai. Field storage hai. Storage pehle se null ho sakti hai. Doosri khaali shakal usi baat ke liye doosra check hai.
+
+`blank.city` kabhi set nahi hua, pehli line `true` hai, field khud `null` hai. `emptyBox.city` asli `Optional.empty()` hai, `isPresent()` chal sakta hai aur `false` likhta hai. Yeh doosri tarah ki missing hai. `filled.city` mein `"BLR"` hai, `orElse` `BLR` likhta hai. `blank.city` pe `isPresent` bulaoge to throw hoga, kyunki box hai hi nahi, sirf null field hai.
+
+```java OptFieldAnswer.java run
+import java.util.Optional;
+
+public class OptFieldAnswer {
+    static final class Ticket {
+        Optional<String> city;
+    }
+
+    public static void main(String[] args) {
+        Ticket blank = new Ticket();
+        Ticket emptyBox = new Ticket();
+        emptyBox.city = Optional.empty();
+        Ticket filled = new Ticket();
+        filled.city = Optional.of("BLR");
+        // A null field and an empty box are two different absences
+        System.out.println(blank.city == null);
+        System.out.println(emptyBox.city.isPresent());
+        System.out.println(filled.city.orElse("missing"));
+    }
+}
+```
+
+```output
+true
+false
+BLR
+```
+
+**Edges:** `null` field aur khaali dabba dono "sheher nahi" hain. Ek bhara box `BLR` likhta hai. Khaali dabba kholna safe hai. Had yeh hai ki null field pe method call `NullPointerException` hai. Return wala `Optional` yahi gadbadi method ki boundary pe dikhane ke liye hai, field ke do roop banane ke liye nahi.
 :::
 
 5. `orElse(slowLookup())` value maujood hone pe bhi lookup kyun chala sakta hai? `orElseGet` usse kaise bachata hai?
 
 :::answer
-`orElse(slowLookup())`, `orElseGet` se shuru karo. `orElse` ka argument pehle se taiyar hota hai, phir method call hoti hai. Java arguments ko call se pehle evaluate karti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `orElse(slowLookup())` value maujood hone pe bhi lookup chala sakta hai, kyunki Java method mein ghusne se pehle har argument bana leti hai. `orElseGet` supplier leta hai aur use tabhi bulata hai jab box khaali ho. Bhara box us kaam ko chhedta hi nahi.
+
+Supplier yahan ek lambda hai jo backup usi waqt banata hai jab use poocha jaaye. `orElse` backup pehle se bana hua maangta hai. Sasta word `"unknown"` `orElse` mein theek hai. Database call theek nahi.
+
+`calls` 0 se shuru hai, `full` mein `"Bengaluru"` hai. `full.orElse(lookup(calls))` pehle `lookup` chalata hai, `calls` 1 ho jaata hai, argument `"slow"` hai. Box bhara hai, `orElse` `"slow"` phenk deta hai, pehli line `Bengaluru`. `orElseGet` wala lambda nahi chalta. Doosri line phir `Bengaluru`, teesri line ab bhi `1`. Phir khaali box `orElseGet` use karta hai, lambda chalta hai, chauthi line `slow`, aur `calls` `2` dikhta hai.
+
+```java OptOrElseGetAnswer.java run
+import java.util.Optional;
+
+public class OptOrElseGetAnswer {
+    static String lookup(int[] calls) {
+        calls[0] = calls[0] + 1;
+        return "slow";
+    }
+
+    public static void main(String[] args) {
+        int[] calls = {0};
+        Optional<String> full = Optional.of("Bengaluru");
+        // The argument of orElse is built before orElse runs
+        String fromOrElse = full.orElse(lookup(calls));
+        String fromGet = full.orElseGet(() -> lookup(calls));
+        System.out.println(fromOrElse);
+        System.out.println(fromGet);
+        System.out.println(calls[0]);
+        Optional<String> empty = Optional.empty();
+        System.out.println(empty.orElseGet(() -> lookup(calls)));
+        System.out.println(calls[0]);
+    }
+}
+```
+
+```output
+Bengaluru
+Bengaluru
+1
+slow
+2
+```
+
+**Edges:** Ek bhara box `orElse` ka argument chukaata hai aur `orElseGet` ka lambda chhod deta hai. Khaali box hi woh lambda chalata hai. Backup `null` dega to caller ke paas phir `null` aa jaayega, isliye supplier asli string de. Had mehangi lookup hai: use `orElse` mein chhod doge to woh har call pe chalega, chahe sheher pehle se ho.
 :::
 
 6. `LocalDate.of` mein month 12 December kyun hai? `Period` ki lines 1 aur 0 kyun hain? `java.util.Date` naye code mein kyun nahi?
 
 :::answer
-`LocalDate.of`, `Period`, `java.util.Date` se shuru karo. `LocalDate.of(2026, 12, 5)` 5 December 2026 hai. Yeh woh farak hai jo purani `Date` aur `Calendar` mein logon ko off-by-one deta tha. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `LocalDate.of` mein month 12 December hai, kyunki `java.time` mahine 1 se 12 tak ginta hai. `Period` ki lines 1 aur 0 isliye hain kyunki 5 December 2026 se 5 January 2027 tak month field 1 hai aur bache hue din 0 hain. Naye code mein `java.util.Date` nahi, kyunki woh object setter se badal jaata hai aur uske mahine 0 se 11 the, December 11 hota tha.
+
+`Period` calendar ka gap hai, saal, mahina, aur din alag fields mein. `getMonths()` sirf mahine wali field hai. Saal ko mahino mein jod kar nahi batati. `getDays()` bache hue din hain, poore gap ko dinon mein badla hua total nahi.
+
+`start` `LocalDate.of(2026, 12, 5)` hai, `getMonthValue()` `12` likhta hai. `exam` 5 January 2027 hai. `Period.between(start, exam)` ki month field 1 aur day field 0 hai, agli do lines wahi hain. `ISO_LOCAL_DATE` `start` ko `2026-12-05` banata hai. Wahi din apne aap se naapo to `0` phir `0`. `exam.plusDays(1)` 6 January hai, us gap ki day field `1` likhti hai. Is file mein `java.util.Date` banta hi nahi. Purani `Date` pe setter us object ko badal deta hai jo doosra variable ab bhi pakde hai. `LocalDate` pe aisa setter nahi. `plusDays` naya din deta hai, `start` wahin rehta hai.
+
+```java DatePeriodAnswer.java run
+import java.time.LocalDate;
+import java.time.Period;
+import java.time.format.DateTimeFormatter;
+
+public class DatePeriodAnswer {
+    public static void main(String[] args) {
+        LocalDate start = LocalDate.of(2026, 12, 5);
+        LocalDate exam = LocalDate.of(2027, 1, 5);
+        Period gap = Period.between(start, exam);
+        // Month 12 is December. The period fields are months then leftover days.
+        System.out.println(start.getMonthValue());
+        System.out.println(gap.getMonths());
+        System.out.println(gap.getDays());
+        System.out.println(start.format(DateTimeFormatter.ISO_LOCAL_DATE));
+        Period sameDay = Period.between(start, start);
+        System.out.println(sameDay.getMonths());
+        System.out.println(sameDay.getDays());
+        Period oneDay = Period.between(start, exam.plusDays(1));
+        System.out.println(oneDay.getDays());
+    }
+}
+```
+
+```output
+12
+1
+0
+2026-12-05
+0
+0
+1
+```
+
+**Edges:** Wahi din zero period hai: mahine 0, din 0. Ek extra din day field ko 1 kar deta hai. `null` date `between` ko nahi de sakte. `getMonths()` ki had yeh hai ki ek saal aur ek mahina ka gap bhi month field 1 dikhata hai. Lesson kal bhi wahi lines chahe to `of` se fixed din do, `now()` mat bulao.
 :::
 
 ## Assignment

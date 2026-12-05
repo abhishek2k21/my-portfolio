@@ -392,37 +392,190 @@ step: 4. SEARCH | Query Optimization (../query-optimization/) reads the plan and
 1. Why is the primary key an index even though no separate `CREATE INDEX` was written on id?
 
 :::answer
-Start from `CREATE INDEX`. Writing `id INT PRIMARY KEY` already builds a unique index on id. A second `CREATE INDEX` on id is not required. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The primary key is already an index. `CREATE INDEX` was never written on id, and `pragma_index_list` still shows the name `sqlite_autoindex_t_1` with origin `pk`.
+
+1. A primary key is the column that identifies every row. A repeated id is rejected. The engine builds a side structure so that identity stays fast.
+2. An index is an extra structure that jumps from a column value to a row without reading the whole table. The primary-key index is not created by your `CREATE INDEX`. SQLite creates it under a `sqlite_autoindex_...` name.
+3. The `origin` value is `pk`. That means this index exists because of the primary key, not because of some other column.
+4. `city` has no automatic index yet. A search by city needs its own `CREATE INDEX`.
+
+```sql
+CREATE TABLE t (
+  id INT PRIMARY KEY,
+  city TEXT
+);
+SELECT name, origin FROM pragma_index_list('t');
+```
+
+**Expected output**
+
+```output
+name|origin
+sqlite_autoindex_t_1|pk
+```
+
+**Edges:** An empty table still shows this index, because it comes from the shape, not from the rows. A `UNIQUE` column can also get an automatic index, with origin `u`. A table with no primary key has no `pk` line. A two-column primary key creates one automatic index, not two.
 :::
 
 2. On `idx_city_score`, why is city alone a search and score alone a scan?
 
 :::answer
-Start from `idx_city_score`. The first plan is `SEARCH t USING INDEX idx_city_score (city=?)`. Both columns sit from the left, so both take part in the search. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** On `idx_city_score`, city alone is a search because city is the left column of the index. Score alone is a scan because score does not start from the left.
+
+1. The index is on `(city, score)`. An index is a structure that jumps from its left column. The leftmost column is `city`.
+2. `city = 'Delhi'` starts with that prefix. The plan is `SEARCH t USING INDEX idx_city_score (city=?)`.
+3. `city = 'Delhi' AND score = 90` supplies both columns in that order. The plan stays a search, and the detail says `city=? AND score=?`.
+4. `score = 90` skips city and asks for the later column. The left prefix is missing, so the plan is `SCAN t`. The whole table is read.
+
+```sql
+CREATE TABLE t (id INT PRIMARY KEY, city TEXT, name TEXT, score INT);
+INSERT INTO t VALUES (1, 'Delhi', 'Asha', 90), (2, 'Pune', 'Rahul', 70);
+CREATE INDEX idx_city_score ON t(city, score);
+EXPLAIN QUERY PLAN SELECT * FROM t WHERE city = 'Delhi';
+EXPLAIN QUERY PLAN SELECT * FROM t WHERE city = 'Delhi' AND score = 90;
+EXPLAIN QUERY PLAN SELECT * FROM t WHERE score = 90;
+```
+
+**Expected output**
+
+```output
+plan
+SEARCH t USING INDEX idx_city_score (city=?)
+
+plan
+SEARCH t USING INDEX idx_city_score (city=? AND score=?)
+
+plan
+SCAN t
+```
+
+**Edges:** An empty table keeps these same plans. A plan does not report how many rows came back. `score = 90 AND city = 'Delhi'`, written in the other order, can still be a search because both values are present. A separate index on score alone would turn that query into a search. A NULL city can sit in the index, and `= 'Delhi'` does not select it.
 :::
 
 3. Why does case-sensitive `LIKE 'A%'` show a range, and why does `LIKE '%ha'` scan?
 
 :::answer
-Start from `LIKE 'A%'`, `LIKE '%ha'`. The first plan is `SEARCH t USING INDEX idx_city_score (city=?)`. Both columns sit from the left, so both take part in the search. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Case-sensitive `LIKE 'A%'` is a range search: `name>? AND name<?`. `LIKE '%ha'` is a scan, because a leading `%` does not give a prefix to jump to.
+
+1. `PRAGMA case_sensitive_like = ON` stops `LIKE` from ignoring ASCII case. The index can then build a range on sorted text.
+2. `A%` means the name starts with `A`. There is no leading wildcard. The plan is `SEARCH t USING INDEX idx_name (name>? AND name<?)`.
+3. `%ha` starts with `%`. That is a leading wildcard. The engine has to read every name, so the plan is `SCAN t`.
+4. A prefix such as `As%` selects Asha in these rows. `%ha` selects Asha and Neha, because both end in `ha`. The plan and the result are different questions.
+
+```sql
+CREATE TABLE t (id INT PRIMARY KEY, city TEXT, name TEXT);
+INSERT INTO t VALUES (1, 'Delhi', 'Asha'), (2, 'Delhi', 'Neha'), (3, 'Pune', 'Rahul');
+CREATE INDEX idx_name ON t(name);
+PRAGMA case_sensitive_like = ON;
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE name LIKE 'A%';
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE name LIKE '%ha';
+SELECT id, name FROM t WHERE name LIKE 'A%' ORDER BY id;
+SELECT id, name FROM t WHERE name LIKE '%ha' ORDER BY id;
+```
+
+**Expected output**
+
+```output
+plan
+SEARCH t USING INDEX idx_name (name>? AND name<?)
+
+plan
+SCAN t
+
+id|name
+1|Asha
+
+id|name
+1|Asha
+2|Neha
+```
+
+**Edges:** An empty table keeps the same plans, and both selects print only a header. `LIKE 'a%'` in case-sensitive mode does not select Asha, because `a` and `A` differ. A NULL name matches no pattern. A wildcard in the middle, `A%a`, can still be a range when it starts with a prefix. A `%` at the front sends it to a scan.
 :::
 
 4. Why does `UPPER(name) = 'ASHA'` scan when `idx_name` exists?
 
 :::answer
-Start from `UPPER(name) = 'ASHA'`, `idx_name`. SQLite's default `LIKE` ignores the case of ASCII letters. The order inside the index does not ignore case. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `UPPER(name) = 'ASHA'` is a scan even though `idx_name` exists, because the index stores `Asha` and the query looks for `ASHA`. The function hides the column.
+
+1. `idx_name` is built on the real spelling of the name. An index is a structure that jumps from the stored value.
+2. `UPPER(name)` changes every name to upper case first, then compares. The index has no entry named `ASHA`. It has `Asha`.
+3. The engine runs the function on every row. The plan is `SCAN t`. The index is not used.
+4. A bare `name = 'Asha'` can use the index. Take the function off the column and put it on the value, or store the upper-case text in the first place.
+
+```sql
+CREATE TABLE t (id INT PRIMARY KEY, name TEXT);
+INSERT INTO t VALUES (1, 'Asha'), (2, 'Rahul');
+CREATE INDEX idx_name ON t(name);
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE UPPER(name) = 'ASHA';
+SELECT id FROM t WHERE UPPER(name) = 'ASHA';
+```
+
+**Expected output**
+
+```output
+plan
+SCAN t
+
+id
+1
+```
+
+**Edges:** An empty table still plans a scan, and the select prints only a header. A name already stored as `ASHA` is still reached by a scan under `UPPER`, and that row does appear in the result. `name = 'ASHA'` returns no row in this sample, because the stored text is `Asha`. `UPPER` of NULL is NULL, and `= 'ASHA'` does not select it.
 :::
 
 5. Why does default `LIKE 'A%'` scan even on a one-row table?
 
 :::answer
-Start from `LIKE 'A%'`. SQLite's default `LIKE` ignores the case of ASCII letters. The order inside the index does not ignore case. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Default `LIKE 'A%'` is `SCAN t` even on a one-row table. A case-blind `LIKE` does not build a straight index range, so a tiny table is not an excuse for a search.
+
+1. The table holds only Asha, and `idx_name` exists. The index is there. The plan is not a search.
+2. Default SQLite `LIKE` ignores the case of ASCII letters. Both `A` and `a` can match. One range in a sorted index, from `A` up to `B`, cannot make that promise.
+3. The plan is `SCAN t`. There is a single row, and the planner still writes a scan.
+4. After `PRAGMA case_sensitive_like = ON`, this same prefix can become a search. The setting changed, so the plan can change. The default setting is this scan.
+
+```sql
+CREATE TABLE t (id INT PRIMARY KEY, name TEXT);
+INSERT INTO t VALUES (1, 'Asha');
+CREATE INDEX idx_name ON t(name);
+EXPLAIN QUERY PLAN SELECT * FROM t WHERE name LIKE 'A%';
+```
+
+**Expected output**
+
+```output
+plan
+SCAN t
+```
+
+**Edges:** Zero rows still leave the default plan as a scan. `name = 'Asha'` can be a search on this same index, because equality is not case-blind. A leading `%` stays a scan even in case-sensitive mode. A NULL name does not match this `LIKE`, and the scan still looks at the whole table.
 :::
 
 6. Why does `SEARCH` on a tiny table fail to prove a selectivity skip, and why does the N+1 drawing not remove extra queries with an index?
 
 :::answer
-Start from `SEARCH`. How does the board explain a B-tree, and why is a primary key already an index? Why can the left column of a composite index search on its own, while score alone stays a scan? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** On two rows, `city = 'Delhi'` plans `SEARCH`. That does not prove the selectivity skip, because this small table never shows the planner dropping an index. The extra queries in the N+1 drawing are not removed by an index.
+
+1. Selectivity means how many rows a filter leaves behind. When almost every row matches, a jump through the index still has to read almost the whole table. The planner may then choose a scan. That is a maybe, not a promise from a tiny table.
+2. This table has two rows, one of them Delhi. The plan is `SEARCH t USING INDEX idx_city`. Do not read it as the planner skipping the index for a wide match. That scene did not run.
+3. Score alone can be a scan on this same table, and the reason is the left prefix, not selectivity.
+4. N+1 means the first query loads the parents and the loop then sends one more query per parent. An index can turn one lookup into a seek. It does not erase the count of extra queries. The drawing's two problems are separate.
+
+```sql
+CREATE TABLE t (id INT PRIMARY KEY, city TEXT, score INT);
+INSERT INTO t VALUES (1, 'Delhi', 90), (2, 'Pune', 70);
+CREATE INDEX idx_city ON t(city);
+EXPLAIN QUERY PLAN SELECT * FROM t WHERE city = 'Delhi';
+```
+
+**Expected output**
+
+```output
+plan
+SEARCH t USING INDEX idx_city (city=?)
+```
+
+**Edges:** An empty table can still say search. A hundred rows of one city may make the planner pick a scan, and this two-row plan is not proof of that choice. An index is updated on every `INSERT`, even when no query uses it. The loop's count never appears in `EXPLAIN`. `EXPLAIN` is the plan of one statement.
 :::
 
 ## Assignment

@@ -412,37 +412,149 @@ wait
 1. Transfer script ke andar dry run 70 aur 70 kyun hai, aur `SELECT` 100 aur 40 kyun dikhata hai?
 
 :::answer
-`SELECT` se shuru karo. Transfer 30 ko id 1 se kaat kar id 2 pe jodta hai. Andar, agar `SELECT` chalta, balances 70 aur 70 hote. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Transfer ke andar balances `70` aur `70` hain. `ROLLBACK` ke baad `SELECT` `100` aur `40` dikhata hai.
+
+1. Shuruaat id `1` pe `100` hai aur id `2` pe `40`. Primary key `id` hai. Primary key woh column hai jo row ko pehchanta hai.
+2. Transaction ka matlab hai kai likhai ka ek group. `BEGIN` group kholta hai. Pehli update `30` ghataati hai, doosri `30` jodti hai. Beech ki read `70` aur `70` hai. Abhi commit nahi hua.
+3. `ROLLBACK` group ki saari likhai mita deta hai. Commit hota to `70` aur `70` reh jaate.
+4. Aakhri `SELECT` transaction ke bahar hai. Woh committed values padhta hai: `100` phir `40`. Andar wale `70` is aakhri result mein nahi hain.
+
+```sql
+CREATE TABLE acc (id INT PRIMARY KEY, bal INT NOT NULL);
+INSERT INTO acc VALUES (1, 100), (2, 40);
+BEGIN;
+UPDATE acc SET bal = bal - 30 WHERE id = 1;
+UPDATE acc SET bal = bal + 30 WHERE id = 2;
+SELECT id, bal FROM acc ORDER BY id;
+ROLLBACK;
+SELECT id, bal FROM acc ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|bal
+1|70
+2|70
+
+id|bal
+1|100
+2|40
+```
+
+**Edges:** Khali table pe updates `0` rows chhedti hain aur beech ki read sirf header deti hai. `WHERE id = 99` ek taraf ko chup chhod deta hai, doosri taraf `30` badal sakti hai, isliye pair toot sakta hai. Doosra connection in `70` ko tab tak nahi dekhta jab tak pehla commit na kare. Bina `BEGIN` ke har update khud commit ho sakti hai.
 :::
 
 2. `ROLLBACK TO sp` 10 ko kyun mitaata hai aur 70 ko kyun chhodta hai? Bina `TO` wala `ROLLBACK` kya karta?
 
 :::answer
-`ROLLBACK TO sp`, `TO`, `ROLLBACK` se shuru karo. `SAVEPOINT sp` khule transaction ke andar ek naam rakhta hai. `ROLLBACK TO sp` sirf us naam ke baad ka kaam mitaata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `ROLLBACK TO sp` sirf `10` ko mitaata hai aur `70` chhodta hai. Bina `TO` wala `ROLLBACK` poori transaction mitaata hai, isliye doosri table `100` pe laut ti hai.
+
+1. Pehli table `100` se `70` hoti hai, phir savepoint `sp` bookmark rakhta hai. Savepoint transaction ke andar ek nishaan hai, naya transaction nahi.
+2. Uske baad balance `10` ho jaata hai. `ROLLBACK TO sp` sirf bookmark ke baad ki likhai hatata hai. `70` bookmark se pehle tha, isliye rehta hai. `COMMIT` us `70` ko pakka kar deta hai.
+3. Doosri table phir `100` se shuru hoti hai. `70` aur phir `10` likhe jaate hain. `ROLLBACK` bina `TO` ke poora group hatata hai.
+4. Aakhri read `100` hai. `70` bhi nahi bacha, `10` bhi nahi. Group khulne se pehle wali value laut aayi.
+
+```sql
+CREATE TABLE acc (id INT PRIMARY KEY, bal INT NOT NULL);
+INSERT INTO acc VALUES (1, 100);
+BEGIN;
+UPDATE acc SET bal = 70 WHERE id = 1;
+SAVEPOINT sp;
+UPDATE acc SET bal = 10 WHERE id = 1;
+ROLLBACK TO sp;
+COMMIT;
+SELECT bal AS after_savepoint FROM acc WHERE id = 1;
+CREATE TABLE acc2 (id INT PRIMARY KEY, bal INT NOT NULL);
+INSERT INTO acc2 VALUES (1, 100);
+BEGIN;
+UPDATE acc2 SET bal = 70 WHERE id = 1;
+UPDATE acc2 SET bal = 10 WHERE id = 1;
+ROLLBACK;
+SELECT bal AS after_full_rollback FROM acc2 WHERE id = 1;
+```
+
+**Expected output**
+
+```output
+after_savepoint
+70
+
+after_full_rollback
+100
+```
+
+**Edges:** Savepoint ke naam galat hon to SQLite error deti hai aur `70` apne aap nahi badalta. Khali table pe in updates ke baad bhi koi balance row nahi. Do savepoint hon to `ROLLBACK TO` beech wale nishaan tak jaata hai, usse pehle ki likhai rehti hai. Commit ke baad `ROLLBACK` us `70` ko nahi mitaata.
 :::
 
 3. Atomicity, consistency, isolation, aur durability ko ek ek line mein kya kehte hain? Crash demo kyun nahi hai?
 
 :::answer
-Sawal ke sample se shuru karo. Transfer ka rollback 100 aur 40 kyun lautata hai? Savepoint 70 ko kyun rakhta hai aur 10 ko kyun mitaata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Atomicity: dono updates ek saath rahenge ya ek saath wapas. Consistency: rules, jaise `NOT NULL`, end pe bhi true hon. Isolation: doosra session aadha transfer na dekhe. Durability: commit ke baad crash value na bhool e. Crash demo isliye nahi hai kyunki yeh runner memory database hai aur process ke saath mit jaata hai.
+
+1. Atomicity ka matlab hai group aadha commit na ho. `30` ek account se gaya aur doosre pe nahi pahuncha, yeh end pe nahi dikhega.
+2. Consistency ka matlab hai transaction ke baad rules toot e nahi. Balance `NOT NULL` hai to NULL balance save nahi hoga. Primary key dohra id rokegi. Primary key woh column hai jo row ko pehchanta hai.
+3. Isolation ka matlab hai doosri transaction ko beech ki `70` tab tak na dikhe jab tak commit na ho, isolation level ke hisaab se.
+4. Durability ka matlab hai commit ke baad process mar bhi jaaye to value laut aaye. Iska saboot file database, commit, process kill, aur nayi process se read maangta hai. Memory database process ke saath jaati hai, isliye yahan woh demo nahi chalta.
+
+**Edges:** Rule todne wali likhai poora group rollback karwa sakti hai, sirf woh ek line nahi. Read-only transaction phir bhi atomic group hai, chahe likhai zero ho. Isolation level `READ UNCOMMITTED` durability ko nahi badalta. File commit ke baad bhi disk flush late ho to bahut chhoti window mein loss ho sakta hai. Yeh lesson us window ko measure nahi karta.
 :::
 
 4. SQLite ka rollback box dirty read kyun nahi hai?
 
 :::answer
-Sawal ke sample se shuru karo. `ORDER BY id` pehle 1 dikhata hai, phir 2. Andar wale 70 is output mein nahi hain, kyunki rollback unhe commit se pehle mita chuka hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Yeh SQLite box dirty read nahi hai. `SELECT` rollback ke baad chalta hai aur `100` aur `40` dikhata hai. Kisi doosre session ne uncommitted `70` nahi padha.
+
+1. Dirty read ka matlab hai doosri transaction woh value padhe jo abhi commit nahi hui. Yahan padhne wala wahi connection hai jisne likha.
+2. Beech mein balance `70` hota, phir `ROLLBACK` use mita deta hai. Jo query result mein hai, woh rollback ke baad ki hai.
+3. Result `100` aur `40` committed shuruaat hai. Uncommitted `70` is output mein kahin nahi.
+4. Dirty read tab dikhe jab doosra connection `READ UNCOMMITTED` pe `70` padhe, aur pehla baad mein rollback kare. Yeh script doosra connection kholti hi nahi.
+
+```sql
+CREATE TABLE acc (id INT PRIMARY KEY, bal INT NOT NULL);
+INSERT INTO acc VALUES (1, 100), (2, 40);
+BEGIN;
+UPDATE acc SET bal = bal - 30 WHERE id = 1;
+UPDATE acc SET bal = bal + 30 WHERE id = 2;
+ROLLBACK;
+SELECT id, bal FROM acc ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|bal
+1|100
+2|40
+```
+
+**Edges:** Khali table pe rollback ke baad bhi sirf header aata hai. Commit kar doge to `70` aur `70` dirty nahi, woh committed read hai. Ek hi connection apna bi-ch ka data padhe, use dirty read mat kaho. Doosra connection default pe wait ya purani value dekhta hai, `70` nahi.
 :::
 
 5. H2 output mein 40 phir 100, 100 phir 70, 1 phir 2, aur ant mein 90 ka kya matlab hai?
 
 :::answer
-Sawal ke sample se shuru karo. `ORDER BY id` pehle 1 dikhata hai, phir 2. Andar wale 70 is output mein nahi hain, kyunki rollback unhe commit se pehle mita chuka hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `40` phir `100` dirty read hai. `100` phir `70` non-repeatable read hai. `1` phir `2` phantom-style count hai. Aakhri `90` lost update hai, jismein `30` wala kaat gayab ho gaya.
+
+1. Dirty: A balance `40` karta hai aur commit nahi karta. B `READ UNCOMMITTED` pe `40` dekhta hai. A rollback karta hai. B phir committed `100` dekhta hai. Beech ki `40` commit hui hi nahi thi.
+2. Non-repeatable: dono `READ COMMITTED` pe hain. A pehle `100` padhta hai. B `70` likh kar commit karta hai. A dubara padhta hai aur `70` dekhta hai. Wahi row, ek transaction, do values.
+3. Phantom-style: A count `1` dekhta hai. B nayi row insert karke commit karta hai. A dubara count karta hai aur `2` dekhta hai. Purani row nahi badli, range mein nayi row aa gayi. Program read committed pe hai.
+4. Lost: dono `100` padhte hain. A `100 - 30` likh kar `70` commit karta hai. B purane `100 - 10` se `90` commit karta hai. Aakhri value `90` hai. A ka `30` isliye gaya kyunki B ne `70` padha hi nahi.
+
+**Edges:** B agar `70` padh le to lost update `60` likhega, `90` nahi. Khali table pe count `0` se `1` ho sakta hai, `1` se `2` wala sample nahi. Rollback wali dirty value doosri read mein nahi rehni chahiye. Repeatable read purani row ka `100` tikaa sakta hai aur phir bhi nayi row aane de sakta hai. Is H2 output ne woh level set nahi kiya.
 :::
 
 6. Shared lock aur exclusive lock mein kya farak hai, aur deadlock mein victim kaun ban sakta hai?
 
 :::answer
-Sawal ke sample se shuru karo. Transfer ka rollback 100 aur 40 kyun lautata hai? Savepoint 70 ko kyun rakhta hai aur 10 ko kyun mitaata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Shared lock kai readers ek saath rakh sakte hain. Exclusive lock ek writer rakhta hai, baaki padhne aur likhne wale wait karte hain. Deadlock mein victim woh transaction hai jise engine ya timeout toda kare. Koi bhi ek wait karne wala victim ban sakta hai.
+
+1. Shared lock ka matlab hai row padh rahe ho, doosra reader bhi padh sakta hai. Writer ko exclusive lock chahiye, isliye woh shared locks ke chhutne tak rukta hai.
+2. Exclusive lock ka matlab hai main likh raha hoon. Doosra exclusive lock aur naya shared lock wait karte hain.
+3. Deadlock tab banta hai jab A row `1` pakad kar row `2` maange, aur B row `2` pakad kar row `1` maange. Dono wait karte hain. Circle khud nahi tut-ta.
+4. Engine ek transaction ko victim chun kar rollback karta hai, ya wait timeout pe tut-ta hai. Doosri transaction aage badh sakti hai. Victim ka kaam wapas ho jaata hai. Kaun victim hoga, yeh pehle se A ya B pakka nahi.
+
+**Edges:** Sirf readers hon to shared locks deadlock nahi banate. Ek hi row pe do writers line mein lagte hain, circle nahi. Khali table pe lock lene ko koi row nahi, jab tak insert khud lock na le. Victim ke baad application ko transaction dobara chalana chahiye. Engine hamesha wahi transaction nahi todta.
 :::
 
 ## Assignment

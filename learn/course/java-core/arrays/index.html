@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 3 of 27</p>
       <p class="lede">Fixed-size arrays, index, for-each, aur 2D tables.</p>
       <ul class="meta">
-        <li>16 min read</li>
+        <li>22 min read</li>
         <li><a class="tag" href="../../../search/?tag=arrays">arrays</a> <a class="tag" href="../../../search/?tag=index">index</a> <a class="tag" href="../../../search/?tag=loops">loops</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-what-an-array-is">1. What an array is</a><ol><li><a href="#hi-11-fixed-size">1.1 Fixed size</a></li><li><a href="#hi-12-index-starts-at-zero">1.2 Index starts at zero</a></li></ol></li><li><a href="#hi-2-reading-and-looping">2. Reading and looping</a><ol><li><a href="#hi-21-bracket-access">2.1 Bracket access</a></li><li><a href="#hi-22-for-each">2.2 for-each</a></li></ol></li><li><a href="#hi-3-two-dimensions">3. Two dimensions</a><ol><li><a href="#hi-31-rows-and-columns">3.1 Rows and columns</a></li><li><a href="#hi-32-length-of-a-row">3.2 Length of a row</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -177,19 +177,132 @@
 <ul><li><strong>1. What an array is.</strong> Variable us object ka reference rakhta hai.</li><li><strong>2. Reading and looping.</strong></li><li><strong>3. Two dimensions.</strong> Table chahiye to log do index sochte hain: row aur column.</li><li>length <code>7</code> hai to last valid index <code>6</code> hai. <code>steps[7]</code> slot nahi hai. Woh line program ko crash karati hai.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Array ki size baad mein badal kyun nahi sakte? Naya din add karna ho to kya karna padta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. Jab aap <code>int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};</code> likhte ho, Java saat slots ka ek array banati hai aur values bhar deti hai. Aathwa din aaya to aap usi array mein aathwa slot nahi khol sakte. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Array ki length object ke saath band hoti hai, isliye baad mein slot nahi khulta. Naya din chahiye to naya array banao aur purane saat numbers copy karo.</p>
+<ol><li><code>steps</code> mein saat values hain: <code>3000, 5200, 4100, 8000, 2500, 6000, 7000</code>. Length <code>7</code> usi object pe likhi hai.</li><li>Aathwa din <code>4500</code> usi object mein nahi daal sakte. Index <code>7</code> us object mein hai hi nahi.</li><li>Naya array <code>length + 1</code> size ka banao, yaani <code>8</code>. Purane slots <code>0</code> se <code>6</code> copy karo. Phir <code>next[7] = 4500</code>.</li><li>Purana <code>steps</code> ab bhi length <code>7</code> dikhata hai. Naya array length <code>8</code> dikhata hai aur aakhri slot <code>4500</code> hai.</li></ol>
+<figure class="code"><figcaption><span>ArrGrowAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ArrGrowAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the old array stays length 7; the eighth day lives in a new array</span>
+        <span class="tok-k">int</span>[] steps = {<span class="tok-n">3000</span>, <span class="tok-n">5200</span>, <span class="tok-n">4100</span>, <span class="tok-n">8000</span>, <span class="tok-n">2500</span>, <span class="tok-n">6000</span>, <span class="tok-n">7000</span>};
+        <span class="tok-k">int</span>[] next = <span class="tok-k">new</span> <span class="tok-k">int</span>[steps.length + <span class="tok-n">1</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; steps.length; i++) {
+            next[i] = steps[i];
+        }
+        next[<span class="tok-n">7</span>] = <span class="tok-n">4500</span>;
+        System.out.println(steps.length);
+        System.out.println(next.length);
+        System.out.println(next[<span class="tok-n">7</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>7
+8
+4500</code></pre></figure>
+<p><strong>Time and space:</strong> Saat slots copy karna <code>O(n)</code> time hai aur naya array <code>O(n)</code> extra space leta hai. Yahan <code>n</code> <code>7</code> hai.</p>
+<p><strong>Edges:</strong> Length <code>0</code> ki array copy karoge to naya array sirf naye din ka hota hai, copy karne ko kuch nahi. Length <code>1</code> pe ek hi number copy hota hai. Do same steps, jaise do din <code>3000</code>, dono copy ho jaate hain. <code>null</code> array pe <code>.length</code> <code>NullPointerException</code> deta hai.</p></div></details>
 <ol start="2"><li><code>steps</code> ki length <code>7</code> hai. Valid indexes kaun se hain, aur <code>steps[7]</code> kya karta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>steps</code>, <code>7</code>, <code>steps[7]</code> se shuru karo. Index slot ka offset hai, pehla number nahi. Offset <code>0</code> ka matlab hai shuru se zero kadam. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Length <code>7</code> pe valid indexes <code>0, 1, 2, 3, 4, 5, 6</code> hain. <code>steps[7]</code> aathwa slot maangta hai, jo hai hi nahi, isliye program <code>ArrayIndexOutOfBoundsException</code> se rukta hai.</p>
+<ol><li>Index ek offset hai. Offset ka matlab hai shuru se kitne slot door. <code>0</code> pehla din hai, value <code>3000</code>.</li><li>Aakhri valid offset <code>length - 1</code> hai, yaani <code>6</code>. <code>steps[6]</code> ki value <code>7000</code> hai.</li><li><code>7</code> length ke barabar hai. Woh agla slot hota, par slots sirf saat hain, indexes zero se gine gaye.</li><li>Java index ko run time pe check karti hai. Slot missing ho to woh galat number nahi deti. Woh exception throw karke rukti hai. Neeche wala program <code>7</code> ko padhta nahi, taaki output mil sake.</li></ol>
+<figure class="code"><figcaption><span>ArrIndexAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ArrIndexAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// valid indexes run from 0 through length - 1, so 7 is past the end</span>
+        <span class="tok-k">int</span>[] steps = {<span class="tok-n">3000</span>, <span class="tok-n">5200</span>, <span class="tok-n">4100</span>, <span class="tok-n">8000</span>, <span class="tok-n">2500</span>, <span class="tok-n">6000</span>, <span class="tok-n">7000</span>};
+        System.out.println(steps.length);
+        System.out.println(steps[<span class="tok-n">0</span>]);
+        System.out.println(steps[<span class="tok-n">6</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>7
+3000
+7000</code></pre></figure>
+<p><strong>Edges:</strong> Length <code>0</code> pe koi valid index nahi, <code>steps[0]</code> bhi crash karta hai. Length <code>1</code> pe sirf index <code>0</code> valid hai. Do slots ki value same ho, jaise do baar <code>3000</code>, to indexes phir bhi alag rehte hain. Negative index, jaise <code>-1</code>, bhi <code>ArrayIndexOutOfBoundsException</code> hai.</p></div></details>
 <ol start="3"><li><code>steps.length</code> parentheses ke bina kyun likhte hain? <code>String</code> pe <code>length()</code> kyun hota hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>steps.length</code>, <code>String</code>, <code>length()</code> se shuru karo. <code>length</code> array pe ek field hai, method nahi. Isliye <code>steps.length</code> likhte hain, <code>steps.length()</code> nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>steps.length</code> parentheses ke bina hai kyunki array pe <code>length</code> ek field hai. <code>String</code> pe <code>length()</code> method hai, isliye wahan parentheses zaroori hain.</p>
+<ol><li>Field ka matlab hai object pe pada hua number, jo aap seedha padhte ho. <code>steps.length</code> saat dinon ka count <code>7</code> padhta hai.</li><li>Method ka matlab hai call, jo kaam karke result deti hai. <code>&quot;Abhishek&quot;.length()</code> characters gin kar <code>8</code> deti hai.</li><li><code>steps.length()</code> compile nahi hota, kyunki array pe us naam ka method nahi hai. <code>&quot;Abhishek&quot;.length</code> bhi compile nahi hota, kyunki String pe field nahi, method hai.</li><li>Dono length batate hain. Call ka tarika alag hai.</li></ol>
+<figure class="code"><figcaption><span>ArrLenAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ArrLenAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// array length is a field; String length is a method call</span>
+        <span class="tok-k">int</span>[] steps = {<span class="tok-n">3000</span>, <span class="tok-n">5200</span>, <span class="tok-n">4100</span>, <span class="tok-n">8000</span>, <span class="tok-n">2500</span>, <span class="tok-n">6000</span>, <span class="tok-n">7000</span>};
+        String name = <span class="tok-s">&quot;Abhishek&quot;</span>;
+        System.out.println(steps.length);
+        System.out.println(name.length());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>7
+8</code></pre></figure>
+<p><strong>Edges:</strong> Khali array ki field <code>0</code> hoti hai, parentheses phir bhi nahi lagte. Ek item ki array pe field <code>1</code> hai. <code>null</code> array pe <code>.length</code> crash karti hai. String <code>&quot;&quot;</code> pe <code>length()</code> <code>0</code> deta hai. <code>null</code> String pe <code>length()</code> <code>NullPointerException</code> deta hai. Duplicate numbers length nahi badalte.</p></div></details>
 <ol start="4"><li>for-each mein <code>day = 0</code> array ko zero kyun nahi karta?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>day = 0</code> se shuru karo. Array ki size fixed kyun hai, aur index <code>0</code> se kyun shuru hota hai? Ek slot ko bracket se kaise padhte hain, aur for-each loop index ke bina kaise chalata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>day = 0</code> array ko zero nahi karta, kyunki <code>day</code> slot khud nahi hai. Woh us <code>int</code> ki copy hai.</p>
+<ol><li><code>for (int day : steps)</code> har value ko <code>day</code> mein deta hai. Colon yahan &quot;in&quot; padho: <code>steps</code> ki har value, ek ek karke.</li><li><code>int</code> primitive hai. Primitive ka matlab hai value seedha box mein, reference nahi. <code>day</code> pehle din ki copy <code>3000</code> pakadta hai.</li><li><code>day = 0</code> sirf us copy ko zero karta hai. Slot <code>steps[0]</code> <code>3000</code> rehta hai, aur <code>steps[6]</code> <code>7000</code> rehta hai.</li><li>Slot badalna ho to index wala loop likho aur <code>steps[i] = 0</code> assign karo. For-each index deta hi nahi.</li></ol>
+<figure class="code"><figcaption><span>ArrEachAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ArrEachAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// day is a copy of the int, so writing 0 does not touch the slot</span>
+        <span class="tok-k">int</span>[] steps = {<span class="tok-n">3000</span>, <span class="tok-n">5200</span>, <span class="tok-n">4100</span>, <span class="tok-n">8000</span>, <span class="tok-n">2500</span>, <span class="tok-n">6000</span>, <span class="tok-n">7000</span>};
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> day : steps) {
+            day = <span class="tok-n">0</span>;
+        }
+        System.out.println(steps[<span class="tok-n">0</span>]);
+        System.out.println(steps[<span class="tok-n">6</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3000
+7000</code></pre></figure>
+<p><strong>Time and space:</strong> Saat values dekhna <code>O(n)</code> time hai aur <code>O(1)</code> extra space, kyunki <code>day</code> ek hi box baar baar reuse hota hai.</p>
+<p><strong>Edges:</strong> Khali array pe for-each body zero baar chalti hai, crash nahi. Ek item pe copy zero karoge to woh akela slot phir bhi purana number dikhata hai. Duplicate values, do din <code>3000</code>, dono copies alag alag zero hoti hain aur slots nahi badalte. <code>null</code> array pe for-each <code>NullPointerException</code> deta hai.</p></div></details>
 <ol start="5"><li><code>marks.length</code> <code>4</code> kyun nahi hai, jab table mein chaar numbers hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>marks.length</code>, <code>4</code> se shuru karo. Poora total chahiye ho to pehle har row lo, phir us row ke andar loop chalao. Ek <code>length</code> se chaaron numbers ka count expect mat karo. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>marks.length</code> <code>2</code> hai, <code>4</code> nahi, kyunki yeh bahari array ki length hai. Yeh rows ginti hai, table ke chaaron numbers nahi.</p>
+<ol><li>Table do rows hai: <code>{70, 80}</code> aur <code>{90, 85}</code>. Cells kul <code>70, 80, 90, 85</code> hain, chaar numbers.</li><li><code>marks</code> khud un rows ka array hai. <code>marks.length</code> poochta hai kitni rows hain. Jawab <code>2</code> hai.</li><li>Har row ka apna array hai. Pehli row ki length <code>2</code>, doosri ki length <code>2</code>. Dono jodoge to cells <code>4</code> bante hain.</li><li>Ek <code>length</code> se chaaron cells ki ummeed mat rakho. Poora total chahiye to har row ke andar alag se gino.</li></ol>
+<figure class="code"><figcaption><span>ArrMarksAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ArrMarksAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// outer length counts rows, not every cell in the table</span>
+        <span class="tok-k">int</span>[][] marks = {
+            {<span class="tok-n">70</span>, <span class="tok-n">80</span>},
+            {<span class="tok-n">90</span>, <span class="tok-n">85</span>}
+        };
+        System.out.println(marks.length);
+        System.out.println(marks[<span class="tok-n">0</span>].length + marks[<span class="tok-n">1</span>].length);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+4</code></pre></figure>
+<p><strong>Edges:</strong> Ek hi row ho to <code>marks.length</code> <code>1</code> hai, chahe us row mein chaar numbers hon. Zero rows pe bahari length <code>0</code> hai, aur <code>marks[0]</code> crash karega. Do rows ki length alag ho sakti hai, jaise ek row mein <code>2</code> numbers aur doosri mein <code>1</code>. <code>null</code> row pe <code>.length</code> crash karti hai.</p></div></details>
 <ol start="6"><li><code>marks[0].length</code> aur <code>marks.length</code> kis-kis array ki field hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>marks[0].length</code>, <code>marks.length</code> se shuru karo. <code>marks.length</code> bahari array ki field hai. <code>marks[0].length</code> andar wale array ki field hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>marks.length</code> bahari array ki field hai, jo rows ginti hai. <code>marks[0].length</code> pehli row wale andar ke array ki field hai.</p>
+<ol><li><code>marks</code> do rows ka array hai, isliye <code>marks.length</code> <code>2</code> hai.</li><li><code>marks[0]</code> pehli row hai, <code>{70, 80}</code>. Woh khud ek <code>int[]</code> hai, isliye uske paas apni <code>length</code> field hai. Woh <code>2</code> hai.</li><li><code>marks[1].length</code> doosri row <code>{90, 85}</code> ki field hoti. Yeh <code>marks.length</code> nahi hai.</li><li>Dono fields hain, method calls nahi. Parentheses mat lagana.</li></ol>
+<figure class="code"><figcaption><span>ArrRowAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ArrRowAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// marks.length is the outer array; marks[0].length is the first row</span>
+        <span class="tok-k">int</span>[][] marks = {
+            {<span class="tok-n">70</span>, <span class="tok-n">80</span>},
+            {<span class="tok-n">90</span>, <span class="tok-n">85</span>}
+        };
+        System.out.println(marks.length);
+        System.out.println(marks[<span class="tok-n">0</span>].length);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+2</code></pre></figure>
+<p><strong>Edges:</strong> Bahari length <code>1</code> ho to sirf <code>marks[0]</code> hai, <code>marks[1]</code> crash karta hai. Ek row khali ho to <code>marks[0].length</code> <code>0</code> hai, chahe bahari length <code>2</code> ho. <code>marks[0]</code> agar <code>null</code> ho to <code>.length</code> <code>NullPointerException</code> deta hai. Do rows same length ki hon, yahan dono <code>2</code>, phir bhi woh do alag fields hain.</p></div></details>
 <ol start="7"><li>Aakhri din print karne ka index <code>steps.length</code> kyun nahi hona chahiye?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>steps.length</code> se shuru karo. <code>steps[7]</code> length <code>7</code> wale array pe crash karta hai. Java index ko runtime pe check karti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Aakhri din ka index <code>steps.length</code> nahi hona chahiye, kyunki length <code>7</code> hai aur <code>7</code> valid slot nahi. Aakhri index <code>length - 1</code> hai, yaani <code>6</code>, aur wahan <code>7000</code> hai.</p>
+<ol><li>Length batati hai kitne slots hain. Index batata hai kaun sa slot. Yeh do numbers ek jaise nahi hote.</li><li>Slots <code>0</code> se shuru hote hain, isliye aakhri slot <code>7 - 1 = 6</code> pe hai.</li><li><code>steps[steps.length]</code> wahi <code>steps[7]</code> hai. Woh <code>ArrayIndexOutOfBoundsException</code> se rukta hai.</li><li>Print karne se pehle <code>int last = steps.length - 1</code> rakho, phir <code>steps[last]</code> padho.</li></ol>
+<figure class="code"><figcaption><span>ArrLastAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ArrLastAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// last valid index is length - 1, which is 6 when length is 7</span>
+        <span class="tok-k">int</span>[] steps = {<span class="tok-n">3000</span>, <span class="tok-n">5200</span>, <span class="tok-n">4100</span>, <span class="tok-n">8000</span>, <span class="tok-n">2500</span>, <span class="tok-n">6000</span>, <span class="tok-n">7000</span>};
+        <span class="tok-k">int</span> last = steps.length - <span class="tok-n">1</span>;
+        System.out.println(last);
+        System.out.println(steps[last]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6
+7000</code></pre></figure>
+<p><strong>Edges:</strong> Length <code>1</code> pe aakhri index <code>0</code> hai, pehla aur aakhri same slot. Length <code>0</code> pe <code>length - 1</code> minus <code>1</code> ban jaata hai, aur <code>steps[-1]</code> crash karta hai. Duplicate aakhri value, do din <code>7000</code>, index phir bhi <code>6</code> hi rehta hai. <code>null</code> array pe <code>.length</code> crash karti hai, index tak pahunchte hi nahi.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>BusFare.java</code> likho. Paanch <code>int</code> ka array banao, initializer se: <code>12, 8, 20, 30, 40</code>. Yeh paanch safar ke fare hain.</p>
 <p>Chaar cheezein print karo, isi order mein. Pehle <code>length</code>. Phir pehla fare, index <code>0</code> se. Phir aakhri fare, <code>length - 1</code> se. Phir for-each se saare fare ka sum.</p>
@@ -220,7 +333,7 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 3 of 27</p>
       <p class="lede">Fixed-size arrays, indexes, for-each, and two-dimensional tables.</p>
       <ul class="meta">
-        <li>19 min read</li>
+        <li>24 min read</li>
         <li><a class="tag" href="../../../search/?tag=arrays">arrays</a> <a class="tag" href="../../../search/?tag=index">index</a> <a class="tag" href="../../../search/?tag=loops">loops</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-what-an-array-is">1. What an array is</a><ol><li><a href="#en-11-fixed-size">1.1 Fixed size</a></li><li><a href="#en-12-the-index-starts-at-zero">1.2 The index starts at zero</a></li></ol></li><li><a href="#en-2-reading-and-looping">2. Reading and looping</a><ol><li><a href="#en-21-bracket-access">2.1 Bracket access</a></li><li><a href="#en-22-for-each">2.2 for-each</a></li></ol></li><li><a href="#en-3-two-dimensions">3. Two dimensions</a><ol><li><a href="#en-31-rows-and-columns">3.1 Rows and columns</a></li><li><a href="#en-32-the-length-of-a-row">3.2 The length of a row</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -329,19 +442,132 @@
 <ul><li><strong>1. What an array is.</strong> The variable holds a reference to that object.</li><li><strong>2. Reading and looping.</strong></li><li><strong>3. Two dimensions.</strong> A table makes people think of two indexes: a row and a column.</li><li>Read the trace again, including the empty input and the one-item case.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>Why can an array's size not change later? What do you have to do when a new day must be added?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. In backend work, an array shows up when the count is known ahead of time: seven days, 24 hours, the fixed columns of one page. Later, an <code>ArrayList</code> can change its size. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An array's length is fixed on the object, so a later slot cannot be opened. A new day needs a new array, with the old seven numbers copied across.</p>
+<ol><li><code>steps</code> holds seven values: <code>3000, 5200, 4100, 8000, 2500, 6000, 7000</code>. The length <code>7</code> is stored on that object.</li><li>The eighth day <code>4500</code> cannot be placed in that same object. Index <code>7</code> does not exist there.</li><li>Build a new array of size <code>length + 1</code>, which is <code>8</code>. Copy the old slots from <code>0</code> through <code>6</code>. Then set <code>next[7] = 4500</code>.</li><li>The old <code>steps</code> still reports length <code>7</code>. The new array reports length <code>8</code>, and its last slot is <code>4500</code>.</li></ol>
+<figure class="code"><figcaption><span>ArrGrowAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ArrGrowAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the old array stays length 7; the eighth day lives in a new array</span>
+        <span class="tok-k">int</span>[] steps = {<span class="tok-n">3000</span>, <span class="tok-n">5200</span>, <span class="tok-n">4100</span>, <span class="tok-n">8000</span>, <span class="tok-n">2500</span>, <span class="tok-n">6000</span>, <span class="tok-n">7000</span>};
+        <span class="tok-k">int</span>[] next = <span class="tok-k">new</span> <span class="tok-k">int</span>[steps.length + <span class="tok-n">1</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; steps.length; i++) {
+            next[i] = steps[i];
+        }
+        next[<span class="tok-n">7</span>] = <span class="tok-n">4500</span>;
+        System.out.println(steps.length);
+        System.out.println(next.length);
+        System.out.println(next[<span class="tok-n">7</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>7
+8
+4500</code></pre></figure>
+<p><strong>Time and space:</strong> Copying seven slots is <code>O(n)</code> time, and the new array takes <code>O(n)</code> extra space. Here <code>n</code> is <code>7</code>.</p>
+<p><strong>Edges:</strong> Copying a length <code>0</code> array leaves only the new day, with nothing to copy. A length <code>1</code> array copies one number. Two equal steps, such as two days of <code>3000</code>, are both copied. Calling <code>.length</code> on a <code>null</code> array throws <code>NullPointerException</code>.</p></div></details>
 <ol start="2"><li><code>steps</code> has length <code>7</code>. Which indexes are valid, and what does <code>steps[7]</code> do?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>steps</code>, <code>7</code>, <code>steps[7]</code>. An offset of <code>0</code> means zero steps from the start. An offset of <code>1</code> is one step away, the second day. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> With length <code>7</code>, the valid indexes are <code>0, 1, 2, 3, 4, 5, 6</code>. <code>steps[7]</code> asks for an eighth slot that was never built, so the program stops with <code>ArrayIndexOutOfBoundsException</code>.</p>
+<ol><li>An index is an offset. An offset means how many slots away from the start. <code>0</code> is the first day, value <code>3000</code>.</li><li>The last valid offset is <code>length - 1</code>, which is <code>6</code>. <code>steps[6]</code> holds <code>7000</code>.</li><li><code>7</code> equals the length. That would be the next slot, but there are only seven slots, counted from zero.</li><li>Java checks the index at run time. A missing slot does not come back as a quiet wrong number. Java throws and stops. The program below does not read <code>7</code>, so it can finish and print.</li></ol>
+<figure class="code"><figcaption><span>ArrIndexAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ArrIndexAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// valid indexes run from 0 through length - 1, so 7 is past the end</span>
+        <span class="tok-k">int</span>[] steps = {<span class="tok-n">3000</span>, <span class="tok-n">5200</span>, <span class="tok-n">4100</span>, <span class="tok-n">8000</span>, <span class="tok-n">2500</span>, <span class="tok-n">6000</span>, <span class="tok-n">7000</span>};
+        System.out.println(steps.length);
+        System.out.println(steps[<span class="tok-n">0</span>]);
+        System.out.println(steps[<span class="tok-n">6</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>7
+3000
+7000</code></pre></figure>
+<p><strong>Edges:</strong> Length <code>0</code> has no valid index, so <code>steps[0]</code> also crashes. Length <code>1</code> has only index <code>0</code>. Two slots may hold the same value, such as <code>3000</code> twice, and the indexes stay different. A negative index such as <code>-1</code> is also <code>ArrayIndexOutOfBoundsException</code>.</p></div></details>
 <ol start="3"><li>Why is <code>steps.length</code> written without parentheses? Why does a <code>String</code> use <code>length()</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>steps.length</code>, <code>String</code>, <code>length()</code>. <code>length</code> is a field on the array, and it is a method on a string. You write <code>steps.length</code>, and you leave off <code>steps.length()</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>steps.length</code> has no parentheses because <code>length</code> on an array is a field. On a <code>String</code>, <code>length()</code> is a method, so the parentheses are required.</p>
+<ol><li>A field is a number stored on the object, which you read directly. <code>steps.length</code> reads the day count <code>7</code>.</li><li>A method is a call that does work and returns a result. <code>&quot;Abhishek&quot;.length()</code> counts characters and returns <code>8</code>.</li><li><code>steps.length()</code> does not compile, because the array has no method by that name. <code>&quot;Abhishek&quot;.length</code> does not compile either, because a String has the method, not a field.</li><li>Both report a length. The way you ask is different.</li></ol>
+<figure class="code"><figcaption><span>ArrLenAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ArrLenAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// array length is a field; String length is a method call</span>
+        <span class="tok-k">int</span>[] steps = {<span class="tok-n">3000</span>, <span class="tok-n">5200</span>, <span class="tok-n">4100</span>, <span class="tok-n">8000</span>, <span class="tok-n">2500</span>, <span class="tok-n">6000</span>, <span class="tok-n">7000</span>};
+        String name = <span class="tok-s">&quot;Abhishek&quot;</span>;
+        System.out.println(steps.length);
+        System.out.println(name.length());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>7
+8</code></pre></figure>
+<p><strong>Edges:</strong> An empty array's field is <code>0</code>, still with no parentheses. A one-item array's field is <code>1</code>. A <code>null</code> array crashes on <code>.length</code>. <code>&quot;&quot;.length()</code> returns <code>0</code>. <code>length()</code> on a <code>null</code> String throws <code>NullPointerException</code>. Duplicate numbers do not change the length.</p></div></details>
 <ol start="4"><li>In a for-each, why does <code>day = 0</code> leave the array unchanged?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>day = 0</code>. Why is an array's size fixed, and why does the index start at <code>0</code>? How do you read one slot with brackets, and how does a for-each loop walk the values without an index? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>day = 0</code> does not zero the array, because <code>day</code> is not the slot. It is a copy of the <code>int</code>.</p>
+<ol><li><code>for (int day : steps)</code> places each value into <code>day</code>. Read the colon as &quot;in&quot;: each value from <code>steps</code>, one at a time.</li><li><code>int</code> is a primitive. A primitive stores the value directly in the box, not a reference. On the first day, <code>day</code> holds a copy of <code>3000</code>.</li><li><code>day = 0</code> changes only that copy. Slot <code>steps[0]</code> stays <code>3000</code>, and <code>steps[6]</code> stays <code>7000</code>.</li><li>To change a slot, use an index loop and assign <code>steps[i] = 0</code>. A for-each does not give you the index.</li></ol>
+<figure class="code"><figcaption><span>ArrEachAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ArrEachAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// day is a copy of the int, so writing 0 does not touch the slot</span>
+        <span class="tok-k">int</span>[] steps = {<span class="tok-n">3000</span>, <span class="tok-n">5200</span>, <span class="tok-n">4100</span>, <span class="tok-n">8000</span>, <span class="tok-n">2500</span>, <span class="tok-n">6000</span>, <span class="tok-n">7000</span>};
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> day : steps) {
+            day = <span class="tok-n">0</span>;
+        }
+        System.out.println(steps[<span class="tok-n">0</span>]);
+        System.out.println(steps[<span class="tok-n">6</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3000
+7000</code></pre></figure>
+<p><strong>Time and space:</strong> Walking seven values is <code>O(n)</code> time and <code>O(1)</code> extra space, because <code>day</code> is one box reused on every pass.</p>
+<p><strong>Edges:</strong> On an empty array the for-each body runs zero times and does not crash. On one item, setting the copy to zero still leaves that single slot unchanged. Duplicate values, two days of <code>3000</code>, become two separate zero copies, and the slots stay as they were. A <code>null</code> array makes the for-each throw <code>NullPointerException</code>.</p></div></details>
 <ol start="5"><li>Why is <code>marks.length</code> something other than <code>4</code>, when the table holds four numbers?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>marks.length</code>, <code>4</code>. When you want the full total, take each row first, then run a loop inside that row. Do not expect one <code>length</code> to count all four numbers. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>marks.length</code> is <code>2</code>, not <code>4</code>, because it is the length of the outer array. It counts rows, not the four numbers in the table.</p>
+<ol><li>The table has two rows: <code>{70, 80}</code> and <code>{90, 85}</code>. The cells are <code>70, 80, 90, 85</code>, four numbers.</li><li><code>marks</code> itself is the array of those rows. <code>marks.length</code> asks how many rows exist. The answer is <code>2</code>.</li><li>Each row is its own array. The first row has length <code>2</code>, and the second row has length <code>2</code>. Added together, the cells are <code>4</code>.</li><li>Do not expect one <code>length</code> to count all four cells. A full total walks inside each row.</li></ol>
+<figure class="code"><figcaption><span>ArrMarksAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ArrMarksAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// outer length counts rows, not every cell in the table</span>
+        <span class="tok-k">int</span>[][] marks = {
+            {<span class="tok-n">70</span>, <span class="tok-n">80</span>},
+            {<span class="tok-n">90</span>, <span class="tok-n">85</span>}
+        };
+        System.out.println(marks.length);
+        System.out.println(marks[<span class="tok-n">0</span>].length + marks[<span class="tok-n">1</span>].length);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+4</code></pre></figure>
+<p><strong>Edges:</strong> With one row, <code>marks.length</code> is <code>1</code>, even if that row holds four numbers. With zero rows the outer length is <code>0</code>, and <code>marks[0]</code> crashes. Two rows may have different lengths, such as <code>2</code> numbers in one row and <code>1</code> in the other. A <code>null</code> row crashes on <code>.length</code>.</p></div></details>
 <ol start="6"><li><code>marks[0].length</code> and <code>marks.length</code> are fields of which arrays?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>marks[0].length</code>, <code>marks.length</code>. <code>marks.length</code> is a field of the outer array. <code>marks[0].length</code> is a field of the inner array. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>marks.length</code> is a field of the outer array, the one that counts rows. <code>marks[0].length</code> is a field of the inner array that is the first row.</p>
+<ol><li><code>marks</code> is an array of two rows, so <code>marks.length</code> is <code>2</code>.</li><li><code>marks[0]</code> is the first row, <code>{70, 80}</code>. That row is itself an <code>int[]</code>, so it has its own <code>length</code> field. The field is <code>2</code>.</li><li><code>marks[1].length</code> would be the field of the second row <code>{90, 85}</code>. That is not <code>marks.length</code>.</li><li>Both are fields, not method calls. Leave the parentheses off.</li></ol>
+<figure class="code"><figcaption><span>ArrRowAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ArrRowAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// marks.length is the outer array; marks[0].length is the first row</span>
+        <span class="tok-k">int</span>[][] marks = {
+            {<span class="tok-n">70</span>, <span class="tok-n">80</span>},
+            {<span class="tok-n">90</span>, <span class="tok-n">85</span>}
+        };
+        System.out.println(marks.length);
+        System.out.println(marks[<span class="tok-n">0</span>].length);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+2</code></pre></figure>
+<p><strong>Edges:</strong> If the outer length is <code>1</code>, only <code>marks[0]</code> exists, and <code>marks[1]</code> crashes. An empty row makes <code>marks[0].length</code> equal <code>0</code>, even when the outer length is <code>2</code>. If <code>marks[0]</code> is <code>null</code>, <code>.length</code> throws <code>NullPointerException</code>. Two rows can share the same length, both <code>2</code> here, and they are still two separate fields.</p></div></details>
 <ol start="7"><li>Why should the index that prints the last day be something other than <code>steps.length</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>steps.length</code>. An offset of <code>0</code> means zero steps from the start. An offset of <code>1</code> is one step away, the second day. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The index of the last day should not be <code>steps.length</code>. The length is <code>7</code>, and <code>7</code> is not a valid slot. The last index is <code>length - 1</code>, which is <code>6</code>, and the value there is <code>7000</code>.</p>
+<ol><li>Length says how many slots exist. An index says which slot. Those two numbers are not the same number.</li><li>Slots begin at <code>0</code>, so the last slot is at <code>7 - 1 = 6</code>.</li><li><code>steps[steps.length]</code> is the same read as <code>steps[7]</code>. It stops with <code>ArrayIndexOutOfBoundsException</code>.</li><li>Before printing, store <code>int last = steps.length - 1</code>, then read <code>steps[last]</code>.</li></ol>
+<figure class="code"><figcaption><span>ArrLastAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ArrLastAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// last valid index is length - 1, which is 6 when length is 7</span>
+        <span class="tok-k">int</span>[] steps = {<span class="tok-n">3000</span>, <span class="tok-n">5200</span>, <span class="tok-n">4100</span>, <span class="tok-n">8000</span>, <span class="tok-n">2500</span>, <span class="tok-n">6000</span>, <span class="tok-n">7000</span>};
+        <span class="tok-k">int</span> last = steps.length - <span class="tok-n">1</span>;
+        System.out.println(last);
+        System.out.println(steps[last]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6
+7000</code></pre></figure>
+<p><strong>Edges:</strong> With length <code>1</code>, the last index is <code>0</code>, so the first and last slots are the same slot. With length <code>0</code>, <code>length - 1</code> becomes <code>-1</code>, and <code>steps[-1]</code> crashes. A duplicated last value, two days of <code>7000</code>, still sits at index <code>6</code> for the true last day. A <code>null</code> array crashes on <code>.length</code> before any index is used.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>BusFare.java</code>. Build an array of five <code>int</code> values, with an initializer: <code>12, 8, 20, 30, 40</code>. These are the fares of five trips.</p>
 <p>Print four things, in this order. First the <code>length</code>. Then the first fare, from index <code>0</code>. Then the last fare, from <code>length - 1</code>. Then the sum of every fare, with for-each.</p>

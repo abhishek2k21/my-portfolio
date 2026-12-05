@@ -303,13 +303,354 @@ The wrong pattern has a different bill and can also be a wrong answer. Two point
 The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
 
 1. [Two Sum](https://leetcode.com/problems/two-sum/). An unsorted exact pair is a map. If it is sorted, use two pointers.
+
+:::answer
+**Answer:** The indexes are `0+1`. The values are `2` and `7`, and the sum is `9`.
+
+The array is unsorted, so the tool is a map. Index `0` stores `2`. At index `1` the need `9 - 7 = 2` is already in the map. The pair is `0+1`. If it were sorted, two pointers would do it. Here the order is not trusted.
+
+```java Dsa23I1.java run
+import java.util.HashMap;
+import java.util.Map;
+public class Dsa23I1 {
+    public static void main(String[] args) {
+        // unsorted exact pair: remember the index of the complement
+        int[] a = {2, 7, 11, 15};
+        int target = 9;
+        Map<Integer, Integer> seen = new HashMap<>();
+        String pair = "none";
+        for (int i = 0; i < a.length; i++) {
+            int need = target - a[i];
+            if (seen.containsKey(need)) {
+                pair = seen.get(need) + "+" + i;
+                break;
+            }
+            seen.put(a[i], i);
+        }
+        System.out.println(pair);
+    }
+}
+```
+
+**Expected output**
+
+```output
+0+1
+```
+
+**Time and space:** One walk is `O(n)` time. The map is `O(n)` space.
+
+**Edges:** An empty array stays `none`. One element cannot form a complement, so it stays `none`. Two equal values work when the target is their double, using the first index. A negative value stays in the map as itself. A sorted array can use two pointers and `O(1)` extra space.
+:::
+
 2. [Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/). A window, `O(n)`. The clue is contiguous and no repeat.
+
+:::answer
+**Answer:** `abcabcbb` has length `3`. An empty string is `0`.
+
+`abc` reaches length `3`. The second `a` moves the start to just after the old `a`. Later repeats never push the length past `3`. The window is contiguous and has no repeat. An empty string never enters the loop, so the best stays `0`.
+
+```java Dsa23I2.java run
+import java.util.Arrays;
+public class Dsa23I2 {
+    static int length(String s) {
+        int[] last = new int[128];
+        Arrays.fill(last, -1);
+        int start = 0, best = 0;
+        for (int i = 0; i < s.length(); i++) {
+            int c = s.charAt(i);
+            if (last[c] >= start) start = last[c] + 1;
+            last[c] = i;
+            best = Math.max(best, i - start + 1);
+        }
+        return best;
+    }
+    public static void main(String[] args) {
+        // contiguous window, start jumps past the previous copy
+        System.out.println(length("abcabcbb"));
+        System.out.println(length(""));
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+0
+```
+
+**Time and space:** The walk is `O(n)` time. The fixed `128` slots are `O(1)` space.
+
+**Edges:** An empty string is `0`. One character is `1`. All equal characters are `1`. A fully unique string is `n`. A character outside `128` needs a map.
+:::
+
 3. [Number of Islands](https://leetcode.com/problems/number-of-islands/). A grid graph, `O(rows * cols)`. The clue is a connected component.
+
+:::answer
+**Answer:** There are `2` islands.
+
+The grid is `1 1 0 / 0 1 0 / 0 0 1`. The top-left `1` connects to the `1` on its right and the `1` below that, one component. The bottom-right `1` is separate, with water between them. That second `1` is a new count.
+
+```java Dsa23I3.java run
+public class Dsa23I3 {
+    static int islands(int[][] g) {
+        int count = 0;
+        for (int r = 0; r < g.length; r++) {
+            for (int c = 0; c < g[0].length; c++) {
+                if (g[r][c] == 1) {
+                    count++;
+                    clear(g, r, c);
+                }
+            }
+        }
+        return count;
+    }
+    static void clear(int[][] g, int r, int c) {
+        if (r < 0 || c < 0 || r >= g.length || c >= g[0].length || g[r][c] != 1) return;
+        g[r][c] = 0;
+        clear(g, r + 1, c);
+        clear(g, r - 1, c);
+        clear(g, r, c + 1);
+        clear(g, r, c - 1);
+    }
+    public static void main(String[] args) {
+        // one flood fill per connected component of land
+        int[][] g = {{1, 1, 0}, {0, 1, 0}, {0, 0, 1}};
+        System.out.println(islands(g));
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+```
+
+**Time and space:** Every cell is visited once, `O(rows * cols)` time. The recursion stack is worst-case `O(rows * cols)` space.
+
+**Edges:** An empty grid is `0`, but do not read `g[0]` when the row count is `0`. All zeros are `0`. One `1` is `1`. A diagonal touch is a separate island in this code, because only four directions count.
+:::
+
 4. [Course Schedule](https://leetcode.com/problems/course-schedule/). A directed cycle, `O(V + E)`. The clue is prerequisites.
+
+:::answer
+**Answer:** `[[1,0]]` can finish, true. `[[1,0],[0,1]]` is a cycle, false.
+
+The first graph is `0 → 1`. Course `0` has indegree `0`, then `1` opens, and both courses are seen. The second graph is `0 → 1` and `1 → 0`. Nobody keeps indegree zero, the queue stays empty, and `seen` never reaches `2`.
+
+```java Dsa23I4.java run
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+public class Dsa23I4 {
+    static boolean can(int n, int[][] pre) {
+        List<List<Integer>> g = new ArrayList<>();
+        for (int i = 0; i < n; i++) g.add(new ArrayList<>());
+        int[] indeg = new int[n];
+        for (int[] e : pre) {
+            g.get(e[1]).add(e[0]);
+            indeg[e[0]]++;
+        }
+        ArrayDeque<Integer> q = new ArrayDeque<>();
+        for (int i = 0; i < n; i++) if (indeg[i] == 0) q.add(i);
+        int seen = 0;
+        while (!q.isEmpty()) {
+            int u = q.removeFirst();
+            seen++;
+            for (int v : g.get(u)) {
+                if (--indeg[v] == 0) q.add(v);
+            }
+        }
+        return seen == n;
+    }
+    public static void main(String[] args) {
+        // a course can be taken only after its prerequisites, unless a cycle remains
+        System.out.println(can(2, new int[][]{{1, 0}}));
+        System.out.println(can(2, new int[][]{{1, 0}, {0, 1}}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+false
+```
+
+**Time and space:** Kahn's walk is `O(V + E)` time. The indegree array and the lists are `O(V + E)` space.
+
+**Edges:** No prerequisites means every indegree is `0`, true. One course is true. Two courses that depend on each other are false. A duplicate edge can raise indegree an extra time, so count it once.
+:::
+
 5. [Merge Intervals](https://leetcode.com/problems/merge-intervals/). Sort in `O(n log n)` then one walk. The clue is overlap.
+
+:::answer
+**Answer:** The merged intervals are `1-6`, `8-10`, and `15-18`.
+
+After the sort, `[1,3]` and `[2,6]` overlap, so the end becomes `6`. `[8,10]` starts after `6`, a new piece. `[15,18]` is separate too. The clue is a start that lands inside the current end.
+
+```java Dsa23I5.java run
+import java.util.Arrays;
+public class Dsa23I5 {
+    public static void main(String[] args) {
+        // sort by start, then extend the end while the next start overlaps
+        int[][] a = {{1, 3}, {2, 6}, {8, 10}, {15, 18}};
+        Arrays.sort(a, (x, y) -> Integer.compare(x[0], y[0]));
+        int start = a[0][0], end = a[0][1];
+        StringBuilder out = new StringBuilder();
+        for (int i = 1; i < a.length; i++) {
+            if (a[i][0] <= end) end = Math.max(end, a[i][1]);
+            else {
+                if (out.length() > 0) out.append(' ');
+                out.append(start).append('-').append(end);
+                start = a[i][0];
+                end = a[i][1];
+            }
+        }
+        if (out.length() > 0) out.append(' ');
+        out.append(start).append('-').append(end);
+        System.out.println(out);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1-6 8-10 15-18
+```
+
+**Time and space:** The sort is `O(n log n)` time. The walk is `O(n)`. Extra space is `O(1)` aside from the output.
+
+**Edges:** An empty list must not read `a[0]`. One interval stays itself. Touching `[1,3]` and `[3,4]` merge under this `<=`. A duplicate of the same interval stays one interval.
+:::
+
 6. [Binary Search](https://leetcode.com/problems/binary-search/). A sorted exact value is `O(log n)`. Do not use it on unsorted data.
+
+:::answer
+**Answer:** `9` is at index `4`. `2` is absent, so the result is `-1`.
+
+The array is `-1, 0, 3, 5, 9, 12`. The first mid sits near `3` or `5`, `9` is larger, and the right half remains. `9` is found at index `4`. `2` is missing between `0` and `3`, the pointers cross, and the result is `-1`.
+
+```java Dsa23I6.java run
+public class Dsa23I6 {
+    static int find(int[] a, int target) {
+        int lo = 0, hi = a.length - 1;
+        while (lo <= hi) {
+            int mid = (lo + hi) >>> 1;
+            if (a[mid] == target) return mid;
+            if (a[mid] < target) lo = mid + 1;
+            else hi = mid - 1;
+        }
+        return -1;
+    }
+    public static void main(String[] args) {
+        // sorted exact value, half the range falls away each step
+        int[] a = {-1, 0, 3, 5, 9, 12};
+        System.out.println(find(a, 9));
+        System.out.println(find(a, 2));
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+-1
+```
+
+**Time and space:** A sorted exact value is `O(log n)` time. Extra space is `O(1)`.
+
+**Edges:** An empty array has `hi = -1`, the loop does not run, and the result is `-1`. One element returns `0` on a match and `-1` otherwise. Unsorted data makes this half-range choice wrong. A duplicate `9` returns whichever mid hits it first, not a promise of the leftmost one.
+:::
+
 7. [Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/). A count plus a heap is `O(n log k)`. The clue is top k.
+
+:::answer
+**Answer:** The top `2` frequent values are `1` and `2`.
+
+`1` appears three times, `2` twice, and `3` once. When the min-heap grows past size `2`, the smallest frequency leaves, which is `3`. `1` and `2` remain. Sort by frequency and the print is `1 2`.
+
+```java Dsa23I7.java run
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.PriorityQueue;
+public class Dsa23I7 {
+    public static void main(String[] args) {
+        // keep a min-heap of size k by frequency
+        int[] a = {1, 1, 1, 2, 2, 3};
+        int k = 2;
+        Map<Integer, Integer> count = new HashMap<>();
+        for (int v : a) count.merge(v, 1, Integer::sum);
+        PriorityQueue<int[]> pq = new PriorityQueue<>((x, y) -> Integer.compare(x[1], y[1]));
+        for (Map.Entry<Integer, Integer> e : count.entrySet()) {
+            pq.add(new int[]{e.getKey(), e.getValue()});
+            if (pq.size() > k) pq.poll();
+        }
+        List<int[]> top = new ArrayList<>();
+        while (!pq.isEmpty()) top.add(pq.poll());
+        top.sort((x, y) -> y[1] == x[1] ? Integer.compare(x[0], y[0]) : Integer.compare(y[1], x[1]));
+        System.out.println(top.get(0)[0] + " " + top.get(1)[0]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 2
+```
+
+**Time and space:** The count is `O(n)`. The heap is `O(n log k)` time. The heap is `O(k)` space.
+
+**Edges:** `k = 1` keeps only `1`. An empty array leaves the heap empty, so there are not `k` elements. Equal frequencies break the tie by value. Duplicate values add into the count. They do not stay as separate entries.
+:::
+
 8. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/). DP is `O(n)` and `O(1)`. The clue is that previous answers add.
+
+:::answer
+**Answer:** `n = 3` has `3` paths. `n = 1` has `1` path.
+
+`ways(1) = 1`, `ways(2) = 2`, and `ways(3) = 2 + 1 = 3`. The paths are `1+1+1`, `1+2`, and `2+1`. The clue is that the larger answer is the sum of the two previous smaller answers. Two variables are enough instead of a full table.
+
+```java Dsa23I8.java run
+public class Dsa23I8 {
+    static int ways(int n) {
+        if (n <= 2) return n;
+        int a = 1, b = 2;
+        for (int i = 3; i <= n; i++) {
+            int c = a + b;
+            a = b;
+            b = c;
+        }
+        return b;
+    }
+    public static void main(String[] args) {
+        // previous answers add: ways(3) is ways(2) + ways(1)
+        System.out.println(ways(3));
+        System.out.println(ways(1));
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+1
+```
+
+**Time and space:** The DP is `O(n)` time and `O(1)` space.
+
+**Edges:** `n = 1` and `n = 2` are the bases. `n = 0` returns `0` in this code. A negative returns before the loop. If there were no overlap, the store would matter less. Here `ways(1)` is reused by two branches.
+:::
+
 ## Summary
 
 - **1. Name the shape first.** A clue is the small piece hidden in the sentence of the question.
@@ -322,43 +663,270 @@ The problems below are public, and they have this chapter's shape. The link open
 1. On the array `1, 2, 4, 7` and target `6`, at which indexes do `i` and `j` stop? What are the values there? In the print, is `1+2` the indexes or the values?
 
 :::answer
-Start from `1, 2, 4, 7`, `6`, `i`, `j`. The first sketch is the sorted array `1, 2, 4, 7`. Two pointers stop at indexes `1` and `2`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `i` and `j` stop at indexes `1` and `2`. The values there are `2` and `4`. In the print, `1+2` is the indexes, not the values.
+
+First `1+7 = 8`, so `j` decreases. Then `1+4 = 5`, so `i` increases. Then `2+4 = 6`, indexes `1` and `2`. The code writes `i + "+" + j`, not `a[i]`.
+
+```java Dsa23Q1.java run
+public class Dsa23Q1 {
+    public static void main(String[] args) {
+        // the printed 1+2 is the indexes, while 2 and 4 are the values
+        int[] a = {1, 2, 4, 7};
+        int i = 0, j = a.length - 1, target = 6;
+        String pair = "none";
+        while (i < j) {
+            int sum = a[i] + a[j];
+            if (sum == target) { pair = i + "+" + j; break; }
+            if (sum < target) i++;
+            else j--;
+        }
+        System.out.println(i);
+        System.out.println(j);
+        System.out.println(a[i]);
+        System.out.println(a[j]);
+        System.out.println(pair);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+2
+4
+1+2
+```
+
+**Time and space:** A sorted pair is `O(n)` time and the two indexes are `O(1)` space.
+
+**Edges:** Target `3` is found at indexes `0` and `1`, values `1` and `2`. Target `100` leaves the pair as `none`. One element makes `i < j` false, so the loop does not run. An empty array has `j = -1` and should not be run. Duplicate values stop at the first match.
 :::
 
 2. When the first sum is `8`, why does `j` decrease, and when the second sum is `5`, why does `i` increase?
 
 :::answer
-Start from `8`, `j`, `5`, `i`. The first sketch is the sorted array `1, 2, 4, 7`. Two pointers stop at indexes `1` and `2`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The first sum `8` is larger than target `6`, so `j` moves from `3` to `2`. The second sum `5` is smaller, so `i` moves from `0` to `1`.
+
+`a[3]` is the value `7`, which is too big, so the right side decreases. `a[0]` is the value `1`, which is too small once it is paired with `4`, so the left side increases. The sorted order is what makes that direction safe.
+
+```java Dsa23Q2.java run
+public class Dsa23Q2 {
+    public static void main(String[] args) {
+        // too big moves j left; too small moves i right
+        int[] a = {1, 2, 4, 7};
+        int i = 0, j = 3, target = 6;
+        int first = a[i] + a[j];
+        j--;
+        int second = a[i] + a[j];
+        i++;
+        System.out.println(first);
+        System.out.println(j);
+        System.out.println(second);
+        System.out.println(i);
+    }
+}
+```
+
+**Expected output**
+
+```output
+8
+2
+5
+1
+```
+
+**Time and space:** The two steps are `O(1)`. The full pair is `O(n)` time and `O(1)` space.
+
+**Edges:** An equal sum moves no pointer. It breaks. One element does not have these two sums. An empty array has no index `3`. A negative target makes `j` decrease quickly when the values are positive.
 :::
 
 3. What are the sums of the windows `2, 1, 5`, then `1, 5, 1`, then `5, 1, 3`? Which window is the best `9`?
 
 :::answer
-Start from `2, 1, 5`, `1, 5, 1`, `5, 1, 3`, `9`. The first line of the notebook should be the clue, the second line the name of the tool, and the third line the loop from that chapter. PatternPick keeps that order in the print. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The sums are `8`, `7`, and `9`. The best `9` is the window `5, 1, 3`.
+
+`2+1+5 = 8`. The slide `8+1-2 = 7` is the window `1, 5, 1`. The slide `7+3-1 = 9` is the window `5, 1, 3`. `9` is the largest of the three.
+
+```java Dsa23Q3.java run
+public class Dsa23Q3 {
+    public static void main(String[] args) {
+        // the best 9 is the last window, 5 + 1 + 3
+        int[] b = {2, 1, 5, 1, 3};
+        int k = 3;
+        int sum = b[0] + b[1] + b[2];
+        System.out.println(sum);
+        sum += b[3] - b[0];
+        System.out.println(sum);
+        sum += b[4] - b[1];
+        System.out.println(sum);
+        System.out.println(b[2] + "," + b[3] + "," + b[4]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+8
+7
+9
+5,1,3
+```
+
+**Time and space:** The slides are `O(n)` time and `O(1)` space.
+
+**Edges:** `k = 1` makes every element its own window. If `k` equals the length, there is one sum. An empty array cannot build the first window. On negative numbers, seed from the first window, not from zero.
 :::
 
 4. At `t = 4`, which number does the code add and which number does it subtract?
 
 :::answer
-Start from `t = 4`. The map takes three clues to three tools. The tool for `sorted-pair` is two pointers. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** At `t = 4` the code adds `3` and subtracts `1`.
+
+`b[4] = 3` is the new right. `t - k = 1`, so `b[1] = 1` is the old left that leaves the window. `7 + 3 - 1 = 9`.
+
+```java Dsa23Q4.java run
+public class Dsa23Q4 {
+    public static void main(String[] args) {
+        // t - k is the index that leaves when t arrives
+        int[] b = {2, 1, 5, 1, 3};
+        int t = 4, k = 3;
+        System.out.println(b[t]);
+        System.out.println(b[t - k]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+1
+```
+
+**Time and space:** One slide is `O(1)` time and `O(1)` space.
+
+**Edges:** At `t = 3` the add is `1` and the subtract is `2`, because `t - k = 0`. With `k = 1` the subtract is `b[t - 1]`. An empty array has no index `4`. A negative `b[t]` is still added. The rule does not change.
 :::
 
 5. What do `tool("sorted-pair")`, `tool("prefix-word")`, and `tool("shortest-hops")` return?
 
 :::answer
-Start from `tool("sorted-pair")`, `tool("prefix-word")`, `tool("shortest-hops")`. The map takes three clues to three tools. The tool for `sorted-pair` is two pointers. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The returns are `two pointers`, `trie`, and `bfs`.
+
+`sorted-pair` is a sum from the two ends, so two pointers. `prefix-word` is a question about the start of words, so a trie. `shortest-hops` treats every edge as one hop, so bfs. Those are the three lines from `main`.
+
+```java Dsa23Q5.java run
+public class Dsa23Q5 {
+    static String tool(String clue) {
+        if (clue.equals("sorted-pair")) return "two pointers";
+        if (clue.equals("k-window")) return "sliding window";
+        if (clue.equals("prefix-word")) return "trie";
+        if (clue.equals("shortest-hops")) return "bfs";
+        return "restate the clue";
+    }
+    public static void main(String[] args) {
+        // three clues from main, three tool names
+        System.out.println(tool("sorted-pair"));
+        System.out.println(tool("prefix-word"));
+        System.out.println(tool("shortest-hops"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+two pointers
+trie
+bfs
+```
+
+**Time and space:** Three string checks are `O(1)` time and `O(1)` extra space.
+
+**Edges:** An unknown clue returns `restate the clue`. An empty string does too. `k-window` is in the method and is not one of these three calls. A duplicate call returns the same string again.
 :::
 
 6. `k-window` is in the method. Why does `main` not print it, and what would the returned text be if it were called?
 
 :::answer
-Start from `k-window`, `main`. The sum of `k` continuous numbers, or a fixed block like that. The method returns it if you call `tool("k-window")`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `main` does not print `k-window` because its three calls are `sorted-pair`, `prefix-word`, and `shortest-hops`. If it were called, the text would be `sliding window`.
+
+The `if` is in the method. `main` never calls it, so the three output lines do not contain that name. The return is a fixed string, not a window sum.
+
+```java Dsa23Q6.java run
+public class Dsa23Q6 {
+    static String tool(String clue) {
+        if (clue.equals("sorted-pair")) return "two pointers";
+        if (clue.equals("k-window")) return "sliding window";
+        if (clue.equals("prefix-word")) return "trie";
+        if (clue.equals("shortest-hops")) return "bfs";
+        return "restate the clue";
+    }
+    public static void main(String[] args) {
+        // main prints three other clues, so k-window stays unprinted
+        String[] printed = {"sorted-pair", "prefix-word", "shortest-hops"};
+        boolean shown = false;
+        for (String clue : printed) if (clue.equals("k-window")) shown = true;
+        System.out.println(tool("k-window"));
+        System.out.println(shown);
+    }
+}
+```
+
+**Expected output**
+
+```output
+sliding window
+false
+```
+
+**Time and space:** One equals check is `O(1)` time and `O(1)` space.
+
+**Edges:** A wrong spelling such as `k window` returns `restate the clue`. An empty clue does too. Calling `k-window` twice returns the same text both times. A different case, `K-window`, does not match.
 :::
 
 7. In a sorted array the only question is whether `4` is present. Which tool and which chapter replace two pointers?
 
 :::answer
-Start from `4`. A clue is the small piece hidden in the sentence of the question. If there is a sorted array and a target sum of two numbers, the clue is a pair, and the tool is two pointers. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The tool is binary search, and the chapter is Binary Search. `4` is at index `2`.
+
+The question asks for one value, not the sum of two numbers. The array is sorted. The mid lands near `2` or `4` and finds `4` equal. Two pointers were for a pair. Finding one number throws away half the range.
+
+```java Dsa23Q7.java run
+public class Dsa23Q7 {
+    static int find(int[] a, int target) {
+        int lo = 0, hi = a.length - 1;
+        while (lo <= hi) {
+            int mid = (lo + hi) >>> 1;
+            if (a[mid] == target) return mid;
+            if (a[mid] < target) lo = mid + 1;
+            else hi = mid - 1;
+        }
+        return -1;
+    }
+    public static void main(String[] args) {
+        // one sorted value is binary search, not a two-pointer pair
+        int[] a = {1, 2, 4, 7};
+        System.out.println(find(a, 4));
+        System.out.println("binary search");
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+binary search
+```
+
+**Time and space:** Binary search is `O(log n)` time and `O(1)` space.
+
+**Edges:** If `4` is absent, the result is `-1`. One element `4` is index `0`. An empty array is `-1`. Do not run binary search on an unsorted array. A duplicate `4` returns whichever mid matches first.
 :::
 
 ## Assignment

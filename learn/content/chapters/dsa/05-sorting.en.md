@@ -429,12 +429,308 @@ Quick sort is average `O(n log n)` when the pivot cuts in half. The worst is `O(
 The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
 
 1. [Sort Colors](https://leetcode.com/problems/sort-colors/). Three pointers are `O(n)` time and `O(1)` space. Only `0, 1, 2`.
+
+:::answer
+**Answer:** `0, 0, 1, 1, 2, 2`.
+
+`lo` keeps the next slot for a `0`, `hi` keeps the next slot for a `2`, and `mid` walks the middle. A `2` swaps with `hi`, and `mid` stays because the new value is still unread. A `0` swaps with `lo` and both move forward. A `1` only moves `mid`. One walk, three pointers. The promise is only `0, 1, 2`.
+
+```java Dsa05I1.java run
+public class Dsa05I1 {
+    public static void main(String[] args) {
+        // lo holds the next 0, hi holds the next 2, mid walks
+        int[] a = {2, 0, 2, 1, 1, 0};
+        int lo = 0;
+        int mid = 0;
+        int hi = a.length - 1;
+        while (mid <= hi) {
+            if (a[mid] == 0) {
+                int t = a[lo];
+                a[lo] = a[mid];
+                a[mid] = t;
+                lo++;
+                mid++;
+            } else if (a[mid] == 1) {
+                mid++;
+            } else {
+                int t = a[hi];
+                a[hi] = a[mid];
+                a[mid] = t;
+                hi--;
+            }
+        }
+        for (int x : a) System.out.println(x);
+    }
+}
+```
+
+**Expected output**
+
+```output
+0
+0
+1
+1
+2
+2
+```
+
+**Time and space:** One walk is `O(n)` time and `O(1)` space.
+
+**Edges:** An empty array never enters the loop. One value stays itself. A `1` already between the `0`s and `2`s only moves `mid` forward.
+:::
+
 2. [Merge Sorted Array](https://leetcode.com/problems/merge-sorted-array/). A merge from the back is `O(m + n)` time and `O(1)` extra. Writing from the front erases a value.
+
+:::answer
+**Answer:** `1, 2, 2, 3, 5, 6`.
+
+`nums1` has empty slots at the back. `i` sits on `3`, `j` sits on `6`, and the write index is `5`. Write `6`, then `5`, then `3`, then the left `2` on a tie, then the other `2`, then `1`. Writing from the front would overwrite a live value in `nums1` with a zero. Writing from the back keeps the extra space at `O(1)`.
+
+```java Dsa05I2.java run
+public class Dsa05I2 {
+    public static void main(String[] args) {
+        // fill from the back so a live value is not overwritten
+        int[] a = {1, 2, 3, 0, 0, 0};
+        int[] b = {2, 5, 6};
+        int i = 2;
+        int j = 2;
+        int k = 5;
+        while (j >= 0) {
+            if (i >= 0 && a[i] > b[j]) a[k--] = a[i--];
+            else a[k--] = b[j--];
+        }
+        for (int x : a) System.out.println(x);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+2
+3
+5
+6
+```
+
+**Time and space:** The merge is `O(m + n)` time and `O(1)` extra space.
+
+**Edges:** An empty side is copied straight through. Two empty sides write nothing. Equal values take the left one first.
+:::
+
 3. [Kth Largest Element](https://leetcode.com/problems/kth-largest-element-in-an-array/). A full sort is `O(n log n)`. Quick-select is average `O(n)` and worst `O(n^2)`.
+
+:::answer
+**Answer:** The second largest is `5`.
+
+After the sort the row is `1, 2, 3, 4, 5, 6`. `n - k` is `4`, and that slot is `5`. A full sort is `O(n log n)`. Quick-select is average `O(n)` and worst `O(n^2)` when the pivot keeps landing on an end. On a short sample the sort is direct. On a large `n`, think about select when the full order is not required.
+
+```java Dsa05I3.java run
+public class Dsa05I3 {
+    public static void main(String[] args) {
+        // full sort, then the slot n-k
+        int[] a = {3, 2, 1, 5, 6, 4};
+        int k = 2;
+        java.util.Arrays.sort(a);
+        System.out.println(a[a.length - k]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+5
+```
+
+**Time and space:** This demo is `O(n log n)` time with the library sort and `O(1)` extra space. Quick-select is average `O(n)` time.
+
+**Edges:** `k = 1` is the largest element. `k = n` is the smallest. One element is the answer. Duplicates are not extra ranks unless the question asks for distinct values.
+:::
+
 4. [Largest Number](https://leetcode.com/problems/largest-number/). Sort with a custom order. Many copies of `0` should print as one `0`.
+
+:::answer
+**Answer:** `"210"`.
+
+Sorting `10` and `2` as numbers would put `2` then `10`, or the other way into `"102"`. Compare the joins: `"210"` is larger than `"102"`, so `2` comes first. Many zeros should print as one `"0"`, not `"00"`, or the leading zeros change the number.
+
+```java Dsa05I4.java run
+public class Dsa05I4 {
+    public static void main(String[] args) {
+        // compare the two joins, not the numbers alone
+        String[] parts = {"10", "2"};
+        java.util.Arrays.sort(parts, (p, q) -> (q + p).compareTo(p + q));
+        StringBuilder out = new StringBuilder();
+        for (String p : parts) out.append(p);
+        System.out.println(out);
+    }
+}
+```
+
+**Expected output**
+
+```output
+210
+```
+
+**Time and space:** The sort is `O(n log n)` comparisons, and each comparison costs the string lengths. Space follows the sort.
+
+**Edges:** One number is its own string. An all-zero input prints a single `0`. Do not leave `[0, 0]` as `00`.
+:::
+
 5. [Meeting Rooms](https://leetcode.com/problems/meeting-rooms/). A sort by start time is `O(n log n)`, then one walk. Overlap is against the previous end.
+
+:::answer
+**Answer:** `false`. Two meetings overlap.
+
+After a sort by start, `[0, 30]` is still first. The next meeting starts at `5`, and `5 < 30`, so the previous end is still open. One overlap is enough. The sort is `O(n log n)`, then one walk. Overlap is tested against the previous end, not against some far meeting.
+
+```java Dsa05I5.java run
+public class Dsa05I5 {
+    public static void main(String[] args) {
+        // after sorting by start, compare each start with the previous end
+        int[][] rooms = {{0, 30}, {5, 10}, {15, 20}};
+        java.util.Arrays.sort(rooms, (p, q) -> Integer.compare(p[0], q[0]));
+        boolean ok = true;
+        for (int i = 1; i < rooms.length; i++) {
+            if (rooms[i][0] < rooms[i - 1][1]) ok = false;
+        }
+        System.out.println(ok);
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+```
+
+**Time and space:** The sort is `O(n log n)` time, the walk is `O(n)` time, and extra space is `O(1)` or `O(n)` depending on the sort.
+
+**Edges:** One meeting is always `true`. An empty list is `true`. Touching ends, where `end == next start`, are not an overlap under this rule. Unsorted input needs the sort first.
+:::
+
 6. [Sort List](https://leetcode.com/problems/sort-list/). Merge sort on a linked list is `O(n log n)`. There is no random index.
+
+:::answer
+**Answer:** `1, 2, 3, 4`.
+
+The list is `4 → 2 → 1 → 3`. There is no random index, so split with a slow pointer and a fast pointer. Left is `4 → 2` and right is `1 → 3`. Sort both and merge by taking the smaller head. The end is `1 → 2 → 3 → 4`. An array merge cannot be written here by jumping to an index.
+
+```java Dsa05I6.java run
+public class Dsa05I6 {
+    static class Node {
+        int v;
+        Node next;
+        Node(int v, Node next) {
+            this.v = v;
+            this.next = next;
+        }
+    }
+    static Node merge(Node a, Node b) {
+        Node dummy = new Node(0, null);
+        Node t = dummy;
+        while (a != null && b != null) {
+            if (a.v <= b.v) {
+                t.next = a;
+                a = a.next;
+            } else {
+                t.next = b;
+                b = b.next;
+            }
+            t = t.next;
+        }
+        t.next = a != null ? a : b;
+        return dummy.next;
+    }
+    static Node sort(Node head) {
+        if (head == null || head.next == null) return head;
+        Node slow = head;
+        Node fast = head.next;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        Node right = slow.next;
+        slow.next = null;
+        return merge(sort(head), sort(right));
+    }
+    public static void main(String[] args) {
+        // split by walking, there is no random index
+        Node head = sort(new Node(4, new Node(2, new Node(1, new Node(3, null)))));
+        while (head != null) {
+            System.out.println(head.v);
+            head = head.next;
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+3
+4
+```
+
+**Time and space:** Merge sort is `O(n log n)` time and `O(log n)` stack space. Relinking nodes can stay at `O(1)` extra space besides the stack.
+
+**Edges:** An empty list and one node are the base. Two nodes become one each after a split. Duplicates stay with the left side under `<=`.
+:::
+
 7. [Relative Sort Array](https://leetcode.com/problems/relative-sort-array/). A count sort when the range is small. Otherwise the library sort.
+
+:::answer
+**Answer:** `3, 2, 2, 1`.
+
+`arr2` asks for `3` and then `2`. The counts are one `1`, two `2`s, and one `3`. Emit `3`, then both `2`s. The leftover `1` was not in the order list, so it goes at the end from small to large. A small range makes a count array direct. A wide range should use the library sort and a custom rank.
+
+```java Dsa05I7.java run
+public class Dsa05I7 {
+    public static void main(String[] args) {
+        // count the small range, then emit in the given order
+        int[] a = {2, 1, 2, 3};
+        int[] order = {3, 2};
+        int[] count = new int[4];
+        for (int x : a) count[x]++;
+        java.util.List<Integer> out = new java.util.ArrayList<>();
+        for (int x : order) {
+            while (count[x] > 0) {
+                out.add(x);
+                count[x]--;
+            }
+        }
+        for (int v = 0; v < count.length; v++) {
+            while (count[v] > 0) {
+                out.add(v);
+                count[v]--;
+            }
+        }
+        for (int x : out) System.out.println(x);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+2
+2
+1
+```
+
+**Time and space:** The count is `O(n + k)` time and `O(k)` space, where `k` is the value range.
+
+**Edges:** An empty `arr1` writes an empty output. Values missing from `arr2` go to a sorted tail. Duplicates are emitted once per count.
+:::
 ## Summary
 
 - **1. Bubble sort.** This `if` does not worry about the rest of the list.
@@ -448,37 +744,236 @@ The problems below are public, and they have this chapter's shape. The link open
 1. What is the array after the first pass of `4, 1, 3, 2`? Why does `4` reach the last slot?
 
 :::answer
-Start from `4, 1, 3, 2`, `4`. After the first pass the last slot is correct. The second pass does not need to play with that slot. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** After the first pass the line is `1, 3, 2, 4`. `4` reaches the last slot by neighbour swaps.
+
+At `j = 0`, `4 > 1`, swap, and the line is `1, 4, 3, 2`. At `j = 1`, `4 > 3`, swap, and the line is `1, 3, 4, 2`. At `j = 2`, `4 > 2`, swap, and the line is `1, 3, 2, 4`. `4` does not jump the whole row. It trades with the neighbour on its right, and after three trades it sits at the end.
+
+```java Dsa05Q1.java run
+public class Dsa05Q1 {
+    public static void main(String[] args) {
+        // one neighbour pass pushes 4 to the end
+        int[] a = {4, 1, 3, 2};
+        for (int j = 0; j < a.length - 1; j++) {
+            if (a[j] > a[j + 1]) {
+                int t = a[j];
+                a[j] = a[j + 1];
+                a[j + 1] = t;
+            }
+        }
+        for (int x : a) System.out.println(x);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+3
+2
+4
+```
+
+**Time and space:** One pass is `O(n)` time and `O(1)` space. A full bubble sort is `O(n^2)` time.
+
+**Edges:** An already sorted line does no swap on the first pass. One element has no inner pair. Duplicates do not trade under `>`.
 :::
 
 2. Why does the inner loop go to `a.length - 1 - i`? If you remove `- i`, does the sort become wrong, or only slow?
 
 :::answer
-Start from `a.length - 1 - i`, `- i`. This inner `if` does not need to find the smallest item in the whole list. A pair that is out of order fixes itself. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Removing `- i` does not make the sort wrong. It only makes it slower. The bounded run does `6` checks and the unbounded run does `12`. Both end at `1 ... 4`.
+
+`length - 1` exists because the body reads `j` and `j + 1`. If `j` reached the last index, `j + 1` would be outside. `- i` exists because after `i` passes that many large values already sit in the tail. Comparing them again leaves `>` false, so the order stays, and the check count grows. `6` versus `12` is that growth. The shape is still a square.
+
+```java Dsa05Q2.java run
+public class Dsa05Q2 {
+    static int checks(int[] a, boolean skipTail) {
+        int seen = 0;
+        for (int i = 0; i < a.length; i++) {
+            int limit = skipTail ? a.length - 1 - i : a.length - 1;
+            for (int j = 0; j < limit; j++) {
+                seen++;
+                if (a[j] > a[j + 1]) {
+                    int t = a[j];
+                    a[j] = a[j + 1];
+                    a[j + 1] = t;
+                }
+            }
+        }
+        return seen;
+    }
+    public static void main(String[] args) {
+        // both finish sorted; the tail bound only cuts checks
+        int[] withBound = {4, 1, 3, 2};
+        int[] noBound = {4, 1, 3, 2};
+        System.out.println(checks(withBound, true));
+        System.out.println(checks(noBound, false));
+        System.out.println(withBound[0]);
+        System.out.println(withBound[3]);
+        System.out.println(noBound[0]);
+        System.out.println(noBound[3]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+6
+12
+1
+4
+1
+4
+```
+
+**Time and space:** Both versions are `O(n^2)` time and `O(1)` space.
+
+**Edges:** One element gives both limits `0`, so there is no check. A sorted input still pays the checks and does no swaps. Duplicates do not ask for a swap.
 :::
 
 3. Why does merge return when `l >= r`? What is left to sort in one element?
 
 :::answer
-Start from `l >= r`. The worst case is when the pivot is always the smallest or the largest value left. On the already sorted `1, 2, 3, 4`, the last element `4` is the pivot. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Merge returns when `l >= r` because one index, or an empty range, is not worth a split. One element has nothing left to sort.
+
+`l = 2, r = 2` is a single slot. It is already in order. Keep halving and the range does not shrink, so the stack falls over. `l = 0, r = 3` is four slots. Split at the middle index `1`, left `0..1` and right `2..3`. That return is the stop that holds recursion at one element.
+
+```java Dsa05Q3.java run
+public class Dsa05Q3 {
+    static String decide(int l, int r) {
+        if (l >= r) return "stop";
+        return "split";
+    }
+    public static void main(String[] args) {
+        // one index has nothing left to split
+        System.out.println(decide(2, 2));
+        System.out.println(decide(0, 3));
+    }
+}
+```
+
+**Expected output**
+
+```output
+stop
+split
+```
+
+**Time and space:** The base check is `O(1)` time and `O(1)` space. A full merge sort is `O(n log n)` time and `O(n)` extra space.
+
+**Edges:** An empty range `l > r` stops here too. One element is treated as sorted. Two elements become two base calls after one split.
 :::
 
 4. What full line do you get if you merge `1, 5` and `2, 4`? Why is `a[1]` missing from the output?
 
 :::answer
-Start from `1, 5`, `2, 4`, `a[1]`. Bubble turns `4, 1, 3, 2` into `1, 2, 3, 4`, and prints indexes `0`, `1`, and `3`. Merge sorts `5, 1, 4, 2` and prints the first `1` and the last `5`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The full line is `1, 2, 4, 5`. `a[1]` is `2`. The chapter print shows only the first and last slots, so `2` is missing from those two lines.
+
+Heads: `1` beats `2`. Then `2` beats `5`. Then `4` beats `5`. `5` is left in the left half. The line is `1, 2, 4, 5`. The value at index `1` is `2`, and it is inside the line. The lesson prints `a[0]` and `a[3]`, which are `1` and `5`. The middle stays hidden. It is not deleted.
+
+```java Dsa05Q4.java run
+public class Dsa05Q4 {
+    public static void main(String[] args) {
+        // smaller head each time: 1, then 2, then 4, then 5
+        int[] left = {1, 5};
+        int[] right = {2, 4};
+        int[] tmp = new int[4];
+        int i = 0;
+        int j = 0;
+        int k = 0;
+        while (i < left.length && j < right.length) {
+            if (left[i] <= right[j]) tmp[k++] = left[i++];
+            else tmp[k++] = right[j++];
+        }
+        while (i < left.length) tmp[k++] = left[i++];
+        while (j < right.length) tmp[k++] = right[j++];
+        for (int x : tmp) System.out.println(x);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+4
+5
+```
+
+**Time and space:** Joining two sorted halves is `O(n)` time and `O(n)` extra space because of `tmp`.
+
+**Edges:** An empty half is copied straight through. Equal heads take the left one first, which keeps duplicate order stable. One element is just that element.
 :::
 
 5. Why is it dangerous to drop `tmp` and write straight into `a`?
 
 :::answer
-Start from `tmp`, `a`. When one part finishes, the remainder of the other part is copied straight across. Then write that range of `tmp` back into `a`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `2` is erased, and the left half still needs it.
+
+The row is `2, 4 | 1, 3`. The first smaller head is `1` from the right. Write it straight into index `0` and the `2` that sat there disappears. The left half still had to emit `2` later. Index `1` still holds `4`, and `2` is nowhere. `tmp` writes the merged line on a separate tray, then copies the whole range back into `a`. Writing straight into `a` can erase a value the other half still has to read.
+
+```java Dsa05Q5.java run
+public class Dsa05Q5 {
+    public static void main(String[] args) {
+        // writing the right head into index 0 erases 2
+        int[] a = {2, 4, 1, 3};
+        int stillNeeded = a[0];
+        int incoming = a[2];
+        a[0] = incoming;
+        System.out.println(stillNeeded);
+        System.out.println(a[0]);
+        System.out.println(a[1]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+1
+4
+```
+
+**Time and space:** A safe merge is `O(n)` time and `O(n)` extra space.
+
+**Edges:** One element never writes a merge. If both halves have one value and the right one is smaller, the first write can erase the left number.
 :::
 
 6. Why do you not write bubble in everyday backend code, and why is the `import` required for `Arrays`?
 
 :::answer
-Start from `import`, `Arrays`. If service code wants to sort an `int` array, write `Arrays.sort`. You have already seen that bubble is `O(n^2)`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Everyday backend code skips bubble sort because it is `O(n^2)`. The `import` is required because `Arrays` lives in `java.util`.
+
+`{9, 2, 7}` becomes `2, 7, 9` after the library sort. `System` and `String` come from `java.lang`, so they need no import. Writing `Arrays.sort` needs `import java.util.Arrays;` at the top, or the file does not compile. This demo spells `java.util.Arrays`, so there is no separate import line. On a thousand numbers, neighbour swaps stall. The library sort for ints does that job much faster.
+
+```java Dsa05Q6.java run
+public class Dsa05Q6 {
+    public static void main(String[] args) {
+        // library sort, name qualified so this file has no import line
+        int[] a = {9, 2, 7};
+        java.util.Arrays.sort(a);
+        System.out.println(a[0]);
+        System.out.println(a[1]);
+        System.out.println(a[2]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+7
+9
+```
+
+**Time and space:** The library sort for ints is `O(n log n)` time. Its extra space stays inside the library, unlike the visible `O(1)` swap of bubble sort.
+
+**Edges:** An empty array is a no-op. One element stays itself. Duplicates remain in order. An already sorted input is safe.
 :::
 
 ## Assignment

@@ -392,37 +392,190 @@ step: 4. SEARCH | Query Optimization (../query-optimization/) plan ko aur dheere
 1. Primary key index kyun hai, jab `CREATE INDEX` alag se id pe nahi likha?
 
 :::answer
-`CREATE INDEX` se shuru karo. `id INT PRIMARY KEY` likhte hi id pe ek unique index ban jaata hai. Isliye id ke liye doosra `CREATE INDEX` likhne ki zaroorat nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Primary key khud index hai. `CREATE INDEX` id pe alag se nahi likha, phir bhi `pragma_index_list` naam `sqlite_autoindex_t_1` aur origin `pk` dikhata hai.
+
+1. Primary key woh column hai jo har row ko alag pehchanta hai. Dohra id reject hota hai. Engine is pehchaan ko tez rakhne ke liye side structure banata hai.
+2. Index woh extra structure hai jo column ki value se row tak jump karata hai, poori table padhe bina. Primary key ka index aapke `CREATE INDEX` se nahi banta. SQLite use `sqlite_autoindex_...` naam se khud banata hai.
+3. `origin` ki value `pk` hai. Iska matlab hai yeh index primary key ki wajah se hai, kisi aur column ki wajah se nahi.
+4. `city` pe abhi koi auto index nahi. City se dhoondhna ho to alag `CREATE INDEX` chahiye.
+
+```sql
+CREATE TABLE t (
+  id INT PRIMARY KEY,
+  city TEXT
+);
+SELECT name, origin FROM pragma_index_list('t');
+```
+
+**Expected output**
+
+```output
+name|origin
+sqlite_autoindex_t_1|pk
+```
+
+**Edges:** Khali table pe bhi yeh index dikhta hai, kyunki shape se banta hai, rows se nahi. `UNIQUE` column pe bhi auto index ban sakta hai, origin `u` hota hai. Bina primary key ke table pe `pk` wali line nahi aati. Do columns ki primary key ek hi auto index banati hai, do alag nahi.
 :::
 
 2. `idx_city_score` pe city akeli search kyun hai aur score akela scan kyun hai?
 
 :::answer
-`idx_city_score` se shuru karo. Pehla plan `SEARCH t USING INDEX idx_city_score (city=?)` hai. Dono columns left se lage hain, isliye dono search mein aate hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `idx_city_score` pe city akeli search hai, kyunki city index ka baaya column hai. Score akela scan hai, kyunki score baayein se shuru nahi hota.
+
+1. Index `(city, score)` pe hai. Index woh structure hai jo left column se jump karta hai. Baaya, ya leftmost, column `city` hai.
+2. `city = 'Delhi'` us prefix se shuru hota hai. Plan `SEARCH t USING INDEX idx_city_score (city=?)` hai.
+3. `city = 'Delhi' AND score = 90` dono columns usi order mein deta hai. Plan search rehta hai, aur detail mein `city=? AND score=?` aata hai.
+4. `score = 90` city ko chhod kar beech ke column pe jaata hai. Left prefix nahi mila, isliye plan `SCAN t` hai. Poori table padhi jaati hai.
+
+```sql
+CREATE TABLE t (id INT PRIMARY KEY, city TEXT, name TEXT, score INT);
+INSERT INTO t VALUES (1, 'Delhi', 'Asha', 90), (2, 'Pune', 'Rahul', 70);
+CREATE INDEX idx_city_score ON t(city, score);
+EXPLAIN QUERY PLAN SELECT * FROM t WHERE city = 'Delhi';
+EXPLAIN QUERY PLAN SELECT * FROM t WHERE city = 'Delhi' AND score = 90;
+EXPLAIN QUERY PLAN SELECT * FROM t WHERE score = 90;
+```
+
+**Expected output**
+
+```output
+plan
+SEARCH t USING INDEX idx_city_score (city=?)
+
+plan
+SEARCH t USING INDEX idx_city_score (city=? AND score=?)
+
+plan
+SCAN t
+```
+
+**Edges:** Khali table pe bhi yahi plans rehte hain. Plan rows ki ginnti nahi batata. `score = 90 AND city = 'Delhi'` likhne ka order ulta ho to bhi search ban sakta hai, kyunki dono values maujood hain. Sirf score pe alag index ho to woh query search ban jaati hai. NULL city index mein ho sakti hai, lekin `= 'Delhi'` use nahi chunta.
 :::
 
 3. Case-sensitive `LIKE 'A%'` ka plan range kyun dikhta hai, aur `LIKE '%ha'` scan kyun hai?
 
 :::answer
-`LIKE 'A%'`, `LIKE '%ha'` se shuru karo. Iska matlab pehle kuch bhi ho sakta hai, khali bhi, ya lamba bhi. Case-sensitive like on ho to engine isse range bana deti hai, isliye plan `SEARCH t USING INDEX idx_name (name>? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Case-sensitive `LIKE 'A%'` range search hai: `name>? AND name<?`. `LIKE '%ha'` scan hai, kyunki leading `%` kisi prefix se jump nahi karne deta.
+
+1. `PRAGMA case_sensitive_like = ON` `LIKE` ko ASCII pe case-blind nahi rehne deta. Index tab sorted text ki range bana sakta hai.
+2. `A%` ka matlab hai naam `A` se shuru ho. Leading wildcard nahi hai. Plan `SEARCH t USING INDEX idx_name (name>? AND name<?)` hai.
+3. `%ha` ke aage `%` hai. Yeh leading wildcard hai. Engine ko har naam padhna padta hai, isliye `SCAN t`.
+4. Rows mein `As%` jaisa prefix Asha ko chunta hai. `%ha` Asha aur Neha ko chunta hai, kyunki dono `ha` pe khatam hote hain. Plan alag hai, result alag sawal hai.
+
+```sql
+CREATE TABLE t (id INT PRIMARY KEY, city TEXT, name TEXT);
+INSERT INTO t VALUES (1, 'Delhi', 'Asha'), (2, 'Delhi', 'Neha'), (3, 'Pune', 'Rahul');
+CREATE INDEX idx_name ON t(name);
+PRAGMA case_sensitive_like = ON;
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE name LIKE 'A%';
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE name LIKE '%ha';
+SELECT id, name FROM t WHERE name LIKE 'A%' ORDER BY id;
+SELECT id, name FROM t WHERE name LIKE '%ha' ORDER BY id;
+```
+
+**Expected output**
+
+```output
+plan
+SEARCH t USING INDEX idx_name (name>? AND name<?)
+
+plan
+SCAN t
+
+id|name
+1|Asha
+
+id|name
+1|Asha
+2|Neha
+```
+
+**Edges:** Khali table pe plans wahi rehte hain aur dono selects sirf header dete hain. `LIKE 'a%'` case-sensitive mode mein Asha ko nahi chunta, kyunki `a` aur `A` alag hain. NULL naam kisi pattern se match nahi hota. Beech ka wildcard, `A%a`, prefix se shuru ho to range ban sakta hai, shuru ka `%` use scan pe le jaata hai.
 :::
 
 4. `UPPER(name) = 'ASHA'` scan kyun hai jab `idx_name` maujood hai?
 
 :::answer
-`UPPER(name) = 'ASHA'`, `idx_name` se shuru karo. static String kind(Connection c, String sql) throws Exception { try (PreparedStatement ps = c.prepareStatement("EXPLAIN " + sql); ResultSet rs = ps.executeQuery()) { StringBuilder plan = new StringBuilder(); while (rs.next()) plan.append(rs.getString(1)).append('\n'); return plan.indexOf("tableScan") >= 0 ? "scan" : "search"; } } public static void main(String[] args) throws Exception { // H2 EXPLAIN: an index comment is search, tableScan is scan try (Connection c = open(); Statement st = c.createStatement()) { st.execute("CREATE TABLE t (id INT PRIMARY KEY, city VARCHAR(20), score INT, name VARCHAR(20))"); st.execute("CREATE INDEX idx_city_score ON t(city, score)"); st.execute("CREATE INDEX idx_name ON t(name)"); st.execute("INSERT INTO t VALUES (1,'Delhi',90,'Asha'),(2,'Pune',10,'Neha')"); String[] queries = { "SELECT * FROM t WHERE city = 'Delhi'", "SELECT * FROM t WHERE city = 'Delhi' AND score = 90", "SELECT * FROM t WHERE score = 90", "SELECT * FROM t WHERE name LIKE 'A%'", "SELECT * FROM t WHERE name LIKE '%ha'", "SELECT * FROM t WHERE UPPER(name) = 'ASHA'" }; for (String sql : queries) System.out.println(kind(c, sql)); } } Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `UPPER(name) = 'ASHA'` scan hai, chahe `idx_name` maujood ho, kyunki index `Asha` store karta hai aur query `ASHA` dhoondhti hai. Function column ko dhak deta hai.
+
+1. `idx_name` naam ki asli spelling pe bana hai. Index woh structure hai jo stored value se jump karta hai.
+2. `UPPER(name)` pehle har naam ko badal kar bada karta hai, phir barabar dekhta hai. Index ke paas `ASHA` naam ki entry nahi, `Asha` hai.
+3. Engine har row pe function chalaata hai. Plan `SCAN t` hai. Index use nahi hota.
+4. Seedha `name = 'Asha'` index use kar sakta hai. Function ko column se hatao, value ko function mein daalo, jaise stored value pehle se upper ho.
+
+```sql
+CREATE TABLE t (id INT PRIMARY KEY, name TEXT);
+INSERT INTO t VALUES (1, 'Asha'), (2, 'Rahul');
+CREATE INDEX idx_name ON t(name);
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE UPPER(name) = 'ASHA';
+SELECT id FROM t WHERE UPPER(name) = 'ASHA';
+```
+
+**Expected output**
+
+```output
+plan
+SCAN t
+
+id
+1
+```
+
+**Edges:** Khali table pe plan phir bhi scan hai aur select sirf header deta hai. Naam pehle se `ASHA` store ho to `UPPER` phir bhi scan karta hai, result mein woh row aa jaati hai. `name = 'ASHA'` is sample mein koi row nahi deta, kyunki stored text `Asha` hai. NULL pe `UPPER` NULL hai, aur `= 'ASHA'` use nahi chunta.
 :::
 
 5. Default `LIKE 'A%'` ek row ki table pe bhi scan kyun hai?
 
 :::answer
-`LIKE 'A%'` se shuru karo. SQLite ka default `LIKE` ASCII letters ka case ignore karta hai. `A%` aur `a%` dono Asha ko maan sakte hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Default `LIKE 'A%'` ek row ki table pe bhi `SCAN t` hai. Case-blind `LIKE` index ki seedhi range nahi banaata, isliye chhoti table bhi search ka bahana nahi.
+
+1. Table mein sirf Asha hai aur `idx_name` maujood hai. Index hai, plan search nahi.
+2. Default SQLite `LIKE` ASCII letters ka case nahi dekhta. `A` aur `a` dono match ho sakte hain. Sorted index ki ek range `A` se `B` tak yeh wada nahi kar paati.
+3. Plan `SCAN t` hai. Ek hi row hai, phir bhi planner scan likhta hai.
+4. `PRAGMA case_sensitive_like = ON` ke baad yahi prefix search ban sakta hai. Setting alag, plan alag. Default setting yahi scan hai.
+
+```sql
+CREATE TABLE t (id INT PRIMARY KEY, name TEXT);
+INSERT INTO t VALUES (1, 'Asha');
+CREATE INDEX idx_name ON t(name);
+EXPLAIN QUERY PLAN SELECT * FROM t WHERE name LIKE 'A%';
+```
+
+**Expected output**
+
+```output
+plan
+SCAN t
+```
+
+**Edges:** Zero rows pe bhi default plan scan rehta hai. `name = 'Asha'` isi index pe search ho sakta hai, kyunki barabar case-blind nahi. Leading `%` case-sensitive mode mein bhi scan rehta hai. NULL naam is `LIKE` se match nahi hota, scan phir bhi poori table dekhta hai.
 :::
 
 6. Chhoti table ka `SEARCH` selectivity wale skip ko kyun prove nahi karta, aur N+1 drawing index se extra queries kyun nahi mitati?
 
 :::answer
-`SEARCH` se shuru karo. Board B-tree ko kaise batata hai, aur primary key pehle se index kyun hai? Composite index ka left column akela search kyun karta hai, aur score akela scan kyun rehta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Do rows pe `city = 'Delhi'` ka plan `SEARCH` hai. Yeh selectivity wala skip prove nahi karta, kyunki chhoti table pe planner index chhodne ka scene dikhata hi nahi. N+1 drawing ki extra queries index se nahi mit-ti.
+
+1. Selectivity ka matlab hai filter kitni rows chhodta hai. Lagbhag har row match kare to index se jump ke baad bhi lagbhag poori table padhni padti hai. Planner tab scan chun sakta hai. Yeh "ho sakta hai" hai, chhoti table ka wada nahi.
+2. Is table mein do rows hain, ek Delhi. Plan `SEARCH t USING INDEX idx_city` hai. Isko mat padho jaise planner ne wide match ke liye index chhoda ho. Scene hi nahi chala.
+3. Score akela issi table pe scan ho sakta hai, lekin wajah left prefix hai, selectivity nahi.
+4. N+1 ka matlab hai pehli query parents laaye, phir loop har parent ki alag query bheje. Index ek lookup ko seek bana sakta hai. Woh extra queries ki ginnti nahi mitaata. Drawing ke dono masle alag hain.
+
+```sql
+CREATE TABLE t (id INT PRIMARY KEY, city TEXT, score INT);
+INSERT INTO t VALUES (1, 'Delhi', 90), (2, 'Pune', 70);
+CREATE INDEX idx_city ON t(city);
+EXPLAIN QUERY PLAN SELECT * FROM t WHERE city = 'Delhi';
+```
+
+**Expected output**
+
+```output
+plan
+SEARCH t USING INDEX idx_city (city=?)
+```
+
+**Edges:** Khali table pe bhi search likha ho sakta hai. Ek hi city ki sau rows pe planner scan chun sakta hai, aur yeh do-row plan us faisle ka saboot nahi. Index har `INSERT` pe update hota hai, chahe koi query use na kare. Loop ki ginnti `EXPLAIN` mein dikhti hi nahi. `EXPLAIN` ek statement ka plan hai.
 :::
 
 ## Assignment

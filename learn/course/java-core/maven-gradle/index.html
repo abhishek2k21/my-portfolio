@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 26 of 27</p>
       <p class="lede">Why a build tool exists, a Maven pom, and the Gradle idea.</p>
       <ul class="meta">
-        <li>20 min read</li>
+        <li>25 min read</li>
         <li><a class="tag" href="../../../search/?tag=maven">maven</a> <a class="tag" href="../../../search/?tag=gradle">gradle</a> <a class="tag" href="../../../search/?tag=build">build</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-why-build-tools">1. Why build tools</a><ol><li><a href="#hi-11-classpath-pain">1.1 Classpath pain</a></li><li><a href="#hi-12-coordinates">1.2 Coordinates</a></li></ol></li><li><a href="#hi-2-maven">2. Maven</a><ol><li><a href="#hi-21-folders-srcmainjava">2.1 Folders src/main/java</a></li><li><a href="#hi-22-commands-compile-test-package">2.2 Commands compile test package</a></li></ol></li><li><a href="#hi-3-gradle">3. Gradle</a><ol><li><a href="#hi-31-build-file">3.1 build file</a></li><li><a href="#hi-32-same-idea-different-syntax">3.2 Same idea different syntax</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -203,19 +203,122 @@ test {
 <ul><li><strong>1. Why build tools.</strong> Classpath woh list hai jahan se JVM classes dhundhti hai.</li><li><strong>2. Maven.</strong> Source code <code>src/main/java</code> mein hota hai.</li><li><strong>3. Gradle.</strong> Gradle mein bhi ek build file hoti hai, aksar <code>build.gradle</code>.</li><li>build tool classpath banata hai aur ek command se compile, test, package karta hai. Coordinate <code>group:artifact:version</code> hai. <code>1.0.0</code> release hai. <code>1.0.0-SNAPSHOT</code> abhi hil raha hai. Maven XML bolta hai, Gradle script. Dono ka folder <code>src/main/java</code> hai.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Ek nayi library aate hi haath se classpath kyun tootne lagti hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. <code>junit-jupiter</code> ek bundle hai jo test likhne ki API aur engine ko saath laata hai. Scope <code>test</code> ka matlab hai <code>src/test/java</code> ise dekh sakti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Haath se likhi classpath nayi library aate hi tootne lagti hai, kyunki woh list haath se chalti hai. Har script, har saathi, aur har woh jar jo nayi library khud maangti hai, update hona chahiye. Ek jar chhoot jaaye to JVM class load nahi kar paati.</p>
+<p>Classpath folders aur jars ki ordered list hai jise JVM class ka naam resolve karte waqt dhoondhti hai. Build tool coordinates padh kar yeh list banata hai. Jo aadmi jars type kare, use un jars ki zaroorat wale jars dikhte nahi.</p>
+<p><code>path</code> <code>notes.jar</code> se shuru hota hai, pehli line wahi hai. JUnit jodna <code>:junit.jar</code> chipkata hai. Doosri line <code>notes.jar:junit.jar</code>. Program sirf list badhti dikhata hai. Asli use mein JUnit ko aur jars chahiye. Haath ki list un naam ko tabhi jaanti hai jab koi type kare.</p>
+<figure class="code"><figcaption><span>ClasspathBreakAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ClasspathBreakAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        String path = <span class="tok-s">&quot;notes.jar&quot;</span>;
+        System.out.println(path);
+        <span class="tok-c">// A new library is another jar the hand-written list must not forget</span>
+        path = path + <span class="tok-s">&quot;:junit.jar&quot;</span>;
+        System.out.println(path);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>notes.jar
+notes.jar:junit.jar</code></pre></figure>
+<p><strong>Edges:</strong> Khaali classpath sirf platform classes dekhti hai. Ek jar type karna aasaan hai. <code>null</code> entry jar nahi hai. Had woh transitive jar hai jise aap jaante nahi the: nayi library list pe hai, run phir bhi fail, kyunki doosri jar gayab hai.</p></div></details>
 <ol start="2"><li><code>com.learn:notes:1.0.0</code> ke teen hisson ke naam kya hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>com.learn:notes:1.0.0</code> se shuru karo. Coordinate teen hisson ka pata hai: <code>groupId</code>, <code>artifactId</code>, aur <code>version</code>. <code>groupId</code> company ya project ka parivaar hai, jaise <code>com.learn</code>. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>com.learn:notes:1.0.0</code> ke teen hisse <code>groupId</code>, <code>artifactId</code>, aur <code>version</code> hain. <code>com.learn</code> group hai, <code>notes</code> artifact hai, <code>1.0.0</code> version hai.</p>
+<p><code>groupId</code> parivaar ka naam hai, aksar ulta domain. <code>artifactId</code> is project ka naam hai. <code>version</code> batata hai us project ki kaun si release chahiye. Repository teenon ko mila kar ek jar dhoondhti hai.</p>
+<p>Pehli teen lines labels hain: <code>groupId</code>, <code>artifactId</code>, <code>version</code>. <code>group</code> <code>com.learn</code> hai, <code>artifact</code> <code>notes</code>, <code>version</code> <code>1.0.0</code>. Aakhri line unhe colon se jodti hai: <code>com.learn:notes:1.0.0</code>. <code>pom</code> wahi teen naam alag tags mein rakhta hai. Print wali line compact form hai.</p>
+<figure class="code"><figcaption><span>CoordPartsAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CoordPartsAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        String group = <span class="tok-s">&quot;com.learn&quot;</span>;
+        String artifact = <span class="tok-s">&quot;notes&quot;</span>;
+        String version = <span class="tok-s">&quot;1.0.0&quot;</span>;
+        <span class="tok-c">// groupId, artifactId, version</span>
+        System.out.println(<span class="tok-s">&quot;groupId&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;artifactId&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;version&quot;</span>);
+        System.out.println(group + <span class="tok-s">&quot;:&quot;</span> + artifact + <span class="tok-s">&quot;:&quot;</span> + version);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>groupId
+artifactId
+version
+com.learn:notes:1.0.0</code></pre></figure>
+<p><strong>Edges:</strong> Version gayab ho to coordinate poora nahi. Ek artifact ko group chahiye, warna repository mein unique nahi. Khaali artifact naam jar nahi chunega. Had version strings ko decimal samajhna hai: <code>1.10</code> aur <code>1.9</code> decimal numbers nahi. Poori version string rakho.</p></div></details>
 <ol start="3"><li><code>1.0.0-SNAPSHOT</code> aur <code>1.0.0</code> mein version ka wada alag kaise hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>1.0.0-SNAPSHOT</code>, <code>1.0.0</code> se shuru karo. Classpath dukh kyun deti hai, aur coordinate ka matlab kya hai? Maven folder <code>src/main/java</code> ko kaise maanta hai, aur <code>compile</code>, <code>test</code>, <code>package</code> kya karte hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1.0.0-SNAPSHOT</code> badalte jar ka wada hai. Baad ki build usi version string ke neeche bytes badal sakti hai. <code>1.0.0</code> release ka wada hai. Publish hone ke baad woh bytes frozen rehne chahiye, taaki agle hafte ki build wahi jar resolve kare jise aapne test kiya.</p>
+<p>Suffix <code>SNAPSHOT</code> version ko abhi hilta hua mark karta hai. Bina us suffix ke version publish ke baad badalna nahi chahiye.</p>
+<p>Chaar lines hain: <code>1.0.0-SNAPSHOT</code>, word <code>changing</code>, <code>1.0.0</code>, aur word <code>frozen</code>. Kuch download nahi hota. Lines har string ka wada hain. Lesson ki dependency frozen form use kare taaki do runs ke bytes same hon. Snapshot tab rakho jab sach mein apni library ka hilta hua build publish kar rahe ho.</p>
+<figure class="code"><figcaption><span>SnapshotFreezeAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SnapshotFreezeAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// SNAPSHOT may be replaced. A release version stays the bytes you tested.</span>
+        System.out.println(<span class="tok-s">&quot;1.0.0-SNAPSHOT&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;changing&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;1.0.0&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;frozen&quot;</span>);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1.0.0-SNAPSHOT
+changing
+1.0.0
+frozen</code></pre></figure>
+<p><strong>Edges:</strong> Suffix na ho to version ko frozen maano. Ek snapshot coordinate kal alag bytes pe point kar sakta hai. Khaali version na release hai na snapshot. Had woh bug hai jo isliye gayab ho jaaye kyunki snapshot jar neeche se badal gayi.</p></div></details>
 <ol start="4"><li><code>src/main/java</code> aur <code>src/test/java</code> alag kyun hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>src/main/java</code>, <code>src/test/java</code> se shuru karo. Classpath dukh kyun deti hai, aur coordinate ka matlab kya hai? Maven folder <code>src/main/java</code> ko kaise maanta hai, aur <code>compile</code>, <code>test</code>, <code>package</code> kya karte hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>src/main/java</code> aur <code>src/test/java</code> isliye alag hain taaki ship hone wala code aur test code mix na hon. Main se jar banta hai. Test code test command compile aur run karti hai, aur customer ko diye jar mein nahi jaata.</p>
+<p>Maven yeh folders convention se dhoondhta hai. File list tabhi dete ho jab convention chhod do. Test tree main code ko bula sakta hai. Main code test tree pe depend nahi kar sakta, warna product ko compile ke liye tests chahiye honge.</p>
+<p>Pehli line <code>src/main/java</code>. Doosri line <code>src/test/java</code>. Application jaisi class pehle tree mein rehti hai. Jo check use bulaye, doosre tree mein.</p>
+<figure class="code"><figcaption><span>SourceSplitAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SourceSplitAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Shipped code and test code live in different trees</span>
+        System.out.println(<span class="tok-s">&quot;src/main/java&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;src/test/java&quot;</span>);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>src/main/java
+src/test/java</code></pre></figure>
+<p><strong>Edges:</strong> Khaali test tree allowed hai. Test command ke paas phir chalane ko kuch nahi. Main mein ek class <code>compile</code> ke liye kaafi hai. Package line na ho to default package hai, chhota lesson use kar sakta hai, badi service nahi. Had test ko <code>src/main/java</code> mein daal dena hai: woh test ship ho jaayega.</p></div></details>
 <ol start="5"><li><code>mvn -q compile</code> program ko chala kar <code>learn-app</code> kyun nahi print karta?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>mvn -q compile</code>, <code>learn-app</code> se shuru karo. Neeche wala program coordinate ko print karta hai. Yeh sirf teen strings jodta hai, taaki aankh us shape ko pehchaan le. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>mvn -q compile</code> <code>learn-app</code> isliye nahi print karta kyunki <code>compile</code> sirf main sources ko <code>target/classes</code> mein <code>.class</code> files banata hai. <code>main</code> ko kabhi nahi bulata. <code>-q</code> progress log chhupata hai. Run ko nahi chhupata, kyunki run hai hi nahi.</p>
+<p><code>compile</code> tayyari hai. Run JVM ko class pe start karna hai, ya alag exec plugin. Is chapter ke teen naam compile, test, aur package hain. Kisi ka matlab &quot;main bulao&quot; nahi.</p>
+<p>Jab yeh class launch ho, <code>main</code> <code>learn-app</code> likhta hai aur <code>add(2, 3)</code>, jo <code>5</code> hai. Woh do lines run ki shakal hain. <code>mvn -q compile</code> tab rukta hai jab <code>javac</code> class file likh chuka. Maven ki console mein <code>learn-app</code> nahi aata. Yeh lines tab dikhti hain jab koi class ko sach mein start kare.</p>
+<figure class="code"><figcaption><span>CompileNotRunAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CompileNotRunAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> add(<span class="tok-k">int</span> left, <span class="tok-k">int</span> right) {
+        <span class="tok-k">return</span> left + right;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// This main is a run. mvn compile stops after writing class files.</span>
+        System.out.println(<span class="tok-s">&quot;learn-app&quot;</span>);
+        System.out.println(add(<span class="tok-n">2</span>, <span class="tok-n">3</span>));
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>learn-app
+5</code></pre></figure>
+<p><strong>Edges:</strong> Sources na hon to compile kuch nahi likhta aur program phir bhi nahi chalata. Ek class bhi sirf compile hoti hai. <code>compile</code> <code>null</code> main bhi nahi dhoondhta. Had yeh ummeed hai ki <code>package</code> run hai: <code>package</code> jar banata hai, <code>main</code> phir bhi nahi bulata.</p></div></details>
 <ol start="6"><li>JUnit ki dependency pe <code>test</code> scope lagane se final jar mein kya nahi jaata?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>test</code> se shuru karo. Test ki library ko program ke final jar mein nahi jaana chahiye. Haath se aap do classpaths rakhoge: ek compile ke liye, ek test ke liye, ek package ke liye. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>test</code> scope pe JUnit ki dependency final jar mein nahi jaati. <code>src/main/java</code> ke compile classpath pe bhi nahi. Test sources use dekh sakti hain. Jo jar ship hota hai, woh nahi dekh sakta.</p>
+<p>Scope dependency ki boundary hai. <code>test</code> ka matlab tests compile aur run karne ke liye chahiye, application compile ya run karne ke liye nahi. Haath ki classpath aksar har step ke liye ek list rakhti hai, test library product mein wahin se ghus jaati hai.</p>
+<p>Lines artifact <code>junit-jupiter</code>, scope <code>scope:test</code>, aur shipping result <code>in-final-jar:no</code> batati hain. Main code JUnit import nahi karta, isliye main compile ko woh jar nahi chahiye. <code>package</code> wale jar mein application classes hain, JUnit nahi.</p>
+<figure class="code"><figcaption><span>TestScopeAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> TestScopeAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// test scope stays out of the jar that ships</span>
+        System.out.println(<span class="tok-s">&quot;junit-jupiter&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;scope:test&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;in-final-jar:no&quot;</span>);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>junit-jupiter
+scope:test
+in-final-jar:no</code></pre></figure>
+<p><strong>Edges:</strong> Koi dependency na ho to jar mein sirf aapki classes. <code>compile</code> scope ki ek library app ke saath jaati hai. Khaali test tree test jar ko package mein nahi kheenchta. Had JUnit ko galti se main classpath pe chhod dena hai. <code>test</code> scope wahi boundary hai jo use bahar rakhti hai.</p></div></details>
 <ol start="7"><li>Gradle mein <code>useJUnitPlatform()</code> bhoolne se JUnit 5 test chhup kyun sakta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>useJUnitPlatform()</code> se shuru karo. <code>test</code> block mein <code>useJUnitPlatform()</code> zaroori hai. Bina iske Gradle purane JUnit 4 runner ki taraf dekh sakta hai aur aapke JUnit 5 tests ko chhup kar &quot;koi test nahi&quot; keh sakta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Gradle mein <code>useJUnitPlatform()</code> bhoolne se JUnit 5 test chhup sakta hai, kyunki <code>test</code> task purane JUnit 4 runner ko dhoondh sakta hai. Jupiter tests us runner ko nahi milte, isliye build keh sakta hai tests hain hi nahi, chahe methods disk pe hon.</p>
+<p>JUnit 5 JUnit Platform pe chalta hai. <code>test</code> block ke andar <code>useJUnitPlatform()</code> Gradle ko woh engine use karne ko kehta hai. Source folders sahi hon, phir bhi is line ke bina tests andekhe reh sakte hain.</p>
+<p>Lines <code>useJUnitPlatform</code> aur <code>junit5-visible</code> hain. Yeh do words jodne hain: <code>test</code> block ka method hi Jupiter methods ko dikhata hai. Yeh file Gradle nahi chalati. Switch record karti hai. Line ho to <code>test</code> <code>@Test</code> method dekh sakta hai. Bina line ke Jupiter-only project khaali dikhta hai.</p>
+<figure class="code"><figcaption><span>JunitPlatformAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> JunitPlatformAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Jupiter tests stay hidden until the platform runner is turned on</span>
+        System.out.println(<span class="tok-s">&quot;useJUnitPlatform&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;junit5-visible&quot;</span>);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>useJUnitPlatform
+junit5-visible</code></pre></figure>
+<p><strong>Edges:</strong> Zero tests sach mein khaali result hai, platform line test gadhati nahi. Ek JUnit 4 test purane runner pe chal sakta hai. <code>null</code> test class woh failure nahi jo yeh sawal kehta hai. Had JUnit 5 class hai jiske saath platform line gayab ho: task green hai aur assertion chali hi nahi.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Ek notebook page pe, ya ek khali folder mein, <code>notes</code> project ka tree likho. Root pe <code>pom.xml</code> ka woh chhota shape likho jo is chapter mein hai: <code>modelVersion</code> <code>4.0.0</code>, <code>groupId</code> <code>com.learn</code>, <code>artifactId</code> <code>notes</code>, <code>version</code> <code>1.0.0</code>. Dependency mat badlo. JUnit Jupiter <code>5.11.0</code> test scope pe hi rehne do.</p>
 <p><code>src/main/java/App.java</code> mein ek public class <code>App</code> likho jiska <code>main</code> <code>learn-app</code> print kare aur <code>2 + 3</code> ka result print kare. Test class is assignment mein zaroori nahi.</p>
@@ -241,7 +344,7 @@ test {
       <p class="kicker"><a href="../">Java Core</a> · Chapter 26 of 27</p>
       <p class="lede">Why a build tool exists, a Maven pom, and the Gradle idea.</p>
       <ul class="meta">
-        <li>22 min read</li>
+        <li>27 min read</li>
         <li><a class="tag" href="../../../search/?tag=maven">maven</a> <a class="tag" href="../../../search/?tag=gradle">gradle</a> <a class="tag" href="../../../search/?tag=build">build</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-why-build-tools">1. Why build tools</a><ol><li><a href="#en-11-classpath-pain">1.1 Classpath pain</a></li><li><a href="#en-12-coordinates">1.2 Coordinates</a></li></ol></li><li><a href="#en-2-maven">2. Maven</a><ol><li><a href="#en-21-folders-srcmainjava">2.1 Folders src/main/java</a></li><li><a href="#en-22-commands-compile-test-package">2.2 Commands compile test package</a></li></ol></li><li><a href="#en-3-gradle">3. Gradle</a><ol><li><a href="#en-31-build-file">3.1 build file</a></li><li><a href="#en-32-same-idea-different-syntax">3.2 Same idea different syntax</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -377,19 +480,122 @@ test {
 <ul><li><strong>1. Why build tools.</strong> The classpath is the list of places where the JVM looks for classes.</li><li><strong>2. Maven.</strong> You do not say where <code>App.java</code> is, unless you step outside the convention.</li><li><strong>3. Gradle.</strong> Gradle also has a build file, often <code>build.gradle</code>.</li><li>a build tool builds the classpath and does compile, test, and package from one command. A coordinate is group:artifact:version. 1.0.0 is a release. 1.0.0-SNAPSHOT is still moving. Maven speaks XML, and Gradle speaks a script. Both use the folder src/main/java.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>Why does a hand-written classpath start to break as soon as a new library arrives?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. So far you have run <code>javac File.java</code> and <code>java File</code>. As soon as a second library arrives, the command grows long. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A hand-written classpath starts to break as soon as a new library arrives because that list is maintained by hand. Every script, every teammate, and every jar the new library itself needs must be updated. Miss one jar and the JVM cannot load a class.</p>
+<p>The classpath is the ordered list of folders and jars the JVM searches when it resolves a class name. A build tool reads coordinates and builds this list. A person typing jars does not see the jars those jars need.</p>
+<p>Walk the prints. <code>path</code> starts as <code>notes.jar</code>, and that is the first line. Adding JUnit appends <code>:junit.jar</code>. The second line is <code>notes.jar:junit.jar</code>. The program only shows the list growing. In real use JUnit needs further jars. A hand-written list knows those names only if someone types them.</p>
+<figure class="code"><figcaption><span>ClasspathBreakAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ClasspathBreakAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        String path = <span class="tok-s">&quot;notes.jar&quot;</span>;
+        System.out.println(path);
+        <span class="tok-c">// A new library is another jar the hand-written list must not forget</span>
+        path = path + <span class="tok-s">&quot;:junit.jar&quot;</span>;
+        System.out.println(path);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>notes.jar
+notes.jar:junit.jar</code></pre></figure>
+<p><strong>Edges:</strong> An empty classpath sees the platform classes only. One jar is easy to type. A <code>null</code> entry is not a jar. The limit is the transitive jar you did not know about: the new library is on the list, and the run still fails because a second jar is missing.</p></div></details>
 <ol start="2"><li>What are the names of the three parts of <code>com.learn:notes:1.0.0</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>com.learn:notes:1.0.0</code>. A coordinate is an address in three parts: <code>groupId</code>, <code>artifactId</code>, and <code>version</code>. <code>groupId</code> is the family of a company or a project, such as <code>com.learn</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The three parts of <code>com.learn:notes:1.0.0</code> are <code>groupId</code>, <code>artifactId</code>, and <code>version</code>. <code>com.learn</code> is the group, <code>notes</code> is the artifact, and <code>1.0.0</code> is the version.</p>
+<p><code>groupId</code> is the family name, often a reversed domain. <code>artifactId</code> is this project's name. <code>version</code> is which release of that project you want. A repository uses the three together to find one jar.</p>
+<p>Walk the prints. The first three lines are the labels <code>groupId</code>, <code>artifactId</code>, and <code>version</code>. <code>group</code> is <code>com.learn</code>, <code>artifact</code> is <code>notes</code>, and <code>version</code> is <code>1.0.0</code>. The last line joins them with colons: <code>com.learn:notes:1.0.0</code>. A <code>pom</code> stores the same three names as separate tags. The printed line is the compact form.</p>
+<figure class="code"><figcaption><span>CoordPartsAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CoordPartsAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        String group = <span class="tok-s">&quot;com.learn&quot;</span>;
+        String artifact = <span class="tok-s">&quot;notes&quot;</span>;
+        String version = <span class="tok-s">&quot;1.0.0&quot;</span>;
+        <span class="tok-c">// groupId, artifactId, version</span>
+        System.out.println(<span class="tok-s">&quot;groupId&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;artifactId&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;version&quot;</span>);
+        System.out.println(group + <span class="tok-s">&quot;:&quot;</span> + artifact + <span class="tok-s">&quot;:&quot;</span> + version);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>groupId
+artifactId
+version
+com.learn:notes:1.0.0</code></pre></figure>
+<p><strong>Edges:</strong> A missing version is not a full coordinate. One artifact still needs a group, or it is not unique in a repository. An empty artifact name would not select a jar. The limit is comparing version strings as decimals: <code>1.10</code> and <code>1.9</code> are not decimal numbers. Keep the whole version string.</p></div></details>
 <ol start="3"><li>How is the promise of version <code>1.0.0-SNAPSHOT</code> different from <code>1.0.0</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>1.0.0-SNAPSHOT</code>, <code>1.0.0</code>. While you are learning, keep a release version, such as <code>1.0.0</code> below and JUnit's <code>5.11.0</code>. While you are still changing your own library every day, <code>SNAPSHOT</code> names the fact that this is not a firm release yet. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>1.0.0-SNAPSHOT</code> promises a changing jar. A later build may replace the bytes stored under that same version string. <code>1.0.0</code> promises a release. Once published, those bytes are meant to stay frozen, so a build next week resolves the jar you tested.</p>
+<p>The suffix <code>SNAPSHOT</code> is what marks the version as still moving. A version without that suffix is meant to be immutable after publication.</p>
+<p>Walk the prints. The four lines are <code>1.0.0-SNAPSHOT</code>, the word <code>changing</code>, <code>1.0.0</code>, and the word <code>frozen</code>. Nothing is downloaded. The lines are the promise attached to each string. A lesson dependency should use the frozen form so two runs share bytes. Use the snapshot form only when you are really publishing a moving build of your own library.</p>
+<figure class="code"><figcaption><span>SnapshotFreezeAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SnapshotFreezeAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// SNAPSHOT may be replaced. A release version stays the bytes you tested.</span>
+        System.out.println(<span class="tok-s">&quot;1.0.0-SNAPSHOT&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;changing&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;1.0.0&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;frozen&quot;</span>);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1.0.0-SNAPSHOT
+changing
+1.0.0
+frozen</code></pre></figure>
+<p><strong>Edges:</strong> No suffix means treat the version as frozen. One snapshot coordinate can point at different bytes tomorrow. An empty version is neither a release nor a snapshot. The limit is a bug that vanishes because the snapshot jar was replaced under you.</p></div></details>
 <ol start="4"><li>Why are <code>src/main/java</code> and <code>src/test/java</code> separate?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>src/main/java</code>, <code>src/test/java</code>. The first line is the name <code>main</code> chose for the project. The build tool shows this output when you run the program. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>src/main/java</code> and <code>src/test/java</code> are separate so shipped code and test code do not mix. Main is what the jar is built from. Test code is compiled and run by the test command, and it is not packaged into the jar you give a customer.</p>
+<p>Maven finds these folders by convention. You do not pass a file list unless you leave that convention. The test tree may call main code. Main code must not depend on the test tree, or the product would need the tests in order to compile.</p>
+<p>Walk the prints. The first line is <code>src/main/java</code>. The second line is <code>src/test/java</code>. A class such as the application belongs in the first tree. A check that calls it belongs in the second.</p>
+<figure class="code"><figcaption><span>SourceSplitAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SourceSplitAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Shipped code and test code live in different trees</span>
+        System.out.println(<span class="tok-s">&quot;src/main/java&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;src/test/java&quot;</span>);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>src/main/java
+src/test/java</code></pre></figure>
+<p><strong>Edges:</strong> An empty test tree is allowed. The test command then has nothing to run. One class in main is enough for <code>compile</code>. A missing package line means the default package, which a short lesson can use and a large service should not. The limit is dropping a test into <code>src/main/java</code>: that test would ship.</p></div></details>
 <ol start="5"><li>Why does <code>mvn -q compile</code> not run the program and print <code>learn-app</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>mvn -q compile</code>, <code>learn-app</code>. A test library should not go into the program's final jar. By hand you would keep two classpaths: one for compile, one for test, one for package. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>mvn -q compile</code> does not print <code>learn-app</code> because <code>compile</code> only turns main sources into <code>.class</code> files under <code>target/classes</code>. It never calls <code>main</code>. <code>-q</code> hides the progress log. It does not hide a run, because there is no run.</p>
+<p><code>compile</code> is preparation. A run is starting the JVM on the class, or a separate exec plugin. This chapter's three names are compile, test, and package. None of them means &quot;call main.&quot;</p>
+<p>Walk the prints. When this class is launched, <code>main</code> prints <code>learn-app</code> and <code>add(2, 3)</code>, which is <code>5</code>. Those two lines are what a run looks like. <code>mvn -q compile</code> stops after <code>javac</code> has written the class file. The Maven console does not include <code>learn-app</code>. You see these lines only when something actually starts the class.</p>
+<figure class="code"><figcaption><span>CompileNotRunAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CompileNotRunAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> add(<span class="tok-k">int</span> left, <span class="tok-k">int</span> right) {
+        <span class="tok-k">return</span> left + right;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// This main is a run. mvn compile stops after writing class files.</span>
+        System.out.println(<span class="tok-s">&quot;learn-app&quot;</span>);
+        System.out.println(add(<span class="tok-n">2</span>, <span class="tok-n">3</span>));
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>learn-app
+5</code></pre></figure>
+<p><strong>Edges:</strong> No sources means compile writes nothing and still does not run a program. One class is still only compiled. <code>compile</code> does not look for a <code>null</code> main either. The limit is expecting <code>package</code> to be a run: <code>package</code> builds the jar, and it still does not call <code>main</code>.</p></div></details>
 <ol start="6"><li>What stays out of the final jar when the JUnit dependency has <code>test</code> scope?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>test</code>. A test library should not go into the program's final jar. By hand you would keep two classpaths: one for compile, one for test, one for package. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> With <code>test</code> scope, the JUnit dependency stays out of the final jar. It is also off the compile classpath of <code>src/main/java</code>. Test sources can see it. The jar you ship cannot.</p>
+<p>Scope is the boundary on a dependency. <code>test</code> means &quot;needed to compile and run tests, not needed to compile or run the application.&quot; A hand-written classpath usually has one list for every step, which is how the test library leaks into the product.</p>
+<p>Walk the prints. The lines name the artifact <code>junit-jupiter</code>, the scope <code>scope:test</code>, and the shipping result <code>in-final-jar:no</code>. Main code does not import JUnit, so main compile does not need that jar. A jar from <code>package</code> contains the application classes and does not contain JUnit.</p>
+<figure class="code"><figcaption><span>TestScopeAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> TestScopeAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// test scope stays out of the jar that ships</span>
+        System.out.println(<span class="tok-s">&quot;junit-jupiter&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;scope:test&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;in-final-jar:no&quot;</span>);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>junit-jupiter
+scope:test
+in-final-jar:no</code></pre></figure>
+<p><strong>Edges:</strong> No dependencies means the jar is only your classes. One library on <code>compile</code> scope does travel with the app. An empty test tree does not pull the test jar into the package. The limit is leaving JUnit on the main classpath by mistake. <code>test</code> scope is the boundary that keeps it out.</p></div></details>
 <ol start="7"><li>Why can a JUnit 5 test stay hidden in Gradle if you forget <code>useJUnitPlatform()</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>useJUnitPlatform()</code>. <code>useJUnitPlatform()</code> inside the <code>test</code> block is required. Without it, Gradle can look toward the old JUnit 4 runner and quietly say &quot;no tests&quot; about your JUnit 5 tests. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A JUnit 5 test can stay hidden in Gradle if you forget <code>useJUnitPlatform()</code>, because the <code>test</code> task can still look for the older JUnit 4 runner. Jupiter tests are not discovered by that runner, so the build can report that there are no tests even though the methods are on disk.</p>
+<p>JUnit 5 runs on the JUnit Platform. <code>useJUnitPlatform()</code> inside the <code>test</code> block tells Gradle to use that engine. The source folders can be right, and the tests can still be invisible without this line.</p>
+<p>Walk the prints. The lines are <code>useJUnitPlatform</code> and <code>junit5-visible</code>. They are the two words to connect: the method in the <code>test</code> block is what makes Jupiter methods show up. This file does not run Gradle. It records the switch. With the line present, <code>test</code> can see a <code>@Test</code> method. Without it, a Jupiter-only project looks empty.</p>
+<figure class="code"><figcaption><span>JunitPlatformAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> JunitPlatformAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Jupiter tests stay hidden until the platform runner is turned on</span>
+        System.out.println(<span class="tok-s">&quot;useJUnitPlatform&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;junit5-visible&quot;</span>);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>useJUnitPlatform
+junit5-visible</code></pre></figure>
+<p><strong>Edges:</strong> Zero tests is a real empty result, and the platform line does not invent a test. One JUnit 4 test can still run on the old runner. A <code>null</code> test class is not the failure this question names. The limit is a JUnit 5 class with the platform line missing: the task is green and the assertion never ran.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>On a notebook page, or in an empty folder, write the tree of a <code>notes</code> project. At the root, write the small shape of <code>pom.xml</code> from this chapter: <code>modelVersion</code> <code>4.0.0</code>, <code>groupId</code> <code>com.learn</code>, <code>artifactId</code> <code>notes</code>, <code>version</code> <code>1.0.0</code>. Do not change the dependency. Leave JUnit Jupiter <code>5.11.0</code> on the test scope.</p>
 <p>In <code>src/main/java/App.java</code>, write a public class <code>App</code> whose <code>main</code> prints <code>learn-app</code> and prints the result of <code>2 + 3</code>. A test class is not required in this assignment.</p>

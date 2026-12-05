@@ -366,37 +366,277 @@ SELECT o.id, u.name FROM ord o JOIN usr u ON u.id = o.user_id
 1. `jdbc:h2:mem:inj` mein `mem` ka matlab kya hai, aur table program ke andar kyun banti hai?
 
 :::answer
-`jdbc:h2:mem:inj`, `mem` se shuru karo. `DriverManager.getConnection` ek string leta hai. `jdbc:h2:mem:inj` ka matlab hai: JDBC, engine H2, database memory mein, naam `inj`. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `mem` ka matlab hai database is process ki RAM mein hai, disk pe file nahi. Table program ke andar isliye banti hai kyunki connection band hote hi woh memory mit jaati hai aur agli run ko purani table nahi milti.
+
+1. URL `jdbc:h2:mem:inj` teen tukde batata hai. `jdbc` protocol hai. `h2` engine hai. `mem:inj` memory database hai jiska naam `inj` hai.
+2. File URL disk pe rehti hai. `mem` nahi rehti. Aakhri connection band hote hi H2 us memory ko hata deta hai.
+3. Isliye `CREATE TABLE` usi `try` ke andar hai jo connection kholta hai. Program khud rows banata hai, kisi purani file se nahi padhta.
+4. `inj`, `tx`, aur `batch` alag memory names hain. Ek ka table doosre connection ko nahi dikhta. Primary key baad ki table mein row pehchanti hai. Primary key woh column hai jo ek row ko alag rakhta hai.
+
+**Edges:** URL galat ho to connection khulta hi nahi, table banne ka sawal nahi. Doosri baar wahi `mem:inj` tabhi purani rows dikhata hai jab pehla connection abhi khula ho. Khali program jo sirf URL khole, bina `CREATE` ke, usme koi table nahi. `DB_CLOSE_DELAY=-1` memory ko zyada der rok sakta hai. Is sawal wale URL mein woh delay nahi hai.
 :::
 
 2. Glued `badName` Asha aur Rahul kyun laata hai, aur `PreparedStatement` count `0` kyun hai?
 
 :::answer
-`badName`, `PreparedStatement`, `0` se shuru karo. public class InjectDemo { public static void main(String[] args) throws Exception { // Local H2 only. The bad string is a lesson, not a live attack. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Glued `badName` Asha aur Rahul dono laata hai, kyunki quote SQL ko tod kar `OR '1'='1'` jod deta hai. `PreparedStatement` count `0` hai, kyunki poori string ek naam hai aur aisa naam kisi row pe nahi.
+
+1. Table mein do students hain, id `1` Asha aur id `2` Rahul. `badName` text hai `x' OR '1'='1`.
+2. String jodne ke baad query ka shape yeh ban jaata hai: name `x` ke barabar ho, ya `'1'='1'`. Doosra hissa hamesha true hai. `WHERE` true rows rakhta hai, isliye `ORDER BY id` pehle Asha phir Rahul chhapta hai.
+3. `PreparedStatement` SQL mein `?` rakhta hai. `setString` value ko SQL ka hissa nahi banata. Engine woh naam dhoondhta hai jo exactly `x' OR '1'='1` ho.
+4. Aisi koi row nahi. `COUNT(*)` `0` hai. Quote ab command nahi, naam ka character hai.
+
+```java JdbcAnsGlue.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
+public class JdbcAnsGlue {
+    public static void main(String[] args) throws Exception {
+        // The quote in the glued name changes the SQL. The placeholder keeps one value.
+        try (Connection c = DriverManager.getConnection("jdbc:h2:mem:JdbcAnsGlue");
+             Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE student (id INT PRIMARY KEY, name VARCHAR(40))");
+            try (PreparedStatement ins = c.prepareStatement(
+                    "INSERT INTO student (id, name) VALUES (?, ?)")) {
+                ins.setInt(1, 1);
+                ins.setString(2, "Asha");
+                ins.executeUpdate();
+                ins.setInt(1, 2);
+                ins.setString(2, "Rahul");
+                ins.executeUpdate();
+            }
+            String badName = "x' OR '1'='1";
+            System.out.println("bad");
+            try (ResultSet rs = st.executeQuery(
+                    "SELECT name FROM student WHERE name = '" + badName + "' ORDER BY id")) {
+                while (rs.next()) {
+                    System.out.println(rs.getString(1));
+                }
+            }
+            System.out.println("safe");
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT COUNT(*) FROM student WHERE name = ?")) {
+                ps.setString(1, badName);
+                try (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    System.out.println(rs.getInt(1));
+                }
+            }
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+bad
+Asha
+Rahul
+safe
+0
+```
+
+**Edges:** Khali student table pe glued query koi naam nahi chhapti, phir bhi `OR` wala hissa dangerous rehta hai agar baad mein rows aa jaayein. Naam exactly `x' OR '1'='1` store ho to prepared count `1` ho jaata hai. Do students ka naam same ho to glued list do barabar lines deti hai. NULL naam `=` se match nahi hota.
 :::
 
 3. `getInt` `0` de to `wasNull` kyun chahiye? Stored zero aur NULL ka farak kya hai?
 
 :::answer
-`getInt`, `0`, `wasNull` se shuru karo. Is lesson ne H2 pe do rows check ki, program alag se chapter mein nahi hai. Pehli row stored `0` hai: `getInt` `0` deta hai aur `wasNull` `false` hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `getInt` stored zero aur NULL dono pe `0` deta hai. `wasNull` zero pe `false` hai aur NULL pe `true` hai, isliye `0` dekh kar number aur unknown ko alag pehchano.
+
+1. Pehli row amount `0` store karti hai. Yeh jaani hui sankhya hai. `getInt` `0` deta hai. Turant baad `wasNull` `false` hai.
+2. Doosri row amount NULL store karti hai. NULL ka matlab hai value unknown hai, zero nahi. `getInt` phir bhi `0` deta hai, kyunki Java int mein NULL nahi hota.
+3. `wasNull` usi `get` ke baad pucho. Doosri line `true` hai. Bina is call ke dono rows ek jaisi lagti hain.
+4. `PreparedStatement` amount ko `setInt` ya `setNull` se bhejta hai. NULL ko `setInt(0)` se mat bhejo, warna unknown zero ban jaata hai.
+
+```java JdbcAnsNull.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+import java.sql.Types;
+
+public class JdbcAnsNull {
+    public static void main(String[] args) throws Exception {
+        // getInt prints 0 for a stored zero and for NULL. wasNull tells them apart.
+        try (Connection c = DriverManager.getConnection("jdbc:h2:mem:JdbcAnsNull");
+             Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE pay (id INT PRIMARY KEY, amount INT)");
+            try (PreparedStatement ins = c.prepareStatement(
+                    "INSERT INTO pay (id, amount) VALUES (?, ?)")) {
+                ins.setInt(1, 1);
+                ins.setInt(2, 0);
+                ins.executeUpdate();
+                ins.setInt(1, 2);
+                ins.setNull(2, Types.INTEGER);
+                ins.executeUpdate();
+            }
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT amount FROM pay ORDER BY id");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    int value = rs.getInt(1);
+                    System.out.println(value + "|" + rs.wasNull());
+                }
+            }
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+0|false
+0|true
+```
+
+**Edges:** Khali table pe loop ek baar bhi nahi chalta, koi `0` nahi chhapta. `getString` NULL pe Java `null` deta hai, `wasNull` phir bhi `true` hai. `wasNull` ko `get` se pehle bulaoge to pichhli value ka jawab milta hai, is row ka nahi. Do stored zeros dono `false` dete hain.
 :::
 
 4. `JdbcTx` create ko updates se pehle kyun karta hai, aur rollback ke baad balances kya hain? `commit` isi pair pe kya rakhta?
 
 :::answer
-`JdbcTx`, `commit` se shuru karo. `JdbcTx` pehle table aur rows banata hai, jab auto-commit abhi on hai. Comment kehta hai: H2 DDL ko rollback kar sakta hai agar woh usi transaction mein ho. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Create updates se pehle isliye hai kyunki H2 usi transaction ki DDL ko rollback kar sakta hai. Rollback ke baad balances `100` aur `40` hain. Commit isi pair ko `70` aur `70` rakhta, jo open print mein dikhte hain.
+
+1. Pehla `try` table aur rows banata hai jab auto-commit on hai. `100` aur `40` commit ho chuke hain. Primary key `id` hai. Primary key woh column hai jo row ko pehchanta hai.
+2. Phir `setAutoCommit(false)`. Do `PreparedStatement` updates hain: id `1` se `30` ghatao, id `2` pe `30` jodo. Abhi commit nahi hua.
+3. Open read `70` aur `70` dikhati hai. Yahi woh pair hai jo `commit()` rakh leta. Printed program commit nahi karta.
+4. `rollback()` dono updates hata deta hai. Rolled read phir `100` aur `40` hai. Aadha transfer nahi bachta. Ya dono likhai, ya dono wapas.
+
+```java JdbcAnsRoll.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
+public class JdbcAnsRoll {
+    public static void main(String[] args) throws Exception {
+        // Create first, then show 70 and 70, then roll both updates back to 100 and 40.
+        try (Connection c = DriverManager.getConnection("jdbc:h2:mem:JdbcAnsRoll")) {
+            try (Statement st = c.createStatement()) {
+                st.execute("CREATE TABLE acc (id INT PRIMARY KEY, bal INT)");
+                st.execute("INSERT INTO acc VALUES (1,100),(2,40)");
+            }
+            c.setAutoCommit(false);
+            try (PreparedStatement down = c.prepareStatement(
+                    "UPDATE acc SET bal = bal - ? WHERE id = ?");
+                 PreparedStatement up = c.prepareStatement(
+                    "UPDATE acc SET bal = bal + ? WHERE id = ?")) {
+                down.setInt(1, 30);
+                down.setInt(2, 1);
+                down.executeUpdate();
+                up.setInt(1, 30);
+                up.setInt(2, 2);
+                up.executeUpdate();
+                System.out.println("open");
+                try (PreparedStatement read = c.prepareStatement(
+                        "SELECT bal FROM acc ORDER BY id");
+                     ResultSet rs = read.executeQuery()) {
+                    while (rs.next()) {
+                        System.out.println(rs.getInt(1));
+                    }
+                }
+                c.rollback();
+                System.out.println("rolled");
+                try (PreparedStatement read = c.prepareStatement(
+                        "SELECT bal FROM acc ORDER BY id");
+                     ResultSet rs = read.executeQuery()) {
+                    while (rs.next()) {
+                        System.out.println(rs.getInt(1));
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+open
+70
+70
+rolled
+100
+40
+```
+
+**Edges:** Khali `acc` pe updates `0` rows chhedti hain aur read kuch nahi chhapta. `WHERE id = 99` ek update ko chup chap chhod deta hai, doosra chal sakta hai, isliye pair toot sakta hai. Connection band bina commit ya rollback ke, engine uncommitted kaam hata deta hai. Doosra connection in `70` ko tab tak nahi dekhta jab tak pehla commit na kare, default isolation pe.
 :::
 
 5. `executeBatch` ki array length `2` aur sum `2` kyun hai? Try-with-resources kis order mein band karta hai?
 
 :::answer
-`executeBatch`, `2`, `2` se shuru karo. Galat naam do rows kyun laata hai aur placeholder `0` kyun? `getInt` `0` pe `wasNull` kyun chahiye, aur rollback `100` aur `40` kyun chhodta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `executeBatch` ki array length `2` hai aur sum `2` hai, kyunki do inserts hain aur har success `1` deta hai. Try-with-resources ulta band karta hai: baad mein declare hui cheez pehle band hoti hai, yaani result set, phir statement, phir connection.
+
+1. Do rows batch mein jaati hain. Pehle id `1` Dosa, phir id `2` Idli. `addBatch` unhe list mein rakhta hai. `executeBatch` list ek saath bhejta hai.
+2. Wapas aayi array ki lambai commands ki lambai hai. Do commands, length `2`. H2 har insert pe `1` deta hai. `1 + 1 = 2`, yahi sum hai.
+3. Try-with-resources un resources ko band karta hai jo `try (` mein declare hon. Order ulta hai. Andar wala `try` bahar wale se pehle khatam hota hai.
+4. Is program mein prepared statement connection ke andar declare hai. Band hote waqt pehle prepared statement, phir connection. Result set ho to woh statement se pehle band hota hai, kyunki woh sabse andar hota hai.
+
+```java JdbcAnsBatch.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.Statement;
+
+public class JdbcAnsBatch {
+    public static void main(String[] args) throws Exception {
+        // Two inserts travel in one batch. Close runs from the inner try outward.
+        try (Connection c = DriverManager.getConnection("jdbc:h2:mem:JdbcAnsBatch")) {
+            try (Statement st = c.createStatement()) {
+                st.execute("CREATE TABLE dish (id INT PRIMARY KEY, name VARCHAR(20))");
+            }
+            try (PreparedStatement ps = c.prepareStatement(
+                    "INSERT INTO dish (id, name) VALUES (?, ?)")) {
+                ps.setInt(1, 1);
+                ps.setString(2, "Dosa");
+                ps.addBatch();
+                ps.setInt(1, 2);
+                ps.setString(2, "Idli");
+                ps.addBatch();
+                int[] counts = ps.executeBatch();
+                int sum = 0;
+                for (int value : counts) {
+                    sum += value;
+                }
+                System.out.println(counts.length);
+                System.out.println(sum);
+            }
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+2
+```
+
+**Edges:** Khali batch, bina `addBatch` ke, length `0` aur sum `0` deta hai. Ek insert constraint se fail ho to poora batch exception pe ruk sakta hai, aadhi array ke saath shant result nahi. Doosri baar wahi primary key bhejoge to duplicate key batch ko fail karti hai. `executeUpdate` do baar do trips hain. Batch ek trip hai.
 :::
 
 6. Pool connection reuse kaise karta hai, `10` kiska number hai, aur teen orders ka loop kitni trips hai?
 
 :::answer
-`10` se shuru karo. Galat naam do rows kyun laata hai aur placeholder `0` kyun? `getInt` `0` pe `wasNull` kyun chahiye, aur rollback `100` aur `40` kyun chhodta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Pool ek khuli connection ko dobara udhaar deta hai, har request pe naya handshake nahi. `10` lesson ka `maximumPoolSize` hai, kisi company ki setting nahi. Teen orders ka naive loop `4` trips hai, ek join `1` trip hai.
+
+1. Pool kuch connections pehle se khol kar rakhta hai. Request ek leti hai. `close` use todta nahi, wapas pool mein rakh deta hai. Bina `close` ke woh connection busy rehti hai.
+2. `maximumPoolSize=10` ka matlab hai ek waqt pe zyada se zyada das connections bahar ho sakti hain. `10` is lesson ki chhoti default hai. `connectionTimeout=30000` tees second ka wait hai, milliseconds mein.
+3. N+1 loop pehle orders ki ek query chalata hai, phir har order ke user ki alag query. Teen orders, teen extra queries. Kul `1 + 3 = 4`.
+4. Ek `JOIN` wahi naam ek statement mein laata hai. Join ka matlab hai do tables ki rows ko condition pe jodna. Trip ek hai. Do orders ka user same ho to bhi naive loop har order pe alag poochhta hai. Woh Asha ko yaad nahi rakhta.
+
+**Edges:** Pool size `1` pe doosri request pehli ke `close` tak wait karti hai. Size badhaane se dheemi query tez nahi hoti. Zero orders pe loop sirf ek list query hai, extra trip nahi. Khali user table pe join koi naam nahi deta, trip phir bhi ek hai. Teen orders mein se do ka user missing ho to loop phir bhi teen lookups bhejta hai.
 :::
 
 ## Assignment

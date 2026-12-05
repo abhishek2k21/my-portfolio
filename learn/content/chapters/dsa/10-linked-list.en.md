@@ -285,12 +285,354 @@ Reverse with three references is one walk. Each node is seen once. Time is `O(n)
 The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
 
 1. [Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/). Iterative is `O(n)` time and `O(1)` space. Empty and one node return the same head.
+
+:::answer
+**Answer:** The new head is `3`. The lines are `3`, `2`, `1`.
+
+On `1 → 2 → 3`, `nxt` first holds node `2`, node `1` points at `null`, and `prev` becomes node `1`. Then node `2` turns toward node `1`. Then node `3` turns toward node `2`. `cur` becomes `null` and the loop stops. `prev` is node `3`. An empty list stays `null`. One node keeps a `null` next and stays the head.
+
+```java Dsa10I1.java run
+public class Dsa10I1 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // three references: save next, turn the link, then step forward
+        Node head = new Node(1);
+        head.next = new Node(2);
+        head.next.next = new Node(3);
+        Node prev = null;
+        Node cur = head;
+        while (cur != null) {
+            Node nxt = cur.next;
+            cur.next = prev;
+            prev = cur;
+            cur = nxt;
+        }
+        System.out.println(prev.value);
+        System.out.println(prev.next.value);
+        System.out.println(prev.next.next.value);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+2
+1
+```
+
+**Time and space:** One walk is `O(n)` time and `O(1)` extra space.
+
+**Edges:** An empty list keeps a `null` head. One node stays that same head. On a cycle this loop never stops, so `seen` is a separate check.
+:::
+
 2. [Middle of the Linked List](https://leetcode.com/problems/middle-of-the-linked-list/). Slow-fast is `O(n)`. When there are two middles, the problem wants the second one on an even length.
+
+:::answer
+**Answer:** The middle is `3`.
+
+On `1 → 2 → 3 → 4 → 5` both pointers start at `1`. The first step puts slow on `2` and fast on `3`. The second step puts slow on `3` and fast on `5`. The next of `5` is `null`, so the loop stops. Slow is on `3`. On the even list `1 → 2 → 3 → 4`, slow stops on `3`, not on the earlier middle `2`. Two middles mean this code keeps the second one. Slow-fast is `O(n)`.
+
+```java Dsa10I2.java run
+public class Dsa10I2 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // slow takes one step, fast takes two, stop on the second middle
+        Node head = new Node(1);
+        Node cur = head;
+        for (int v = 2; v <= 5; v++) {
+            cur.next = new Node(v);
+            cur = cur.next;
+        }
+        Node slow = head;
+        Node fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        System.out.println(slow.value);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+```
+
+**Time and space:** Slow-fast is `O(n)` time and `O(1)` space.
+
+**Edges:** On an empty list slow is `null`, so do not read a value. One node is its own middle. An even length keeps the second middle. On a cycle fast can meet slow and the loop does not stop.
+:::
+
 3. [Linked List Cycle](https://leetcode.com/problems/linked-list-cycle/). Floyd is `O(n)` time and `O(1)` space. A set also works and spends `O(n)` space.
+
+:::answer
+**Answer:** `true`.
+
+On `1 → 2 → 3 → 2`, slow takes one step and fast takes two. First, slow is `2` and fast is `3`. Next, slow is `3`, and fast follows `3.next.next`. The next of `3` is `2` and the next of `2` is `3`, so fast lands on `3` too. Both references are the same node, so there is a cycle. A set would also return `true`, and it stores every node in `O(n)` space. Floyd stores no extra node.
+
+```java Dsa10I3.java run
+public class Dsa10I3 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // slow and fast meet inside the cycle 2 -> 3 -> 2
+        Node a = new Node(1);
+        Node b = new Node(2);
+        Node c = new Node(3);
+        a.next = b;
+        b.next = c;
+        c.next = b;
+        Node slow = a;
+        Node fast = a;
+        boolean cycle = false;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+            if (slow == fast) { cycle = true; break; }
+        }
+        System.out.println(cycle);
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+```
+
+**Time and space:** Floyd is `O(n)` time and `O(1)` space. A set is `O(n)` space.
+
+**Edges:** An empty list is `false`. One node with no loop is `false`. One node whose next is itself is `true`. On the straight list `1 → 2 → 3`, fast reaches `null` and the result stays `false`.
+:::
+
 4. [Merge Two Sorted Lists](https://leetcode.com/problems/merge-two-sorted-lists/). One walk is `O(n + m)` time and `O(1)` extra links. When one list is empty the other joins directly.
+
+:::answer
+**Answer:** `1 1 2 3 4 4`.
+
+The lists are `1 → 2 → 4` and `1 → 3 → 4`. A dummy tail links them. Both heads are `1`, and `<=` takes the first list's `1`. Then the second list's `1`. Then `2`, then `3`, then the first `4`, and the leftover `4` joins in one link. No new value nodes are built. Only links change. When one list is empty, the other list becomes the rest of the tail.
+
+```java Dsa10I4.java run
+public class Dsa10I4 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // reuse the existing nodes, attach the smaller head each time
+        Node a = new Node(1);
+        a.next = new Node(2);
+        a.next.next = new Node(4);
+        Node b = new Node(1);
+        b.next = new Node(3);
+        b.next.next = new Node(4);
+        Node dummy = new Node(0);
+        Node tail = dummy;
+        while (a != null && b != null) {
+            if (a.value <= b.value) { tail.next = a; a = a.next; }
+            else { tail.next = b; b = b.next; }
+            tail = tail.next;
+        }
+        tail.next = a != null ? a : b;
+        StringBuilder sb = new StringBuilder();
+        for (Node n = dummy.next; n != null; n = n.next) {
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(n.value);
+        }
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 1 2 3 4 4
+```
+
+**Time and space:** One walk is `O(n + m)` time and the extra links are `O(1)`.
+
+**Edges:** Both empty gives `null`. One empty list joins the other list unchanged. Equal values with `<=` keep the first list ahead.
+:::
+
 5. [Remove Nth Node From End](https://leetcode.com/problems/remove-nth-node-from-end-of-list/). Two pointers are `O(n)` in one walk. When `n` equals the length, the head is removed.
+
+:::answer
+**Answer:** `1 2 3 5`. Node `4` is removed.
+
+On `1 → 2 → 3 → 4 → 5` with `n = 2`, fast moves two steps from the dummy and lands on node `2`. Then both move until the next of fast is `null`. Fast stops on `5` and slow stops on `3`. The next of `3` skips `4` and points at `5`. When `n` equals the length `5`, slow stays on the dummy and the head `1` is removed. One walk is `O(n)`.
+
+```java Dsa10I5.java run
+public class Dsa10I5 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // fast is n steps ahead, slow.next is the node to drop
+        Node head = new Node(1);
+        Node cur = head;
+        for (int v = 2; v <= 5; v++) { cur.next = new Node(v); cur = cur.next; }
+        int n = 2;
+        Node dummy = new Node(0);
+        dummy.next = head;
+        Node fast = dummy;
+        Node slow = dummy;
+        for (int i = 0; i < n; i++) fast = fast.next;
+        while (fast.next != null) {
+            fast = fast.next;
+            slow = slow.next;
+        }
+        slow.next = slow.next.next;
+        StringBuilder sb = new StringBuilder();
+        for (Node p = dummy.next; p != null; p = p.next) {
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(p.value);
+        }
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 2 3 5
+```
+
+**Time and space:** The two pointers are `O(n)` time and `O(1)` space.
+
+**Edges:** One node with `n = 1` returns `null`. When `n` equals the length, the head is removed. When `n` is larger than the length, fast can fall on `null`, and the input is invalid.
+:::
+
 6. [Palindrome Linked List](https://leetcode.com/problems/palindrome-linked-list/). Find the middle, reverse the half, compare. An extra array is easier and uses `O(n)` space. In place is `O(1)` space.
+
+:::answer
+**Answer:** `true`.
+
+On `1 → 2 → 2 → 1`, slow-fast stops on the second `2`. The half after that reverses into `1 → 2`. The left side `1, 2` matches the right side `1, 2`. The values are equal. Copying the values into an array also returns `true`, and that copy is `O(n)` space. This in-place reverse is `O(1)` extra space.
+
+```java Dsa10I6.java run
+public class Dsa10I6 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // middle, reverse the right half, then compare from both ends
+        int[] vals = {1, 2, 2, 1};
+        Node head = new Node(vals[0]);
+        Node cur = head;
+        for (int i = 1; i < vals.length; i++) { cur.next = new Node(vals[i]); cur = cur.next; }
+        Node slow = head;
+        Node fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        Node prev = null;
+        while (slow != null) {
+            Node nxt = slow.next;
+            slow.next = prev;
+            prev = slow;
+            slow = nxt;
+        }
+        boolean ok = true;
+        Node left = head;
+        Node right = prev;
+        while (right != null) {
+            if (left.value != right.value) ok = false;
+            left = left.next;
+            right = right.next;
+        }
+        System.out.println(ok);
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+```
+
+**Time and space:** Middle, reverse, and compare are `O(n)` time. In place is `O(1)` extra space. An array copy is `O(n)` space.
+
+**Edges:** An empty list is `true`. One node is `true`. `1 → 2` is `false`. The reverse rewrites the list. On a cycle the middle loop does not stop.
+:::
+
 7. [Add Two Numbers](https://leetcode.com/problems/add-two-numbers/). Both lists together are `O(n)`. A final carry can build one new node.
+
+:::answer
+**Answer:** `7 0 8`. That is `342 + 465 = 807`, with the digits stored in reverse.
+
+The lists are `2 → 4 → 3` and `5 → 6 → 4`. `2 + 5 = 7`, carry `0`, node `7`. `4 + 6 = 10`, digit `0`, carry `1`. `3 + 4 + 1 = 8`, node `8`. The carry is `0`, so no extra node. A leftover carry of `1` at the end builds one more node. Both lists together are `O(n)`.
+
+```java Dsa10I7.java run
+public class Dsa10I7 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // add digits from the head, carry the tens into the next node
+        Node a = new Node(2);
+        a.next = new Node(4);
+        a.next.next = new Node(3);
+        Node b = new Node(5);
+        b.next = new Node(6);
+        b.next.next = new Node(4);
+        Node dummy = new Node(0);
+        Node tail = dummy;
+        int carry = 0;
+        while (a != null || b != null || carry != 0) {
+            int sum = carry;
+            if (a != null) { sum += a.value; a = a.next; }
+            if (b != null) { sum += b.value; b = b.next; }
+            tail.next = new Node(sum % 10);
+            tail = tail.next;
+            carry = sum / 10;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (Node n = dummy.next; n != null; n = n.next) {
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(n.value);
+        }
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+7 0 8
+```
+
+**Time and space:** Both lists are `O(n)` time and the new result is `O(n)` space.
+
+**Edges:** One empty list is the other list plus the carry. Both empty with carry `0` is an empty result. A final carry of `1` builds one new node, as `5` plus `5` becomes `0 → 1`.
+:::
 ## Summary
 
 - **1. Nodes.** Unlike an array, the number of its slots is not fixed in advance.
@@ -303,43 +645,293 @@ The problems below are public, and they have this chapter's shape. The link open
 1. What stays in `value` and `next` of a node, and why is `next` of a new node null at the start?
 
 :::answer
-Start from `value`, `next`, `next`. `slow` and `fast` both start on `head`, which is node `1`. On the first lap `slow` takes one step and goes to `2`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `value` holds the number, and `next` holds the reference to the next node. The `next` of a new node is `null` because the constructor sets only the number.
+
+`new Node(1)` has value `1` and does not point at any node yet. A later `next = new Node(2)` builds the chain. The starting `null` is the end of the list until a link is added.
+
+```java Dsa10Q1.java run
+public class Dsa10Q1 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // a new node stores the number and leaves next empty
+        Node n = new Node(1);
+        System.out.println(n.value);
+        System.out.println(n.next == null);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+true
+```
+
+**Time and space:** One node is `O(1)` time and `O(1)` space.
+
+**Edges:** A value of `0` is still a real number, and `next` still starts as `null`. An empty list means the head itself is `null`, so there is no node. A later link replaces that `null`.
 :::
 
 2. Why can you not write `head[2]` on a linked list? How do you reach the third node?
 
 :::answer
-Start from `head[2]`. In an array the slots sit in a line and they are cheap, and `a[2]` takes you straight to the third slot. A linked list does not give you that box. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** There is no place to write `head[2]`. The third node is `head.next.next`, and its value is `3`.
+
+On `1 → 2 → 3` the head is node `1`. One `next` is node `2`. The second `next` is node `3`. There is no index slot, so there is no jump straight to the third box. Two references have to be followed.
+
+```java Dsa10Q2.java run
+public class Dsa10Q2 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // two next hops reach the third node
+        Node head = new Node(1);
+        head.next = new Node(2);
+        head.next.next = new Node(3);
+        System.out.println(head.next.next.value);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+```
+
+**Time and space:** Reaching index `k` is `O(k)` time and `O(1)` space.
+
+**Edges:** Reading `next` on an empty head crashes. On one node the second `next` is `null`, so there is no third node. A node whose value is `0` is still reached by a hop.
 :::
 
 3. In a reverse, why is the rest of the list lost if you do `cur.next = prev` without saving `nxt`?
 
 :::answer
-Start from `cur.next = prev`, `nxt`. Inserting in the middle of a list asks for a different way of thinking from inserting in the middle of an array. In an array, putting a slot in the middle shifts the slots on the right. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `nxt` saves node `2`. Without it, `cur.next = prev` erases the path from node `1` to node `2`.
+
+On `1 → 2 → 3`, `prev` is `null` and `cur` is node `1`. First `nxt = cur.next`, which is node `2`. Then the next of node `1` becomes `null`. `nxt` still points at `2`, so the rest of the list is alive. Without `nxt` there is no reference left that can get back to `2`.
+
+```java Dsa10Q3.java run
+public class Dsa10Q3 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // nxt still points at 2 after node 1 turns toward null
+        Node cur = new Node(1);
+        cur.next = new Node(2);
+        cur.next.next = new Node(3);
+        Node prev = null;
+        Node nxt = cur.next;
+        cur.next = prev;
+        System.out.println(nxt.value);
+        System.out.println(cur.next == null);
+        System.out.println(nxt.next.value);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+true
+3
+```
+
+**Time and space:** One step is `O(1)` time and the three references are `O(1)` space.
+
+**Edges:** On one node `nxt` is `null`, so there is no rest of the list to lose. On an empty list `cur` itself is `null`, so do not read `next`. On a cycle, saving `nxt` still never finds a `null`.
 :::
 
 4. After the third lap of `1-2-3`, which node is `prev`, and why does `main` not print from the old `head`?
 
 :::answer
-Start from `1-2-3`, `prev`, `main`, `head`. The old `head` variable, which `main` still holds, still points at node `1`. Node `1` is now the tail, and its `next` is `null`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** After the third lap `prev` is node `3`. The old `head` is node `1` and its next is `null`, so a print from there shows only `1`.
+
+Lap 1: `prev` is node `1`, `cur` is node `2`. Lap 2: `prev` is node `2`, `cur` is node `3`. Lap 3: `prev` is node `3`, `cur` is `null`. The return is `prev`. The old head is now the tail. The print from `rev` reads `3`, `2`, `1`.
+
+```java Dsa10Q4.java run
+public class Dsa10Q4 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // prev is 3, the old head is the tail and its next is null
+        Node head = new Node(1);
+        head.next = new Node(2);
+        head.next.next = new Node(3);
+        Node prev = null;
+        Node cur = head;
+        while (cur != null) {
+            Node nxt = cur.next;
+            cur.next = prev;
+            prev = cur;
+            cur = nxt;
+        }
+        System.out.println(prev.value);
+        System.out.println(prev.next.value);
+        System.out.println(prev.next.next.value);
+        System.out.println(head.value);
+        System.out.println(head.next == null);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+2
+1
+1
+true
+```
+
+**Time and space:** The reverse is `O(n)` time and `O(1)` extra space.
+
+**Edges:** On an empty list `prev` stays `null`, so do not print it. On one node `prev` is that node and its next is `null`. On a cycle the third lap is not the end.
 :::
 
 5. On `1-2-3-4-5`, which nodes do the two laps of slow and fast end on?
 
 :::answer
-Start from `1-2-3-4-5`. An even length is not printed in this file. For thinking, take the list `1-2-3-4` and the same loop. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The first lap ends with slow on `2` and fast on `3`. The second lap ends with slow on `3` and fast on `5`.
+
+Both start on `1`. The first step gives slow one `next` and fast two. The second step does the same again. Fast is on `5`, its next is `null`, and a third lap does not start. Slow on `3` is the middle.
+
+```java Dsa10Q5.java run
+public class Dsa10Q5 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // lap 1 ends at 2 and 3, lap 2 ends at 3 and 5
+        Node head = new Node(1);
+        Node cur = head;
+        for (int v = 2; v <= 5; v++) { cur.next = new Node(v); cur = cur.next; }
+        Node slow = head;
+        Node fast = head;
+        slow = slow.next;
+        fast = fast.next.next;
+        System.out.println(slow.value);
+        System.out.println(fast.value);
+        slow = slow.next;
+        fast = fast.next.next;
+        System.out.println(slow.value);
+        System.out.println(fast.value);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+3
+3
+5
+```
+
+**Time and space:** Two laps are `O(1)` on this fixed list. The full list is `O(n)` time and `O(1)` space.
+
+**Edges:** On one node the first lap never starts, because the next of fast is `null`. On an empty list both are `null`. On the even list `1-2-3-4` the second lap moves fast onto `null`.
 :::
 
 6. In `fast != null && fast.next != null`, why is the second condition not looked at when the first is false?
 
 :::answer
-Start from `fast != null && fast.next != null`. The line for two steps is `fast = fast.next.next`. The second `next` is the node after that. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `&&` does not read the second condition when the first one is false. If `fast` is `null`, reading `fast.next` crashes, so that read never runs.
+
+`looked` stays `false`. The second part was never assigned. On node `5`, `fast` is not `null`, but `fast.next` is `null`, so `fast.next.next` is not written.
+
+```java Dsa10Q6.java run
+public class Dsa10Q6 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // a null fast skips the second check, so next is never read
+        boolean looked = false;
+        Node fast = null;
+        boolean go = fast != null && (looked = true);
+        Node end = new Node(5);
+        boolean endGo = end != null && end.next != null;
+        System.out.println(go);
+        System.out.println(looked);
+        System.out.println(endGo);
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+false
+false
+```
+
+**Time and space:** The condition is `O(1)` time and `O(1)` space.
+
+**Edges:** On an empty list fast is `null`, and the second check does not run. On one node fast exists and its next is `null`, so two steps are not taken. `next.next` is safe only when both sides are non-null.
 :::
 
 7. On four nodes `1-2-3-4`, why does this loop stop `slow` on `3` and not on `2`?
 
 :::answer
-Start from `1-2-3-4`, `slow`, `3`, `2`. An even length is not printed in this file. For thinking, take the list `1-2-3-4` and the same loop. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Slow stops on `3`, not on `2`. The second lap still runs while fast is on node `3`, because the next of `3` is node `4`.
+
+The first lap: slow `2`, fast `3`. Fast is not `null` and its next is not `null`, so the loop body runs again. The second lap: slow `3`, fast is the next of `4`, which is `null`. The condition then fails. `2` is the earlier middle. This code keeps the later one.
+
+```java Dsa10Q7.java run
+public class Dsa10Q7 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // the second lap still runs, so slow leaves 2 and stops on 3
+        Node head = new Node(1);
+        Node cur = head;
+        for (int v = 2; v <= 4; v++) { cur.next = new Node(v); cur = cur.next; }
+        Node slow = head;
+        Node fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        System.out.println(slow.value);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+```
+
+**Time and space:** The loop is `O(n)` time and `O(1)` space.
+
+**Edges:** On three nodes `1-2-3`, slow stops on `2`, the only middle. On one node the loop does not run and slow stays there. On an empty list slow is `null`. On a cycle this stop never arrives at `3`. The walk keeps spinning.
 :::
 
 ## Assignment

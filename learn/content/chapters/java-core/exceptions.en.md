@@ -314,43 +314,339 @@ Do not drop a custom exception into an empty catch. `SafeWithdraw` prints the me
 1. Why does `take(100, 40)` return 60, and why is `"ok"` not printed after `take(100, 140)`?
 
 :::answer
-Start from `take(100, 40)`, `"ok"`, `take(100, 140)`. An exception is a message that cuts a method's normal return in the middle. Abhishek, when `take` sees an amount larger than the balance, it does not return a negative balance. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `take(100, 40)` returns 60 because taking 40 from a balance of 100 is a valid withdrawal. `"ok"` stays unprinted after `take(100, 140)` because the amount is above the balance, `throw` ends that call, and control goes straight to `catch`.
+
+`throw` is a different exit from a normal return. It sends an exception object upward and skips the rest of that method.
+
+1. The first call sits outside `try`. `40 > 100` is false, so `return 100 - 40` runs. The print is `60`.
+2. The second call sits inside `try`. `140 > 100` is true.
+3. `throw new IllegalArgumentException("not enough")` builds the object. The text `"not enough"` is stored on it.
+4. The `return` line is skipped. The next line inside `try`, `System.out.println("ok")`, is skipped too.
+5. `catch (IllegalArgumentException ex)` matches that type and prints `blocked`.
+
+This catch keeps the message inside the object and shows the caller one stable word.
+
+```java TakeBalanceAnswer.java run
+public class TakeBalanceAnswer {
+    static int take(int balance, int amount) {
+        if (amount > balance) {
+            throw new IllegalArgumentException("not enough");
+        }
+        return balance - amount;
+    }
+
+    public static void main(String[] args) {
+        // 140 is above 100, so the ok line never runs
+        System.out.println(take(100, 40));
+        try {
+            take(100, 140);
+            System.out.println("ok");
+        } catch (IllegalArgumentException ex) {
+            System.out.println("blocked");
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+60
+blocked
+```
+
+**Edges:** When the amount equals the balance, as in `take(100, 100)`, there is no throw and the result is `0`. An amount of `0` returns the whole balance. Remove the catch and the JVM prints a stack trace in place of `blocked`. A balance of `0` sends every positive amount down this same throw.
 :::
 
 2. What is the difference between `Exception` and `Error`? Why do you not keep `OutOfMemoryError` in a business catch?
 
 :::answer
-Start from `Exception`, `Error`, `OutOfMemoryError`. `Exception` is something your program can catch on purpose. `Error` is something that reports the JVM's condition. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `Exception` is the branch a program can catch on purpose, such as a bad amount. `Error` reports the state of the JVM, such as `OutOfMemoryError`. A business catch leaves `Error` alone, because a catch block does not repair a JVM that has run out of memory.
+
+`Throwable` is the parent of both. It has two children: `Exception` and `Error`.
+
+1. `IllegalArgumentException` belongs to `RuntimeException`. The first line is `true`.
+2. `RuntimeException` itself sits under `Exception`. A throw for a bad amount can therefore land in `catch (Exception ex)`.
+3. `OutOfMemoryError` is outside the `Exception` family. The second line is `false`. `catch (Exception ex)` lets it pass.
+4. That type belongs to `Error`. The third line is `true`.
+5. A business rule, such as showing `blocked`, belongs on `Exception`. Keep the JVM's last-resort state out of that same catch.
+
+The program asks the type tree three questions and runs no payment.
+
+```java ExceptionFamilyAnswer.java run
+public class ExceptionFamilyAnswer {
+    public static void main(String[] args) {
+        // Error and Exception are different branches under Throwable
+        System.out.println(RuntimeException.class.isAssignableFrom(IllegalArgumentException.class));
+        System.out.println(Exception.class.isAssignableFrom(OutOfMemoryError.class));
+        System.out.println(Error.class.isAssignableFrom(OutOfMemoryError.class));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+false
+true
+```
+
+**Edges:** `catch (Throwable ex)` also grabs `Error`. That net is too wide for a business rule. One bad amount is an `IllegalArgumentException`, and it is a separate type from `OutOfMemoryError`. An empty catch and a catch this wide both hide the real failure. `StackOverflowError` is an `Error` too, so keep it off the payment line.
 :::
 
 3. Why does `ReadAge` return `-1` on `"ab"`? When will this sentinel break?
 
 :::answer
-Start from `ReadAge`, `-1`, `"ab"`. An exception is a message that cuts a method's normal return in the middle. Abhishek, when `take` sees an amount larger than the balance, it does not return a negative balance. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `ReadAge` returns `-1` on `"ab"` because `Integer.parseInt` cannot build a number from that text, throws `NumberFormatException`, and the catch returns the sentinel `-1`. The sentinel breaks when `-1` is itself a valid value, because the caller can no longer separate a real number from a failure.
+
+A sentinel is an ordinary return reserved for a special meaning. Here `-1` means the text was not an age.
+
+1. `parse("21")` runs `parseInt` inside `try`. The text is a number, so the return is `21`. The catch is skipped. The first line is `21`.
+2. In `parse("ab")` the character `a` is not a digit. `parseInt` throws `NumberFormatException`, which is unchecked.
+3. The catch matches that type and returns `-1`. The second line is `-1`.
+4. `parse("-1")` is a valid integer. `parseInt` returns `-1` and does not throw. The third line is `-1` as well.
+5. The caller now holds two `-1` results. One was a failure and one was a real parse. The prints match, so the signal has collapsed.
+
+An age is never really `-1`, so the flag works on a form. Money can really be a negative result, and there a throw is the clearer exit.
+
+```java AgeSentinelAnswer.java run
+public class AgeSentinelAnswer {
+    static int parse(String text) {
+        try {
+            return Integer.parseInt(text);
+        } catch (NumberFormatException ex) {
+            return -1;
+        }
+    }
+
+    public static void main(String[] args) {
+        // -1 is both the failure flag and a real parse of the text "-1"
+        System.out.println(parse("21"));
+        System.out.println(parse("ab"));
+        System.out.println(parse("-1"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+21
+-1
+-1
+```
+
+**Edges:** An empty string `""` also fails inside `parseInt` and returns this same `-1`. A surrounding space, such as `" 21"`, is a failure too. A one-character `"2"` is valid and returns `2`, which is separate from the sentinel. If valid data can be negative, do not reserve `-1`.
 :::
 
 4. An empty `catch` can compile, so why is it still called wrong?
 
 :::answer
-Start from `catch`. `ReadAge` also catches an unchecked exception. `parseInt` does not demand `throws` on `parse`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** An empty `catch` can compile and is still wrong, because the exception is swallowed. The program continues as though `take(100, 140)` never failed. The log stays blank, and later the case looks as if it never happened.
+
+1. On both calls the amount is `140` and the balance is `100`. `140 > 100`, so `throw` runs. The `"ok"` assignment is skipped in both `try` blocks.
+2. The first catch is empty braces. `quiet` stays `"paid"`. The first line is `paid`. That is a lie: the withdrawal was stopped.
+3. The second catch sets the status to `"blocked"`. The second line is that word. The stop is visible.
+4. The compiler treats empty braces as handling. For a person, that handling vanished.
+5. Write at least a message, or throw the exception onward. Do not eat it with an empty block.
+
+`Withdraw` printed `blocked`. The two lines here are that same difference.
+
+```java EmptyCatchAnswer.java run
+public class EmptyCatchAnswer {
+    static int take(int balance, int amount) {
+        if (amount > balance) {
+            throw new IllegalArgumentException("not enough");
+        }
+        return balance - amount;
+    }
+
+    public static void main(String[] args) {
+        // an empty catch lets the old status survive a failed take
+        String quiet = "paid";
+        try {
+            take(100, 140);
+            quiet = "ok";
+        } catch (IllegalArgumentException ex) {
+        }
+        System.out.println(quiet);
+        String shown = "paid";
+        try {
+            take(100, 140);
+            shown = "ok";
+        } catch (IllegalArgumentException ex) {
+            shown = "blocked";
+        }
+        System.out.println(shown);
+    }
+}
+```
+
+**Expected output**
+
+```output
+paid
+blocked
+```
+
+**Edges:** A smaller amount, such as `take(100, 40)`, never enters the catch, and the status can become `"ok"`. One failure with an empty catch leaves no mark on the output. An exception whose message is null disappears in an empty catch too. A duplicate call stays silent as well.
 :::
 
 5. How is the work of `throw` different from `throws`? Why is there no `throws` on `Withdraw.take`?
 
 :::answer
-Start from `throw`, `throws`, `throws`, `Withdraw.take`. An exception is a message that cuts a method's normal return in the middle. Abhishek, when `take` sees an amount larger than the balance, it does not return a negative balance. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `throw` builds an exception and sends it now. `throws` is a promise on the method signature that the method may produce that exception. `Withdraw.take` has no `throws` because `IllegalArgumentException` is unchecked: it belongs to `RuntimeException`, and the compiler does not demand a `try` or a `throws` clause.
+
+1. In `take(100, 40)`, `40 > 100` is false. `return 100 - 40` runs. The first line is `60`. This call never reaches `throw`.
+2. In `take(100, 140)`, `140 > 100` is true. `throw new IllegalArgumentException("not enough")` sends the object on that line.
+3. The signature does not say `throws IllegalArgumentException`. The file still compiles, because this type is unchecked.
+4. `"ok"` is skipped. The catch reads `getMessage()` and gets `"not enough"`. The second line is that text.
+5. `throw` is the action of one line. `throws` is the promise of the whole method. The spellings sit next to each other and the jobs stay apart.
+
+The second call is inside `try` because the program wants to show `not enough`. The compiler did not force that `try`.
+
+```java ThrowVsThrowsAnswer.java run
+public class ThrowVsThrowsAnswer {
+    static int take(int balance, int amount) {
+        if (amount > balance) {
+            throw new IllegalArgumentException("not enough");
+        }
+        return balance - amount;
+    }
+
+    public static void main(String[] args) {
+        // unchecked throw needs no throws clause on take
+        System.out.println(take(100, 40));
+        try {
+            take(100, 140);
+            System.out.println("ok");
+        } catch (IllegalArgumentException ex) {
+            System.out.println(ex.getMessage());
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+60
+not enough
+```
+
+**Edges:** An amount of `0` does not throw. A balance of `0` and an amount of `1` still produce the message `"not enough"`. Remove the catch and the file still compiles, then a trace appears at runtime. A checked exception stops this same file unless `throws` or `try` is present. That is the next question.
 :::
 
 6. Why is `LowBalance` checked? If `main` removes the try, why does the compile stop?
 
 :::answer
-Start from `LowBalance`, `main`. A checked exception extends `Exception` and does not extend `RuntimeException`. The compiler tells the caller: catch it, or write it in your `throws`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `LowBalance` is checked because it extends `Exception` and does not extend `RuntimeException`. The compiler demands a promise from the caller: catch it, or list it in `throws`. Remove the try from `main` and the compile stops, because `take` declares `throws LowBalance` and `main` is not handling it.
+
+1. In `take(80, 30)`, `30 > 80` is false. The return is `80 - 30`, which is `50`. The first line is `50`.
+2. `take(80, 80)` uses an equal amount. `80 > 80` is false. The return is `0`. The second line is `0`. There is no throw.
+3. In `take(80, 90)`, `90 > 80` is true. `throw new NotedBalance("low")` runs. No number is printed for that call.
+4. `super(message)` passes the text up to the parent. The catch prints the type name: `NotedBalance`.
+5. Remove the try and `main` is letting a checked exception escape. The compiler stops, and the conversation never reaches runtime.
+
+Removing the try around `IllegalArgumentException` still compiles. The difference is the compiler's demand.
+
+```java CheckedLowBalanceAnswer.java run
+class NotedBalance extends Exception {
+    NotedBalance(String message) {
+        super(message);
+    }
+}
+
+public class CheckedLowBalanceAnswer {
+    static int take(int balance, int amount) throws NotedBalance {
+        if (amount > balance) {
+            throw new NotedBalance("low");
+        }
+        return balance - amount;
+    }
+
+    public static void main(String[] args) {
+        // NotedBalance extends Exception, so main must catch it
+        try {
+            System.out.println(take(80, 30));
+            System.out.println(take(80, 80));
+            take(80, 90);
+        } catch (NotedBalance ex) {
+            System.out.println(ex.getClass().getSimpleName());
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+50
+0
+NotedBalance
+```
+
+**Edges:** If `main` itself says `throws NotedBalance`, the try can go away, and a trace appears when the program is launched. An amount of `0` is not a failure. One successful call, `take(80, 30)`, prints only `50` when the second call is absent. The class name is the document of this failure.
 :::
 
 7. Where does the second line `low` in `SafeWithdraw` come from, and why is that text missing without `getMessage`?
 
 :::answer
-Start from `low`, `SafeWithdraw`, `getMessage`. The first call prints `80 - 30`, which is 50. The second call sees amount 90 and does `throw new LowBalance("low")`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The second line `low` in `SafeWithdraw` comes from `getMessage()`. `throw new LowBalance("low")` passes `"low"` into the constructor, `super(message)` stores it on the parent, and `getMessage()` returns that text. Without `getMessage`, that bare text is not what you get, because `toString()` also attaches the class name.
+
+1. `take(80, 30)` returns `50`. The first line is `50`.
+2. `take(80, 90)` throws. The number line for that call is skipped.
+3. The catch prints `ex.getMessage()`. The second line is only `low`. That is the chapter's second line.
+4. `ex.toString()` returns `NotedLow: low`. The class name rides along, so this is wider than the single word `low`.
+5. The `SilentLow` constructor forgets `super(message)`. `"low"` never reaches the parent. `getMessage()` returns null. The last line is `null`.
+
+The message stays alive only when the constructor hands it to `super`.
+
+```java MessageTextAnswer.java run
+class NotedLow extends Exception {
+    NotedLow(String message) {
+        super(message);
+    }
+}
+
+class SilentLow extends Exception {
+    SilentLow(String message) {
+    }
+}
+
+public class MessageTextAnswer {
+    static int take(int balance, int amount) throws NotedLow {
+        if (amount > balance) {
+            throw new NotedLow("low");
+        }
+        return balance - amount;
+    }
+
+    public static void main(String[] args) {
+        // getMessage returns the text passed through super
+        try {
+            System.out.println(take(80, 30));
+            take(80, 90);
+        } catch (NotedLow ex) {
+            System.out.println(ex.getMessage());
+            System.out.println(ex.toString());
+        }
+        System.out.println(String.valueOf(new SilentLow("low").getMessage()));
+    }
+}
+```
+
+**Expected output**
+
+```output
+50
+low
+NotedLow: low
+null
+```
+
+**Edges:** When the amount equals the balance, the catch never runs and `low` is not printed. An empty message passed through `super("")` makes `getMessage()` return an empty string, which is separate from null. One failure with no earlier success can start the output at `low`. `println(ex)` shows the longer text from `toString()`.
 :::
 
 ## Assignment

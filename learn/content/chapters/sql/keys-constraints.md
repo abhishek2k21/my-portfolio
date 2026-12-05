@@ -434,37 +434,203 @@ Violation ka matlab hai statement rule todti hai, phir engine use reject karta h
 1. `(id)` candidate kyun hai, aur `(id, code)` super key hokar bhi candidate kyun nahi hai?
 
 :::answer
-`(id)`, `(id, code)` se shuru karo. Key ka matlab hai columns ka aisa set jo ek row ko baaki rows se alag pehchane. Constraint ka matlab hai woh rule jo engine likh kar rakhta hai, application ke code se pehle. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `(id)` candidate key hai, kyunki id akela har row ko pehchanta hai. `(id, code)` super key hai, candidate nahi, kyunki `code` hataane ke baad bhi id row ko pehchanta hai. Is sample mein code `A` do rows pe hai.
+
+1. Super key koi bhi column set hai jo row ko alag pehchane. Candidate key sabse chhota super key hai. Usme se ek bhi column hatao to pehchaan toot jaaye.
+2. `id` primary key hai. Primary key woh candidate hai jo table ne chuna. Id `1` aur id `2` alag rows hain, chahe dono ka code `A` ho.
+3. `(id, code)` bhi unique hai, sirf isliye kyunki `id` unique hai. Extra column `code` pehchaan ke liye zaroori nahi. Isliye yeh super key hai aur candidate nahi.
+4. `code` akela candidate nahi, kyunki `A` do baar aaya. Do rows ek hi code rakh sakti hain.
+
+```sql
+CREATE TABLE parent (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE,
+  code TEXT
+);
+INSERT INTO parent (id, name, code) VALUES (1, 'Asha', 'A'), (2, 'Rahul', 'A');
+SELECT id, name, code FROM parent ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|name|code
+1|Asha|A
+2|Rahul|A
+```
+
+**Edges:** Khali table pe koi row nahi, phir bhi `id` candidate rehta hai. Doosri row id `1` ke saath insert karoge to `UNIQUE constraint failed: parent.id` aata hai. `code` NULL do rows pe allowed hai, isliye code candidate nahi ban sakta. `name` yahan alag candidate hai, kyunki woh `UNIQUE` bhi hai aur `NOT NULL` bhi.
 :::
 
 2. `name` alternate key kyun hai? Sirf `UNIQUE` candidate ke liye kaafi kyun nahi hai?
 
 :::answer
-`name`, `UNIQUE` se shuru karo. `NOT NULL` ka matlab hai is column mein value honi hi chahiye. Woh ek value hai, isliye `NOT NULL` use rokta nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `name` alternate key hai, kyunki woh candidate hai aur primary key nahi. Sirf `UNIQUE` candidate ke liye kaafi nahi, kyunki do NULL names save ho jaate hain aur un rows ki pehchaan naam se nahi hoti.
+
+1. Is table mein primary key `id` hai. Primary key chuna hua candidate hai. Alternate key baaki candidate hai, jo primary nahi bana.
+2. Chapter wali `name` column `NOT NULL` aur `UNIQUE` hoti hai. Har row ka naam hota hai aur dohra naam reject hota hai. Woh pehchaan ka kaam kar sakti hai, isliye alternate key hai.
+3. Neeche wali `badge.name` sirf `UNIQUE` hai. NULL unknown hai. SQLite UNIQUE check mein NULL ko doosre NULL ke barabar nahi maanta, isliye id `1` aur id `2` dono NULL naam rakhte hain.
+4. Jin rows ka naam NULL hai, unhe naam se nahi dhoondh sakte. Candidate key har row ko pehchane. Sirf `UNIQUE` yeh wada nahi karta. Saath mein `NOT NULL` chahiye.
+
+```sql
+CREATE TABLE badge (
+  id INT PRIMARY KEY,
+  name TEXT UNIQUE
+);
+INSERT INTO badge (id, name) VALUES (1, NULL), (2, NULL);
+SELECT id, name FROM badge ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|name
+1|NULL
+2|NULL
+```
+
+**Edges:** Teesra NULL naam bhi insert ho jaata hai. Doosri row naam `Asha` do baar likhoge to `UNIQUE constraint failed: badge.name` aata hai. Khali table pe koi naam nahi. `NOT NULL UNIQUE` pe NULL insert `NOT NULL constraint failed` se rukta hai. Primary key khud NULL nahi ho sakti.
 :::
 
 3. qty na do to kaun si value save hoti hai? qty 0 pe kaun sa message aata hai?
 
 :::answer
-Sawal ke sample se shuru karo. `CHECK (qty > 0)` tab true hona chahiye jab row likhi jaaye. qty 0 ya negative pe message `CHECK constraint failed: qty > 0` aata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Qty na do to value `1` save hoti hai. Qty `0` pe message `CHECK constraint failed: qty > 0` aata hai, aur woh row save nahi hoti.
+
+1. `DEFAULT 1` tab chalta hai jab `INSERT` column ko chhod de. Id `1` ki line mein qty nahi di, isliye engine `1` rakhta hai.
+2. Id `2` pe qty `3` di gayi. Default tab nahi chalta jab value maujood ho. Result `3` hai.
+3. `CHECK (qty > 0)` likhte waqt true hona chahiye. `0` is test pe fail hai. `0 > 0` false hai. Engine row reject karta hai.
+4. Jo rows pehle se sahi hain, woh rehti hain. Galat insert unhe nahi mitata. Yeh failing insert script mein nahi hai, kyunki runner error pe ruk jaata hai.
+
+```sql
+CREATE TABLE item (
+  id INT PRIMARY KEY,
+  qty INT NOT NULL DEFAULT 1 CHECK (qty > 0)
+);
+INSERT INTO item (id) VALUES (1);
+INSERT INTO item VALUES (2, 3);
+SELECT id, qty FROM item ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|qty
+1|1
+2|3
+```
+
+**Edges:** Khali table pe koi qty nahi. Negative qty bhi wahi CHECK message deti hai. `UPDATE` purani qty ko default se nahi badalta. Default sirf missing insert pe hai. Primary key dohra id `UNIQUE constraint failed: item.id` deta hai. Primary key woh column hai jo row ko pehchanta hai.
 :::
 
 4. CASCADE se pehle kaun se child Asha pe hain, aur delete ke baad kaun si row bachti hai?
 
 :::answer
-Sawal ke sample se shuru karo. Key ka matlab hai columns ka aisa set jo ek row ko baaki rows se alag pehchane. Constraint ka matlab hai woh rule jo engine likh kar rakhta hai, application ke code se pehle. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** CASCADE se pehle Asha (id `1`) pe child `10` aur `11` hain. Delete ke baad sirf child `12` bachta hai, pid `2` ke saath.
+
+1. Foreign key `pid` parent ki `id` ko point karti hai. Foreign key woh column hai jo parent row se match kare, warna likhai reject ho. `ON DELETE CASCADE` ka matlab hai parent mitao to uske bachche bhi mito.
+2. Pehli list Asha ke do bachche dikhati hai: qty `2` aur qty `1`. Rahul (id `2`) ka bachcha `12` is filter mein nahi, kyunki pid `1` nahi hai.
+3. `DELETE FROM parent WHERE id = 1` Asha ko hatata hai. Engine child `10` aur `11` bhi hata deta hai.
+4. Aakhri list mein sirf `12|2|3` hai. Rahul aur uska bachcha is delete se nahi chheda.
+
+```sql
+PRAGMA foreign_keys = ON;
+CREATE TABLE parent (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE
+);
+CREATE TABLE child (
+  id INT PRIMARY KEY,
+  pid INT,
+  qty INT NOT NULL DEFAULT 1 CHECK (qty > 0),
+  FOREIGN KEY (pid) REFERENCES parent(id) ON DELETE CASCADE
+);
+INSERT INTO parent (id, name) VALUES (1, 'Asha'), (2, 'Rahul');
+INSERT INTO child (id, pid, qty) VALUES (10, 1, 2), (11, 1, 1), (12, 2, 3);
+SELECT id, pid, qty FROM child WHERE pid = 1 ORDER BY id;
+DELETE FROM parent WHERE id = 1;
+SELECT id, pid, qty FROM child ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|pid|qty
+10|1|2
+11|1|1
+
+id|pid|qty
+12|2|3
+```
+
+**Edges:** Asha ke koi child na hon to delete sirf parent hatata hai. Galat pid, jaise `9`, insert pe `FOREIGN KEY constraint failed` deta hai. Khali child table pe cascade karne ko kuch nahi. `PRAGMA foreign_keys` band ho to yeh rule so jaata hai. Is runner mein pragma on hai.
 :::
 
 5. `SET NULL` ke baad pid kya hai? `pid` agar `NOT NULL` ho to delete kyun fail hota hai?
 
 :::answer
-`SET NULL`, `pid`, `NOT NULL` se shuru karo. `SET NULL` tabhi chal sakta hai jab `pid` NULL allow kare. Agar `pid` `NOT NULL` ho, to wahi delete fail hota hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `SET NULL` ke baad pid NULL hai. Child row `10` bachi rehti hai. `pid` agar `NOT NULL` ho to delete `NOT NULL constraint failed: child.pid` se fail hota hai, aur parent reh jaata hai.
+
+1. `ON DELETE SET NULL` parent ke delete pe child ko nahi mitata. Woh match column ko NULL kar deta hai. NULL ka matlab hai ab koi parent point nahi ho raha.
+2. Delete se pehle pid `1` hai. Asha hatne ke baad query `10|NULL` deti hai. Row zinda hai, link nahi.
+3. Foreign key NULL ko allowed maanti hai jab column NULL ho sake. Foreign key woh column hai jo parent se match kare ya NULL ho.
+4. `NOT NULL` wala `pid` NULL accept nahi karta. Engine parent delete ko rok deta hai, message `NOT NULL constraint failed: child.pid`. Parent row us failing case mein rehti hai. Woh statement script mein nahi hai.
+
+```sql
+PRAGMA foreign_keys = ON;
+CREATE TABLE parent (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE child (
+  id INT PRIMARY KEY,
+  pid INT REFERENCES parent(id) ON DELETE SET NULL
+);
+INSERT INTO parent VALUES (1, 'Asha');
+INSERT INTO child VALUES (10, 1);
+DELETE FROM parent WHERE id = 1;
+SELECT id, pid FROM child;
+```
+
+**Expected output**
+
+```output
+id|pid
+10|NULL
+```
+
+**Edges:** Child pehle se NULL pid ho to parent delete us row ko waise hi chhodta hai. Khali child table pe delete sirf parent hatata hai. Do bachche hon to dono ka pid NULL ho jaata hai. Galat action naam SQLite syntax error deta hai, rule chup chaap skip nahi hota.
 :::
 
 6. `RESTRICT` aur `NO ACTION` ordinary SQLite mein parent delete ko kyun reject karte hain? Parent row rehti hai ya nahi?
 
 :::answer
-`RESTRICT`, `NO ACTION` se shuru karo. `RESTRICT` turant rokta hai, chahe check baad mein likha ho. `NO ACTION` check ke waqt dekhta hai, isliye ek hi transaction mein pehle child hat jaaye to baad mein parent delete ho sakta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Ordinary SQLite mein `RESTRICT` aur `NO ACTION` dono parent delete ko reject karte hain jab child `10` ab bhi pid `1` pe ho. Message `FOREIGN KEY constraint failed` hai. Parent row rehti hai.
+
+1. Neeche wali query dikhati hai ki child `10` parent `1` ko point karta hai. Jab tak yeh link hai, parent ko hatana rule todta hai.
+2. `ON DELETE RESTRICT` turant rokta hai. `ON DELETE NO ACTION` check ke waqt rokta hai. Ordinary SQLite foreign key ko defer nahi karti, isliye dono ka nateeja yahi hai: delete fail, parent zinda.
+3. Foreign key ka default action `NO ACTION` hai. Action likhe bina bhi yahi reject aata hai. Foreign key woh column hai jo parent row se match kare.
+4. CASCADE bachche ko mitaata. SET NULL pid ko NULL karta. RESTRICT aur NO ACTION in dono mein se kuch nahi karte. Woh likhai ko rok dete hain.
+
+```sql
+PRAGMA foreign_keys = ON;
+CREATE TABLE parent (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE child (
+  id INT PRIMARY KEY,
+  pid INT REFERENCES parent(id) ON DELETE RESTRICT
+);
+INSERT INTO parent VALUES (1, 'Asha');
+INSERT INTO child VALUES (10, 1);
+SELECT p.id AS parent_id, c.id AS child_id
+FROM parent p
+JOIN child c ON c.pid = p.id;
+```
+
+**Expected output**
+
+```output
+parent_id|child_id
+1|10
+```
+
+**Edges:** Child pehle delete ho jaaye to parent delete chalne lagta hai. Khali child table pe restrict kuch nahi rokta. Join ka matlab hai do tables ki rows ko condition pe jodna. Yahan join sirf dikhane ke liye hai. Failing delete script mein nahi hai, kyunki runner `FOREIGN KEY constraint failed` pe ruk jaata hai. Deferred `NO ACTION` mein pehle child hatao to baad ka parent delete nikal sakta hai. `RESTRICT` defer ke baad bhi turant rokta hai.
 :::
 
 ## Assignment

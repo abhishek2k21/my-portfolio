@@ -291,43 +291,271 @@ Remember a small map of three places. A `final` variable is one assignment. A `f
 1. `Locker`'s `pin` is private. Why can `main` not print the PIN directly, and why can `open`?
 
 :::answer
-Start from `Locker`, `pin`, `main`, `open`. A `private` field is visible only to code in that same class. Another class, even `main` in the same file, cannot read that field with a dot and cannot write it. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `Locker`'s `pin` is private, so `main` cannot print it directly. `open` can use it because `open` is code inside `Locker`, where the private field is visible.
+
+1. Private means the field can be read or written only by code in that same class. Another class, even `main` in the same file, cannot compile `locker.pin`.
+2. The constructor stores `1234` in `this.pin`. `main` never sees that number.
+3. `open` does `attempt == pin` from inside the class. The field is visible there, because the method's code belongs to Locker.
+4. `open(1234)` returns `true`. The pin did not appear on screen as a number. Only the decision appeared.
+
+```java EncPinAnswer.java run
+class Locker {
+    private int pin;
+
+    Locker(int pin) {
+        this.pin = pin;
+    }
+
+    boolean open(int attempt) {
+        return attempt == pin;
+    }
+}
+
+public class EncPinAnswer {
+    public static void main(String[] args) {
+        // main is outside the locker class, so it calls open instead of reading pin
+        Locker locker = new Locker(1234);
+        System.out.println(locker.open(1234));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+```
+
+**Edges:** A wrong try such as `1111` still goes through `open`, the result is `false`, and the pin is still not printed. With one locker, the gate is still `open`. If `locker` is `null`, `open` crashes and the pin stays hidden. Two lockers with pins `1234` and `9999` make each `open` look at its own object's pin. Remove `private` and `main` could read the number, which breaks the point of the gate.
 :::
 
 2. Why is `open(1234)` true and `open(1111)` false? Is the PIN being returned, or only a decision?
 
 :::answer
-Start from `open(1234)`, `open(1111)`. The constructor stores `1234` in `this.pin`. The parameter is also named `pin`, so `this` is required, otherwise you would store the parameter into the same parameter. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `open(1234)` is true because the try matches the field `1234`. `open(1111)` is false because `1111` does not match. The method does not return the pin. It returns only a `boolean` decision.
+
+1. The constructor stores pin `1234`. `open` takes one `int` try.
+2. The first call does `attempt == pin`. `1234 == 1234` is true.
+3. The second call does `1111 == 1234`. That is false.
+4. The return type is `boolean`, not `int`. A `boolean` is yes or no. The pin number is not in the return value.
+
+```java EncOpenAnswer.java run
+class Locker {
+    private int pin;
+
+    Locker(int pin) {
+        this.pin = pin;
+    }
+
+    boolean open(int attempt) {
+        return attempt == pin;
+    }
+}
+
+public class EncOpenAnswer {
+    public static void main(String[] args) {
+        // open compares the try with the hidden pin and returns only true or false
+        Locker locker = new Locker(1234);
+        System.out.println(locker.open(1234));
+        System.out.println(locker.open(1111));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+false
+```
+
+**Edges:** A try of `0` is false. A second try of `1234` is true again, and the pin does not change. There is no blank try here, because the type is `int` and it cannot be `null`. Two identical wrong tries, `1111` and `1111`, are both false and do not reveal the pin. If `locker` is `null`, the call crashes before the comparison.
 :::
 
 3. `lockers` is static. If there is one more `new Locker`, where does the count grow: only on the new object, or in the shared number everyone sees?
 
 :::answer
-Start from `lockers`, `new Locker`. `Locker`'s count is static because the question is: how many lockers were created. `open` is not static because the try is matched against one particular locker's PIN. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `lockers` is static, so another `new Locker` changes the one shared number, not a private count stored only on the new object.
+
+1. A static field lives once on the class. `lockers` starts at `0`.
+2. The first `new Locker()` runs `lockers = lockers + 1` in the constructor. The shared number becomes `1`.
+3. The second `new Locker()` runs that same line again. The number becomes `2`. This is not one locker's pin.
+4. `Locker.lockers`, `first.lockers`, and `second.lockers` all read `2`. Three names, one box.
+
+```java EncCountAnswer.java run
+public class EncCountAnswer {
+    static class Locker {
+        static int lockers = 0;
+
+        Locker() {
+            lockers = lockers + 1;
+        }
+    }
+
+    public static void main(String[] args) {
+        // one static counter moves for every new Locker, not a private copy per object
+        Locker first = new Locker();
+        Locker second = new Locker();
+        System.out.println(Locker.lockers);
+        System.out.println(first.lockers);
+        System.out.println(second.lockers);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+2
+2
+```
+
+**Edges:** With zero uses of `new`, the count stays `0`. With one `new`, the count is `1`, and that single object also sees `1`. Two objects may share a pin, and the count is still `2`, because the count counts objects, not pins. A `null` reference does not put the count back to `0`. The box stays on the class.
 :::
 
 4. Why is `Locker.count()` written with the class name? Why will `this.pin` not work inside `count`?
 
 :::answer
-Start from `Locker.count()`, `this.pin`, `count`. `Locker.count()` is the right call, because the work belongs to the class. `locker.count()` will also compile, but a reader will think the count belongs to this one locker. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `Locker.count()` is written on the class name because `count` is static and is not the work of one object. `this.pin` does not work inside `count`, because a static method has no `this`.
+
+1. `new Locker(1234)` stores the pin on the object and moves the shared `lockers` to `1`.
+2. `count` returns only `lockers`. The call `Locker.count()` uses the class name. The print is `1`.
+3. `this` means the object the method was called on. A static method can run before any object exists, so there is no `this`.
+4. `pin` belongs to one locker. A static method does not know which locker you mean. The compiler rejects `this.pin`. When you need the pin, use the object method `open`.
+
+```java EncCallAnswer.java run
+public class EncCallAnswer {
+    static class Locker {
+        private int pin;
+        private static int lockers = 0;
+
+        Locker(int pin) {
+            this.pin = pin;
+            lockers = lockers + 1;
+        }
+
+        static int count() {
+            return lockers;
+        }
+    }
+
+    public static void main(String[] args) {
+        // count belongs to the class, so the call uses the class name
+        Locker locker = new Locker(1234);
+        System.out.println(Locker.count());
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+```
+
+**Edges:** With zero objects, `Locker.count()` returns `0`, still with no `this`. After one object, the result is `1`. A second `new` makes the count `2`, and the call on the class name is still the right call. `locker.count()` compiles, but a reader may think it is one locker's private total. That impression is wrong. A static call through a `null` locker variable can still read the count, because the box is on the class.
 :::
 
 5. Why will changing `static final int MAX_TRIES = 3` to 4 in the middle of the program fail to compile?
 
 :::answer
-Start from `static final int MAX_TRIES = 3`. After `final int fee = 10` inside a method, `fee = 12` does not compile. A parameter can also be final, so the method does not change that argument in the middle. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Changing `static final int MAX_TRIES = 3` to `4` in the middle of the program does not compile, because `final` allows one assignment. After `3`, a second assignment is rejected by the compiler.
+
+1. A `final` variable receives a value once. Here that value is `3`, written at the declaration.
+2. Static means this is the class's constant, not a copy on every locker. Final means no method may turn it into `4`.
+3. `MAX_TRIES = 4` is a compile error. The program never starts. The file below does not assign again. It only prints `3`.
+4. The name `MAX_TRIES` says that `3` is the try limit. A bare `3` does not say that.
+
+```java EncMaxAnswer.java run
+public class EncMaxAnswer {
+    static final int MAX_TRIES = 3;
+
+    public static void main(String[] args) {
+        // final freezes the 3, so a later MAX_TRIES = 4 is rejected at compile time
+        System.out.println(MAX_TRIES);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+```
+
+**Edges:** After a local `final int fee = 10`, `fee = 12` also fails to compile. One read, even if `main` runs once, keeps the value `3`. Two objects that read `MAX_TRIES` both see `3`. `null` does not change this constant. Starting at no value and assigning `3` later works only when the declaration has no value and the assignment happens once, such as a blank final set in a constructor. Here the value is already `3` at the declaration.
 :::
 
 6. Why is `withTax(50)` 59? Where does integer division take the fraction?
 
 :::answer
-Start from `withTax(50)`. In `withTax(100)`, `100 * 18` is 1800, divided by `100` is 18. In `withTax(50)`, `50 * 18` is 900, divided by 100 is 9, and `50 + 9` is 59. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `withTax(50)` is `59` because `50 * 18 / 100` leaves `9` under integer division, and `50 + 9 = 59`. A fraction does not survive inside an `int`.
+
+1. `GST_PERCENT` is `18`, a static final constant. The formula is `amount + (amount * GST_PERCENT) / 100`.
+2. `50 * 18 = 900`. Then `900 / 100`. Both sides are `int`, so the result is `9`, not `9.0`. The leftover fraction is cut off.
+3. `50 + 9 = 59`. That is the print.
+4. On `100`, the same formula does `1800 / 100 = 18`, then `100 + 18 = 118`. On `50`, `900` divides by `100` into a whole `9`. No decimal print appears.
+
+```java EncTaxAnswer.java run
+public class EncTaxAnswer {
+    static final int GST_PERCENT = 18;
+
+    static int withTax(int amount) {
+        return amount + (amount * GST_PERCENT) / 100;
+    }
+
+    public static void main(String[] args) {
+        // 50 * 18 is 900, 900 / 100 drops the fraction and leaves 9, then 50 + 9
+        System.out.println(withTax(50));
+    }
+}
+```
+
+**Expected output**
+
+```output
+59
+```
+
+**Edges:** `withTax(0)` is `0`. In `withTax(1)`, `1 * 18 / 100` is `0`, so the result stays `1` and the tiny tax is dropped. `withTax(100)` is `118`. A negative amount sends this `int` formula the other way, still cutting toward zero. The amount cannot be `null`, because the type is `int`. Two calls with `50` and `50` both return `59`, and the constant `18` does not change between them.
 :::
 
 7. What do a final method and a final class close for a child class?
 
 :::answer
-Start from the sample in the question. A child class cannot override a `final` method. If the locker's `open` were final, no `class Loose extends Locker` could write its own `open` and remove the PIN check. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** A final method blocks a child from writing a new body for that method. A final class blocks `extends`, so no subclass can override anything.
+
+1. `final boolean open(int attempt)` means no child may write a new `open` with the same signature. The pin-check body is locked.
+2. Without `final`, a child could replace `open` and return `true` every time. Final closes that path. The compiler rejects the new `open`.
+3. `final class Locker` means `class Loose extends Locker` does not compile. The class cannot be extended, so there is no chance to override.
+4. In this program `open(1234)` is true and `open(1111)` is false. The body is the one written in the class. No child can replace it.
+
+```java EncLockAnswer.java run
+public class EncLockAnswer {
+    static final class Locker {
+        final boolean open(int attempt) {
+            return attempt == 1234;
+        }
+    }
+
+    public static void main(String[] args) {
+        // final on the method blocks a new body; final on the class blocks a child
+        Locker locker = new Locker();
+        System.out.println(locker.open(1234));
+        System.out.println(locker.open(1111));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+false
+```
+
+**Edges:** A class that is not final can still be extended when only a method is final, and that method cannot be overridden. Inside a final class, marking every method `final` one by one matters less, because a child cannot exist. An abstract method cannot be final, because abstract asks a child for a body and final refuses that body. `open` on a `null` locker crashes. Two objects use the same final `open`, and the body stays one body.
 :::
 
 ## Assignment

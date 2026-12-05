@@ -272,43 +272,298 @@ A system like Paytm's could fill a new wallet in the constructor, with `this.own
 1. Why is a class different from an object? After you write `BankAccount`, when does an account actually get built?
 
 :::answer
-Start from `BankAccount`. Sharing happens when you forget the second `new`. `BankAccount second = first;` does not run a constructor. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** A class is not an object. `BankAccount` is only the plan that there will be an owner and a balance. An account is built when `new BankAccount("Abhishek", 100)` runs.
+
+1. A class is a blueprint. A blueprint is the drawing: which fields exist and what the methods will do. The drawing holds no money.
+2. `new` does three jobs. An object is created on the heap. The constructor sets the fields. The expression returns a reference to that object.
+3. This call sets owner `"Abhishek"` and balance `100`. Before that call, no Abhishek account exists.
+4. `first` stores that reference. The class text was already on disk. The object was built at run time.
+
+```java ClsNewAnswer.java run
+public class ClsNewAnswer {
+    static class BankAccount {
+        String owner;
+        int balance;
+
+        BankAccount(String owner, int balance) {
+            this.owner = owner;
+            this.balance = balance;
+        }
+    }
+
+    public static void main(String[] args) {
+        // the class is only the plan; new is what builds the account
+        BankAccount first = new BankAccount("Abhishek", 100);
+        System.out.println(first.owner);
+        System.out.println(first.balance);
+    }
+}
+```
+
+**Expected output**
+
+```output
+Abhishek
+100
+```
+
+**Edges:** Zero uses of `new` mean no account, only the class code. One `new` builds one account. Two `new` calls build two accounts, even when the owner name is the same. Missing constructor arguments, such as `new BankAccount()`, are rejected at compile time by this two-argument constructor. You can pass a `null` owner. The object is still built, and the name is missing.
 :::
 
 2. Is the variable `first` the object itself, or a reference? What does `new` return?
 
 :::answer
-Start from `first`, `new`. `new BankAccount("Abhishek", 100)` does three jobs. The constructor sets that object's fields. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The variable `first` is not the object itself. It is a reference, the address used to reach the object. `new` returns that address.
+
+1. `new BankAccount("Abhishek", 100)` places the object on the heap. The heap is the memory where objects live.
+2. The result of the expression is not the object's bytes. The result is a reference. `first` stores that reference in its box.
+3. `first.owner` follows the address and reads `"Abhishek"`. `first.balance` reads `100`.
+4. The box is small. The object lives somewhere else. They are not the same thing.
+
+```java ClsRefAnswer.java run
+public class ClsRefAnswer {
+    static class BankAccount {
+        String owner;
+        int balance;
+
+        BankAccount(String owner, int balance) {
+            this.owner = owner;
+            this.balance = balance;
+        }
+    }
+
+    public static void main(String[] args) {
+        // first stores the reference that new returns, not the object bytes themselves
+        BankAccount first = new BankAccount("Abhishek", 100);
+        System.out.println(first.owner);
+        System.out.println(first.balance);
+    }
+}
+```
+
+**Expected output**
+
+```output
+Abhishek
+100
+```
+
+**Edges:** Setting `first` to `null` keeps the variable and cuts the path to the object. `first.owner` then crashes. One object and one reference is the ordinary case. Two variables can hold the same reference, and the object is still one object. An owner of `""` is an object with a blank name, not a `null` reference.
 :::
 
 3. After `BankAccount second = first`, why does a deposit show up under both names?
 
 :::answer
-Start from `BankAccount second = first`. Sharing happens when you forget the second `new`. `BankAccount second = first;` does not run a constructor. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** After `BankAccount second = first`, a deposit shows up under both names because there was no second `new`. Both variables hold a reference to one object.
+
+1. `first` builds an object whose balance is `100`. `second = first` does not run a constructor. It only copies the address.
+2. `first.deposit(40)` does `100 + 40` on that one object. The balance becomes `140`.
+3. `second.balance` does not read a separate box. It reads the same object, so it also shows `140`.
+4. Riya's own account appears only with a second `new`. That did not happen here.
+
+```java ClsAliasAnswer.java run
+public class ClsAliasAnswer {
+    static class BankAccount {
+        int balance;
+
+        BankAccount(int balance) {
+            this.balance = balance;
+        }
+
+        void deposit(int amount) {
+            balance = balance + amount;
+        }
+    }
+
+    public static void main(String[] args) {
+        // second copies the reference, so both names reach one balance
+        BankAccount first = new BankAccount(100);
+        BankAccount second = first;
+        first.deposit(40);
+        System.out.println(first.balance);
+        System.out.println(second.balance);
+    }
+}
+```
+
+**Expected output**
+
+```output
+140
+140
+```
+
+**Edges:** A deposit of `0` makes both names show `100`, and the object is still one. With only one variable and no `second`, the deposit shows up under that single name. Two separate `new` calls keep a `40` deposit off the other balance. If `first` is `null`, then `second = first` is also null, and `deposit` crashes.
 :::
 
 4. Why does `static int balance` mix the money of two accounts?
 
 :::answer
-Start from `static int balance`. In backend work, every request lands on some object. If two objects accidentally share one balance, one customer's money shows up in another customer's account. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `static int balance` mixes the money of two accounts because a static field is one box on the class. Each object does not get its own copy.
+
+1. Static means the value belongs to the class, not to one object.
+2. The first `new BankAccount(100)` writes `100` into that shared box.
+3. The second `new BankAccount(50)` does not open a new box. It overwrites the same box with `50`. Abhishek's `100` is gone.
+4. `first.deposit(40)` turns that box into `50 + 40 = 90`. Both `first.balance` and `second.balance` read `90`.
+
+```java ClsStaticAnswer.java run
+public class ClsStaticAnswer {
+    static class BankAccount {
+        static int balance;
+
+        BankAccount(int opening) {
+            balance = opening;
+        }
+
+        void deposit(int amount) {
+            balance = balance + amount;
+        }
+    }
+
+    public static void main(String[] args) {
+        // one static box is shared, so Riya's 50 replaces Abhishek's 100
+        BankAccount first = new BankAccount(100);
+        BankAccount second = new BankAccount(50);
+        first.deposit(40);
+        System.out.println(first.balance);
+        System.out.println(second.balance);
+    }
+}
+```
+
+**Expected output**
+
+```output
+90
+90
+```
+
+**Edges:** With only `new BankAccount(100)`, a deposit of `40` leaves the balance at `140`, because there is no second account to mix. A second `new` wipes the first opening balance even before any deposit. If the box starts at `0` and the two deposits are `100` and `50`, both names show `150`. A `null` reference does not erase this static box. The box stays on the class.
 :::
 
 5. If `void` is written in front of a constructor, why does `new` refuse to call it?
 
 :::answer
-Start from `void`, `new`. A constructor's name matches the class name. `BankAccount(String owner, int balance)` is a constructor. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Writing `void` in front of a constructor turns it into an ordinary method. `new` does not call that method, so the fields stay at their defaults: owner `null`, balance `0`.
+
+1. A real constructor has the class name and no return type in front of it.
+2. `void BankAccount(String owner, int balance)` is a method because of the return type `void`. `new` does not search methods as if they were constructors.
+3. With no real constructor in the class, Java supplies an empty one. `new BankAccount()` runs that empty constructor and does not set the fields.
+4. The default for a `String` field is `null`. The default for an `int` field is `0`. The print is `null` and `0`. An object was built, and the arguments you had in mind were never applied.
+
+```java ClsCtorAnswer.java run
+public class ClsCtorAnswer {
+    static class BankAccount {
+        String owner;
+        int balance;
+
+        void BankAccount(String owner, int balance) {
+            this.owner = owner;
+            this.balance = balance;
+        }
+    }
+
+    public static void main(String[] args) {
+        // the void line is an ordinary method, so new skips it
+        BankAccount first = new BankAccount();
+        System.out.println(first.owner);
+        System.out.println(first.balance);
+    }
+}
+```
+
+**Expected output**
+
+```output
+null
+0
+```
+
+**Edges:** Calling the `void` method yourself, `first.BankAccount("Abhishek", 100)`, can set the fields. `new` does not make that call. A file can hold one real constructor and one `void` method with the same name. `new` calls the real one. A zero-argument `new` fails to compile once you have written a real constructor that requires parameters and you have not written an empty one.
 :::
 
 6. In `this.owner = owner`, why are the left side and the right side different?
 
 :::answer
-Start from `this.owner = owner`. The fields in this chapter are package-visible. `private` is not written in front of them. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** In `this.owner = owner`, the left side is the object's field and the right side is the constructor parameter. The name is the same. The two sides are different things.
+
+1. The parameter `owner` is the String the call passed in, here `"Abhishek"`.
+2. The field `owner` is the box inside the object. A bare `owner`, with no `this`, means the parameter, not the field.
+3. `this` is the current object. `this.owner` is clearly the field. The assignment stores the parameter's value into the field.
+4. `owner = owner` gives the parameter its own value and leaves the field `null`. `this` is what blocks that mistake.
+
+```java ClsThisAnswer.java run
+public class ClsThisAnswer {
+    static class BankAccount {
+        String owner;
+
+        BankAccount(String owner) {
+            // left side is the field on this object; right side is the parameter
+            this.owner = owner;
+        }
+    }
+
+    public static void main(String[] args) {
+        BankAccount first = new BankAccount("Abhishek");
+        System.out.println(first.owner);
+    }
+}
+```
+
+**Expected output**
+
+```output
+Abhishek
+```
+
+**Edges:** A `null` argument stores `null` in the field, and the assignment still targets the field. An argument of `""` stores a blank string, not `null`. Two objects mean two constructor calls, and each call has its own `this`. If the parameter is named `ownerName`, the field can be set without `this`, because the names no longer clash.
 :::
 
 7. During `first.deposit(40)`, which object is `this`?
 
 :::answer
-Start from `first.deposit(40)`, `this`. `main` is `static`, so it has no `this` account of its own. It builds accounts and calls methods on them. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** During `first.deposit(40)`, `this` is the object that `first` points at. Abhishek's balance becomes `100 + 40 = 140`. Riya's `50` does not change.
+
+1. `first` is on the left of the dot. During a method call, `this` means that object.
+2. The body runs `this.balance = this.balance + amount`. `amount` is `40`. `100 + 40` is `140`.
+3. `second` is a different object, opened at `50`. This call's `this` does not point there, so `50` stays.
+4. There is one body and there are two objects. `this` changes on every call. `second.deposit(10)` would make `this` Riya's object.
+
+```java ClsDepAnswer.java run
+public class ClsDepAnswer {
+    static class BankAccount {
+        String owner;
+        int balance;
+
+        BankAccount(String owner, int balance) {
+            this.owner = owner;
+            this.balance = balance;
+        }
+
+        void deposit(int amount) {
+            // this is the object before the dot, so only that balance changes
+            this.balance = this.balance + amount;
+        }
+    }
+
+    public static void main(String[] args) {
+        BankAccount first = new BankAccount("Abhishek", 100);
+        BankAccount second = new BankAccount("Riya", 50);
+        first.deposit(40);
+        System.out.println(first.balance);
+        System.out.println(second.balance);
+    }
+}
+```
+
+**Expected output**
+
+```output
+140
+50
+```
+
+**Edges:** On `deposit(0)`, `this` is still the object `first` points at, and the balance stays `100`. With only one account, `this` is that single object. If `first` is `null`, the crash happens at the dot, and `this` is never established. Two calls to `first.deposit(40)` take that same object to `180`. The other object stays at `50`.
 :::
 
 ## Assignment

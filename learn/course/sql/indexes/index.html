@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 8 of 15</p>
       <p class="lede">B-tree, CREATE INDEX, leftmost prefix, aur kab EXPLAIN scan dikhata hai.</p>
       <ul class="meta">
-        <li>19 min read</li>
+        <li>24 min read</li>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=index">index</a> <a class="tag" href="../../../search/?tag=explain">explain</a> <a class="tag" href="../../../search/?tag=like">like</a> <a class="tag" href="../../../search/?tag=btree">btree</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-a-sorted-roadside-index">1. A sorted roadside index</a><ol><li><a href="#hi-11-the-board-not-a-theorem">1.1 The board, not a theorem</a></li><li><a href="#hi-12-create-index-and-the-primary-key">1.2 CREATE INDEX and the primary key</a></li></ol></li><li><a href="#hi-2-composite-index-and-the-leftmost-prefix">2. Composite index and the leftmost prefix</a><ol><li><a href="#hi-21-what-the-left-column-can-open">2.1 What the left column can open</a></li><li><a href="#hi-22-six-plans-one-table">2.2 Six plans, one table</a></li></ol></li><li><a href="#hi-3-when-an-index-is-not-used">3. When an index is not used</a><ol><li><a href="#hi-31-a-function-and-a-leading-wildcard">3.1 A function and a leading wildcard</a></li><li><a href="#hi-32-default-like-still-scans-a">3.2 Default LIKE still scans A%</a></li></ol></li><li><a href="#hi-4-selectivity-and-the-cost-of-writes">4. Selectivity and the cost of writes</a><ol><li><a href="#hi-41-almost-every-row-is-a-hit">4.1 Almost every row is a hit</a></li><li><a href="#hi-42-every-write-touches-the-index">4.2 Every write touches the index</a></li></ol></li><li><a href="#hi-5-many-queries-beside-one-lookup">5. Many queries beside one lookup</a><ol><li><a href="#hi-51-what-the-drawing-shows">5.1 What the drawing shows</a></li><li><a href="#hi-52-where-the-next-chapters-go">5.2 Where the next chapters go</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -263,17 +263,98 @@ scan</code></pre></figure>
 <ul><li><strong>1. A sorted roadside index.</strong> B-tree (balanced tree) ka naam darawna lagta hai.</li><li><strong>2. Composite index and the leftmost prefix.</strong> <img src="../../../assets/linkedin/n-plus-one-indexing.png" alt="Left column index se kai round trips kam"></li><li><strong>3. When an index is not used.</strong> <code>UPPER(name) = 'ASHA'</code> column ko pehle badal kar compare karta hai.</li><li><strong>4. Selectivity and the cost of writes.</strong> Selectivity ka matlab hai filter kitni rows chhodta hai.</li><li><strong>5. Many queries beside one lookup.</strong> Neeche wali drawing ek lesson ki drawing hai.</li><li>left column search karta hai. Function aur leading <code>%</code> scan karte hain. Default <code>LIKE 'A%'</code> bhi scan hai jab tak case-sensitive like on na ho. Chhoti table ka <code>SEARCH</code> yeh proof nahi ki planner ne index chhod diya.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Primary key index kyun hai, jab <code>CREATE INDEX</code> alag se id pe nahi likha?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>CREATE INDEX</code> se shuru karo. <code>id INT PRIMARY KEY</code> likhte hi id pe ek unique index ban jaata hai. Isliye id ke liye doosra <code>CREATE INDEX</code> likhne ki zaroorat nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Primary key khud index hai. <code>CREATE INDEX</code> id pe alag se nahi likha, phir bhi <code>pragma_index_list</code> naam <code>sqlite_autoindex_t_1</code> aur origin <code>pk</code> dikhata hai.</p>
+<ol><li>Primary key woh column hai jo har row ko alag pehchanta hai. Dohra id reject hota hai. Engine is pehchaan ko tez rakhne ke liye side structure banata hai.</li><li>Index woh extra structure hai jo column ki value se row tak jump karata hai, poori table padhe bina. Primary key ka index aapke <code>CREATE INDEX</code> se nahi banta. SQLite use <code>sqlite_autoindex_...</code> naam se khud banata hai.</li><li><code>origin</code> ki value <code>pk</code> hai. Iska matlab hai yeh index primary key ki wajah se hai, kisi aur column ki wajah se nahi.</li><li><code>city</code> pe abhi koi auto index nahi. City se dhoondhna ho to alag <code>CREATE INDEX</code> chahiye.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (
+  id INT PRIMARY KEY,
+  city TEXT
+);
+SELECT name, origin FROM pragma_index_list('t');</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name|origin
+sqlite_autoindex_t_1|pk</code></pre></figure>
+<p><strong>Edges:</strong> Khali table pe bhi yeh index dikhta hai, kyunki shape se banta hai, rows se nahi. <code>UNIQUE</code> column pe bhi auto index ban sakta hai, origin <code>u</code> hota hai. Bina primary key ke table pe <code>pk</code> wali line nahi aati. Do columns ki primary key ek hi auto index banati hai, do alag nahi.</p></div></details>
 <ol start="2"><li><code>idx_city_score</code> pe city akeli search kyun hai aur score akela scan kyun hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>idx_city_score</code> se shuru karo. Pehla plan <code>SEARCH t USING INDEX idx_city_score (city=?)</code> hai. Dono columns left se lage hain, isliye dono search mein aate hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>idx_city_score</code> pe city akeli search hai, kyunki city index ka baaya column hai. Score akela scan hai, kyunki score baayein se shuru nahi hota.</p>
+<ol><li>Index <code>(city, score)</code> pe hai. Index woh structure hai jo left column se jump karta hai. Baaya, ya leftmost, column <code>city</code> hai.</li><li><code>city = 'Delhi'</code> us prefix se shuru hota hai. Plan <code>SEARCH t USING INDEX idx_city_score (city=?)</code> hai.</li><li><code>city = 'Delhi' AND score = 90</code> dono columns usi order mein deta hai. Plan search rehta hai, aur detail mein <code>city=? AND score=?</code> aata hai.</li><li><code>score = 90</code> city ko chhod kar beech ke column pe jaata hai. Left prefix nahi mila, isliye plan <code>SCAN t</code> hai. Poori table padhi jaati hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, city TEXT, name TEXT, score INT);
+INSERT INTO t VALUES (1, 'Delhi', 'Asha', 90), (2, 'Pune', 'Rahul', 70);
+CREATE INDEX idx_city_score ON t(city, score);
+EXPLAIN QUERY PLAN SELECT * FROM t WHERE city = 'Delhi';
+EXPLAIN QUERY PLAN SELECT * FROM t WHERE city = 'Delhi' AND score = 90;
+EXPLAIN QUERY PLAN SELECT * FROM t WHERE score = 90;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
+SEARCH t USING INDEX idx_city_score (city=?)
+
+plan
+SEARCH t USING INDEX idx_city_score (city=? AND score=?)
+
+plan
+SCAN t</code></pre></figure>
+<p><strong>Edges:</strong> Khali table pe bhi yahi plans rehte hain. Plan rows ki ginnti nahi batata. <code>score = 90 AND city = 'Delhi'</code> likhne ka order ulta ho to bhi search ban sakta hai, kyunki dono values maujood hain. Sirf score pe alag index ho to woh query search ban jaati hai. NULL city index mein ho sakti hai, lekin <code>= 'Delhi'</code> use nahi chunta.</p></div></details>
 <ol start="3"><li>Case-sensitive <code>LIKE 'A%'</code> ka plan range kyun dikhta hai, aur <code>LIKE '%ha'</code> scan kyun hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>LIKE 'A%'</code>, <code>LIKE '%ha'</code> se shuru karo. Iska matlab pehle kuch bhi ho sakta hai, khali bhi, ya lamba bhi. Case-sensitive like on ho to engine isse range bana deti hai, isliye plan `SEARCH t USING INDEX idx_name (name&gt;? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Case-sensitive <code>LIKE 'A%'</code> range search hai: <code>name&gt;? AND name&lt;?</code>. <code>LIKE '%ha'</code> scan hai, kyunki leading <code>%</code> kisi prefix se jump nahi karne deta.</p>
+<ol><li><code>PRAGMA case_sensitive_like = ON</code> <code>LIKE</code> ko ASCII pe case-blind nahi rehne deta. Index tab sorted text ki range bana sakta hai.</li><li><code>A%</code> ka matlab hai naam <code>A</code> se shuru ho. Leading wildcard nahi hai. Plan <code>SEARCH t USING INDEX idx_name (name&gt;? AND name&lt;?)</code> hai.</li><li><code>%ha</code> ke aage <code>%</code> hai. Yeh leading wildcard hai. Engine ko har naam padhna padta hai, isliye <code>SCAN t</code>.</li><li>Rows mein <code>As%</code> jaisa prefix Asha ko chunta hai. <code>%ha</code> Asha aur Neha ko chunta hai, kyunki dono <code>ha</code> pe khatam hote hain. Plan alag hai, result alag sawal hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, city TEXT, name TEXT);
+INSERT INTO t VALUES (1, 'Delhi', 'Asha'), (2, 'Delhi', 'Neha'), (3, 'Pune', 'Rahul');
+CREATE INDEX idx_name ON t(name);
+PRAGMA case_sensitive_like = ON;
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE name LIKE 'A%';
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE name LIKE '%ha';
+SELECT id, name FROM t WHERE name LIKE 'A%' ORDER BY id;
+SELECT id, name FROM t WHERE name LIKE '%ha' ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
+SEARCH t USING INDEX idx_name (name&gt;? AND name&lt;?)
+
+plan
+SCAN t
+
+id|name
+1|Asha
+
+id|name
+1|Asha
+2|Neha</code></pre></figure>
+<p><strong>Edges:</strong> Khali table pe plans wahi rehte hain aur dono selects sirf header dete hain. <code>LIKE 'a%'</code> case-sensitive mode mein Asha ko nahi chunta, kyunki <code>a</code> aur <code>A</code> alag hain. NULL naam kisi pattern se match nahi hota. Beech ka wildcard, <code>A%a</code>, prefix se shuru ho to range ban sakta hai, shuru ka <code>%</code> use scan pe le jaata hai.</p></div></details>
 <ol start="4"><li><code>UPPER(name) = 'ASHA'</code> scan kyun hai jab <code>idx_name</code> maujood hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>UPPER(name) = 'ASHA'</code>, <code>idx_name</code> se shuru karo. static String kind(Connection c, String sql) throws Exception { try (PreparedStatement ps = c.prepareStatement(&quot;EXPLAIN &quot; + sql); ResultSet rs = ps.executeQuery()) { StringBuilder plan = new StringBuilder(); while (rs.next()) plan.append(rs.getString(1)).append('\n'); return plan.indexOf(&quot;tableScan&quot;) &gt;= 0 ? &quot;scan&quot; : &quot;search&quot;; } } public static void main(String[] args) throws Exception { // H2 EXPLAIN: an index comment is search, tableScan is scan try (Connection c = open(); Statement st = c.createStatement()) { st.execute(&quot;CREATE TABLE t (id INT PRIMARY KEY, city VARCHAR(20), score INT, name VARCHAR(20))&quot;); st.execute(&quot;CREATE INDEX idx_city_score ON t(city, score)&quot;); st.execute(&quot;CREATE INDEX idx_name ON t(name)&quot;); st.execute(&quot;INSERT INTO t VALUES (1,'Delhi',90,'Asha'),(2,'Pune',10,'Neha')&quot;); String[] queries = { &quot;SELECT * FROM t WHERE city = 'Delhi'&quot;, &quot;SELECT * FROM t WHERE city = 'Delhi' AND score = 90&quot;, &quot;SELECT * FROM t WHERE score = 90&quot;, &quot;SELECT * FROM t WHERE name LIKE 'A%'&quot;, &quot;SELECT * FROM t WHERE name LIKE '%ha'&quot;, &quot;SELECT * FROM t WHERE UPPER(name) = 'ASHA'&quot; }; for (String sql : queries) System.out.println(kind(c, sql)); } } Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>UPPER(name) = 'ASHA'</code> scan hai, chahe <code>idx_name</code> maujood ho, kyunki index <code>Asha</code> store karta hai aur query <code>ASHA</code> dhoondhti hai. Function column ko dhak deta hai.</p>
+<ol><li><code>idx_name</code> naam ki asli spelling pe bana hai. Index woh structure hai jo stored value se jump karta hai.</li><li><code>UPPER(name)</code> pehle har naam ko badal kar bada karta hai, phir barabar dekhta hai. Index ke paas <code>ASHA</code> naam ki entry nahi, <code>Asha</code> hai.</li><li>Engine har row pe function chalaata hai. Plan <code>SCAN t</code> hai. Index use nahi hota.</li><li>Seedha <code>name = 'Asha'</code> index use kar sakta hai. Function ko column se hatao, value ko function mein daalo, jaise stored value pehle se upper ho.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, name TEXT);
+INSERT INTO t VALUES (1, 'Asha'), (2, 'Rahul');
+CREATE INDEX idx_name ON t(name);
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE UPPER(name) = 'ASHA';
+SELECT id FROM t WHERE UPPER(name) = 'ASHA';</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
+SCAN t
+
+id
+1</code></pre></figure>
+<p><strong>Edges:</strong> Khali table pe plan phir bhi scan hai aur select sirf header deta hai. Naam pehle se <code>ASHA</code> store ho to <code>UPPER</code> phir bhi scan karta hai, result mein woh row aa jaati hai. <code>name = 'ASHA'</code> is sample mein koi row nahi deta, kyunki stored text <code>Asha</code> hai. NULL pe <code>UPPER</code> NULL hai, aur <code>= 'ASHA'</code> use nahi chunta.</p></div></details>
 <ol start="5"><li>Default <code>LIKE 'A%'</code> ek row ki table pe bhi scan kyun hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>LIKE 'A%'</code> se shuru karo. SQLite ka default <code>LIKE</code> ASCII letters ka case ignore karta hai. <code>A%</code> aur <code>a%</code> dono Asha ko maan sakte hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Default <code>LIKE 'A%'</code> ek row ki table pe bhi <code>SCAN t</code> hai. Case-blind <code>LIKE</code> index ki seedhi range nahi banaata, isliye chhoti table bhi search ka bahana nahi.</p>
+<ol><li>Table mein sirf Asha hai aur <code>idx_name</code> maujood hai. Index hai, plan search nahi.</li><li>Default SQLite <code>LIKE</code> ASCII letters ka case nahi dekhta. <code>A</code> aur <code>a</code> dono match ho sakte hain. Sorted index ki ek range <code>A</code> se <code>B</code> tak yeh wada nahi kar paati.</li><li>Plan <code>SCAN t</code> hai. Ek hi row hai, phir bhi planner scan likhta hai.</li><li><code>PRAGMA case_sensitive_like = ON</code> ke baad yahi prefix search ban sakta hai. Setting alag, plan alag. Default setting yahi scan hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, name TEXT);
+INSERT INTO t VALUES (1, 'Asha');
+CREATE INDEX idx_name ON t(name);
+EXPLAIN QUERY PLAN SELECT * FROM t WHERE name LIKE 'A%';</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
+SCAN t</code></pre></figure>
+<p><strong>Edges:</strong> Zero rows pe bhi default plan scan rehta hai. <code>name = 'Asha'</code> isi index pe search ho sakta hai, kyunki barabar case-blind nahi. Leading <code>%</code> case-sensitive mode mein bhi scan rehta hai. NULL naam is <code>LIKE</code> se match nahi hota, scan phir bhi poori table dekhta hai.</p></div></details>
 <ol start="6"><li>Chhoti table ka <code>SEARCH</code> selectivity wale skip ko kyun prove nahi karta, aur N+1 drawing index se extra queries kyun nahi mitati?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>SEARCH</code> se shuru karo. Board B-tree ko kaise batata hai, aur primary key pehle se index kyun hai? Composite index ka left column akela search kyun karta hai, aur score akela scan kyun rehta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Do rows pe <code>city = 'Delhi'</code> ka plan <code>SEARCH</code> hai. Yeh selectivity wala skip prove nahi karta, kyunki chhoti table pe planner index chhodne ka scene dikhata hi nahi. N+1 drawing ki extra queries index se nahi mit-ti.</p>
+<ol><li>Selectivity ka matlab hai filter kitni rows chhodta hai. Lagbhag har row match kare to index se jump ke baad bhi lagbhag poori table padhni padti hai. Planner tab scan chun sakta hai. Yeh &quot;ho sakta hai&quot; hai, chhoti table ka wada nahi.</li><li>Is table mein do rows hain, ek Delhi. Plan <code>SEARCH t USING INDEX idx_city</code> hai. Isko mat padho jaise planner ne wide match ke liye index chhoda ho. Scene hi nahi chala.</li><li>Score akela issi table pe scan ho sakta hai, lekin wajah left prefix hai, selectivity nahi.</li><li>N+1 ka matlab hai pehli query parents laaye, phir loop har parent ki alag query bheje. Index ek lookup ko seek bana sakta hai. Woh extra queries ki ginnti nahi mitaata. Drawing ke dono masle alag hain.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, city TEXT, score INT);
+INSERT INTO t VALUES (1, 'Delhi', 90), (2, 'Pune', 70);
+CREATE INDEX idx_city ON t(city);
+EXPLAIN QUERY PLAN SELECT * FROM t WHERE city = 'Delhi';</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
+SEARCH t USING INDEX idx_city (city=?)</code></pre></figure>
+<p><strong>Edges:</strong> Khali table pe bhi search likha ho sakta hai. Ek hi city ki sau rows pe planner scan chun sakta hai, aur yeh do-row plan us faisle ka saboot nahi. Index har <code>INSERT</code> pe update hota hai, chahe koi query use na kare. Loop ki ginnti <code>EXPLAIN</code> mein dikhti hi nahi. <code>EXPLAIN</code> ek statement ka plan hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>PlanWords.java</code> likho. Do lines print karo. Pehli line <code>search</code> ho, jo city lookup ke plan jaisi hai. Doosri line <code>scan</code> ho, jo score-only lookup ke plan jaisi hai. Public class aur file ka naam same rakho. Input mat padho. Upar wale chhe plans se milao, phir default like wala scan alag se yaad rakho.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>search
@@ -297,7 +378,7 @@ scan</code></pre></figure>
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 8 of 15</p>
       <p class="lede">B-trees, CREATE INDEX, the leftmost prefix, and when EXPLAIN shows a scan.</p>
       <ul class="meta">
-        <li>19 min read</li>
+        <li>24 min read</li>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=index">index</a> <a class="tag" href="../../../search/?tag=explain">explain</a> <a class="tag" href="../../../search/?tag=like">like</a> <a class="tag" href="../../../search/?tag=btree">btree</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-a-sorted-roadside-index">1. A sorted roadside index</a><ol><li><a href="#en-11-the-board-not-a-theorem">1.1 The board, not a theorem</a></li><li><a href="#en-12-create-index-and-the-primary-key">1.2 CREATE INDEX and the primary key</a></li></ol></li><li><a href="#en-2-composite-index-and-the-leftmost-prefix">2. Composite index and the leftmost prefix</a><ol><li><a href="#en-21-what-the-left-column-can-open">2.1 What the left column can open</a></li><li><a href="#en-22-six-plans-one-table">2.2 Six plans, one table</a></li></ol></li><li><a href="#en-3-when-an-index-is-not-used">3. When an index is not used</a><ol><li><a href="#en-31-a-function-and-a-leading-wildcard">3.1 A function and a leading wildcard</a></li><li><a href="#en-32-default-like-still-scans-a">3.2 Default LIKE still scans A%</a></li></ol></li><li><a href="#en-4-selectivity-and-the-cost-of-writes">4. Selectivity and the cost of writes</a><ol><li><a href="#en-41-almost-every-row-is-a-hit">4.1 Almost every row is a hit</a></li><li><a href="#en-42-every-write-touches-the-index">4.2 Every write touches the index</a></li></ol></li><li><a href="#en-5-many-queries-beside-one-lookup">5. Many queries beside one lookup</a><ol><li><a href="#en-51-what-the-drawing-shows">5.1 What the drawing shows</a></li><li><a href="#en-52-where-the-next-chapters-go">5.2 Where the next chapters go</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -489,17 +570,98 @@ scan</code></pre></figure>
 <ul><li><strong>1. A sorted roadside index.</strong> The name B-tree (balanced tree) sounds heavy.</li><li><strong>2. Composite index and the leftmost prefix.</strong> <img src="../../../assets/linkedin/n-plus-one-indexing.png" alt="A left-column index instead of many round trips"></li><li><strong>3. When an index is not used.</strong> An index walks the stored value in sorted order.</li><li><strong>4. Selectivity and the cost of writes.</strong> Selectivity means how many rows a filter lets through.</li><li><strong>5. Many queries beside one lookup.</strong> It is not a private trace from a company.</li><li>the left column can search. A function and a leading <code>%</code> scan. Default <code>LIKE 'A%'</code> also scans until case-sensitive like is on. <code>SEARCH</code> on a tiny table is not proof that the planner skipped an index.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>Why is the primary key an index even though no separate <code>CREATE INDEX</code> was written on id?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>CREATE INDEX</code>. Writing <code>id INT PRIMARY KEY</code> already builds a unique index on id. A second <code>CREATE INDEX</code> on id is not required. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The primary key is already an index. <code>CREATE INDEX</code> was never written on id, and <code>pragma_index_list</code> still shows the name <code>sqlite_autoindex_t_1</code> with origin <code>pk</code>.</p>
+<ol><li>A primary key is the column that identifies every row. A repeated id is rejected. The engine builds a side structure so that identity stays fast.</li><li>An index is an extra structure that jumps from a column value to a row without reading the whole table. The primary-key index is not created by your <code>CREATE INDEX</code>. SQLite creates it under a <code>sqlite_autoindex_...</code> name.</li><li>The <code>origin</code> value is <code>pk</code>. That means this index exists because of the primary key, not because of some other column.</li><li><code>city</code> has no automatic index yet. A search by city needs its own <code>CREATE INDEX</code>.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (
+  id INT PRIMARY KEY,
+  city TEXT
+);
+SELECT name, origin FROM pragma_index_list('t');</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name|origin
+sqlite_autoindex_t_1|pk</code></pre></figure>
+<p><strong>Edges:</strong> An empty table still shows this index, because it comes from the shape, not from the rows. A <code>UNIQUE</code> column can also get an automatic index, with origin <code>u</code>. A table with no primary key has no <code>pk</code> line. A two-column primary key creates one automatic index, not two.</p></div></details>
 <ol start="2"><li>On <code>idx_city_score</code>, why is city alone a search and score alone a scan?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>idx_city_score</code>. The first plan is <code>SEARCH t USING INDEX idx_city_score (city=?)</code>. Both columns sit from the left, so both take part in the search. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> On <code>idx_city_score</code>, city alone is a search because city is the left column of the index. Score alone is a scan because score does not start from the left.</p>
+<ol><li>The index is on <code>(city, score)</code>. An index is a structure that jumps from its left column. The leftmost column is <code>city</code>.</li><li><code>city = 'Delhi'</code> starts with that prefix. The plan is <code>SEARCH t USING INDEX idx_city_score (city=?)</code>.</li><li><code>city = 'Delhi' AND score = 90</code> supplies both columns in that order. The plan stays a search, and the detail says <code>city=? AND score=?</code>.</li><li><code>score = 90</code> skips city and asks for the later column. The left prefix is missing, so the plan is <code>SCAN t</code>. The whole table is read.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, city TEXT, name TEXT, score INT);
+INSERT INTO t VALUES (1, 'Delhi', 'Asha', 90), (2, 'Pune', 'Rahul', 70);
+CREATE INDEX idx_city_score ON t(city, score);
+EXPLAIN QUERY PLAN SELECT * FROM t WHERE city = 'Delhi';
+EXPLAIN QUERY PLAN SELECT * FROM t WHERE city = 'Delhi' AND score = 90;
+EXPLAIN QUERY PLAN SELECT * FROM t WHERE score = 90;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
+SEARCH t USING INDEX idx_city_score (city=?)
+
+plan
+SEARCH t USING INDEX idx_city_score (city=? AND score=?)
+
+plan
+SCAN t</code></pre></figure>
+<p><strong>Edges:</strong> An empty table keeps these same plans. A plan does not report how many rows came back. <code>score = 90 AND city = 'Delhi'</code>, written in the other order, can still be a search because both values are present. A separate index on score alone would turn that query into a search. A NULL city can sit in the index, and <code>= 'Delhi'</code> does not select it.</p></div></details>
 <ol start="3"><li>Why does case-sensitive <code>LIKE 'A%'</code> show a range, and why does <code>LIKE '%ha'</code> scan?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>LIKE 'A%'</code>, <code>LIKE '%ha'</code>. The first plan is <code>SEARCH t USING INDEX idx_city_score (city=?)</code>. Both columns sit from the left, so both take part in the search. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Case-sensitive <code>LIKE 'A%'</code> is a range search: <code>name&gt;? AND name&lt;?</code>. <code>LIKE '%ha'</code> is a scan, because a leading <code>%</code> does not give a prefix to jump to.</p>
+<ol><li><code>PRAGMA case_sensitive_like = ON</code> stops <code>LIKE</code> from ignoring ASCII case. The index can then build a range on sorted text.</li><li><code>A%</code> means the name starts with <code>A</code>. There is no leading wildcard. The plan is <code>SEARCH t USING INDEX idx_name (name&gt;? AND name&lt;?)</code>.</li><li><code>%ha</code> starts with <code>%</code>. That is a leading wildcard. The engine has to read every name, so the plan is <code>SCAN t</code>.</li><li>A prefix such as <code>As%</code> selects Asha in these rows. <code>%ha</code> selects Asha and Neha, because both end in <code>ha</code>. The plan and the result are different questions.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, city TEXT, name TEXT);
+INSERT INTO t VALUES (1, 'Delhi', 'Asha'), (2, 'Delhi', 'Neha'), (3, 'Pune', 'Rahul');
+CREATE INDEX idx_name ON t(name);
+PRAGMA case_sensitive_like = ON;
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE name LIKE 'A%';
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE name LIKE '%ha';
+SELECT id, name FROM t WHERE name LIKE 'A%' ORDER BY id;
+SELECT id, name FROM t WHERE name LIKE '%ha' ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
+SEARCH t USING INDEX idx_name (name&gt;? AND name&lt;?)
+
+plan
+SCAN t
+
+id|name
+1|Asha
+
+id|name
+1|Asha
+2|Neha</code></pre></figure>
+<p><strong>Edges:</strong> An empty table keeps the same plans, and both selects print only a header. <code>LIKE 'a%'</code> in case-sensitive mode does not select Asha, because <code>a</code> and <code>A</code> differ. A NULL name matches no pattern. A wildcard in the middle, <code>A%a</code>, can still be a range when it starts with a prefix. A <code>%</code> at the front sends it to a scan.</p></div></details>
 <ol start="4"><li>Why does <code>UPPER(name) = 'ASHA'</code> scan when <code>idx_name</code> exists?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>UPPER(name) = 'ASHA'</code>, <code>idx_name</code>. SQLite's default <code>LIKE</code> ignores the case of ASCII letters. The order inside the index does not ignore case. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>UPPER(name) = 'ASHA'</code> is a scan even though <code>idx_name</code> exists, because the index stores <code>Asha</code> and the query looks for <code>ASHA</code>. The function hides the column.</p>
+<ol><li><code>idx_name</code> is built on the real spelling of the name. An index is a structure that jumps from the stored value.</li><li><code>UPPER(name)</code> changes every name to upper case first, then compares. The index has no entry named <code>ASHA</code>. It has <code>Asha</code>.</li><li>The engine runs the function on every row. The plan is <code>SCAN t</code>. The index is not used.</li><li>A bare <code>name = 'Asha'</code> can use the index. Take the function off the column and put it on the value, or store the upper-case text in the first place.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, name TEXT);
+INSERT INTO t VALUES (1, 'Asha'), (2, 'Rahul');
+CREATE INDEX idx_name ON t(name);
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE UPPER(name) = 'ASHA';
+SELECT id FROM t WHERE UPPER(name) = 'ASHA';</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
+SCAN t
+
+id
+1</code></pre></figure>
+<p><strong>Edges:</strong> An empty table still plans a scan, and the select prints only a header. A name already stored as <code>ASHA</code> is still reached by a scan under <code>UPPER</code>, and that row does appear in the result. <code>name = 'ASHA'</code> returns no row in this sample, because the stored text is <code>Asha</code>. <code>UPPER</code> of NULL is NULL, and <code>= 'ASHA'</code> does not select it.</p></div></details>
 <ol start="5"><li>Why does default <code>LIKE 'A%'</code> scan even on a one-row table?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>LIKE 'A%'</code>. SQLite's default <code>LIKE</code> ignores the case of ASCII letters. The order inside the index does not ignore case. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Default <code>LIKE 'A%'</code> is <code>SCAN t</code> even on a one-row table. A case-blind <code>LIKE</code> does not build a straight index range, so a tiny table is not an excuse for a search.</p>
+<ol><li>The table holds only Asha, and <code>idx_name</code> exists. The index is there. The plan is not a search.</li><li>Default SQLite <code>LIKE</code> ignores the case of ASCII letters. Both <code>A</code> and <code>a</code> can match. One range in a sorted index, from <code>A</code> up to <code>B</code>, cannot make that promise.</li><li>The plan is <code>SCAN t</code>. There is a single row, and the planner still writes a scan.</li><li>After <code>PRAGMA case_sensitive_like = ON</code>, this same prefix can become a search. The setting changed, so the plan can change. The default setting is this scan.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, name TEXT);
+INSERT INTO t VALUES (1, 'Asha');
+CREATE INDEX idx_name ON t(name);
+EXPLAIN QUERY PLAN SELECT * FROM t WHERE name LIKE 'A%';</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
+SCAN t</code></pre></figure>
+<p><strong>Edges:</strong> Zero rows still leave the default plan as a scan. <code>name = 'Asha'</code> can be a search on this same index, because equality is not case-blind. A leading <code>%</code> stays a scan even in case-sensitive mode. A NULL name does not match this <code>LIKE</code>, and the scan still looks at the whole table.</p></div></details>
 <ol start="6"><li>Why does <code>SEARCH</code> on a tiny table fail to prove a selectivity skip, and why does the N+1 drawing not remove extra queries with an index?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>SEARCH</code>. How does the board explain a B-tree, and why is a primary key already an index? Why can the left column of a composite index search on its own, while score alone stays a scan? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> On two rows, <code>city = 'Delhi'</code> plans <code>SEARCH</code>. That does not prove the selectivity skip, because this small table never shows the planner dropping an index. The extra queries in the N+1 drawing are not removed by an index.</p>
+<ol><li>Selectivity means how many rows a filter leaves behind. When almost every row matches, a jump through the index still has to read almost the whole table. The planner may then choose a scan. That is a maybe, not a promise from a tiny table.</li><li>This table has two rows, one of them Delhi. The plan is <code>SEARCH t USING INDEX idx_city</code>. Do not read it as the planner skipping the index for a wide match. That scene did not run.</li><li>Score alone can be a scan on this same table, and the reason is the left prefix, not selectivity.</li><li>N+1 means the first query loads the parents and the loop then sends one more query per parent. An index can turn one lookup into a seek. It does not erase the count of extra queries. The drawing's two problems are separate.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, city TEXT, score INT);
+INSERT INTO t VALUES (1, 'Delhi', 90), (2, 'Pune', 70);
+CREATE INDEX idx_city ON t(city);
+EXPLAIN QUERY PLAN SELECT * FROM t WHERE city = 'Delhi';</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
+SEARCH t USING INDEX idx_city (city=?)</code></pre></figure>
+<p><strong>Edges:</strong> An empty table can still say search. A hundred rows of one city may make the planner pick a scan, and this two-row plan is not proof of that choice. An index is updated on every <code>INSERT</code>, even when no query uses it. The loop's count never appears in <code>EXPLAIN</code>. <code>EXPLAIN</code> is the plan of one statement.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>PlanWords.java</code>. Print two lines. The first line is <code>search</code>, matching a city lookup plan. The second line is <code>scan</code>, matching a score-only lookup plan. The public class and the file name must match. Do not read input. Compare with the six plans above, and keep the default like scan as a separate case.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>search
