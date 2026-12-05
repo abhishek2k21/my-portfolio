@@ -1,0 +1,220 @@
+---
+title: Collections List & Set
+slug: collections-list-set
+section: java-core
+description: ArrayList, a little LinkedList, HashSet, aur why duplicates disappear.
+tags: [arraylist, hashset, collections]
+---
+
+## Introduction
+
+Collection ek object hai jo kai values ek saath rakhta hai. Array ki length fixed hoti hai. Collection badh sakti hai. `List` order rakhti hai aur duplicate allow karti hai. `Set` duplicate hata deti hai. Abhishek, gaane ki playlist mein wahi gaana do baar aa sakta hai, isliye woh `List` hai. Tags mein `java` do baar likhne ka koi matlab nahi, isliye woh `Set` hai.
+
+Is chapter mein teen hisse hain. Pehle `List` aur `Set` ka idea, bina kisi lambi class ke. Phir `ArrayList`: `add`, `get`, `remove`, aur yeh baat ki `LinkedList` roz ki list ka default kyun nahi hai. Ant mein `HashSet` aur `LinkedHashSet`. Order wahan matter karta hai jahan user tags usi silsile mein dekhega jis silsile mein unhe pehli baar add kiya gaya.
+
+`equals` aur `hashCode` set ke faisle ka asal rule hain. `String` yeh methods pehle se sahi rakhta hai, isliye doosri `"java"` gayab ho jaati hai. Aapka khud ka class, jaise UPI handle, tab tak set mein ek nahi banta jab tak aap yeh do methods usi field se na likho. Woh example prose mein hai. Alag Java file nahi.
+
+Programs `java.util` se aate hain, isliye import likha hai. `java.lang` ki tarah yeh package automatic nahi hai. Variable ka type interface rakho, `List` ya `Set`. Object `ArrayList` ya `LinkedHashSet` rakho. Kal ko implementation badle, to caller ka type na badle. Yeh wahi idea hai jo `Payment` variable pe UPI aur Card ke saath tha.
+
+## 1. The collection idea
+
+### 1.1 List keeps order and duplicates
+
+`List` ek ordered collection hai. Jo pehle `add` hua, woh chhote index pe rehta hai, jab tak aap beech mein hataao ya daalo nahi. Index 0 se shuru hota hai. Doosri jagah index 1 hai. Wahi value do baar add ho to list do baar rakhti hai. Playlist mein `"Asha"` do baar isliye size 3 hai, 2 nahi.
+
+`List` ek interface hai. Aap `new List` nahi kar sakte. `ArrayList` us interface ki aam class hai. `LinkedList` doosri class hai. Dono `List` ke methods dete hain: `add`, `get`, `remove`, `size`, `contains`. Program variable ko `List<String>` rakhta hai aur object `ArrayList` banata hai. `get` index se value deta hai. `remove(0)` index 0 hataata hai, value `"0"` nahi.
+
+List tab chuno jab order kaam ka ho ya duplicate sach ho. Order ki items, gaane ki line, ek response ki rows. UPI aur Card dono ek hi user ke saved methods ho sakte hain, aur order wohi ho jo user ne unhe joda. Duplicate tab bhi list mein reh sakta hai jab business use allow kare, jaise wahi gaana do baar. Set us doosri Asha ko hata deta. Playlist ke liye yeh galat hota.
+
+`get` galat index pe `IndexOutOfBoundsException` deta hai. Khali list pe `get(0)` yahi karega. Size se pehle check karo, ya exception chapter wala catch tabhi likho jab aap us case ka message jaante ho. Khaali catch se is exception ko mat nigalna. Index ki galti chhup jaayegi aur agli line galat item padhegi.
+
+### 1.2 Set keeps unique items
+
+`Set` duplicate nahi rakhti. Doosri baar wahi value `add` karo to set waise ka waisa rehta hai, aur `add` false return karta hai. Size nahi badhta. `Tags` mein `"java"` do baar aata hai aur size 2 hai, kyunki doosri `"java"` new item nahi bani. `"sql"` alag hai, isliye rehti hai.
+
+Set ke paas index wala `get` nahi hota. "Teesra tag" koi sawal nahi, jab tak aapne koi aisi set na chuni ho jo order rakhti hai aur aap use list mein na badlo. `contains` poochhta hai ki value andar hai ya nahi. `Tags` mein `contains("sql")` true hai. Yeh list ke `get` se alag sawal hai. List position poochhti hai. Set membership poochhti hai.
+
+`HashSet` uniqueness rakhti hai, order ka wada nahi karti. `LinkedHashSet` uniqueness rakhti hai aur jis order mein pehli baar add hua, woh order walk karte waqt deti hai. `TreeSet` sorted order rakhti hai. Is chapter ke program ko stable print chahiye, isliye `LinkedHashSet` hai. `HashSet` ko prose mein samjho, taaki join ki line `java,sql` ko bharosa mil sake.
+
+Set tab chuno jab doosri copy ka koi matlab na ho. Tags, unique user ids, ek baar process ho chuke payment ids. Playlist ke liye set galat hai. Tag ke liye list tab galat hai jab doosri `"java"` screen pe do chip na ban jaye. Tool sawal se chuno, naam ki awaaz se nahi.
+
+## 2. List
+
+### 2.1 ArrayList add get remove
+
+`ArrayList` andar ek array rakhti hai jo bharne pe badi array mein copy ho jaata hai. Aapko length pehle se nahi batani. `add` ant mein lagana aam taur pe sasta hai. `get` index se seedha hai, isliye beech ki value padhna tez hai. `remove(0)` shuru ki value hataata hai aur baaki sab ko ek index aage khiskata hai. Lambi list pe shuru se hataana mehnga hai. Ant se hataana sasta hai.
+
+```java Playlist.java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class Playlist {
+    public static void main(String[] args) {
+        // remove(0) shifts the later items left
+        List<String> songs = new ArrayList<>();
+        songs.add("Asha");
+        songs.add("Raga");
+        songs.add("Asha");
+        System.out.println(songs.size());
+        System.out.println(songs.get(1));
+        songs.remove(0);
+        System.out.println(songs.get(0));
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+Raga
+Raga
+```
+
+Pehle list khali hai. Teen `add` ke baad andar `Asha`, `Raga`, `Asha` hai. `size` 3 hai. `get(1)` beech ki value hai, `Raga`. `remove(0)` pehli `Asha` hataata hai. Ab list `Raga`, `Asha` hai. `get(0)` ab `Raga` hai. Teesri line bhi `Raga` hai. Yeh doosri `Asha` nahi hai. Log yeh soch ke atak jaate hain ki remove kaam nahi kara, kyunki `Raga` phir se dikha. Index 0 pe naya malik aa gaya.
+
+`remove` ke do roop hain. `remove(0)` int hai, isliye index hai. `remove("Asha")` object hai, isliye pehli matching value hatt jaati hai. `songs.remove(0)` gaane ka naam `"0"` nahi dhoondhta. Integer aur index ki yeh takraar tab aur chubhti hai jab list `List<Integer>` ho. `remove(0)` index 0 hataata hai. Value 0 hatani ho to `remove(Integer.valueOf(0))` likho. Is program ki list `String` ki hai, isliye `remove(0)` saaf index hai.
+
+`ArrayList<>` diamond hai, generics wale chapter jaisa. Baayi side `List<String>` type batati hai. `String` duplicate allowed hai kyunki list hai, `equals` duplicate ko nahi hataata. Do `"Asha"` alag slots hain. `contains("Asha")` true hota, size phir bhi 3 rehti jab tak remove na ho.
+
+Import `java.util.List` aur `java.util.ArrayList` dono hain. `List` interface hai, `ArrayList` class. Ek ko import kiya aur doosre ko bhool gaye to compiler usi bhool ko bolega. Star import `java.util.*` yahan zaroori nahi. Do lines saaf dikhti hain.
+
+### 2.2 When LinkedList is the wrong default
+
+`LinkedList` nodes ki chain hai. Har node value rakhti hai aur agle peechhe ka link. Beech mein lagana tab sasta padta hai jab aapke paas woh node pehle se ho. `List` ke `get(i)` mein `LinkedList` shuru se i kadam chalti hai. Index 500 padhna 500 kadam hai. `ArrayList` ka `get(500)` ek seedha index hai.
+
+Playlist, API ki rows, order ki items, saved UPI aur Card methods: in sab mein aap index padhte ho aur ant mein add karte ho. `ArrayList` yahi kaam achha karti hai. `LinkedList` yahan default isliye galat hai kyunki naam "link" modern lagta hai, par index wala kaam slow hai aur har node extra memory khati hai. Do links har item pe. Chhoti list pe farak nahi dikhta. Badi list pe `get` ka loop dikhta hai.
+
+`ArrayDeque` dono kinaron pe add aur remove ke liye aksar `LinkedList` se seedha hota hai. Use is chapter mein program nahi banana. Naam itna hai ki jab koi "queue chahiye" bole to pehla jawab `LinkedList` na ho. Roz ki list `ArrayList` hai. Nap lo, phir badlo. Bina nap ke `LinkedList` chunna ek aadat hai jo code review mein sawal ban jaati hai.
+
+`LinkedList` `List` bhi hai aur deque bhi. Aap use `List` variable mein rakh sakte ho, jaise `ArrayList` ko rakha. Methods same dikhenge. Time same nahi hoga. Interface same hone ka matlab cost same hona nahi hai. `Playlist` ne `ArrayList` isliye chuna kyunki `get` aur ant mein `add` uska kaam hai. `remove(0)` us chhoti list pe theek hai. Hazaar gaano pe shuru se baar baar remove karna ho to design alag sochna, `LinkedList` ko andhe banakar nahi.
+
+## 3. Set
+
+### 3.1 HashSet
+
+`HashSet` andar hash table rakhti hai. `add` value ka `hashCode` se bucket chunta hai, phir us bucket mein `equals` se dekhta hai ki wahi value pehle se hai ya nahi. Dono methods ek dusre se jude hue hone chahiye. `equals` true ho to `hashCode` same hona chahiye. `hashCode` same ho aur `equals` false ho, to woh do alag values ek bucket mein reh sakti hain. `equals` true ho aur `hashCode` alag ho, to set doosri copy ko dhoond hi nahi payegi aur duplicate reh jayega.
+
+`String` yeh contract pehle se poora karta hai. Do `"java"` literals same text hain, `equals` true hai, `hashCode` same hai, isliye set ek hi rakhti hai. `Tags` isi wajah se size 2 karti, chahe usne `LinkedHashSet` chuna ho. `HashSet` bhi size 2 hi karti. Farak order ka hai. `HashSet` walk ka order nahi batati. Print `sql,java` bhi ho sakta hai aur `java,sql` bhi. Jo line stable honi ho, uspe `HashSet` ka order mat likho.
+
+Khud ka class is contract ke bina identity se chalta hai. Socho ek `UpiHandle` jisme sirf `String value` hai, aur aap `equals` aur `hashCode` nahi likhte. `new UpiHandle("abhi@upi")` do baar set mein daalo. Dono objects alag hain, chahe text same ho. Set size 2 rakhegi. Aap sochte ho ek user ek baar hai. Set do users dekhti hai. `equals` ko text se likho, aur `hashCode` ko usi text se. Phir doosra `add` size nahi badalta. `String` tags pe yeh kaam pehle se hota hai, isliye `Tags` ko extra methods nahi likhne pade.
+
+`hashCode` ko `equals` ke bina, ya ulta, mat chhodna. Ek ko badla to doosre ko usi fields se badlo. Mutable field pe `hashCode` banaoge aur set mein daalne ke baad field badloge, to object galat bucket mein atak jayega. `contains` use nahi dhoondega. Set mein woh value rakho jo add ke baad badalti nahi, jaise `String`, ya `final` fields wala handle.
+
+`HashSet` ek `null` allow karti hai. Doosra `null` naya item nahi banta. `List` kai `null` rakh sakti hai. `Tags` ke program mein null nahi hai. Payment id ko null set mein daalna aksar bug hota hai. Add se pehle check karo.
+
+### 3.2 LinkedHashSet order
+
+`LinkedHashSet` hash table ke saath ek chain rakhti hai jo insertion order yaad rakhti hai. Pehli `"java"`, phir `"sql"`. Doosri `"java"` chain mein nahi judti, kyunki woh duplicate hai. `String.join` us chain ko chalta hai, isliye print `java,sql` hai. Comma ke aage space nahi hai, kyunki join ka separator `","` hai.
+
+```java Tags.java run
+import java.util.LinkedHashSet;
+import java.util.Set;
+
+public class Tags {
+    public static void main(String[] args) {
+        // a repeated java tag does not grow the set
+        Set<String> tags = new LinkedHashSet<>();
+        tags.add("java");
+        tags.add("sql");
+        tags.add("java");
+        System.out.println(tags.size());
+        System.out.println(tags.contains("sql"));
+        System.out.println(String.join(",", tags));
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+true
+java,sql
+```
+
+`size` 2 hai. `contains("sql")` true hai. Teesri line order dikhati hai: pehle `java`, phir `sql`. `HashSet` hota to pehli do lines yahi rehti, teesri line ka order wada nahi hota. Program ne `LinkedHashSet` isliye chuna kyunki output ki teesri line ek fixed order hai. User jo tag pehle banata hai, screen pe wahi pehle dikhe, to yahi set theek hai.
+
+`String.join(",", tags)` static method hai. Woh set ko walk karta hai aur beech mein comma lagata hai. Set khud comma nahi jaanti. Join ko order usi collection se milta hai jo aap dete ho. `LinkedHashSet` woh order insertion se deti hai. List dete to list ka order aata, duplicates ke saath. Yahan duplicates pehle hi kat chuke hain.
+
+Memory `HashSet` se thodi zyada hai, kyunki chain ke links extra hain. Tags ki screen, saved payment labels, ek form ke unique chips: yahan woh extra cost theek hai. Jab order kisi ko dikhta hi nahi aur sirf `contains` chahiye, `HashSet` kaafi hai. Sorted order chahiye ho to `TreeSet` alag choice hai. Is program ko sort nahi chahiye. Use pehli baar wala order chahiye.
+
+Variable `Set<String>` hai. `main` `LinkedHashSet` ke khaas methods pe depend nahi karta. Woh `add`, `size`, `contains`, aur ek walk karta hai. Walk ka order implementation ka wada hai. Type ko `Set` rakhne se aap galat method, jaise index wala `get`, likh hi nahi sakte. Compiler rok dega. Woh rok set ke idea ko code mein rakhti hai.
+
+> Yaad rakho: List order aur duplicate rakhti hai. Set duplicate hata deti hai. HashSet ka order wada nahi hai. LinkedHashSet pehli add ka order rakhti hai. Apne object ka set equals aur hashCode ke bina identity se chalta hai.
+
+## Practice Questions
+
+1. `Playlist` size 3 kyun hai jab `"Asha"` do baar hai? `List` duplicate ko kyun nahi hatati?
+2. `get(1)` `Raga` kyun hai? `remove(0)` ke baad `get(0)` phir `Raga` kyun hai, doosri `Asha` kyun nahi?
+3. `remove(0)` index hataata hai ya value `"0"`? `List<Integer>` pe yeh farak kyun aur bada hai?
+4. `LinkedList` ko roz ki playlist ya order list ka default kyun nahi banana chahiye?
+5. `Tags` mein `add("java")` do baar hai aur size 2 kyun hai? `contains("sql")` kya poochhta hai?
+6. `HashSet` hota to size aur `contains` kya rehte, aur `String.join` ki line ka order kyun wada nahi hota?
+7. `UpiHandle` bina `equals` aur `hashCode` ke same text pe set size 2 kyun rakhegi?
+
+## Assignment
+
+`Labels.java` likho. Ek `List<String>` banao aur usme yeh labels is order mein daalo: `"upi"`, `"card"`, `"upi"`, `"card"`, `"upi"`. Size print karo. Woh 5 hona chahiye, kyunki list duplicate rakhti hai.
+
+Phir ek `LinkedHashSet<String>` banao aur list ki har value usme `add` karo. Set ka size print karo. Woh 2 hona chahiye. `String.join(",", set)` print karo. Line `upi,card` honi chahiye, kyunki pehli baar `upi` pehle aaya aur `card` uske baad, aur doosri copies set mein nahi aati.
+
+Rules:
+
+- Variable ka type `List` aur `Set` rakho. `new` pe `ArrayList` aur `LinkedHashSet` rakho.
+- `HashSet` se yeh assignment mat chalana. Order ki line wahi set banati hai jo insertion yaad rakhti hai.
+- Index `remove` ko is assignment mein mat milana. Kaam duplicate hatane ka hai, pehli value hatane ka nahi.
+- Apna class set mein tabhi daalna jab `equals` aur `hashCode` likh chuke ho. Is assignment ke labels `String` hain, isliye woh kaam `String` pehle se karta hai.
+- Poora solution yahan nahi hai. Input order aur expected lines upar hain. Program compile ho aur teen prints yeh kahani dikhayein: list lambi hai, set chhoti hai, order pehli add ka hai.
+
+Bonus: wahi unique labels `HashSet` mein daal ke join do baar chalao aur dekho ki order pakka `upi,card` rehta hai ya nahi. Jo bhi dikhe, use expected output mat bana lena. Wada `LinkedHashSet` ka hai.
+
+## Q&A
+
+:::qa
+List aur Set mein farak kya hai?
+---
+`List` order rakhti hai aur duplicate allow karti hai. `Playlist` mein `Asha` do baar hai, size 3 hai, aur `get(1)` `Raga` hai. Index 0 se shuru hota hai. `remove(0)` pehli jagah hatata hai, naam `"0"` nahi.
+
+`Set` duplicate hata deti hai. `Tags` mein doosri `java` size nahi badhati, size 2 rehta hai, aur `contains("sql")` true hota hai. Set ke paas index wala `get` nahi hota. Gaane ki line list hai. Unique tags set hain. UPI aur Card ki saved list tab list hai jab user ka joda hua order dikhana ho.
+:::
+
+:::qa
+ArrayList roz ki list kyun hai, aur LinkedList default kyun nahi?
+---
+`ArrayList` andar array rakhti hai. Ant mein `add` aam taur pe sasta hai aur `get` index se seedha hai. Playlist `get` karti hai aur ant mein gaana jodti hai, isliye `ArrayList` theek hai. `remove(0)` baaki items ko khiskata hai. Chhoti list pe yeh theek hai. Badi list pe shuru se baar baar hatana mehnga hai.
+
+`LinkedList` index tak chalte hue kadam ginti hai. `get(500)` paanch sau nodes ka safar hai. Har node extra links rakhti hai. Naam modern lage, isliye use default mat banao. Dono kinaron ki queue ho to `ArrayDeque` aksar seedha hota hai. Pehle `ArrayList`. Nap ke baad hi badlo.
+:::
+
+:::qa
+Playlist ki teesri line Raga kyun hai?
+---
+Add ke baad list `Asha`, `Raga`, `Asha` hai. Size 3 print hota hai. `get(1)` beech wala `Raga` print karta hai. `remove(0)` index 0 ki `Asha` hataata hai. Bachi hui list `Raga`, `Asha` hai. Naya index 0 `Raga` hai, isliye teesri line phir `Raga` hai.
+
+Yeh doosri `Asha` ka print nahi hai. Remove ke baad index badal jaate hain. `remove(0)` value se nahi, jagah se hatata hai. `remove("Asha")` hota to pehli matching value hatt jaati. `List<Integer>` mein `remove(0)` index hi rehta hai. Value 0 hatani ho to `Integer.valueOf(0)` dena padta hai.
+:::
+
+:::qa
+HashSet aur LinkedHashSet mein kya farak hai?
+---
+Dono duplicate hataate hain, `equals` aur `hashCode` se. `Tags` ka size 2 aur `contains("sql")` true `HashSet` pe bhi rehta. `HashSet` walk ka order nahi batati. Join `sql,java` bhi ho sakta hai.
+
+`LinkedHashSet` pehli add ka order chain mein rakhti hai. Doosri `java` chain mein nahi aati. `String.join(",", tags)` isliye `java,sql` print karta hai, comma ke bina space ke. User ko tags usi silsile mein dikhane hon to `LinkedHashSet` chuno. Sirf membership chahiye ho to `HashSet` kaafi hai. Sorted chahiye ho to `TreeSet` alag hai.
+:::
+
+:::qa
+equals aur hashCode set mein kyun zaroori hain?
+---
+`HashSet` bucket `hashCode` se chunti hai aur pakki pehchaan `equals` se karti hai. `equals` true ho to `hashCode` same hona chahiye. `String` yeh contract poora karta hai, isliye do `"java"` ek item hain. Aap sirf `equals` likho aur `hashCode` chhod do, to same text do buckets mein reh sakta hai aur duplicate set mein bach jaata hai.
+
+Socho `UpiHandle` jisme sirf ek text field ho aur dono methods na hon. Do `new UpiHandle("abhi@upi")` set mein size 2 denge, kyunki identity alag hai. `equals` aur `hashCode` us text se likhoge to size 1 hogi. Set mein daalne ke baad woh field mat badalna. Bucket purana pad jayega aur `contains` kho jayega.
+:::
+
+:::qa
+List variable aur ArrayList object alag kyun rakhe?
+---
+`List<String> songs = new ArrayList<>()` type ko interface pe rakhta hai aur object ko class pe. `main` `add`, `get`, `remove`, aur `size` use karta hai. Yeh sab `List` pe hain. Kal ko implementation badle, to variable ka type na badle. Yahi pattern `Set` aur `LinkedHashSet` pe hai, aur `Payment` pe UPI ya Card rakhne jaisa hai.
+
+`new List` compile nahi hota, kyunki `List` interface hai. `ArrayList` concrete class hai. Diamond baayi side se `String` padh leta hai. `LinkedList` ko yahan isliye nahi rakha kyunki `get` wala kaam `ArrayList` seedha karti hai. Interface same hai. Cost same nahi hai.
+:::

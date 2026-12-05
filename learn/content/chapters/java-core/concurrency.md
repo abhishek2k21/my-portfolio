@@ -1,0 +1,231 @@
+---
+title: Concurrency
+slug: concurrency
+section: java-core
+description: ExecutorService, AtomicInteger, and how lock order avoids deadlock.
+tags: [executor, atomic, deadlock]
+---
+
+## Introduction
+
+Multithreading wale chapter mein aapne ek `Thread` banayi aur `join` se uska wait kiya. Concurrency usi idea ko roz ke backend kaam ke shape mein laati hai. Har chhoti request pe naya thread banana mehnga padta hai. Ek shared counter ko do log ek saath badhaenge to ek count gayab ho sakta hai. Do locks ulta order mein loge to program hamesha ke liye ruk sakta hai.
+
+Is chapter mein teen sawal hain. `ExecutorService` ek pool ko kaise chalata hai, aur `Future` result ko kaise pakadta hai? `AtomicInteger` increment ko ek safe step kaise banata hai? Do locks ka order deadlock ko kaise banata hai, aur ek shared order use kaise todta hai?
+
+Programs chhote hain, aur dono khatam hote hain. Output neeche likha hai. Deadlock ko main ek kahani se samjhaunga: do dost, do pen. Woh scene yahan program bankar nahi chalega, kyunki woh scene kabhi return nahi karta. Is page ka code print karke band hota hai. Pehle khud socho, phir output se match karo.
+
+Backend job mein yahi teen cheezein baar baar aati hain. Web server ek pool rakhta hai. Order count ek shared number hota hai. Database ki do rows pe lock lene ka order galat hua to request atak jaati hai aur health check bhi late ho jaata hai. Isliye yeh chapter sirf definition ki list nahi hai. Yahan ki galti production mein chup chap hang ban jaati hai.
+
+## 1. A pool of threads
+
+### 1.1 ExecutorService
+
+Socho chai ki dukaan. Har customer ke liye naya cook hire karna mehnga hai, aur hire karte waqt customer wait karta hai. Behtar yeh hai ki do cook pehle se khade hon, aur orders ki ek line ho. `ExecutorService` woh line hai. Aap task submit karte ho. Pool ke andar thread pehle se zinda hai. Woh task uthata hai, karta hai, aur agli task ka wait karta hai.
+
+`new Thread` har baar operating system se naya thread maangta hai. Chhote kaam ke liye yeh bhaari padta hai. Thread banane mein memory lagti hai, aur bahut saare threads machine ko slow kar dete hain. Pool thread ko reuse karta hai. Kaam khatam hua, thread mar nahi jaata. Woh wapas line pe chala jaata hai. Yahi reuse concurrency ka pehla practical tool hai.
+
+`Executors.newSingleThreadExecutor()` ek hi worker rakhta hai. Tasks ek queue mein lagti hain. Jo task pehle submit hui, woh pehle chalegi, kyunki worker ek hai. Baad mein `newFixedThreadPool` same idea hai, bas worker zyada hote hain. Is chapter mein ek worker kaafi hai. Output guess karna aasaan rehta hai, aur aap pool ka contract dekh paate ho bina race ke.
+
+`ExecutorService` ek interface hai. `Executors` ek helper class hai jo aam pools banati hai. Aap apna code interface pe likhte ho. Kal ko pool ka size badlega, to `submit` wali line same reh sakti hai. Yeh chhoti aadat badi service mein kaam aati hai, kyunki thread policy ek jagah rehti hai aur business code doosri jagah.
+
+Neeche wali task ek lambda hai jo `21` return karti hai. Lambda pehle ke chapter ka topic hai. Yahan sirf itna dekhna hai: woh chhota function aapke `main` thread pe nahi chalta. Woh pool ke worker pe chalta hai. `main` sirf task deta hai aur result maangta hai.
+
+### 1.2 Future and shutdown
+
+`submit` turant ek `Future` deta hai. `Future` ek receipt hai. Kaam abhi chalu ho ya queue mein pada ho, receipt aapke haath mein aa chuki hoti hai. `get` us receipt pe wait karta hai aur result laata hai. Is program mein result `21` hai. `get` tab tak agali line pe nahi jaata jab tak task return na kar de.
+
+Agar task ke andar exception aaye, to `get` use `ExecutionException` mein lapet kar phenkta hai. Is file mein lambda sirf ek number return karti hai, isliye woh wrapping yahan nahi dikhti. `main` ke signature pe `throws Exception` isliye hai kyunki `get` ek checked exception phenk sakta hai. Aap use pakadte ho, ya method ke upar declare karte ho. Yahan declare karna kaafi hai.
+
+`shutdown` pool se kehta hai: nayi task mat lena. Jo kaam andar hai, use khatam hone do. Iske baad JVM ruk sakti hai. Pool ka worker ek normal user thread hota hai. Agar aap `shutdown` bhool jao, to print aa chuka hota hai aur phir bhi terminal wapas nahi aata, kyunki worker aur tasks ka wait karta rehta hai. Yeh bahut common beginner bug hai. Output sahi, program zinda.
+
+Order yaad rakho: pehle `submit`, phir `get`, phir `shutdown`. Result le lo, uske baad pool ko band karo. `shutdownNow` alag hai. Woh chalu kaam ko interrupt karne ki koshish karta hai. Is file mein soft `shutdown` hai, taaki task apna `21` de sake aur program khatam ho.
+
+```java PoolDemo.java run
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+
+public class PoolDemo {
+    public static void main(String[] args) throws Exception {
+        // One worker runs the task. get waits, then the pool can stop.
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        Future<Integer> later = pool.submit(() -> 21);
+        System.out.println(later.get());
+        pool.shutdown();
+    }
+}
+```
+
+**Expected output**
+
+```output
+21
+```
+
+`21` lambda ki return value hai. `println` us number ko ek line pe likhta hai. Koi extra log nahi aata. Pool band ho chuka hai, isliye command khatam hoti hai. Agar aap `21` ko `22` karoge to output `22` hoga. `Future` ka type `Integer` hai, kyunki lambda ek integer return karti hai. Wrapper chapter mein boxing ki baat hai. Yahan result wahi number hai jo aapne return kiya.
+
+Ek baat aur. `get` block karta hai. Agar task kabhi return na kare, to `main` bhi usi line pe pada rahega. Is file mein task turant return karti hai, isliye wait chhota hai. Real server mein aap har `get` ko soch kar lagate ho, kyunki ek atki hui task poori request ko rok sakti hai. Abhi itna kaafi hai: receipt tab tak result nahi deti jab tak kaam khatam na ho.
+
+## 2. Atomics
+
+### 2.1 incrementAndGet
+
+`count++` dekhne mein ek step hai. Machine pe yeh teen step hain: purana number padho, usme ek jodo, naya number wapas likho. Do threads ek saath padh sakte hain. Dono ko `10` dikhta hai. Dono `11` likhte hain. Ek increment gayab ho jaata hai. Is lost update ko race kehte hain. Program crash nahi karta. Woh chup chap galat total de deta hai, jo aur bura hai.
+
+`AtomicInteger` un teen steps ko ek atomic step bana deta hai. Beech mein doosra thread aadha update nahi dekh pata. `incrementAndGet` padhta hai, jodta hai, likhta hai, aur naya number return karta hai. Hum return value yahan use nahi karte. Hum sirf counter badhate hain. Class `java.util.concurrent.atomic` package mein hai. Naam mein atomic ka matlab hai: yeh step beech mein kat ke nahi dikhega.
+
+Do threads hain. Har ek loop `500` baar `incrementAndGet` karta hai. `500 + 500` milkar `1000` hai. `join` dono threads pe hai, isliye `println` tab chalta hai jab dono loops khatam ho chuke hain. Bina `join` ke aap beech ka number dekh sakte ho, kyunki `main` jaldi print kar dega. Wait ke bina measurement jhoot bolti hai.
+
+Yahan `ExecutorService` nahi hai. Hum seedha `Thread` banate hain, kyunki sawal pool ka nahi hai. Sawal shared counter ka hai. Pool kaam baantta hai. Atomic number baanta hua kaam ek jagah safe rakhta hai. Dono tools ek saath real server mein milte hain, lekin seekhte waqt unhe alag dekhna saaf rehta hai.
+
+```java AtomicDemo.java run
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class AtomicDemo {
+    public static void main(String[] args) throws Exception {
+        // Two threads each add 500. The total must stay 1000.
+        AtomicInteger count = new AtomicInteger();
+        Thread first = new Thread(() -> {
+            for (int i = 0; i < 500; i++) {
+                count.incrementAndGet();
+            }
+        });
+        Thread second = new Thread(() -> {
+            for (int i = 0; i < 500; i++) {
+                count.incrementAndGet();
+            }
+        });
+        first.start();
+        second.start();
+        first.join();
+        second.join();
+        System.out.println(count.get());
+    }
+}
+```
+
+**Expected output**
+
+```output
+1000
+```
+
+Har run pe `1000` aana chahiye. `incrementAndGet` race ko rokta hai, aur `join` print ko end tak rokta hai. Agar aap atomic ki jagah ordinary `int` aur `count++` likho, to kabhi `1000` se kam aa sakta hai. Woh program is page pe nahi hai, kyunki uska output har baar same hone ki guarantee nahi. Is site ka running example exact hona chahiye. Idea yaad rakho: shared counter ho to atomic update chahiye, aur print se pehle dono workers ka `join` chahiye.
+
+`new AtomicInteger()` shuru mein zero hota hai. `get` current value padhta hai. `500` ka loop chhota hai, isliye program jaldi khatam hota hai. Interview mein agar koi pooche ki atomic slow hai kya, to seedha jawab yeh hai: ek counter ke liye yeh theek tool hai. Poori list ya poora map atomic integer se safe nahi ho jaata. Wahan alag structures aate hain. Abhi ek number kaafi hai.
+
+### 2.2 volatile
+
+`volatile` ek field ka wada hai: ek thread jo value likhega, doosra thread woh latest value padhega, purani cached copy nahi. Yeh visibility ka tool hai. Yeh `count++` ko atomic nahi banata, kyunki padho, jodo, aur likho phir bhi teen alag steps rehte hain, aur do threads beech mein ek increment kho sakte hain. `volatile` ek flag pe theek baithta hai, jaise `running` ko `false` karna, jahan ek thread likhta hai aur baaki sirf padhte hain. Shared counter ke liye `AtomicInteger` sahi choice hai, isi wajah se upar wala program `volatile int` use nahi karta.
+
+## 3. Locks and deadlock
+
+### 3.1 Two locks in opposite order
+
+Lock ka matlab hai: ek waqt pe ek hi thread us hisse ke andar hai. `synchronized` ek object ko lock karta hai. Doosra thread usi object pe aata hai to wait karta hai, jab tak pehla thread lock chhod na de. Ek lock aksar kaafi hota hai. Problem tab shuru hoti hai jab ek thread ko do locks chahiye, aur doosre thread ko wahi do locks ulta order mein chahiye.
+
+Deadlock tab hota hai jab wait ka circle ban jaaye. Kahani ghar ke table ki hai. Do dost baithe hain. Table pe do pen hain, blue aur red. Dono ko signature ke liye dono pen chahiye. Pehla dost blue pen utha leta hai aur red pen ka wait karta hai. Doosra dost red pen utha leta hai aur blue pen ka wait karta hai. Blue pehle dost ke haath mein hai. Red doosre ke haath mein hai. Dono wait karte hain. Koi pen wapas table pe nahi rakhta. Shaam ho jaati hai, signature nahi hota.
+
+Yahi circle threads mein deadlock hai. Thread A blue lock pakad ke red lock maangta hai. Thread B red lock pakad ke blue lock maangta hai. Dono `synchronized` ke andar atke rehte hain. CPU tez nahi chalta. Logs ruk jaate hain. Request timeout hoti hai. Bahar se lagta hai server so gaya. Andar dono threads ek doosre ka wait kar rahe hain.
+
+Is page pe main woh program nahi likh raha. Woh program finish nahi karta, aur yahan har running file ka output fixed hai aur program band hota hai. Aap circle kahani se dekho. Neeche ka sketch sirf padhne ke liye hai. Use copy karke chalana nahi hai, kyunki opposite order wahi phansa hua scene hai.
+
+```text
+pehla dost:  lock(blue) phir lock(red)
+doosra dost: lock(red)  phir lock(blue)
+```
+
+Dono lines akeli dekho to sahi lagti hain. Har dost sochta hai: pehle jo pen paas hai, use utha lo. Saath mein yeh do lines ek circle hain. Blue wala red ka wait kare, red wala blue ka wait kare. Koi aage nahi badhta. Deadlock ka dar asal mein order ka dar hai, pen ka nahi.
+
+### 3.2 One shared order
+
+Ilaaj circle todna hai. Ek shared order likh do, aur dono dost usi order ko maanein. Rule yeh hai: pehle blue pen, phir red pen. Pehla dost blue utha kar red utha leta hai, signature karta hai, aur dono pen wapas rakh deta hai. Doosra dost blue pe wait karta hai. Woh red pe tab tak haath nahi dalta jab tak blue uske paas na aa jaaye. Jab pehla dost dono pen chhod deta hai, doosra blue leta hai, phir red. Wait ek line ban jaati hai. Circle nahi banta.
+
+```text
+dono dost: lock(blue) phir lock(red)
+```
+
+Account transfer mein yahi rule kaam aata hai. Hamesha chhote id wale account ko pehle lock karo, bade id ko baad mein. Dono threads same order maante hain. Opposite order wala circle banta hi nahi. Team mein yeh rule likha hona chahiye, varna har developer apna "pehla jo mile" order laga dega aur kabhi kabhi server atak jayega.
+
+Lock ko kam der pakdo. Pen utha ke chai peene mat chale jao. Kaam khatam, lock chhodo, taaki doosra dost wait mein na sade. Lambi lock deadlock nahi hai, lekin woh line ko slow kar deti hai. Jo code lock ke andar hai, usme network call aur lambi calculation mat rakhna. Pen sirf signature ke waqt haath mein ho.
+
+> Yaad rakho: deadlock wait ka circle hai. Circle tab banta hai jab do threads do locks ko ulta order mein maangte hain. Ek likha hua order, dono threads pe, circle tod deta hai. Jo program is page pe chalta hai, woh print karke khatam hota hai.
+
+## Practice Questions
+
+1. `ExecutorService` ek naya `Thread` har task pe banane se kaise alag hai?
+2. `Future.get` kya wait karta hai, aur `shutdown` bhoolne pe process kyun zinda reh sakta hai?
+3. `count++` machine pe teen step kaise ban jaata hai?
+4. `AtomicDemo` mein `join` hataoge to `1000` ki guarantee kyun hatt jaati hai?
+5. `volatile` latest value dikha deta hai. Shared counter ke liye woh kaafi kyun nahi?
+6. Do pen wali kahani mein circle kahan banta hai, aur blue-then-red rule use kaise todta hai?
+
+## Assignment
+
+`CounterNote.java` likho. Ek hi thread rakho, woh `main` hi hai. `AtomicInteger` banao, uspe teen baar `incrementAndGet` karo, phir `get` ko print karo. Program khud khatam hona chahiye.
+
+Example shape:
+
+```text
+3
+```
+
+Rules:
+
+- Doosri `Thread` mat banana. Is assignment mein race dikhani nahi hai.
+- Do locks wala deadlock scene mat likhna. Woh program return nahi karta.
+- Pool tab use karna jab aap `shutdown` bhi likho. Is assignment mein pool zaroori nahi.
+- File ka naam aur public class ka naam same rakho.
+- Output ek line mein `3` ho.
+
+Bonus: file ke upar ek comment mein lock order likh do, blue phir red. Comment chalta nahi, isliye koi wait nahi hogi. Aap sirf rule ko apni aankhon ke saamne rakh rahe ho.
+
+## Q&A
+
+:::qa
+ExecutorService aur manually new Thread mein farak kya hai?
+---
+`new Thread` har task ke liye naya thread maangta hai. Banate waqt cost lagti hai, aur bahut threads machine ko thaka dete hain. `ExecutorService` pehle se kuch workers rakhta hai aur tasks ki queue rakhta hai. Worker task khatam karke wapas line pe aa jaata hai.
+
+Is chapter ka pool ek worker ka hai, taaki order simple rahe. Asli server mein worker zyada hote hain, lekin aapka code phir bhi `submit` hi karta hai. Thread policy ek jagah rehti hai. Har method ke andar `new Thread` chhupa hua nahi hota.
+:::
+
+:::qa
+Future.get aur shutdown ka sahi order kya hai?
+---
+`submit` receipt deta hai. `get` us receipt pe tab tak rukta hai jab tak task result na de de. Result haath mein aa jaaye, uske baad `shutdown` pool ko nayi task lene se mana karta hai aur andar ke kaam ko khatam hone deta hai. Is order se program result print karta hai aur process band hota hai.
+
+`shutdown` bhool jaoge to worker user thread zinda reh sakta hai. Terminal pe number aa chuka hota hai, phir bhi command wapas nahi aati. `shutdownNow` alag hai, woh chalu kaam ko kaatne ki koshish karta hai. Is page ka demo soft `shutdown` use karta hai, result ke baad.
+:::
+
+:::qa
+AtomicInteger ordinary int se safe kaise hai?
+---
+Ordinary `count++` padho, jodo, likho. Do threads ek hi purana number padh sakte hain aur dono ek hi naya number likh sakte hain. Ek increment gayab ho jaata hai. Program crash nahi karta, total chhota reh jaata hai.
+
+`incrementAndGet` un teen steps ko ek atomic step bana deta hai. Doosra thread beech ka adhoora update nahi dekhta. `AtomicDemo` mein do threads `500-500` badhate hain aur `join` ke baad `1000` print hota hai. Yahi wada hai: shared counter ho to atomic update use karo, aur print se pehle wait karo.
+:::
+
+:::qa
+volatile aur atomic mein kaam ka farak kya hai?
+---
+`volatile` visibility deta hai. Ek thread jo likhe, doosra thread latest value padhe, purani cache nahi. Yeh ek flag ke liye kaafi hota hai, jahan ek writer hai aur baaki readers hain.
+
+`volatile` increment ko atomic nahi banata. Padho aur likho ke beech doosra thread ghus sakta hai. Counter ke liye `AtomicInteger` chahiye. Dono words interview mein paas paas aate hain. Unhe ek mat bata dena. Ek latest value dikhata hai. Doosra update ko ek step mein karta hai.
+:::
+
+:::qa
+Deadlock hota kya hai, do pen wali kahani se?
+---
+Do dost hain aur do pen, blue aur red. Dono ko dono pen chahiye. Pehla blue utha ke red ka wait karta hai. Doosra red utha ke blue ka wait karta hai. Dono ke haath ruk jaate hain. Koi pen wapas nahi rakhta. Yahi wait ka circle deadlock hai.
+
+Threads mein blue aur red do locks hain. Opposite order circle banata hai. Is page pe woh program nahi chalta, kyunki woh khatam nahi hota. Aap kahani yaad rakho, aur yaad rakho ki running files yahan print karke band hoti hain.
+:::
+
+:::qa
+Lock order deadlock ko kaise rokta hai?
+---
+Ek shared rule likh do: pehle blue, phir red. Dono threads isi order mein locks maangte hain. Doosra thread blue pe wait karta hai. Woh red tab tak nahi leta jab tak blue na mil jaaye. Pehla thread kaam karke dono locks chhod deta hai. Uske baad doosra aage badhta hai. Wait ek line hai, circle nahi.
+
+Bank transfer mein yahi idea account id pe lagta hai. Chhota id pehle, bada id baad mein. Rule team ki notebook mein hona chahiye. Bina rule ke har developer apna order chun leta hai, aur kabhi kabhi circle ban jaata hai. Lock ko kam der pakdo, taaki line chhoti rahe.
+:::

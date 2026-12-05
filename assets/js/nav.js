@@ -9,7 +9,7 @@
 
   var toggle = document.querySelector("[data-menu-toggle]");
   var nav = document.getElementById("site-nav");
-  var DESKTOP = "(min-width: 861px)";
+  var DESKTOP = "(min-width: 1000px)";
 
   if (toggle && nav) {
     var openMenu = function () {

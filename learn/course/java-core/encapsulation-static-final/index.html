@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <title>Encapsulation/Static/Final — Java Core</title>
+  <meta name="description" content="private fields, static members, aur final variables.">
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">Java Core</p><ol class="chapter-nav"><li><a href="../../../course/java-core/basics/"><span class="num">01</span>Basics</a></li><li><a href="../../../course/java-core/operators-control-flow/"><span class="num">02</span>Operators &amp; Control Flow</a></li><li><a href="../../../course/java-core/arrays/"><span class="num">03</span>Arrays</a></li><li><a href="../../../course/java-core/strings/"><span class="num">04</span>Strings</a></li><li><a href="../../../course/java-core/methods/"><span class="num">05</span>Methods</a></li><li><a href="../../../course/java-core/oop-classes-objects/"><span class="num">06</span>OOP Classes &amp; Objects</a></li><li><a href="../../../course/java-core/oop-inheritance-polymorphism/"><span class="num">07</span>OOP Inheritance &amp; Polymorphism</a></li><li><a href="../../../course/java-core/abstraction-interfaces/"><span class="num">08</span>Abstraction &amp; Interfaces</a></li><li><a href="../../../course/java-core/encapsulation-static-final/" aria-current="page"><span class="num">09</span>Encapsulation/Static/Final</a></li><li><a href="../../../course/java-core/packages-access/"><span class="num">10</span>Packages &amp; Access Modifiers</a></li><li><a href="../../../course/java-core/exceptions/"><span class="num">11</span>Exceptions</a></li><li><a href="../../../course/java-core/wrapper-classes/"><span class="num">12</span>Wrapper Classes</a></li><li><a href="../../../course/java-core/generics/"><span class="num">13</span>Generics</a></li><li><a href="../../../course/java-core/collections-list-set/"><span class="num">14</span>Collections List &amp; Set</a></li><li><a href="../../../course/java-core/collections-map/"><span class="num">15</span>Collections Map</a></li><li><a href="../../../course/java-core/comparable-comparator/"><span class="num">16</span>Comparable &amp; Comparator</a></li><li><a href="../../../course/java-core/lambdas-functional/"><span class="num">17</span>Lambdas &amp; Functional Interfaces</a></li><li><a href="../../../course/java-core/streams/"><span class="num">18</span>Streams API</a></li><li><a href="../../../course/java-core/optional-datetime/"><span class="num">19</span>Optional &amp; Date-Time</a></li><li><a href="../../../course/java-core/file-io/"><span class="num">20</span>File IO</a></li><li><a href="../../../course/java-core/multithreading/"><span class="num">21</span>Multithreading</a></li><li><a href="../../../course/java-core/concurrency/"><span class="num">22</span>Concurrency</a></li><li><a href="../../../course/java-core/jvm-memory-gc/"><span class="num">23</span>JVM Memory &amp; GC</a></li><li><a href="../../../course/java-core/java-8-to-21/"><span class="num">24</span>Java 8 to 21 Features</a></li><li><a href="../../../course/java-core/design-patterns/"><span class="num">25</span>Design Patterns</a></li><li><a href="../../../course/java-core/maven-gradle/"><span class="num">26</span>Maven &amp; Gradle</a></li><li><a href="../../../course/java-core/junit-mockito/"><span class="num">27</span>JUnit &amp; Mockito</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 9 of 27</p>
+      <h1>Encapsulation/Static/Final</h1>
+      <p class="lede">private fields, static members, aur final variables.</p>
+      <ul class="meta">
+        <li>16 min read</li>
+        <li><a class="tag" href="../../../search/?tag=encapsulation">encapsulation</a> <a class="tag" href="../../../search/?tag=static">static</a> <a class="tag" href="../../../search/?tag=final">final</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#introduction">Introduction</a></li><li><a href="#1-encapsulation">1. Encapsulation</a><ol><li><a href="#11-private-fields">1.1 private fields</a></li><li><a href="#12-methods-as-the-gate">1.2 Methods as the gate</a></li></ol></li><li><a href="#2-static">2. static</a><ol><li><a href="#21-class-level-not-object-level">2.1 Class level not object level</a></li><li><a href="#22-when-static-is-a-smell">2.2 When static is a smell</a></li></ol></li><li><a href="#3-final">3. final</a><ol><li><a href="#31-final-variable">3.1 final variable</a></li><li><a href="#32-final-method-and-class">3.2 final method and class</a></li></ol></li><li><a href="#practice-questions">Practice Questions</a></li><li><a href="#assignment">Assignment</a></li><li><a href="#q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="introduction"><a href="#introduction">Introduction</a></h2>
+<p>Encapsulation ka matlab hai data ko class ke andar rakhna, aur bahar se sirf methods dena. Abhishek, ek locker ka pin number usi locker ka raaz hai. Bahar wala banda pin padh ke print nahi kar sakta. Woh sirf ek try bhejta hai, aur locker haan ya na bolta hai. Java mein yeh <code>private</code> field aur ek method se banta hai.</p>
+<p>Is chapter ke doosre hisse <code>static</code> ke hain. <code>static</code> cheez object ki nahi, class ki hoti hai. Sau lockers bhi hon, unka count ek hi number hai. Teesra hissa <code>final</code> hai. <code>final</code> variable ek baar set hota hai. <code>final</code> method override nahi hota. <code>final</code> class extend nahi hoti.</p>
+<p>Backend mein yeh teen words ek saath aate hain. User ka password hash <code>private</code> hona chahiye. GST ka percent <code>static final</code> hona chahiye, kyunki woh har bill pe same rule hai aur beech request mein badalna nahi chahiye. Jo number har object ka apna hai, jaise is locker ka pin, woh static nahi hona chahiye. Galat jagah static lagaoge to do users ek dusre ka data dekhne lagte hain.</p>
+<p>Programs chhote hain. Pehle soch ke chalao, phir output match karo. Integer pe leading zero mat lagana. Java mein aisa literal alag number system ban jaata hai. Is chapter ke numbers seedhe decimal hain: 1234, 3, 18, 100, 50.</p>
+<h2 id="1-encapsulation"><a href="#1-encapsulation">1. Encapsulation</a></h2>
+<h3 id="11-private-fields"><a href="#11-private-fields">1.1 private fields</a></h3>
+<p><code>private</code> ek access modifier hai. <code>private</code> field sirf usi class ke code se dikhti hai. Doosri class, chahe woh same file ke <code>main</code> mein ho, us field ko dot se nahi padh sakti aur nahi likh sakti. Locker ka <code>pin</code> isi liye private hai. Program pin ko print nahi karta. Woh sirf <code>open</code> ka result print karta hai.</p>
+<p>Yeh limit object ki nahi, class ki hai. <code>Locker</code> ke andar koi method doosre <code>Locker</code> object ka private pin dekh sakta hai, kyunki dono ka class same hai. Bahar ki class, jaise koi <code>Checkout</code>, <code>locker.pin</code> likhegi to compiler rok dega. Guard class ke darwaze pe hai, har object ke alag taale pe nahi.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>locker.pin</code></pre></figure>
+<p>Yeh line <code>main</code> mein allowed nahi hai. Pin ko bahar nikalne ka koi seedha rasta nahi rakha gaya. Agar kal ko koi debug ke liye pin print karna chahe, to woh <code>Locker</code> ke andar ek method likhega, aur us method ko soch samajh kar public karega. Seedha field public kar dena encapsulation todna hai.</p>
+<p>Backend mein yahi rule password, token, aur card ke last digits pe lagta hai. API response mein poora secret mat daalo. Method yeh bataaye ki try sahi hai ya nahi, ya last four digits kya hain. Poora number field mein private rahe. UPI handle agar sensitive hai, to usse bhi getter se soch ke do, field ko open mat chhodo.</p>
+<p>Private se test likhna thoda alag hota hai. Test bahar se pin set nahi karega. Woh constructor ko pin dega, phir <code>open</code> ko sahi try aur galat try dega. Yahi <code>Locker</code> ka program karta hai. Behavior test hota hai, field ki chori nahi.</p>
+<h3 id="12-methods-as-the-gate"><a href="#12-methods-as-the-gate">1.2 Methods as the gate</a></h3>
+<p>Method woh gate hai jahan se bahar ka code andar ke data ko chhoo sakta hai. <code>open</code> ek <code>int</code> try leta hai aur <code>boolean</code> deta hai. Sahi pin pe <code>true</code>. Galat pin pe <code>false</code>. Method pin return nahi karta. Caller ko raaz nahi milta, faisla milta hai.</p>
+<p>Gate pe aap rule bhi rakh sakte ho. Is program ka <code>open</code> sirf barabari check karta hai. Asli locker mein aap tries gin sakte ho, teen ke baad band kar sakte ho, aur galat try pe wait laga sakte ho. Woh saara code <code>open</code> ke andar aayega. Bahar wala <code>main</code> phir bhi sirf <code>open</code> call karega. Rule badlega to ek method badlega, har caller nahi.</p>
+<p><code>MAX_TRIES</code> is class pe <code>static final</code> hai aur value 3 hai. Program abhi tries ginne ka loop nahi chalata. Constant isliye rakha hai ki limit ek naam se dikhe. Baad mein jab aap counter jodoge, to number 3 ko code mein chhupakar mat likhna. <code>MAX_TRIES</code> bolo. Naam wale constant ko magic number se behtar maante hain, kyunki 3 akela yeh nahi batata ki woh tries hain ya kuch aur.</p>
+<p>Neeche ka program pin, count, aur constant ko ek saath dikhata hai. Abhi <code>open</code> ko gate ki tarah padho. Agle sections usi file ke <code>static</code> aur <code>final</code> hisse ko kholenge.</p>
+<figure class="code"><figcaption><span>Locker.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Locker {
+    <span class="tok-k">private</span> <span class="tok-k">int</span> pin;
+    <span class="tok-k">private</span> <span class="tok-k">static</span> <span class="tok-k">int</span> lockers = <span class="tok-n">0</span>;
+    <span class="tok-k">static</span> <span class="tok-k">final</span> <span class="tok-k">int</span> MAX_TRIES = <span class="tok-n">3</span>;
+
+    Locker(<span class="tok-k">int</span> pin) {
+        <span class="tok-k">this</span>.pin = pin;
+        lockers = lockers + <span class="tok-n">1</span>;
+    }
+
+    <span class="tok-k">boolean</span> open(<span class="tok-k">int</span> attempt) {
+        <span class="tok-k">return</span> attempt == pin;
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">int</span> count() {
+        <span class="tok-k">return</span> lockers;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// wrong pin stays false; count is shared by the class</span>
+        Locker locker = <span class="tok-k">new</span> Locker(<span class="tok-n">1234</span>);
+        System.out.println(locker.open(<span class="tok-n">1234</span>));
+        System.out.println(locker.open(<span class="tok-n">1111</span>));
+        System.out.println(Locker.count());
+        System.out.println(Locker.MAX_TRIES);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false
+1
+3</code></pre></figure>
+<p>Constructor <code>1234</code> ko <code>this.pin</code> mein rakhta hai. <code>this.pin</code> object ka field hai. Parameter ka naam bhi <code>pin</code> hai, isliye <code>this</code> zaroori hai, warna aap parameter ko usi parameter mein daal doge. Pehli <code>open(1234)</code> field se match karti hai, isliye <code>true</code>. Doosri <code>open(1111)</code> match nahi karti, isliye <code>false</code>. Pin screen pe kabhi nahi aaya.</p>
+<p><code>lockers = lockers + 1</code> constructor mein hai. Ek object bana, count 1 hua. <code>Locker.count()</code> woh shared number lautata hai. <code>Locker.MAX_TRIES</code> constant 3 print karta hai. Char lines isi order mein hain: true, false, 1, 3.</p>
+<p>Agar <code>main</code> pin ko seedha padhna chahe, to woh nahi padh sakta. Gate <code>open</code> hai. Count ke liye alag gate <code>count</code> hai, aur woh number secret nahi hai, isliye return ho sakta hai. Har cheez private kar dena aur phir koi method na dena class ko band dabba bana deta hai. Encapsulation chhupana aur kaam dena dono hai.</p>
+<h2 id="2-static"><a href="#2-static">2. static</a></h2>
+<h3 id="21-class-level-not-object-level"><a href="#21-class-level-not-object-level">2.1 Class level not object level</a></h3>
+<p><code>static</code> field class ke paas ek baar rehta hai. Har <code>new Locker</code> uski nayi copy nahi banata. <code>pin</code> static nahi hai, isliye har locker ka pin alag ho sakta hai. <code>lockers</code> static hai, isliye saare lockers ek hi count dekhte hain. Program mein ek hi <code>new</code> hai, isliye count 1 print hota hai.</p>
+<p>Count shuru mein 0 hai, kyunki field pe <code>= 0</code> likha hai. Class jab pehli baar use hoti hai, yeh static field set hota hai. Phir constructor har naye object pe usme ek jodta hai. Doosra <code>new Locker(9999)</code> hota to wahi static variable 2 ho jaata. Pehla object bhi <code>count()</code> se 2 hi dekhta. Doosra object bhi 2 hi dekhta. Number objects ke beech banta nahi. Woh class pe ek hai.</p>
+<p><code>count</code> method bhi <code>static</code> hai. Use object ki zaroorat nahi. <code>Locker.count()</code> sahi call hai, kyunki kaam class ka hai. <code>locker.count()</code> bhi compile ho jayega, par padhne wale ko lagega ki count is ek locker ka hai. Woh galat impression hai. Class ka naam likho jab member static ho. Object ka naam likho jab member us object ka ho, jaise <code>locker.open(1234)</code>.</p>
+<p><code>main</code> khud static hai. JVM object banaye bina <code>main</code> chalati hai. Isliye <code>main</code> ke andar pehle <code>new</code> hota hai, phir object methods chalte hain. Static method ke andar <code>this</code> nahi hota. <code>count</code> ke andar <code>pin</code> seedha nahi likh sakte, kyunki <code>pin</code> kisi ek object ka hai aur static method yeh nahi jaanta kis object ki baat ho rahi hai. Use <code>Locker.count()</code> ki tarah class level pe hi rehna chahiye, ya phir koi object parameter mein aana chahiye.</p>
+<p>Static field private bhi ho sakta hai. <code>lockers</code> private static hai. Bahar ki class use seedha nahi badal sakti. Woh <code>count()</code> se sirf padh sakti hai. Shared hone ka matlab open hone ka nahi hai. Encapsulation static pe bhi lagti hai.</p>
+<h3 id="22-when-static-is-a-smell"><a href="#22-when-static-is-a-smell">2.2 When static is a smell</a></h3>
+<p>Static tab theek hai jab cheez sach mein class ki ho. Constant theek hai. Pure helper theek hai, jo sirf apne parameters se jawab banata hai aur kisi chhupe hue object ko nahi chhedta. <code>Tax.withTax</code> aisa helper hai. Use GST percent constant chahiye aur amount chahiye. Use pata nahi hona chahiye ki amount UPI se aaya hai ya Card se.</p>
+<p>Static tab smell hai jab badalta hua data usme reh jaata hai, jo asal mein ek request ka ya ek user ka hai. Ek static list mein saare users ke sessions daal doge, to do requests ek hi list pe lakirengi. Ek user ka data doosre ki response mein ja sakta hai. Test bhi mushkil hota hai, kyunki ek test ka static count agle test mein pada reh jaata hai. <code>lockers</code> jaisa chhota counter seekhne ke liye theek hai. Production mein us counter ko soch kar rakho, aur web request ke beech use reset karna mat bhoolna, warna number jhoot bolta rahega.</p>
+<p>Ek aur smell: static method jo andar hi andar kai objects banata hai aur unpe faile hue rules chhupata hai. Caller ko lagta hai ek method hai. Andar poori duniya hai. Aisa method test mein fake payment nahi lene deta, kyunki <code>new Card()</code> uske pet mein chhupa hota hai. Jo cheez badal sakti hai, use parameter ya object field banao. Jo cheez hamesha same hai, jaise GST percent, use static final rehne do.</p>
+<p><code>Locker</code> ka count static isliye hai kyunki sawal yeh hai: kitne lockers bane. Yeh kisi ek locker ka pin nahi hai. <code>open</code> static nahi hai kyunki try ek khaas locker ke pin se milti hai. Faisla yeh poochh kar karo: kya yeh value har object pe alag honi chahiye? Haan, to instance field. Nahi, aur yeh sach mein sabka shared fact hai, to static. Beech ka rasta, jahan aap static isliye laga dete ho kyunki <code>new</code> likhne ka mann nahi, wahi smell hai.</p>
+<h2 id="3-final"><a href="#3-final">3. final</a></h2>
+<h3 id="31-final-variable"><a href="#31-final-variable">3.1 final variable</a></h3>
+<p><code>final</code> variable ko ek baar value milti hai. Uske baad assignment compiler rok deta hai. <code>MAX_TRIES</code> 3 hai aur 3 hi rahega. <code>GST_PERCENT</code> 18 hai aur 18 hi rahega. Dono <code>static final</code> hain. Static isliye ki yeh class ka constant hai. Final isliye ki koi method beech mein use badal na de.</p>
+<p>Naam capital letters mein, words ke beech <code>_</code>, yeh constants ki aam style hai. <code>MAX_TRIES</code>, <code>GST_PERCENT</code>. Local variable aur field camelCase mein rehte hain. Constant ko door se alag dikhna chahiye.</p>
+<p><code>pin</code> is program mein <code>final</code> nahi hai. Constructor use set karta hai, aur baad mein koi method use badalta nahi, par language use lock nahi karti. Aap chaaho to <code>private final int pin</code> likh sakte ho, aur constructor mein ek baar set kar sakte ho. Blank final field ka yahi matlab hai: declare pe value nahi, constructor mein value, uske baad band. Is file ne pin ko final nahi banaya, isliye use final mat samajh lena. Sirf <code>MAX_TRIES</code> aur <code>GST_PERCENT</code> final hain.</p>
+<p>Integer literal ke aage extra zero mat lagana. <code>3</code> teen hai. Pin <code>1234</code> hai. Zero chipka ke align karne wali likhai Java mein doosra number system ban jaati hai, decimal nahi. Is chapter ke saare numbers seedhe decimal hain.</p>
+<figure class="code"><figcaption><span>Tax.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Tax {
+    <span class="tok-k">static</span> <span class="tok-k">final</span> <span class="tok-k">int</span> GST_PERCENT = <span class="tok-n">18</span>;
+
+    <span class="tok-k">static</span> <span class="tok-k">int</span> withTax(<span class="tok-k">int</span> amount) {
+        <span class="tok-c">// integer percent, so 100 becomes 118</span>
+        <span class="tok-k">return</span> amount + (amount * GST_PERCENT) / <span class="tok-n">100</span>;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        System.out.println(withTax(<span class="tok-n">100</span>));
+        System.out.println(withTax(<span class="tok-n">50</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>118
+59</code></pre></figure>
+<p><code>withTax(100)</code> mein <code>100 * 18</code> yani 1800, usse <code>100</code> se bhaag kar 18. <code>100 + 18</code> yani 118. <code>withTax(50)</code> mein <code>50 * 18</code> yani 900, bhaag 100 se 9, aur <code>50 + 9</code> yani 59. Dono <code>int</code> hain, isliye fraction kat jaata hai. 9.0 koi print nahi hota. Paisa baad mein alag type maang sakta hai. Is method ka point integer percent hai, jaisa comment kehta hai.</p>
+<p>Yeh method static hai aur final constant padhta hai. Woh kisi object ka data nahi chhedta. UPI ka 100 rupaye ka payment ho ya Card ka 50, formula same hai. Fee jo Card alag se jodta hai, woh GST nahi hai. Dono ko ek method mein mat gholna. GST percent yahan constant hai. Card ki flat fee us class ka apna rule hai jahan charge likha hai.</p>
+<p><code>final</code> local variable bhi hota hai. Method ke andar <code>final int fee = 10</code> ke baad <code>fee = 12</code> compile nahi hota. Parameter ko bhi final bana sakte ho, taaki method us argument ko beech mein na badle. Shuru mein field wale <code>static final</code> ko pehchaan lo. Wahi is program ka constant hai.</p>
+<h3 id="32-final-method-and-class"><a href="#32-final-method-and-class">3.2 final method and class</a></h3>
+<p><code>final</code> method ko child class override nahi kar sakti. Locker ka <code>open</code> agar final hota, to koi <code>class Loose extends Locker</code> apna <code>open</code> likh ke pin check ko hata nahi sakti. Security wale checks pe yeh lock kaam aata hai. Aap chahte ho ki beta class extra log jod sake, par asli check ki body na badle.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>final boolean open(int attempt) {
+    return attempt == pin;
+}</code></pre></figure>
+<p>Child mein same signature se naya <code>open</code> compiler rok dega. Bina <code>final</code> ke override allowed hai, aur polymorphism us naye body ko chala sakta hai. <code>final</code> us raste ko band karta hai. Abstract method final nahi ho sakta, kyunki abstract ka matlab hai child body dega, aur final ka matlab hai child body nahi dega. Dono ek method pe ek saath nahi tikte.</p>
+<p><code>final</code> class ko koi extend nahi kar sakta. <code>final class Locker</code> ke baad <code>extends Locker</code> compile nahi hoga. Java ki <code>String</code> class final hai. Koi <code>MyString extends String</code> nahi likh sakta. Isse <code>String</code> ke methods ka matlab stable rehta hai. Aapko lagta hai text hai, to text hi rahega, koi chhupa hua beta class barabari ka rule nahi badlega.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>final class Locker {
+}</code></pre></figure>
+<p>Final class ke andar methods ko alag se final likhne ki zaroorat kam padti hai, kyunki class hi extend nahi hoti, to override ka mauka hi nahi. Phir bhi method pe final tab likhte hain jab class khuli hai aur sirf kuch methods band karne hain.</p>
+<p>Teen jagah ka chhota naksah yaad rakho. <code>final</code> variable ek assignment. <code>final</code> method pe koi override nahi. <code>final</code> class pe koi subclass nahi. <code>static final</code> dono ko jodta hai: ek shared constant. <code>MAX_TRIES</code> aur <code>GST_PERCENT</code> usi pattern ke hain. Unhe object banake mat padhna. Class ke naam se padho.</p>
+<blockquote><p>Yaad rakho: private field bahar se nahi khulti, static count sab objects ka ek shared number hai, aur final value ek baar set hoti hai.</p></blockquote>
+<h2 id="practice-questions"><a href="#practice-questions">Practice Questions</a></h2>
+<ol><li><code>Locker</code> ka <code>pin</code> private hai. <code>main</code> pin ko seedha print kyun nahi kar sakta, aur <code>open</code> kyun kar sakta hai?</li><li><code>open(1234)</code> true kyun hai aur <code>open(1111)</code> false kyun hai? Pin return ho raha hai ya sirf faisla?</li><li><code>lockers</code> static hai. Ek aur <code>new Locker</code> ho to count kiske paas badlega, sirf naye object ke paas ya sabke shared number mein?</li><li><code>Locker.count()</code> class ke naam se kyun likha gaya hai? <code>count</code> ke andar <code>this.pin</code> kyun nahi chalega?</li><li><code>static final int MAX_TRIES = 3</code> ko program ke beech mein 4 karna compile kyun nahi hoga?</li><li><code>withTax(50)</code> 59 kyun hai? Integer divide fraction ko kahan le jaata hai?</li><li>Final method aur final class child class ke liye kya band karte hain?</li></ol>
+<h2 id="assignment"><a href="#assignment">Assignment</a></h2>
+<p><code>Wallet.java</code> likho. Ek private <code>int balance</code> rakho. Constructor balance set kare. Ek method <code>pay</code> ho jo amount le. Amount balance se bada ho to <code>pay</code> false return kare aur balance ko mat chhedo. Amount balance ke andar ho to balance ghatao aur true return karo. Pin ki tarah balance ko bahar se seedha mat kholna. Gate <code>pay</code> hai.</p>
+<p>Ek <code>private static int wallets</code> rakho jo har <code>new Wallet</code> pe ek badhe. Ek static method <code>count</code> use return kare. Ek <code>static final int DAILY_CAP</code> rakho, value 1000, bina leading zero ke. <code>pay</code> se pehle yeh bhi check karo ki amount cap se bada to nahi. Cap se bada amount false de, chahe balance kitna bhi ho.</p>
+<p><code>main</code> mein do wallets banao. Pehle pe 200 rakho aur 50 ka UPI jaisa pay karo, result aur remaining balance ek method se print karo. Remaining balance ke liye ek method <code>balance()</code> do, field public mat karna. Doosre wallet pe 40 rakho aur 90 ka Card jaisa pay try karo, jo false hona chahiye. Ant mein <code>Wallet.count()</code> print karo. Woh 2 hona chahiye, kyunki static count shared hai.</p>
+<p>Rules:</p>
+<ul><li>Balance aur wallets counter private rakho.</li><li><code>DAILY_CAP</code> ko <code>static final</code> rakho aur usse class ke naam se padho.</li><li>Integer numbers pe leading zero mat lagana.</li><li>Pure program ka solution yahan nahi hai. Naam, rules, aur expected behaviour upar hain. Body aap likhoge.</li><li>Program compile ho aur failed pay balance ko na badle.</li></ul>
+<h2 id="q-and-a"><a href="#q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="q1"><summary>Encapsulation ka matlab kya hai?</summary><div class="qa__a prose"><p>Encapsulation data ko class ke andar rakhti hai aur bahar ko methods deti hai. <code>pin</code> private hai, isliye <code>main</code> use dot se nahi padh sakta. <code>open</code> andar se pin se compare karta hai aur sirf true ya false deta hai. Raaz class ke andar rehta hai, faisla bahar jaata hai.</p>
+<p>Isse rule ek jagah rehta hai. Tries ki limit, fee, ya balance ka check method ke andar badlega. Har caller apna check copy nahi karega. Backend mein password hash aur card number isi tarah private rehte hain. API unhe poora print nahi karti. Woh ek method se haan ya na bolti hai.</p></div></details>
+<details class="qa" id="q2"><summary>private sirf usi object tak hai ya poori class tak?</summary><div class="qa__a prose"><p><code>private</code> class ki boundary hai. <code>Locker</code> ka code doosre <code>Locker</code> object ka private pin dekh sakta hai, kyunki class same hai. <code>Checkout</code> jaisi doosri class <code>locker.pin</code> nahi likh sakti, chahe object uske haath mein ho.</p>
+<p>Isliye encapsulation ko &quot;yeh object apna data chhupata hai&quot; itna hi mat samajhna. Compiler class dekhta hai. Bahar ka gate methods hain. Andar ki class apne objects ke private fields pe kaam kar sakti hai, jaise do lockers ka pin compare karna, bina field ko public kiye.</p></div></details>
+<details class="qa" id="q3"><summary>static count har object ka alag number kyun nahi hota?</summary><div class="qa__a prose"><p><code>static</code> field class pe ek baar banta hai. <code>lockers</code> isi tarah ek hai. Constructor har <code>new</code> pe usi ek number mein ek jodta hai. Program ek locker banata hai, isliye <code>Locker.count()</code> 1 print karta hai. Doosra locker banta to wahi number 2 hota, aur pehla locker bhi 2 dekhta.</p>
+<p><code>pin</code> static nahi hai, isliye har locker ka pin alag hai. Farak yaad rakho: jo cheez ek object ki hai, woh instance field hai. Jo cheez sabka shared fact hai, woh static hai. Count ko pin ki tarah har object mein copy kar doge to total galat ho jayega, kyunki har copy apna alag hisaab rakhegi.</p></div></details>
+<details class="qa" id="q4"><summary>Static kab theek hai aur kab smell hai?</summary><div class="qa__a prose"><p>Constant aur pure helper theek hain. <code>GST_PERCENT</code> static final hai kyunki har bill pe 18 same hai. <code>withTax</code> static hai kyunki woh sirf amount aur us constant se naya number banata hai. Use kisi user ke object ki zaroorat nahi. UPI ho ya Card, GST ka formula yahan same hai.</p>
+<p>Smell tab hai jab badalta hua, ek user ka data static mein chala jaye. Static list of sessions do requests ko ek hi dabbe mein daal deti hai. Test bhi ek dusre ko bigaadte hain, kyunki static value test ke baad padi rehti hai. <code>lockers</code> seekhne ka counter hai. Production mein shared mutable static ko jaan ke rakho, warna do users ka data mil sakta hai.</p></div></details>
+<details class="qa" id="q5"><summary>final variable, final method, aur final class alag kya band karte hain?</summary><div class="qa__a prose"><p><code>final</code> variable ek baar set hota hai. <code>MAX_TRIES = 3</code> ke baad use 4 nahi diya ja sakta. <code>GST_PERCENT</code> bhi isi tarah band hai. Integer divide us constant se 100 ko 118 aur 50 ko 59 banata hai. Fraction nahi bachta, kyunki type <code>int</code> hai.</p>
+<p><code>final</code> method ko child override nahi kar sakti. <code>final</code> class ko koi extend nahi kar sakta. <code>String</code> final class hai, isliye uske rules ko subclass se badla nahi ja sakta. Abstract method final nahi hota, kyunki usme child ka body zaroori hota hai. Variable pe lock, method pe lock, aur class pe lock teen alag faisle hain.</p></div></details>
+<details class="qa" id="q6"><summary>withTax(50) 59 kyun hai, 59.0 kyun nahi?</summary><div class="qa__a prose"><p>Method <code>int</code> return karta hai. <code>50 * 18</code> yani 900, aur <code>900 / 100</code> integer divide hai, jo 9 deta hai. Bacha hua hissa yahan nahi rakha jaata. <code>50 + 9</code> yani 59. Comment yahi keh raha hai: integer percent, isliye 100, 118 ban jaata hai. 50 isi rule se 59 banta hai.</p>
+<p>Paisa agar paise tak chahiye ho to yeh formula kaafi nahi. Is chapter ka point yahi hai ki <code>int</code> divide fraction kaat deta hai, aur constant <code>static final</code> hai. Card ki alag flat fee is method mein shamil nahi. GST ka percent ek jagah hai, taaki 18 ko paanch files mein copy na karna pade.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../abstraction-interfaces/"><span>Previous</span><strong>Abstraction &amp; Interfaces</strong></a><a class="pager__next" href="../packages-access/"><span>Next</span><strong>Packages &amp; Access Modifiers</strong></a></nav>
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

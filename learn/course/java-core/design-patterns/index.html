@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <title>Design Patterns — Java Core</title>
+  <meta name="description" content="Strategy, Builder, and a tiny eager Singleton, plus when not to use a pattern.">
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">Java Core</p><ol class="chapter-nav"><li><a href="../../../course/java-core/basics/"><span class="num">01</span>Basics</a></li><li><a href="../../../course/java-core/operators-control-flow/"><span class="num">02</span>Operators &amp; Control Flow</a></li><li><a href="../../../course/java-core/arrays/"><span class="num">03</span>Arrays</a></li><li><a href="../../../course/java-core/strings/"><span class="num">04</span>Strings</a></li><li><a href="../../../course/java-core/methods/"><span class="num">05</span>Methods</a></li><li><a href="../../../course/java-core/oop-classes-objects/"><span class="num">06</span>OOP Classes &amp; Objects</a></li><li><a href="../../../course/java-core/oop-inheritance-polymorphism/"><span class="num">07</span>OOP Inheritance &amp; Polymorphism</a></li><li><a href="../../../course/java-core/abstraction-interfaces/"><span class="num">08</span>Abstraction &amp; Interfaces</a></li><li><a href="../../../course/java-core/encapsulation-static-final/"><span class="num">09</span>Encapsulation/Static/Final</a></li><li><a href="../../../course/java-core/packages-access/"><span class="num">10</span>Packages &amp; Access Modifiers</a></li><li><a href="../../../course/java-core/exceptions/"><span class="num">11</span>Exceptions</a></li><li><a href="../../../course/java-core/wrapper-classes/"><span class="num">12</span>Wrapper Classes</a></li><li><a href="../../../course/java-core/generics/"><span class="num">13</span>Generics</a></li><li><a href="../../../course/java-core/collections-list-set/"><span class="num">14</span>Collections List &amp; Set</a></li><li><a href="../../../course/java-core/collections-map/"><span class="num">15</span>Collections Map</a></li><li><a href="../../../course/java-core/comparable-comparator/"><span class="num">16</span>Comparable &amp; Comparator</a></li><li><a href="../../../course/java-core/lambdas-functional/"><span class="num">17</span>Lambdas &amp; Functional Interfaces</a></li><li><a href="../../../course/java-core/streams/"><span class="num">18</span>Streams API</a></li><li><a href="../../../course/java-core/optional-datetime/"><span class="num">19</span>Optional &amp; Date-Time</a></li><li><a href="../../../course/java-core/file-io/"><span class="num">20</span>File IO</a></li><li><a href="../../../course/java-core/multithreading/"><span class="num">21</span>Multithreading</a></li><li><a href="../../../course/java-core/concurrency/"><span class="num">22</span>Concurrency</a></li><li><a href="../../../course/java-core/jvm-memory-gc/"><span class="num">23</span>JVM Memory &amp; GC</a></li><li><a href="../../../course/java-core/java-8-to-21/"><span class="num">24</span>Java 8 to 21 Features</a></li><li><a href="../../../course/java-core/design-patterns/" aria-current="page"><span class="num">25</span>Design Patterns</a></li><li><a href="../../../course/java-core/maven-gradle/"><span class="num">26</span>Maven &amp; Gradle</a></li><li><a href="../../../course/java-core/junit-mockito/"><span class="num">27</span>JUnit &amp; Mockito</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 25 of 27</p>
+      <h1>Design Patterns</h1>
+      <p class="lede">Strategy, Builder, and a tiny eager Singleton, plus when not to use a pattern.</p>
+      <ul class="meta">
+        <li>15 min read</li>
+        <li><a class="tag" href="../../../search/?tag=patterns">patterns</a> <a class="tag" href="../../../search/?tag=strategy">strategy</a> <a class="tag" href="../../../search/?tag=builder">builder</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#introduction">Introduction</a></li><li><a href="#1-why-patterns">1. Why patterns</a><ol><li><a href="#11-a-shared-name">1.1 A shared name</a></li><li><a href="#12-do-not-force-them">1.2 Do not force them</a></li></ol></li><li><a href="#2-strategy">2. Strategy</a><ol><li><a href="#21-swap-the-rule">2.1 Swap the rule</a></li><li><a href="#22-an-interface-is-the-strategy">2.2 An interface is the strategy</a></li></ol></li><li><a href="#3-builder-and-singleton">3. Builder and Singleton</a><ol><li><a href="#31-builder-for-many-fields">3.1 Builder for many fields</a></li><li><a href="#32-eager-singleton-and-its-cost">3.2 Eager singleton and its cost</a></li></ol></li><li><a href="#practice-questions">Practice Questions</a></li><li><a href="#assignment">Assignment</a></li><li><a href="#q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="introduction"><a href="#introduction">Introduction</a></h2>
+<p>Design pattern ek likha hua naam hai kisi shape ke liye jo programmers baar baar banate hain. Naam mil jaaye to do log ek hi tasveer dekhte hain. &quot;Yeh Strategy hai&quot; ka matlab hai: rule alag object mein hai, aur aap use badal sakte ho. Pattern library ka magic code nahi hai. Yeh ek chhota design hai jise aap ordinary classes se likh sakte ho.</p>
+<p>Is chapter mein teen sawal hain. Pattern ka naam useful kab hai, aur use jabardasti kab mat lagana? Strategy ek interface se rule ko kaise badalta hai? Builder bahut fields wale object ko kaise banata hai, aur eager Singleton ki keemat kya hai? Factory aur Observer ko running file nahi banaya. Unke sketches text mein hain, taaki naam pehchaan aa jaaye.</p>
+<p>Dono programs khatam hote hain. Pehla program ek hi price pe do rules lagata hai. Doosra program pizza ka size aur cheese builder se set karta hai. Singleton ka koi alag <code>.java</code> file nahi hai, kyunki uska shape chhota hai aur uski keemat prose mein saaf dikhti hai. Pehle socho rule badal raha hai ya data badal raha hai. Phir code dekho.</p>
+<p>Backend mein pattern tab kaam aata hai jab team same word use karti hai. Pattern tab nuksan karta hai jab ek simple method ke upar chaar classes chadha di jaati hain. Is chapter ka rukawat wahi hai. Naam seekho. Shape dekho. Agar shape ek hi jagah use ho rahi hai aur kal bhi ek hi rahegi, to seedha code likho.</p>
+<h2 id="1-why-patterns"><a href="#1-why-patterns">1. Why patterns</a></h2>
+<h3 id="11-a-shared-name"><a href="#11-a-shared-name">1.1 A shared name</a></h3>
+<p>Socho chai ki dukaan mein do cooks hain. Ek kehta hai &quot;stamp wala discount&quot;. Doosra kehta hai &quot;wohi cheez jo price ke aakhir mein lagti hai&quot;. Dono ek hi code ki baat kar rahe hain, lekin baat lambi ho jaati hai. Strategy keh do, to dono ko pata hai: ek interface hai, kai classes us rule ko implement karti hain, aur caller ko concrete class ki detail nahi chahiye.</p>
+<p>Naam dhoondhne ka kaam pattern ka pehla faayda hai. Doosra faayda yeh hai ki shape pehle se socha hua hai. Aap zero se nahi sochte ki rule ko kahan rakho. Aap pehle se jaante ho ki rule ek object hai jise aap badal sakte ho. Builder ke naam se aap jaante ho ki object ek hi baar, saari choices ke baad, <code>build</code> se niklega. Galat aadha object beech mein bahar nahi aayega.</p>
+<p>Pattern koi class nahi hai jo JDK mein <code>import</code> ho jaaye. Gang of Four ki kitaab ne kuch naam famous kiye. Aapko kitaab yaad nahi karni. Aapko teen naam haath se likhne aane chahiye: Strategy, Builder, Singleton. Factory aur Observer paas hi rehte hain. Inka code chhota hai. Badi baat yeh hai ki aap pehchaan lo kab shape maujood hai.</p>
+<p>Interview mein pattern ka naam tab bolo jab aap uska code chhota sa bana sako. Naam akela yaad rakhna kamzor lagta hai. &quot;Strategy matlab interface, aur main method us interface ko call karti hai&quot; ek poori line hai. &quot;Strategy bahut important hai&quot; khali line hai. Is chapter ke programs woh poori line dikhate hain.</p>
+<h3 id="12-do-not-force-them"><a href="#12-do-not-force-them">1.2 Do not force them</a></h3>
+<p>Ek hi discount hai, aur agle saal bhi ek hi rahega. Uske liye <code>Discount</code> interface aur do classes banana shor hai. Ek method <code>applyFlat</code> kaafi hai. Pattern tab maanga jaata hai jab badlaav sach mein ek se zyada shapes mein aata hai, ya jab object itna bada hai ki constructor ki line padhi nahi jaati.</p>
+<p>Do fields hain, <code>size</code> aur <code>cheese</code>. Constructor seedha aur saaf hai. Builder tab behtar hai jab fields kai hon, kai optional hon, aur call site pe <code>true, false, true</code> ka matlab khoya hua ho. Do arguments ke liye builder ek extra class hai. Extra class padhne ka kharcha karti hai. Woh kharcha tab chukaao jab call site pe naam wale steps se code saaf ho.</p>
+<p>Singleton tab socho jab sach mein ek hi cheez honi chahiye, jaise ek process ka ek config object. &quot;Mujhe parameter pass nahi karna&quot; Singleton ka reason nahi hai. Woh global variable hai, sirf naam sundar hai. Test mein aap use badal nahi paate bina class ko todhe. Isliye pehle poochho: kya do instance sach mein galat hain? Agar nahi, to ordinary object banao aur use pass karo.</p>
+<p>Factory aur Observer bhi isi test se guzarte hain. Ek hi class <code>new</code> ho rahi hai to factory method ek extra mod hai. Ek hi listener hai jo hamesha same kaam karta hai to list of listeners shor hai. Seedha call likho. Pattern ko isliye mat laao ki file &quot;professional&quot; dikhe. Professional file woh hai jo agla banda das minute mein padh le.</p>
+<h2 id="2-strategy"><a href="#2-strategy">2. Strategy</a></h2>
+<h3 id="21-swap-the-rule"><a href="#21-swap-the-rule">2.1 Swap the rule</a></h3>
+<p>Price <code>100</code> hai. Kabhi usme se <code>15</code> hatana hai. Kabhi kuch nahi hatana. Rule badalta hai, price wala method nahi badalta. Yahi Strategy ka mauka hai. Aap <code>discount</code> variable mein kabhi <code>FlatDiscount</code> rakhte ho, kabhi <code>NoDiscount</code>. Call hamesha <code>discount.apply(100)</code> rehti hai. Jo object andar hai, wahi rule chalta hai.</p>
+<p><code>if</code> se bhi yeh ho sakta hai. <code>if (flat) return price - 15; else return price;</code>. Do rules ke liye <code>if</code> chhota aur saaf hai. Teesra rule aaya, chautha aaya, aur rules alag files mein rehte hain, tab <code>if</code> ki line lambi ho jaati hai aur har naya rule usi method ko chhedta hai. Strategy mein naya rule nayi class hai. Purani <code>apply</code> call same rehti hai.</p>
+<p>Chai ki dukaan mein socho. Bill banane wala insaan stamp nahi ghista. Woh stamp ko kehta hai: is price pe apna rule lagaao. Aaj flat stamp laga hai. Kal koi stamp nahi. Bill wala haath same hai. Stamp badalta hai. Program mein <code>StrategyDemo</code> yahi dikhata hai. Pehle flat, output <code>85</code>. Phir no discount, output <code>100</code>.</p>
+<p>Rule ko data mat bana lena jab tak woh sach mein data na ho. <code>15</code> ko field bana sakte ho, taaki flat amount badle. Is chhoti file mein <code>15</code> method ke andar likha hai, kyunki sawal amount ka nahi hai. Sawal yeh hai ki poora rule ek object ki tarah badal sakta hai. Amount badalna ek number badalna hai. Do alag algorithms badalna Strategy hai.</p>
+<h3 id="22-an-interface-is-the-strategy"><a href="#22-an-interface-is-the-strategy">2.2 An interface is the strategy</a></h3>
+<p>Strategy ka dil interface hai. <code>Discount</code> kehta hai: <code>apply</code> ek <code>int</code> lega aur <code>int</code> dega. <code>NoDiscount</code> price ko wapas de deta hai. <code>FlatDiscount</code> price mein se <code>15</code> ghata deta hai. <code>main</code> ke paas interface ka reference hai. Concrete class sirf <code>new</code> wali line pe dikhti hai. Uske baad code interface se baat karta hai.</p>
+<p>Yeh polymorphism hai, naya jaadu nahi. Parent type ka reference, child object, method call child pe jaati hai. Pattern ka naam is shape pe lagta hai jab aap jaan boojh kar rule ko badalne ki jagah banate ho. Har interface Strategy nahi kehlaata. <code>List</code> ek interface hai, lekin aap use &quot;collection ka contract&quot; kehte ho. Strategy tab kaho jab aapka maksad rule swap karna hai.</p>
+<p><code>FlatDiscount</code> negative price bana sakta hai agar price <code>10</code> ho. Is file mein price <code>100</code> hai, isliye result <code>85</code> hai. Asli dukaan <code>Math.max(0, price - 15)</code> sochegi. Woh guard is demo mein nahi hai, taaki aap subtraction saaf dekho. Pattern aapko business rule maaf nahi karta. Pattern sirf jagah deta hai jahan rule likha jaaye.</p>
+<figure class="code"><figcaption><span>StrategyDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">interface</span> Discount {
+    <span class="tok-k">int</span> apply(<span class="tok-k">int</span> price);
+}
+
+<span class="tok-k">class</span> NoDiscount <span class="tok-k">implements</span> Discount {
+    <span class="tok-k">public</span> <span class="tok-k">int</span> apply(<span class="tok-k">int</span> price) {
+        <span class="tok-k">return</span> price;
+    }
+}
+
+<span class="tok-k">class</span> FlatDiscount <span class="tok-k">implements</span> Discount {
+    <span class="tok-k">public</span> <span class="tok-k">int</span> apply(<span class="tok-k">int</span> price) {
+        <span class="tok-k">return</span> price - <span class="tok-n">15</span>;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> StrategyDemo {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Same call, two rules. The variable holds the rule.</span>
+        Discount discount = <span class="tok-k">new</span> FlatDiscount();
+        System.out.println(discount.apply(<span class="tok-n">100</span>));
+        discount = <span class="tok-k">new</span> NoDiscount();
+        System.out.println(discount.apply(<span class="tok-n">100</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>85
+100</code></pre></figure>
+<p>Pehli line <code>100 - 15</code> hai. Doosri line wahi <code>100</code> hai, kyunki doosra rule kuch nahi hatata. Variable ka type dono baar <code>Discount</code> hai. Object badla. Call ki line nahi badli. Yahi swap hai. Agar teesra rule chahiye, to nayi class <code>implements Discount</code> likho aur use variable mein rakho. <code>main</code> ki <code>println</code> line ko chhedna zaroori nahi.</p>
+<p>Interface file ke bahar public class nahi hai. <code>Discount</code>, <code>NoDiscount</code>, aur <code>FlatDiscount</code> isi file mein hain, package-private. Public class <code>StrategyDemo</code> hai, isliye file ka naam wahi hai. Chhoti misaal mein ek file kaafi hai. Badi service mein har rule ki apni file ho sakti hai. Shape wahi rehti hai: interface, implementations, ek call site.</p>
+<h2 id="3-builder-and-singleton"><a href="#3-builder-and-singleton">3. Builder and Singleton</a></h2>
+<h3 id="31-builder-for-many-fields"><a href="#31-builder-for-many-fields">3.1 Builder for many fields</a></h3>
+<p>Constructor <code>new Pizza(&quot;large&quot;, true)</code> chhota hai aur is file mein samajh aa jaata hai. Jaise hi fields badhti hain, call site pe boolean ki line andhi ho jaati hai. Kaun sa <code>true</code> cheese hai, kaun sa sauce, kaun sa extra onion? Builder har step ka naam rakhta hai. <code>size(&quot;large&quot;)</code> padhte hi size samajh aata hai. <code>cheese(true)</code> padhte hi cheese samajh aata hai.</p>
+<p>Builder andar values ikattha karta hai aur <code>build</code> pe asli <code>Pizza</code> deta hai. Beech mein aadha pizza bahar nahi aata. Default bhi yahin rehta hai. Is class mein size ka default <code>&quot;small&quot;</code> hai aur cheese ka default <code>false</code> hai. Aap sirf woh step bulate ho jo badalna hai. Jo step nahi bulaya, default reh jaata hai. <code>PizzaDemo</code> dono steps bulata hai, isliye size <code>large</code> hai aur cheese <code>true</code> hai.</p>
+<p><code>return this</code> chain banata hai. Ek hi line mein <code>size</code>, phir <code>cheese</code>, phir <code>build</code>. Har method builder ko hi return karta hai, aakhri method pizza return karta hai. Isse call padhne mein ek sentence jaisa lagta hai. Lambi chain ko tod sakte ho, alag lines pe. Result wahi rahega.</p>
+<p>Pizza ki fields <code>final</code> hain. Builder ke baad pizza ke andar size aur cheese badalte nahi. Naya combination chahiye to naya builder chalao. Yeh record se milta-julta vichaar hai, lekin builder tab zyada madad karta hai jab optional steps kai hon aur aap unhe naam se set karna chahte ho. Do fields ki is misaal mein constructor bhi theek tha. Builder yahan shape dikhane ke liye hai.</p>
+<figure class="code"><figcaption><span>PizzaDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> Pizza {
+    <span class="tok-k">final</span> String size;
+    <span class="tok-k">final</span> <span class="tok-k">boolean</span> cheese;
+
+    Pizza(String size, <span class="tok-k">boolean</span> cheese) {
+        <span class="tok-k">this</span>.size = size;
+        <span class="tok-k">this</span>.cheese = cheese;
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Builder {
+        <span class="tok-k">private</span> String size = <span class="tok-s">&quot;small&quot;</span>;
+        <span class="tok-k">private</span> <span class="tok-k">boolean</span> cheese;
+
+        Builder size(String size) {
+            <span class="tok-k">this</span>.size = size;
+            <span class="tok-k">return</span> <span class="tok-k">this</span>;
+        }
+
+        Builder cheese(<span class="tok-k">boolean</span> cheese) {
+            <span class="tok-k">this</span>.cheese = cheese;
+            <span class="tok-k">return</span> <span class="tok-k">this</span>;
+        }
+
+        Pizza build() {
+            <span class="tok-k">return</span> <span class="tok-k">new</span> Pizza(size, cheese);
+        }
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PizzaDemo {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Builder sets size and cheese, then build returns the Pizza.</span>
+        Pizza pizza = <span class="tok-k">new</span> Pizza.Builder().size(<span class="tok-s">&quot;large&quot;</span>).cheese(<span class="tok-l">true</span>).build();
+        System.out.println(pizza.size);
+        System.out.println(pizza.cheese);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>large
+true</code></pre></figure>
+<p><code>size</code> string print hoti hai. <code>cheese</code> boolean hai, isliye <code>true</code> print hota hai. Builder ne default <code>&quot;small&quot;</code> ko <code>&quot;large&quot;</code> se badal diya. <code>build</code> ne <code>Pizza</code> ka constructor bulaya. <code>main</code> fields padhta hai. Koi setter <code>main</code> mein nahi hai.</p>
+<p>Agar aap sirf <code>new Pizza.Builder().build()</code> chalaoge, to size <code>small</code> rahega aur cheese <code>false</code> rahega, kyunki wahi defaults hain. Woh doosra run is page pe nahi hai. Defaults dekh kar samajh lo: jo step aap chhodte ho, woh builder ke field initializer pe rehta hai. Isliye default ko soch kar rakho. Galat default chup chap order bana deta hai.</p>
+<h3 id="32-eager-singleton-and-its-cost"><a href="#32-eager-singleton-and-its-cost">3.2 Eager singleton and its cost</a></h3>
+<p>Eager Singleton ka matlab hai: object class ke load hote hi ban jaata hai, pehli <code>getInstance</code> call ka wait nahi karta. <code>static final</code> field us ek object ko pakadti hai. Constructor private hota hai, taaki bahar se doosra <code>new</code> na ho. <code>getInstance</code> wahi ek object lauta deta hai.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>final class Config {
+    private static final Config INSTANCE = new Config();
+
+    private Config() {}
+
+    static Config getInstance() {
+        return INSTANCE;
+    }
+}</code></pre></figure>
+<p>Yeh sketch hai, running file nahi. <code>INSTANCE</code> tab banta hai jab class pehli baar use hoti hai. Aapne <code>getInstance</code> na bhi bulaya ho, class load hote hi constructor chal chuka hota hai. Agar constructor mehnga hai, file padhta hai, ya network ko haath lagata hai, to aap woh kharcha us waqt chukaate ho jab shayad config chahiye hi na ho. Yahi eager ki keemat hai: jaldi, aur hamesha.</p>
+<p>Doosri keemat test mein dikhti hai. Har caller seedha <code>Config.getInstance()</code> likhta hai. Aap test mein doosri config dena chahte ho, lekin call sites parameter nahi leti. Global chhupa hua hai. Chhoti, sasti, bina side effect ki cheez ke liye eager Singleton theek ho sakta hai. Connection, clock, ya koi aisi cheez jo test badalna chahe, uske liye ordinary object banao aur constructor se do.</p>
+<p>Lazy Singleton baad mein padhna, jab pehli call pe banana ho. Double-checked locking likhte waqt galati aasaan hai. Is chapter mein woh code nahi hai. Eager shape upar wali sketch mein saaf hai. Usse pehchaan lo, aur uski keemat yaad rakho: object jaldi banta hai, aur woh global ban jaata hai.</p>
+<p>Factory ka sketch alag sawal hai. Caller <code>new</code> nahi karta. Ek method decide karti hai kaun sa object dena hai. Notifier ki misaal:</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Notifier make(String kind) {
+    if (kind.equals(&quot;console&quot;)) {
+        return new ConsoleNotifier();
+    }
+    return new SilentNotifier();
+}</code></pre></figure>
+<p>Yeh Factory method hai. <code>if</code> andar chhupa hai, call site pe <code>make(&quot;console&quot;)</code> hai. Ek hi concrete class ho to yeh method extra hai. Do ya teen classes hon, aur unhe chunna ek jagah rehna chahiye, to factory call sites ko <code>new</code> se bachati hai. Strategy se farak yeh hai: Strategy rule chalati hai, Factory object chunti hai. Kabhi dono saath rehte hain. Naam alag rakho.</p>
+<p>Observer ka sketch notification ka hai. Order save hota hai. Mailer ko pata chalega. Audit log ko pata chalega. Order class ko mail ke detail nahi chahiye. Uske paas listeners ki list hai. Save ke waqt woh har listener ko bata deti hai.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>order.addListener(mailer);
+order.addListener(audit);
+order.save();</code></pre></figure>
+<p><code>save</code> ke andar list pe loop hota hai aur har listener <code>onSaved</code> jaisa method sunta hai. Naya listener jodna order ki <code>save</code> ko nahi badalta. Ek hi listener ho jo hamesha mail bhejta hai, to seedha <code>mailer.send()</code> likhna saaf hai. List tab sahi hai jab sunne wale badalte rehte hain aur subject ko unki detail nahi chahiye.</p>
+<blockquote><p>Yaad rakho: Strategy rule badalta hai, Builder naam wale steps se object banata hai, eager Singleton ek object jaldi bana kar global rakh deta hai. Factory chunti hai, Observer batata hai. Ek hi shape ho to seedha code likho. Pattern naam hai, jabardasti nahi.</p></blockquote>
+<h2 id="practice-questions"><a href="#practice-questions">Practice Questions</a></h2>
+<ol><li>Pattern ka naam team ko kaise madad karta hai, agar JDK mein koi <code>Pattern</code> class import nahi hoti?</li><li>Ek hi discount hamesha rehna ho to Strategy kyun zyada ho sakti hai?</li><li><code>StrategyDemo</code> dono baar <code>apply(100)</code> karta hai, phir output <code>85</code> aur <code>100</code> alag kyun hain?</li><li>Builder <code>return this</code> se call site pe kaun si madad milti hai?</li><li><code>Pizza.Builder</code> ke defaults kya hain, aur <code>PizzaDemo</code> unhe kaise badalta hai?</li><li>Eager Singleton constructor kab chalta hai, aur test mein yeh global kyun atakta hai?</li><li>Factory aur Observer mein se kaun object chunta hai, kaun event batata hai?</li></ol>
+<h2 id="assignment"><a href="#assignment">Assignment</a></h2>
+<p><code>TeaBill.java</code> likho. Ek interface <code>Fare</code> ho jisme <code>int apply(int price)</code> ho. Do classes hon: <code>FullFare</code> price wapas de, <code>StudentFare</code> price mein se <code>10</code> ghataye. <code>main</code> mein price <code>50</code> pe pehle student rule lagaao, phir full rule. Dono results print karo.</p>
+<p>Example shape:</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>40
+50</code></pre></figure>
+<p>Rules:</p>
+<ul><li>Call site pe <code>apply</code> same rahe. Rule badalne ke liye variable mein doosra object rakho.</li><li>Builder is assignment mein zaroori nahi. Strategy haath se likho.</li><li>Singleton mat likhna. Global yahan kaam ka nahi.</li><li>Negative fare ka guard optional hai. Price <code>50</code> hai, isliye student result <code>40</code> rahega.</li><li>Public class ka naam <code>TeaBill</code> rakho, file ka naam wahi rakho.</li><li>Program do line de aur khatam ho.</li></ul>
+<p>Bonus: ek comment mein likho ki agar student fare kabhi na badlega, to interface hata kar ek method kaafi tha. Aap phir bhi interface likh rahe ho taaki swap haath mein aaye. Comment mein yeh faisla dikhe.</p>
+<h2 id="q-and-a"><a href="#q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="q1"><summary>Design pattern class hoti hai ya naam?</summary><div class="qa__a prose"><p>Pattern ek naam hai ek shape ke liye. JDK mein <code>import java.util.Strategy</code> jaisa kuch nahi hai. Aap ordinary interface aur classes se shape likhte ho. Naam isliye hai taaki do programmers ek hi tasveer ko ek word se pukar saken.</p>
+<p>Interview mein naam ke saath shape bolo. &quot;Strategy ek interface hai, rule ki class use implement karti hai, caller <code>apply</code> bulata hai.&quot; Itna kaafi hai. Naam ki list ratne se code nahi banta. Is chapter ke do programs wahi shape chhote form mein dikhate hain.</p></div></details>
+<details class="qa" id="q2"><summary>Strategy aur ek if mein rule rakhne ka faisla kaise karein?</summary><div class="qa__a prose"><p>Do rules hain aur woh usi method mein saaf dikhte hain, to <code>if</code> theek hai. Rules badhte jaayein, alag log unhe likhein, aur call site ko har naye rule pe mat chhedna ho, to Strategy sahi hai. Nayi class interface implement karti hai. Purani <code>apply</code> call reh jaati hai.</p>
+<p><code>StrategyDemo</code> yahi dikhata hai. <code>FlatDiscount</code> <code>100</code> ko <code>85</code> banata hai. <code>NoDiscount</code> <code>100</code> rehne deta hai. Variable ka type <code>Discount</code> hai. <code>if</code> is file mein nahi hai, kyunki rule object ke andar hai. Ek hi rule hamesha ke liye ho to yeh do classes zyada hain. Seedha method likho.</p></div></details>
+<details class="qa" id="q3"><summary>Builder constructor se behtar kab hai?</summary><div class="qa__a prose"><p>Jab fields kai hon aur call site pe <code>true, false, true</code> ka matlab kho jaata ho. Builder har step ka naam rakhta hai: <code>size</code>, <code>cheese</code>, phir <code>build</code>. Defaults builder ke fields mein rehte hain. Jo step aap chhodte ho, woh default rehta hai. Asli object <code>build</code> ke baad milta hai.</p>
+<p>Do fields ki <code>Pizza</code> constructor se bhi saaf thi. File builder isliye dikhati hai taaki chain aur <code>return this</code> haath mein aaye. Har chhoti class pe builder mat chadhao. Naam wale steps ka faayda tab hai jab arguments ki lambi list andhi ho chuki ho.</p></div></details>
+<details class="qa" id="q4"><summary>Eager Singleton ki keemat kya hai?</summary><div class="qa__a prose"><p><code>static final</code> field class ke load hote hi object bana deti hai. Pehli call ka wait nahi hota. Constructor mehnga hua to kharcha usi waqt lagta hai, chahe abhi object kaam ka na ho. Private constructor doosra <code>new</code> rokta hai. <code>getInstance</code> wahi ek reference deta hai.</p>
+<p>Doosri keemat yeh hai ki call sites parameter nahi leti. Test mein doosri config dena mushkil ho jaata hai. Yeh global hai. Sasti cheez jiski ek hi copy sach mein chahiye, uske liye theek hai. Jo cheez test badalna chahe, use constructor se pass karo. Lazy aur double-checked locking is chapter mein nahi hai.</p></div></details>
+<details class="qa" id="q5"><summary>Factory method Strategy se alag kaise hai?</summary><div class="qa__a prose"><p>Factory object chunti hai. <code>make(&quot;console&quot;)</code> andar decide karta hai <code>ConsoleNotifier</code> dena hai ya <code>SilentNotifier</code>. Caller <code>new</code> nahi likhta. Chunav ek method mein rehta hai. Ek hi class ho to yeh method extra mod hai.</p>
+<p>Strategy chunav ke baad rule chalati hai. <code>apply</code> ko farak nahi padta andar <code>FlatDiscount</code> hai ya <code>NoDiscount</code>. Dono patterns saath reh sakte hain: factory strategy object banaye, caller use chalaye. Naam alag rakho, taaki &quot;banaya&quot; aur &quot;chalaya&quot; ek na ho jaayein.</p></div></details>
+<details class="qa" id="q6"><summary>Observer kab seedhe method call se behtar hai?</summary><div class="qa__a prose"><p>Jab ek kaam khatam hone pe kai sunne wale hain, aur unki list badalti rehti hai. Order <code>save</code> karta hai aur har listener ko bata deta hai. Mailer aur audit apna kaam jaante hain. Order ko unke andar ka detail nahi chahiye. Naya listener jodne se <code>save</code> ki line nahi badalti.</p>
+<p>Ek hi mailer hai jo hamesha bhejta hai, to <code>mailer.send()</code> seedha aur saaf hai. List of listeners us ek call ko lamba bana deti hai. Observer tab lao jab sunne wale sach mein alag alag hon aur subject ko unse azadi chahiye ho.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../java-8-to-21/"><span>Previous</span><strong>Java 8 to 21 Features</strong></a><a class="pager__next" href="../maven-gradle/"><span>Next</span><strong>Maven &amp; Gradle</strong></a></nav>
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

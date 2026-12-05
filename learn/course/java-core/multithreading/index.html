@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <title>Multithreading — Java Core</title>
+  <meta name="description" content="Thread, start versus run, join, and synchronized so a count stays exact.">
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">Java Core</p><ol class="chapter-nav"><li><a href="../../../course/java-core/basics/"><span class="num">01</span>Basics</a></li><li><a href="../../../course/java-core/operators-control-flow/"><span class="num">02</span>Operators &amp; Control Flow</a></li><li><a href="../../../course/java-core/arrays/"><span class="num">03</span>Arrays</a></li><li><a href="../../../course/java-core/strings/"><span class="num">04</span>Strings</a></li><li><a href="../../../course/java-core/methods/"><span class="num">05</span>Methods</a></li><li><a href="../../../course/java-core/oop-classes-objects/"><span class="num">06</span>OOP Classes &amp; Objects</a></li><li><a href="../../../course/java-core/oop-inheritance-polymorphism/"><span class="num">07</span>OOP Inheritance &amp; Polymorphism</a></li><li><a href="../../../course/java-core/abstraction-interfaces/"><span class="num">08</span>Abstraction &amp; Interfaces</a></li><li><a href="../../../course/java-core/encapsulation-static-final/"><span class="num">09</span>Encapsulation/Static/Final</a></li><li><a href="../../../course/java-core/packages-access/"><span class="num">10</span>Packages &amp; Access Modifiers</a></li><li><a href="../../../course/java-core/exceptions/"><span class="num">11</span>Exceptions</a></li><li><a href="../../../course/java-core/wrapper-classes/"><span class="num">12</span>Wrapper Classes</a></li><li><a href="../../../course/java-core/generics/"><span class="num">13</span>Generics</a></li><li><a href="../../../course/java-core/collections-list-set/"><span class="num">14</span>Collections List &amp; Set</a></li><li><a href="../../../course/java-core/collections-map/"><span class="num">15</span>Collections Map</a></li><li><a href="../../../course/java-core/comparable-comparator/"><span class="num">16</span>Comparable &amp; Comparator</a></li><li><a href="../../../course/java-core/lambdas-functional/"><span class="num">17</span>Lambdas &amp; Functional Interfaces</a></li><li><a href="../../../course/java-core/streams/"><span class="num">18</span>Streams API</a></li><li><a href="../../../course/java-core/optional-datetime/"><span class="num">19</span>Optional &amp; Date-Time</a></li><li><a href="../../../course/java-core/file-io/"><span class="num">20</span>File IO</a></li><li><a href="../../../course/java-core/multithreading/" aria-current="page"><span class="num">21</span>Multithreading</a></li><li><a href="../../../course/java-core/concurrency/"><span class="num">22</span>Concurrency</a></li><li><a href="../../../course/java-core/jvm-memory-gc/"><span class="num">23</span>JVM Memory &amp; GC</a></li><li><a href="../../../course/java-core/java-8-to-21/"><span class="num">24</span>Java 8 to 21 Features</a></li><li><a href="../../../course/java-core/design-patterns/"><span class="num">25</span>Design Patterns</a></li><li><a href="../../../course/java-core/maven-gradle/"><span class="num">26</span>Maven &amp; Gradle</a></li><li><a href="../../../course/java-core/junit-mockito/"><span class="num">27</span>JUnit &amp; Mockito</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 21 of 27</p>
+      <h1>Multithreading</h1>
+      <p class="lede">Thread, start versus run, join, and synchronized so a count stays exact.</p>
+      <ul class="meta">
+        <li>15 min read</li>
+        <li><a class="tag" href="../../../search/?tag=thread">thread</a> <a class="tag" href="../../../search/?tag=synchronized">synchronized</a> <a class="tag" href="../../../search/?tag=join">join</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#introduction">Introduction</a></li><li><a href="#1-thread-and-runnable">1. Thread and Runnable</a><ol><li><a href="#11-a-thread-is-not-a-process">1.1 A thread is not a process</a></li><li><a href="#12-start-not-run">1.2 start not run</a></li></ol></li><li><a href="#2-join">2. join</a><ol><li><a href="#21-wait-until-work-finishes">2.1 Wait until work finishes</a></li><li><a href="#22-sleep-only-mentioned">2.2 sleep only mentioned</a></li></ol></li><li><a href="#3-shared-data">3. Shared data</a><ol><li><a href="#31-a-race-in-words">3.1 A race in words</a></li><li><a href="#32-synchronized">3.2 synchronized</a></li></ol></li><li><a href="#practice-questions">Practice Questions</a></li><li><a href="#assignment">Assignment</a></li><li><a href="#q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="introduction"><a href="#introduction">Introduction</a></h2>
+<p>Abhishek, ek kitchen mein do log ek hi bartan se kaam kar sakte hain. Do alag restaurant nahi hain. Process alag program hai, apni memory ke saath. Thread usi program ke andar ek aur kaam ki dhara hai. Dono threads heap share karte hain. Isliye dono ek hi <code>count</code> dekh sakte hain. Yahi sharing tez bhi hai aur galti ka source bhi.</p>
+<p>Is chapter mein teen sawal hain. <code>start</code> naya thread kyun banata hai aur <code>run</code> seedha call kyun nahi? <code>join</code> main ko worker ke khatam hone tak kyun rokta hai? Do threads ek hi <code>count = count + 1</code> pe update kyun kho sakte hain, aur <code>synchronized</code> use 2000 pe kyun le aata hai?</p>
+<p>Do program hain. Pehla worker se <code>worker</code> chhapwata hai, <code>join</code> karta hai, phir <code>main</code> chhapta hai. Order yahi rehta hai. Doosra do threads se 1000-1000 jodta hai aur <code>2000</code> print karta hai. <code>sleep</code> is sample mein nahi hai. <code>Thread.stop</code> kabhi call mat karna.</p>
+<p>Backend mein do requests ek saath counter badal sakti hain. Agle chapter mein pool aur lock ka bada roop hai. Yahan pehle yeh dekho ki naya thread kaise shuru hota hai, main uska intezaar kaise karta hai, aur shared number kaise exact rehta hai.</p>
+<h2 id="1-thread-and-runnable"><a href="#1-thread-and-runnable">1. Thread and Runnable</a></h2>
+<h3 id="11-a-thread-is-not-a-process"><a href="#11-a-thread-is-not-a-process">1.1 A thread is not a process</a></h3>
+<p>Process ka matlab poora program hai. Uska apna address space hota hai. Doosra process uski memory seedha nahi likhta. Thread us process ke andar hota hai. <code>JoinDemo</code> ek process hai. Uske andar <code>main</code> thread pehle se hai, kyunki <code>main</code> method ek thread pe chalta hai. <code>new Thread(...)</code> doosra thread banane ki taiyari hai. Dono ek hi <code>System.out</code> dekh sakte hain. Dono ek hi static <code>count</code> dekh sakte hain, jab woh variable ho.</p>
+<p>Har thread ka apna stack hota hai. Method calls usi stack pe jaati hain. Heap share hota hai. Objects aur static fields heap pe hain. Isliye <code>SafeCount.count</code> dono threads ke liye ek variable hai, do copies nahi. Yahi wajah hai ki bina niyam ke dono us number ko bigaad sakte hain. Alag process hota to yeh <code>count</code> share hota hi nahi. Alag process ka kharcha bhi zyada hota hai. Thread halka hai kyunki memory nayi poori duniya nahi hai. Halka hone ka matlab be-niyam nahi hai.</p>
+<p>Java thread ki haalat ke naam yaad rakho. <code>new</code>: object ban gaya, <code>start</code> abhi nahi hua. <code>runnable</code>: <code>start</code> ho chuka, thread chal raha hai ya chal sakta hai. Java &quot;abhi CPU pe hai&quot; ko alag naam nahi dikhata. Woh bhi runnable hi kehlata hai. <code>blocked</code>: thread ek <code>synchronized</code> ka lock maang raha hai aur koi aur use pakde hue hai. <code>waiting</code>: thread bina time limit ke ruka hai. <code>join</code> bina timeout ke isi haalat mein le jaata hai. <code>terminated</code>: <code>run</code> khatam ho gaya. Dobara <code>start</code> usi object pe nahi hota.</p>
+<table><thead><tr><th>Haalat</th><th>Kab</th></tr></thead><tbody><tr><td>new</td><td><code>new Thread</code> ke baad, <code>start</code> se pehle</td></tr><tr><td>runnable</td><td><code>start</code> ke baad, jab tak kaam chal raha hai ya chal sakta hai</td></tr><tr><td>blocked</td><td><code>synchronized</code> ka lock milne ka intezaar</td></tr><tr><td>waiting</td><td><code>join</code> jaisa intezaar, bina time ke</td></tr><tr><td>terminated</td><td>kaam khatam</td></tr></tbody></table>
+<p><code>sleep</code> timed waiting mein jaata hai. Woh chhathi haalat hai, time ke saath wali waiting. Is chapter ka sample <code>sleep</code> use nahi karta. Naam isliye hai taaki baad mein stack trace mein <code>TIMED_WAITING</code> dikhe to aap use <code>sleep</code> ya time wali <code>join</code> se pehchaan sako. Paanch naam upar wale table ke hain. Timed waiting unka time wala rishtedaar hai.</p>
+<p><code>Runnable</code> ek interface hai, ek method <code>run</code>. Lambda <code>() -&gt; System.out.println(&quot;worker&quot;)</code> usi method ka body hai, kyunki aap lambdas padh chuke ho. <code>Thread</code> constructor yeh <code>Runnable</code> leta hai. Thread khud schedule hota hai. <code>Runnable</code> sirf kaam batata hai. Dono ko ek mat kaho. Kaam <code>Runnable</code> hai. Chalaane wala haath <code>Thread</code> hai.</p>
+<h3 id="12-start-not-run"><a href="#12-start-not-run">1.2 start not run</a></h3>
+<p><code>worker.start()</code> JVM se naya thread maangta hai. Woh thread <code>run</code> ko call karega, jo aapke lambda tak pahunchega. <code>start</code> ke baad <code>main</code> agle line pe ja sakta hai jab worker abhi chal raha ho. Dono ek saath ho sakte hain. Is program mein agla line <code>join</code> hai, isliye <code>main</code> aage print nahi karta jab tak worker khatam na ho. <code>start</code> khud print nahi karta. Print lambda karta hai, naye thread pe.</p>
+<p><code>worker.run()</code> seedha call hai. Naya thread nahi banta. <code>run</code> usi thread pe chalta hai jisne call kiya, yahan <code>main</code> pe. Screen pe phir bhi pehle <code>worker</code> phir <code>main</code> dikh sakta hai, kyunki call order wahi hai. Output dekh kar aap yeh nahi keh sakte ki doosra thread bana. Yeh woh jagah hai jahan galat call sahi output de deti hai aur aap galat seekh jaate ho. Naya thread chahiye to <code>start</code>. <code>run</code> tab jab aap jaan ke isi thread pe kaam karna chahte ho. Sample <code>start</code> hi karta hai.</p>
+<p>Ek <code>Thread</code> object pe <code>start</code> ek baar hota hai. Doosri baar <code>IllegalThreadStateException</code> aata hai. Naya kaam ho to naya <code>Thread</code> banao. Terminated thread phir se start nahi hota.</p>
+<p><code>Thread.stop</code> mat call karna. Yeh purana method hai, deprecated hai, unsafe hai. Woh thread ko beech ke line pe tod sakta hai. <code>count</code> aadha update reh sakta hai. Lock chhoot sakta hai jab data abhi adhoora ho. Doosra thread woh adhoora number sach maan lega. Band karna ho to kaam ko return karne do. Loop khatam ho. Sample mein loop fixed 1000 hai, woh khud rukta hai. Bahar se <code>stop</code> nahi.</p>
+<h2 id="2-join"><a href="#2-join">2. join</a></h2>
+<h3 id="21-wait-until-work-finishes"><a href="#21-wait-until-work-finishes">2.1 Wait until work finishes</a></h3>
+<p><code>worker.join()</code> bolta hai: is line pe tiko jab tak worker terminated na ho. Worker ka lambda <code>worker</code> print karta hai, phir method khatam, phir thread terminated. Tab <code>join</code> return hota hai. Uske baad <code>main</code> <code>main</code> print karta hai. Isliye output ki pehli line <code>worker</code> hai aur doosri <code>main</code>. Yeh order <code>join</code> ka wada hai, luck nahi.</p>
+<p><code>join</code> ke bina <code>main</code> print worker se pehle ho sakta hai, baad mein ho sakta hai, ya beech mein. Chhoti print pe aap kai baar &quot;sahi&quot; order dekh kar sochoge sab theek hai. Ek slow machine pe order badal jaayega. Lesson ka expected output tab jhoot ho jaata. Isliye sample <code>join</code> rakhta hai. Hum bina <code>join</code> wala print run program nahi banate, kyunki uski lines pakki nahi hain.</p>
+<p><code>join</code> checked <code>InterruptedException</code> de sakta hai. Koi thread ko interrupt kare to intezaar toot sakta hai. Sample ki <code>main</code> <code>throws Exception</code> rakhti hai, isliye us exception ko declare kar diya gaya hai. Lesson ke liye yeh kaafi hai. <code>SafeCount</code> bhi <code>throws Exception</code> rakhta hai kyunki wahan do <code>join</code> hain.</p>
+<p><code>main</code> khud ek thread hai. <code>println</code> us line pe hota hai jahan aap use likhte ho. Method ke return tak pahunchna print ke order ka wada nahi hai, kyunki worker usse pehle ya baad mein print kar sakta hai. Order chahiye to <code>join</code> likho.</p>
+<figure class="code"><figcaption><span>JoinDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> JoinDemo {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        Thread worker = <span class="tok-k">new</span> Thread(() -&gt; System.out.println(<span class="tok-s">&quot;worker&quot;</span>));
+        worker.start();
+        <span class="tok-c">// main waits here until worker has printed</span>
+        worker.join();
+        System.out.println(<span class="tok-s">&quot;main&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>worker
+main</code></pre></figure>
+<p><code>new Thread</code> tak haalat new hai. <code>start</code> ke baad worker runnable hota hai. <code>join</code> ke dauran main waiting hota hai. Worker print karke terminated hota hai. Phir main agle line pe <code>main</code> likhta hai. Do lines isi order mein hain kyunki doosri line <code>join</code> ke baad hai.</p>
+<figure class="code"><figcaption><span>Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>javac JoinDemo.java
+java JoinDemo</code></pre></figure>
+<p>Lambda ka <code>println</code> ek hi baar hai. Doosra thread doosri baar <code>worker</code> nahi likhta. Agar output mein <code>main</code> pehle dikhe, to <code>join</code> hatt chuka hai ya <code>start</code> ki jagah kuch aur ho gaya. Sample mein <code>start</code> phir <code>join</code> phir print hai.</p>
+<h3 id="22-sleep-only-mentioned"><a href="#22-sleep-only-mentioned">2.2 sleep only mentioned</a></h3>
+<p><code>Thread.sleep</code> current thread ko kuch milliseconds ke liye rokta hai. Yeh timed waiting hai. Yeh doosre thread ka kaam khatam nahi karta. Log isse &quot;doosra thread ab tak print kar chuka hoga&quot; ki ummeed mein use karte hain. Tez machine pe ummeed sach nikalti hai. Slow machine pe <code>main</code> so kar uthta hai aur worker abhi baaki hota hai. Order phir bhi tuta hua hai. Isliye sleep ko join ka bura bharosa mat banao.</p>
+<p>Is chapter ke sample mein <code>sleep</code> hai hi nahi. Na <code>JoinDemo</code> mein, na <code>SafeCount</code> mein. Intezaar ka sahi method <code>join</code> hai jab aap kisi thread ke khatam hone ka intezaar kar rahe ho. Sleep tab ek alag maqsad hai jab aap jaan ke thodi der rukna chahte ho, jaise retry se pehle. Woh maqsad yahan nahi hai. Output ko sleep se &quot;theek&quot; karna lesson ko kamzor banata hai, kyunki expected lines time pe depend karne lagti hain.</p>
+<p><code>sleep</code> bhi <code>InterruptedException</code> de sakta hai. Sample use karta nahi, isliye us exception ka alag catch nahi hai. <code>join</code> wali exception <code>throws Exception</code> se cover hai. Yahan itna kaafi hai: sleep ek pause hai, finish ka wada nahi. Sample mein pause hai hi nahi.</p>
+<blockquote><p>Yaad rakho: naya thread start se banta hai, run se nahi. Khatam hone ka intezaar join se karo. Thread.stop kabhi mat call karna.</p></blockquote>
+<h2 id="3-shared-data"><a href="#3-shared-data">3. Shared data</a></h2>
+<h3 id="31-a-race-in-words"><a href="#31-a-race-in-words">3.1 A race in words</a></h3>
+<p><code>count = count + 1</code> ek line dikhti hai. CPU ke liye yeh teen kadam hain. Number padho. Usme ek jodo. Wapas likho. Do threads yeh teen kadam ek saath kar sakte hain. Dono ne 10 padh liya. Dono ne 11 likh diya. Do jod hone chahiye the, number ek hi baar badha. Ek update kho gaya. Ise race kehte hain. Result is baar pe depend karta hai ki kadam kaise ghuse.</p>
+<p><code>SafeCount</code> mein har thread 1000 baar jodta hai. Kul 2000 hona chahiye. Bina lock ke kai jod kho sakte hain. Print 2000 bhi ho sakta hai, 1864 bhi, aur agle run pe kuch aur. Number pakka nahi, isliye hum bina <code>synchronized</code> wala program run sample nahi rakhte. Expected output ek hi baar likhna hai. Race use har run pe nahi degi.</p>
+<p>Race tabhi hai jab dono threads ek hi variable likhte hain. Sirf padhna, alag variables mein, race nahi. <code>JoinDemo</code> mein shared number hai hi nahi. Dono sirf print karte hain, aur <code>println</code> apni line ko poora likhta hai. Wahan problem order ki thi, <code>join</code> se hali. Yahan problem kho gaye update ki hai. Dono problems ek saath <code>SafeCount</code> mein hain, isliye usme lock bhi hai aur <code>join</code> bhi.</p>
+<p><code>volatile</code> is kho gaye update ko nahi bachata. Woh latest value ko threads tak dikhane mein madad karta hai. Padhna, jodna, likhna phir bhi teen kadam rehte hain. Do threads phir bhi ek hi 10 padh sakte hain. Is program ka ilaaj <code>volatile</code> nahi hai. Ilaaj yeh hai ki ek waqt pe ek thread hi <code>add</code> kare.</p>
+<h3 id="32-synchronized"><a href="#32-synchronized">3.2 synchronized</a></h3>
+<p><code>static synchronized void add</code> ka matlab hai: is method ka body ek lock ke andar hai, aur lock <code>SafeCount</code> class ka object hai. Static method pe lock <code>this</code> nahi hota, kyunki <code>this</code> koi instance nahi hai. Lock class object hai. Jo thread <code>add</code> mein hai, doosra <code>add</code> ke darwaze pe rukta hai. Uski haalat blocked ho sakti hai jab tak pehla method se bahar na nikle. Phir doosra andar aata hai. Padhna aur likhna beech mein doosre thread se nahi tukde hota. Har <code>+ 1</code> bachta hai.</p>
+<p>Do threads 1000-1000 baar <code>add</code> call karte hain. Kul 2000 calls, ek ke baad ek lock ke andar. Phir <code>main</code> dono ka <code>join</code> karta hai. <code>join</code> isliye zaroori hai kyunki lock akela print ko nahi rokta. Bina <code>join</code> ke <code>println(count)</code> tab chal sakta hai jab threads abhi 400 pe hon. Lock un 400 ko sahi rakhega, lekin kul abhi 2000 hua hi nahi. <code>synchronized</code> updates ko poora rakhta hai. <code>join</code> tab tak print rokta hai jab tak dono loops khatam na hon. Dono mil kar <code>2000</code> dete hain.</p>
+<figure class="code"><figcaption><span>SafeCount.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SafeCount {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> count = <span class="tok-n">0</span>;
+
+    <span class="tok-k">static</span> <span class="tok-k">synchronized</span> <span class="tok-k">void</span> add() {
+        <span class="tok-c">// Only one thread runs this body at a time</span>
+        count = count + <span class="tok-n">1</span>;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        Thread first = <span class="tok-k">new</span> Thread(() -&gt; {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">1000</span>; i++) {
+                add();
+            }
+        });
+        Thread second = <span class="tok-k">new</span> Thread(() -&gt; {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">1000</span>; i++) {
+                add();
+            }
+        });
+        first.start();
+        second.start();
+        first.join();
+        second.join();
+        System.out.println(count);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2000</code></pre></figure>
+<p><code>first.start()</code> aur <code>second.start()</code> dono naye threads hain. <code>run()</code> seedha nahi bulaya gaya. Dono loops <code>add</code> se guzarte hain. Dono <code>join</code> ke baad hi <code>count</code> print hota hai. 1000 aur 1000 mil kar 2000 hain. Yeh number is program ka wada hai, ek lucky run nahi.</p>
+<p>Instance wala <code>synchronized</code> method alag lock leta hai, us object ka <code>this</code>. Static method ka lock class hai. Dono locks alag hain. Aap ek instance method ko synchronize karo aur static <code>add</code> ko alag, to woh ek doosre ko nahi rokte. Is file mein sirf ek static method lock karta hai, isliye dono threads usi ek lock pe milte hain. Galat object pe lock lagana, jaise har call pe naya <code>Object</code>, kuch nahi rokta. Har thread apna naya lock pakad lega. Sample class object pe lock karta hai, jo dono ke liye ek hai.</p>
+<p><code>Thread.stop</code> yahan bhi mana hai. Beech mein thread tod doge to <code>count</code> ek aisi haalat mein reh sakta hai jise doosra thread padh le. Loop ko 1000 tak khud jaane do. <code>join</code> us khatam hone ka intezaar kare. Agle chapter mein pool hai, atomic numbers hain, aur deadlock jab do locks ulta order mein pakdi jayein. Aaj ek lock aur ek <code>join</code> kaafi hain.</p>
+<h2 id="practice-questions"><a href="#practice-questions">Practice Questions</a></h2>
+<ol><li>Thread process se alag kaise hai? <code>count</code> do threads ko ek hi variable kyun dikhta hai?</li><li><code>new</code>, <code>runnable</code>, <code>blocked</code>, <code>waiting</code>, aur <code>terminated</code> is program mein kab lagte hain?</li><li><code>start</code> aur <code>run</code> mein farak kya hai? <code>run</code> seedha call karne pe output <code>worker</code> phir <code>main</code> dikhe to bhi galti kyun ho sakti hai?</li><li><code>join</code> ke bina <code>JoinDemo</code> ki lines pakki kyun nahi? <code>sleep</code> us intezaar ki jagah kyun nahi hai?</li><li><code>count = count + 1</code> pe update kaise kho jaata hai? <code>volatile</code> use kyun nahi bachata?</li><li><code>SafeCount</code> 2000 tab kyun deta hai jab <code>synchronized</code> aur dono <code>join</code> saath hon? <code>Thread.stop</code> kyun mana hai?</li></ol>
+<h2 id="assignment"><a href="#assignment">Assignment</a></h2>
+<p>Ek thread banao jo ek word print kare, jaise <code>worker</code> ya <code>done</code>. <code>start</code> karo, phir <code>join</code>, phir <code>main</code> se doosra word print karo. <code>run</code> seedha mat call karna. <code>sleep</code> mat lagana. <code>Thread.stop</code> mat likhna. Output ki pehli line worker wala word ho, doosri main wala. <code>main</code> pe <code>throws Exception</code> rakh sakte ho kyunki <code>join</code> interrupt de sakta hai.</p>
+<p>Doosri file mein ek static <code>count</code> aur ek <code>static synchronized</code> method rakho jo use ek se badhaye. Do threads banao, har ek loop mein 1000 baar woh method bulaye. Dono <code>start</code>, dono <code>join</code>, phir <code>count</code> print karo. Number 2000 hona chahiye. Lock ko har call pe naye object pe mat lagana. Method wala <code>synchronized</code> kaafi hai.</p>
+<p>Bonus: comment mein paanch haalat ke naam likho aur ek line mein likho ki <code>join</code> ke waqt main kis haalat mein hai. Bina lock wala version chala kar number dekhna ho to use final file mat banana, kyunki woh number expected nahi banega. Final dono files har run pe wahi lines den.</p>
+<h2 id="q-and-a"><a href="#q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="q1"><summary>Thread aur process mein farak kya hai?</summary><div class="qa__a prose"><p>Process poora program hai, apni memory ke saath. Doosra process uska <code>count</code> seedha nahi dekhta. Thread usi process ke andar doosri dhara hai. Heap share hota hai, stack alag hota hai. Isliye do threads ek static <code>count</code> ko dekhte hain aur use bigaad bhi sakte hain.</p>
+<p><code>main</code> bhi ek thread pe chalta hai. <code>new Thread</code> doosra banane ki taiyari hai. <code>Runnable</code> kaam batata hai, <code>Thread</code> use chalaata hai. Halka hone ka matlab yeh nahi ki shared likhai bina lock ke safe hai. Alag process se sharing sasti padti hai, niyam ke saath.</p></div></details>
+<details class="qa" id="q2"><summary>start aur run mein farak kya hai?</summary><div class="qa__a prose"><p><code>start</code> naya thread maangta hai aur uspe <code>run</code> chalta hai. <code>main</code> agle line pe tab bhi ja sakta hai jab worker abhi kaam kar raha ho. <code>run</code> seedha call usi thread pe kaam karta hai jisne call kiya. Naya thread nahi banta. Screen pe order wahi dikh sakta hai, isliye output akela saboot nahi hai.</p>
+<p>Ek thread object pe <code>start</code> ek baar hai. Doosri baar exception aati hai. Naya kaam naya <code>Thread</code> maangta hai. <code>Thread.stop</code> mat use karna. Woh kaam beech mein todta hai aur shared data adhoora chhod sakta hai. Kaam ko return karne do.</p></div></details>
+<details class="qa" id="q3"><summary>join output ko worker phir main kyun banata hai?</summary><div class="qa__a prose"><p><code>join</code> tab tak return nahi hota jab tak worker terminated na ho. Worker pehle print karta hai, phir khatam hota hai. Uske baad hi <code>main</code> apna <code>println</code> chalaata hai. Order wada hai. <code>join</code> ke dauran main waiting hai. Worker runnable se terminated tak jaata hai.</p>
+<p>Bina <code>join</code> ke <code>main</code> pehle print ho sakta hai. Chhoti race kai baar chhup jaati hai aur ek baar dikhti hai. <code>sleep</code> yeh wada nahi karta. Woh sirf current thread ko rokta hai. Sample mein sleep hai hi nahi. <code>join</code> interrupt pe exception de sakta hai, isliye <code>main</code> throws rakhti hai.</p></div></details>
+<details class="qa" id="q4"><summary>sleep is chapter ke sample mein kyun nahi hai?</summary><div class="qa__a prose"><p><code>sleep</code> current thread ko time ke liye rokta hai. Yeh timed waiting hai. Yeh doosre thread ke khatam hone ka proof nahi hai. Log sleep se ummeed karte hain ki worker print kar chuka hoga. Slow run pe woh ummeed toot jaati hai. Expected output time pe depend karne lagta hai.</p>
+<p>Intezaar <code>join</code> se hota hai. Sleep ka alag maqsad ho sakta hai, jaise thodi der baad retry. Woh is lesson ka maqsad nahi. Dono run programs mein <code>sleep</code> nahi hai. <code>Thread.stop</code> bhi nahi hai. Pause aur todna dono is sample se bahar hain.</p></div></details>
+<details class="qa" id="q5"><summary>Race condition count pe kaise hoti hai?</summary><div class="qa__a prose"><p><code>count = count + 1</code> padho, jodo, likho. Do threads ek hi number padh sakte hain aur dono wahi agla number likh sakte hain. Do jod mein se ek kho jaata hai. 2000 ki jagah koi chhota number aa sakta hai, aur agle run pe doosra. Isliye bina lock ka program yahan run sample nahi hai.</p>
+<p><code>volatile</code> latest value dikhata hai, teen kadam ko ek nahi banata. Sirf padhne wale threads yeh race nahi banate. Likhne wale banate hain jab woh ek hi variable likhein. <code>JoinDemo</code> mein yeh number hai hi nahi. Wahan sirf print ka order tha.</p></div></details>
+<details class="qa" id="q6"><summary>synchronized aur join mil kar 2000 kyun dete hain?</summary><div class="qa__a prose"><p><code>static synchronized</code> method ka lock class object hai. Ek waqt pe ek thread <code>add</code> ke andar hai. Doosra blocked ho sakta hai. Har increment poora hota hai. 1000 aur 1000 mil kar 2000 calls hain, koi call doosri ke beech nahi likhti.</p>
+<p><code>join</code> print ko tab tak rokta hai jab tak dono loops khatam na hon. Sirf lock ho aur <code>join</code> na ho, to print beech ka number dikha sakta hai, woh number sahi ho sakta hai us pal ka, lekin 2000 nahi. Dono chahiye. Galat lock, jaise har baar naya object, kuch nahi rokta. <code>Thread.stop</code> beech mein tod de to yeh wada toot jaata hai. Use call mat karna.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../file-io/"><span>Previous</span><strong>File IO</strong></a><a class="pager__next" href="../concurrency/"><span>Next</span><strong>Concurrency</strong></a></nav>
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

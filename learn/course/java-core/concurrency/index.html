@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <title>Concurrency — Java Core</title>
+  <meta name="description" content="ExecutorService, AtomicInteger, and how lock order avoids deadlock.">
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">Java Core</p><ol class="chapter-nav"><li><a href="../../../course/java-core/basics/"><span class="num">01</span>Basics</a></li><li><a href="../../../course/java-core/operators-control-flow/"><span class="num">02</span>Operators &amp; Control Flow</a></li><li><a href="../../../course/java-core/arrays/"><span class="num">03</span>Arrays</a></li><li><a href="../../../course/java-core/strings/"><span class="num">04</span>Strings</a></li><li><a href="../../../course/java-core/methods/"><span class="num">05</span>Methods</a></li><li><a href="../../../course/java-core/oop-classes-objects/"><span class="num">06</span>OOP Classes &amp; Objects</a></li><li><a href="../../../course/java-core/oop-inheritance-polymorphism/"><span class="num">07</span>OOP Inheritance &amp; Polymorphism</a></li><li><a href="../../../course/java-core/abstraction-interfaces/"><span class="num">08</span>Abstraction &amp; Interfaces</a></li><li><a href="../../../course/java-core/encapsulation-static-final/"><span class="num">09</span>Encapsulation/Static/Final</a></li><li><a href="../../../course/java-core/packages-access/"><span class="num">10</span>Packages &amp; Access Modifiers</a></li><li><a href="../../../course/java-core/exceptions/"><span class="num">11</span>Exceptions</a></li><li><a href="../../../course/java-core/wrapper-classes/"><span class="num">12</span>Wrapper Classes</a></li><li><a href="../../../course/java-core/generics/"><span class="num">13</span>Generics</a></li><li><a href="../../../course/java-core/collections-list-set/"><span class="num">14</span>Collections List &amp; Set</a></li><li><a href="../../../course/java-core/collections-map/"><span class="num">15</span>Collections Map</a></li><li><a href="../../../course/java-core/comparable-comparator/"><span class="num">16</span>Comparable &amp; Comparator</a></li><li><a href="../../../course/java-core/lambdas-functional/"><span class="num">17</span>Lambdas &amp; Functional Interfaces</a></li><li><a href="../../../course/java-core/streams/"><span class="num">18</span>Streams API</a></li><li><a href="../../../course/java-core/optional-datetime/"><span class="num">19</span>Optional &amp; Date-Time</a></li><li><a href="../../../course/java-core/file-io/"><span class="num">20</span>File IO</a></li><li><a href="../../../course/java-core/multithreading/"><span class="num">21</span>Multithreading</a></li><li><a href="../../../course/java-core/concurrency/" aria-current="page"><span class="num">22</span>Concurrency</a></li><li><a href="../../../course/java-core/jvm-memory-gc/"><span class="num">23</span>JVM Memory &amp; GC</a></li><li><a href="../../../course/java-core/java-8-to-21/"><span class="num">24</span>Java 8 to 21 Features</a></li><li><a href="../../../course/java-core/design-patterns/"><span class="num">25</span>Design Patterns</a></li><li><a href="../../../course/java-core/maven-gradle/"><span class="num">26</span>Maven &amp; Gradle</a></li><li><a href="../../../course/java-core/junit-mockito/"><span class="num">27</span>JUnit &amp; Mockito</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 22 of 27</p>
+      <h1>Concurrency</h1>
+      <p class="lede">ExecutorService, AtomicInteger, and how lock order avoids deadlock.</p>
+      <ul class="meta">
+        <li>14 min read</li>
+        <li><a class="tag" href="../../../search/?tag=executor">executor</a> <a class="tag" href="../../../search/?tag=atomic">atomic</a> <a class="tag" href="../../../search/?tag=deadlock">deadlock</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#introduction">Introduction</a></li><li><a href="#1-a-pool-of-threads">1. A pool of threads</a><ol><li><a href="#11-executorservice">1.1 ExecutorService</a></li><li><a href="#12-future-and-shutdown">1.2 Future and shutdown</a></li></ol></li><li><a href="#2-atomics">2. Atomics</a><ol><li><a href="#21-incrementandget">2.1 incrementAndGet</a></li><li><a href="#22-volatile">2.2 volatile</a></li></ol></li><li><a href="#3-locks-and-deadlock">3. Locks and deadlock</a><ol><li><a href="#31-two-locks-in-opposite-order">3.1 Two locks in opposite order</a></li><li><a href="#32-one-shared-order">3.2 One shared order</a></li></ol></li><li><a href="#practice-questions">Practice Questions</a></li><li><a href="#assignment">Assignment</a></li><li><a href="#q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="introduction"><a href="#introduction">Introduction</a></h2>
+<p>Multithreading wale chapter mein aapne ek <code>Thread</code> banayi aur <code>join</code> se uska wait kiya. Concurrency usi idea ko roz ke backend kaam ke shape mein laati hai. Har chhoti request pe naya thread banana mehnga padta hai. Ek shared counter ko do log ek saath badhaenge to ek count gayab ho sakta hai. Do locks ulta order mein loge to program hamesha ke liye ruk sakta hai.</p>
+<p>Is chapter mein teen sawal hain. <code>ExecutorService</code> ek pool ko kaise chalata hai, aur <code>Future</code> result ko kaise pakadta hai? <code>AtomicInteger</code> increment ko ek safe step kaise banata hai? Do locks ka order deadlock ko kaise banata hai, aur ek shared order use kaise todta hai?</p>
+<p>Programs chhote hain, aur dono khatam hote hain. Output neeche likha hai. Deadlock ko main ek kahani se samjhaunga: do dost, do pen. Woh scene yahan program bankar nahi chalega, kyunki woh scene kabhi return nahi karta. Is page ka code print karke band hota hai. Pehle khud socho, phir output se match karo.</p>
+<p>Backend job mein yahi teen cheezein baar baar aati hain. Web server ek pool rakhta hai. Order count ek shared number hota hai. Database ki do rows pe lock lene ka order galat hua to request atak jaati hai aur health check bhi late ho jaata hai. Isliye yeh chapter sirf definition ki list nahi hai. Yahan ki galti production mein chup chap hang ban jaati hai.</p>
+<h2 id="1-a-pool-of-threads"><a href="#1-a-pool-of-threads">1. A pool of threads</a></h2>
+<h3 id="11-executorservice"><a href="#11-executorservice">1.1 ExecutorService</a></h3>
+<p>Socho chai ki dukaan. Har customer ke liye naya cook hire karna mehnga hai, aur hire karte waqt customer wait karta hai. Behtar yeh hai ki do cook pehle se khade hon, aur orders ki ek line ho. <code>ExecutorService</code> woh line hai. Aap task submit karte ho. Pool ke andar thread pehle se zinda hai. Woh task uthata hai, karta hai, aur agli task ka wait karta hai.</p>
+<p><code>new Thread</code> har baar operating system se naya thread maangta hai. Chhote kaam ke liye yeh bhaari padta hai. Thread banane mein memory lagti hai, aur bahut saare threads machine ko slow kar dete hain. Pool thread ko reuse karta hai. Kaam khatam hua, thread mar nahi jaata. Woh wapas line pe chala jaata hai. Yahi reuse concurrency ka pehla practical tool hai.</p>
+<p><code>Executors.newSingleThreadExecutor()</code> ek hi worker rakhta hai. Tasks ek queue mein lagti hain. Jo task pehle submit hui, woh pehle chalegi, kyunki worker ek hai. Baad mein <code>newFixedThreadPool</code> same idea hai, bas worker zyada hote hain. Is chapter mein ek worker kaafi hai. Output guess karna aasaan rehta hai, aur aap pool ka contract dekh paate ho bina race ke.</p>
+<p><code>ExecutorService</code> ek interface hai. <code>Executors</code> ek helper class hai jo aam pools banati hai. Aap apna code interface pe likhte ho. Kal ko pool ka size badlega, to <code>submit</code> wali line same reh sakti hai. Yeh chhoti aadat badi service mein kaam aati hai, kyunki thread policy ek jagah rehti hai aur business code doosri jagah.</p>
+<p>Neeche wali task ek lambda hai jo <code>21</code> return karti hai. Lambda pehle ke chapter ka topic hai. Yahan sirf itna dekhna hai: woh chhota function aapke <code>main</code> thread pe nahi chalta. Woh pool ke worker pe chalta hai. <code>main</code> sirf task deta hai aur result maangta hai.</p>
+<h3 id="12-future-and-shutdown"><a href="#12-future-and-shutdown">1.2 Future and shutdown</a></h3>
+<p><code>submit</code> turant ek <code>Future</code> deta hai. <code>Future</code> ek receipt hai. Kaam abhi chalu ho ya queue mein pada ho, receipt aapke haath mein aa chuki hoti hai. <code>get</code> us receipt pe wait karta hai aur result laata hai. Is program mein result <code>21</code> hai. <code>get</code> tab tak agali line pe nahi jaata jab tak task return na kar de.</p>
+<p>Agar task ke andar exception aaye, to <code>get</code> use <code>ExecutionException</code> mein lapet kar phenkta hai. Is file mein lambda sirf ek number return karti hai, isliye woh wrapping yahan nahi dikhti. <code>main</code> ke signature pe <code>throws Exception</code> isliye hai kyunki <code>get</code> ek checked exception phenk sakta hai. Aap use pakadte ho, ya method ke upar declare karte ho. Yahan declare karna kaafi hai.</p>
+<p><code>shutdown</code> pool se kehta hai: nayi task mat lena. Jo kaam andar hai, use khatam hone do. Iske baad JVM ruk sakti hai. Pool ka worker ek normal user thread hota hai. Agar aap <code>shutdown</code> bhool jao, to print aa chuka hota hai aur phir bhi terminal wapas nahi aata, kyunki worker aur tasks ka wait karta rehta hai. Yeh bahut common beginner bug hai. Output sahi, program zinda.</p>
+<p>Order yaad rakho: pehle <code>submit</code>, phir <code>get</code>, phir <code>shutdown</code>. Result le lo, uske baad pool ko band karo. <code>shutdownNow</code> alag hai. Woh chalu kaam ko interrupt karne ki koshish karta hai. Is file mein soft <code>shutdown</code> hai, taaki task apna <code>21</code> de sake aur program khatam ho.</p>
+<figure class="code"><figcaption><span>PoolDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.concurrent.ExecutorService;
+<span class="tok-k">import</span> java.util.concurrent.Executors;
+<span class="tok-k">import</span> java.util.concurrent.Future;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PoolDemo {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// One worker runs the task. get waits, then the pool can stop.</span>
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        Future&lt;Integer&gt; later = pool.submit(() -&gt; <span class="tok-n">21</span>);
+        System.out.println(later.get());
+        pool.shutdown();
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>21</code></pre></figure>
+<p><code>21</code> lambda ki return value hai. <code>println</code> us number ko ek line pe likhta hai. Koi extra log nahi aata. Pool band ho chuka hai, isliye command khatam hoti hai. Agar aap <code>21</code> ko <code>22</code> karoge to output <code>22</code> hoga. <code>Future</code> ka type <code>Integer</code> hai, kyunki lambda ek integer return karti hai. Wrapper chapter mein boxing ki baat hai. Yahan result wahi number hai jo aapne return kiya.</p>
+<p>Ek baat aur. <code>get</code> block karta hai. Agar task kabhi return na kare, to <code>main</code> bhi usi line pe pada rahega. Is file mein task turant return karti hai, isliye wait chhota hai. Real server mein aap har <code>get</code> ko soch kar lagate ho, kyunki ek atki hui task poori request ko rok sakti hai. Abhi itna kaafi hai: receipt tab tak result nahi deti jab tak kaam khatam na ho.</p>
+<h2 id="2-atomics"><a href="#2-atomics">2. Atomics</a></h2>
+<h3 id="21-incrementandget"><a href="#21-incrementandget">2.1 incrementAndGet</a></h3>
+<p><code>count++</code> dekhne mein ek step hai. Machine pe yeh teen step hain: purana number padho, usme ek jodo, naya number wapas likho. Do threads ek saath padh sakte hain. Dono ko <code>10</code> dikhta hai. Dono <code>11</code> likhte hain. Ek increment gayab ho jaata hai. Is lost update ko race kehte hain. Program crash nahi karta. Woh chup chap galat total de deta hai, jo aur bura hai.</p>
+<p><code>AtomicInteger</code> un teen steps ko ek atomic step bana deta hai. Beech mein doosra thread aadha update nahi dekh pata. <code>incrementAndGet</code> padhta hai, jodta hai, likhta hai, aur naya number return karta hai. Hum return value yahan use nahi karte. Hum sirf counter badhate hain. Class <code>java.util.concurrent.atomic</code> package mein hai. Naam mein atomic ka matlab hai: yeh step beech mein kat ke nahi dikhega.</p>
+<p>Do threads hain. Har ek loop <code>500</code> baar <code>incrementAndGet</code> karta hai. <code>500 + 500</code> milkar <code>1000</code> hai. <code>join</code> dono threads pe hai, isliye <code>println</code> tab chalta hai jab dono loops khatam ho chuke hain. Bina <code>join</code> ke aap beech ka number dekh sakte ho, kyunki <code>main</code> jaldi print kar dega. Wait ke bina measurement jhoot bolti hai.</p>
+<p>Yahan <code>ExecutorService</code> nahi hai. Hum seedha <code>Thread</code> banate hain, kyunki sawal pool ka nahi hai. Sawal shared counter ka hai. Pool kaam baantta hai. Atomic number baanta hua kaam ek jagah safe rakhta hai. Dono tools ek saath real server mein milte hain, lekin seekhte waqt unhe alag dekhna saaf rehta hai.</p>
+<figure class="code"><figcaption><span>AtomicDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.concurrent.atomic.AtomicInteger;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> AtomicDemo {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// Two threads each add 500. The total must stay 1000.</span>
+        AtomicInteger count = <span class="tok-k">new</span> AtomicInteger();
+        Thread first = <span class="tok-k">new</span> Thread(() -&gt; {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">500</span>; i++) {
+                count.incrementAndGet();
+            }
+        });
+        Thread second = <span class="tok-k">new</span> Thread(() -&gt; {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">500</span>; i++) {
+                count.incrementAndGet();
+            }
+        });
+        first.start();
+        second.start();
+        first.join();
+        second.join();
+        System.out.println(count.get());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1000</code></pre></figure>
+<p>Har run pe <code>1000</code> aana chahiye. <code>incrementAndGet</code> race ko rokta hai, aur <code>join</code> print ko end tak rokta hai. Agar aap atomic ki jagah ordinary <code>int</code> aur <code>count++</code> likho, to kabhi <code>1000</code> se kam aa sakta hai. Woh program is page pe nahi hai, kyunki uska output har baar same hone ki guarantee nahi. Is site ka running example exact hona chahiye. Idea yaad rakho: shared counter ho to atomic update chahiye, aur print se pehle dono workers ka <code>join</code> chahiye.</p>
+<p><code>new AtomicInteger()</code> shuru mein zero hota hai. <code>get</code> current value padhta hai. <code>500</code> ka loop chhota hai, isliye program jaldi khatam hota hai. Interview mein agar koi pooche ki atomic slow hai kya, to seedha jawab yeh hai: ek counter ke liye yeh theek tool hai. Poori list ya poora map atomic integer se safe nahi ho jaata. Wahan alag structures aate hain. Abhi ek number kaafi hai.</p>
+<h3 id="22-volatile"><a href="#22-volatile">2.2 volatile</a></h3>
+<p><code>volatile</code> ek field ka wada hai: ek thread jo value likhega, doosra thread woh latest value padhega, purani cached copy nahi. Yeh visibility ka tool hai. Yeh <code>count++</code> ko atomic nahi banata, kyunki padho, jodo, aur likho phir bhi teen alag steps rehte hain, aur do threads beech mein ek increment kho sakte hain. <code>volatile</code> ek flag pe theek baithta hai, jaise <code>running</code> ko <code>false</code> karna, jahan ek thread likhta hai aur baaki sirf padhte hain. Shared counter ke liye <code>AtomicInteger</code> sahi choice hai, isi wajah se upar wala program <code>volatile int</code> use nahi karta.</p>
+<h2 id="3-locks-and-deadlock"><a href="#3-locks-and-deadlock">3. Locks and deadlock</a></h2>
+<h3 id="31-two-locks-in-opposite-order"><a href="#31-two-locks-in-opposite-order">3.1 Two locks in opposite order</a></h3>
+<p>Lock ka matlab hai: ek waqt pe ek hi thread us hisse ke andar hai. <code>synchronized</code> ek object ko lock karta hai. Doosra thread usi object pe aata hai to wait karta hai, jab tak pehla thread lock chhod na de. Ek lock aksar kaafi hota hai. Problem tab shuru hoti hai jab ek thread ko do locks chahiye, aur doosre thread ko wahi do locks ulta order mein chahiye.</p>
+<p>Deadlock tab hota hai jab wait ka circle ban jaaye. Kahani ghar ke table ki hai. Do dost baithe hain. Table pe do pen hain, blue aur red. Dono ko signature ke liye dono pen chahiye. Pehla dost blue pen utha leta hai aur red pen ka wait karta hai. Doosra dost red pen utha leta hai aur blue pen ka wait karta hai. Blue pehle dost ke haath mein hai. Red doosre ke haath mein hai. Dono wait karte hain. Koi pen wapas table pe nahi rakhta. Shaam ho jaati hai, signature nahi hota.</p>
+<p>Yahi circle threads mein deadlock hai. Thread A blue lock pakad ke red lock maangta hai. Thread B red lock pakad ke blue lock maangta hai. Dono <code>synchronized</code> ke andar atke rehte hain. CPU tez nahi chalta. Logs ruk jaate hain. Request timeout hoti hai. Bahar se lagta hai server so gaya. Andar dono threads ek doosre ka wait kar rahe hain.</p>
+<p>Is page pe main woh program nahi likh raha. Woh program finish nahi karta, aur yahan har running file ka output fixed hai aur program band hota hai. Aap circle kahani se dekho. Neeche ka sketch sirf padhne ke liye hai. Use copy karke chalana nahi hai, kyunki opposite order wahi phansa hua scene hai.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>pehla dost:  lock(blue) phir lock(red)
+doosra dost: lock(red)  phir lock(blue)</code></pre></figure>
+<p>Dono lines akeli dekho to sahi lagti hain. Har dost sochta hai: pehle jo pen paas hai, use utha lo. Saath mein yeh do lines ek circle hain. Blue wala red ka wait kare, red wala blue ka wait kare. Koi aage nahi badhta. Deadlock ka dar asal mein order ka dar hai, pen ka nahi.</p>
+<h3 id="32-one-shared-order"><a href="#32-one-shared-order">3.2 One shared order</a></h3>
+<p>Ilaaj circle todna hai. Ek shared order likh do, aur dono dost usi order ko maanein. Rule yeh hai: pehle blue pen, phir red pen. Pehla dost blue utha kar red utha leta hai, signature karta hai, aur dono pen wapas rakh deta hai. Doosra dost blue pe wait karta hai. Woh red pe tab tak haath nahi dalta jab tak blue uske paas na aa jaaye. Jab pehla dost dono pen chhod deta hai, doosra blue leta hai, phir red. Wait ek line ban jaati hai. Circle nahi banta.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>dono dost: lock(blue) phir lock(red)</code></pre></figure>
+<p>Account transfer mein yahi rule kaam aata hai. Hamesha chhote id wale account ko pehle lock karo, bade id ko baad mein. Dono threads same order maante hain. Opposite order wala circle banta hi nahi. Team mein yeh rule likha hona chahiye, varna har developer apna &quot;pehla jo mile&quot; order laga dega aur kabhi kabhi server atak jayega.</p>
+<p>Lock ko kam der pakdo. Pen utha ke chai peene mat chale jao. Kaam khatam, lock chhodo, taaki doosra dost wait mein na sade. Lambi lock deadlock nahi hai, lekin woh line ko slow kar deti hai. Jo code lock ke andar hai, usme network call aur lambi calculation mat rakhna. Pen sirf signature ke waqt haath mein ho.</p>
+<blockquote><p>Yaad rakho: deadlock wait ka circle hai. Circle tab banta hai jab do threads do locks ko ulta order mein maangte hain. Ek likha hua order, dono threads pe, circle tod deta hai. Jo program is page pe chalta hai, woh print karke khatam hota hai.</p></blockquote>
+<h2 id="practice-questions"><a href="#practice-questions">Practice Questions</a></h2>
+<ol><li><code>ExecutorService</code> ek naya <code>Thread</code> har task pe banane se kaise alag hai?</li><li><code>Future.get</code> kya wait karta hai, aur <code>shutdown</code> bhoolne pe process kyun zinda reh sakta hai?</li><li><code>count++</code> machine pe teen step kaise ban jaata hai?</li><li><code>AtomicDemo</code> mein <code>join</code> hataoge to <code>1000</code> ki guarantee kyun hatt jaati hai?</li><li><code>volatile</code> latest value dikha deta hai. Shared counter ke liye woh kaafi kyun nahi?</li><li>Do pen wali kahani mein circle kahan banta hai, aur blue-then-red rule use kaise todta hai?</li></ol>
+<h2 id="assignment"><a href="#assignment">Assignment</a></h2>
+<p><code>CounterNote.java</code> likho. Ek hi thread rakho, woh <code>main</code> hi hai. <code>AtomicInteger</code> banao, uspe teen baar <code>incrementAndGet</code> karo, phir <code>get</code> ko print karo. Program khud khatam hona chahiye.</p>
+<p>Example shape:</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
+<p>Rules:</p>
+<ul><li>Doosri <code>Thread</code> mat banana. Is assignment mein race dikhani nahi hai.</li><li>Do locks wala deadlock scene mat likhna. Woh program return nahi karta.</li><li>Pool tab use karna jab aap <code>shutdown</code> bhi likho. Is assignment mein pool zaroori nahi.</li><li>File ka naam aur public class ka naam same rakho.</li><li>Output ek line mein <code>3</code> ho.</li></ul>
+<p>Bonus: file ke upar ek comment mein lock order likh do, blue phir red. Comment chalta nahi, isliye koi wait nahi hogi. Aap sirf rule ko apni aankhon ke saamne rakh rahe ho.</p>
+<h2 id="q-and-a"><a href="#q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="q1"><summary>ExecutorService aur manually new Thread mein farak kya hai?</summary><div class="qa__a prose"><p><code>new Thread</code> har task ke liye naya thread maangta hai. Banate waqt cost lagti hai, aur bahut threads machine ko thaka dete hain. <code>ExecutorService</code> pehle se kuch workers rakhta hai aur tasks ki queue rakhta hai. Worker task khatam karke wapas line pe aa jaata hai.</p>
+<p>Is chapter ka pool ek worker ka hai, taaki order simple rahe. Asli server mein worker zyada hote hain, lekin aapka code phir bhi <code>submit</code> hi karta hai. Thread policy ek jagah rehti hai. Har method ke andar <code>new Thread</code> chhupa hua nahi hota.</p></div></details>
+<details class="qa" id="q2"><summary>Future.get aur shutdown ka sahi order kya hai?</summary><div class="qa__a prose"><p><code>submit</code> receipt deta hai. <code>get</code> us receipt pe tab tak rukta hai jab tak task result na de de. Result haath mein aa jaaye, uske baad <code>shutdown</code> pool ko nayi task lene se mana karta hai aur andar ke kaam ko khatam hone deta hai. Is order se program result print karta hai aur process band hota hai.</p>
+<p><code>shutdown</code> bhool jaoge to worker user thread zinda reh sakta hai. Terminal pe number aa chuka hota hai, phir bhi command wapas nahi aati. <code>shutdownNow</code> alag hai, woh chalu kaam ko kaatne ki koshish karta hai. Is page ka demo soft <code>shutdown</code> use karta hai, result ke baad.</p></div></details>
+<details class="qa" id="q3"><summary>AtomicInteger ordinary int se safe kaise hai?</summary><div class="qa__a prose"><p>Ordinary <code>count++</code> padho, jodo, likho. Do threads ek hi purana number padh sakte hain aur dono ek hi naya number likh sakte hain. Ek increment gayab ho jaata hai. Program crash nahi karta, total chhota reh jaata hai.</p>
+<p><code>incrementAndGet</code> un teen steps ko ek atomic step bana deta hai. Doosra thread beech ka adhoora update nahi dekhta. <code>AtomicDemo</code> mein do threads <code>500-500</code> badhate hain aur <code>join</code> ke baad <code>1000</code> print hota hai. Yahi wada hai: shared counter ho to atomic update use karo, aur print se pehle wait karo.</p></div></details>
+<details class="qa" id="q4"><summary>volatile aur atomic mein kaam ka farak kya hai?</summary><div class="qa__a prose"><p><code>volatile</code> visibility deta hai. Ek thread jo likhe, doosra thread latest value padhe, purani cache nahi. Yeh ek flag ke liye kaafi hota hai, jahan ek writer hai aur baaki readers hain.</p>
+<p><code>volatile</code> increment ko atomic nahi banata. Padho aur likho ke beech doosra thread ghus sakta hai. Counter ke liye <code>AtomicInteger</code> chahiye. Dono words interview mein paas paas aate hain. Unhe ek mat bata dena. Ek latest value dikhata hai. Doosra update ko ek step mein karta hai.</p></div></details>
+<details class="qa" id="q5"><summary>Deadlock hota kya hai, do pen wali kahani se?</summary><div class="qa__a prose"><p>Do dost hain aur do pen, blue aur red. Dono ko dono pen chahiye. Pehla blue utha ke red ka wait karta hai. Doosra red utha ke blue ka wait karta hai. Dono ke haath ruk jaate hain. Koi pen wapas nahi rakhta. Yahi wait ka circle deadlock hai.</p>
+<p>Threads mein blue aur red do locks hain. Opposite order circle banata hai. Is page pe woh program nahi chalta, kyunki woh khatam nahi hota. Aap kahani yaad rakho, aur yaad rakho ki running files yahan print karke band hoti hain.</p></div></details>
+<details class="qa" id="q6"><summary>Lock order deadlock ko kaise rokta hai?</summary><div class="qa__a prose"><p>Ek shared rule likh do: pehle blue, phir red. Dono threads isi order mein locks maangte hain. Doosra thread blue pe wait karta hai. Woh red tab tak nahi leta jab tak blue na mil jaaye. Pehla thread kaam karke dono locks chhod deta hai. Uske baad doosra aage badhta hai. Wait ek line hai, circle nahi.</p>
+<p>Bank transfer mein yahi idea account id pe lagta hai. Chhota id pehle, bada id baad mein. Rule team ki notebook mein hona chahiye. Bina rule ke har developer apna order chun leta hai, aur kabhi kabhi circle ban jaata hai. Lock ko kam der pakdo, taaki line chhoti rahe.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../multithreading/"><span>Previous</span><strong>Multithreading</strong></a><a class="pager__next" href="../jvm-memory-gc/"><span>Next</span><strong>JVM Memory &amp; GC</strong></a></nav>
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

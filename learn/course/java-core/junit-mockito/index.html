@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <title>JUnit &amp; Mockito — Java Core</title>
+  <meta name="description" content="A pure function, JUnit assertions, and a Mockito fake of a notifier.">
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">Java Core</p><ol class="chapter-nav"><li><a href="../../../course/java-core/basics/"><span class="num">01</span>Basics</a></li><li><a href="../../../course/java-core/operators-control-flow/"><span class="num">02</span>Operators &amp; Control Flow</a></li><li><a href="../../../course/java-core/arrays/"><span class="num">03</span>Arrays</a></li><li><a href="../../../course/java-core/strings/"><span class="num">04</span>Strings</a></li><li><a href="../../../course/java-core/methods/"><span class="num">05</span>Methods</a></li><li><a href="../../../course/java-core/oop-classes-objects/"><span class="num">06</span>OOP Classes &amp; Objects</a></li><li><a href="../../../course/java-core/oop-inheritance-polymorphism/"><span class="num">07</span>OOP Inheritance &amp; Polymorphism</a></li><li><a href="../../../course/java-core/abstraction-interfaces/"><span class="num">08</span>Abstraction &amp; Interfaces</a></li><li><a href="../../../course/java-core/encapsulation-static-final/"><span class="num">09</span>Encapsulation/Static/Final</a></li><li><a href="../../../course/java-core/packages-access/"><span class="num">10</span>Packages &amp; Access Modifiers</a></li><li><a href="../../../course/java-core/exceptions/"><span class="num">11</span>Exceptions</a></li><li><a href="../../../course/java-core/wrapper-classes/"><span class="num">12</span>Wrapper Classes</a></li><li><a href="../../../course/java-core/generics/"><span class="num">13</span>Generics</a></li><li><a href="../../../course/java-core/collections-list-set/"><span class="num">14</span>Collections List &amp; Set</a></li><li><a href="../../../course/java-core/collections-map/"><span class="num">15</span>Collections Map</a></li><li><a href="../../../course/java-core/comparable-comparator/"><span class="num">16</span>Comparable &amp; Comparator</a></li><li><a href="../../../course/java-core/lambdas-functional/"><span class="num">17</span>Lambdas &amp; Functional Interfaces</a></li><li><a href="../../../course/java-core/streams/"><span class="num">18</span>Streams API</a></li><li><a href="../../../course/java-core/optional-datetime/"><span class="num">19</span>Optional &amp; Date-Time</a></li><li><a href="../../../course/java-core/file-io/"><span class="num">20</span>File IO</a></li><li><a href="../../../course/java-core/multithreading/"><span class="num">21</span>Multithreading</a></li><li><a href="../../../course/java-core/concurrency/"><span class="num">22</span>Concurrency</a></li><li><a href="../../../course/java-core/jvm-memory-gc/"><span class="num">23</span>JVM Memory &amp; GC</a></li><li><a href="../../../course/java-core/java-8-to-21/"><span class="num">24</span>Java 8 to 21 Features</a></li><li><a href="../../../course/java-core/design-patterns/"><span class="num">25</span>Design Patterns</a></li><li><a href="../../../course/java-core/maven-gradle/"><span class="num">26</span>Maven &amp; Gradle</a></li><li><a href="../../../course/java-core/junit-mockito/" aria-current="page"><span class="num">27</span>JUnit &amp; Mockito</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 27 of 27</p>
+      <h1>JUnit &amp; Mockito</h1>
+      <p class="lede">A pure function, JUnit assertions, and a Mockito fake of a notifier.</p>
+      <ul class="meta">
+        <li>15 min read</li>
+        <li><a class="tag" href="../../../search/?tag=junit">junit</a> <a class="tag" href="../../../search/?tag=mockito">mockito</a> <a class="tag" href="../../../search/?tag=testing">testing</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#introduction">Introduction</a></li><li><a href="#1-why-tests">1. Why tests</a><ol><li><a href="#11-a-check-you-can-rerun">1.1 A check you can rerun</a></li><li><a href="#12-test-the-behaviour-not-the-private-lines">1.2 Test the behaviour not the private lines</a></li></ol></li><li><a href="#2-junit-5">2. JUnit 5</a><ol><li><a href="#21-test-and-assertequals">2.1 @Test and assertEquals</a></li><li><a href="#22-assertthrows">2.2 assertThrows</a></li></ol></li><li><a href="#3-mockito">3. Mockito</a><ol><li><a href="#31-a-fake-collaborator">3.1 A fake collaborator</a></li><li><a href="#32-when-and-verify">3.2 when and verify</a></li></ol></li><li><a href="#practice-questions">Practice Questions</a></li><li><a href="#assignment">Assignment</a></li><li><a href="#q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="introduction"><a href="#introduction">Introduction</a></h2>
+<p>Program chal gaya, iska matlab har rule sahi hai, yeh wada nahi. Aaj <code>total(25, 4)</code> <code>100</code> hai. Kal koi line badal de aur negative quantity bhi number dene lage. Aapko woh galti tab dikhegi jab koi order bigad chuka hoga. Test ek chhota check hai jo aap baar baar chala sakte ho. Woh rule ko yaad rakhta hai, aapki yaad se tez.</p>
+<p>Is chapter mein teen sawal hain. Test behaviour ko kyun pakadta hai, private line ko kyun nahi? JUnit ka <code>@Test</code>, <code>assertEquals</code>, aur <code>assertThrows</code> kya kehte hain? Mockito ek <code>Notifier</code> ka fake kaise banata hai, aur <code>verify</code> us baat ko kaise pakadta hai ki <code>send</code> hua?</p>
+<p>Is page pe do running Java files hain. <code>PriceCalculator</code> happy path print karta hai: <code>100</code> aur <code>0</code>. <code>NotifyDemo</code> console pe <code>saved</code> likhta hai. JUnit aur Mockito ke samples <code>junit</code> fence mein hain. Woh is page pe compile nahi hote aur chalte nahi. Har Java file yahan akeli compile hoti hai, isliye test class doosri file ke type ko is builder se nahi bula sakti. Asli Maven project mein dono saath compile hote hain, test classpath pe JUnit aur Mockito ke saath.</p>
+<p>Maven chapter ka <code>pom</code> JUnit Jupiter <code>5.11.0</code> ko <code>test</code> scope pe rakhta hai. Mockito ke liye usi scope pe Mockito Jupiter ki dependency chahiye. Bina un jars ke test file compile nahi hogi. Yahan jars nahi hain, isliye samples dikhaye gaye hain, chalaye nahi gaye. Pehle running program samjho. Phir test ko usi rule ki doosri kitaab samjho.</p>
+<h2 id="1-why-tests"><a href="#1-why-tests">1. Why tests</a></h2>
+<h3 id="11-a-check-you-can-rerun"><a href="#11-a-check-you-can-rerun">1.1 A check you can rerun</a></h3>
+<p>Ek baar <code>main</code> chala kar <code>100</code> dekh lena ek experiment hai. Kal aap <code>total</code> ke andar <code>+</code> laga doge, phir se <code>main</code> chalana yaad nahi rahega. Test us experiment ko file mein likh deta hai. Command <code>mvn test</code> saari files ko dobara chalati hai. Jo rule toota, woh laal ho jaata hai. Jo rule zinda hai, woh hare rehta hai.</p>
+<p>Test ka naam behaviour bole, method ka private naam nahi. <code>four items cost one hundred</code> padhte hi aap jaante ho kya pakda gaya hai. <code>test1</code> kuch nahi kehta. Jab test laal ho, naam hi pehli madad hai. Aap calculator kholte ho nahi. Aap padhte ho: chaar items ka total <code>100</code> rehna chahiye tha, ab nahi raha.</p>
+<p>Test sasta hona chahiye. Network, database, aur aaj ki date test ko dheela aur jhootha bana dete hain. <code>total</code> ek pure function hai. Price aur quantity do, result bahar aata hai. Bahar ki duniya nahi badalti. Aise function ka test ek millisecond mein chalta hai aur kal bhi wahi result maangta hai. Is chapter ka pehla running program wahi function dikhata hai. <code>main</code> do safe calls print karti hai. Negative quantity <code>main</code> mein nahi hai, kyunki woh exception hai. Exception ka check test wale sample mein hai.</p>
+<figure class="code"><figcaption><span>PriceCalculator.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PriceCalculator {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> total(<span class="tok-k">int</span> price, <span class="tok-k">int</span> qty) {
+        <span class="tok-k">if</span> (qty &lt; <span class="tok-n">0</span>) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;qty&quot;</span>);
+        }
+        <span class="tok-k">return</span> price * qty;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Happy path only. The negative qty check lives in the test fence.</span>
+        System.out.println(total(<span class="tok-n">25</span>, <span class="tok-n">4</span>));
+        System.out.println(total(<span class="tok-n">10</span>, <span class="tok-n">0</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>100
+0</code></pre></figure>
+<p><code>25 * 4</code> <code>100</code> hai. <code>10 * 0</code> <code>0</code> hai. Zero quantity allowed hai. Result zero hai, exception nahi. Negative quantity alag iraada hai: woh number nahi, galti hai. <code>IllegalArgumentException</code> ka message <code>&quot;qty&quot;</code> hai. Running program us line tak jaata hi nahi. Isliye output mein stack trace nahi hai. Program khatam hota hai.</p>
+<p><code>total</code> package-private hai, <code>static</code> hai, aur kisi field ko nahi chhedta. Same package ki test class ise bula sakti hai. Public karna zaroori nahi, jab tak test doosre package mein na ho. Is chhoti misaal mein koi <code>package</code> line nahi hai. Default package mein calculator aur test saath reh sakte hain. Badi service mein dono ka package same rakho, ya method ko public banao agar woh sach mein API hai.</p>
+<h3 id="12-test-the-behaviour-not-the-private-lines"><a href="#12-test-the-behaviour-not-the-private-lines">1.2 Test the behaviour not the private lines</a></h3>
+<p>Behaviour woh hai jo bahar se dikhe. <code>total(25, 4)</code> <code>100</code> deta hai. <code>total(25, -1)</code> exception deta hai. Yeh contract hai. Andar multiply likha hai ya koi aur hisaab, yeh tab tak test ka kaam nahi jab tak result wahi rahe. Kal aap implementation badloge, contract nahi. Test hare rehne chahiye.</p>
+<p>Private line ko test karna ulta bandh hai. Aap <code>if</code> ke andar ki line number pakadte ho, phir koi naam sudhaarta hai, test laal ho jaata hai, aur behaviour sahi rehta hai. Aisa test dar banata hai. Log refactor chhod dete hain. Achha test dar nahi, contract pakadta hai. Private helper ko seedha mat bulao. Use public ya package behaviour ke through chhedo.</p>
+<p>Quantity zero ek behaviour hai, bhool nahi. Kuch log sochte hain zero galat hai. Is function mein zero allowed hai aur result zero hai. Negative allowed nahi. Test dono iraadon ko alag rakhe to kal koi unhe ek <code>if</code> mein nahi mila dega. <code>main</code> zero dikhata hai. Test sample negative dikhata hai. Dono milkar contract poora karte hain.</p>
+<p>Ek test ek baat pakde. <code>100</code> wala test exception ki baat mat kare. Exception wala test <code>100</code> ki baat mat kare. Jab ek laal ho, aapko pata ho kaun sa rule toota. Ek lambi test jo das <code>assert</code> kare, pehli failure pe ruk jaati hai aur baaki das rules chhup jaate hain. Chhoti tests sasti aur saaf hoti hain.</p>
+<h2 id="2-junit-5"><a href="#2-junit-5">2. JUnit 5</a></h2>
+<h3 id="21-test-and-assertequals"><a href="#21-test-and-assertequals">2.1 @Test and assertEquals</a></h3>
+<p>JUnit 5 woh library hai jo test methods dhundhti hai aur unhe chalati hai. <code>@Test</code> method ke upar lagta hai. Runner us method ko bulata hai. Method ka return <code>void</code> hota hai. Naam aapka hai. Koi <code>main</code> test class mein zaroori nahi. <code>mvn test</code> runner ko chalata hai, aap <code>java PriceCalculatorTest</code> nahi likhte.</p>
+<p><code>assertEquals</code> do values maangta hai. Pehla expected hai, doosra actual. <code>assertEquals(100, PriceCalculator.total(25, 4))</code> padho: ummeed <code>100</code>, jo function ne diya woh actual. Order ulta likhoge to failure ka message ulta lagega. Aadat bana lo: pehle woh number jo aap chahte ho, phir woh call jo program karta hai.</p>
+<p>Yeh sample is page pe nahi chalta. Fence <code>junit</code> hai, <code>java</code> nahi. Builder ise compile nahi karta. Asli project mein file <code>src/test/java</code> mein hogi, aur <code>pom</code> ki JUnit dependency test classpath pe hogi. Bina us dependency ke <code>org.junit</code> import nahi milega.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> org.junit.jupiter.api.Test;
+
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertEquals;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertThrows;
+
+<span class="tok-k">class</span> PriceCalculatorTest {
+
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> fourItemsCostOneHundred() {
+        assertEquals(<span class="tok-n">100</span>, PriceCalculator.total(<span class="tok-n">25</span>, <span class="tok-n">4</span>));
+    }
+
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> negativeQtyIsRejected() {
+        assertThrows(IllegalArgumentException.<span class="tok-k">class</span>, () -&gt; PriceCalculator.total(<span class="tok-n">25</span>, -<span class="tok-n">1</span>));
+    }
+}</code></pre></figure>
+<p>Class <code>public</code> nahi hai. JUnit 5 package-private class aur method ko chala leta hai. Do methods hain, dono pe <code>@Test</code> hai. Pehli method wahi call karti hai jo upar likhi hai: <code>assertEquals(100, PriceCalculator.total(25, 4))</code>. Agar function <code>99</code> de, to yeh test fail hota hai. Agar <code>100</code> de, to pass hota hai. Doosri method agle subsection ki hai. Dono ek hi sample mein hain, taaki aap ek test class ki poori shakal ek saath dekho.</p>
+<p>Yeh code <code>PriceCalculator</code> ko naam se bulata hai. Woh class doosri file mein hai. Maven unhe ek saath compile karta hai. Is page ka Java builder nahi karta, isliye yeh fence <code>java</code> nahi hai. Koi doosri running file calculator ko nahi bulati. <code>PriceCalculator.java</code> akeli hai aur sirf apna <code>main</code> chalati hai.</p>
+<h3 id="22-assertthrows"><a href="#22-assertthrows">2.2 assertThrows</a></h3>
+<p><code>assertThrows</code> tab pass hota hai jab diya hua code diya hua exception phenke. Pehla argument class hai, <code>IllegalArgumentException.class</code>. Doosra argument woh kaam hai, yahan ek lambda: <code>PriceCalculator.total(25, -1)</code>. Quantity <code>-1</code> hai. Function <code>if</code> mein jaata hai aur exception phenkta hai. Test hare hota hai.</p>
+<p>Agar function exception na phenke aur koi number de de, to test laal hota hai. Agar koi doosri exception aaye, jaise <code>NullPointerException</code>, to test laal hota hai. Type match honi chahiye. Message <code>&quot;qty&quot;</code> is sample mein check nahi ho raha. <code>assertThrows</code> type pakadta hai. Message alag se assert kar sakte ho, jab message contract ka hissa ho. Abhi type kaafi hai: negative quantity <code>IllegalArgumentException</code> hai.</p>
+<p>Lambda <code>() -&gt; ...</code> Java 8 wala chhota function hai. JUnit use tab chalata hai jab woh taiyaar ho. Exception uske andar aati hai, test method ke seedha flow mein nahi. Isliye test method khud crash nahi hoti. Runner exception ko pakad kar type milata hai. Aap <code>try/catch</code> se bhi yeh likh sakte ho. <code>assertThrows</code> us try ko ek line mein rakhta hai aur bhool kam karta hai. Bhool yeh hota hai ki aap catch karna bhool jao aur test galat tareeke se pass ho jaaye.</p>
+<p>Zero ko is test mein mat daalna. <code>total(10, 0)</code> exception nahi deta. Woh <code>0</code> deta hai, jo <code>main</code> ne dikhaya. Negative aur zero ko ek test mein jod doge to iraada dhundhla ho jaayega. Alag method, alag naam. <code>negativeQtyIsRejected</code> sirf <code>-1</code> dekhta hai.</p>
+<h2 id="3-mockito"><a href="#3-mockito">3. Mockito</a></h2>
+<h3 id="31-a-fake-collaborator"><a href="#31-a-fake-collaborator">3.1 A fake collaborator</a></h3>
+<p><code>PriceCalculator</code> akela tha. Use kisi aur object ki zaroorat nahi. <code>NotifyDemo</code> akela nahi hai. Use ek <code>Notifier</code> chahiye jo message le jaaye. Asli duniya mein woh email ho sakta hai. Test mein email nahi bhejni. Aap ek fake chahte ho jo call yaad rakhe aur bahar kuch na kare.</p>
+<p>Interface yahi madad karta hai. <code>Notifier</code> sirf <code>send</code> kehta hai. <code>ConsoleNotifier</code> print karta hai. Test mein aap doosri implementation de sakte ho. Haath se bhi fake likh sakte ho: ek class jo last message ek field mein rakh le. Mockito wahi fake generator hai. <code>Mockito.mock(Notifier.class)</code> ek object deta hai jo <code>Notifier</code> ki tarah dikhta hai. <code>send</code> void hai, isliye fake default pe kuch nahi karta. Koi print nahi, koi mail nahi.</p>
+<p>Pehle asli notifier dekho, taaki fake ka farak saaf ho. <code>ConsoleNotifier</code> <code>println</code> karta hai. Output <code>saved</code> hai. Yeh production jaisa chhota raasta hai. Test is print ko padh kar pass-fail decide nahi karega. Print badal jaata hai, space badal jaata hai, test toot jaata hai, aur rule wahi rehta hai. Fake behtar hai: aap puchte ho &quot;kya <code>send</code> hua&quot;, console ki spelling nahi.</p>
+<figure class="code"><figcaption><span>NotifyDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">interface</span> Notifier {
+    <span class="tok-k">void</span> send(String message);
+}
+
+<span class="tok-k">class</span> ConsoleNotifier <span class="tok-k">implements</span> Notifier {
+    <span class="tok-k">public</span> <span class="tok-k">void</span> send(String message) {
+        System.out.println(message);
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> NotifyDemo {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Real notifier prints. A Mockito fake would not.</span>
+        Notifier notifier = <span class="tok-k">new</span> ConsoleNotifier();
+        notifier.send(<span class="tok-s">&quot;saved&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>saved</code></pre></figure>
+<p><code>saved</code> console pe hai kyunki <code>ConsoleNotifier</code> print karta hai. Interface khud print nahi karta. Jo object variable mein hai, wahi karta hai. Mockito wahi variable mein fake rakhta hai. <code>main</code> ko farak nahi padta, jab tak type <code>Notifier</code> hai. Yahi wajah hai ki collaborator interface ke peeche ho. Concrete class ko test ke andar <code>new</code> karna email aur print ko test se chipka deta hai.</p>
+<p><code>Notifier</code> aur <code>ConsoleNotifier</code> isi file mein hain, public class <code>NotifyDemo</code> hai. Test sample inhe naam se bulata hai. Woh sample <code>junit</code> fence mein hai, isliye is page pe compile nahi hota. Maven project mein <code>NotifyDemo.java</code> main mein hoga aur test file test folder mein. Dono default package ho to package-private interface test ko dikhega. Alag package ho to interface <code>public</code> hona chahiye. Chhoti misaal default package pe rehti hai.</p>
+<h3 id="32-when-and-verify"><a href="#32-when-and-verify">3.2 when and verify</a></h3>
+<p><code>when(...).thenReturn(...)</code> tab chahiye jab method koi value deti hai aur aap woh value fake se chahte ho. <code>send</code> void hai. Return karne ko kuch nahi hai. Isliye <code>thenReturn</code> yahan nahi hai. Void method pe fake pehle se kuch nahi karta. <code>doNothing().when(notifier).send(&quot;saved&quot;)</code> usi default ko likh kar dikhata hai. Likhna zaroori nahi, lekin padhte waqt saaf hai: is call pe koi asar nahi.</p>
+<p>Asar check <code>verify</code> karta hai. <code>verify(notifier).send(&quot;saved&quot;)</code> kehta hai: fake pe <code>send</code> ek baar <code>&quot;saved&quot;</code> ke saath hua, nahi to test fail. Aap behaviour pakad rahe ho. &quot;Save ke baad notifier ko yahi message mila.&quot; Console ki line nahi.</p>
+<p>Neeche ek chhota method <code>save</code> hai. Woh test class ke andar hai, production ki doosri Java file nahi. Is page pe doosri <code>.java</code> file <code>Notifier</code> ko nahi bula sakti, kyunki har Java file akeli compile hoti hai. Isliye chhota method usi sample mein hai jo chalta nahi. Asli project mein <code>save</code> aapki service mein hoga aur test use bulaega. Shape wahi rahegi: fake banao, method bulao, <code>verify</code> karo.</p>
+<p>Yeh sample bhi is page pe run nahi hota. Iske imports <code>org.junit</code> aur <code>org.mockito</code> ke hain. Dono test dependency hain. JUnit Jupiter Maven wale <code>pom</code> mein thi. Mockito ke liye <code>org.mockito:mockito-junit-jupiter</code> ko bhi <code>test</code> scope pe rakhna hota hai. Version team ke BOM ya ek release number se aata hai. Yahan number andaza nahi lagaya gaya, taaki galat version na likh doon. Point yeh hai: bina test jar ke yeh file compile nahi hogi, aur is chapter ka builder use compile karta bhi nahi.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> org.junit.jupiter.api.Test;
+<span class="tok-k">import</span> org.mockito.Mockito;
+
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.mockito.Mockito.doNothing;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.mockito.Mockito.verify;
+
+<span class="tok-k">class</span> NotifyTest {
+
+    <span class="tok-k">void</span> save(Notifier notifier) {
+        notifier.send(<span class="tok-s">&quot;saved&quot;</span>);
+    }
+
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> saveTellsTheNotifier() {
+        Notifier notifier = Mockito.mock(Notifier.<span class="tok-k">class</span>);
+        doNothing().<span class="tok-k">when</span>(notifier).send(<span class="tok-s">&quot;saved&quot;</span>);
+        save(notifier);
+        verify(notifier).send(<span class="tok-s">&quot;saved&quot;</span>);
+    }
+}</code></pre></figure>
+<p><code>Mockito.mock</code> fake banata hai. <code>doNothing</code> void call ko khali rakhta hai. <code>save</code> us fake pe <code>send(&quot;saved&quot;)</code> bulata hai. <code>verify</code> usi call ko dhundhta hai. Agar <code>save</code> message <code>&quot;ok&quot;</code> bheje, to <code>verify</code> fail hoga. Agar <code>save</code> <code>send</code> bulana bhool jaaye, to bhi fail hoga. Yahi test ka kaam hai. Print <code>saved</code> is sample mein nahi aata, kyunki fake console nahi hai.</p>
+<p><code>when</code> yahan <code>doNothing().when</code> ke roop mein hai, <code>thenReturn</code> ke roop mein nahi. Value wale method pe aap <code>when(repo.find()).thenReturn(order)</code> likhoge. Void pe <code>thenReturn</code> likhne ki jagah nahi. Agar default &quot;kuch nahi&quot; kaafi hai, to <code>doNothing</code> ki line hata sakte ho aur seedha <code>save</code> ke baad <code>verify</code> rakh sakte ho. Dono honest hain. Sample line ko dikhata hai, taaki aap use pehchaan lo.</p>
+<blockquote><p>Yaad rakho: test behaviour pakadta hai. <code>assertEquals</code> mein pehle expected, phir actual. <code>assertThrows</code> exception ka type pakadta hai. Void fake pe <code>thenReturn</code> nahi hota. <code>verify</code> batata hai ki <code>send(&quot;saved&quot;)</code> hua. JUnit aur Mockito ke samples is page pe chalte nahi. Unhe Maven ki test dependency chahiye.</p></blockquote>
+<h2 id="practice-questions"><a href="#practice-questions">Practice Questions</a></h2>
+<ol><li><code>PriceCalculator</code> ki <code>main</code> <code>100</code> aur <code>0</code> kyun print karti hai, exception kyun nahi?</li><li>Zero quantity aur negative quantity ka iraada alag kaise hai?</li><li>Test private line ki jagah behaviour ko kyun pakadta hai?</li><li><code>assertEquals</code> ke pehle argument ko expected kyun kehte hain?</li><li><code>assertThrows</code> tab fail kab hota hai jab function koi number de de?</li><li><code>ConsoleNotifier</code> aur <code>Mockito.mock</code> dono <code>Notifier</code> hain. Test print ki jagah fake kyun chunta hai?</li><li><code>send</code> void hai to <code>when(...).thenReturn</code> kyun nahi chahiye, aur <code>verify</code> kya pakadta hai?</li></ol>
+<h2 id="assignment"><a href="#assignment">Assignment</a></h2>
+<p>Apni notebook mein, ya ek alag Maven test folder mein, <code>total</code> ke liye do checks likho. Pehla: <code>assertEquals(100, PriceCalculator.total(25, 4))</code>. Doosra: quantity <code>-1</code> pe <code>assertThrows</code> se <code>IllegalArgumentException</code>. Class ka naam <code>PriceCalculatorTest</code> rakh sakte ho. Use is chapter ki running Java file mat banana. Yahan woh <code>junit</code> sample pehle se dikha hai, chalta nahi.</p>
+<p>Agar aap Maven use kar rahe ho, to <code>junit-jupiter</code> <code>test</code> scope pe ho, file <code>src/test/java</code> mein ho, aur <code>mvn test</code> chalao. Is page ka builder us test ko nahi chalayega.</p>
+<p>Rules:</p>
+<ul><li><code>PriceCalculator.java</code> ko test se link karne wali doosri public running file is assignment ke jawab mein chapter ke andar mat jodna. Apna kaam apne project folder mein rakho.</li><li>Expected pehle likho, actual baad mein.</li><li>Zero quantity ko exception mat bana dena. <code>total(10, 0)</code> ka result <code>0</code> hai.</li><li>Mockito is assignment mein zaroori nahi. Pehle assertion haath se likho.</li><li>Test ka naam behaviour bole, <code>test1</code> nahi.</li></ul>
+<p>Bonus: ek chhota <code>save</code> jaisa method apne project mein likho jo <code>Notifier</code> le. Test mein <code>Mockito.mock</code> se fake do, <code>send(&quot;saved&quot;)</code> bulao, aur <code>verify</code> karo. <code>thenReturn</code> mat likho, kyunki method void hai. Mockito ki test dependency lagani hogi. Woh bonus tab karna jab JUnit wala pehla test hare ho chuka ho.</p>
+<h2 id="q-and-a"><a href="#q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="q1"><summary>Unit test ek baar main chalane se behtar kyun hai?</summary><div class="qa__a prose"><p><code>main</code> ek experiment hai. Aap use kal bhool jaate ho. Test file mein rehta hai. <code>mvn test</code> use har badlaav pe chala sakti hai. Jo rule toota, woh laal hota hai, chahe aapne <code>println</code> na dekha ho.</p>
+<p><code>PriceCalculator</code> ka <code>main</code> sirf happy path dikhata hai, <code>100</code> aur <code>0</code>. Negative quantity ka rule test mein rehta hai. Dono jagah ek hi function hai. <code>main</code> insaan ke dekhne ke liye hai. Test machine ke dobara chalane ke liye hai.</p></div></details>
+<details class="qa" id="q2"><summary>Behaviour test aur private line test mein farak kya hai?</summary><div class="qa__a prose"><p>Behaviour woh result hai jo bahar se dikhe. <code>total(25, 4)</code> <code>100</code> hai. <code>total(25, -1)</code> <code>IllegalArgumentException</code> hai. Andar multiply hai ya koi aur hisaab, yeh tab tak test ko nahi chhedna chahiye jab tak result same rahe. Aap implementation badal sako, test hare rahe.</p>
+<p>Private line ya line number pakadoge to naam sudharte hi test laal hoga, jabki user ko wahi <code>100</code> mil raha hoga. Aisa test refactor rokta hai. Chhota test ek behaviour pakde. <code>100</code> alag method, negative alag method. Pehli failure ka naam hi bata de kaun sa rule toota.</p></div></details>
+<details class="qa" id="q3"><summary>assertEquals ka order kyun expected pehle hai?</summary><div class="qa__a prose"><p><code>assertEquals(100, PriceCalculator.total(25, 4))</code> padho: ummeed <code>100</code> hai, function jo deta hai woh actual hai. JUnit ka message isi order pe banta hai. Ulta likhoge to laal test yeh kahega ki ummeed woh thi jo asal mein function ne di, aur dimaag ulajh jaayega.</p>
+<p>Aadat chhoti hai aur har test mein kaam aati hai. Pehle woh number jo contract kehta hai. Phir woh call jo code karta hai. <code>fourItemsCostOneHundred</code> yahi ek line hai. Pass ka matlab function ne <code>100</code> diya. Fail ka matlab contract toota.</p></div></details>
+<details class="qa" id="q4"><summary>assertThrows negative quantity ko kaise pakadta hai?</summary><div class="qa__a prose"><p><code>assertThrows</code> pehle exception ki class leta hai, phir woh kaam jo chalna hai. Lambda <code>PriceCalculator.total(25, -1)</code> bulati hai. Function <code>qty &lt; 0</code> dekh kar <code>IllegalArgumentException</code> phenkta hai. Type mil jaaye to test pass hota hai.</p>
+<p>Agar function number de de, ya koi doosri exception aaye, to test fail hota hai. Zero quantity yahan nahi aati, kyunki <code>total(10, 0)</code> exception nahi deta, <code>0</code> deta hai. Message <code>&quot;qty&quot;</code> is sample ka zaroori check nahi. Type contract hai. <code>try/catch</code> se bhi yeh likh sakte ho. <code>assertThrows</code> bhool kam karta hai, khaas kar woh bhool jab exception aaya hi nahi aur aapne use ignore kar diya.</p></div></details>
+<details class="qa" id="q5"><summary>Mockito mock ConsoleNotifier se alag kya karta hai?</summary><div class="qa__a prose"><p><code>ConsoleNotifier</code> message print karta hai. <code>NotifyDemo</code> isliye <code>saved</code> likhta hai. Test ko print padhna padega. Space badla, test toota, rule wahi raha. <code>Mockito.mock(Notifier.class)</code> ek fake deta hai jo <code>Notifier</code> ki tarah dikhta hai aur default pe kuch nahi karta. Koi mail nahi, koi line nahi.</p>
+<p>Interface ki wajah se <code>save</code> ko farak nahi padta andar console hai ya fake. Test fake deta hai. Production <code>main</code> console deta hai. Dono <code>send</code> bulate hain. Test us call ko <code>verify</code> se pakadta hai, <code>System.out</code> se nahi.</p></div></details>
+<details class="qa" id="q6"><summary>Void method pe when aur verify kaise bante hain?</summary><div class="qa__a prose"><p><code>when(...).thenReturn(...)</code> tab hai jab fake ko koi value deni hai. <code>send</code> void hai, isliye return karne ko kuch nahi. Fake pehle se kuch nahi karta. <code>doNothing().when(notifier).send(&quot;saved&quot;)</code> usi baat ko likh kar dikhata hai. Line hatao to bhi void fake khali rehta hai.</p>
+<p><code>verify(notifier).send(&quot;saved&quot;)</code> check hai. <code>save</code> ke baad yeh maangta hai ki fake pe wahi call hui. Message alag hua ya call hui hi nahi, to test fail hota hai. Sample is page pe nahi chalta. Use JUnit aur Mockito ki test dependency chahiye, wahi scope jo production jar mein nahi jaata.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../maven-gradle/"><span>Previous</span><strong>Maven &amp; Gradle</strong></a><span></span></nav>
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

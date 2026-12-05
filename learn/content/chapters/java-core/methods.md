@@ -1,0 +1,254 @@
+---
+title: Methods
+slug: methods
+section: java-core
+description: Methods, return values, overloading, aur pass by value.
+tags: [methods, parameters, overloading]
+---
+
+## Introduction
+
+`main` lambi hoti jaati hai to usme bill, tip, area, aur score ek saath padhne padte hain. Method us kaam ko ek naam de deta hai. Naam bulane se wahi kaam phir chalta hai. Copy-paste ki jagah ek jagah likho, kai jagah call karo.
+
+Is chapter mein teen sawal hain. Method return kyun karta hai, aur `void` ka matlab kya hai jab koi value wapas nahi aani? Ek hi naam, `area`, do parameter lists ke saath kaise rehta hai, aur kaun sa farak overload nahi banata? Java argument ko copy kyun karti hai, isliye `int` method ke andar badalne pe bahar wahi ka wahi kyun rehta hai?
+
+Programs teen hain. Pehla bill ko logon mein baantta hai aur tip jodta hai. Doosra square aur rectangle dono ko `area` kehta hai. Teesra `score` ko method mein bhejta hai aur dikhata hai ki bahar wala number nahi badla. Teesra idea, reference ki copy, prose mein hai. Uske liye alag runnable file nahi hai, kyunki `PassByValue` sirf `int` dikhata hai.
+
+Backend mein method hi service ka chhota hissa hota hai. `share` jaise naam se reader ko contract milta hai: do `int` do, ek `int` lo. Contract galat hua to compiler rokta hai. Yahi clarity badi class se pehle chahiye.
+
+## 1. Why methods
+
+Method class ke andar ek named block hai. Abhi yeh `static` hain, kyunki `main` bhi `static` hai aur agla chapter object banayega. `static` ka matlab yahan itna hai: object banaye bina call kar sakte ho. `share(900, 3)` likhna kaafi hai. `BillSplit.share(900, 3)` bhi chalta hai. Same class ke andar chhota naam theek hai.
+
+### 1.1 A named piece of work
+
+`share` ka kaam ek line ka hai, phir bhi uska naam us line se better hai. Naam batata hai ki yeh total ko logon mein baant raha hai. `total / people` padhoge to maths dikhegi, irada nahi. Agli baar wahi baant chaahiye to naam dobara likho. Rule badle, jaise minimum ek rupaya, to ek method badlo. Paanch copy-paste jagah khud nahi sudhrenge.
+
+Parameter method ka input hai. `share` ke andar `total` aur `people` local variables hain. Woh sirf us method ki call tak zinda rehte hain. `main` ke variables unke naam se nahi milte. Call `share(900, 3)` pehli value ko `total` mein copy karti hai aur doosri ko `people` mein. Naam match karna zaroori nahi. `main` mein `each` hai. Method mein `total` hai. Jo pass hota hai woh value hai, naam nahi.
+
+Integer division yahan bhi hai. `900 / 3` exact `300` hai. `1000 / 3` hota to method `333` deti, aur ek rupaya truncate ho jaata. Method ka return type `int` hai, aur `int / int` bhi `int` hai. Method purani galti ko chhupa nahi deti. Woh usi operator ko ek naam de deti hai. Bacha hua hissa chahiye ho to alag se `total % people` sochna padega. Yeh program remainder nahi maangta.
+
+### 1.2 Return and void
+
+`return` method ka jawab hai, aur method wahin khatam ho jaata hai. `return` ke baad ki line us path pe nahi chalti. `share` jawab `int` deta hai. Call ki jagah woh `int` baith jaata hai. `int each = share(900, 3);` ka matlab hai: method chalao, `300` lo, `each` mein rakho.
+
+`addTip` bhi `int` return karta hai. `addTip(each, 20)` us `300` mein `20` jod kar `320` deta hai. Dono methods print nahi karte. Print `main` ka kaam hai. Yeh banta rehna accha hai. Method hisaab kare. Caller decide kare ki print karna hai, save karna hai, ya agle method ko dena hai. `addTip(each, 20)` seedha `println` mein diya gaya hai. Beech ka variable zaroori nahi jab value ek hi baar chahiye.
+
+`void` ka matlab hai: koi jawab nahi. Aisa method kaam karta hai, value nahi laata. `int x = bump(score)` compile nahi hoga, kyunki `bump` ke paas dene ko `int` nahi hai. `void` method ko statement ki tarah call karte ho. Agle section ka `bump` isi tarah ka hai. Woh demo hai. Production mein `void` tab likhte ho jab kaam side effect ho, jaise print, ya kisi object ki field badalna. `bump` sirf yeh dikhane ke liye hai ki local copy badalti hai.
+
+```java BillSplit.java run
+public class BillSplit {
+    // total split across people, integer division
+    static int share(int total, int people) {
+        return total / people;
+    }
+
+    static int addTip(int amount, int tip) {
+        return amount + tip;
+    }
+
+    public static void main(String[] args) {
+        int each = share(900, 3);
+        System.out.println(each);
+        System.out.println(addTip(each, 20));
+    }
+}
+```
+
+**Expected output**
+
+```output
+300
+320
+```
+
+`900 / 3` se `300`. Us `300` pe tip `20` jodne se `320`. Pehli line share hai. Doosri line tip ke baad ki amount hai. `each` `300` hi rehta hai, kyunki `addTip` naya number return karta hai. Woh `each` ko chhedta nahi.
+
+## 2. Overloading
+
+Kabhi ek English naam do related kaamon pe baithta hai. Square ka area ek side se banta hai. Rectangle ka area lambai aur chaudai se. Dono ko `area` kehna padhta hai. Java yeh tab allow karti hai jab parameter list alag ho.
+
+### 2.1 Same name different parameters
+
+Overloading ka matlab hai: same class mein same method name, alag parameter list. List ka matlab count, order, aur types hain. `area(int side)` ek `int` leta hai. `area(int length, int width)` do `int` leta hai. Compiler call dekh kar choose karta hai. `area(4)` ek argument hai, isliye square wala method. `area(4, 5)` do arguments hain, isliye rectangle wala method.
+
+Yeh choice compile time pe hoti hai. Compiler ko arguments dikh rahe hain, woh method ki body tabhi baandh deta hai. Run time pe object ki asli class dekh kar body badalna overriding hai. Woh agle OOP chapters ka topic hai. Overload mein body isliye chalti hai kyunki argument list match karti hai. Naam akela identity nahi hai. Naam plus parameter list identity hai.
+
+`4 * 4` se `16`. `4 * 5` se `20`. Dono `int` hain. Method print nahi karta. `main` print karta hai. Comment file mein likha hai: ek argument square hai, do arguments rectangle hain. Comment compiler ke liye nahi hai. Compiler list se decide karta hai. Comment aapke liye hai.
+
+### 2.2 What does not overload
+
+Sirf return type badal dena overload nahi hai. `int area(int side)` aur `double area(int side)` dono ek saath nahi reh sakte. Call `area(4)` likhne pe compiler ko sirf arguments dikhte hain, ek `int`. Woh yeh nahi dekhta ki aap result `double` mein rakhoge ya `int` mein. Do methods mein se choose karne ka tarika uske paas nahi bachta. Isliye return type overload ki key nahi hai.
+
+Sirf parameter ka naam badalna bhi overload nahi hai. `area(int side)` aur `area(int x)` ek hi list hai: ek `int`. Naam method ke andar ka local label hai. Bahar se call `area(4)` dono mein same dikhegi. Compiler doosri method ko naya nahi maanta.
+
+`static` laga ya hata dena bhi list ko nahi badalta. Key hamesha parameters ki hai. Jab do methods same kaam ke lagte hon aur list same ho, doosra naam do. Jab list sach mein alag ho, tab overload saaf rehta hai. `area(4)` aur `area(4, 5)` padh ke insaan bhi samajh jaata hai kaun sa wala hai. Woh test rakhna. Sirf compiler ke liye overload mat likhna.
+
+```java OverloadDemo.java run
+public class OverloadDemo {
+    static int area(int side) {
+        return side * side;
+    }
+
+    static int area(int length, int width) {
+        return length * width;
+    }
+
+    public static void main(String[] args) {
+        // one argument is the square, two arguments is the rectangle
+        System.out.println(area(4));
+        System.out.println(area(4, 5));
+    }
+}
+```
+
+**Expected output**
+
+```output
+16
+20
+```
+
+`16` square hai. `20` rectangle hai. Dono lines same naam se aati hain. Farq parentheses ke andar ka count hai.
+
+## 3. Pass by value
+
+Java argument pass karte waqt value ki copy deti hai. Method ko apna variable milta hai. Woh variable caller ke variable ka doosra naam nahi hai. Yahi rule `int` pe saaf dikhta hai. Object pe bhi wahi rule hai, bas value ek reference hoti hai. Woh doosra hissa prose mein hai.
+
+### 3.1 int does not change outside
+
+`score` `main` mein `10` hai. `bump(score)` us `10` ki copy `n` mein daalta hai. `bump` ke andar `n = n + 1` us copy ko `11` bana deta hai. `score` ka box `main` mein pada rehta hai. Use kisine assign nahi kiya. Method khatam hoti hai to `n` khatam ho jaata hai. `11` usi ke saath jaata hai. Print `10` hai.
+
+Log sochte hain method caller ke variable ko chhed legi, kyunki unhone `score` pass kiya. Pass hote waqt number copy hua, box share nahi hua. Do boxes hain. Ek mein `10` hai aur rehta hai. Doosre mein pehle `10` aata hai, phir `11` ho jaata hai, phir box gayab. Isi ko pass by value kehte hain. Value gayi, variable nahi gaya.
+
+`bump` `void` hai aur return bhi nahi karta. Agar irada `score` badhana hota, to method `int` return karti aur `main` likhta: `score = bump(score);`. Assignment caller ke box pe hoti. Method ke andar ki assignment caller ke box pe nahi hoti. Yeh program wahi dikhane ke liye hai. `bump` ko apne project mein rakhne layak helper mat samajhna. Yeh rule ka demo hai.
+
+```java PassByValue.java run
+public class PassByValue {
+    static void bump(int n) {
+        n = n + 1;
+    }
+
+    public static void main(String[] args) {
+        // bump changes its own copy, not score
+        int score = 10;
+        bump(score);
+        System.out.println(score);
+    }
+}
+```
+
+**Expected output**
+
+```output
+10
+```
+
+Output `11` hone ki ummeed tod do. `11` method ke andar tha. Bahar wala `score` `10` hai. Yahi line is program ka poora sabak hai.
+
+> Yaad rakho: method ko `int` ki copy milti hai. Andar `n = n + 1` bahar wale `score` ko nahi badalta.
+
+### 3.2 A reference copy still sees the object
+
+Object ka variable reference rakhta hai. Pass by value us reference ki copy banata hai. Copy bhi usi object ko point karti hai. Method agar us object ki field badle, to caller ko bhi badlav dikhega, kyunki object ek hi hai. Method agar parameter ko naye object pe set kar de, to woh sirf local copy ko modta hai. Caller ka variable purane object pe rehta hai.
+
+Sketch yeh hai. Yeh poori file nahi hai. `PassByValue.java` yeh nahi chalata. Woh sirf `int` dikhata hai.
+
+```text
+static void deposit(BankAccount account, int amount) {
+    account.balance = account.balance + amount;
+}
+
+static void replace(BankAccount account) {
+    account = new BankAccount("Temp", 0);
+}
+```
+
+`deposit` reference ke peeche jaakar `balance` badalta hai. Caller ka account wahi object hai, isliye uska balance badla dikhega. `replace` parameter `account` ko naye object pe le jaata hai. Caller ka variable nahi hilta. Purana account purane balance ke saath rehta hai. Do alag kaam hain. Field badalna object ko chhedta hai. Variable ko dobara assign karna sirf local reference ko chhedta hai.
+
+Yahi reason agle chapter mein do accounts alag rehte hain jab do baar `new` hota hai. Reference copy object ki copy nahi hai. `new` object ki copy banata hai. Assignment reference ki copy banata hai. In dono lines ko alag rakhoge to "method ne mera object badal diya" aur "method ne mera variable badal diya" ka farak saaf rahega.
+
+## Practice Questions
+
+1. `share` jaisa chhota method likhne ka fayda kya hai, jab body mein sirf ek divide hai?
+2. `return` ke baad usi method mein aur code kyun nahi chalta?
+3. `void` method ko `int x = bump(score)` kyun assign nahi kar sakte?
+4. `area(4)` aur `area(4, 5)` compiler kaun si body choose karta hai, aur kab?
+5. Sirf return type alag ho to overload kyun nahi banta?
+6. `bump` ke baad `score` `10` kyun rehta hai?
+7. Object pass karne pe field badalna caller ko kyun dikhta hai, aur parameter ko `new` se badalna kyun nahi dikhta?
+
+## Assignment
+
+`Parcel.java` likho. Do `static` methods ka naam `cost` rakho. Pehla sirf `int packets` le aur `packets * 30` return kare. Doosra `int packets` aur `int extra` le aur `packets * 30 + extra` return kare. Yeh overload hai, kyunki parameter list alag hai.
+
+`main` mein `cost(5)` print karo, phir `cost(5, 30)` print karo.
+
+Phir ek `void` method `addOne` likho jo apne `int` parameter mein `1` jod de. `main` mein `int seals = 10` rakho, `addOne(seals)` call karo, aur `seals` print karo. Bahar wala number nahi badalna chahiye.
+
+Output is shape ka hona chahiye:
+
+```text
+150
+180
+10
+```
+
+Rules:
+
+- Dono `cost` methods `int` return karein. Print `main` kare.
+- Sirf return type badal kar teesra `cost` mat banana. Woh compile nahi hoga.
+- `addOne` ke andar ki assignment ko bahar ka update mat samajhna. Pass by value yahi check kar raha hai.
+- Reference wala `deposit` is file mein mat jodna. Woh agle chapter ke object pe saaf dikhega.
+
+Bonus: `cost(5, 30)` ke result ko ek variable mein rakho aur usme `addOne` jaisa pattern try karo. Variable tabhi badlega jab aap return value ko wapas assign karo.
+
+## Q&A
+
+:::qa
+Method likhne ka fayda kya hai jab kaam ek line ka ho?
+---
+Naam irada dikhata hai. `share` padh ke pata chalta hai ki total logon mein bat raha hai. `total / people` sirf maths hai. Agli jagah wahi rule chahiye to method dobara call karte ho. Rule badle to ek body badalti hai. Paanch copy-paste jagah alag-alag reh jaati hain.
+
+Parameter contract hai. Do `int` aayenge, ek `int` jayega. Galat type bhejoge to compiler rok dega. Backend mein yahi chhote methods service ko padhne layak rakhte hain. Lambi `main` mein bill, tip, aur check ek saath hone lagte hain.
+:::
+
+:::qa
+return aur void mein farak kya hai?
+---
+`return` jawab deta hai aur method ko wahin khatam karta hai. Call ki jagah woh value baith jaati hai, jaise `share(900, 3)` ki jagah `300`. Us value ko variable mein rakh sakte ho, print kar sakte ho, ya agle method ko de sakte ho. `addTip` bhi yahi karta hai. Woh `each` ko chhedta nahi. Woh naya number deta hai.
+
+`void` ka matlab jawab nahi hai. Use `int` ki tarah assign nahi kar sakte. Call ek statement hoti hai. `void` tab theek hai jab kaam side effect ho. `bump` is chapter mein side effect dikhane ke liye hai, aur woh side effect local copy tak simat jaata hai.
+:::
+
+:::qa
+Overloading kaun sa rule follow karti hai?
+---
+Same name tab do methods ho sakte hain jab parameter list alag ho. Count, order, ya types alag hone chahiye. `area(int)` aur `area(int, int)` isliye chal jaate hain. Compiler call ke arguments dekh kar body choose karta hai. `area(4)` square hai. `area(4, 5)` rectangle hai. Yeh choice compile time pe hoti hai.
+
+Overriding se isko alag rakhna. Overriding mein list same hoti hai aur child class nayi body deti hai. Woh run time pe object dekh kar chalti hai. Overload mein list hi pehchan hai. Naam akela pehchan nahi hai.
+:::
+
+:::qa
+Sirf return type badalne se overload kyun nahi banta?
+---
+Compiler overload arguments se choose karta hai, result ko rakhne ki jagah se nahi. `area(4)` mein use ek `int` dikhta hai. `int area(int)` aur `double area(int)` dono us call pe fit baithte hain. Phir decide karne ka koi rule nahi bachta. Java dono ko ek saath rakhne deti nahi.
+
+Parameter ka naam badalna bhi kaafi nahi. `side` aur `x` dono ek `int` hain. Bahar se call same dikhti hai. List same hai to method same hai. Naya naam do, ya list sach mein badlo. Return type ko alag karne se naya method nahi banta.
+:::
+
+:::qa
+Pass by value int pe kya karta hai?
+---
+Call `bump(score)` number `10` ki copy parameter `n` mein daalti hai. `n = n + 1` us copy ko `11` karta hai. `score` doosra box hai. Use method ne assign nahi kiya, isliye woh `10` rehta hai. Method khatam hote hi `n` jaata hai. `11` usi ke saath jaata hai.
+
+Agar bahar wala number badalna ho to method naya `int` return kare aur caller `score = ...` likhe. Assignment usi method mein honi chahiye jiske paas box hai. Doosri method ke paas box ki copy hai, box khud nahi.
+:::
+
+:::qa
+Object pass karne pe field change kyun dikhta hai?
+---
+Object wale variable mein reference hota hai. Java us reference ki copy deti hai, object ki copy nahi. Copy bhi usi object ko point karti hai. Method `account.balance` badle to woh object badalta hai. Caller ka variable usi object pe hai, isliye naya balance dikhta hai.
+
+Parameter ko `new` se doosre object pe set karoge to sirf local copy mudti hai. Caller ka variable purane object pe rehta hai. Field edit aur variable reassignment alag hain. `PassByValue.java` sirf pehla case, `int`, dikhata hai. Reference wala hissa yahi rule hai, value ke roop mein address ki copy.
+:::

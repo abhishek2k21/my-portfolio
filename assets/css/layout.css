@@ -208,7 +208,7 @@
    LAYOUT — narrow viewports
    ============================================================ */
 
-@media (max-width: 860px) {
+@media (max-width: 999px) {
   .brand__role {
     display: none;
   }

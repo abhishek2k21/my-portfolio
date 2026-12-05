@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <title>Arrays — Java Core</title>
+  <meta name="description" content="Fixed-size arrays, index, for-each, aur 2D tables.">
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">Java Core</p><ol class="chapter-nav"><li><a href="../../../course/java-core/basics/"><span class="num">01</span>Basics</a></li><li><a href="../../../course/java-core/operators-control-flow/"><span class="num">02</span>Operators &amp; Control Flow</a></li><li><a href="../../../course/java-core/arrays/" aria-current="page"><span class="num">03</span>Arrays</a></li><li><a href="../../../course/java-core/strings/"><span class="num">04</span>Strings</a></li><li><a href="../../../course/java-core/methods/"><span class="num">05</span>Methods</a></li><li><a href="../../../course/java-core/oop-classes-objects/"><span class="num">06</span>OOP Classes &amp; Objects</a></li><li><a href="../../../course/java-core/oop-inheritance-polymorphism/"><span class="num">07</span>OOP Inheritance &amp; Polymorphism</a></li><li><a href="../../../course/java-core/abstraction-interfaces/"><span class="num">08</span>Abstraction &amp; Interfaces</a></li><li><a href="../../../course/java-core/encapsulation-static-final/"><span class="num">09</span>Encapsulation/Static/Final</a></li><li><a href="../../../course/java-core/packages-access/"><span class="num">10</span>Packages &amp; Access Modifiers</a></li><li><a href="../../../course/java-core/exceptions/"><span class="num">11</span>Exceptions</a></li><li><a href="../../../course/java-core/wrapper-classes/"><span class="num">12</span>Wrapper Classes</a></li><li><a href="../../../course/java-core/generics/"><span class="num">13</span>Generics</a></li><li><a href="../../../course/java-core/collections-list-set/"><span class="num">14</span>Collections List &amp; Set</a></li><li><a href="../../../course/java-core/collections-map/"><span class="num">15</span>Collections Map</a></li><li><a href="../../../course/java-core/comparable-comparator/"><span class="num">16</span>Comparable &amp; Comparator</a></li><li><a href="../../../course/java-core/lambdas-functional/"><span class="num">17</span>Lambdas &amp; Functional Interfaces</a></li><li><a href="../../../course/java-core/streams/"><span class="num">18</span>Streams API</a></li><li><a href="../../../course/java-core/optional-datetime/"><span class="num">19</span>Optional &amp; Date-Time</a></li><li><a href="../../../course/java-core/file-io/"><span class="num">20</span>File IO</a></li><li><a href="../../../course/java-core/multithreading/"><span class="num">21</span>Multithreading</a></li><li><a href="../../../course/java-core/concurrency/"><span class="num">22</span>Concurrency</a></li><li><a href="../../../course/java-core/jvm-memory-gc/"><span class="num">23</span>JVM Memory &amp; GC</a></li><li><a href="../../../course/java-core/java-8-to-21/"><span class="num">24</span>Java 8 to 21 Features</a></li><li><a href="../../../course/java-core/design-patterns/"><span class="num">25</span>Design Patterns</a></li><li><a href="../../../course/java-core/maven-gradle/"><span class="num">26</span>Maven &amp; Gradle</a></li><li><a href="../../../course/java-core/junit-mockito/"><span class="num">27</span>JUnit &amp; Mockito</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 3 of 27</p>
+      <h1>Arrays</h1>
+      <p class="lede">Fixed-size arrays, index, for-each, aur 2D tables.</p>
+      <ul class="meta">
+        <li>12 min read</li>
+        <li><a class="tag" href="../../../search/?tag=arrays">arrays</a> <a class="tag" href="../../../search/?tag=index">index</a> <a class="tag" href="../../../search/?tag=loops">loops</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#introduction">Introduction</a></li><li><a href="#1-what-an-array-is">1. What an array is</a><ol><li><a href="#11-fixed-size">1.1 Fixed size</a></li><li><a href="#12-index-starts-at-zero">1.2 Index starts at zero</a></li></ol></li><li><a href="#2-reading-and-looping">2. Reading and looping</a><ol><li><a href="#21-bracket-access">2.1 Bracket access</a></li><li><a href="#22-for-each">2.2 for-each</a></li></ol></li><li><a href="#3-two-dimensions">3. Two dimensions</a><ol><li><a href="#31-rows-and-columns">3.1 Rows and columns</a></li><li><a href="#32-length-of-a-row">3.2 Length of a row</a></li></ol></li><li><a href="#practice-questions">Practice Questions</a></li><li><a href="#assignment">Assignment</a></li><li><a href="#q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="introduction"><a href="#introduction">Introduction</a></h2>
+<p>Ab tak ek variable ek value rakhta tha. Hafte ke saat din ke steps ek-ek variable mein rakhoge to naam hi saat banenge, aur sum likhte waqt saat naam jodne padenge. Array ek hi naam ke neeche kai slots deta hai. Har slot same type ka hota hai. <code>int[]</code> mein har slot <code>int</code> hai.</p>
+<p>Is chapter mein teen sawal hain. Array ki size fixed kyun hai, aur index <code>0</code> se kyun shuru hota hai? Ek slot ko bracket se kaise padhte hain, aur for-each loop index ke bina kaise chalata hai? Do dimension ka table asal mein array of arrays kyun hai, aur row ki length alag se kyun milti hai?</p>
+<p>Examples ek walking week aur ek chhoti marks table hain. Dono poori files hain. Output neeche hai. Index ko ungli pe gino, phir program se milao. Galat index program ko crash karata hai. Woh crash main file mein nahi likhunga. Rule prose mein clear hoga, taaki aap use jaan ke bacho.</p>
+<p>Backend mein array tab aata hai jab count pehle se pata ho: saat din, 24 ghante, ek page ke fixed columns. Baad mein <code>ArrayList</code> size badal sakta hai. Pehle fixed array samajh lo. List usi idea ko aasaan banati hai. Base ke bina list ka <code>get</code> bhi andaza lagega.</p>
+<h2 id="1-what-an-array-is"><a href="#1-what-an-array-is">1. What an array is</a></h2>
+<p>Array ek object hai. Variable us object ka reference rakhta hai. Andar slots ek line mein baithe hain, aur unki ginti banate waqt decide ho jaati hai.</p>
+<h3 id="11-fixed-size"><a href="#11-fixed-size">1.1 Fixed size</a></h3>
+<p>Jab aap <code>int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};</code> likhte ho, Java saat slots ka ek array banati hai aur values bhar deti hai. Size <code>7</code> us object ka hissa hai. Aathwa din aaya to aap usi array mein aathwa slot nahi khol sakte. Naya array banana padta hai, purane values copy karni padti hain. Yeh limit bug nahi hai. Yeh design hai. Memory ek block mein milti hai, isliye length pehle se pata hoti hai.</p>
+<p>Khali array bhi bana sakte ho. <code>new int[7]</code> saat slots deta hai, aur har <code>int</code> slot <code>0</code> se shuru hota hai. <code>String[]</code> hota to har slot <code>null</code> se shuru hota. Default isliye hota hai kyunki slot hai, value abhi aapne di nahi. Initializer list use karoge to jo number aap likhte ho wahi slot mein aata hai, zero nahi.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>int[] slots = new int[7];</code></pre></figure>
+<p>Type ek hi rehta hai. <code>int[]</code> ke slot mein <code>String</code> nahi daal sakte. Compiler rok dega. Mixed cheezein chahiye hon to woh alag design hai, is chapter ka nahi. Hafta steps ka hai, isliye <code>int[]</code> theek hai.</p>
+<p>Size badalne wali list baad mein aayegi. Abhi yeh yaad rakho: length object ke saath band hai. Loop usi length tak chalna chahiye. Usse aage ka index us object mein hai hi nahi.</p>
+<h3 id="12-index-starts-at-zero"><a href="#12-index-starts-at-zero">1.2 Index starts at zero</a></h3>
+<p>Index slot ka offset hai, pehla number nahi. Offset <code>0</code> ka matlab hai shuru se zero kadam. Woh pehla din hai. Offset <code>1</code> ek kadam door hai, doosra din. Aakhri din offset <code>length - 1</code> pe hai. Saat slots mein indexes <code>0, 1, 2, 3, 4, 5, 6</code> hain. <code>6</code> aakhri valid index hai. <code>7</code> aathwa slot maangta hai, jo bana hi nahi.</p>
+<p><code>steps[0]</code> is week mein <code>3000</code> hai. <code>steps[6]</code> <code>7000</code> hai. Insaan ginati <code>1</code> se karta hai, isliye pehla din <code>steps[1]</code> lagta hai. Woh doosra slot hai. Yahi off-by-one array mein sabse sasti galti hai. Jab bhi &quot;pehla&quot; kaho, code mein <code>0</code> likho. Jab bhi &quot;aakhri&quot; kaho, <code>length - 1</code> likho.</p>
+<p><code>steps[7]</code> length <code>7</code> wale array pe crash karta hai. Java index ko runtime pe check karti hai. Slot nahi mila to <code>ArrayIndexOutOfBoundsException</code> aati hai aur program rukta hai. Yeh chup chaap galat number nahi deta. Yeh rukta hai, taaki aap galat din ka step na padh lo. Main woh line kisi runnable file mein nahi likh raha, kyunki example ko khatam hoke apna output dena chahiye. Aap soch sakte ho, run mat karna jab tak aap exception chapter na padh lo.</p>
+<blockquote><p>Yaad rakho: length <code>7</code> hai to last valid index <code>6</code> hai. <code>steps[7]</code> slot nahi hai. Woh line program ko crash karati hai.</p></blockquote>
+<p>Loop likhte waqt condition <code>i &lt; steps.length</code> rakho. <code>i &lt;= steps.length</code> aakhri chakkar mein wahi galat index chhu lega. <code>i</code> zero se chalu karo. Yeh <code>for</code> pichhle chapter wala hi hai. Sirf range array ki length se aati hai.</p>
+<h2 id="2-reading-and-looping"><a href="#2-reading-and-looping">2. Reading and looping</a></h2>
+<p>Slot padhna bracket se hota hai. Saare slots padhna loop se hota hai. Dono alag tools hain. Ek din chahiye to bracket. Poora hafta chahiye to loop.</p>
+<h3 id="21-bracket-access"><a href="#21-bracket-access">2.1 Bracket access</a></h3>
+<p><code>steps[0]</code> ek expression hai. Woh us slot ki value deta hai. Use print kar sakte ho, kisi variable mein rakh sakte ho, ya sum mein jod sakte ho. Bracket ke andar koi bhi <code>int</code> expression chalega: ek number, ek variable, ya <code>i + 1</code>. Result wahi index hona chahiye jo array ke andar ho.</p>
+<p><code>length</code> array pe ek field hai, method nahi. Isliye <code>steps.length</code> likhte hain, <code>steps.length()</code> nahi. Parentheses method call ke hain. Array ke paas length naam ka method nahi hai. <code>steps.length()</code> compile nahi hoga. <code>String</code> pe ulta hai: wahan <code>length()</code> method hai, isliye parentheses zaroori hain. Dono ko ek mat rakhna. Array ka size field hai, kyunki woh object ke header mein pada hai. Aap use padhte ho. Aap use call nahi karte.</p>
+<p><code>length</code> badal nahi sakti. Woh final hai. <code>steps.length = 8</code> compile nahi hoga. Nayi length chahiye to naya array banao.</p>
+<p>Ek slot ko badalna allowed hai. <code>steps[1] = 1000</code> doosre din ki value badal deta hai. Array ka object wahi rehta hai. Reference wahi rehta hai. Andar ka <code>int</code> badalta hai. Yeh String se alag hai. String ka letter aap aise replace nahi karte. Array ka slot aap replace kar sakte ho.</p>
+<h3 id="22-for-each"><a href="#22-for-each">2.2 for-each</a></h3>
+<p>for-each tab likho jab har value chahiye aur index nahi chahiye. Colon padho &quot;in&quot;. <code>for (int day : steps)</code> ka matlab hai: <code>steps</code> ki har value, ek-ek karke, <code>day</code> mein do.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>for (int day : steps) {
+    total += day;
+}</code></pre></figure>
+<p><code>day</code> yahan array ka slot nahi hai. <code>int</code> primitive hai, isliye <code>day</code> us slot ki copy hai. <code>day = 0</code> likhoge to copy zero hogi, array ka din waisa ka waisa rahega. Slot badalna ho to index wala <code>for</code> use karo aur <code>steps[i]</code> pe assign karo.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>for (int i = 0; i &lt; steps.length; i++) {
+    steps[i] = steps[i] + 100;
+}</code></pre></figure>
+<p>for-each index nahi deta. &quot;Teesre din ko alag treat karo&quot; jaise rule mein <code>i</code> chahiye, to classic <code>for</code> likho. Sirf total nikalna ho to for-each chhota aur safe hai, kyunki galat index likhne ki jagah hi nahi hai.</p>
+<p>Neeche ka program teen cheezein dikhata hai: length, pehla slot, aur saare slots ka total. Sum khud trace kar sakte ho. <code>3000 + 5200 = 8200</code>. Phir <code>4100</code> se <code>12300</code>. Phir <code>8000</code> se <code>20300</code>. Phir <code>2500</code> se <code>22800</code>. Phir <code>6000</code> se <code>28800</code>. Phir <code>7000</code> se <code>35800</code>.</p>
+<figure class="code"><figcaption><span>WeeklySteps.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> WeeklySteps {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// seven days, index 0 is the first day</span>
+        <span class="tok-k">int</span>[] steps = {<span class="tok-n">3000</span>, <span class="tok-n">5200</span>, <span class="tok-n">4100</span>, <span class="tok-n">8000</span>, <span class="tok-n">2500</span>, <span class="tok-n">6000</span>, <span class="tok-n">7000</span>};
+        <span class="tok-k">int</span> total = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> day : steps) {
+            total += day;
+        }
+        System.out.println(steps.length);
+        System.out.println(steps[<span class="tok-n">0</span>]);
+        System.out.println(total);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>7
+3000
+35800</code></pre></figure>
+<p>Pehli line length hai, index nahi. Doosri line index <code>0</code> hai, &quot;din number 1&quot; ki value. Teesri line loop ka jod hai. <code>steps[7]</code> is file mein kahin nahi hai. Output tabhi milta hai jab program end tak chale.</p>
+<h2 id="3-two-dimensions"><a href="#3-two-dimensions">3. Two dimensions</a></h2>
+<p>Table chahiye to log do index sochte hain: row aur column. Java mein 2D array ek array hai jiske slot khud arrays hain. Bahari array rows rakhta hai. Andar wala array us row ke numbers rakhta hai.</p>
+<h3 id="31-rows-and-columns"><a href="#31-rows-and-columns">3.1 Rows and columns</a></h3>
+<p>Marks wale program mein do rows hain. Pehli row <code>{70, 80}</code> hai. Doosri row <code>{90, 85}</code> hai. <code>marks[0]</code> pehli row ka reference hai. <code>marks[1]</code> doosri row ka reference hai. <code>marks[1][0]</code> ka matlab hai: pehle row <code>1</code> lo, phir us row ka index <code>0</code>. Woh value <code>90</code> hai.</p>
+<p>Do brackets do choices hain. Pehla bracket row choose karta hai. Doosra bracket us row ke andar column choose karta hai. Order ulta likhoge to number badal jayega. <code>marks[0][1]</code> <code>80</code> hai, <code>90</code> nahi. Index ko table pe ungli rakh ke padho.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>int[][] marks = {
+    {70, 80},
+    {90, 85}
+};</code></pre></figure>
+<p>Saare numbers gino to chaar hain. <code>marks.length</code> phir bhi <code>2</code> hai. Bahari length rows ki ginti hai. Woh cells ki ginti nahi hai. Poora total chahiye ho to pehle har row lo, phir us row ke andar loop chalao. Ek <code>length</code> se chaaron numbers ka count expect mat karo.</p>
+<p>Rows ki length same honi zaroori nahi. Is table mein dono rows ki length <code>2</code> hai, isliye yeh rectangle dikhta hai. Java jagged array allow karti hai: ek row mein do numbers, doosri mein chaar. Tab &quot;column 3&quot; har row mein ho, yeh maan ke mat chalo. Har row se uski apni length poocho.</p>
+<h3 id="32-length-of-a-row"><a href="#32-length-of-a-row">3.2 Length of a row</a></h3>
+<p><code>marks.length</code> bahari array ki field hai. <code>marks[0].length</code> andar wale array ki field hai. Dono <code>length</code> hain, dono fields hain, method calls nahi. Parentheses mat lagana. <code>marks[0]</code> khud ek <code>int[]</code> hai, isliye uske paas bhi <code>length</code> field hai.</p>
+<p>Is program mein bahari length <code>2</code> hai, kyunki do rows hain. Pehli row ki length <code>2</code> hai, kyunki har row mein do numbers hain. <code>marks[1][0]</code> doosri row ka pehla subject hai, <code>90</code>.</p>
+<p>Aakhri column <code>marks[0].length - 1</code> hota hai, <code>marks[0].length</code> nahi. Wahi crash rule yahan bhi hai. <code>marks[0][2]</code> is row pe invalid hai. <code>marks[2][0]</code> invalid hai kyunki teesri row hai hi nahi. Exception ka naam wahi <code>ArrayIndexOutOfBoundsException</code> hai. Dono galat indexes pe yahi aati hai.</p>
+<p>Row ko ek saath print karna ho to <code>marks[i]</code> ko seedha <code>println</code> mat do agar aapko numbers chahiye. Seedha print karoge to reference ka default text aayega, <code>70 80</code> nahi. Numbers ke liye andar ka loop, ya ek-ek bracket, use karo. Is chapter ka program teen single values print karta hai, isliye output saaf hai.</p>
+<figure class="code"><figcaption><span>MarksTable.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MarksTable {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// two students, two subjects each</span>
+        <span class="tok-k">int</span>[][] marks = {
+            {<span class="tok-n">70</span>, <span class="tok-n">80</span>},
+            {<span class="tok-n">90</span>, <span class="tok-n">85</span>}
+        };
+        System.out.println(marks.length);
+        System.out.println(marks[<span class="tok-n">0</span>].length);
+        System.out.println(marks[<span class="tok-n">1</span>][<span class="tok-n">0</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+2
+90</code></pre></figure>
+<p>Pehli <code>2</code> rows hain. Doosri <code>2</code> pehli row ke subjects hain. <code>90</code> ek cell hai. Teeno sawal alag hain. Interview mein &quot;2D array ki length&quot; suno to yeh poocho: bahari length chahiye ya ek row ki length?</p>
+<h2 id="practice-questions"><a href="#practice-questions">Practice Questions</a></h2>
+<ol><li>Array ki size baad mein badal kyun nahi sakte? Naya din add karna ho to kya karna padta hai?</li><li><code>steps</code> ki length <code>7</code> hai. Valid indexes kaun se hain, aur <code>steps[7]</code> kya karta hai?</li><li><code>steps.length</code> parentheses ke bina kyun likhte hain? <code>String</code> pe <code>length()</code> kyun hota hai?</li><li>for-each mein <code>day = 0</code> array ko zero kyun nahi karta?</li><li><code>marks.length</code> <code>4</code> kyun nahi hai, jab table mein chaar numbers hain?</li><li><code>marks[0].length</code> aur <code>marks.length</code> kis-kis array ki field hain?</li><li>Aakhri din print karne ka index <code>steps.length</code> kyun nahi hona chahiye?</li></ol>
+<h2 id="assignment"><a href="#assignment">Assignment</a></h2>
+<p><code>BusFare.java</code> likho. Paanch <code>int</code> ka array banao, initializer se: <code>12, 8, 20, 30, 40</code>. Yeh paanch safar ke fare hain.</p>
+<p>Chaar cheezein print karo, isi order mein. Pehle <code>length</code>. Phir pehla fare, index <code>0</code> se. Phir aakhri fare, <code>length - 1</code> se. Phir for-each se saare fare ka sum.</p>
+<p>In numbers pe output yeh hona chahiye:</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>5
+12
+40
+110</code></pre></figure>
+<p>Rules:</p>
+<ul><li>Index <code>5</code> mat padhna. Length <code>5</code> hai to last index <code>4</code> hai.</li><li>Sum ke liye for-each use karo. Index tab use karo jab pehla ya aakhri slot chahiye.</li><li><code>length</code> ko method ki tarah call mat karna.</li><li>Program crash karke khatam nahi hona chahiye. Exception wala line comment mein bhi mat chhodna, taaki galti se run na ho.</li></ul>
+<p>Bonus: array ko <code>new int[5]</code> se banao aur slots ko ek classic <code>for</code> se bharo. Output wahi rehna chahiye. Dono tarike se bana array same print de, yeh khud check karo.</p>
+<h2 id="q-and-a"><a href="#q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="q1"><summary>Array ki length fixed kyun hoti hai?</summary><div class="qa__a prose"><p>Array ek object hai jiski memory ek block mein milti hai. Block ka size banate waqt decide hota hai. <code>length</code> usi object pe likh diya jaata hai, aur woh badalta nahi. Naya slot chahiye to naya array banao aur purani values copy karo.</p>
+<p>Isliye hafta, ghante, ya fixed columns array mein acche rehte hain. User ki list badhti rahe, to baad mein <code>ArrayList</code> use karoge. List andar se naya array bana kar copy kar leti hai. Yeh chapter woh copy chhupaata nahi. Yahan size aapke saamne hai.</p></div></details>
+<details class="qa" id="q2"><summary>Index 0 se kyun shuru hota hai?</summary><div class="qa__a prose"><p>Index offset hai. Shuru se zero kadam pehla slot hai, isliye pehla index <code>0</code> hai. Doosra slot ek kadam door hai, index <code>1</code>. Aakhri slot <code>length - 1</code> kadam door hai. Saat din hain to indexes <code>0</code> se <code>6</code> tak hain.</p>
+<p>Ginati <code>1</code> se sochoge to <code>steps[1]</code> ko pehla din maan loge. Woh doosra din hai. &quot;Pehla&quot; ka code <code>0</code> hai. &quot;Aakhri&quot; ka code <code>length - 1</code> hai. Yahi do line array bugs ka aadha hissa rok deti hain.</p></div></details>
+<details class="qa" id="q3"><summary>steps[7] length 7 pe crash kyun karta hai?</summary><div class="qa__a prose"><p>Length <code>7</code> ka matlab saat slots hain, indexes <code>0</code> se <code>6</code>. <code>7</code> aathwa slot maangta hai. Woh slot object mein hai hi nahi. Java index check karti hai aur <code>ArrayIndexOutOfBoundsException</code> phenkti hai. Program rukta hai. Galat jagah ka number chup chaap nahi milta.</p>
+<p><code>i &lt;= steps.length</code> wala loop aakhri chakkar mein yahi karta hai. Condition <code>i &lt; steps.length</code> honi chahiye, aur <code>i</code> ki shuruaat <code>0</code>. Crash wala line practice mein tabhi chalao jab aap stack trace padhna seekh chuke ho. Example programs mein use mat chhodna.</p></div></details>
+<details class="qa" id="q4"><summary>length field hai aur length() method hai. Farq kya hai?</summary><div class="qa__a prose"><p>Array pe <code>length</code> ek field hai. <code>steps.length</code> seedha woh number padhta hai. Parentheses nahi lagte. <code>steps.length()</code> compile nahi hota, kyunki array pe us naam ka method nahi hai. Size badal nahi sakte, isliye <code>length = 8</code> bhi compile nahi hota.</p>
+<p><code>String</code> pe <code>length()</code> method hai, isliye wahan parentheses zaroori hain. Dono length batate hain, call ka tarika alag hai. 2D array mein <code>marks.length</code> bahari field hai aur <code>marks[0].length</code> us row ki field hai. Dono fields hain. Dono pe parentheses mat lagana.</p></div></details>
+<details class="qa" id="q5"><summary>for-each loop index kyun nahi deta?</summary><div class="qa__a prose"><p>for-each har value ki copy laata hai, slot ka address nahi. <code>int</code> primitive hai, isliye <code>day</code> us number ki copy hai. <code>day</code> ko badloge to array nahi badlega. Index chahiye ho to classic <code>for</code> likho aur <code>steps[i]</code> use karo.</p>
+<p>Sirf padhna ho, jaise hafta ka total, to for-each safe hai. Galat index likhne ki jagah hi nahi banti. &quot;Sirf teesra din&quot; jaisa rule ho to index wapas chahiye. Tool kaam se choose karo.</p></div></details>
+<details class="qa" id="q6"><summary>2D array mein marks.length rows ki ginti kyun karta hai, cells ki nahi?</summary><div class="qa__a prose"><p><code>int[][]</code> ek array hai jiske andar aur arrays hain. Bahari <code>length</code> batati hai kitni rows hain. Har row ki apni <code>length</code> hoti hai, jo us row ke cells ki ginti karti hai. Is table mein do rows hain aur har row mein do cells hain. Chaar numbers hain, phir bhi <code>marks.length</code> <code>2</code> hai.</p>
+<p><code>marks[1][0]</code> pehle doosri row ka array leta hai, phir uska index <code>0</code>. <code>90</code> wahi cell hai. Poora total chahiye ho to do loop chahiye: bahar rows, andar cells. Ek length se saare cells expect mat karo.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../operators-control-flow/"><span>Previous</span><strong>Operators &amp; Control Flow</strong></a><a class="pager__next" href="../strings/"><span>Next</span><strong>Strings</strong></a></nav>
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

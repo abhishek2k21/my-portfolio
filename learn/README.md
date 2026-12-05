@@ -1,0 +1,163 @@
+# Learn site
+
+Daily blog and Java backend notes for Abhishek Kumar. This folder is its own static site. It does not share the portfolio layout.
+
+GitHub Pages serves the repo as static files, so this site will be at:
+
+https://abhishek2k21.github.io/my-portfolio/learn/
+
+The same folder is also available on the Vercel deploy at `/learn/`.
+
+## How the pages are made
+
+- You write markdown in `learn/content/`.
+- `node learn/build.mjs` turns that markdown into HTML.
+- The HTML is committed. Pages and Vercel publish those files. They do not run the builder.
+
+Do not hand-edit `learn/index.html`, `learn/blog/`, `learn/course/`, `learn/search/`, `learn/assets/`, or `learn/search-index.json`. The next build overwrites them.
+
+A `.nojekyll` file in the repo root tells GitHub Pages to copy files as they are. Without it, Jekyll would try to treat these notes as Jekyll pages and could break the portfolio deploy.
+
+## Add a blog post
+
+Create **one** new file:
+
+`learn/content/blog/YYYY-MM-DD-short-slug.md`
+
+Example: `learn/content/blog/2026-12-06-arrays-practice.md`
+
+```markdown
+---
+title: Arrays practice
+date: 2026-12-06
+tags: [arrays, practice]
+description: Aaj maine array index aur length ko confuse kiya, aur fix likha.
+---
+
+Aaj ka note yahan likho.
+
+## Kya seekha
+
+Short sections are fine.
+```
+
+Rules:
+
+- `date` is `YYYY-MM-DD`.
+- `title` and `description` are required.
+- The file name without `.md` becomes the URL: `blog/2026-12-06-arrays-practice/`.
+- Newest date shows first.
+
+From the repo root:
+
+```bash
+node learn/build.mjs
+```
+
+Commit the new markdown file **and** the generated pages (blog index, the new post page, `learn/blog/feed.xml`, and `learn/search-index.json`).
+
+The RSS feed is `blog/feed.xml`.
+
+## Add a chapter
+
+Chapters that are not written yet already have a row in `learn/syllabus.json`. They show as **Coming soon**.
+
+To fill one, create **one** new file:
+
+`learn/content/chapters/<section-id>/<slug>.md`
+
+Section ids: `java-core`, `dsa`, `sql`, `spring`, `system-design`, `git-devops`, `english`.
+
+The `slug` in the file name and in the front matter must match the syllabus row. Example for the DSA arrays chapter:
+
+`learn/content/chapters/dsa/arrays.md`
+
+```markdown
+---
+title: Arrays
+slug: arrays
+section: dsa
+description: One sentence about this chapter.
+tags: [arrays, dsa]
+---
+```
+
+Then use the same shape as the Java Core chapters:
+
+1. `## Introduction`
+2. Numbered sections: `## 1. Title`, each with at least two `###` subsections
+3. Runnable Java programs in fenced blocks (see below)
+4. `## Practice Questions` with at least five numbered questions
+5. `## Assignment`
+6. `## Q&A` with interview questions
+
+English chapters (`english`) are exercises, not code. Set `kind: exercises` in the front matter and skip Java files.
+
+A brand new topic that is not on the syllabus yet also needs one object in that section's `chapters` array in `learn/syllabus.json`:
+
+```json
+{"slug": "my-topic", "title": "My Topic", "summary": "One short line."}
+```
+
+Then run:
+
+```bash
+node learn/build.mjs
+```
+
+Commit the markdown, any syllabus edit, and the generated chapter pages.
+
+## Chapter markdown the builder understands
+
+- `#` to `####` headings. The page title comes from front matter, so start the body at `##`.
+- Paragraphs, `**bold**`, `*italic*`, `` `code` ``, links, lists, tables, and `>` quotes.
+- Fenced code. A Java example that must compile:
+
+````markdown
+```java HelloJava.java run
+public class HelloJava {
+    public static void main(String[] args) {
+        // comment required
+        System.out.println("Hello");
+    }
+}
+```
+
+**Expected output**
+
+```output
+Hello
+```
+````
+
+Rules for `java` fences:
+
+- The file name and the public class, interface, enum, or record name must match.
+- The fence must be one complete file. It is compiled alone, so it cannot call a class from another fence.
+- Put a `//` or `/* */` comment in the file.
+- Add `run` only when the program finishes by itself and the next output fence is the exact stdout.
+- One short paragraph may sit between the Java fence and the output fence.
+- Do not read `System.in`. Avoid `Scanner`.
+- `junit` fences are shown as Java but are not compiled. Use them for test code that needs JUnit jars.
+
+Q&A blocks:
+
+```markdown
+:::qa
+Question text?
+---
+Answer in simple Hinglish. Two short paragraphs is enough.
+:::
+```
+
+The line with only `---` splits the question and the answer. The answer is collapsed on the page until the reader opens it.
+
+## Checks
+
+`node learn/build.mjs` fails when a Java Core chapter is missing, when a written chapter skips Introduction / Practice Questions / Assignment / Q&A, or when a Java example does not compile or does not match its output.
+
+`node learn/build.mjs --draft` allows missing Java Core chapters while you are still writing.
+
+`node learn/build.mjs --no-java` skips `javac`.
+
+Java Core chapters are the ones under `learn/content/chapters/java-core/`. Read `basics.md` if you want a full example of the voice and the shape.

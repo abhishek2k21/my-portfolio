@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <title>Streams API — Java Core</title>
+  <meta name="description" content="Stream pipelines: filter, map, sum, count, and flatMap.">
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">Java Core</p><ol class="chapter-nav"><li><a href="../../../course/java-core/basics/"><span class="num">01</span>Basics</a></li><li><a href="../../../course/java-core/operators-control-flow/"><span class="num">02</span>Operators &amp; Control Flow</a></li><li><a href="../../../course/java-core/arrays/"><span class="num">03</span>Arrays</a></li><li><a href="../../../course/java-core/strings/"><span class="num">04</span>Strings</a></li><li><a href="../../../course/java-core/methods/"><span class="num">05</span>Methods</a></li><li><a href="../../../course/java-core/oop-classes-objects/"><span class="num">06</span>OOP Classes &amp; Objects</a></li><li><a href="../../../course/java-core/oop-inheritance-polymorphism/"><span class="num">07</span>OOP Inheritance &amp; Polymorphism</a></li><li><a href="../../../course/java-core/abstraction-interfaces/"><span class="num">08</span>Abstraction &amp; Interfaces</a></li><li><a href="../../../course/java-core/encapsulation-static-final/"><span class="num">09</span>Encapsulation/Static/Final</a></li><li><a href="../../../course/java-core/packages-access/"><span class="num">10</span>Packages &amp; Access Modifiers</a></li><li><a href="../../../course/java-core/exceptions/"><span class="num">11</span>Exceptions</a></li><li><a href="../../../course/java-core/wrapper-classes/"><span class="num">12</span>Wrapper Classes</a></li><li><a href="../../../course/java-core/generics/"><span class="num">13</span>Generics</a></li><li><a href="../../../course/java-core/collections-list-set/"><span class="num">14</span>Collections List &amp; Set</a></li><li><a href="../../../course/java-core/collections-map/"><span class="num">15</span>Collections Map</a></li><li><a href="../../../course/java-core/comparable-comparator/"><span class="num">16</span>Comparable &amp; Comparator</a></li><li><a href="../../../course/java-core/lambdas-functional/"><span class="num">17</span>Lambdas &amp; Functional Interfaces</a></li><li><a href="../../../course/java-core/streams/" aria-current="page"><span class="num">18</span>Streams API</a></li><li><a href="../../../course/java-core/optional-datetime/"><span class="num">19</span>Optional &amp; Date-Time</a></li><li><a href="../../../course/java-core/file-io/"><span class="num">20</span>File IO</a></li><li><a href="../../../course/java-core/multithreading/"><span class="num">21</span>Multithreading</a></li><li><a href="../../../course/java-core/concurrency/"><span class="num">22</span>Concurrency</a></li><li><a href="../../../course/java-core/jvm-memory-gc/"><span class="num">23</span>JVM Memory &amp; GC</a></li><li><a href="../../../course/java-core/java-8-to-21/"><span class="num">24</span>Java 8 to 21 Features</a></li><li><a href="../../../course/java-core/design-patterns/"><span class="num">25</span>Design Patterns</a></li><li><a href="../../../course/java-core/maven-gradle/"><span class="num">26</span>Maven &amp; Gradle</a></li><li><a href="../../../course/java-core/junit-mockito/"><span class="num">27</span>JUnit &amp; Mockito</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 18 of 27</p>
+      <h1>Streams API</h1>
+      <p class="lede">Stream pipelines: filter, map, sum, count, and flatMap.</p>
+      <ul class="meta">
+        <li>13 min read</li>
+        <li><a class="tag" href="../../../search/?tag=streams">streams</a> <a class="tag" href="../../../search/?tag=filter">filter</a> <a class="tag" href="../../../search/?tag=map">map</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#introduction">Introduction</a></li><li><a href="#1-a-pipeline-not-a-collection">1. A pipeline not a collection</a><ol><li><a href="#11-source">1.1 Source</a></li><li><a href="#12-intermediate-and-terminal">1.2 Intermediate and terminal</a></li></ol></li><li><a href="#2-filter-and-map">2. filter and map</a><ol><li><a href="#21-filter">2.1 filter</a></li><li><a href="#22-map-and-sum">2.2 map and sum</a></li></ol></li><li><a href="#3-flatmap-and-reuse">3. flatMap and reuse</a><ol><li><a href="#31-flatmap">3.1 flatMap</a></li><li><a href="#32-you-cannot-reuse-a-spent-stream">3.2 You cannot reuse a spent stream</a></li></ol></li><li><a href="#practice-questions">Practice Questions</a></li><li><a href="#assignment">Assignment</a></li><li><a href="#q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="introduction"><a href="#introduction">Introduction</a></h2>
+<p>Abhishek, chaar bills hain: 50, 120, 80, aur 200. Aap unme se woh rakhna chahte ho jo 100 ya usse upar hon, unka count chahiye, aur unka total. Ek tarika loop hai, <code>if</code> andar, do variables bahar. Woh chalega. Stream wahi kaam ek line ki tarah likhta hai: source, phir filter, phir jod. Line ek collection nahi hai. Woh kaam ka order hai.</p>
+<p>Is chapter mein teen sawal hain. Stream list se alag kyun hai? <code>filter</code> aur <code>map</code> beech ke steps hain aur <code>sum</code> ant ka step kyun hai? <code>flatMap</code> list ke andar ki list ko kaise kholta hai, aur ek stream do baar kyun nahi chalti?</p>
+<p>Do program hain. Pehla bade bills ginta hai aur unhe jodta hai: count 2, total 320. Doosra do groups <code>A</code> <code>B</code> aur <code>C</code> ko ek string <code>A-B-C</code> banata hai. Output neeche hai. Pehle jod khud karo, phir match karo.</p>
+<p>Backend mein yahi pipeline report banati hai. Paid orders, unka amount, unki sankhya. Loop galat nahi hai. Stream tab padhti hai jab steps ke naam saaf hon: kaun sa filter hai, kaun sa badlav hai, ant mein kya nikalna hai. Yahan wahi naam seekhne hain.</p>
+<h2 id="1-a-pipeline-not-a-collection"><a href="#1-a-pipeline-not-a-collection">1. A pipeline not a collection</a></h2>
+<h3 id="11-source"><a href="#11-source">1.1 Source</a></h3>
+<p>Source woh jagah hai jahan se items aate hain. Is chapter mein source ek <code>List</code> hai. <code>amounts.stream()</code> us list se ek stream banata hai. List apni jagah rehti hai. Stream list ki copy nahi hai jisme aap <code>add</code> kar sako. Aap stream pe <code>add</code> nahi karte. Aap uspe steps lagate ho.</p>
+<p><code>List.of(50, 120, 80, 200)</code> ek fixed list hai. Usme naya bill <code>add</code> nahi hoga. Yeh source ke liye kaafi hai, kyunki hum list badalna nahi chahte. Hum uske upar se padhna chahte hain. Array se bhi stream banti hai. File se bhi. Aaj source list hai, taaki numbers aankhon ke saamne hon.</p>
+<p>Doosra program ka source <code>groups</code> hai. Woh list hai, aur har item khud ek list hai. Pehla group <code>A</code> aur <code>B</code>. Doosra group sirf <code>C</code>. Source ab bhi ek <code>stream()</code> call hai. Andar ki lists baad mein <code>flatMap</code> kholega. Source khud nahi kholta. Source sirf bahar wali list deta hai.</p>
+<p>Stream items ko store karke nahi rakhti jaise list rakhti hai. Jab tak ant ka step na aaye, yeh sochna behtar hai ki line tayyar hai, chali nahi. Woh baat agle subsection mein ek chhoti si hai. Yahan itna rakho: <code>stream()</code> source se line banata hai. List wahi ki wahi rehti hai. 50 ab bhi list mein hai, chahe filter use baad mein chhod de.</p>
+<h3 id="12-intermediate-and-terminal"><a href="#12-intermediate-and-terminal">1.2 Intermediate and terminal</a></h3>
+<p>Beech ke steps ko intermediate kehte hain. <code>filter</code>, <code>map</code>, <code>mapToInt</code>, <code>flatMap</code> beech ke hain. Woh naya stream return karte hain. Woh result ka number nahi dete. Ant ke steps ko terminal kehte hain. <code>sum</code>, <code>count</code>, <code>reduce</code> ant ke hain. Woh number ya ek value dete hain, stream nahi. Unke baad us line pe aur step nahi lagta.</p>
+<p><code>collect</code> bhi terminal hai. Woh naya <code>List</code> bana sakta hai jab aap items ko wapas dabbe mein rakhna chahein. Is chapter ke programs woh nahi karte. Unhe ek count, ek total, ya ek judi hui string chahiye. <code>sum</code>, <code>count</code>, aur <code>reduce</code> uske liye kaafi hain. Naam <code>collect</code> pehchaan lo, taaki baad ki file mein naya na lage.</p>
+<p>Beech ke steps tab chalte hain jab ant wala step unhe maange. Yeh laziness hai. Aap <code>filter</code> likhte ho, list usi waqt nahi ghoomi jaati. <code>sum</code> ya <code>count</code> call hote hi walk shuru hota hai. Agar aap filter likh kar stream ko kahin terminal tak na le jao, to filter ka kaam hota hi nahi. Is program mein terminal hai, isliye kaam hota hai.</p>
+<p>Ek stream ek baar terminal ke baad khatam hai. Doosri baar <code>count</code> chahiye to source se naya <code>stream()</code> banao. Order wale program mein yahi hai: pehle pipeline <code>sum</code> pe khatam, doosri pipeline alag <code>stream()</code> se <code>count</code> pe. Dono baar list se shuru. Detail section 3 mein hai. Yahan farak yaad rakho: beech wala step stream deta hai, ant wala step result deta hai.</p>
+<h2 id="2-filter-and-map"><a href="#2-filter-and-map">2. filter and map</a></h2>
+<h3 id="21-filter"><a href="#21-filter">2.1 filter</a></h3>
+<p><code>filter</code> ek <code>Predicate</code> leta hai. Pichhle chapter ka <code>test</code> yahan chhupa hua hai. Jo item predicate pe true de, woh aage jaata hai. Jo false de, woh is pipeline se bahar hai. List se item delete nahi hota. 50 ab bhi <code>amounts</code> mein hai. Woh is total mein nahi hai.</p>
+<p><code>amount -&gt; amount &gt;= 100</code> keh raha hai: 100 aur usse upar rakho. 50 bahar. 120 andar. 80 bahar. 200 andar. Do items bachte hain. <code>count</code> unhe ginta hai, isliye pehli line 2 hai. Condition <code>&gt;</code> hoti to 100 barabar wala bill gir jaata. Yahan <code>&gt;=</code> hai. Sample mein 100 koi bill hai nahi, phir bhi sign dhyan se padho. Galat sign do bills ka total badal deta hai.</p>
+<p>Filter ka order list ka order hai, jab stream sequential ho. Hum <code>parallelStream</code> use nahi kar rahe. <code>stream()</code> ek ke baad ek chalta hai. 120 pehle aata hai, 200 baad mein, kyunki list mein 120 pehle hai. <code>count</code> order ko nahi dikhata. <code>sum</code> bhi order se nahi badalta, kyunki in numbers ka jod ulta karne se total wahi rehta hai. <code>flatMap</code> wale program mein order dikhega, kyunki string judne ka order matter karta hai.</p>
+<h3 id="22-map-and-sum"><a href="#22-map-and-sum">2.2 map and sum</a></h3>
+<p><code>map</code> har item ko badalta hai. Bill 120 rahe ya uska do guna, yeh <code>map</code> ka kaam hai. <code>filter</code> items hataata hai. <code>map</code> items ki sankhya nahi badalta, unki shape badalta hai. Dono beech ke steps hain. Dono ko ek naam mat do.</p>
+<p><code>sum</code> seedha <code>Stream&lt;Integer&gt;</code> pe nahi milta. Woh <code>IntStream</code> pe milta hai, jisme primitive <code>int</code> hota hai. <code>mapToInt(amount -&gt; amount)</code> har bill ko usi number ke primitive roop mein rakhta hai. Lambda identity hai: jo aaya wahi gaya. Phir <code>sum</code> un ints ko jodta hai. 120 aur 200 ka jod 320 hai. 50 aur 80 filter mein reh gaye.</p>
+<p><code>map</code> se <code>Stream&lt;Integer&gt;</code> bhi ban sakta hai. Phir jodne ke liye <code>reduce</code> likhna padta. <code>mapToInt</code> chhota hai jab ant mein kul number chahiye. Boxing kam hoti hai. Aapko abhi boxing ki poori kahani nahi chahiye. Itna kaafi hai: <code>sum</code> chahiye to <code>mapToInt</code>, phir <code>sum</code>.</p>
+<figure class="code"><figcaption><span>OrderStream.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> OrderStream {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        List&lt;Integer&gt; amounts = List.of(<span class="tok-n">50</span>, <span class="tok-n">120</span>, <span class="tok-n">80</span>, <span class="tok-n">200</span>);
+        <span class="tok-c">// Keep bills of 100 or more, then add them</span>
+        <span class="tok-k">int</span> total = amounts.stream()
+                .filter(amount -&gt; amount &gt;= <span class="tok-n">100</span>)
+                .mapToInt(amount -&gt; amount)
+                .sum();
+        <span class="tok-k">long</span> count = amounts.stream().filter(amount -&gt; amount &gt;= <span class="tok-n">100</span>).count();
+        System.out.println(count);
+        System.out.println(total);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+320</code></pre></figure>
+<p><code>count</code> lambi sankhya <code>long</code> hai, isliye variable <code>long</code> hai. Value 2 hai. <code>sum</code> <code>int</code> deta hai is call pe, value 320. Pehle print count hai, phir total, kyunki <code>println</code> usi order mein hain. Pipeline mein <code>sum</code> pehle likha hai aur <code>count</code> baad mein. Chalane ka order source code ka order hai: pehle total banta hai, phir count, phir dono print hote hain. Dono pipelines alag hain. Ek <code>stream()</code> doosre ke baad khatam ho chuka hota hai, isliye doosri baar phir se <code>amounts.stream()</code> hai.</p>
+<figure class="code"><figcaption><span>Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>javac OrderStream.java
+java OrderStream</code></pre></figure>
+<p>List ko baad mein print karo to chaar numbers wahi rahenge. Filter ne list nahi kaati. Usne sirf pipeline ke andar items chhode. Yeh farak loop wale code se bhi hai jab loop list se <code>remove</code> karta hai. Yahan <code>remove</code> hai hi nahi.</p>
+<h2 id="3-flatmap-and-reuse"><a href="#3-flatmap-and-reuse">3. flatMap and reuse</a></h2>
+<h3 id="31-flatmap"><a href="#31-flatmap">3.1 flatMap</a></h3>
+<p><code>map</code> ek item ko ek item banata hai. Jab ek item khud ek list ho, to <code>map(List::stream)</code> ek stream of streams bana dega. Bahar wali stream ke andar aur streams. Aap unhe ek lambi stream chahte ho: pehle <code>A</code>, phir <code>B</code>, phir <code>C</code>. Woh <code>flatMap</code> karta hai. Woh andar ki stream ko khol kar bahar ki stream mein bichha deta hai.</p>
+<p><code>List::stream</code> method reference hai. Har inner list ka <code>stream()</code> call hota hai. Pehli inner list <code>A</code> aur <code>B</code> deti hai. Doosri <code>C</code> deti hai. <code>flatMap</code> teeno ko ek ke baad ek rakhta hai. Sequential stream list ka order rakhti hai, isliye <code>A</code> <code>B</code> se pehle hai aur <code>B</code> <code>C</code> se pehle. Group ka order bhi wahi hai jo <code>List.of</code> mein hai.</p>
+<p><code>reduce</code> ant ka step hai. Shuruaat <code>&quot;&quot;</code> hai, khaali string. Har naye naam pe dekho: kya left khaali hai? Pehli baar left khaali hai, to result sirf <code>A</code> hai, dash nahi. Phir left <code>A</code> hai aur right <code>B</code> hai, to <code>A-B</code>. Phir left <code>A-B</code> hai aur right <code>C</code> hai, to <code>A-B-C</code>. Khaali check isliye hai taaki shuru mein ek extra dash na lage. Bina check ke string <code>-A-B-C</code> ban sakti thi, kyunki shuruaat khaali string thi aur dash uske baad judta.</p>
+<p>Agar groups khaali hon, to <code>reduce</code> shuruaati <code>&quot;&quot;</code> hi dega. Koi naam nahi, koi dash nahi. Is sample mein teen naam hain, isliye result <code>A-B-C</code> hai.</p>
+<figure class="code"><figcaption><span>FlatNames.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> FlatNames {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        List&lt;List&lt;String&gt;&gt; groups = List.of(List.of(<span class="tok-s">&quot;A&quot;</span>, <span class="tok-s">&quot;B&quot;</span>), List.of(<span class="tok-s">&quot;C&quot;</span>));
+        <span class="tok-c">// Open each inner list into one stream of names</span>
+        String joined = groups.stream()
+                .flatMap(List::stream)
+                .reduce(<span class="tok-s">&quot;&quot;</span>, (left, right) -&gt; left.isEmpty() ? right : left + <span class="tok-s">&quot;-&quot;</span> + right);
+        System.out.println(joined);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>A-B-C</code></pre></figure>
+<p>Teen akshar aur beech mein do dash. <code>A</code> ke pehle dash nahi, <code>C</code> ke baad dash nahi. Yeh <code>isEmpty</code> wale check ka asar hai. Groups ko ulta likhoge to string ka order badlega, kyunki <code>flatMap</code> source ka order rakhta hai. <code>map</code> ki jagah <code>flatMap</code> hata doge to yeh line compile usi tarah nahi hogi, kyunki <code>reduce</code> ko <code>String</code> chahiye aur <code>map(List::stream)</code> strings ki stream nahi dega. Woh streams ki stream dega. <code>flatMap</code> woh extra layer hataata hai.</p>
+<h3 id="32-you-cannot-reuse-a-spent-stream"><a href="#32-you-cannot-reuse-a-spent-stream">3.2 You cannot reuse a spent stream</a></h3>
+<p>Terminal operation ke baad stream spent hai. Us object pe doosra terminal call <code>IllegalStateException</code> deta hai. Message mein likha hota hai ki stream pe operation ho chuka hai ya woh band hai. Yeh tab aata hai jab aap ek hi stream ko <code>count</code> bhi karo aur <code>sum</code> bhi. Java doosri baar walk nahi karti usi object pe.</p>
+<p><code>OrderStream</code> isliye do baar <code>amounts.stream()</code> likhta hai. Pehli line filter karke <code>sum</code> karti hai. Woh stream khatam. Doosri line naya stream banati hai, filter karti hai, <code>count</code> karti hai. List dono baar source hai. List spent nahi hoti. Stream hoti hai. Log in dono ko ek maan lete hain aur sochte hain list ek baar padh kar khatam ho gayi. List chaar bills ke saath wahi hai.</p>
+<p>Agar aap beech ki stream variable mein rakhte ho, jaise filter ke baad wala stream, to uspe ek hi terminal lagana. Doosra chahiye to filter dubara likho, source se. Thodi likhai do baar hoti hai. Woh doosri walk ka sahi roop hai. Ek variable ko do kaam mein baantna yahan shortcut nahi hai.</p>
+<p><code>parallelStream</code> is chapter mein nahi hai. Woh alag threads pe tukde karta hai aur har total ko tez nahi bana deta. Chhote chaar bills pe uski zaroorat nahi. Order bhi aapka dhyan maangta hai. Jab tak aap <code>stream()</code> se result sahi na nikal lo, parallel mat lagana. Agle threads wale chapter ka kaam alag hai. Yahan pipeline seedhi rakho.</p>
+<blockquote><p>Yaad rakho: beech ka step naya stream deta hai, ant ka step result. Uske baad wahi stream dubara mat chalao. Naya kaam ho to source se naya stream() lo.</p></blockquote>
+<h2 id="practice-questions"><a href="#practice-questions">Practice Questions</a></h2>
+<ol><li><code>amounts.stream()</code> list ki copy kyun nahi hai? Filter ke baad list mein 50 rehta hai ya nahi?</li><li>Intermediate aur terminal mein farak kya hai? <code>filter</code> kis side hai, <code>sum</code> kis side?</li><li>Laziness ka matlab is pipeline mein kya hai? <code>filter</code> kab chalta hai?</li><li>100 se upar ke bills kaun se hain? <code>count</code> 2 aur <code>sum</code> 320 kaise bante hain?</li><li><code>mapToInt</code> ke bina <code>sum</code> is chain pe seedha kyun nahi lagta? <code>map</code> aur <code>filter</code> ka kaam alag kaise hai?</li><li><code>flatMap</code> <code>A-B-C</code> kaise banata hai? Pehle dash kyun nahi lagta? Spent stream doosri baar <code>count</code> kyun nahi de sakti?</li></ol>
+<h2 id="assignment"><a href="#assignment">Assignment</a></h2>
+<p>Chaar ya paanch bill amounts ki fixed list banao, <code>List.of</code> se. Kam se kam ek amount limit se chhota ho aur do limit ya usse upar. Limit aap choose karo, sample ki 100 rakh sakte ho ya 500. <code>stream</code> se filter karo, <code>mapToInt</code> se <code>sum</code> lo, aur alag <code>stream()</code> se <code>count</code> lo. Pehle count print karo, phir total. Paper pe dono numbers likho, phir output milao. List ko <code>remove</code> mat karna. Baad mein chaaron numbers print karke dikhao ki source wahi hai, yeh chaar <code>println</code> extra hon to unhe assignment ke ant mein rakho aur expected lines khud likho.</p>
+<p>Doosri file mein do chhote groups banao, strings ke. Ek group mein do naam, doosre mein ek. <code>flatMap(List::stream)</code> se kholo aur <code>reduce</code> se dash se jodo, jaise sample khaali string se shuru karta hai. Ek line print ho, pehle naam ke aage dash na ho. Groups ka order badal kar ek baar aur chalao, taaki aap dekho string source ke order ko follow karti hai.</p>
+<p><code>parallelStream</code> mat lagana. Ek hi stream variable pe <code>sum</code> aur <code>count</code> dono mat call karna. Dono files ka naam public class se match karo. Bonus: khaali list pe wahi <code>reduce</code> chalao aur dekho khaali string aati hai. Us line ko comment mein rakh sakte ho agar output ko ek hi line rakhna ho.</p>
+<h2 id="q-and-a"><a href="#q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="q1"><summary>Stream collection se alag kaise hai?</summary><div class="qa__a prose"><p>List items store karti hai. Aap index se unhe padh sakte ho aur, mutable list ho to, add kar sakte ho. Stream store nahi karti. <code>stream()</code> source se ek pipeline banata hai. <code>filter</code> list se bill nahi hataata. Woh pipeline ke andar item ko aage jaane deta hai ya nahi.</p>
+<p><code>List.of</code> wali list fixed hai, usme <code>add</code> hoga hi nahi. Stream pe <code>add</code> hota hi nahi. Kaam steps ka hai: source, beech ke steps, ant ka result. Report nikalni ho to stream padhti hai. Items ko baad ke liye rakhna ho to list rakho, ya terminal <code>collect</code> se nayi list banao.</p></div></details>
+<details class="qa" id="q2"><summary>Intermediate aur terminal operation mein farak kya hai?</summary><div class="qa__a prose"><p>Intermediate step naya stream return karta hai. <code>filter</code>, <code>map</code>, <code>mapToInt</code>, aur <code>flatMap</code> isi side hain. Unke baad aap aur steps laga sakte ho. Terminal step result deta hai: <code>sum</code> ek kul, <code>count</code> ek sankhya, <code>reduce</code> ek judi hui value. Uske baad us stream pe step nahi lagta.</p>
+<p><code>collect</code> bhi terminal hai. Woh items ko naye dabbe mein rakh sakta hai. Is chapter ke programs use nahi karte, kyunki unhe list nahi, number ya ek string chahiye. Beech wala step akela result nahi hai. Ant wala step pipeline ko chalaata hai.</p></div></details>
+<details class="qa" id="q3"><summary>Laziness ka matlab yahan kya hai?</summary><div class="qa__a prose"><p>Beech ke steps likhte hi list nahi ghoomti. <code>filter</code> tab chalta hai jab <code>sum</code> ya <code>count</code> jaisa terminal use maange. Aap filter likh kar stream ko terminal tak na le jao, to woh condition chalti hi nahi. Kaam ant wale call pe hota hai.</p>
+<p>Isliye ek lambi chain ek walk hai, har step ki alag walk nahi. <code>OrderStream</code> mein filter aur <code>mapToInt</code> tab chalte hain jab <code>sum</code> unhe khichta hai. Doosri pipeline apna <code>count</code> khud chalaati hai. Laziness ka matlab yeh nahi ki result purana padha rehta. Matlab yeh hai ki beech ka step intezaar karta hai.</p></div></details>
+<details class="qa" id="q4"><summary>filter aur map alag kaam kyun karte hain?</summary><div class="qa__a prose"><p><code>filter</code> sankhya kam karta hai. Jo predicate pe false hai woh aage nahi jaata. 50 aur 80 is total mein nahi hain. 120 aur 200 hain. List khud nahi badalti. <code>map</code> har bache hue item ko badalta hai. Sankhya wahi rehti hai, shape badalti hai.</p>
+<p><code>mapToInt(amount -&gt; amount)</code> shape ko primitive <code>int</code> banata hai taaki <code>sum</code> mil sake. Woh bill ki rakam nahi badalta. Identity map hai. <code>sum</code> <code>Stream&lt;Integer&gt;</code> pe seedha nahi lagta. Jod 120 + 200 = 320 hai. <code>count</code> unhi do pe 2 hai. Dono ke liye alag stream banta hai.</p></div></details>
+<details class="qa" id="q5"><summary>flatMap kab chahiye hota hai?</summary><div class="qa__a prose"><p>Jab har item khud kai items ho. Groups ki list mein andar lists hain. <code>map</code> se andar ki stream bahar ki stream ke andar reh jaati hai. <code>flatMap</code> us layer ko khol deta hai. <code>A</code>, <code>B</code>, aur <code>C</code> ek lambi stream ban jaate hain, group ke order mein.</p>
+<p><code>List::stream</code> har inner list ko stream banata hai. Phir <code>reduce</code> unhe dash se jodta hai. Khaali shuruaat pe pehla naam bina dash ke aata hai, kyunki left khaali hai. Result <code>A-B-C</code> hai. Khaali source pe <code>reduce</code> wahi khaali string dega jo aapne shuruaat mein di.</p></div></details>
+<details class="qa" id="q6"><summary>Spent stream dobara kyun nahi chalti?</summary><div class="qa__a prose"><p>Terminal call ke baad stream khatam hai. Usi object pe doosra <code>count</code> ya <code>sum</code> <code>IllegalStateException</code> deta hai. Java usi pipeline ko doosri baar nahi chalaati. <code>OrderStream</code> isliye <code>amounts.stream()</code> do baar likhta hai. Ek baar <code>sum</code> ke liye, ek baar <code>count</code> ke liye.</p>
+<p>List dono baar maujood rehti hai. Spent stream hai, spent list nahi. Filter dubara likhna padta hai kyunki naya stream naya walk hai. Ek variable mein stream rakh kar do results nikalna is API mein shortcut nahi hai. Chhote data pe <code>parallelStream</code> ki zaroorat nahi, aur is chapter mein use hai hi nahi.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../lambdas-functional/"><span>Previous</span><strong>Lambdas &amp; Functional Interfaces</strong></a><a class="pager__next" href="../optional-datetime/"><span>Next</span><strong>Optional &amp; Date-Time</strong></a></nav>
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

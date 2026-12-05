@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <title>Java Core — Course</title>
+  <meta name="description" content="Java ka base: program kaise chalta hai, OOP, collections, threads, aur woh tools jo backend job mein roz use hote hain.">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../">Home</a><a href="../../blog/">Blog</a><a href="../../course/" aria-current="page">Course</a><a href="../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../">Portfolio</a>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../">Home</a></li><li><a href="../../blog/">Blog</a></li><li><a href="../../course/" aria-current="page">Course</a></li><li><a href="../../search/">Search</a></li></ul>
+      <p class="side-label">Java Core</p><ol class="chapter-nav"><li><a href="../../course/java-core/basics/"><span class="num">01</span>Basics</a></li><li><a href="../../course/java-core/operators-control-flow/"><span class="num">02</span>Operators &amp; Control Flow</a></li><li><a href="../../course/java-core/arrays/"><span class="num">03</span>Arrays</a></li><li><a href="../../course/java-core/strings/"><span class="num">04</span>Strings</a></li><li><a href="../../course/java-core/methods/"><span class="num">05</span>Methods</a></li><li><a href="../../course/java-core/oop-classes-objects/"><span class="num">06</span>OOP Classes &amp; Objects</a></li><li><a href="../../course/java-core/oop-inheritance-polymorphism/"><span class="num">07</span>OOP Inheritance &amp; Polymorphism</a></li><li><a href="../../course/java-core/abstraction-interfaces/"><span class="num">08</span>Abstraction &amp; Interfaces</a></li><li><a href="../../course/java-core/encapsulation-static-final/"><span class="num">09</span>Encapsulation/Static/Final</a></li><li><a href="../../course/java-core/packages-access/"><span class="num">10</span>Packages &amp; Access Modifiers</a></li><li><a href="../../course/java-core/exceptions/"><span class="num">11</span>Exceptions</a></li><li><a href="../../course/java-core/wrapper-classes/"><span class="num">12</span>Wrapper Classes</a></li><li><a href="../../course/java-core/generics/"><span class="num">13</span>Generics</a></li><li><a href="../../course/java-core/collections-list-set/"><span class="num">14</span>Collections List &amp; Set</a></li><li><a href="../../course/java-core/collections-map/"><span class="num">15</span>Collections Map</a></li><li><a href="../../course/java-core/comparable-comparator/"><span class="num">16</span>Comparable &amp; Comparator</a></li><li><a href="../../course/java-core/lambdas-functional/"><span class="num">17</span>Lambdas &amp; Functional Interfaces</a></li><li><a href="../../course/java-core/streams/"><span class="num">18</span>Streams API</a></li><li><a href="../../course/java-core/optional-datetime/"><span class="num">19</span>Optional &amp; Date-Time</a></li><li><a href="../../course/java-core/file-io/"><span class="num">20</span>File IO</a></li><li><a href="../../course/java-core/multithreading/"><span class="num">21</span>Multithreading</a></li><li><a href="../../course/java-core/concurrency/"><span class="num">22</span>Concurrency</a></li><li><a href="../../course/java-core/jvm-memory-gc/"><span class="num">23</span>JVM Memory &amp; GC</a></li><li><a href="../../course/java-core/java-8-to-21/"><span class="num">24</span>Java 8 to 21 Features</a></li><li><a href="../../course/java-core/design-patterns/"><span class="num">25</span>Design Patterns</a></li><li><a href="../../course/java-core/maven-gradle/"><span class="num">26</span>Maven &amp; Gradle</a></li><li><a href="../../course/java-core/junit-mockito/"><span class="num">27</span>JUnit &amp; Mockito</a></li></ol>
+    </aside>
+    <main id="main">
+      <header class="page-head">
+      <p class="kicker">Course</p>
+      <h1>Java Core</h1>
+      <p class="lede">Java ka base: program kaise chalta hai, OOP, collections, threads, aur woh tools jo backend job mein roz use hote hain.</p>
+    </header>
+    <ol class="chapter-list"><li><a href="basics/"><span class="num">01</span><span><strong>Basics</strong><span class="summary">Java kaise chalta hai, JDK/JRE/JVM, variables, aur data types.</span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="operators-control-flow/"><span class="num">02</span><span><strong>Operators &amp; Control Flow</strong><span class="summary">Arithmetic, comparison, if, switch, aur loops.</span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="arrays/"><span class="num">03</span><span><strong>Arrays</strong><span class="summary">Fixed-size lists, index, loops, aur 2D arrays.</span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="strings/"><span class="num">04</span><span><strong>Strings</strong><span class="summary">String methods, equals, immutability, aur StringBuilder.</span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="methods/"><span class="num">05</span><span><strong>Methods</strong><span class="summary">Methods, parameters, return, overloading, aur pass by value.</span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="oop-classes-objects/"><span class="num">06</span><span><strong>OOP Classes &amp; Objects</strong><span class="summary">Class, object, fields, constructors, aur this.</span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="oop-inheritance-polymorphism/"><span class="num">07</span><span><strong>OOP Inheritance &amp; Polymorphism</strong><span class="summary">extends, overriding, aur parent reference.</span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="abstraction-interfaces/"><span class="num">08</span><span><strong>Abstraction &amp; Interfaces</strong><span class="summary">Abstract class, interface, implements, aur interface inheritance.</span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="encapsulation-static-final/"><span class="num">09</span><span><strong>Encapsulation/Static/Final</strong><span class="summary">private state, static members, aur final.</span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="packages-access/"><span class="num">10</span><span><strong>Packages &amp; Access Modifiers</strong><span class="summary">Packages, imports, API packages, aur public/protected/private.</span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="exceptions/"><span class="num">11</span><span><strong>Exceptions</strong><span class="summary">try, catch, throw, checked aur unchecked exceptions.</span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="wrapper-classes/"><span class="num">12</span><span><strong>Wrapper Classes</strong><span class="summary">Integer aur friends, autoboxing, aur parse methods.</span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="generics/"><span class="num">13</span><span><strong>Generics</strong><span class="summary">Type-safe classes, methods, aur simple bounds.</span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="collections-list-set/"><span class="num">14</span><span><strong>Collections List &amp; Set</strong><span class="summary">ArrayList, LinkedList, HashSet, aur uniqueness.</span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="collections-map/"><span class="num">15</span><span><strong>Collections Map</strong><span class="summary">HashMap, keys, values, aur word count.</span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="comparable-comparator/"><span class="num">16</span><span><strong>Comparable &amp; Comparator</strong><span class="summary">Natural order aur custom sorting.</span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="lambdas-functional/"><span class="num">17</span><span><strong>Lambdas &amp; Functional Interfaces</strong><span class="summary">Lambda, method reference, Predicate, aur Function.</span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="streams/"><span class="num">18</span><span><strong>Streams API</strong><span class="summary">filter, map, collect, reduce, aur flatMap.</span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="optional-datetime/"><span class="num">19</span><span><strong>Optional &amp; Date-Time</strong><span class="summary">Null-safe Optional aur java.time dates.</span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="file-io/"><span class="num">20</span><span><strong>File IO</strong><span class="summary">Path, Files, read, write, aur try-with-resources.</span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="multithreading/"><span class="num">21</span><span><strong>Multithreading</strong><span class="summary">Thread, Runnable, join, aur synchronized.</span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="concurrency/"><span class="num">22</span><span><strong>Concurrency</strong><span class="summary">ExecutorService, atomics, locks, aur deadlock.</span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="jvm-memory-gc/"><span class="num">23</span><span><strong>JVM Memory &amp; GC</strong><span class="summary">Stack, heap, garbage collection, aur common memory errors.</span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="java-8-to-21/"><span class="num">24</span><span><strong>Java 8 to 21 Features</strong><span class="summary">Lambdas se records, switch, text blocks, aur virtual threads.</span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="design-patterns/"><span class="num">25</span><span><strong>Design Patterns</strong><span class="summary">Singleton, Builder, Strategy, Factory, aur Observer in simple Java.</span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="maven-gradle/"><span class="num">26</span><span><strong>Maven &amp; Gradle</strong><span class="summary">Build tools, pom, dependencies, aur common commands.</span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="junit-mockito/"><span class="num">27</span><span><strong>JUnit &amp; Mockito</strong><span class="summary">Unit tests, assertions, aur simple mocks.</span></span><span class="badge badge--ready">Ready</span></a></li></ol>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+      </div>
+      <p><a href="../../../">Portfolio</a> · <a href="../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../assets/site.js" defer></script>
+</body>
+</html>

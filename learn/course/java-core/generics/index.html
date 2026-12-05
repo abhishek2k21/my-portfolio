@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <title>Generics — Java Core</title>
+  <meta name="description" content="Type-safe Box, generic methods, aur a simple bound.">
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">Java Core</p><ol class="chapter-nav"><li><a href="../../../course/java-core/basics/"><span class="num">01</span>Basics</a></li><li><a href="../../../course/java-core/operators-control-flow/"><span class="num">02</span>Operators &amp; Control Flow</a></li><li><a href="../../../course/java-core/arrays/"><span class="num">03</span>Arrays</a></li><li><a href="../../../course/java-core/strings/"><span class="num">04</span>Strings</a></li><li><a href="../../../course/java-core/methods/"><span class="num">05</span>Methods</a></li><li><a href="../../../course/java-core/oop-classes-objects/"><span class="num">06</span>OOP Classes &amp; Objects</a></li><li><a href="../../../course/java-core/oop-inheritance-polymorphism/"><span class="num">07</span>OOP Inheritance &amp; Polymorphism</a></li><li><a href="../../../course/java-core/abstraction-interfaces/"><span class="num">08</span>Abstraction &amp; Interfaces</a></li><li><a href="../../../course/java-core/encapsulation-static-final/"><span class="num">09</span>Encapsulation/Static/Final</a></li><li><a href="../../../course/java-core/packages-access/"><span class="num">10</span>Packages &amp; Access Modifiers</a></li><li><a href="../../../course/java-core/exceptions/"><span class="num">11</span>Exceptions</a></li><li><a href="../../../course/java-core/wrapper-classes/"><span class="num">12</span>Wrapper Classes</a></li><li><a href="../../../course/java-core/generics/" aria-current="page"><span class="num">13</span>Generics</a></li><li><a href="../../../course/java-core/collections-list-set/"><span class="num">14</span>Collections List &amp; Set</a></li><li><a href="../../../course/java-core/collections-map/"><span class="num">15</span>Collections Map</a></li><li><a href="../../../course/java-core/comparable-comparator/"><span class="num">16</span>Comparable &amp; Comparator</a></li><li><a href="../../../course/java-core/lambdas-functional/"><span class="num">17</span>Lambdas &amp; Functional Interfaces</a></li><li><a href="../../../course/java-core/streams/"><span class="num">18</span>Streams API</a></li><li><a href="../../../course/java-core/optional-datetime/"><span class="num">19</span>Optional &amp; Date-Time</a></li><li><a href="../../../course/java-core/file-io/"><span class="num">20</span>File IO</a></li><li><a href="../../../course/java-core/multithreading/"><span class="num">21</span>Multithreading</a></li><li><a href="../../../course/java-core/concurrency/"><span class="num">22</span>Concurrency</a></li><li><a href="../../../course/java-core/jvm-memory-gc/"><span class="num">23</span>JVM Memory &amp; GC</a></li><li><a href="../../../course/java-core/java-8-to-21/"><span class="num">24</span>Java 8 to 21 Features</a></li><li><a href="../../../course/java-core/design-patterns/"><span class="num">25</span>Design Patterns</a></li><li><a href="../../../course/java-core/maven-gradle/"><span class="num">26</span>Maven &amp; Gradle</a></li><li><a href="../../../course/java-core/junit-mockito/"><span class="num">27</span>JUnit &amp; Mockito</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 13 of 27</p>
+      <h1>Generics</h1>
+      <p class="lede">Type-safe Box, generic methods, aur a simple bound.</p>
+      <ul class="meta">
+        <li>13 min read</li>
+        <li><a class="tag" href="../../../search/?tag=generics">generics</a> <a class="tag" href="../../../search/?tag=type-safety">type-safety</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#introduction">Introduction</a></li><li><a href="#1-why-generics">1. Why generics</a><ol><li><a href="#11-raw-types-lose-the-type">1.1 Raw types lose the type</a></li><li><a href="#12-the-compiler-checks">1.2 The compiler checks</a></li></ol></li><li><a href="#2-a-generic-class">2. A generic class</a><ol><li><a href="#21-box-of-t">2.1 Box of T</a></li><li><a href="#22-you-cannot-new-t-easily">2.2 You cannot new T easily</a></li></ol></li><li><a href="#3-bounds">3. Bounds</a><ol><li><a href="#31-extends-comparable">3.1 extends Comparable</a></li><li><a href="#32-a-one-line-note-on-wildcards">3.2 A one-line note on wildcards</a></li></ol></li><li><a href="#practice-questions">Practice Questions</a></li><li><a href="#assignment">Assignment</a></li><li><a href="#q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="introduction"><a href="#introduction">Introduction</a></h2>
+<p>Generics compiler se type ka wada karwate hain. Abhishek, ek dabba jo kabhi naam rakhe aur kabhi score, bina bataye, woh dabba aage jaake galat cast pe girta hai. <code>Box&lt;String&gt;</code> keh deta hai: is dabbe mein <code>String</code> hai. <code>get</code> usi type ko lautata hai. Aap <code>(String)</code> khud nahi likhte. Compiler galat type ko compile se pehle rok deta hai.</p>
+<p>Is chapter mein teen hisse hain. Pehle yeh, ki bina generics ke type kho jaata hai aur compiler check kya karta hai. Phir ek generic class, <code>Box&lt;T&gt;</code>, aur yeh baat ki <code>new T()</code> aasaan nahi hai. Ant mein bound: <code>T extends Comparable&lt;T&gt;</code>, jisse <code>bigger</code> number bhi le sake aur text bhi. Wildcards ka ek chhota note ant mein hai. Unhe lamba nahi karna.</p>
+<p>Backend mein list of orders, list of payments, aur ek helper jo do amounts mein se bada chune, sab generics pe tikte hain. <code>List&lt;String&gt;</code> aur <code>List&lt;Integer&gt;</code> alag wade hain. UPI ka id text hai. Card ka fee number hai. Dono ko ek hi raw list mein daaloge to baad mein cast ki bhet mein milenge. Generic list woh bhet compile time pe rok deti hai.</p>
+<p>Programs do hain. Pehla dabba do types ke saath. Doosra ek method jo compare kar sake. Dono ko chala ke output match karo. Angle brackets ko sajaawat mat samajhna. Woh type ka hissa hai.</p>
+<h2 id="1-why-generics"><a href="#1-why-generics">1. Why generics</a></h2>
+<h3 id="11-raw-types-lose-the-type"><a href="#11-raw-types-lose-the-type">1.1 Raw types lose the type</a></h3>
+<p>Generics se pehle collections <code>Object</code> rakhte the. Aap <code>String</code> daalte, <code>Object</code> nikalte, aur khud cast karte. Cast sahi ho to chalta. Cast galat ho to <code>ClassCastException</code> runtime pe aati. Program compile ho chuka hota tha. Customer ke request pe girta tha.</p>
+<p>Raw type woh purani likhai hai jisme aap <code>Box</code> likhte ho aur <code>&lt;String&gt;</code> nahi likhte.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Box name = new Box(&quot;Abhishek&quot;);</code></pre></figure>
+<p>Is line mein compiler yeh nahi jaanta ki andar <code>String</code> hai. <code>get</code> aapko <code>Object</code> jaisa loose result deta hai. Aap us dabbe ko number ki tarah bhi treat kar baithoge. Compiler sirf warning dega, rokne ki poori taakat nahi. Naye code mein raw type mat likho. Warning ko &quot;baad mein dekhenge&quot; mat banao. Baad mein wahi cast girta hai.</p>
+<p><code>Box&lt;String&gt;</code> likhte hi <code>get</code> ka type <code>String</code> hai. <code>Box&lt;Integer&gt;</code> ka <code>get</code> <code>Integer</code> hai. Dono classes ek hi source se banti hain, par compiler do alag wade rakhta hai. <code>name.get()</code> pe aap <code>.length()</code> jaisa <code>String</code> ka kaam soch sakte ho. <code>score.get()</code> pe aap number soch sakte ho. Ek ko doosre mein daalne ki koshish compile pe rukti hai.</p>
+<p>Raw type isliye ab bhi compiler mein hai kyunki purana code chalta rehna chahiye. Aapka naya <code>Box</code> us raste se na guzre. Agar koi library raw type return kare, to use seedha apni list mein mat bikhrao. Ek boundary pe type lagao, phir andar generic use karo.</p>
+<h3 id="12-the-compiler-checks"><a href="#12-the-compiler-checks">1.2 The compiler checks</a></h3>
+<p>Generic check compile time ka hai. JVM ko runtime pe <code>Box&lt;String&gt;</code> aur <code>Box&lt;Integer&gt;</code> aksar ek hi <code>Box</code> dikhte hain. Ise type erasure kehte hain. Compiler brackets ka use karke galat assignment rokta hai, phir bytecode mein woh extra type hata deta hai. Isliye galat cast runtime tak pahunchti hi nahi, jab aap brackets sahi likhte ho.</p>
+<p>Erasure ki ek seedhi keemat hai. Aap runtime pe <code>T</code> se naya object nahi bana sakte, kyunki asli class ka naam mita hua hota hai. Agle section ki dusri subsection isi keemat ko kholegi. Yahan itna hai: suraksha compiler ki hai. Running program ke paas woh brackets nahi hote.</p>
+<p><code>Box&lt;String&gt;</code> ko <code>Box&lt;Object&gt;</code> ki jagah nahi diya ja sakta. Dono ka rishta &quot;String ek Object hai&quot; se aage nahi badhta. Agar parent box mein koi <code>Integer</code> daal de, to jo code use <code>String</code> box samajh raha tha woh toot jayega. Compiler yeh daanav band karta hai. Is rule ko invariance kehte hain. <code>String</code> ka beta-baap <code>Object</code> se hai. <code>Box&lt;String&gt;</code> ka beta-baap <code>Box&lt;Object&gt;</code> se nahi hai.</p>
+<p>Check ka faayda tab dikhta hai jab method lamba ho. <code>charge</code> ki list <code>List&lt;Integer&gt;</code> ho to aap usme <code>&quot;UPI&quot;</code> nahi daal sakte. Bina generics ke woh string list mein baith jaati, aur baad mein fee ka sum cast pe girta. Compiler ki ek line us poore debug se sasti hai. Brackets likhna us sasti line ka keemat hai.</p>
+<p>Warning ko ignore karke raw aur generic milaoge to compiler &quot;unchecked&quot; bolega. Woh bol raha hai: is assignment ke baad main type ki zimmaari nahi leta. Use chhota karo. Boundary ke bahar raw type ko ek generic variable mein jaan ke daalo, aur us line pe nazar rakho.</p>
+<h2 id="2-a-generic-class"><a href="#2-a-generic-class">2. A generic class</a></h2>
+<h3 id="21-box-of-t"><a href="#21-box-of-t">2.1 Box of T</a></h3>
+<p><code>T</code> type parameter hai. Class ke naam ke baad <code>&lt;T&gt;</code> likhte hi class ke andar <code>T</code> ek type ki tarah chalta hai. <code>Box</code> use store karti hai, return karti hai, aur yeh nahi jaanti ki <code>T</code> <code>String</code> hai ya <code>Integer</code>. Jo <code>new</code> karega, woh batayega.</p>
+<figure class="code"><figcaption><span>BoxDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> Box&lt;T&gt; {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> T value;
+
+    Box(T value) {
+        <span class="tok-k">this</span>.value = value;
+    }
+
+    T get() {
+        <span class="tok-k">return</span> value;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> BoxDemo {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// same Box class, two different type arguments</span>
+        Box&lt;String&gt; name = <span class="tok-k">new</span> Box&lt;&gt;(<span class="tok-s">&quot;Abhishek&quot;</span>);
+        Box&lt;Integer&gt; score = <span class="tok-k">new</span> Box&lt;&gt;(<span class="tok-n">10</span>);
+        System.out.println(name.get());
+        System.out.println(score.get());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Abhishek
+10</code></pre></figure>
+<p><code>name</code> ek <code>Box&lt;String&gt;</code> hai. Constructor ko <code>&quot;Abhishek&quot;</code> milta hai. <code>get</code> wahi text lautata hai. <code>score</code> ek <code>Box&lt;Integer&gt;</code> hai. <code>10</code> pehle autobox hoke <code>Integer</code> banta hai, phir dabbe mein jaata hai. <code>println</code> us <code>Integer</code> ko <code>10</code> dikhata hai. Do lines yahi hain.</p>
+<p><code>new Box&lt;&gt;(&quot;Abhishek&quot;)</code> mein dahine side brackets khaali hain. Ise diamond kehte hain. Compiler baayi side se <code>String</code> padh leta hai. Aap <code>new Box&lt;String&gt;(&quot;Abhishek&quot;)</code> bhi likh sakte ho. Diamond us dohraane ko hata deta hai. Baayi side pe brackets khaali nahi chhod sakte. <code>Box name</code> raw ho jayega.</p>
+<p><code>value</code> private final hai. Constructor ke baad use badla nahi ja sakta. <code>get</code> use return karta hai, copy banane ka koi alag rule yahan nahi. <code>String</code> aur <code>Integer</code> dono immutable hain, isliye bahar wala code dabbe ke andar ka number badal nahi payega. Aapka khud ka mutable object ho to <code>get</code> usi reference ko dega. Woh alag zimmaari hai. Is program ka value badalta nahi.</p>
+<p><code>Box&lt;int&gt;</code> compile nahi hota. Type parameter reference maangta hai. <code>int</code> ki jagah <code>Integer</code> likho. <code>10</code> likhte hi autobox ho jayega, jaise <code>score</code> mein hua. UPI id ko <code>Box&lt;String&gt;</code> mein rakho. Card ki fee ko <code>Box&lt;Integer&gt;</code> mein rakho. Ek hi <code>Box&lt;Object&gt;</code> mein dono daal ke baad cast mat karo.</p>
+<h3 id="22-you-cannot-new-t-easily"><a href="#22-you-cannot-new-t-easily">2.2 You cannot new T easily</a></h3>
+<p><code>T item = new T();</code> compile nahi hota. Erasure ke baad compiler ko <code>T</code> ka asli constructor nahi dikhta. <code>T</code> kisi bhi class ka naam ho sakta hai. Kisi ke paas khali constructor hota hai, kisi ke paas nahi. <code>Integer</code> ka koi aisa khali <code>new</code> nahi jo aap yahan chaho. Compiler andaza nahi lagata.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>T item = new T();</code></pre></figure>
+<p>Yeh line generic class ke andar allowed nahi hai. <code>Box</code> is problem se bachi hai, kyunki woh naya <code>T</code> banati hi nahi. Caller value bana ke deta hai. <code>&quot;Abhishek&quot;</code> pehle se <code>String</code> hai. <code>10</code> call se pehle <code>Integer</code> ban jaata hai. Constructor sirf <code>this.value = value</code> karta hai.</p>
+<p>Agar sach mein andar naya object chahiye, to caller se factory lo, ya <code>Class&lt;T&gt;</code> token lo aur uske documented methods use karo. Woh agla level hai. Is chapter ka dabba store karta hai. Woh factory nahi hai. <code>new T()</code> se kaam chalaane ki koshish pe error aaye to use &quot;thoda cast&quot; se mat todna. Design wapas caller ke haath mein do: value bahar bano, dabba andar rakhe.</p>
+<p>Array bhi <code>new T[10]</code> se nahi banta. Erasure ko array ka runtime component type chahiye hota hai, jo <code>T</code> ke paas nahi hai. Is chapter ko array ki yeh limit ek line mein kaafi hai. <code>Box</code> ek value rakhta hai, array of <code>T</code> nahi.</p>
+<p><code>private final T value</code> isliye theek hai kyunki <code>T</code> yahan ek field ka type hai, ek naya instance nahi. Field reference rakhti hai. <code>new</code> reference banane ki koshish hai. Dono ko ek mat samajhna. Store karna erasure ke baad bhi chal jaata hai. <code>new T()</code> nahi chalta.</p>
+<h2 id="3-bounds"><a href="#3-bounds">3. Bounds</a></h2>
+<h3 id="31-extends-comparable"><a href="#31-extends-comparable">3.1 extends Comparable</a></h3>
+<p>Bound type parameter ko seema deta hai. <code>&lt;T extends Comparable&lt;T&gt;&gt;</code> ka matlab hai: <code>T</code> aisa type ho jo apne jaise type se compare ho sake. <code>Comparable</code> ek interface hai. Generic bound mein phir bhi <code>extends</code> likhte hain, <code>implements</code> nahi. Yeh likhai ka rule hai. <code>implements</code> yahan compile nahi hoga.</p>
+<p><code>compareTo</code> negative deta hai jab baaya chhota ho, zero jab barabar ho, positive jab baaya bada ho. <code>bigger</code> tab <code>a</code> return karta hai jab <code>a.compareTo(b) &gt;= 0</code>. Warna <code>b</code> return karta hai. Barabar pe baaya wala rehta hai, kyunki <code>&gt;=</code> hai.</p>
+<figure class="code"><figcaption><span>MaxNumber.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MaxNumber {
+    <span class="tok-k">static</span> &lt;T <span class="tok-k">extends</span> Comparable&lt;T&gt;&gt; T bigger(T a, T b) {
+        <span class="tok-k">if</span> (a.compareTo(b) &gt;= <span class="tok-n">0</span>) {
+            <span class="tok-k">return</span> a;
+        }
+        <span class="tok-k">return</span> b;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the bound lets us call compareTo</span>
+        System.out.println(bigger(<span class="tok-n">3</span>, <span class="tok-n">8</span>));
+        System.out.println(bigger(<span class="tok-s">&quot;java&quot;</span>, <span class="tok-s">&quot;jdk&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8
+jdk</code></pre></figure>
+<p><code>bigger(3, 8)</code> mein <code>3</code> aur <code>8</code> <code>Integer</code> ban jaate hain, kyunki <code>Integer</code> <code>Comparable&lt;Integer&gt;</code> hai. <code>3.compareTo(8)</code> negative hai, isliye method <code>8</code> return karta hai. Print <code>8</code> hai. <code>bigger(&quot;java&quot;, &quot;jdk&quot;)</code> <code>String</code> pe chalta hai, kyunki <code>String</code> bhi <code>Comparable&lt;String&gt;</code> hai. Pehla alag character <code>a</code> aur <code>d</code> hai. <code>a</code> pehle aata hai, isliye <code>&quot;java&quot;</code> chhota hai aur method <code>&quot;jdk&quot;</code> return karta hai.</p>
+<p>Method khud generic hai, class nahi. <code>static</code> ke baad <code>&lt;T extends Comparable&lt;T&gt;&gt;</code> likha hai, return type <code>T</code> se pehle. Ise generic method kehte hain. <code>Box</code> poori class ko <code>T</code> deta hai. <code>bigger</code> sirf is method ko <code>T</code> deta hai. Dono forms kaam ke hisaab se hain. Ek dabbe ka type class pe rehta hai. Ek compare ka type call pe rehta hai.</p>
+<p>Bina bound ke <code>T</code> pe <code>compareTo</code> nahi milta. Compiler sirf itna jaanta hai ki <code>T</code> koi reference type hai. <code>Object</code> pe <code>compareTo</code> nahi hai. Bound woh method call legal banati hai. <code>String</code> aur <code>Integer</code> dono bound poori karte hain, isliye ek hi method text bhi leti hai aur number bhi. Koi apna class tabhi is method mein aayega jab woh <code>Comparable</code> implement kare.</p>
+<p><code>null</code> pe <code>compareTo</code> gir jayega. <code>bigger</code> null check nahi karta. Caller se non-null maango, ya method ke andar check likho. Do card fees ho to unhe <code>Integer</code> ki tarah is method mein de sakte ho. Do UPI ids text hon to <code>String</code> wala rasta chalega. <code>&quot;java&quot;</code> aur <code>&quot;jdk&quot;</code> isi text compare ka chhota demo hain. Case alag ho to order alag hoga, kyunki <code>compareTo</code> character codes dekhta hai.</p>
+<h3 id="32-a-one-line-note-on-wildcards"><a href="#32-a-one-line-note-on-wildcards">3.2 A one-line note on wildcards</a></h3>
+<p>Wildcard <code>?</code> ka matlab hai &quot;koi type, jiska naam main nahi le raha&quot;. <code>List&lt;?&gt;</code> ek aisi list hai jisme item ka type anjaan hai. Aap size poochh sakte ho. Aap <code>String</code> andar nahi daal sakte, kyunki compiler ko nahi pata us jagah <code>String</code> legal hai ya nahi.</p>
+<p><code>? extends Number</code> ka matlab hai list kisi <code>Number</code> ke subtype ki hai, jaise <code>Integer</code> ya <code>Double</code>. Aap padh sakte ho, <code>Number</code> ki tarah. Likhna phir bhi band rehta hai, kyunki subtype pata nahi. Is chapter mein aapka kaam <code>Box&lt;T&gt;</code> aur <code>&lt;T extends Comparable&lt;T&gt;&gt;</code> hai. Wildcard ko itna pehchaan kaafi hai. Lamba PECS abhi nahi.</p>
+<blockquote><p>Yaad rakho: Box&lt;T&gt; type ka wada compiler check karta hai. new T() erasure ki wajah se nahi banta. Bound mein extends likhte hain, chahe seema ek interface ho.</p></blockquote>
+<h2 id="practice-questions"><a href="#practice-questions">Practice Questions</a></h2>
+<ol><li>Raw <code>Box</code> type ke saath <code>get</code> ka type kyun kho jaata hai? Galat cast runtime pe kya exception deti hai?</li><li><code>Box&lt;String&gt;</code> ko <code>Box&lt;Object&gt;</code> ki jagah pass karna compiler kyun rokta hai?</li><li><code>BoxDemo</code> mein <code>name.get()</code> <code>Abhishek</code> kyun deta hai, aur <code>score</code> ke <code>10</code> ko <code>Integer</code> kaun banata hai?</li><li>Diamond <code>new Box&lt;&gt;(&quot;Abhishek&quot;)</code> baayi side ke type ko kaise padhta hai? Khaali <code>Box</code> bina brackets ke kya ban jaata hai?</li><li><code>new T()</code> generic class ke andar compile kyun nahi hota? <code>Box</code> naya value kaise paata hai?</li><li>Bound mein <code>Comparable</code> interface hai, phir bhi <code>extends</code> kyun likha hai? <code>bigger(3, 8)</code> <code>8</code> kyun deta hai?</li><li><code>&quot;java&quot;</code> aur <code>&quot;jdk&quot;</code> mein <code>bigger</code> <code>&quot;jdk&quot;</code> kyun chunta hai? <code>compareTo</code> pehla alag character kahan dekhta hai?</li></ol>
+<h2 id="assignment"><a href="#assignment">Assignment</a></h2>
+<p><code>Pair.java</code> likho. Generic class <code>Pair&lt;T&gt;</code> do fields rakhe, <code>left</code> aur <code>right</code>, dono private final. Constructor dono values le. <code>getLeft</code> aur <code>getRight</code> unhe return karein. <code>new T()</code> andar mat likhna. Dono values caller dega.</p>
+<p><code>main</code> mein ek <code>Pair&lt;String&gt;</code> banao jiske left pe <code>&quot;UPI&quot;</code> ho aur right pe ek sample handle, jaise <code>&quot;abhi@upi&quot;</code>. Ek <code>Pair&lt;Integer&gt;</code> banao jiske left pe <code>10</code> ho aur right pe <code>15</code>, jaise do card fees. Char values print karo, har value alag line pe.</p>
+<p>Bonus method <code>bigger</code> ko copy karke ek <code>smaller</code> likho, same bound ke saath. <code>compareTo</code> jab negative ho to baaya return karo, warna daaya. <code>smaller(3, 8)</code> se <code>3</code> aana chahiye. <code>smaller(&quot;java&quot;, &quot;jdk&quot;)</code> se <code>&quot;java&quot;</code> aana chahiye. Wildcard is assignment mein nahi chahiye.</p>
+<p>Rules:</p>
+<ul><li>Raw <code>Pair</code> mat banana. Brackets mein type likho.</li><li><code>Pair&lt;int&gt;</code> mat likhna. Number ke liye <code>Integer</code> use karo.</li><li>Field private final rakho. Bahar se seedha field mat badalna.</li><li>Poora solution yahan nahi hai. Fields, methods, aur do pairs upar hain.</li><li>Program compile ho aur values usi order mein aayein jis order mein aap print call likho.</li></ul>
+<h2 id="q-and-a"><a href="#q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="q1"><summary>Generics se type safe kaise rehti hai?</summary><div class="qa__a prose"><p><code>Box&lt;String&gt;</code> compiler se kehta hai ki andar text hai. <code>get</code> <code>String</code> deta hai, <code>Object</code> nahi, aur aap khud cast nahi likhte. <code>Box&lt;Integer&gt;</code> mein text daalne ki koshish compile pe rukti hai. Galat cast ka <code>ClassCastException</code> us request tak pahunchta hi nahi.</p>
+<p>Raw <code>Box</code> yeh wada hata deta hai. <code>get</code> loose ho jaata hai aur warning aati hai. Purana code isi style mein tha. Naya code brackets ke saath likho. UPI ka id <code>Box&lt;String&gt;</code> mein rahe. Card ki fee <code>Box&lt;Integer&gt;</code> mein rahe. Dono ko ek raw dabbe mein mat milaao.</p></div></details>
+<details class="qa" id="q2"><summary>Type erasure ka Box pe kya asar hai?</summary><div class="qa__a prose"><p>Compiler brackets se check karta hai, phir bytecode mein <code>Box&lt;String&gt;</code> aur <code>Box&lt;Integer&gt;</code> aksar ek hi <code>Box</code> ban jaate hain. Runtime pe asli type parameter mita hua hota hai. Isliye check compile ka hai, JVM ke har <code>get</code> pe alag se nahi.</p>
+<p>Erasure ki wajah se <code>new T()</code> nahi chalta. Compiler ko pata nahi <code>T</code> ka kaun sa constructor call karna hai, aur har <code>T</code> ke paas khali constructor hota bhi nahi. <code>Box</code> value bahar se lekar store karta hai. Woh naya <code>T</code> banane ki koshish nahi karta. Store chalta hai. <code>new T()</code> nahi.</p></div></details>
+<details class="qa" id="q3"><summary>Box&lt;String&gt; Box&lt;Object&gt; kyun nahi hai?</summary><div class="qa__a prose"><p><code>String</code> ek <code>Object</code> hai, par <code>Box&lt;String&gt;</code> ek <code>Box&lt;Object&gt;</code> nahi hai. Agar hota, to koi us box mein <code>Integer</code> daal sakta, aur jo code <code>String</code> expect kar raha tha woh cast pe girta. Compiler yeh conversion band karta hai. Ise invariance kehte hain.</p>
+<p><code>name</code> ko <code>score</code> mein nahi daal sakte. Dono <code>Box</code> hain, type parameter alag hai. Method agar kisi bhi box ka size maange, to wildcard <code>List&lt;?&gt;</code> jaisa chhota tool hai. Is chapter ka <code>Box</code> apna <code>T</code> naam ke saath rakhta hai. Use <code>Object</code> wale box mein zabardasti mat daalo.</p></div></details>
+<details class="qa" id="q4"><summary>new T() kyun nahi likh sakte?</summary><div class="qa__a prose"><p><code>T item = new T();</code> compile nahi hota. Erasure <code>T</code> ka class naam hata deti hai, aur language yeh nahi maan sakti ki har type ka khali constructor hai. <code>Integer</code> us andaze mein nahi banta. Array <code>new T[10]</code> bhi isi family ki limit hai.</p>
+<p><code>Box</code> isliye constructor mein value leta hai. <code>&quot;Abhishek&quot;</code> caller banata hai. <code>10</code> autobox hoke caller ki taraf se aata hai. Dabba reference rakhta hai. Naya instance banana ho to caller se factory ya <code>Class&lt;T&gt;</code> lena agla topic hai. Is chapter mein <code>new T()</code> ko error se &quot;fix&quot; mat karna. Value bahar se do.</p></div></details>
+<details class="qa" id="q5"><summary>Comparable bound pe extends kyun hai, implements kyun nahi?</summary><div class="qa__a prose"><p>Type parameter ki seema <code>extends</code> se likhi jaati hai, chahe seema class ho ya interface. <code>T extends Comparable&lt;T&gt;</code> sahi hai. <code>T implements Comparable&lt;T&gt;</code> generic bound mein nahi chalega. <code>Comparable</code> interface hi hai. Likhai ka keyword phir bhi <code>extends</code> hai.</p>
+<p>Bound ke baad <code>compareTo</code> call legal hai. <code>bigger(3, 8)</code> <code>Integer</code> pe chalta hai aur <code>8</code> deta hai, kyunki 3 chhota hai. <code>bigger(&quot;java&quot;, &quot;jdk&quot;)</code> <code>&quot;jdk&quot;</code> deta hai, kyunki pehle alag character pe <code>&quot;java&quot;</code> chhota padta hai. Bina bound ke <code>T</code> pe <code>compareTo</code> compile nahi hota.</p></div></details>
+<details class="qa" id="q6"><summary>Wildcard is chapter mein kitna jaanna hai?</summary><div class="qa__a prose"><p><code>?</code> ka matlab anjaan type hai. <code>List&lt;?&gt;</code> pe aap size padh sakte ho. Aap <code>String</code> add nahi kar sakte, kyunki compiler ko item ka type nahi pata. <code>? extends Number</code> padhne ke liye hai, kisi <code>Number</code> subtype ki list. Likhna usme bhi band rehta hai.</p>
+<p><code>Box&lt;T&gt;</code> aur <code>bigger</code> ka bound aapka asal tool hai. Wildcard ko ek pehchaan ki tarah rakho, lamba design abhi nahi. Jab method sirf list ka size maange aur type ka naam bekaar ho, tab <code>?</code> yaad aayega. Jab type ko return karna ho, tab naam wala <code>T</code> rakho.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../wrapper-classes/"><span>Previous</span><strong>Wrapper Classes</strong></a><a class="pager__next" href="../collections-list-set/"><span>Next</span><strong>Collections List &amp; Set</strong></a></nav>
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

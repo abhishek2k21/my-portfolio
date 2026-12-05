@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <title>OOP Inheritance &amp; Polymorphism — Java Core</title>
+  <meta name="description" content="extends, method overriding, aur a parent reference to a child object.">
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">Java Core</p><ol class="chapter-nav"><li><a href="../../../course/java-core/basics/"><span class="num">01</span>Basics</a></li><li><a href="../../../course/java-core/operators-control-flow/"><span class="num">02</span>Operators &amp; Control Flow</a></li><li><a href="../../../course/java-core/arrays/"><span class="num">03</span>Arrays</a></li><li><a href="../../../course/java-core/strings/"><span class="num">04</span>Strings</a></li><li><a href="../../../course/java-core/methods/"><span class="num">05</span>Methods</a></li><li><a href="../../../course/java-core/oop-classes-objects/"><span class="num">06</span>OOP Classes &amp; Objects</a></li><li><a href="../../../course/java-core/oop-inheritance-polymorphism/" aria-current="page"><span class="num">07</span>OOP Inheritance &amp; Polymorphism</a></li><li><a href="../../../course/java-core/abstraction-interfaces/"><span class="num">08</span>Abstraction &amp; Interfaces</a></li><li><a href="../../../course/java-core/encapsulation-static-final/"><span class="num">09</span>Encapsulation/Static/Final</a></li><li><a href="../../../course/java-core/packages-access/"><span class="num">10</span>Packages &amp; Access Modifiers</a></li><li><a href="../../../course/java-core/exceptions/"><span class="num">11</span>Exceptions</a></li><li><a href="../../../course/java-core/wrapper-classes/"><span class="num">12</span>Wrapper Classes</a></li><li><a href="../../../course/java-core/generics/"><span class="num">13</span>Generics</a></li><li><a href="../../../course/java-core/collections-list-set/"><span class="num">14</span>Collections List &amp; Set</a></li><li><a href="../../../course/java-core/collections-map/"><span class="num">15</span>Collections Map</a></li><li><a href="../../../course/java-core/comparable-comparator/"><span class="num">16</span>Comparable &amp; Comparator</a></li><li><a href="../../../course/java-core/lambdas-functional/"><span class="num">17</span>Lambdas &amp; Functional Interfaces</a></li><li><a href="../../../course/java-core/streams/"><span class="num">18</span>Streams API</a></li><li><a href="../../../course/java-core/optional-datetime/"><span class="num">19</span>Optional &amp; Date-Time</a></li><li><a href="../../../course/java-core/file-io/"><span class="num">20</span>File IO</a></li><li><a href="../../../course/java-core/multithreading/"><span class="num">21</span>Multithreading</a></li><li><a href="../../../course/java-core/concurrency/"><span class="num">22</span>Concurrency</a></li><li><a href="../../../course/java-core/jvm-memory-gc/"><span class="num">23</span>JVM Memory &amp; GC</a></li><li><a href="../../../course/java-core/java-8-to-21/"><span class="num">24</span>Java 8 to 21 Features</a></li><li><a href="../../../course/java-core/design-patterns/"><span class="num">25</span>Design Patterns</a></li><li><a href="../../../course/java-core/maven-gradle/"><span class="num">26</span>Maven &amp; Gradle</a></li><li><a href="../../../course/java-core/junit-mockito/"><span class="num">27</span>JUnit &amp; Mockito</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 7 of 27</p>
+      <h1>OOP Inheritance &amp; Polymorphism</h1>
+      <p class="lede">extends, method overriding, aur a parent reference to a child object.</p>
+      <ul class="meta">
+        <li>13 min read</li>
+        <li><a class="tag" href="../../../search/?tag=inheritance">inheritance</a> <a class="tag" href="../../../search/?tag=polymorphism">polymorphism</a> <a class="tag" href="../../../search/?tag=overriding">overriding</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#introduction">Introduction</a></li><li><a href="#1-extends">1. extends</a><ol><li><a href="#11-child-keeps-parent-behaviour">1.1 Child keeps parent behaviour</a></li><li><a href="#12-super-briefly">1.2 super briefly</a></li></ol></li><li><a href="#2-overriding">2. Overriding</a><ol><li><a href="#21-same-method-new-body">2.1 Same method new body</a></li><li><a href="#22-override">2.2 @Override</a></li></ol></li><li><a href="#3-polymorphism">3. Polymorphism</a><ol><li><a href="#31-parent-reference">3.1 Parent reference</a></li><li><a href="#32-the-real-method-that-runs">3.2 The real method that runs</a></li></ol></li><li><a href="#practice-questions">Practice Questions</a></li><li><a href="#assignment">Assignment</a></li><li><a href="#q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="introduction"><a href="#introduction">Introduction</a></h2>
+<p><code>BankAccount</code> aur <code>Book</code> alag-alag classes thi. Kabhi do classes ek family hoti hain. Bike ek tarah ki vehicle hai. Manager ek tarah ka employee hai. Inheritance us family ko code mein rakhti hai. Child class parent se methods le leti hai, aur jahan zaroorat ho wahan nayi body de deti hai.</p>
+<p>Is chapter mein teen sawal hain. <code>extends</code> child ko parent ka behaviour kaise deta hai, aur <code>super</code> parent ki body ko kaise bulata hai? Overriding aur overloading mein farak kya hai, aur <code>@Override</code> typo ko kaise pakadta hai? Parent type ka reference child object ko point kare to kaun si method chalti hai?</p>
+<p>Do programs hain. <code>Fleet</code> ek <code>Vehicle</code> variable mein <code>Bike</code> rakhta hai aur <code>fuel()</code> bulata hai. <code>Office</code> ek <code>Employee</code> variable mein <code>Manager</code> rakhta hai aur <code>role()</code> bulata hai. Dono mein variable ka type parent hai aur object child hai. Output parent wala word nahi hai. Output child wala word hai. Woh farak hi is chapter ka sabak hai.</p>
+<p>Backend mein ek list hoti hai jisme kai roles hote hain. Har object apni body lekar aata hai. Aap <code>if</code> ki lambi chain nahi likhte. Java call ke waqt asli object dekhti hai. Isi ko dynamic dispatch kehte hain. Naam bada hai. Kaam chhota hai: variable ka type permission deta hai, object ki class body choose karti hai.</p>
+<h2 id="1-extends"><a href="#1-extends">1. extends</a></h2>
+<p><code>class Bike extends Vehicle</code> padho: Bike, Vehicle ki child hai. Jo method Vehicle ke paas hai, Bike use rakh leti hai, jab tak Bike khud us naam ki nayi body na de. Is relationship ko is-a kehte hain. Bike ek vehicle hai. Yeh sentence jhoot lage to <code>extends</code> mat lagana. Sirf code reuse ke liye family mat banao.</p>
+<h3 id="11-child-keeps-parent-behaviour"><a href="#11-child-keeps-parent-behaviour">1.1 Child keeps parent behaviour</a></h3>
+<p><code>Vehicle</code> ki <code>fuel</code> method <code>&quot;unknown&quot;</code> return karti hai. <code>Bike</code> ne apni <code>fuel</code> likhi hai, isliye Bike pe call <code>&quot;petrol&quot;</code> deti hai. Maan lo Bike <code>fuel</code> likhti hi nahi. Phir Bike ko Vehicle wali method milti. <code>parked.fuel()</code> <code>&quot;unknown&quot;</code> print karta. Child khali nahi hoti. Parent ka behaviour uske paas pehle se hota hai.</p>
+<p>Yeh fields pe bhi lagta hai, jab parent ke fields hon. Is program mein parent ke paas field nahi hai, sirf ek method hai. Method ki body share hoti hai jab tak override na ho. Override ke baad child ki body us naam pe chalti hai. Parent ki body gayab nahi hoti. Use <code>super</code> se ab bhi bula sakte ho. Woh agla subsection hai.</p>
+<p>Ek class sirf ek class extend kar sakti hai. <code>Bike</code> ek saath <code>Vehicle</code> aur <code>Cycle</code> dono extend nahi kar sakti. Java classes mein single inheritance rakhti hai, taaki &quot;kaun si parent body&quot; ka sawal ek rahe. Kai contracts chahiye hon to baad mein interface aayega. Abhi <code>extends</code> ek parent tak hai.</p>
+<p>Constructors inherit nahi hote. Child ko parent ke constructors apne aap methods ki tarah nahi milte. In files mein koi constructor likha hi nahi hai. Java har class ko ek khali constructor de deti hai, aur woh parent ke khali constructor ko call kar deta hai. Baad mein parent sirf parameter wala constructor rakhe, to child ko khud <code>super(...)</code> likhna padega. Abhi dono classes khali constructor pe chal rahi hain. Program unhe <code>new Bike()</code> se banata hai.</p>
+<h3 id="12-super-briefly"><a href="#12-super-briefly">1.2 super briefly</a></h3>
+<p><code>super</code> parent ko kehta hai. Method ke andar <code>super.fuel()</code> Vehicle wali body chalaata hai, chahe aap Bike ke andar ho. Child agar apna text parent ke text ke saath jodna chahe, to pehle <code>super</code> se parent ka jawab lo, phir apna hissa lagao. Is chapter ke programs mein <code>super</code> nahi hai. Bike purani body ki jagah seedha <code>&quot;petrol&quot;</code> deti hai. Purani body chahiye hoti to <code>super</code> likhte.</p>
+<p>Constructor mein <code>super(...)</code> parent ka constructor bulata hai. Woh call child constructor ki pehli line honi chahiye. Java khud <code>super()</code> laga deti hai jab aap kuch na likho aur parent ke paas khali constructor ho. Sketch yeh hai. Yeh poori runnable file nahi hai.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>class Bike extends Vehicle {
+    Bike() {
+        super();
+    }
+
+    @Override
+    String fuel() {
+        return super.fuel();
+    }
+}</code></pre></figure>
+<p>Is sketch mein <code>fuel</code> parent ka <code>&quot;unknown&quot;</code> hi degi, kyunki body <code>super.fuel()</code> hai. Asli <code>Fleet</code> program aisa nahi karta. Asli program apna <code>&quot;petrol&quot;</code> return karta hai. <code>super</code> tab use karo jab parent ka kaam rakhna ho. Poori body badalni ho to <code>super</code> ki zaroorat nahi.</p>
+<h2 id="2-overriding"><a href="#2-overriding">2. Overriding</a></h2>
+<p>Child same method ko naya matlab de sakti hai. Naam wahi, parameters wahi, body nayi. Isi ko overriding kehte hain. Overloading se iska naam milta hai. Kaam alag hai. Dono ko ek saath yaad rakho, mix mat karo.</p>
+<h3 id="21-same-method-new-body"><a href="#21-same-method-new-body">2.1 Same method new body</a></h3>
+<p><code>Vehicle.fuel()</code> ka signature hai: koi parameter nahi, return <code>String</code>. <code>Bike.fuel()</code> ka signature wahi hai. Body alag hai. Vehicle <code>&quot;unknown&quot;</code> deti hai. Bike <code>&quot;petrol&quot;</code> deti hai. Kyunki signature same hai, Bike ne naya method add nahi kiya. Usne parent wali method ki body replace kar di, calls ke liye jo Bike pe aati hain.</p>
+<p>Agar Bike <code>fuel(int litres)</code> likhe, to woh override nahi hai. Parameter list alag hai. Woh overload hai, ya sirf ek nayi method hai. Parent wali <code>fuel()</code> phir bhi Bike ke paas hai. <code>parked.fuel()</code> bina argument ke parent body chala degi. Aap sochoge override ho gaya. Hua nahi. List same honi chahiye.</p>
+<p>Overloading compile time pe arguments se choose hoti hai. <code>area(4)</code> aur <code>area(4, 5)</code> isi tarah the. Overriding run time pe object ki class se choose hoti hai. Call likhte waqt aapko hamesha nahi pata ki object Bike hai ya koi aur child. Java tab dekhti hai jab call hoti hai. Yahi agle section ka dynamic dispatch hai. Overload mein woh dispatch nahi hota. Overload mein compiler pehle hi body baandh chuka hota hai.</p>
+<p>Return type bhi compatible rehna chahiye. Yahan dono <code>String</code> hain. Access ko chhota nahi karte. In files mein method package-visible hai, parent aur child dono mein. Rules ko poora law mat bana lena abhi. Signature same rakho, body badlo. Wahi override hai.</p>
+<h3 id="22-override"><a href="#22-override">2.2 @Override</a></h3>
+<p><code>@Override</code> compiler se kehta hai: yeh method kisi parent method ko replace kar rahi hai. Parent mein wahi naam aur wahi parameters hone chahiye. Aap <code>fueL</code> likh do, ya galti se ek parameter jod do, to compile error aayega. Error accha hai. Woh aapko batata hai ki override hua nahi.</p>
+<p>Bina annotation ke typo ek nayi method bana deta hai. Program compile ho jaata hai. <code>parked.fuel()</code> phir bhi <code>&quot;unknown&quot;</code> print karti hai, kyunki asli <code>fuel</code> parent wali hai. Aap output dekh kar sochte ho logic galat hai. Logic theek tha. Naam galat tha. <code>@Override</code> us ghante ko compile error mein badal deta hai. Annotation behaviour nahi badalta jab override sahi ho. Woh sirf check hai.</p>
+<p>Dono programs yeh annotation lagate hain. <code>Bike.fuel</code> pe bhi, <code>Manager.role</code> pe bhi. Annotation hataoge to output nahi badlega, jab tak signature sahi hai. Annotation isliye hai taaki kal signature bigde to aaj wala khamoshi na rahe. Nayi override likho to annotation ki aadat rakho.</p>
+<h2 id="3-polymorphism"><a href="#3-polymorphism">3. Polymorphism</a></h2>
+<p>Polymorphism ka seedha matlab yahan yeh hai: ek reference type, kai object shapes. Variable <code>Vehicle</code> hai. Object <code>Bike</code> bhi ho sakta hai, aur baad mein koi aur child bhi. Call <code>fuel()</code> same likhi rehti hai. Body object ke hisaab se badalti hai.</p>
+<h3 id="31-parent-reference"><a href="#31-parent-reference">3.1 Parent reference</a></h3>
+<p><code>Vehicle parked = new Bike();</code> do types ek line mein rakhta hai. Left side reference type hai. Woh compile time ka contract hai. Aap <code>parked</code> pe wahi methods likh sakte ho jo <code>Vehicle</code> ke paas hain. <code>fuel()</code> Vehicle pe hai, isliye call compile hoti hai. Maan lo Bike ke paas ek aur method <code>ringBell()</code> hai jo Vehicle pe nahi hai. <code>parked.ringBell()</code> compile nahi hoga. Reference type permission deta hai. Object ke paas extra method ho, tab bhi parent wale variable se woh method nahi dikhti.</p>
+<p>Right side object banati hai. <code>new Bike()</code> heap pe Bike banata hai. <code>parked</code> uska reference hai, type Vehicle hone ke bawajood. Object Bike hi rehta hai. Variable ka type object ko Vehicle mein convert nahi karta. Woh sirf aapki nazar ko Vehicle ke contract tak limit karta hai.</p>
+<p><code>instanceof</code> asli object dekhta hai. <code>parked instanceof Bike</code> true hai, kyunki heap pe Bike hai. Variable <code>Vehicle</code> likha hai, yeh check ko false nahi banata. <code>instanceof</code> poochta hai: kya yeh object is class ka hai, ya is class ki child ka hai? Yahan seedha Bike hai. Parent reference ke peeche asli class dekhni ho to <code>instanceof</code> ek seedha tool hai. Roz ke code mein pehle polymorphism use karo. <code>instanceof</code> tab rakho jab sach mein alag class ka alag raasta ho.</p>
+<figure class="code"><figcaption><span>Fleet.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> Vehicle {
+    String fuel() {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;unknown&quot;</span>;
+    }
+}
+
+<span class="tok-k">class</span> Bike <span class="tok-k">extends</span> Vehicle {
+    <span class="tok-a">@Override</span>
+    String fuel() {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;petrol&quot;</span>;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> Fleet {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the variable type is Vehicle, the object is a Bike</span>
+        Vehicle parked = <span class="tok-k">new</span> Bike();
+        System.out.println(parked.fuel());
+        System.out.println(parked <span class="tok-k">instanceof</span> Bike);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>petrol
+true</code></pre></figure>
+<p><code>petrol</code> override ki body hai. <code>true</code> object ki class hai. <code>unknown</code> is run mein nahi aata, kyunki Java ne Vehicle wali body nahi chuni. Woh choice agle subsection ka topic hai.</p>
+<h3 id="32-the-real-method-that-runs"><a href="#32-the-real-method-that-runs">3.2 The real method that runs</a></h3>
+<p>Dynamic dispatch ka matlab simple hai. Call <code>parked.fuel()</code> aati hai. Java variable ke type se yeh to maan leti hai ki <code>fuel()</code> allowed hai. Body choose karte waqt woh variable ko nahi dekhti. Woh object ko dekhti hai jo reference point kar raha hai. Object <code>Bike</code> hai. Bike ne <code>fuel()</code> override ki hai. Bike wali body chalti hai. Result <code>&quot;petrol&quot;</code> hai.</p>
+<p>Agar dispatch variable ka type dekhta, to result <code>&quot;unknown&quot;</code> hota, kyunki variable <code>Vehicle</code> hai. Output ulta hai. Isi se rule pakka hota hai: permission reference type se, body object ki class se. Parent ki body tab chalti hai jab child ne us method ko override kiya hi na ho.</p>
+<p><code>Office</code> wahi rule doosri family pe dikhata hai. <code>Employee person = new Manager();</code> mein variable employee hai, object manager hai. <code>role()</code> Employee pe <code>&quot;employee&quot;</code> return karti hai. Manager ne override karke <code>&quot;manager&quot;</code> diya hai. Call <code>person.role()</code> manager print karti hai. Naam <code>person</code> aapko employee wala word dene ki koshish karta hai. Dispatch us naam se nahi chalta.</p>
+<blockquote><p>Yaad rakho: variable ka type batata hai kaun si method call kar sakte ho. Object ki class batati hai kaun si body chalegi. Isi ko dynamic dispatch kehte hain.</p></blockquote>
+<p>Ek list socho, bina teesri Java file ke. Kai <code>Employee</code> references, kuch objects <code>Manager</code>, kuch seedha <code>Employee</code>. Loop mein <code>person.role()</code> likho. Har chakkar pe us object ki body chalegi. Aapko <code>if</code> se class check karke alag print nahi likhna. Nayi child class aaye to loop wahi rehta hai, nayi body apna word de deti hai. Yeh polymorphism ka roz ka fayda hai.</p>
+<p>Overload ko yahan wapas mat laana. <code>role()</code> aur <code>role(int shift)</code> overload hote, aur compiler arguments se choose karta. <code>role()</code> ki do bodies, parent aur child, override hain. Unme se kaun si chalegi, yeh object decide karta hai, arguments nahi. Naam milta hai. Waqt alag hai. Overload compile time. Override run time.</p>
+<figure class="code"><figcaption><span>Office.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> Employee {
+    String role() {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;employee&quot;</span>;
+    }
+}
+
+<span class="tok-k">class</span> Manager <span class="tok-k">extends</span> Employee {
+    <span class="tok-a">@Override</span>
+    String role() {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;manager&quot;</span>;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> Office {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// person is an Employee reference, the object is a Manager</span>
+        Employee person = <span class="tok-k">new</span> Manager();
+        System.out.println(person.role());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>manager</code></pre></figure>
+<p><code>employee</code> tab print hota jab object sach mein <code>Employee</code> hota, <code>new Employee()</code>, ya jab Manager override bhool jaata. Is file mein object <code>Manager</code> hai aur <code>@Override</code> lagi hai. Body wahi chalti hai.</p>
+<h2 id="practice-questions"><a href="#practice-questions">Practice Questions</a></h2>
+<ol><li><code>Bike</code> agar <code>fuel</code> na likhe to <code>new Bike().fuel()</code> kya return karega, aur kyun?</li><li><code>super.fuel()</code> Bike ke andar se kaun si body chalata hai?</li><li><code>fuel(int litres)</code> <code>fuel()</code> ko override kyun nahi karta?</li><li>Overloading compile time pe choose hoti hai. Overriding kab choose hoti hai?</li><li><code>@Override</code> hataoge aur naam sahi ho to output kyun nahi badalta? Naam galat ho to annotation kya bachata hai?</li><li><code>Vehicle parked = new Bike()</code> mein <code>parked.fuel()</code> <code>&quot;petrol&quot;</code> kyun deta hai, <code>&quot;unknown&quot;</code> kyun nahi?</li><li><code>parked instanceof Bike</code> true kyun hai jab variable ka type <code>Vehicle</code> hai?</li></ol>
+<h2 id="assignment"><a href="#assignment">Assignment</a></h2>
+<p><code>LampRoom.java</code> likho. Public class <code>LampRoom</code> rakho, kyunki file ka naam aur public class ka naam same hota hai. Usi file mein do aur classes rakho, bina <code>public</code> ke, jaise <code>Fleet</code> mein <code>Vehicle</code> aur <code>Bike</code> hain. <code>Lamp</code> ki method <code>glow</code> <code>&quot;off&quot;</code> return kare. <code>DeskLamp</code> <code>Lamp</code> ko extend kare, <code>glow</code> ko override kare, aur <code>&quot;on&quot;</code> return kare. <code>@Override</code> lagao. <code>main</code> public class <code>LampRoom</code> mein rakho.</p>
+<p><code>main</code> mein <code>Lamp desk = new DeskLamp();</code> likho. <code>desk.glow()</code> print karo. Phir <code>desk instanceof DeskLamp</code> print karo. Variable ka type <code>Lamp</code> hi rehna chahiye. <code>DeskLamp desk = new DeskLamp()</code> polymorphism wala hissa chhupa deta hai.</p>
+<p>Output yeh hona chahiye:</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>on
+true</code></pre></figure>
+<p>Rules:</p>
+<ul><li><code>glow</code> ki parameter list parent aur child mein same rakho. Extra parameter overload ban jayega, override nahi.</li><li><code>@Override</code> lagao, taaki spelling galat ho to compile ruk jaye.</li><li>Parent reference use karo. Object <code>new DeskLamp()</code> se banao.</li><li><code>&quot;off&quot;</code> tabhi print hoga jab override miss ho. Output <code>&quot;on&quot;</code> hai to body child ki hai.</li></ul>
+<p>Bonus: <code>DeskLamp</code> ke andar ek line <code>super.glow()</code> return kar ke dekho, phir wapas <code>&quot;on&quot;</code> kar dena. Bonus wala run <code>&quot;off&quot;</code> dikhayega. Final file <code>&quot;on&quot;</code> pe wapas aani chahiye.</p>
+<h2 id="q-and-a"><a href="#q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="q1"><summary>extends child ko kya deta hai?</summary><div class="qa__a prose"><p><code>extends</code> child ko parent ke methods de deta hai. Bike <code>fuel</code> na likhe to Vehicle wali body uske paas hai aur result <code>&quot;unknown&quot;</code> hai. Child khali class nahi hoti. Parent ka behaviour uski shuruaat hai. Apni body tab likho jab result alag chahiye.</p>
+<p>Ek class ek hi class extend karti hai. Do parents ek saath nahi chalenge. Constructors methods ki tarah inherit nahi hote. In programs mein khali constructor Java khud de deti hai. Parent jab parameters maange, tab child ko <code>super(...)</code> likhna padta hai.</p></div></details>
+<details class="qa" id="q2"><summary>super kab use hota hai?</summary><div class="qa__a prose"><p>Method ke andar <code>super.fuel()</code> parent ki body chalaata hai, chahe call child ke andar ho. Child jab parent ka result rakh kar apna hissa jodna chahe, tab <code>super</code> kaam aata hai. Poori body badalni ho to <code>super</code> likhne ki zaroorat nahi. <code>Fleet</code> program seedha <code>&quot;petrol&quot;</code> deta hai.</p>
+<p>Constructor mein <code>super(...)</code> parent ka constructor bulata hai, aur woh pehli line hoti hai. Kuch na likho to Java <code>super()</code> laga deti hai, jab parent ka khali constructor maujood ho. <code>super</code> parent ko chhodta nahi. Woh parent ko jaan ke bulata hai.</p></div></details>
+<details class="qa" id="q3"><summary>Overriding aur overloading ko alag kaise pehchaanen?</summary><div class="qa__a prose"><p>Overloading same naam aur alag parameter list hai. <code>area(4)</code> aur <code>area(4, 5)</code> isi tarah the. Compiler call ke arguments dekh kar body compile time pe choose karta hai. Overriding same naam aur same parameter list hai, child class mein nayi body ke saath. <code>fuel()</code> Vehicle mein bhi hai aur Bike mein bhi.</p>
+<p>Override ki body run time pe choose hoti hai, object ki class se. <code>fuel(int litres)</code> parent ki <code>fuel()</code> ko override nahi karti, kyunki list alag hai. Naam milta hai, isliye log mix karte hain. Test yeh hai: parameters same hain to override socho. Parameters alag hain to overload socho.</p></div></details>
+<details class="qa" id="q4"><summary>@Override annotation kyun lagate hain?</summary><div class="qa__a prose"><p><code>@Override</code> compiler ko check karne ko kehta hai ki parent mein yahi signature maujood hai. Naam galat ho, ya extra parameter lag jaaye, to compile rukta hai. Bina annotation ke woh typo nayi method ban jaati hai. Program chalta hai aur parent wali body print ho jaati hai. Aap output ko logic ki galti samajhte ho.</p>
+<p>Annotation sahi override pe result nahi badalta. <code>fuel</code> sahi likhi hai to <code>@Override</code> ke bina bhi <code>&quot;petrol&quot;</code> aayega. Annotation bhavishya ki typo ke liye hai. Nayi override pe use likhna sasti suraksha hai.</p></div></details>
+<details class="qa" id="q5"><summary>Parent reference pe child ki method kyun chalti hai?</summary><div class="qa__a prose"><p><code>Vehicle parked = new Bike()</code> mein reference type <code>Vehicle</code> hai aur object <code>Bike</code> hai. <code>parked.fuel()</code> compile isliye hoti hai kyunki <code>fuel</code> Vehicle pe declared hai. Chalte waqt Java object dekhti hai. Object Bike hai aur Bike ne <code>fuel</code> override ki hai, isliye body <code>&quot;petrol&quot;</code> deti hai. Variable ka type body ko <code>&quot;unknown&quot;</code> pe nahi rokta.</p>
+<p>Isi ko dynamic dispatch kehte hain. Permission reference se aati hai. Body object se aati hai. <code>Office</code> mein wahi rule <code>role()</code> ko <code>&quot;manager&quot;</code> banata hai. Agar dispatch variable dekhta, to dono programs parent wala word dete. Output dikhata hai ki woh nahi dekhte.</p></div></details>
+<details class="qa" id="q6"><summary>instanceof asli object ko kaise check karta hai?</summary><div class="qa__a prose"><p><code>instanceof</code> heap wale object ki class dekhta hai, variable ke likhe hue type ko nahi. <code>parked</code> ka type <code>Vehicle</code> hai, phir bhi object <code>Bike</code> hai, isliye <code>parked instanceof Bike</code> true hai. Check yeh poochta hai ki object us class ka hai ya uski child ka hai.</p>
+<p>Parent reference extra child methods ko compile time pe nahi dikhati. <code>instanceof</code> tab kaam aata hai jab aapko sach mein class ka farak chahiye. Roz ke <code>fuel()</code> aur <code>role()</code> calls mein dispatch kaafi hai. Har call se pehle <code>instanceof</code> likhna polymorphism ko wapas <code>if</code> ki chain bana deta hai.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../oop-classes-objects/"><span>Previous</span><strong>OOP Classes &amp; Objects</strong></a><a class="pager__next" href="../abstraction-interfaces/"><span>Next</span><strong>Abstraction &amp; Interfaces</strong></a></nav>
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

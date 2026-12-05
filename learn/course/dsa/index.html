@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <title>DSA in Java — Course</title>
+  <meta name="description" content="Data structures aur algorithms Java mein. Pehle complexity, phir patterns jo interviews mein aate hain.">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../">Home</a><a href="../../blog/">Blog</a><a href="../../course/" aria-current="page">Course</a><a href="../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../">Portfolio</a>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../">Home</a></li><li><a href="../../blog/">Blog</a></li><li><a href="../../course/" aria-current="page">Course</a></li><li><a href="../../search/">Search</a></li></ul>
+      <p class="side-label">DSA in Java</p><ol class="chapter-nav"><li><span class="soon"><span class="num">01</span>Time/Space Complexity</span></li><li><span class="soon"><span class="num">02</span>Arrays</span></li><li><span class="soon"><span class="num">03</span>Strings</span></li><li><span class="soon"><span class="num">04</span>Recursion</span></li><li><span class="soon"><span class="num">05</span>Sorting</span></li><li><span class="soon"><span class="num">06</span>Binary Search</span></li><li><span class="soon"><span class="num">07</span>Two Pointers</span></li><li><span class="soon"><span class="num">08</span>Sliding Window</span></li><li><span class="soon"><span class="num">09</span>Hashing</span></li><li><span class="soon"><span class="num">10</span>Linked List</span></li><li><span class="soon"><span class="num">11</span>Stack</span></li><li><span class="soon"><span class="num">12</span>Queue/Deque</span></li><li><span class="soon"><span class="num">13</span>Trees</span></li><li><span class="soon"><span class="num">14</span>BST</span></li><li><span class="soon"><span class="num">15</span>Heap/Priority Queue</span></li><li><span class="soon"><span class="num">16</span>Graphs BFS/DFS</span></li><li><span class="soon"><span class="num">17</span>Shortest Path</span></li><li><span class="soon"><span class="num">18</span>Greedy</span></li><li><span class="soon"><span class="num">19</span>Backtracking</span></li><li><span class="soon"><span class="num">20</span>Dynamic Programming</span></li><li><span class="soon"><span class="num">21</span>Tries</span></li><li><span class="soon"><span class="num">22</span>Bit Manipulation</span></li><li><span class="soon"><span class="num">23</span>Interview Patterns</span></li></ol>
+    </aside>
+    <main id="main">
+      <header class="page-head">
+      <p class="kicker">Course</p>
+      <h1>DSA in Java</h1>
+      <p class="lede">Data structures aur algorithms Java mein. Pehle complexity, phir patterns jo interviews mein aate hain.</p>
+    </header>
+    <ol class="chapter-list"><li><div class="row"><span class="num">01</span><span><strong>Time/Space Complexity</strong><span class="summary">Big O, time, aur extra space ko simple examples se samajhna.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">02</span><span><strong>Arrays</strong><span class="summary">Prefix sums, rotation, aur array interview patterns.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">03</span><span><strong>Strings</strong><span class="summary">Frequency, anagrams, aur string sliding problems.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">04</span><span><strong>Recursion</strong><span class="summary">Base case, call stack, aur simple recursive problems.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">05</span><span><strong>Sorting</strong><span class="summary">Bubble, merge, quick, aur Java ke built-in sort.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">06</span><span><strong>Binary Search</strong><span class="summary">Sorted arrays pe search aur boundary problems.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">07</span><span><strong>Two Pointers</strong><span class="summary">Do index se pair aur palindrome style problems.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">08</span><span><strong>Sliding Window</strong><span class="summary">Subarray aur substring window problems.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">09</span><span><strong>Hashing</strong><span class="summary">HashMap se count, pair, aur lookup problems.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">10</span><span><strong>Linked List</strong><span class="summary">Singly linked list, reverse, aur slow-fast pointer.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">11</span><span><strong>Stack</strong><span class="summary">Stack, valid parentheses, aur next greater element.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">12</span><span><strong>Queue/Deque</strong><span class="summary">Queue, deque, aur sliding window maximum idea.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">13</span><span><strong>Trees</strong><span class="summary">Binary tree traversals: preorder, inorder, postorder, level order.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">14</span><span><strong>BST</strong><span class="summary">Binary search tree insert, search, aur inorder property.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">15</span><span><strong>Heap/Priority Queue</strong><span class="summary">PriorityQueue, top K, aur heap idea.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">16</span><span><strong>Graphs BFS/DFS</strong><span class="summary">Graph representation, BFS, aur DFS.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">17</span><span><strong>Shortest Path</strong><span class="summary">Unweighted BFS distance aur weighted path idea.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">18</span><span><strong>Greedy</strong><span class="summary">Local best choice, activity selection style problems.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">19</span><span><strong>Backtracking</strong><span class="summary">Choose, explore, undo. Subsets aur permutations.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">20</span><span><strong>Dynamic Programming</strong><span class="summary">Overlapping subproblems, climbing stairs, knapsack idea.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">21</span><span><strong>Tries</strong><span class="summary">Prefix tree for word search aur autocomplete.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">22</span><span><strong>Bit Manipulation</strong><span class="summary">AND, OR, XOR, shifts, aur common bit tricks.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">23</span><span><strong>Interview Patterns</strong><span class="summary">Pattern list: kaun si problem pe kaun sa tool.</span></span><span class="badge">Coming soon</span></div></li></ol>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+      </div>
+      <p><a href="../../../">Portfolio</a> · <a href="../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../assets/site.js" defer></script>
+</body>
+</html>

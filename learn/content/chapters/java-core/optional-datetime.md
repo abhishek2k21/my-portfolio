@@ -1,0 +1,211 @@
+---
+title: Optional & Date-Time
+slug: optional-datetime
+section: java-core
+description: Optional instead of null, and java.time dates that do not use now().
+tags: [optional, date-time]
+---
+
+## Introduction
+
+Abhishek, ek code `BLR` sheher Bengaluru hai. Code `XXX` kisi sheher pe nahi hai. Purana tarika `null` lautana hai. Bhool se us `null` pe method call ho to `NullPointerException` aata hai. `Optional` us missing ko type ka hissa bana deta hai. Box mein value hai, ya box khaali hai. Dono haalat method ke return mein dikhti hain.
+
+Doosra hissa tareekh ka hai. Padhai 5 December 2026 se hai. Exam 5 January 2027 ko hai. Beech ka gap ek mahina hai, extra din nahi. `java.time` yeh gap seedha nikalta hai. Purani `java.util.Date` is kaam ke liye mat uthao. Woh mutable hai, aur usme month 0 se shuru hota tha. December wahan 11 tha. `LocalDate` mein December 12 hai.
+
+Is chapter mein `now()` nahi hai. Aaj ki tareekh har din badalti hai, lesson ka output kal jhoot ho jaata. Dono tareekhein `of` se fixed hain. Optional wala program do lines deta hai: `Bengaluru` aur `unknown`. Date wala program teen lines: `1`, `0`, aur `2026-12-05`. Pehle socho, phir chalao.
+
+Backend mein repository aksar kehti hai: is id ki row nahi mili. Wahan `Optional` return hota hai. Schedule, invoice ki date, exam ki date, yeh `LocalDate` pe rehti hain. Dono tools is chapter mein hain kyunki dono "missing ya galat value" se bachate hain. Ek null se, doosra purani date class se.
+
+## 1. Optional
+
+### 1.1 The null problem
+
+`null` ka matlab hai reference kisi object pe nahi hai. Empty string usse alag hai. Empty string ek object hai. `null` pe `.length()` crash karta hai. Yeh aap pehle padh chuke ho. Problem yeh hai ki method ka return type `String` ho to caller ko yaad rakhna padta hai: yeh `null` ho sakta hai. Type us yaad ko nahi dikhata. Signature dono haalat mein `String` hi kehta hai.
+
+`cityOf` ka kaam sheher ka naam dena hai jab code pata ho. `XXX` pata nahi hai. `null` lauta dete to `main` ko har call pe check likhna padta. Ek jagah check bhool gaye, program fat jaata hai. `Optional<String>` lautaane se method yeh bolti hai: result mil bhi sakta hai aur nahi bhi. Caller `orElse` jaisa method use karta hai. Bhool ab bhi ho sakti hai, `get` se, lekin seedha raasta `orElse` hai jo khaali box pe default de deta hai.
+
+`"BLR".equals(code)` constant ko left pe rakhta hai. Agar `code` khud `null` ho, to yeh `equals` false dega, crash nahi karega. `code.equals("BLR")` null code pe fat jaata. Sample `main` null nahi bhejta. Phir bhi yahi form rakho jab string compare karo aur doosri side bahar se aaye. Unknown code `empty` optional deta hai. Known code box ke andar `"Bengaluru"` rakhta hai.
+
+Optional har null ki jagah nahi hai. Local variable jo aapne abhi `new` se banaya, uspe optional ka kagaz extra hai. Optional tab hai jab value gayab ho sakti hai aur woh gayab hona aap caller ko batana chahte ho. Sheher ka code isi category mein hai.
+
+### 1.2 of, empty, orElse
+
+`Optional.of("Bengaluru")` box mein value rakhta hai. Value `null` nahi honi chahiye. `Optional.of(null)` turant `NullPointerException` deta hai. Jab aapke paas asli naam ho, `of` use karo. Woh galti pakadta hai agar naam galti se null ho.
+
+`Optional.empty()` khaali box hai. `XXX` ke liye yahi return hota hai. Khaali box aur `of(null)` ek cheez nahi hain. Doosra crash hai. Pehla sahi "nahi mila" hai. `Optional.ofNullable(name)` beech ka form hai: name null ho to empty, warna box. Sample use nahi karta, kyunki dono raaste saaf hain. `of` jab value pakki ho. `empty` jab na ho. `ofNullable` tab jab aapke haath mein ek variable ho jo null ho sakta hai aur aap use box mein daalna chahte ho.
+
+`orElse("unknown")` box kholo. Value ho to woh do. Khaali ho to `"unknown"` do. `cityOf("BLR")` value deta hai, isliye pehli line Bengaluru hai. `cityOf("XXX")` khaali hai, isliye doosri line unknown hai. `get()` khaali box pe `NoSuchElementException` deta hai. Sample `get` nahi bulata. Jab default pata ho, `orElse` seedha hai.
+
+```java OptionalDemo.java run
+import java.util.Optional;
+
+public class OptionalDemo {
+    static Optional<String> cityOf(String code) {
+        if ("BLR".equals(code)) {
+            // Known code, box the city name
+            return Optional.of("Bengaluru");
+        }
+        return Optional.empty();
+    }
+
+    public static void main(String[] args) {
+        System.out.println(cityOf("BLR").orElse("unknown"));
+        System.out.println(cityOf("XXX").orElse("unknown"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+Bengaluru
+unknown
+```
+
+Dono lines `orElse` ke baad ki value hain. Optional khud print nahi hota. `Optional[Bengaluru]` jaisa debug text is program mein nahi hai, kyunki humne box ko `orElse` se khol liya. `main` do codes bhejta hai. Teesra code bhi `XXX` ki tarah unknown hoga, jab tak aap `if` mein use na jodo. Method ek sheher jaanti hai. Baaki codes khaali box hain.
+
+```bash
+javac OptionalDemo.java
+java OptionalDemo
+```
+
+`orElse` ke baad result ordinary `String` hai. Uspe aap length le sakte ho. Khaali optional pe length lene se pehle `orElse` ya koi aur kholna zaroori hai. Box pe `.length()` nahi hota. Andar ki string pe hota hai.
+
+## 2. Do not overuse Optional
+
+### 2.1 Not for fields
+
+`Optional` return type ke liye bana hai. JDK ki salah yahi hai. Field mein mat rakho. Class ke andar `Optional<String> city` rakhoge to do tareeke se missing ban jaati hai. Field khud `null` ho sakti hai, aur field ke andar ka optional khaali ho sakta hai. Padhne wala dono ko alag check karega. Ek missing ke liye do haalat galti hai.
+
+`Optional` serialize hone ki pehchan nahi rakhta. Jo objects save hote hain, unke fields mein yeh box uljhan banata hai. Har object ek extra box bhi banata hai, chahe value hamesha ho. Jab value hamesha honi chahiye, seedha `String` rakho. Jab value gayab ho sakti hai field pe, to `null` ko apne rules se handle karo, ya khaali string ka matlab likh kar rakho, jo bhi domain sahi ho. Method ke return mein `Optional` lao jab caller ko "nahi mila" dikhana ho.
+
+Parameter mein bhi `Optional` kam hi rakho. Caller ko box bana kar dena padta hai ek aam value ke liye. Seedha `String code` lo, jaise `cityOf` leti hai. Return pe box do. Is split se call chhoti rehti hai aur missing sirf result mein dikhti hai.
+
+`get` ko bina check ke mat sikho. Interview mein log `isPresent` phir `get` likhte hain. Woh chalega, lekin `orElse`, `orElseGet`, ya `ifPresent` aksar chhote hain. `ifPresent` tab jab khaali hone pe kuch karna hi na ho. Sample ko default chahiye, isliye `orElse` hai. Field wale optional ko "safe null" mat kehna. Woh safe tab hai jab return type ho aur caller use khole.
+
+### 2.2 orElse versus orElseGet
+
+Dono khaali box pe ek backup dete hain. Farak yeh hai ki backup kab banta hai. `orElse` ka argument pehle se taiyar hota hai, phir method call hoti hai. Java arguments ko call se pehle evaluate karti hai. Aap `orElse(slowLookup())` likho to `slowLookup` tab bhi chalti hai jab box mein Bengaluru pehle se ho. Mehanga kaam har baar hota hai. Result shayad phekaa jaaye, kyunki value maujood thi.
+
+`orElseGet` ek supplier maangta hai. Woh chhota lambda hai jo value tab banata hai jab box khaali ho. `orElseGet(() -> slowLookup())` known code pe `slowLookup` ko chhedta hi nahi. Unknown code pe chalaata hai. Jab backup ek sasta constant ho, jaise `"unknown"`, `orElse` seedha aur saaf hai. Sample yahi karta hai. String literal sasti hai. Jab backup database call ho, file read ho, ya koi bhaari hisaab ho, `orElseGet` use karo taaki woh tabhi chale jab sach mein value na mili ho.
+
+Dono methods box ko kholte hain. Dono ke baad `String` milta hai, optional nahi. `orElse` ko `null` dekar "null wapas" mat lo. Usse aap phir null pe aa jaate ho, jisse yeh chapter bach raha tha. Default asli value ho: `unknown`, khaali string agar domain use maane, ya koi number. `orElseGet` ka lambda bhi `null` return kare, to wahi problem wapas hai. Backup ko null mat banana.
+
+> Yaad rakho: Optional return ke liye hai, field ke liye nahi. Sasta default orElse se do. Mehanga backup orElseGet se tab banao jab box khaali ho.
+
+## 3. java.time
+
+### 3.1 LocalDate
+
+`LocalDate` ek calendar ki tareekh hai. Din, mahina, saal. Ghadi ka time isme nahi hai. Time zone isme nahi hai. Exam ki tareekh ke liye yahi kaafi hai. Jab ghante chahiye hon tab `LocalDateTime` hai. Jab zone chahiye, jaise Bangalore ka shaam ka slot, tab `ZonedDateTime` hai. Is chapter ka program sirf din rakhta hai, isliye `LocalDate` hai.
+
+`LocalDate.of(2026, 12, 5)` 5 December 2026 hai. Mahina 1 se 12 hai. 12 December hai, 11 nahi. Yeh woh farak hai jo purani `Date` aur `Calendar` mein logon ko off-by-one deta tha. Naye code mein `java.util.Date` mat laao. Use badalna bhi mushkil hai, kyunki woh object mutable hai: ek tareekh variable ko aap set karke badal dete ho, aur jo doosra usi object ko pakde hue hai woh badlav dekh leta hai. `LocalDate` nahi badalti. `start.plusDays(1)` naya object deta hai. `start` 5 December hi rehti hai. Sample `plusDays` call nahi karta. Rule yaad rakho jab aap gap nikalne ke baad asli exam date sambhaloge.
+
+`LocalDate.now()` system ki aaj ki tareekh leta hai. Lesson mein use mat likhna. Kal output badal jaayega aur aapka expected output jhoot lagega. Fixed `of` se dono din bandho. Test bhi isi tarah stable rehta hai. Server ki "aaj" chahiye ho to woh ek jagah ho, har line mein `now()` faila hua na ho. Yahan woh jagah hai hi nahi.
+
+`java.util.Date` ko `LocalDate` samajh kar mix mat karna. Purani API kisi library se aa jaaye to use border pe convert karo, andar `Date` mat ghumao. Is course ke naye programs `java.time` use karte hain.
+
+### 3.2 Period and a formatter
+
+`Period.between(start, exam)` start se exam tak ka calendar gap hai. Saal, mahina, aur din ke tukde. 5 December 2026 se 5 January 2027 tak ek poora mahina hai. Din wahi 5 hai, isliye extra din 0 hain. `getMonths()` mahine wala tukda deta hai, saal ko mahino mein jod kar nahi. `getYears()` alag hai. `getDays()` bache hue din hain, poore gap ko dinon mein badal kar nahi. Is sample mein saal 0 hai, mahina 1 hai, din 0 hain. Program mahina aur din print karta hai: 1 phir 0.
+
+Agar exam 6 January hota to din 1 hota. Agar exam agle saal 5 December hota to `getYears()` 1 hota aur `getMonths()` 0. `getMonths()` ko "kul mahine" mat padhna. Woh period ka mahina-field hai. Kul din chahiye hon to `ChronoUnit.DAYS.between` jaisa sawal hota hai. Sample woh nahi poochta. Woh period ke tukde poochta hai.
+
+`Duration` ghante aur second ke liye hai. `Period` din, mahina, saal ke liye. Exam ki tareekh pe `Duration` mat lagana. Woh time ka gap hai, calendar ka nahi.
+
+`start.format(DateTimeFormatter.ISO_LOCAL_DATE)` tareekh ko `2026-12-05` banata hai. Saal, mahina, din, dash ke saath. `LocalDate` ka `toString` isi form mein hota hai. Program `format` likhta hai taaki formatter aankhon ke saamne ho. India ki `05/12/2026` form alag pattern maangti hai. Sample pattern nahi badalta, taaki output fixed rahe. Pattern baad mein try karna. Abhi ISO line teesri line hai.
+
+```java ExamDate.java run
+import java.time.LocalDate;
+import java.time.Period;
+import java.time.format.DateTimeFormatter;
+
+public class ExamDate {
+    public static void main(String[] args) {
+        // Fixed dates, so the gap stays the same every run
+        LocalDate start = LocalDate.of(2026, 12, 5);
+        LocalDate exam = LocalDate.of(2027, 1, 5);
+        Period gap = Period.between(start, exam);
+        System.out.println(gap.getMonths());
+        System.out.println(gap.getDays());
+        System.out.println(start.format(DateTimeFormatter.ISO_LOCAL_DATE));
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+0
+2026-12-05
+```
+
+Pehli line mahina hai, ek. Doosri line extra din hai, zero. Teesri line start ki ISO form hai, exam ki nahi. `exam` 2027-01-05 hota, agar usse format karte. Program `start` ko format karta hai. `now` kahin nahi hai, isliye yeh teen lines kal bhi yahi rahengi.
+
+## Practice Questions
+
+1. `cityOf("XXX")` `null` kyun nahi lauti? Khaali optional aur `null` mein farak kya hai caller ke liye?
+2. `Optional.of(null)` kya karta hai? `empty()` usse alag kyun hai? `ofNullable` kab beech ka raasta hai?
+3. `orElse("unknown")` BLR pe Bengaluru kyun deta hai aur XXX pe unknown kyun? `get()` khaali box pe kya karta hai?
+4. `Optional` field mein rakhna kyun theek nahi maana jaata? Do missing haalat ka matlab kya hai?
+5. `orElse(slowLookup())` value maujood hone pe bhi lookup kyun chala sakta hai? `orElseGet` usse kaise bachata hai?
+6. `LocalDate.of` mein month 12 December kyun hai? `Period` ki lines 1 aur 0 kyun hain? `java.util.Date` naye code mein kyun nahi?
+
+## Assignment
+
+Ek method likho jo hostel code le aur `Optional<String>` de. Ek code aap choose karo, jaise `H1`, aur uska naam `of` se do. Baaki codes pe `empty` do. `main` mein ek known code aur ek unknown code `orElse` se print karo. Default koi saaf word ho, jaise `unknown`. `get` mat bulana. `now` mat bulana. Constant ko `equals` ke left pe rakhna.
+
+Doosri file mein do `LocalDate.of` tareekhein rakho. Start 5 December 2026 rakh sakte ho ya koi aur fixed din, exam uske baad ka fixed din. `Period.between` se mahine ka tukda aur din ka tukda print karo. Phir start ko `ISO_LOCAL_DATE` se print karo. `LocalDate.now` aur `java.util.Date` is file mein na hon. Paper pe teen numbers ya strings likho, phir output milao. Agar aap exam ko ek din aage badalte ho to din wala tukda badlega, yeh ek baar try karke wapas sample jaisa fixed din rakh sakte ho.
+
+Bonus: ek sentence comment mein likho ki mehangi backup ke liye `orElseGet` kyun hai, chahe aap use call na karo. Field mein `Optional` mat rakhna. Class mein sheher ho to seedha `String` rakho aur method `Optional` lautaaye.
+
+## Q&A
+
+:::qa
+Optional null ki jagah kya karta hai?
+---
+`null` gayab value hai, lekin return type `String` use dikhata nahi. Caller check bhool jaata hai aur `NullPointerException` aa jaata hai. `Optional<String>` bolta hai ki value ho sakti hai aur nahi bhi. `cityOf` known code pe naam deti hai aur unknown pe khaali box.
+
+`"BLR".equals(code)` null code pe crash nahi karta. Khaali box pe `orElse` default de deta hai. `get` khaali box pe exception deta hai, isliye sample `get` nahi use karta. Optional har variable pe mat chadhao. Wahan lagao jahan missing result ka hissa ho.
+:::
+
+:::qa
+of, empty, aur orElse ka kaam kya hai?
+---
+`Optional.of` box mein asli value rakhta hai. `null` doge to turant exception aayegi. `Optional.empty` khaali box hai, `XXX` jaisa unknown. `ofNullable` null ko khaali box bana deta hai aur baaki value ko `of` ki tarah rakhta hai. Sample ko `ofNullable` ki zaroorat nahi, kyunki dono raaste alag likhe hain.
+
+`orElse` value ho to value deta hai, khaali ho to default. BLR pe Bengaluru, XXX pe unknown. Uske baad result `String` hai. Box print nahi hota. Default ko `null` mat dena, warna aap phir usi null pe aa jaate ho.
+:::
+
+:::qa
+Optional ko field kyun nahi banana chahiye?
+---
+Field `null` ho sakti hai aur andar ka optional khaali bhi ho sakta hai. Ek missing ke do roop ho jaate hain. `Optional` return ke liye socha gaya hai, jahan method "nahi mila" bolti hai. Woh serialize hone wala simple field bhi nahi hai.
+
+Class mein sheher hamesha ho to seedha `String` rakho. Gayab ho sakti hai to domain ka rule likho, har field ko box mat banao. Parameter bhi seedha `String` rakho, jaise `cityOf` karti hai. Box return pe do. `isPresent` ke baad `get` se better `orElse` hai jab default pata ho.
+:::
+
+:::qa
+orElse aur orElseGet mein farak kya hai?
+---
+`orElse` ka argument call se pehle ban jaata hai. `orElse(slowLookup())` tab bhi lookup karega jab box mein pehle se sheher ho. Sasta literal, jaise `unknown`, isme theek hai. Mehanga kaam har call pe jaayega, chahe result phekaa jaaye.
+
+`orElseGet` supplier leta hai, ek lambda jo tab chalta hai jab box khaali ho. Known code pe woh lambda rukha rehta hai. Backup `null` na de. Dono methods ke baad optional nahi rehta, andar ki value ya default rehti hai.
+:::
+
+:::qa
+java.util.Date ki jagah LocalDate kyun hai?
+---
+`Date` purani class hai. Month 0 se 11 tak tha, December 11. Object mutable hai, isliye ek hissa badlega to doosra hissa wahi object pakad kar badlav dekh lega. `LocalDate.of(2026, 12, 5)` mein 12 December hai. Object badalta nahi. `plusDays` naya din deta hai, purana wahi rehta hai.
+
+Time chahiye to `LocalDateTime`. Zone chahiye to `ZonedDateTime`. Sirf exam ka din ho to `LocalDate` kaafi hai. `now()` lesson mein mat likho, output har din badal jaayega. Fixed `of` rakho. Naye code mein `java.util.Date` shuru mat karo.
+:::
+
+:::qa
+Period.between is example mein 1 aur 0 kyun deta hai?
+---
+5 December 2026 se 5 January 2027 ek calendar mahina hai. Din dono tareekhon pe 5 hai, isliye bacha hua din 0 hai. `getMonths()` period ka mahina-field hai, saal ko jod kar kul mahine nahi. `getDays()` wahi bacha hua din hai. Program yeh do tukde print karta hai, phir start ko ISO form mein.
+
+`Duration` seconds ke liye hai. Date ke gap pe `Period` hai. Teesri line `2026-12-05` hai kyunki formatter `ISO_LOCAL_DATE` hai aur format `start` pe hai, exam pe nahi. Kal bhi yahi teen lines rahengi, kyunki `now` hai hi nahi.
+:::

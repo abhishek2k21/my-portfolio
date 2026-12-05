@@ -1,0 +1,164 @@
+{
+  "sections": [
+    {
+      "id": "java-core",
+      "title": "Java Core",
+      "blurb": "Java ka base: program kaise chalta hai, OOP, collections, threads, aur woh tools jo backend job mein roz use hote hain.",
+      "chapters": [
+        {"slug": "basics", "title": "Basics", "summary": "Java kaise chalta hai, JDK/JRE/JVM, variables, aur data types."},
+        {"slug": "operators-control-flow", "title": "Operators & Control Flow", "summary": "Arithmetic, comparison, if, switch, aur loops."},
+        {"slug": "arrays", "title": "Arrays", "summary": "Fixed-size lists, index, loops, aur 2D arrays."},
+        {"slug": "strings", "title": "Strings", "summary": "String methods, equals, immutability, aur StringBuilder."},
+        {"slug": "methods", "title": "Methods", "summary": "Methods, parameters, return, overloading, aur pass by value."},
+        {"slug": "oop-classes-objects", "title": "OOP Classes & Objects", "summary": "Class, object, fields, constructors, aur this."},
+        {"slug": "oop-inheritance-polymorphism", "title": "OOP Inheritance & Polymorphism", "summary": "extends, overriding, aur parent reference."},
+        {"slug": "abstraction-interfaces", "title": "Abstraction & Interfaces", "summary": "Abstract class, interface, implements, aur interface inheritance."},
+        {"slug": "encapsulation-static-final", "title": "Encapsulation/Static/Final", "summary": "private state, static members, aur final."},
+        {"slug": "packages-access", "title": "Packages & Access Modifiers", "summary": "Packages, imports, API packages, aur public/protected/private."},
+        {"slug": "exceptions", "title": "Exceptions", "summary": "try, catch, throw, checked aur unchecked exceptions."},
+        {"slug": "wrapper-classes", "title": "Wrapper Classes", "summary": "Integer aur friends, autoboxing, aur parse methods."},
+        {"slug": "generics", "title": "Generics", "summary": "Type-safe classes, methods, aur simple bounds."},
+        {"slug": "collections-list-set", "title": "Collections List & Set", "summary": "ArrayList, LinkedList, HashSet, aur uniqueness."},
+        {"slug": "collections-map", "title": "Collections Map", "summary": "HashMap, keys, values, aur word count."},
+        {"slug": "comparable-comparator", "title": "Comparable & Comparator", "summary": "Natural order aur custom sorting."},
+        {"slug": "lambdas-functional", "title": "Lambdas & Functional Interfaces", "summary": "Lambda, method reference, Predicate, aur Function."},
+        {"slug": "streams", "title": "Streams API", "summary": "filter, map, collect, reduce, aur flatMap."},
+        {"slug": "optional-datetime", "title": "Optional & Date-Time", "summary": "Null-safe Optional aur java.time dates."},
+        {"slug": "file-io", "title": "File IO", "summary": "Path, Files, read, write, aur try-with-resources."},
+        {"slug": "multithreading", "title": "Multithreading", "summary": "Thread, Runnable, join, aur synchronized."},
+        {"slug": "concurrency", "title": "Concurrency", "summary": "ExecutorService, atomics, locks, aur deadlock."},
+        {"slug": "jvm-memory-gc", "title": "JVM Memory & GC", "summary": "Stack, heap, garbage collection, aur common memory errors."},
+        {"slug": "java-8-to-21", "title": "Java 8 to 21 Features", "summary": "Lambdas se records, switch, text blocks, aur virtual threads."},
+        {"slug": "design-patterns", "title": "Design Patterns", "summary": "Singleton, Builder, Strategy, Factory, aur Observer in simple Java."},
+        {"slug": "maven-gradle", "title": "Maven & Gradle", "summary": "Build tools, pom, dependencies, aur common commands."},
+        {"slug": "junit-mockito", "title": "JUnit & Mockito", "summary": "Unit tests, assertions, aur simple mocks."}
+      ]
+    },
+    {
+      "id": "dsa",
+      "title": "DSA in Java",
+      "blurb": "Data structures aur algorithms Java mein. Pehle complexity, phir patterns jo interviews mein aate hain.",
+      "chapters": [
+        {"slug": "time-space-complexity", "title": "Time/Space Complexity", "summary": "Big O, time, aur extra space ko simple examples se samajhna."},
+        {"slug": "arrays", "title": "Arrays", "summary": "Prefix sums, rotation, aur array interview patterns."},
+        {"slug": "strings", "title": "Strings", "summary": "Frequency, anagrams, aur string sliding problems."},
+        {"slug": "recursion", "title": "Recursion", "summary": "Base case, call stack, aur simple recursive problems."},
+        {"slug": "sorting", "title": "Sorting", "summary": "Bubble, merge, quick, aur Java ke built-in sort."},
+        {"slug": "binary-search", "title": "Binary Search", "summary": "Sorted arrays pe search aur boundary problems."},
+        {"slug": "two-pointers", "title": "Two Pointers", "summary": "Do index se pair aur palindrome style problems."},
+        {"slug": "sliding-window", "title": "Sliding Window", "summary": "Subarray aur substring window problems."},
+        {"slug": "hashing", "title": "Hashing", "summary": "HashMap se count, pair, aur lookup problems."},
+        {"slug": "linked-list", "title": "Linked List", "summary": "Singly linked list, reverse, aur slow-fast pointer."},
+        {"slug": "stack", "title": "Stack", "summary": "Stack, valid parentheses, aur next greater element."},
+        {"slug": "queue-deque", "title": "Queue/Deque", "summary": "Queue, deque, aur sliding window maximum idea."},
+        {"slug": "trees", "title": "Trees", "summary": "Binary tree traversals: preorder, inorder, postorder, level order."},
+        {"slug": "bst", "title": "BST", "summary": "Binary search tree insert, search, aur inorder property."},
+        {"slug": "heap-priority-queue", "title": "Heap/Priority Queue", "summary": "PriorityQueue, top K, aur heap idea."},
+        {"slug": "graphs-bfs-dfs", "title": "Graphs BFS/DFS", "summary": "Graph representation, BFS, aur DFS."},
+        {"slug": "shortest-path", "title": "Shortest Path", "summary": "Unweighted BFS distance aur weighted path idea."},
+        {"slug": "greedy", "title": "Greedy", "summary": "Local best choice, activity selection style problems."},
+        {"slug": "backtracking", "title": "Backtracking", "summary": "Choose, explore, undo. Subsets aur permutations."},
+        {"slug": "dynamic-programming", "title": "Dynamic Programming", "summary": "Overlapping subproblems, climbing stairs, knapsack idea."},
+        {"slug": "tries", "title": "Tries", "summary": "Prefix tree for word search aur autocomplete."},
+        {"slug": "bit-manipulation", "title": "Bit Manipulation", "summary": "AND, OR, XOR, shifts, aur common bit tricks."},
+        {"slug": "interview-patterns", "title": "Interview Patterns", "summary": "Pattern list: kaun si problem pe kaun sa tool."}
+      ]
+    },
+    {
+      "id": "sql",
+      "title": "SQL & Databases",
+      "blurb": "Tables, SQL queries, transactions, aur thoda JDBC. Backend ke data ka hissa.",
+      "chapters": [
+        {"slug": "dbms-basics", "title": "DBMS Basics", "summary": "Database, table, row, column, aur DBMS kyun chahiye."},
+        {"slug": "sql-crud", "title": "SQL CRUD", "summary": "SELECT, INSERT, UPDATE, DELETE."},
+        {"slug": "filtering-sorting", "title": "Filtering/Sorting", "summary": "WHERE, AND, OR, LIKE, ORDER BY, LIMIT."},
+        {"slug": "aggregation-groupby", "title": "Aggregation/GroupBy", "summary": "COUNT, SUM, AVG, GROUP BY, HAVING."},
+        {"slug": "joins", "title": "Joins", "summary": "INNER, LEFT, RIGHT, aur kab kaun sa join."},
+        {"slug": "subqueries-cte", "title": "Subqueries/CTE", "summary": "Nested queries aur WITH common table expressions."},
+        {"slug": "keys-constraints", "title": "Keys/Constraints", "summary": "Primary key, foreign key, unique, not null."},
+        {"slug": "indexes", "title": "Indexes", "summary": "Index kyun query ko tez karta hai, aur kab nahi."},
+        {"slug": "transactions-acid", "title": "Transactions/ACID", "summary": "BEGIN, COMMIT, ROLLBACK, aur ACID."},
+        {"slug": "normalization", "title": "Normalization", "summary": "1NF, 2NF, 3NF simple words mein."},
+        {"slug": "views-stored-procedures", "title": "Views/Stored Procedures", "summary": "Views aur stored procedures ka basic use."},
+        {"slug": "query-optimization", "title": "Query Optimization", "summary": "Slow query ko padhna: EXPLAIN, index, aur select *."},
+        {"slug": "jdbc", "title": "JDBC", "summary": "Java se database connect karna."},
+        {"slug": "nosql-mongodb", "title": "NoSQL MongoDB", "summary": "Documents, collections, aur SQL se farak."},
+        {"slug": "redis", "title": "Redis", "summary": "Key-value cache, TTL, aur simple commands."}
+      ]
+    },
+    {
+      "id": "spring",
+      "title": "Spring Boot",
+      "blurb": "Java backend ka daily stack: Spring Boot, REST, JPA, security, aur deploy.",
+      "chapters": [
+        {"slug": "spring-core-di", "title": "Spring Core DI/IoC", "summary": "Beans, dependency injection, aur IoC container."},
+        {"slug": "spring-boot-basics", "title": "Spring Boot Basics", "summary": "Starter project, main class, aur embedded server."},
+        {"slug": "rest-apis", "title": "REST APIs", "summary": "Controller, GET/POST, status codes, aur JSON."},
+        {"slug": "spring-data-jpa", "title": "Spring Data JPA/Hibernate", "summary": "Entity, repository, aur simple queries."},
+        {"slug": "validation-exceptions", "title": "Validation & Exception Handling", "summary": "Bean validation aur @ControllerAdvice."},
+        {"slug": "config-profiles-logging", "title": "Config/Profiles/Logging", "summary": "application.yml, profiles, aur logs."},
+        {"slug": "spring-security-jwt", "title": "Spring Security JWT", "summary": "Authentication, JWT, aur protected routes."},
+        {"slug": "testing", "title": "Testing", "summary": "Spring Boot tests with MockMvc aur slices."},
+        {"slug": "swagger", "title": "Swagger API Docs", "summary": "OpenAPI docs for REST endpoints."},
+        {"slug": "microservices", "title": "Microservices", "summary": "Chhote services, boundaries, aur calls between them."},
+        {"slug": "kafka", "title": "Kafka", "summary": "Topics, producers, consumers, aur events."},
+        {"slug": "caching-redis", "title": "Caching with Redis", "summary": "Spring cache aur Redis."},
+        {"slug": "docker-deployment", "title": "Docker Deployment", "summary": "Dockerfile aur ek Boot app ko container mein chalana."},
+        {"slug": "mini-projects", "title": "Mini Projects", "summary": "Chhote end-to-end ideas: notes API, orders API."}
+      ]
+    },
+    {
+      "id": "system-design",
+      "title": "System Design",
+      "blurb": "Backend interviews ke system design ideas: simple words, phir case studies.",
+      "chapters": [
+        {"slug": "basics", "title": "Basics", "summary": "Requirements, clients, servers, aur ek request ka safar."},
+        {"slug": "networking-http-dns", "title": "Networking HTTP/DNS", "summary": "HTTP, status codes, DNS, aur TCP ka simple idea."},
+        {"slug": "api-design", "title": "API Design", "summary": "Resources, verbs, pagination, aur errors."},
+        {"slug": "scalability", "title": "Scalability", "summary": "Vertical vs horizontal scale, aur bottlenecks."},
+        {"slug": "load-balancing", "title": "Load Balancing", "summary": "Load balancer traffic ko kaise baantta hai."},
+        {"slug": "caching", "title": "Caching", "summary": "Cache hit, miss, TTL, aur invalidation."},
+        {"slug": "db-scaling-sharding", "title": "DB Scaling/Sharding", "summary": "Read replicas, sharding, aur tradeoffs."},
+        {"slug": "cap-consistency", "title": "CAP/Consistency", "summary": "CAP, consistency, aur availability simple words mein."},
+        {"slug": "message-queues", "title": "Message Queues", "summary": "Queue se async kaam aur decoupling."},
+        {"slug": "microservices-architecture", "title": "Microservices Architecture", "summary": "Service split, data ownership, aur failure."},
+        {"slug": "rate-limiting", "title": "Rate Limiting", "summary": "Ek user ko kitni requests allowed hain."},
+        {"slug": "monitoring-logging", "title": "Monitoring/Logging", "summary": "Logs, metrics, traces, aur alerts."},
+        {"slug": "low-level-design", "title": "Low Level Design", "summary": "Classes, interfaces, aur ek chhota design."},
+        {"slug": "high-level-design", "title": "High Level Design Case Studies", "summary": "URL shortener aur feed jaise case studies."}
+      ]
+    },
+    {
+      "id": "git-devops",
+      "title": "Git, Linux & DevOps",
+      "blurb": "Code save karna, Linux pe kaam karna, aur app ko build aur deploy karna.",
+      "chapters": [
+        {"slug": "git-basics", "title": "Git Basics", "summary": "init, status, add, commit, aur log."},
+        {"slug": "branching-merging", "title": "Branching/Merging", "summary": "branch, merge, aur conflicts."},
+        {"slug": "github-prs", "title": "GitHub PRs", "summary": "Push, pull request, aur review."},
+        {"slug": "linux-commands", "title": "Linux Commands", "summary": "pwd, ls, cd, grep, aur permissions."},
+        {"slug": "shell-scripting", "title": "Shell Scripting", "summary": "Chhote bash scripts."},
+        {"slug": "docker", "title": "Docker", "summary": "Image, container, aur Dockerfile."},
+        {"slug": "ci-cd", "title": "CI/CD", "summary": "Test aur deploy pipeline ka idea."},
+        {"slug": "aws-basics", "title": "AWS Basics", "summary": "EC2, S3, aur RDS ka map."}
+      ]
+    },
+    {
+      "id": "english",
+      "title": "English for Engineers",
+      "blurb": "Job English: grammar, bolna, likhna, aur office messages. In chapters mein code ki jagah exercises honge.",
+      "chapters": [
+        {"slug": "grammar", "title": "Grammar", "summary": "Tense, articles, aur simple sentence fixes."},
+        {"slug": "vocabulary", "title": "Vocabulary", "summary": "Backend job words aur unka simple use."},
+        {"slug": "speaking", "title": "Speaking", "summary": "Short answers aur daily speaking drills."},
+        {"slug": "writing", "title": "Writing", "summary": "Clear paragraphs aur short updates."},
+        {"slug": "interview-english", "title": "Interview English", "summary": "Introduce yourself aur project answers."},
+        {"slug": "listening", "title": "Listening", "summary": "Meetings aur short talks ko samajhna."},
+        {"slug": "pronunciation", "title": "Pronunciation", "summary": "Common tech words ko clearly bolna."},
+        {"slug": "professional-emails", "title": "Professional Emails", "summary": "Short, polite work emails."},
+        {"slug": "daily-conversation", "title": "Daily Conversation", "summary": "Standup, small talk, aur simple replies."},
+        {"slug": "office-communication", "title": "Office Communication", "summary": "Slack updates, asking for help, aur status."}
+      ]
+    }
+  ]
+}
