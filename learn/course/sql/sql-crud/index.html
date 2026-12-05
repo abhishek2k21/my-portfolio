@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      if (lang === "en") document.documentElement.setAttribute("data-lang", "en");
+    })();
+  </script>
+  <title>SQL CRUD — SQL &amp; Databases</title>
+  <meta name="description" content="CREATE, INSERT, SELECT, UPDATE, DELETE, aur DROP ka row-by-row dry run.">
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SQL &amp; Databases</p><ol class="chapter-nav"><li><a href="../../../course/sql/dbms-basics/"><span class="num">01</span>DBMS Basics</a></li><li><a href="../../../course/sql/sql-crud/" aria-current="page"><span class="num">02</span>SQL CRUD</a></li><li><a href="../../../course/sql/filtering-sorting/"><span class="num">03</span>Filtering &amp; Sorting</a></li><li><a href="../../../course/sql/aggregation-groupby/"><span class="num">04</span>Aggregation &amp; GROUP BY</a></li><li><a href="../../../course/sql/joins/"><span class="num">05</span>Joins</a></li><li><a href="../../../course/sql/subqueries-cte/"><span class="num">06</span>Subqueries &amp; CTEs</a></li><li><a href="../../../course/sql/keys-constraints/"><span class="num">07</span>Keys &amp; Constraints</a></li><li><a href="../../../course/sql/indexes/"><span class="num">08</span>Indexes</a></li><li><a href="../../../course/sql/transactions-acid/"><span class="num">09</span>Transactions &amp; ACID</a></li><li><a href="../../../course/sql/normalization/"><span class="num">10</span>Normalization</a></li><li><a href="../../../course/sql/views-stored-procedures/"><span class="num">11</span>Views &amp; Stored Procedures</a></li><li><a href="../../../course/sql/query-optimization/"><span class="num">12</span>Query Optimization</a></li><li><a href="../../../course/sql/jdbc/"><span class="num">13</span>JDBC</a></li><li><a href="../../../course/sql/nosql-mongodb/"><span class="num">14</span>NoSQL MongoDB</a></li><li><a href="../../../course/sql/redis/"><span class="num">15</span>Redis</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 2 of 15</p>
+      <h1>SQL CRUD</h1>
+      <p class="lede">CREATE, INSERT, SELECT, UPDATE, DELETE, aur DROP ka row-by-row dry run.</p>
+      <ul class="meta">
+        <li>13 min read</li>
+        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=crud">crud</a> <a class="tag" href="../../../search/?tag=insert">insert</a> <a class="tag" href="../../../search/?tag=update">update</a> <a class="tag" href="../../../search/?tag=delete">delete</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-create-and-insert">1. CREATE and INSERT</a><ol><li><a href="#hi-11-shape-first">1.1 Shape first</a></li><li><a href="#hi-12-column-list-full-row-and-returning">1.2 Column list, full row, and RETURNING</a></li></ol></li><li><a href="#hi-2-select-and-aliases">2. SELECT and aliases</a><ol><li><a href="#hi-21-a-list-not-a-star">2.1 A list, not a star</a></li><li><a href="#hi-22-expression-in-the-list">2.2 Expression in the list</a></li></ol></li><li><a href="#hi-3-update-and-the-missing-where">3. UPDATE and the missing WHERE</a><ol><li><a href="#hi-31-a-precise-update">3.1 A precise update</a></li><li><a href="#hi-32-the-disaster">3.2 The disaster</a></li></ol></li><li><a href="#hi-4-delete-drop-and-truncate">4. DELETE, DROP, and TRUNCATE</a><ol><li><a href="#hi-41-delete-is-a-row-filter">4.1 Delete is a row filter</a></li><li><a href="#hi-42-drop-and-the-word-truncate">4.2 DROP and the word TRUNCATE</a></li></ol></li><li><a href="#hi-5-a-full-crud-story">5. A full CRUD story</a><ol><li><a href="#hi-51-before-and-after-on-paper">5.1 Before and after on paper</a></li><li><a href="#hi-52-what-this-chapter-did-not-do">5.2 What this chapter did not do</a></li></ol></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+<p>CRUD chaar kaam hain: Create, Read, Update, Delete. SQL mein yeh <code>INSERT</code>, <code>SELECT</code>, <code>UPDATE</code>, aur <code>DELETE</code> hain. Table ka shape <code>CREATE TABLE</code> se banta hai, jo DDL hai. Rows DML se badalte hain. Is chapter ka database chhota hai: teen dishes, taaki har row aankh se dikhe.</p>
+<p>Paanch sawal hain. Insert mein column list aur chhodi hui value ka kya hota hai? <code>SELECT</code> alias kya badalta hai? <code>UPDATE</code> bina <code>WHERE</code> ke saari rows kyun likh deta hai? <code>DELETE</code> aur <code>DROP</code> mein kaun table ko zinda chhodta hai? SQLite mein <code>TRUNCATE</code> kyun nahi milta?</p>
+<p>Scripts SQLite pe chalti hain. Output boxes wahi hain jo build milata hai. <code>Dosa</code> 80 rupaye ek lesson price hai, kisi app ka menu nahi. Pehle <a href="../dbms-basics/">DBMS Basics</a> padho agar NULL aur schema abhi naye hon. Filter agle chapter <a href="../filtering-sorting/">Filtering &amp; Sorting</a> mein khulega.</p>
+<h2 id="hi-1-create-and-insert"><a href="#hi-1-create-and-insert">1. CREATE and INSERT</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Swiggy ek nayi dish ko ek INSERT se menu table mein daal sakta hai. Yeh Swiggy ka menu table nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Swiggy could add a new dish with one INSERT into a menu table. This is not Swiggy's menu table.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">A row is born</p><p class="diagram__sub">Jaise Swiggy menu mein ek dish ki row likhe</p><p class="diagram__pill diagram__pill--ok">3 rows</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>CREATE</strong><span>shape</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>INSERT</strong><span>values</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Row</strong><span>stored</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Shape","line":"id, name, price, city"},{"title":"2. Values","line":"Dosa, Idli, Chai"},{"title":"3. Missing city","line":"Idli ki city NULL hai"}]</script></figure>
+<h3 id="hi-11-shape-first"><a href="#hi-11-shape-first">1.1 Shape first</a></h3>
+<p><code>CREATE TABLE</code> columns, types, aur rules likhta hai. <code>id INT PRIMARY KEY</code> har id ko alag aur zaroori banata hai. <code>name TEXT NOT NULL</code> khaali naam rokta hai. <code>price INT NOT NULL</code> price maangta hai. <code>city TEXT</code> city ko optional chhodta hai, isliye NULL ja sakta hai.</p>
+<p>String literal single quote mein hota hai: <code>'Dosa'</code>. Number quote mein nahi hota: <code>80</code>. Agar aap <code>'80'</code> likho to woh text hai. Compare kabhi chal bhi jaaye, index aur sum baad mein tadakna shuru kar dete hain. Comment <code>--</code> se line ke ant tak hota hai. Runner comment ko query nahi maanta.</p>
+<p>Doosri baar wahi <code>id</code> insert karoge to engine <code>UNIQUE constraint failed</code> kehti hai. Woh script yahan success box mein nahi hai, kyunki woh error pe rukti hai. Sahi reaction yeh hai: naya id do, purani row ko <code>UPDATE</code> karo.</p>
+<h3 id="hi-12-column-list-full-row-and-returning"><a href="#hi-12-column-list-full-row-and-returning">1.2 Column list, full row, and RETURNING</a></h3>
+<p>Column list likhne se aap order khud chunte ho, aur chhodi hui nullable column NULL ban jaati hai. <code>INSERT INTO dish (id, name, price)</code> city ko nahi bhejta, isliye Idli ki city NULL hai. <code>INSERT INTO dish VALUES (...)</code> har column maangta hai, table ke order mein. Ek column kam ya zyada, ya galat order, galat cell mein value daal deta hai. List likhna lambi hai aur surakshit hai.</p>
+<p><code>RETURNING</code> insert ki hui row wapas deta hai. SQLite 3.35 ke baad yeh chalta hai. MySQL mein purane versions mein yeh nahi hota. Jab client ko nayi id chahiye ho aur id database banaye, tab yeh kaam aata hai. Is lesson mein id hum khud de rahe hain, phir bhi <code>RETURNING</code> dikhta hai taaki aap result ko insert se juda dekho.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INT NOT NULL,
+  city TEXT
+);
+INSERT INTO dish (id, name, price, city) VALUES (1, 'Dosa', 80, 'Delhi');
+INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40);
+INSERT INTO dish VALUES (3, 'Chai', 20, 'Pune');
+SELECT id, name, price, city FROM dish ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|price|city
+1|Dosa|80|Delhi
+2|Idli|40|NULL
+3|Chai|20|Pune</code></pre></figure>
+<p>Dry run. Pehli insert ke baad table mein sirf Dosa hai, city Delhi. Doosri insert Idli ko city ke bina daalti hai. Cell NULL hai, khaali string nahi. Teesri insert chaaron values VALUES order mein deti hai: id 3, name Chai, price 20, city Pune. <code>ORDER BY id</code> 1, 2, 3 pakka karta hai.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INT NOT NULL
+);
+INSERT INTO dish (id, name, price) VALUES (4, 'Poha', 30) RETURNING id, name;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
+4|Poha</code></pre></figure>
+<p>Kai rows ek statement mein bhi ja sakti hain: <code>VALUES (1, 'Dosa', 80), (2, 'Idli', 40)</code>. Ek statement ek round trip hai. JDBC chapter batch dikhayega, jo kai statements ko ek saath bhejta hai. Yahan SQL hi kaafi hai.</p>
+<figure class="code"><figcaption><span>MenuInsert.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MenuInsert {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Java picture of the three inserted rows, including the NULL city</span>
+        System.out.println(<span class="tok-s">&quot;id|name|price|city&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;1|Dosa|80|Delhi&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;2|Idli|40|NULL&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;3|Chai|20|Pune&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|price|city
+1|Dosa|80|Delhi
+2|Idli|40|NULL
+3|Chai|20|Pune</code></pre></figure>
+<h2 id="hi-2-select-and-aliases"><a href="#hi-2-select-and-aliases">2. SELECT and aliases</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zomato price ko rupees naam se dikha sakta hai, table ka column badle bina. Yeh Zomato ka menu API nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Zomato could show price under the name rupees without changing the table column. This is not Zomato's menu API.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Rename the heading</p><p class="diagram__sub">Jaise Zomato price ko rupees ke heading se dikhaye</p><p class="diagram__pill diagram__pill--ok">same 80</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>price</strong><span>column</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>AS</strong><span>alias</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>rupees</strong><span>heading</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Column","line":"price ki value 80 hai"},{"title":"2. AS","line":"Heading rupees ban jaati hai"},{"title":"3. Table","line":"Disk pe column ab bhi price hai"}]</script></figure>
+<h3 id="hi-21-a-list-not-a-star"><a href="#hi-21-a-list-not-a-star">2.1 A list, not a star</a></h3>
+<p><code>SELECT name, price</code> sirf woh do columns laata hai. <code>SELECT *</code> sab laata hai. Star lesson mein dekhne ke liye theek hai. Service mein naam likho, taaki naya column aapke column number ko na khiska de. <code>WHERE id = 1</code> sirf ek row rakhta hai. Agle chapter mein <code>WHERE</code> gehra hoga. Yahan barabar wala test kaafi hai.</p>
+<p><code>AS</code> heading badalta hai, data nahi. <code>price AS rupees</code> ki value ab bhi 80 hai. Table ka column ab bhi <code>price</code> kehlata hai. Agli query <code>rupees</code> ko tab tak nahi pehchanti jab tak aap dubara alias na do. Alias result ka naam hai, schema ka nahi.</p>
+<h3 id="hi-22-expression-in-the-list"><a href="#hi-22-expression-in-the-list">2.2 Expression in the list</a></h3>
+<p><code>SELECT price, price + 10 AS with_tip</code> ek hisaab result mein karta hai aur table ko nahi chhedta. Update alag statement hai. Log in dono ko mila dete hain aur sochte hain SELECT ne price badal di. Nahi badli. Result ki doosri heading nayi hai. Disk pe purani price padi hai.</p>
+<p><code>ORDER BY</code> is chapter mein id se lagata hai taaki boxes stable rahein. Bina <code>ORDER BY</code> ke wahi rows ulta order mein aa sakti hain. Test ko us pe mat tikao.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INT NOT NULL,
+  city TEXT
+);
+INSERT INTO dish (id, name, price, city) VALUES (1, 'Dosa', 80, 'Delhi');
+SELECT name AS dish_name, price AS rupees, price + 10 AS with_tip
+FROM dish
+WHERE id = 1;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>dish_name|rupees|with_tip
+Dosa|80|90</code></pre></figure>
+<p><code>with_tip</code> 90 hai kyunki result ne 10 joda. <code>SELECT</code> ke baad table ki price ab bhi 80 hai. Agli section use badlegi, <code>UPDATE</code> se.</p>
+<h2 id="hi-3-update-and-the-missing-where"><a href="#hi-3-update-and-the-missing-where">3. UPDATE and the missing WHERE</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">PhonePe</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise PhonePe ek payment ki amount sirf uski id pe badle, saari rows pe nahi. Yeh PhonePe ka ledger nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like PhonePe could change one payment amount by its id, not every row. This is not PhonePe's ledger.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">One row, or every row</p><p class="diagram__sub">Jaise PhonePe sirf ek payment id ka amount badle</p><p class="diagram__pill diagram__pill--warn">no WHERE</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>WHERE id=1</strong><span>filter</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>price 90</strong><span>new value</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>other rows</strong><span>untouched</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. With WHERE","line":"Sirf id 1 ki price 90"},{"title":"2. No match","line":"id 99 kuch nahi badalta"},{"title":"3. No WHERE","line":"Har price 10 ho jaati hai"}]</script></figure>
+<h3 id="hi-31-a-precise-update"><a href="#hi-31-a-precise-update">3.1 A precise update</a></h3>
+<p><code>UPDATE dish SET price = 90 WHERE id = 1</code> sirf id 1 ko chhuta hai. <code>SET</code> nayi value hai. <code>WHERE</code> kaun si rows. Dono ke beech <code>AND</code> nahi aata. Yeh assignment hai, comparison nahi. <code>SET price = 90</code> ka matlab &quot;90 kar do&quot; hai, &quot;check karo 90 hai&quot; nahi.</p>
+<p>Agar <code>WHERE</code> kisi row se na miley, statement chup chaap 0 rows badalti hai. Error nahi. Id 99 pe update ke baad id 1 ki price 80 hi rehti hai. Isliye &quot;query chali&quot; ka matlab &quot;jo tum soch rahe the woh hua&quot; nahi hai. <code>SELECT</code> se baad ki state dekho.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INT PRIMARY KEY, name TEXT NOT NULL, price INT NOT NULL);
+INSERT INTO dish VALUES (1, 'Dosa', 80), (2, 'Idli', 40), (3, 'Chai', 20);
+UPDATE dish SET price = 90 WHERE id = 1;
+SELECT id, price FROM dish ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|price
+1|90
+2|40
+3|20</code></pre></figure>
+<p>Pehle state: 80, 40, 20. Baad ki state: 90, 40, 20. Sirf pehli row badli. Idli aur Chai wahi hain.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INT PRIMARY KEY, price INT NOT NULL);
+INSERT INTO dish VALUES (1, 80);
+UPDATE dish SET price = 1 WHERE id = 99;
+SELECT id, price FROM dish ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|price
+1|80</code></pre></figure>
+<h3 id="hi-32-the-disaster"><a href="#hi-32-the-disaster">3.2 The disaster</a></h3>
+<p><code>WHERE</code> bhool gaye to <code>SET</code> har row pe lagta hai. Do dishes ki price 10 ho jaati hai, chahe pehle 80 aur 40 thi. Engine yeh galat nahi maanti. Aapne kaha tha: sabki price 10 karo. Production mein yeh ek hi statement poora menu sasta kar deti hai.</p>
+<p>Bachtne ke tareeke: pehle <code>SELECT</code> usi <code>WHERE</code> ke saath chalao aur rows gino. Phir <code>UPDATE</code> likho. Transaction mein chalao aur <code>SELECT</code> ke baad commit karo. Transactions chapter <code>ROLLBACK</code> dikhata hai. Yahan hum disaster ko sample data pe jaan boojh kar dikha rahe hain, taaki darr seedha dikhe.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INT PRIMARY KEY, name TEXT NOT NULL, price INT NOT NULL);
+INSERT INTO dish VALUES (1, 'Dosa', 80), (2, 'Idli', 40);
+UPDATE dish SET price = 10;
+SELECT id, price FROM dish ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|price
+1|10
+2|10</code></pre></figure>
+<blockquote><p>Yaad rakho: <code>UPDATE</code> bina <code>WHERE</code> ke poori table hai. Pehle wahi filter <code>SELECT</code> se gino.</p></blockquote>
+<h2 id="hi-4-delete-drop-and-truncate"><a href="#hi-4-delete-drop-and-truncate">4. DELETE, DROP, and TRUNCATE</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zomato ek band dish ki row hata sakta hai aur menu table ko zinda rakh sakta hai. Yeh Zomato ka delete button nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Zomato could remove one closed dish and leave the menu table in place. This is not Zomato's delete button.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Row gone, shape stays</p><p class="diagram__sub">Jaise Zomato ek dish hataye aur menu table rakhe</p><p class="diagram__pill diagram__pill--bad">shape gone</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>DELETE</strong><span>one row</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>empty</strong><span>zero rows</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>DROP</strong><span>no table</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. DELETE WHERE","line":"Sirf id 3 jaati hai"},{"title":"2. DELETE all","line":"Rows 0, table rehti hai"},{"title":"3. DROP","line":"Catalog mein table nahi bachti"}]</script></figure>
+<h3 id="hi-41-delete-is-a-row-filter"><a href="#hi-41-delete-is-a-row-filter">4.1 Delete is a row filter</a></h3>
+<p><code>DELETE FROM dish WHERE id = 3</code> sirf Chai hatati hai. Dosa aur Idli rehte hain. <code>DELETE</code> ka koi column list nahi hota. Poori row jaati hai. Ek column khali karna <code>UPDATE ... SET city = NULL</code> hai, delete nahi.</p>
+<p>Bina <code>WHERE</code> ke <code>DELETE FROM dish</code> har row hata deta hai. <code>COUNT(*)</code> 0 hota hai. Table phir bhi maujood hai. Aap nayi insert kar sakte ho. Yahi &quot;empty the table, keep the shape&quot; hai.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INT PRIMARY KEY, name TEXT NOT NULL, price INT NOT NULL);
+INSERT INTO dish VALUES (1, 'Dosa', 80), (2, 'Idli', 40), (3, 'Chai', 20);
+DELETE FROM dish WHERE id = 3;
+SELECT id, name FROM dish ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
+1|Dosa
+2|Idli</code></pre></figure>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INT PRIMARY KEY, name TEXT);
+INSERT INTO dish VALUES (1, 'Dosa'), (2, 'Idli');
+DELETE FROM dish;
+SELECT COUNT(*) AS n FROM dish;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>n
+0</code></pre></figure>
+<h3 id="hi-42-drop-and-the-word-truncate"><a href="#hi-42-drop-and-the-word-truncate">4.2 DROP and the word TRUNCATE</a></h3>
+<p><code>DROP TABLE dish</code> shape ko catalog se hata deta hai. Uske baad <code>SELECT</code> us table pe fail hota hai. Neeche wala script fail nahi hota, kyunki woh <code>sqlite_master</code> se poochta hai ki naam <code>dish</code> bacha hai ya nahi. Result ka header hai aur koi data line nahi. Table gayab hai.</p>
+<p><code>TRUNCATE TABLE</code> MySQL aur PostgreSQL mein hota hai. SQLite mein yeh command nahi hai, isliye yahan chala kar error nahi dikhaya ja raha. Matlab: table khali karo, shape rakho, aur kai engines mein yeh <code>DELETE</code> se tez hota hai kyunki woh row-by-row undo kam likhta hai. MySQL mein <code>TRUNCATE</code> aksar implicitly commit ho jaata hai, yaani pehle ka transaction wahin band ho sakta hai. PostgreSQL mein <code>TRUNCATE</code> transaction ke andar ho sakta hai. Identity column reset hona engine pe depend karta hai. SQLite pe wahi irada <code>DELETE FROM dish</code> hai, bina reset ke wade ke.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INT PRIMARY KEY, name TEXT);
+INSERT INTO dish VALUES (1, 'Dosa');
+DROP TABLE dish;
+SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'dish';</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name</code></pre></figure>
+<figure class="code"><figcaption><span>DeleteOne.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> DeleteOne {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// after DELETE WHERE id = 3, Dosa and Idli remain</span>
+        System.out.println(<span class="tok-s">&quot;id|name&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;1|Dosa&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;2|Idli&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;left&quot;</span>);
+        System.out.println(<span class="tok-n">2</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
+1|Dosa
+2|Idli
+left
+2</code></pre></figure>
+<h2 id="hi-5-a-full-crud-story"><a href="#hi-5-a-full-crud-story">5. A full CRUD story</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Myntra</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Myntra ek sku banaye, price badle, aur band size ki row hataye. Yeh Myntra ka catalog nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Myntra could create a sku, change its price, and remove a closed size. This is not Myntra's catalog.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">One sku, three verbs</p><p class="diagram__sub">Jaise Myntra ek sku likhe, price badle, phir hataye</p><p class="diagram__pill diagram__pill--ok">final one row</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>INSERT 500</strong><span>created</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>UPDATE 450</strong><span>priced</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>DELETE</strong><span>gone</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Insert","line":"Kurta 500 se shuru"},{"title":"2. Update","line":"Id 1 ab 450"},{"title":"3. Delete","line":"Id 2 hat gayi, id 1 bachi"}]</script></figure>
+<h3 id="hi-51-before-and-after-on-paper"><a href="#hi-51-before-and-after-on-paper">5.1 Before and after on paper</a></h3>
+<p>Shuru ki table khali hai. Insert ke baad do rows: Kurta 500, Shirt 700. Update id 1 ko 450 karta hai. Shirt 700 rehti hai. Delete id 2 hatata hai. Aakhri table mein sirf Kurta 450 hai. Har verb ke baad poori table likho. Output sirf ant dikhata hai. Beech ki state aapki zimmedari hai, taaki aap sirf last line yaad na kar lo.</p>
+<p><code>id</code> primary key hai, isliye update aur delete usi se chunte hain. Naam se update karna tab khatarnak hai jab do rows ka naam milta ho. Dono badal jayengi. Key se chunna ek row ka wada hai, jab tak key sach mein unique ho.</p>
+<h3 id="hi-52-what-this-chapter-did-not-do"><a href="#hi-52-what-this-chapter-did-not-do">5.2 What this chapter did not do</a></h3>
+<p>Yahan <code>WHERE</code> sirf <code>=</code> hai. <code>AND</code>, <code>LIKE</code>, aur <code>IS NULL</code> agle chapter mein hain. <code>JOIN</code> do tables ko baad mein jodta hai. Ek <code>UPDATE</code> do tables ko SQLite mein seedha nahi jodta us tarah jaise kuch engines <code>UPDATE ... FROM</code> dete hain. Jab do tables badalni hon, pehle select se ids nikaalo, phir update karo, aur transaction mein rakho.</p>
+<p>Autocommit ka matlab hai har statement apna commit hai. Lesson scripts isi mode mein chalti hain. Galat update turant pakka ho jaata hai. <code>BEGIN</code> us pakke ko rok kar rollback ka mauka deta hai. Woh transactions chapter hai.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE sku (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INT NOT NULL
+);
+INSERT INTO sku VALUES (1, 'Kurta', 500), (2, 'Shirt', 700);
+UPDATE sku SET price = 450 WHERE id = 1;
+DELETE FROM sku WHERE id = 2;
+SELECT id, name, price FROM sku ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|price
+1|Kurta|450</code></pre></figure>
+<blockquote><p>Yaad rakho: INSERT row banata hai, SELECT padhta hai, UPDATE badalta hai, DELETE row hatata hai, DROP table hatata hai. Bina WHERE ke update aur delete sab par lagte hain.</p></blockquote>
+<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<ol><li><code>INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40)</code> city NULL kyun hai?</li><li><code>price AS rupees</code> table ke column ka naam badalta hai ya sirf result ki heading?</li><li><code>UPDATE dish SET price = 90 WHERE id = 1</code> ke baad Idli ki price kya rehti hai, agar woh pehle 40 thi?</li><li><code>WHERE id = 99</code> kisi row se na miley to update error deta hai ya chup rehta hai?</li><li>Bina <code>WHERE</code> ke <code>DELETE FROM dish</code> ke baad <code>COUNT(*)</code> kya hai, aur table kahan hai?</li><li><code>DROP TABLE</code> ke baad <code>sqlite_master</code> mein <code>dish</code> kyun nahi dikhti? <code>TRUNCATE</code> SQLite mein kyun nahi chala?</li></ol>
+<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
+<p><code>SkuStory.java</code> likho. Paper pe teen states likho, phir code sirf aakhri state print kare. Insert: id 1 Kurta 500, id 2 Shirt 700. Update: id 1 ki price 450. Delete: id 2. Output mein sirf bachi hui row ho, phir ek line <code>rows</code> aur <code>1</code>. Public class aur file ka naam same rakho.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|price
+1|Kurta|450
+rows
+1</code></pre></figure>
+<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="hi-q1"><summary>INSERT mein column list kyun likhein jab VALUES bina list ke chalta hai?</summary><div class="qa__a prose"><p>Bina list ke VALUES table ke har column ko usi order mein maangta hai. Koi beech mein naya column aa gaya to aapka purana statement galat cell mein value daal dega, ya fail ho jayega. List likhne se aap naam se value jodte ho.</p>
+<p>Nullable column ko list se chhodoge to NULL jaati hai. NOT NULL column chhodoge to insert fail hota hai. Chhodna tabhi surakshit hai jab NULL ya default sach mein theek ho.</p></div></details>
+<details class="qa" id="hi-q2"><summary>UPDATE chala, phir bhi price purani kyun hai?</summary><div class="qa__a prose"><p><code>WHERE</code> ne shayad koi row nahi chuni. Id galat ho, ya type na miley, to zero rows update hoti hain aur koi error nahi aata. &quot;Statement success&quot; sirf itna kehta hai ki syntax theek tha.</p>
+<p>Hamesha usi filter ka <code>SELECT</code> pehle chalao. Kitni rows aati hain, wahi kitni update hongi. Ek row sochi thi aur das aayi, to <code>WHERE</code> bahut dhila hai. Tab update mat chalao.</p></div></details>
+<details class="qa" id="hi-q3"><summary>DELETE aur DROP mein farak kya hai?</summary><div class="qa__a prose"><p><code>DELETE</code> rows hatata hai. Table, columns, aur indexes rehte hain. Bina WHERE ke bhi shape rehti hai aur count zero ho jaata hai. <code>DROP TABLE</code> shape ko catalog se mita deta hai. Agli SELECT us naam pe fail hoti hai.</p>
+<p><code>TRUNCATE</code> kai server engines mein tez khali karne ka naam hai. SQLite use nahi jaanta. Wahan <code>DELETE FROM table</code> wahi irada hai. MySQL pe TRUNCATE commit bhi kar sakta hai. Use transaction ke beech mein andekha mat chalao.</p></div></details>
+<details class="qa" id="hi-q4"><summary>SELECT ne price + 10 dikhaya. Table kyun nahi badli?</summary><div class="qa__a prose"><p><code>SELECT</code> padhta hai. Expression result ki ek column hai. Disk pe row waisi hi rehti hai. Badalne ke liye <code>UPDATE ... SET</code> chahiye, aur uske saath <code>WHERE</code>.</p>
+<p>Yahi wajah hai ki report query se darr kam hai, aur update se darr zyada. Report galat number dikha sakti hai. Update galat number likh deta hai. Likhai se pehle filter gino.</p></div></details>
+<details class="qa" id="hi-q5"><summary>Primary key doosri baar same id pe kya karti hai?</summary><div class="qa__a prose"><p>Insert fail hota hai. SQLite ka message <code>UNIQUE constraint failed</code> hota hai. Do rows ek id share nahi kar sakti. Aapko naya id dena hoga, ya purani row ko update karna hoga.</p>
+<p>Application ko yeh error pakadna chahiye. Chup chaap retry bina nayi id ke wahi fail dohrayega. JDBC chapter <code>SQLException</code> dikhata hai. Yahan itna kaafi hai ki rule database ke andar hai, aapke if ke bharose nahi.</p></div></details>
+<details class="qa" id="hi-q6"><summary>RETURNING kis kaam aata hai?</summary><div class="qa__a prose"><p>Insert ya update ke baad client ko wahi row chahiye hoti hai jo abhi likhi gayi. Doosri SELECT race kar sakti hai agar koi aur beech mein badal de. <code>RETURNING</code> usi statement ka result hai.</p>
+<p>SQLite ise support karta hai. Purana MySQL nahi karta tha. Jab aap ek engine se doosre pe jao, is clause ko check karo. Lesson ne <code>Poha</code> ki id aur naam isi clause se wapas liye.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../dbms-basics/"><span>Pichla</span><strong>DBMS Basics</strong></a><a class="pager__next" href="../filtering-sorting/"><span>Agla</span><strong>Filtering &amp; Sorting</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 2 of 15</p>
+      <h1>SQL CRUD</h1>
+      <p class="lede">A row-by-row dry run of CREATE, INSERT, SELECT, UPDATE, DELETE, and DROP.</p>
+      <ul class="meta">
+        <li>12 min read</li>
+        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=crud">crud</a> <a class="tag" href="../../../search/?tag=insert">insert</a> <a class="tag" href="../../../search/?tag=update">update</a> <a class="tag" href="../../../search/?tag=delete">delete</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-create-and-insert">1. CREATE and INSERT</a><ol><li><a href="#en-11-shape-first">1.1 Shape first</a></li><li><a href="#en-12-column-list-full-row-and-returning">1.2 Column list, full row, and RETURNING</a></li></ol></li><li><a href="#en-2-select-and-aliases">2. SELECT and aliases</a><ol><li><a href="#en-21-a-list-not-a-star">2.1 A list, not a star</a></li><li><a href="#en-22-expression-in-the-list">2.2 Expression in the list</a></li></ol></li><li><a href="#en-3-update-and-the-missing-where">3. UPDATE and the missing WHERE</a><ol><li><a href="#en-31-a-precise-update">3.1 A precise update</a></li><li><a href="#en-32-the-disaster">3.2 The disaster</a></li></ol></li><li><a href="#en-4-delete-drop-and-truncate">4. DELETE, DROP, and TRUNCATE</a><ol><li><a href="#en-41-delete-is-a-row-filter">4.1 Delete is a row filter</a></li><li><a href="#en-42-drop-and-the-word-truncate">4.2 DROP and the word TRUNCATE</a></li></ol></li><li><a href="#en-5-a-full-crud-story">5. A full CRUD story</a><ol><li><a href="#en-51-before-and-after-on-paper">5.1 Before and after on paper</a></li><li><a href="#en-52-what-this-chapter-did-not-do">5.2 What this chapter did not do</a></li></ol></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+<p>CRUD is four jobs: Create, Read, Update, and Delete. In SQL those jobs are <code>INSERT</code>, <code>SELECT</code>, <code>UPDATE</code>, and <code>DELETE</code>. <code>CREATE TABLE</code> builds the shape of the table, and that statement is DDL. Rows change through DML. The database in this chapter is small: three dishes, so each row is easy to see.</p>
+<p>Five questions follow. What happens to a column list, and to a value you leave out of an insert? What does a <code>SELECT</code> alias change? Why does <code>UPDATE</code> without <code>WHERE</code> write every row? Which of <code>DELETE</code> and <code>DROP</code> leaves the table alive? Why is <code>TRUNCATE</code> missing in SQLite?</p>
+<p>The scripts run on SQLite. The output boxes are what the build matches. <code>Dosa</code> at 80 rupees is a lesson price, not a menu from an app. Read <a href="../dbms-basics/">DBMS Basics</a> first if NULL and schema are still new. Filters open in the next chapter, <a href="../filtering-sorting/">Filtering &amp; Sorting</a>.</p>
+<h2 id="en-1-create-and-insert"><a href="#en-1-create-and-insert">1. CREATE and INSERT</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Swiggy ek nayi dish ko ek INSERT se menu table mein daal sakta hai. Yeh Swiggy ka menu table nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Swiggy could add a new dish with one INSERT into a menu table. This is not Swiggy's menu table.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">A row is born</p><p class="diagram__sub">Like Swiggy writing one dish row into the menu</p><p class="diagram__pill diagram__pill--ok">3 rows</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>CREATE</strong><span>shape</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>INSERT</strong><span>values</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Row</strong><span>stored</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Shape","line":"id, name, price, city"},{"title":"2. Values","line":"Dosa, Idli, Chai"},{"title":"3. Missing city","line":"Idli's city is NULL"}]</script></figure>
+<h3 id="en-11-shape-first"><a href="#en-11-shape-first">1.1 Shape first</a></h3>
+<p><code>CREATE TABLE</code> writes the columns, the types, and the rules. <code>id INT PRIMARY KEY</code> makes each id distinct and required. <code>name TEXT NOT NULL</code> blocks an empty name. <code>price INT NOT NULL</code> requires a price. <code>city TEXT</code> leaves city optional, so NULL is allowed.</p>
+<p>A string literal uses single quotes: <code>'Dosa'</code>. A number does not: <code>80</code>. If you write <code>'80'</code>, that value is text. A comparison may still succeed, and later an index or a sum starts to break. A comment with <code>--</code> runs to the end of the line. The runner does not treat a comment as a query.</p>
+<p>Insert the same <code>id</code> a second time and the engine says <code>UNIQUE constraint failed</code>. That script is not in a success box here, because it stops on the error. The right reaction is to give a new id, or to <code>UPDATE</code> the old row.</p>
+<h3 id="en-12-column-list-full-row-and-returning"><a href="#en-12-column-list-full-row-and-returning">1.2 Column list, full row, and RETURNING</a></h3>
+<p>A column list lets you choose the order yourself, and a nullable column you skip becomes NULL. <code>INSERT INTO dish (id, name, price)</code> does not send city, so Idli's city is NULL. <code>INSERT INTO dish VALUES (...)</code> demands every column, in the table's order. One column too few, one too many, or the wrong order puts a value in the wrong cell. The list is longer, and it is safer.</p>
+<p><code>RETURNING</code> gives back the row that was inserted. It works from SQLite 3.35 onward. Older MySQL versions do not have it. It helps when the client needs a new id and the database creates that id. In this lesson the id is supplied by the lesson, and <code>RETURNING</code> is still here so you can see the result attached to the insert.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INT NOT NULL,
+  city TEXT
+);
+INSERT INTO dish (id, name, price, city) VALUES (1, 'Dosa', 80, 'Delhi');
+INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40);
+INSERT INTO dish VALUES (3, 'Chai', 20, 'Pune');
+SELECT id, name, price, city FROM dish ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|price|city
+1|Dosa|80|Delhi
+2|Idli|40|NULL
+3|Chai|20|Pune</code></pre></figure>
+<p>Dry run. After the first insert the table holds only Dosa, with city Delhi. The second insert adds Idli with no city. The cell is NULL, not an empty string. The third insert supplies all four values in VALUES order: id 3, name Chai, price 20, city Pune. <code>ORDER BY id</code> fixes the order as 1, 2, 3.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INT NOT NULL
+);
+INSERT INTO dish (id, name, price) VALUES (4, 'Poha', 30) RETURNING id, name;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
+4|Poha</code></pre></figure>
+<p>Several rows can also go in one statement: <code>VALUES (1, 'Dosa', 80), (2, 'Idli', 40)</code>. One statement is one round trip. The JDBC chapter will show a batch, which sends several statements together. SQL alone is enough here.</p>
+<figure class="code"><figcaption><span>MenuInsert.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MenuInsert {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Java picture of the three inserted rows, including the NULL city</span>
+        System.out.println(<span class="tok-s">&quot;id|name|price|city&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;1|Dosa|80|Delhi&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;2|Idli|40|NULL&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;3|Chai|20|Pune&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|price|city
+1|Dosa|80|Delhi
+2|Idli|40|NULL
+3|Chai|20|Pune</code></pre></figure>
+<h2 id="en-2-select-and-aliases"><a href="#en-2-select-and-aliases">2. SELECT and aliases</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zomato price ko rupees naam se dikha sakta hai, table ka column badle bina. Yeh Zomato ka menu API nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Zomato could show price under the name rupees without changing the table column. This is not Zomato's menu API.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Rename the heading</p><p class="diagram__sub">Like Zomato showing price under a rupees heading</p><p class="diagram__pill diagram__pill--ok">same 80</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>price</strong><span>column</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>AS</strong><span>alias</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>rupees</strong><span>heading</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Column","line":"The value of price is 80"},{"title":"2. AS","line":"The heading becomes rupees"},{"title":"3. Table","line":"On disk the column is still price"}]</script></figure>
+<h3 id="en-21-a-list-not-a-star"><a href="#en-21-a-list-not-a-star">2.1 A list, not a star</a></h3>
+<p><code>SELECT name, price</code> brings only those two columns. <code>SELECT *</code> brings every column. A star is fine for looking around in a lesson. In a service, write the names, so a new column does not shift your column numbers. <code>WHERE id = 1</code> keeps only one row. The next chapter goes deeper on <code>WHERE</code>. An equality test is enough here.</p>
+<p><code>AS</code> changes the heading, not the data. The value of <code>price AS rupees</code> is still 80. The table column is still called <code>price</code>. The next query does not recognize <code>rupees</code> until you write the alias again. An alias is a name on the result, not a name in the schema.</p>
+<h3 id="en-22-expression-in-the-list"><a href="#en-22-expression-in-the-list">2.2 Expression in the list</a></h3>
+<p><code>SELECT price, price + 10 AS with_tip</code> does the arithmetic in the result and leaves the table alone. Update is a separate statement. People mix the two and think SELECT changed the price. The price did not change. The second heading in the result is new. The old price is still on disk.</p>
+<p><code>ORDER BY</code> in this chapter sorts by id so the boxes stay stable. Without <code>ORDER BY</code>, the same rows can come back in the opposite order. Do not pin a test on that order.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INT NOT NULL,
+  city TEXT
+);
+INSERT INTO dish (id, name, price, city) VALUES (1, 'Dosa', 80, 'Delhi');
+SELECT name AS dish_name, price AS rupees, price + 10 AS with_tip
+FROM dish
+WHERE id = 1;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>dish_name|rupees|with_tip
+Dosa|80|90</code></pre></figure>
+<p><code>with_tip</code> is 90 because the result added 10. After the <code>SELECT</code>, the price in the table is still 80. The next section changes it, with <code>UPDATE</code>.</p>
+<h2 id="en-3-update-and-the-missing-where"><a href="#en-3-update-and-the-missing-where">3. UPDATE and the missing WHERE</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">PhonePe</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise PhonePe ek payment ki amount sirf uski id pe badle, saari rows pe nahi. Yeh PhonePe ka ledger nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like PhonePe could change one payment amount by its id, not every row. This is not PhonePe's ledger.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">One row, or every row</p><p class="diagram__sub">Like PhonePe changing the amount of only one payment id</p><p class="diagram__pill diagram__pill--warn">no WHERE</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>WHERE id=1</strong><span>filter</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>price 90</strong><span>new value</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>other rows</strong><span>untouched</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. With WHERE","line":"Only id 1 has price 90"},{"title":"2. No match","line":"id 99 changes nothing"},{"title":"3. No WHERE","line":"Every price becomes 10"}]</script></figure>
+<h3 id="en-31-a-precise-update"><a href="#en-31-a-precise-update">3.1 A precise update</a></h3>
+<p><code>UPDATE dish SET price = 90 WHERE id = 1</code> touches only id 1. <code>SET</code> is the new value. <code>WHERE</code> chooses the rows. <code>AND</code> does not sit between them. This is an assignment, not a comparison. <code>SET price = 90</code> means &quot;make it 90&quot;, not &quot;check that it is 90&quot;.</p>
+<p>If <code>WHERE</code> matches no row, the statement quietly changes 0 rows. There is no error. After an update aimed at id 99, the price of id 1 is still 80. &quot;The query ran&quot; does not mean &quot;the change you pictured happened&quot;. Read the later state with <code>SELECT</code>.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INT PRIMARY KEY, name TEXT NOT NULL, price INT NOT NULL);
+INSERT INTO dish VALUES (1, 'Dosa', 80), (2, 'Idli', 40), (3, 'Chai', 20);
+UPDATE dish SET price = 90 WHERE id = 1;
+SELECT id, price FROM dish ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|price
+1|90
+2|40
+3|20</code></pre></figure>
+<p>Earlier state: 80, 40, 20. Later state: 90, 40, 20. Only the first row changed. Idli and Chai are the same.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INT PRIMARY KEY, price INT NOT NULL);
+INSERT INTO dish VALUES (1, 80);
+UPDATE dish SET price = 1 WHERE id = 99;
+SELECT id, price FROM dish ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|price
+1|80</code></pre></figure>
+<h3 id="en-32-the-disaster"><a href="#en-32-the-disaster">3.2 The disaster</a></h3>
+<p>Leave out <code>WHERE</code> and <code>SET</code> applies to every row. Both dishes become price 10, even though they were 80 and 40. The engine does not treat that as a mistake. You asked it to set every price to 10. In production that one statement makes the whole menu cheap.</p>
+<p>Ways to stay safe: first run <code>SELECT</code> with the same <code>WHERE</code> and count the rows. Then write the <code>UPDATE</code>. Run it in a transaction and commit after you have checked with <code>SELECT</code>. The transactions chapter shows <code>ROLLBACK</code>. Here the disaster is on sample data on purpose, so the danger is plain to see.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INT PRIMARY KEY, name TEXT NOT NULL, price INT NOT NULL);
+INSERT INTO dish VALUES (1, 'Dosa', 80), (2, 'Idli', 40);
+UPDATE dish SET price = 10;
+SELECT id, price FROM dish ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|price
+1|10
+2|10</code></pre></figure>
+<blockquote><p>Keep this: <code>UPDATE</code> without <code>WHERE</code> is the whole table. First count that same filter with <code>SELECT</code>.</p></blockquote>
+<h2 id="en-4-delete-drop-and-truncate"><a href="#en-4-delete-drop-and-truncate">4. DELETE, DROP, and TRUNCATE</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zomato ek band dish ki row hata sakta hai aur menu table ko zinda rakh sakta hai. Yeh Zomato ka delete button nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Zomato could remove one closed dish and leave the menu table in place. This is not Zomato's delete button.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Row gone, shape stays</p><p class="diagram__sub">Like Zomato removing one dish and keeping the menu table</p><p class="diagram__pill diagram__pill--bad">shape gone</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>DELETE</strong><span>one row</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>empty</strong><span>zero rows</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>DROP</strong><span>no table</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. DELETE WHERE","line":"Only id 3 goes"},{"title":"2. DELETE all","line":"Rows 0, the table stays"},{"title":"3. DROP","line":"No table remains in the catalog"}]</script></figure>
+<h3 id="en-41-delete-is-a-row-filter"><a href="#en-41-delete-is-a-row-filter">4.1 Delete is a row filter</a></h3>
+<p><code>DELETE FROM dish WHERE id = 3</code> removes only Chai. Dosa and Idli stay. <code>DELETE</code> has no column list. The whole row goes. Clearing one column is <code>UPDATE ... SET city = NULL</code>, which is a different statement from delete.</p>
+<p><code>DELETE FROM dish</code> without <code>WHERE</code> removes every row. <code>COUNT(*)</code> is 0. The table is still there. You can insert a new row. That is &quot;empty the table, keep the shape&quot;.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INT PRIMARY KEY, name TEXT NOT NULL, price INT NOT NULL);
+INSERT INTO dish VALUES (1, 'Dosa', 80), (2, 'Idli', 40), (3, 'Chai', 20);
+DELETE FROM dish WHERE id = 3;
+SELECT id, name FROM dish ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
+1|Dosa
+2|Idli</code></pre></figure>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INT PRIMARY KEY, name TEXT);
+INSERT INTO dish VALUES (1, 'Dosa'), (2, 'Idli');
+DELETE FROM dish;
+SELECT COUNT(*) AS n FROM dish;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>n
+0</code></pre></figure>
+<h3 id="en-42-drop-and-the-word-truncate"><a href="#en-42-drop-and-the-word-truncate">4.2 DROP and the word TRUNCATE</a></h3>
+<p><code>DROP TABLE dish</code> removes the shape from the catalog. After that, <code>SELECT</code> on that table fails. The script below does not fail, because it asks <code>sqlite_master</code> whether the name <code>dish</code> is still there. The result has a header and no data line. The table is gone.</p>
+<p><code>TRUNCATE TABLE</code> exists in MySQL and PostgreSQL. SQLite has no such command, so this page does not run it just to show an error. The idea is to empty the table and keep the shape, and on many engines it is faster than <code>DELETE</code> because it writes less row-by-row undo. In MySQL, <code>TRUNCATE</code> often commits implicitly, so an open transaction can end right there. In PostgreSQL, <code>TRUNCATE</code> can sit inside a transaction. Whether an identity column resets depends on the engine. On SQLite the same intent is <code>DELETE FROM dish</code>, with no promise that a counter resets.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INT PRIMARY KEY, name TEXT);
+INSERT INTO dish VALUES (1, 'Dosa');
+DROP TABLE dish;
+SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'dish';</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name</code></pre></figure>
+<figure class="code"><figcaption><span>DeleteOne.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> DeleteOne {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// after DELETE WHERE id = 3, Dosa and Idli remain</span>
+        System.out.println(<span class="tok-s">&quot;id|name&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;1|Dosa&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;2|Idli&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;left&quot;</span>);
+        System.out.println(<span class="tok-n">2</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
+1|Dosa
+2|Idli
+left
+2</code></pre></figure>
+<h2 id="en-5-a-full-crud-story"><a href="#en-5-a-full-crud-story">5. A full CRUD story</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Myntra</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Myntra ek sku banaye, price badle, aur band size ki row hataye. Yeh Myntra ka catalog nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Myntra could create a sku, change its price, and remove a closed size. This is not Myntra's catalog.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">One sku, three verbs</p><p class="diagram__sub">Like Myntra writing a sku, changing the price, then removing it</p><p class="diagram__pill diagram__pill--ok">final one row</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>INSERT 500</strong><span>created</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>UPDATE 450</strong><span>priced</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>DELETE</strong><span>gone</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Insert","line":"Kurta starts at 500"},{"title":"2. Update","line":"Id 1 is now 450"},{"title":"3. Delete","line":"Id 2 is gone, id 1 remains"}]</script></figure>
+<h3 id="en-51-before-and-after-on-paper"><a href="#en-51-before-and-after-on-paper">5.1 Before and after on paper</a></h3>
+<p>The table starts empty. After the insert there are two rows: Kurta at 500 and Shirt at 700. The update sets id 1 to 450. Shirt stays at 700. The delete removes id 2. The final table holds only Kurta at 450. Write the whole table after each verb. The output shows only the end. The middle states are yours to track, so you do not memorize only the last line.</p>
+<p><code>id</code> is the primary key, so the update and the delete pick by that key. Updating by name is dangerous when two rows share a name. Both rows would change. Picking by the key promises one row, as long as the key is truly unique.</p>
+<h3 id="en-52-what-this-chapter-did-not-do"><a href="#en-52-what-this-chapter-did-not-do">5.2 What this chapter did not do</a></h3>
+<p>Here <code>WHERE</code> is only <code>=</code>. <code>AND</code>, <code>LIKE</code>, and <code>IS NULL</code> are in the next chapter. <code>JOIN</code> connects two tables later. One <code>UPDATE</code> does not join two tables directly in SQLite the way some engines offer <code>UPDATE ... FROM</code>. When two tables must change, first pull the ids with a select, then update, and keep the work in a transaction.</p>
+<p>Autocommit means each statement is its own commit. The lesson scripts run in that mode. A wrong update becomes final at once. <code>BEGIN</code> stops that final step and leaves room for a rollback. That belongs to the transactions chapter.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE sku (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INT NOT NULL
+);
+INSERT INTO sku VALUES (1, 'Kurta', 500), (2, 'Shirt', 700);
+UPDATE sku SET price = 450 WHERE id = 1;
+DELETE FROM sku WHERE id = 2;
+SELECT id, name, price FROM sku ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|price
+1|Kurta|450</code></pre></figure>
+<blockquote><p>Keep this: INSERT creates a row, SELECT reads, UPDATE changes, DELETE removes a row, and DROP removes the table. Update and delete without WHERE apply to every row.</p></blockquote>
+<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<ol><li>Why is city NULL in <code>INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40)</code>?</li><li>Does <code>price AS rupees</code> change the table column name, or only the result heading?</li><li>After <code>UPDATE dish SET price = 90 WHERE id = 1</code>, what price does Idli keep if it was 40 before?</li><li>If <code>WHERE id = 99</code> matches no row, does the update raise an error or stay quiet?</li><li>After <code>DELETE FROM dish</code> with no <code>WHERE</code>, what is <code>COUNT(*)</code>, and where is the table?</li><li>Why does <code>dish</code> not show in <code>sqlite_master</code> after <code>DROP TABLE</code>? Why does <code>TRUNCATE</code> not run in SQLite?</li></ol>
+<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
+<p>Write <code>SkuStory.java</code>. Write the three states on paper, then let the code print only the final state. Insert: id 1 Kurta 500, id 2 Shirt 700. Update: the price of id 1 becomes 450. Delete: id 2. The output should hold only the remaining row, then a line <code>rows</code> and <code>1</code>. Keep the public class name and the file name the same.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|price
+1|Kurta|450
+rows
+1</code></pre></figure>
+<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="en-q1"><summary>Why write a column list in INSERT when VALUES works without a list?</summary><div class="qa__a prose"><p>Without a list, VALUES demands every column of the table, in that order. If a new column appears in the middle, your old statement puts a value in the wrong cell, or it fails. A list ties each value to a name.</p>
+<p>Leave a nullable column off the list and NULL is stored. Leave off a NOT NULL column and the insert fails. Leaving a column out is safe only when NULL or a default is truly acceptable.</p></div></details>
+<details class="qa" id="en-q2"><summary>The UPDATE ran. Why is the price still the old one?</summary><div class="qa__a prose"><p><code>WHERE</code> may have chosen no row. A wrong id, or a type that does not match, updates zero rows and raises no error. &quot;Statement success&quot; only says the syntax was fine.</p>
+<p>Always run <code>SELECT</code> with that same filter first. The number of rows you see is the number that will be updated. If you expected one row and ten came back, the <code>WHERE</code> is too loose. Do not run the update then.</p></div></details>
+<details class="qa" id="en-q3"><summary>What is the difference between DELETE and DROP?</summary><div class="qa__a prose"><p><code>DELETE</code> removes rows. The table, the columns, and the indexes stay. Even without WHERE, the shape stays and the count becomes zero. <code>DROP TABLE</code> erases the shape from the catalog. The next SELECT on that name fails.</p>
+<p><code>TRUNCATE</code> is the name many server engines use for a fast empty. SQLite does not know that command. There, <code>DELETE FROM table</code> is the same intent. On MySQL, TRUNCATE can also commit. Do not run it unnoticed in the middle of a transaction.</p></div></details>
+<details class="qa" id="en-q4"><summary>SELECT showed price + 10. Why did the table not change?</summary><div class="qa__a prose"><p><code>SELECT</code> reads. An expression is one column of the result. The row on disk stays as it was. Changing it needs <code>UPDATE ... SET</code>, and that statement needs a <code>WHERE</code>.</p>
+<p>That is why a report query is the smaller risk, and an update is the larger one. A report can show a wrong number. An update writes a wrong number. Count the filter before you write.</p></div></details>
+<details class="qa" id="en-q5"><summary>What does a primary key do the second time you use the same id?</summary><div class="qa__a prose"><p>The insert fails. SQLite's message is <code>UNIQUE constraint failed</code>. Two rows cannot share one id. You must supply a new id, or update the old row.</p>
+<p>The application should catch that error. A quiet retry without a new id repeats the same failure. The JDBC chapter shows <code>SQLException</code>. Here it is enough to know the rule lives inside the database, not only inside an if in your code.</p></div></details>
+<details class="qa" id="en-q6"><summary>What is RETURNING for?</summary><div class="qa__a prose"><p>After an insert or an update, the client wants the row that was just written. A second SELECT can race if someone else changes the row in between. <code>RETURNING</code> is the result of that same statement.</p>
+<p>SQLite supports it. Older MySQL did not. When you move from one engine to another, check this clause. The lesson fetched the id and the name of <code>Poha</code> with this clause.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../dbms-basics/"><span>Previous</span><strong>DBMS Basics</strong></a><a class="pager__next" href="../filtering-sorting/"><span>Next</span><strong>Filtering &amp; Sorting</strong></a></nav>
+    </div>
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

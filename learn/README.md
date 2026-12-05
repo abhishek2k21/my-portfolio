@@ -60,14 +60,14 @@ The RSS feed is `blog/feed.xml`.
 
 ## Languages
 
-Written Java Core and DSA chapters have two files and one URL.
+Written Java Core, DSA, and SQL chapters have two files and one URL.
 
 - Hinglish: `learn/content/chapters/<section>/<file>.md` (this is the default)
 - English: the same name with `.en.md` before the extension, for example `01-time-space-complexity.md` and `01-time-space-complexity.en.md`
 
 The page URL does not change. A Hinglish / English switch sits in the header. The choice is saved in `localStorage` under `learn-lang` and defaults to Hinglish.
 
-Copy the Java fences into the English file unchanged, including comments, so the program still compiles and prints the same output. Translate the prose, practice questions, assignment, and Q&A into full English.
+Copy the Java fences into the English file unchanged, including comments, so the program still compiles and prints the same output. Copy SQL fences unchanged too, so the SQLite check still matches. Translate the prose, practice questions, assignment, and Q&A into full English.
 
 Each numbered section (`## 1. ...`) in both files needs two blocks:
 
@@ -95,13 +95,19 @@ Use only these companies: Swiggy, Zomato, Flipkart, Paytm, PhonePe, IRCTC, Ola, 
 
 `node learn/build.mjs` checks that every numbered section has the company box and the visual, and it checks the English file reads as English.
 
-## LinkedIn visuals for later chapters
+## LinkedIn visuals
 
-These files are already in `learn/src/linkedin/` and are published at `learn/assets/linkedin/`. No current chapter is about these topics, so they are waiting for the System Design and SQL chapters:
+These files live in `learn/src/linkedin/` and are published at `learn/assets/linkedin/`.
 
-- `kafka-order-events.png` and `redis-cache-aside.png` for messaging and caching
+SQL chapters use two of them:
+
+- `n-plus-one-indexing.png` in Indexes, Query Optimization, and JDBC
+- `redis-cache-aside.png` in Redis
+
+The rest are still waiting for the System Design chapters:
+
+- `kafka-order-events.png` for messaging
 - `idempotent-payments.png`, `circuit-breaker.png`, `saga-pattern.png`, `saga-demo.mp4`, and `rate-limiting.gif` for microservices and APIs
-- `n-plus-one-indexing.png` for SQL indexing
 
 ## Add a chapter
 
@@ -199,10 +205,12 @@ The line with only `---` splits the question and the answer. The answer is colla
 
 ## Checks
 
-`node learn/build.mjs` fails when a Java Core chapter is missing, when a written chapter skips Introduction / Practice Questions / Assignment / Q&A, or when a Java example does not compile or does not match its output.
+`node learn/build.mjs` fails when a Java Core chapter is missing, when a written chapter skips Introduction / Practice Questions / Assignment / Q&A, when a Java example does not compile or does not match its output, or when a checked SQL script does not match its output.
+
+A `sql` fence followed by an output fence runs on SQLite through `learn/tools/run_sql.py`. Mark a fence `sql illustrative` when it is MySQL, MongoDB shell, or Redis CLI and must not run. JDBC programs that contain `jdbc:h2` compile and run with `learn/tools/h2-2.3.232.jar` on the classpath.
 
 `node learn/build.mjs --draft` allows missing Java Core chapters while you are still writing.
 
-`node learn/build.mjs --no-java` skips `javac`.
+`node learn/build.mjs --no-java` skips `javac` and the SQLite checker.
 
 Java Core chapters are the ones under `learn/content/chapters/java-core/`. Read `basics.md` if you want a full example of the voice and the shape.

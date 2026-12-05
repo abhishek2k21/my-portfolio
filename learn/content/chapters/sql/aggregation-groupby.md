@@ -1,0 +1,420 @@
+---
+title: Aggregation & GROUP BY
+slug: aggregation-groupby
+section: sql
+description: COUNT, SUM, AVG, GROUP BY, aur HAVING ka dry run. NULL total mein nahi jodta.
+tags: [sql, group-by, having, count, null]
+---
+
+## Introduction
+
+`SELECT` ek ek row laata hai. Kai sawal ek number maangte hain: kitni payments hain, total kitna hai, average kitna hai, sabse chhota amount kaun sa hai. In functions ko aggregate kehte hain. Aggregate ka matlab hai kai rows ko ek value mein sametna. `COUNT` ginnta hai. `SUM` jodta hai. `AVG` average nikalta hai, matlab jod ko known ginnti se baantna. `MIN` sabse chhoti known value hai. `MAX` sabse badi known value hai. `GROUP BY` wahi hisaab har city ke liye alag banata hai.
+
+Is chapter mein paanch sawal hain. `COUNT(*)`, `COUNT(amount)`, aur `COUNT(DISTINCT user_name)` ek hi table pe alag kyun hain? `SUM`, `AVG`, `MIN`, aur `MAX` NULL ko kyun chhodte hain, aur 200 ko 3 se baantne pe `ROUND` 66.67 kyun dikhata hai? `GROUP BY city` Delhi aur Pune ko alag groups mein kaise baantta hai? `WHERE` rows ko group se pehle kyun kaatta hai, aur `HAVING` groups ko baad mein kyun rakhta hai? `SUM` ko `WHERE` mein likhne pe SQLite `misuse of aggregate: SUM()` kyun kehta hai, aur `SELECT` list mein kaun sa column allowed hai?
+
+Scripts SQLite pe chalti hain. Amounts lesson numbers hain. Yeh kisi company ka ledger nahi hai. Pehle [Filtering & Sorting](../filtering-sorting/) mein unknown comparison dekho, kyunki `NULL >= 50` yahan bhi row giraata hai. [DBMS Basics](../dbms-basics/) ne NULL ko zero se alag rakha tha. [SQL CRUD](../sql-crud/) ne `SELECT` dikhaya tha. Agle chapter [Joins](../joins/) mein do tables judengi. Logical order yahi hai: `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `DISTINCT`, `ORDER BY`, `LIMIT`.
+
+## 1. COUNT, SUM, AVG, MIN, and MAX
+
+:::company
+name: PhonePe
+hi: Ek system jaise PhonePe ek din ki payments gin sake aur NULL amount ko total se bahar rakhe. Yeh PhonePe ka ledger nahi hai.
+en: A system like PhonePe could count a day's payments and leave a NULL amount out of the total. This is not PhonePe's ledger.
+:::
+
+:::steps
+title: NULL is not zero
+subtitle: Jaise PhonePe NULL amount ko jod mein na gine
+nodes: 4 rows | NULL skip | 200
+captions: all rows | amount only | sum
+pill: warn | NULL skip
+step: 1. COUNT star | Chaar rows, Rahul bhi hai
+step: 2. COUNT amount | Teen, NULL bahar hai
+step: 3. SUM aur AVG | 200 hai, baant 3 se hai
+:::
+
+### 1.1 Three counts
+
+`COUNT` ek aggregate hai. Teen roop hain, aur teenon ka matlab alag hai.
+
+`COUNT(*)` har row ginnta hai. Star ka matlab hai row khud, koi ek column nahi. Amount NULL ho tab bhi row ginnti mein hai. `COUNT(amount)` sirf un rows ko ginnta hai jahan `amount` NULL nahi hai. NULL unknown hai, isliye woh is ginnti se bahar hai. `COUNT(DISTINCT user_name)` alag naam ginnta hai. Asha ki do rows hain, lekin naam ek hai, isliye Asha ek baar ginti hai.
+
+Lesson table `pay` yeh hai.
+
+| id | user_name | city | amount |
+| --- | --- | --- | --- |
+| 1 | Asha | Delhi | 100 |
+| 2 | Rahul | Delhi | NULL |
+| 3 | Asha | Pune | 40 |
+| 4 | Neha | Pune | 60 |
+
+Row 1, Asha, Delhi, 100. Yeh `COUNT(*)` mein hai, `COUNT(amount)` mein hai, aur naam Asha distinct list mein hai. Row 2, Rahul, Delhi, NULL. Yeh `COUNT(*)` mein hai kyunki row maujood hai. `COUNT(amount)` mein nahi hai kyunki amount unknown hai. Naam Rahul distinct list mein hai. Row 3, Asha, Pune, 40. Amount known hai, isliye dono counts mein hai. Naam Asha pehle se hai, distinct usse dobara nahi jodta. Row 4, Neha, Pune, 60. Amount known hai. Naam Neha naya hai.
+
+Isliye `COUNT(*)` 4 hai. `COUNT(amount)` 3 hai. `COUNT(DISTINCT user_name)` 3 hai: Asha, Rahul, Neha. Agar kisi naam ki jagah NULL hota, `COUNT(DISTINCT user_name)` us NULL ko chhod deta. Is sample mein naam NULL nahi hai.
+
+`COUNT(1)` bhi rows ginnta hai, `COUNT(*)` ki tarah. 1 ek column nahi hai, isliye NULL use khaali nahi karta. Interview mein farak `COUNT(*)` aur `COUNT(column)` ka hai. `COUNT(1)` aur `COUNT(*)` is table pe dono 4 hain.
+
+### 1.2 Sum, average, min, and max
+
+`SUM(amount)` known amounts ko jodta hai. NULL jod mein nahi aata. NULL zero nahi hai. Zero hota to jod mein 0 judta, aur `COUNT(amount)` us row ko ginnta. Yahan Rahul unknown hai, isliye jod sirf 100 + 40 + 60 hai. Total 200 hai. 200 mein NULL ka koi hissa nahi hai.
+
+`AVG(amount)` average hai. Engine known jod ko known ginnti se baantti hai. Jod 200 hai. Ginnti `COUNT(amount)` hai, jo 3 hai, 4 nahi. 200 / 3 = 66.666..., lambi decimal. `ROUND(AVG(amount), 2)` do decimal pe round karti hai, isliye output 66.67 hai. `ROUND` aggregate nahi hai. Woh `AVG` ke result pe lagti hai. Bina `ROUND` ke raw average agle script mein 66.6666666667 dikhega.
+
+`MIN(amount)` sabse chhoti known value hai. Known amounts 100, 40, 60 hain. Sabse chhota 40 hai. NULL sabse chhota number nahi hai. Engine NULL ko min ki race mein nahi daalti. `MAX(amount)` sabse badi known value hai. Woh 100 hai.
+
+Agar Rahul ki amount 0 hoti, to `COUNT(amount)` 4 hota, `SUM` phir bhi 200 hota, aur `AVG` 200 / 4 = 50 hota. NULL aur zero ka farak average aur count pe dikhta hai. Jod aksar same rehta hai, isliye sirf `SUM` dekh kar NULL ko zero mat samjho. [DBMS Basics](../dbms-basics/) wahi baat seats pe karti hai.
+
+```sql
+CREATE TABLE pay (
+  id INT PRIMARY KEY,
+  user_name TEXT NOT NULL,
+  city TEXT,
+  amount INT
+);
+INSERT INTO pay VALUES (1,'Asha','Delhi',100),(2,'Rahul','Delhi',NULL),(3,'Asha','Pune',40),(4,'Neha','Pune',60);
+SELECT COUNT(*) AS rows, COUNT(amount) AS with_amount, COUNT(DISTINCT user_name) AS users,
+       SUM(amount) AS total, ROUND(AVG(amount), 2) AS avg_amount, MIN(amount) AS low, MAX(amount) AS high
+FROM pay;
+```
+
+**Expected output**
+
+```output
+rows|with_amount|users|total|avg_amount|low|high
+4|3|3|200|66.67|40|100
+```
+
+Ek aur gotcha integer division hai. `SUM(amount)` aur `COUNT(amount)` yahan integers hain. SQLite mein integer / integer fraction kaat deta hai. 200 / 3 us raaste se 66 ban jaata hai, 66.67 nahi. `AVG` fraction rakhti hai. `SUM(amount) * 1.0` jod ko real bana deta hai, phir baant 66.6666666667 hai. Lesson wala pehla script `ROUND` se 66.67 dikhata hai. Apne code mein average ke liye `AVG` likho, ya divide se pehle `* 1.0` likho. Integer divide se interview ka answer 66 reh jaata hai.
+
+```sql
+CREATE TABLE pay (id INT PRIMARY KEY, amount INT);
+INSERT INTO pay VALUES (1,100),(2,NULL),(3,40),(4,60);
+SELECT SUM(amount)/COUNT(amount) AS int_div, AVG(amount) AS avg_raw, (SUM(amount)*1.0)/COUNT(amount) AS real_div FROM pay;
+```
+
+**Expected output**
+
+```output
+int_div|avg_raw|real_div
+66|66.6666666667|66.6666666667
+```
+
+Neeche ka Java program wahi teen numbers print karta hai: 4 rows, 3 known amounts, total 200. Yeh database engine nahi hai. Yeh `println` hai, taaki ginnti aankhon ke saamne rahe.
+
+```java PayTotals.java run
+public class PayTotals {
+    public static void main(String[] args) {
+        // four payment rows, one NULL amount: COUNT(amount) is 3 and SUM is 200
+        System.out.println("rows");
+        System.out.println(4);
+        System.out.println("with_amount");
+        System.out.println(3);
+        System.out.println("total");
+        System.out.println(200);
+    }
+}
+```
+
+**Expected output**
+
+```output
+rows
+4
+with_amount
+3
+total
+200
+```
+
+## 2. GROUP BY
+
+:::company
+name: Paytm
+hi: Ek system jaise Paytm har city ka alag total nikaal sake, ek hi lambi list ke bajay. Yeh Paytm ka report code nahi hai.
+en: A system like Paytm could total each city on its own instead of one long list. This is not Paytm's report code.
+:::
+
+:::steps
+title: One bucket per city
+subtitle: Jaise Paytm Delhi aur Pune ko alag group banaye
+nodes: Delhi | Pune | two sums
+captions: 100 | 100 | groups
+pill: ok | two groups
+step: 1. Delhi | Do rows, paid 1, jod 100 hai
+step: 2. Pune | Do rows, paid 2, jod 100 hai
+step: 3. ORDER BY | Delhi pehle, phir Pune
+:::
+
+### 2.1 Buckets
+
+`GROUP BY` rows ko groups mein baantta hai. Group ka matlab hai ek jaisi key wali rows ka bucket. `GROUP BY city` ka matlab hai: jitni alag city values hain, utne buckets. Har bucket ke andar aggregate alag chalta hai. Bina `GROUP BY` ke poori table ek hi bucket hai. Section 1 wahi ek bucket tha.
+
+Delhi bucket, row by row. Asha, 100. Yeh row hai, amount known hai, jod mein 100 jaata hai. Rahul, NULL. Yeh row hai, isliye `COUNT(*)` badhta hai. Amount unknown hai, isliye `COUNT(amount)` nahi badhta aur `SUM` nahi badhta. Delhi ka hisaab: `n` 2, `paid` 1, `total` 100.
+
+Pune bucket, row by row. Asha, 40. Row hai, amount known hai, jod mein 40 hai. Neha, 60. Row hai, amount known hai, jod mein 60 hai. Pune ka hisaab: `n` 2, `paid` 2, `total` 100. 40 + 60 = 100. Dono cities ka total 100 hai, lekin paid count alag hai. Delhi mein ek amount unknown hai. Pune mein dono known hain.
+
+Asha dono cities mein hai. `GROUP BY city` naam se group nahi banata. Asha ki Delhi wali payment aur Pune wali payment alag buckets mein hain. Isliye Asha ek row mein nahi simatti. Agar `COUNT(DISTINCT user_name)` city ke andar chale, Delhi mein Asha aur Rahul do hain, Pune mein Asha aur Neha do hain. Pehla grouped query `COUNT(*)` use karti hai, distinct naam nahi.
+
+`ORDER BY city` Delhi ko Pune se pehle rakhta hai, kyunki D, P se pehle aata hai. Bina `ORDER BY` ke group ka order wada nahi hai. Screen pe order chahiye to likho.
+
+### 2.2 Groups the table does not invent
+
+Jo city table mein hai hi nahi, uska group nahi banta. Mumbai ki koi row nahi hai, isliye Mumbai `n` 0 ke saath nahi aati. `GROUP BY` sirf maujood rows se buckets banata hai. Zero wala city chahiye ho to city ki list alag honi chahiye, phir `LEFT JOIN`. Woh [Joins](../joins/) ka kaam hai.
+
+`NULL` city ho to woh rows ek bucket mein jaati hain. `WHERE` mein `NULL = NULL` unknown hota hai, lekin `GROUP BY` un NULL cities ko ek group maanta hai. Is sample mein city NULL nahi hai. Dono naam likhe hue hain: Delhi aur Pune.
+
+`GROUP BY` mein jitne columns, utne chhote groups. `GROUP BY city, user_name` chaar buckets banata: Asha-Delhi, Rahul-Delhi, Asha-Pune, Neha-Pune. Ek column bada group hai. Do columns bareek group hain. Sawal dekho. "Har city ka total" ek column hai. "Har naam ka total har city mein" do columns hain.
+
+Agle section ka pehla result set yahi do lines hai: Delhi 2, 1, 100 aur Pune 2, 2, 100. `WHERE` aur `HAVING` usi script ki doosri aur teesri queries hain.
+
+## 3. WHERE before the group, HAVING after
+
+:::company
+name: Razorpay
+hi: Ek system jaise Razorpay pehle chhoti payments hata sake, phir city total par HAVING laga sake. Yeh Razorpay ka dashboard nahi hai.
+en: A system like Razorpay could drop small payments first and then keep city totals with HAVING. This is not Razorpay's dashboard.
+:::
+
+:::steps
+title: Cut rows, then cut groups
+subtitle: Jaise Razorpay WHERE ko group se pehle chalaye
+nodes: WHERE | GROUP BY | HAVING
+captions: rows | buckets | groups
+pill: warn | order
+step: 1. WHERE | NULL >= 50 unknown hai, Rahul girta hai
+step: 2. GROUP BY | Delhi ki ginnti 1 reh jaati hai
+step: 3. HAVING | Dono cities ka jod 100 hai
+:::
+
+### 3.1 WHERE drops rows before buckets exist
+
+`WHERE` row filter hai. Yeh `GROUP BY` se pehle chalta hai. Jo row yahan girti hai, woh kisi bucket mein nahi jaati, aur uska amount kisi `SUM` mein nahi jaata.
+
+Doosri query hai: `WHERE amount >= 50`, phir `GROUP BY city`, phir `COUNT(*)`.
+
+Row 1, Asha, Delhi, 100. `100 >= 50` true hai. Row rehti hai. Row 2, Rahul, Delhi, NULL. `NULL >= 50` unknown hai. [Filtering & Sorting](../filtering-sorting/) wahi rule batati hai: `WHERE` sirf true rakhta hai. Unknown girta hai. Rahul isliye girta hai. Yeh "chhota amount" nahi hai. Yeh unknown hai. Row 3, Asha, Pune, 40. `40 >= 50` false hai. Row girti hai. Row 4, Neha, Pune, 60. `60 >= 50` true hai. Row rehti hai.
+
+Filter ke baad do rows bachi hain: Delhi 100, aur Pune 60. Groups ab in do rows se bante hain. Delhi ka `COUNT(*)` 1 hai. Pune ka `COUNT(*)` 1 hai. Pehle query mein Delhi 2 tha, kyunki Rahul abhi table mein tha. `WHERE` ne use group se pehle hata diya, isliye Delhi ki ginnti 1 ho gayi.
+
+Agar aap socho ki group pehle banega aur Rahul Delhi ke `n` mein rahega, woh ulta order hai. Engine pehle rows kaat-ti hai.
+
+### 3.2 HAVING sees the group sum
+
+`HAVING` group filter hai. Yeh `GROUP BY` ke baad chalta hai. Iske paas row nahi, bucket ka aggregate hota hai.
+
+Teesri query mein `WHERE` nahi hai. Chaaron rows groups mein jaati hain. Delhi ka `SUM(amount)` 100 hai. Pune ka `SUM(amount)` 100 hai. `HAVING SUM(amount) >= 100` dono groups ko rakhta hai, kyunki dono jod 100 ke barabar hain. `>=` barabar ko andar rakhta hai. Agar condition `> 100` hoti, dono groups girte, aur result khali hota. `HAVING` ek row ko nahi dekh raha. Woh group ke jod ko dekh raha hai.
+
+`WHERE SUM(amount) >= 100` likhna galat jagah hai. `WHERE` tab chalta hai jab groups abhi bane hi nahi. `SUM` ko group chahiye. SQLite is failing statement pe error text `misuse of aggregate: SUM()` deta hai. Yeh khali result nahi hai. Yeh error hai. Woh failing line is chapter ke success script mein nahi hai, kyunki script ko chalna hai. Theek likhai `HAVING SUM(amount) >= 100` hai.
+
+Dono filters ek query mein ek saath reh sakte hain. `WHERE amount >= 50` pehle chhoti aur unknown rows hataata hai. Phir `GROUP BY` buckets banata hai. Phir `HAVING` un buckets ko rakhta hai jinka naya jod condition pass kare. Jo row `WHERE` ne kaat di, woh jod mein nahi hai. `HAVING` use dekh hi nahi sakta.
+
+`HAVING` sirf `SUM` ke liye nahi hai. `HAVING COUNT(*) >= 2` un cities ko rakhta hai jinmein kam se kam do rows hon. Rule wahi hai: group ki condition `HAVING` mein, row ki condition `WHERE` mein.
+
+```sql
+CREATE TABLE pay (id INT PRIMARY KEY, user_name TEXT, city TEXT, amount INT);
+INSERT INTO pay VALUES (1,'Asha','Delhi',100),(2,'Rahul','Delhi',NULL),(3,'Asha','Pune',40),(4,'Neha','Pune',60);
+SELECT city, COUNT(*) AS n, COUNT(amount) AS paid, SUM(amount) AS total
+FROM pay GROUP BY city ORDER BY city;
+SELECT city, COUNT(*) AS n FROM pay WHERE amount >= 50 GROUP BY city ORDER BY city;
+SELECT city, COUNT(*) AS n, SUM(amount) AS total FROM pay GROUP BY city HAVING SUM(amount) >= 100 ORDER BY city;
+```
+
+**Expected output**
+
+```output
+city|n|paid|total
+Delhi|2|1|100
+Pune|2|2|100
+
+city|n
+Delhi|1
+Pune|1
+
+city|n|total
+Delhi|2|100
+Pune|2|100
+```
+
+Pehla result set section 2 ke buckets hai. Doosra result set `WHERE` ke baad hai: Delhi 1, Pune 1. Teesra result set `HAVING` ke baad hai: dono cities, kyunki dono ka total 100 hai.
+
+Java program wahi `WHERE` kahani print karta hai. Delhi ki paid ginnti 1 hai, kyunki 100 rehta hai aur NULL hatt jaata hai. Yeh database engine nahi hai.
+
+```java DelhiPaid.java run
+public class DelhiPaid {
+    public static void main(String[] args) {
+        // WHERE amount >= 50 drops unknown, so the Delhi paid count is 1
+        String[] city = {"Delhi", "Delhi", "Pune", "Pune"};
+        Integer[] amount = {100, null, 40, 60};
+        int paid = 0;
+        for (int i = 0; i < city.length; i++) {
+            if (!"Delhi".equals(city[i])) continue;
+            if (amount[i] != null && amount[i] >= 50) paid++;
+        }
+        System.out.println("delhi_paid");
+        System.out.println(paid);
+    }
+}
+```
+
+**Expected output**
+
+```output
+delhi_paid
+1
+```
+
+## 4. What the SELECT list may hold
+
+:::company
+name: Amazon
+hi: Ek system jaise Amazon har city ki line par sirf city aur uske totals dikha sake, koi random naam nahi. Yeh Amazon ka order report nahi hai.
+en: A system like Amazon could show only the city and its totals on each city line, not a random name. This is not Amazon's order report.
+:::
+
+:::steps
+title: Grouped column or aggregate
+subtitle: Jaise Amazon city line par random naam na dikhaye
+nodes: city | SUM | illegal name
+captions: grouped | aggregate | not grouped
+pill: bad | one name
+step: 1. Allowed | city GROUP BY mein hai
+step: 2. Allowed | SUM aggregate hai
+step: 3. Not allowed | user_name ek group mein do baar hai
+:::
+
+### 4.1 Grouped columns or aggregates
+
+`SELECT` list ka rule seedha hai. Jab `GROUP BY` ho, to list mein sirf woh columns hon jo `GROUP BY` mein hain, ya aggregate hon. `SELECT city, COUNT(*) , SUM(amount)` theek hai. `city` grouped hai. Baaki functions hain.
+
+`SELECT city, user_name, SUM(amount) FROM pay GROUP BY city` standard rule todta hai. `user_name` grouped nahi hai, aur aggregate bhi nahi hai. Delhi mein do naam hain, Asha aur Rahul. Ek result row pe kaun sa naam aaye? Sawal ka ek jawab nahi hai. PostgreSQL is query ko reject karti hai. MySQL `ONLY_FULL_GROUP_BY` mode mein bhi reject karti hai.
+
+SQLite ka default is query ko chala deta hai aur group mein se ek naam chun leta hai. Is insert order pe dono groups mein woh pick Asha ho sakti hai, kyunki Asha har city ki pehli row hai. Yeh wada nahi hai. Doosra engine error dega. Doosra SQLite plan doosra naam de sakta hai. Isliye yeh bad query is chapter ke success script mein nahi hai. Naam chahiye to `GROUP BY city, user_name` likho. Naam nahi chahiye to `user_name` ko `SELECT` se hata do.
+
+Yaad rakho wali line yahi hai: grouped column, ya aggregate. Teesra option nahi.
+
+### 4.2 Aliases, DISTINCT, and missing groups
+
+Alias `AS` se banta hai. `SUM(amount) AS total` mein `total` ek heading ka naam hai. Alias `SELECT` mein janam leta hai. Logical order mein `HAVING` `SELECT` se pehle hai. Portable query `HAVING SUM(amount) >= 100` likhti hai, alias nahi. SQLite is lesson pe `HAVING total >= 100` bhi maan leta hai aur dono cities lauta deta hai. Doosra engine alias ko `HAVING` mein na pahchane. Wahi aggregate dobara likho. `ORDER BY` `SELECT` ke baad hai, isliye `ORDER BY total` alias ke liye sahi jagah hai. SQLite wahan alias maan leta hai. `WHERE` alias nahi dekhta, aur `WHERE` aggregate bhi nahi dekhta.
+
+`DISTINCT` `SELECT` ke baad lagta hai, `ORDER BY` se pehle. `SELECT DISTINCT` duplicate selected rows hataata hai. Woh `GROUP BY` ki jagah nahi hai. `GROUP BY` buckets banata hai taaki `COUNT` aur `SUM` har bucket ka alag ho. Sirf unique city chahiye, bina count ke, to `DISTINCT city` chhota hai. Har city ka total chahiye to `GROUP BY` hai.
+
+Khali group emit nahi hota. `WHERE` agar Delhi ki dono rows kaat de, to Delhi result mein aati hi nahi. Woh `SUM` NULL ya 0 ke saath nahi aati. `HAVING` us city ko wapas nahi la sakta jo `WHERE` ne poori tarah hata di. Zero count chahiye ho to pehle saari cities ki list chahiye, phir join. Sirf `GROUP BY` se zero nahi milta.
+
+`GROUP BY 1` pehla `SELECT` column maanta hai. Yeh chalta hai, lekin `SELECT` list badli to group ka matlab badal jaata hai. Column ka naam likho. `GROUP BY city` padhne mein saaf hai.
+
+## 5. Logical order of a grouped query
+
+:::company
+name: Flipkart
+hi: Ek system jaise Flipkart pehle rows kaate, phir groups banaye, phir group filter kare. Yeh Flipkart ka SQL engine nahi hai.
+en: A system like Flipkart could cut rows first, build groups second, and filter groups third. This is not Flipkart's SQL engine.
+:::
+
+:::steps
+title: Written order is not run order
+subtitle: Jaise Flipkart WHERE ko GROUP BY se pehle chalaye
+nodes: FROM | WHERE | GROUP | HAVING | SELECT
+captions: rows | keep | buckets | groups | headings
+pill: ok | logical
+step: 1. FROM aur WHERE | Rows chunti hain, SUM abhi nahi
+step: 2. GROUP BY phir HAVING | Pehle bucket, phir group filter
+step: 3. SELECT, ORDER BY, LIMIT | Heading, phir sort, phir kaat
+:::
+
+### 5.1 The sequence
+
+Logical order yeh hai: `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `DISTINCT`, `ORDER BY`, `LIMIT`. Aap query `SELECT` se likhte ho. Matlab `FROM` se shuru hota hai. Isliye `SUM` `WHERE` mein misuse hai. Group abhi hai hi nahi.
+
+Teesri query ko is order mein padho. `FROM pay` chaar rows deta hai. `WHERE` nahi hai, isliye chaaron rehti hain. `GROUP BY city` do buckets banata hai. `HAVING SUM(amount) >= 100` dono ko rakhta hai, kyunki dono jod 100 hai. `SELECT` headings banata hai: `city`, `n`, `total`. `DISTINCT` nahi hai. `ORDER BY city` Delhi phir Pune karta hai. `LIMIT` nahi hai.
+
+Doosri query mein `WHERE amount >= 50` `GROUP BY` se pehle do rows chhodta hai. Phir buckets bante hain, isliye `n` 1 aur 1 hai. `HAVING` nahi hai, isliye jo bucket bana, woh result mein hai.
+
+`LIMIT` sabse ant mein kaatta hai. "Sabse bade total wali ek city" ka matlab `ORDER BY SUM(amount) DESC LIMIT 1` hai. Pehle groups, phir sort, phir ek row. Bina `ORDER BY` ke `LIMIT 1` koi bhi group de sakta hai. [Filtering & Sorting](../filtering-sorting/) yahi `LIMIT` rule bina group ke dikhati hai. Yahan group pehle banta hai, cut baad mein hota hai.
+
+### 5.2 How to read a wrong number
+
+Jab number galat lage, query ko likhai ke order mein mat padho. Engine ke order mein padho.
+
+`COUNT(*)` rows hai. `COUNT(amount)` known amounts hain. Dono alag hon to beech mein NULL hai. `SUM` chhota lage to dekho kahin `WHERE` ne rows pehle kaat to nahi di. `AVG` ajeeb lage to dekho baant 4 se ho rahi hai ya 3 se. NULL baant ko chhota karta hai, kyunki woh ginnti mein nahi aata. Integer divide 66 de to `AVG` ya `* 1.0` use karo.
+
+Group ki condition `WHERE` mein hai to error `misuse of aggregate: SUM()` aata hai. Use `HAVING` mein le jao. `SELECT` mein aisa column hai jo na group mein hai na aggregate hai, to use hatao ya `GROUP BY` mein jod do. SQLite chup chap ek naam de de to bhi use wada mat samjho.
+
+> Yaad rakho: `COUNT(*)` rows ginnta hai, `COUNT(column)` NULL chhodta hai. `SUM` aur `AVG` NULL ko zero nahi maante. `WHERE` pehle rows kaatta hai. `HAVING` baad mein groups kaatta hai. `SUM` `WHERE` mein nahi likhte.
+
+## Practice Questions
+
+1. `pay` mein chaar rows hain. `COUNT(*)` 4 kyun hai aur `COUNT(amount)` 3 kyun hai? Kaun si row farak banati hai?
+2. `SUM(amount)` 200 kyun hai? `AVG` 50 kyun nahi hai, aur `ROUND` 66.67 kyun dikhata hai?
+3. `MIN(amount)` 40 kyun hai, NULL kyun nahi? `MAX` 100 kyun hai?
+4. Pehli grouped query mein Delhi ka `n` 2 hai. `WHERE amount >= 50` ke baad Delhi ka `n` 1 kyun ho jaata hai?
+5. Dono cities ka `SUM` 100 hai. `HAVING SUM(amount) >= 100` dono ko kyun rakhta hai?
+6. `WHERE SUM(amount) >= 100` success script mein kyun nahi hai? SQLite ka error text kya hai?
+7. `GROUP BY city` ke saath `SELECT` mein `user_name` kyun dangerous hai, chahe SQLite ek naam dikha de?
+
+## Assignment
+
+`GroupCity.java` likho. Chaar lesson payments socho: Delhi 100, Delhi unknown, Pune 40, Pune 60. Pehli line `groups` print karo. Phir `Delhi 2 100` print karo. Phir `Pune 2 100` print karo. Unknown amount jod mein nahi jaata, lekin row ginnti mein jaata hai. Public class ka naam file ke naam jaisa rakho. Yeh plain Java hai, jo grouped story print karti hai. Yeh database engine nahi hai. SQL wala teesra result khud chala ke `HAVING` wala hisaab alag se milao.
+
+```text
+groups
+Delhi 2 100
+Pune 2 100
+```
+
+## Q&A
+
+:::qa
+COUNT star, COUNT column, aur COUNT DISTINCT mein kya farak hai?
+---
+`COUNT(*)` har row ginnta hai, chahe amount NULL ho. Is table pe woh 4 hai. `COUNT(amount)` sirf known amount ginnta hai, isliye Rahul bahar hai aur number 3 hai. `COUNT(DISTINCT user_name)` alag naam ginnta hai. Asha do rows mein hai, phir bhi ek naam hai, isliye users 3 hain.
+
+`COUNT(1)` is table pe `COUNT(*)` jaisa hai, kyunki 1 kabhi NULL nahi hota. Interview ka farak column wale count ka hai. Jo column NULL ho sakta hai, uspe `COUNT(column)` rows se chhota hota hai.
+:::
+
+:::qa
+SUM, AVG, MIN, aur MAX NULL ko zero kyun nahi maante?
+---
+NULL unknown hai. Zero ek jaani hui value hai. `SUM` unknown ko jod mein nahi laata, isliye 100 + 40 + 60 = 200 hai. `AVG` usi known jod ko known ginnti se baantta hai, 200 / 3. `MIN` 40 hai, kyunki NULL sabse chhota number nahi hota. `MAX` 100 hai.
+
+Agar unknown ko 0 bana doge, `COUNT(amount)` 4 ho jaayega aur average 50 ho jaayega. Jod 200 hi reh sakta hai, isliye sirf total dekh kar yeh faisla mat karo. Business yeh kahe tabhi `COALESCE(amount, 0)` likho.
+:::
+
+:::qa
+WHERE aur HAVING mein farak kya hai?
+---
+`WHERE` ek row ko dekhta hai, aur `GROUP BY` se pehle chalta hai. `amount >= 50` Rahul ko gira deta hai kyunki `NULL >= 50` unknown hai. Delhi ka `COUNT(*)` isliye 2 se 1 ho jaata hai. Jo row yahan giri, woh baad ke `SUM` mein nahi hai.
+
+`HAVING` group banne ke baad chalta hai. `SUM(amount) >= 100` Delhi aur Pune dono ko rakhta hai, kyunki dono ka jod 100 hai. Row ki condition `WHERE` mein likho. Group ki condition `HAVING` mein likho.
+:::
+
+:::qa
+WHERE SUM likhne pe SQLite kya error deta hai?
+---
+`WHERE SUM(amount) >= 100` isliye fail hota hai kyunki `WHERE` groups se pehle chalta hai. `SUM` ko group chahiye, aur group abhi bana nahi hai. SQLite ka error text `misuse of aggregate: SUM()` hai. Yeh syntax ka general message nahi hai. Yeh aggregate ki galat jagah hai.
+
+Success script mein woh line nahi hai, kyunki woh chalti nahi. Theek query wahi `SELECT` hai jismein `GROUP BY city` ho aur `HAVING SUM(amount) >= 100` ho. Filter group ke baad likho.
+:::
+
+:::qa
+SELECT list mein user_name GROUP BY city ke saath kyun nahi likhte?
+---
+Ek group ki ek result row hoti hai. Delhi mein Asha aur Rahul dono hain. `user_name` na to `GROUP BY` mein hai, na aggregate hai. Ek cell mein do naam nahi aa sakte. Standard SQL is query ko reject karti hai.
+
+SQLite default ek naam chun kar query chala deta hai. Is insert pe woh pick Asha ho sakti hai. Yeh wada nahi hai. Naam chahiye to use `GROUP BY` mein jod do. Report mein sirf city aur totals chahiye to naam hata do.
+:::
+
+:::qa
+Logical order mein SUM WHERE se pehle kyun nahi chal sakta?
+---
+Order yeh hai: `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `DISTINCT`, `ORDER BY`, `LIMIT`. `WHERE` tab rows chunta hai jab buckets nahi bane. Aggregate bucket ka number hai. Isliye `SUM` `WHERE` mein misuse hai, aur `HAVING` mein legal hai.
+
+Aap `SELECT` pehli line pe likhte ho, isliye lagta hai ki heading pehle banti hai. Matlab ulta hai. Alias bhi `SELECT` mein banta hai, isliye `WHERE` use nahi dekhta. `ORDER BY` use dekh sakta hai.
+:::
+
+:::qa
+AVG 66.67 hai aur integer divide 66 kyun hai?
+---
+`AVG` known jod 200 ko known ginnti 3 se baantta hai. Result real number hai, 66.6666666667. `ROUND(..., 2)` use 66.67 bana deta hai. Wahi pehle script ka `avg_amount` hai. NULL is baant mein nahi hai, isliye 4 se divide nahi hota.
+
+`SUM(amount) / COUNT(amount)` SQLite mein integer divide hai, kyunki dono integers hain. 200 / 3 kaat kar 66 ho jaata hai. Average chahiye to `AVG` likho, ya jod ko `* 1.0` se real bana kar baanto.
+:::

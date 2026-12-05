@@ -1,0 +1,462 @@
+---
+title: SQL CRUD
+slug: sql-crud
+section: sql
+description: A row-by-row dry run of CREATE, INSERT, SELECT, UPDATE, DELETE, and DROP.
+tags: [sql, crud, insert, update, delete]
+---
+
+## Introduction
+
+CRUD is four jobs: Create, Read, Update, and Delete. In SQL those jobs are `INSERT`, `SELECT`, `UPDATE`, and `DELETE`. `CREATE TABLE` builds the shape of the table, and that statement is DDL. Rows change through DML. The database in this chapter is small: three dishes, so each row is easy to see.
+
+Five questions follow. What happens to a column list, and to a value you leave out of an insert? What does a `SELECT` alias change? Why does `UPDATE` without `WHERE` write every row? Which of `DELETE` and `DROP` leaves the table alive? Why is `TRUNCATE` missing in SQLite?
+
+The scripts run on SQLite. The output boxes are what the build matches. `Dosa` at 80 rupees is a lesson price, not a menu from an app. Read [DBMS Basics](../dbms-basics/) first if NULL and schema are still new. Filters open in the next chapter, [Filtering & Sorting](../filtering-sorting/).
+
+## 1. CREATE and INSERT
+
+:::company
+name: Swiggy
+hi: Ek system jaise Swiggy ek nayi dish ko ek INSERT se menu table mein daal sakta hai. Yeh Swiggy ka menu table nahi hai.
+en: A system like Swiggy could add a new dish with one INSERT into a menu table. This is not Swiggy's menu table.
+:::
+
+:::steps
+title: A row is born
+subtitle: Like Swiggy writing one dish row into the menu
+nodes: CREATE | INSERT | Row
+captions: shape | values | stored
+pill: ok | 3 rows
+step: 1. Shape | id, name, price, city
+step: 2. Values | Dosa, Idli, Chai
+step: 3. Missing city | Idli's city is NULL
+:::
+
+### 1.1 Shape first
+
+`CREATE TABLE` writes the columns, the types, and the rules. `id INT PRIMARY KEY` makes each id distinct and required. `name TEXT NOT NULL` blocks an empty name. `price INT NOT NULL` requires a price. `city TEXT` leaves city optional, so NULL is allowed.
+
+A string literal uses single quotes: `'Dosa'`. A number does not: `80`. If you write `'80'`, that value is text. A comparison may still succeed, and later an index or a sum starts to break. A comment with `--` runs to the end of the line. The runner does not treat a comment as a query.
+
+Insert the same `id` a second time and the engine says `UNIQUE constraint failed`. That script is not in a success box here, because it stops on the error. The right reaction is to give a new id, or to `UPDATE` the old row.
+
+### 1.2 Column list, full row, and RETURNING
+
+A column list lets you choose the order yourself, and a nullable column you skip becomes NULL. `INSERT INTO dish (id, name, price)` does not send city, so Idli's city is NULL. `INSERT INTO dish VALUES (...)` demands every column, in the table's order. One column too few, one too many, or the wrong order puts a value in the wrong cell. The list is longer, and it is safer.
+
+`RETURNING` gives back the row that was inserted. It works from SQLite 3.35 onward. Older MySQL versions do not have it. It helps when the client needs a new id and the database creates that id. In this lesson the id is supplied by the lesson, and `RETURNING` is still here so you can see the result attached to the insert.
+
+```sql
+CREATE TABLE dish (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INT NOT NULL,
+  city TEXT
+);
+INSERT INTO dish (id, name, price, city) VALUES (1, 'Dosa', 80, 'Delhi');
+INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40);
+INSERT INTO dish VALUES (3, 'Chai', 20, 'Pune');
+SELECT id, name, price, city FROM dish ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|name|price|city
+1|Dosa|80|Delhi
+2|Idli|40|NULL
+3|Chai|20|Pune
+```
+
+Dry run. After the first insert the table holds only Dosa, with city Delhi. The second insert adds Idli with no city. The cell is NULL, not an empty string. The third insert supplies all four values in VALUES order: id 3, name Chai, price 20, city Pune. `ORDER BY id` fixes the order as 1, 2, 3.
+
+```sql
+CREATE TABLE dish (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INT NOT NULL
+);
+INSERT INTO dish (id, name, price) VALUES (4, 'Poha', 30) RETURNING id, name;
+```
+
+**Expected output**
+
+```output
+id|name
+4|Poha
+```
+
+Several rows can also go in one statement: `VALUES (1, 'Dosa', 80), (2, 'Idli', 40)`. One statement is one round trip. The JDBC chapter will show a batch, which sends several statements together. SQL alone is enough here.
+
+```java MenuInsert.java run
+public class MenuInsert {
+    public static void main(String[] args) {
+        // Java picture of the three inserted rows, including the NULL city
+        System.out.println("id|name|price|city");
+        System.out.println("1|Dosa|80|Delhi");
+        System.out.println("2|Idli|40|NULL");
+        System.out.println("3|Chai|20|Pune");
+    }
+}
+```
+
+**Expected output**
+
+```output
+id|name|price|city
+1|Dosa|80|Delhi
+2|Idli|40|NULL
+3|Chai|20|Pune
+```
+
+## 2. SELECT and aliases
+
+:::company
+name: Zomato
+hi: Ek system jaise Zomato price ko rupees naam se dikha sakta hai, table ka column badle bina. Yeh Zomato ka menu API nahi hai.
+en: A system like Zomato could show price under the name rupees without changing the table column. This is not Zomato's menu API.
+:::
+
+:::steps
+title: Rename the heading
+subtitle: Like Zomato showing price under a rupees heading
+nodes: price | AS | rupees
+captions: column | alias | heading
+pill: ok | same 80
+step: 1. Column | The value of price is 80
+step: 2. AS | The heading becomes rupees
+step: 3. Table | On disk the column is still price
+:::
+
+### 2.1 A list, not a star
+
+`SELECT name, price` brings only those two columns. `SELECT *` brings every column. A star is fine for looking around in a lesson. In a service, write the names, so a new column does not shift your column numbers. `WHERE id = 1` keeps only one row. The next chapter goes deeper on `WHERE`. An equality test is enough here.
+
+`AS` changes the heading, not the data. The value of `price AS rupees` is still 80. The table column is still called `price`. The next query does not recognize `rupees` until you write the alias again. An alias is a name on the result, not a name in the schema.
+
+### 2.2 Expression in the list
+
+`SELECT price, price + 10 AS with_tip` does the arithmetic in the result and leaves the table alone. Update is a separate statement. People mix the two and think SELECT changed the price. The price did not change. The second heading in the result is new. The old price is still on disk.
+
+`ORDER BY` in this chapter sorts by id so the boxes stay stable. Without `ORDER BY`, the same rows can come back in the opposite order. Do not pin a test on that order.
+
+```sql
+CREATE TABLE dish (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INT NOT NULL,
+  city TEXT
+);
+INSERT INTO dish (id, name, price, city) VALUES (1, 'Dosa', 80, 'Delhi');
+SELECT name AS dish_name, price AS rupees, price + 10 AS with_tip
+FROM dish
+WHERE id = 1;
+```
+
+**Expected output**
+
+```output
+dish_name|rupees|with_tip
+Dosa|80|90
+```
+
+`with_tip` is 90 because the result added 10. After the `SELECT`, the price in the table is still 80. The next section changes it, with `UPDATE`.
+
+## 3. UPDATE and the missing WHERE
+
+:::company
+name: PhonePe
+hi: Ek system jaise PhonePe ek payment ki amount sirf uski id pe badle, saari rows pe nahi. Yeh PhonePe ka ledger nahi hai.
+en: A system like PhonePe could change one payment amount by its id, not every row. This is not PhonePe's ledger.
+:::
+
+:::steps
+title: One row, or every row
+subtitle: Like PhonePe changing the amount of only one payment id
+nodes: WHERE id=1 | price 90 | other rows
+captions: filter | new value | untouched
+pill: warn | no WHERE
+step: 1. With WHERE | Only id 1 has price 90
+step: 2. No match | id 99 changes nothing
+step: 3. No WHERE | Every price becomes 10
+:::
+
+### 3.1 A precise update
+
+`UPDATE dish SET price = 90 WHERE id = 1` touches only id 1. `SET` is the new value. `WHERE` chooses the rows. `AND` does not sit between them. This is an assignment, not a comparison. `SET price = 90` means "make it 90", not "check that it is 90".
+
+If `WHERE` matches no row, the statement quietly changes 0 rows. There is no error. After an update aimed at id 99, the price of id 1 is still 80. "The query ran" does not mean "the change you pictured happened". Read the later state with `SELECT`.
+
+```sql
+CREATE TABLE dish (id INT PRIMARY KEY, name TEXT NOT NULL, price INT NOT NULL);
+INSERT INTO dish VALUES (1, 'Dosa', 80), (2, 'Idli', 40), (3, 'Chai', 20);
+UPDATE dish SET price = 90 WHERE id = 1;
+SELECT id, price FROM dish ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|price
+1|90
+2|40
+3|20
+```
+
+Earlier state: 80, 40, 20. Later state: 90, 40, 20. Only the first row changed. Idli and Chai are the same.
+
+```sql
+CREATE TABLE dish (id INT PRIMARY KEY, price INT NOT NULL);
+INSERT INTO dish VALUES (1, 80);
+UPDATE dish SET price = 1 WHERE id = 99;
+SELECT id, price FROM dish ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|price
+1|80
+```
+
+### 3.2 The disaster
+
+Leave out `WHERE` and `SET` applies to every row. Both dishes become price 10, even though they were 80 and 40. The engine does not treat that as a mistake. You asked it to set every price to 10. In production that one statement makes the whole menu cheap.
+
+Ways to stay safe: first run `SELECT` with the same `WHERE` and count the rows. Then write the `UPDATE`. Run it in a transaction and commit after you have checked with `SELECT`. The transactions chapter shows `ROLLBACK`. Here the disaster is on sample data on purpose, so the danger is plain to see.
+
+```sql
+CREATE TABLE dish (id INT PRIMARY KEY, name TEXT NOT NULL, price INT NOT NULL);
+INSERT INTO dish VALUES (1, 'Dosa', 80), (2, 'Idli', 40);
+UPDATE dish SET price = 10;
+SELECT id, price FROM dish ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|price
+1|10
+2|10
+```
+
+> Keep this: `UPDATE` without `WHERE` is the whole table. First count that same filter with `SELECT`.
+
+## 4. DELETE, DROP, and TRUNCATE
+
+:::company
+name: Zomato
+hi: Ek system jaise Zomato ek band dish ki row hata sakta hai aur menu table ko zinda rakh sakta hai. Yeh Zomato ka delete button nahi hai.
+en: A system like Zomato could remove one closed dish and leave the menu table in place. This is not Zomato's delete button.
+:::
+
+:::steps
+title: Row gone, shape stays
+subtitle: Like Zomato removing one dish and keeping the menu table
+nodes: DELETE | empty | DROP
+captions: one row | zero rows | no table
+pill: bad | shape gone
+step: 1. DELETE WHERE | Only id 3 goes
+step: 2. DELETE all | Rows 0, the table stays
+step: 3. DROP | No table remains in the catalog
+:::
+
+### 4.1 Delete is a row filter
+
+`DELETE FROM dish WHERE id = 3` removes only Chai. Dosa and Idli stay. `DELETE` has no column list. The whole row goes. Clearing one column is `UPDATE ... SET city = NULL`, which is a different statement from delete.
+
+`DELETE FROM dish` without `WHERE` removes every row. `COUNT(*)` is 0. The table is still there. You can insert a new row. That is "empty the table, keep the shape".
+
+```sql
+CREATE TABLE dish (id INT PRIMARY KEY, name TEXT NOT NULL, price INT NOT NULL);
+INSERT INTO dish VALUES (1, 'Dosa', 80), (2, 'Idli', 40), (3, 'Chai', 20);
+DELETE FROM dish WHERE id = 3;
+SELECT id, name FROM dish ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|name
+1|Dosa
+2|Idli
+```
+
+```sql
+CREATE TABLE dish (id INT PRIMARY KEY, name TEXT);
+INSERT INTO dish VALUES (1, 'Dosa'), (2, 'Idli');
+DELETE FROM dish;
+SELECT COUNT(*) AS n FROM dish;
+```
+
+**Expected output**
+
+```output
+n
+0
+```
+
+### 4.2 DROP and the word TRUNCATE
+
+`DROP TABLE dish` removes the shape from the catalog. After that, `SELECT` on that table fails. The script below does not fail, because it asks `sqlite_master` whether the name `dish` is still there. The result has a header and no data line. The table is gone.
+
+`TRUNCATE TABLE` exists in MySQL and PostgreSQL. SQLite has no such command, so this page does not run it just to show an error. The idea is to empty the table and keep the shape, and on many engines it is faster than `DELETE` because it writes less row-by-row undo. In MySQL, `TRUNCATE` often commits implicitly, so an open transaction can end right there. In PostgreSQL, `TRUNCATE` can sit inside a transaction. Whether an identity column resets depends on the engine. On SQLite the same intent is `DELETE FROM dish`, with no promise that a counter resets.
+
+```sql
+CREATE TABLE dish (id INT PRIMARY KEY, name TEXT);
+INSERT INTO dish VALUES (1, 'Dosa');
+DROP TABLE dish;
+SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'dish';
+```
+
+**Expected output**
+
+```output
+name
+```
+
+```java DeleteOne.java run
+public class DeleteOne {
+    public static void main(String[] args) {
+        // after DELETE WHERE id = 3, Dosa and Idli remain
+        System.out.println("id|name");
+        System.out.println("1|Dosa");
+        System.out.println("2|Idli");
+        System.out.println("left");
+        System.out.println(2);
+    }
+}
+```
+
+**Expected output**
+
+```output
+id|name
+1|Dosa
+2|Idli
+left
+2
+```
+
+## 5. A full CRUD story
+
+:::company
+name: Myntra
+hi: Ek system jaise Myntra ek sku banaye, price badle, aur band size ki row hataye. Yeh Myntra ka catalog nahi hai.
+en: A system like Myntra could create a sku, change its price, and remove a closed size. This is not Myntra's catalog.
+:::
+
+:::steps
+title: One sku, three verbs
+subtitle: Like Myntra writing a sku, changing the price, then removing it
+nodes: INSERT 500 | UPDATE 450 | DELETE
+captions: created | priced | gone
+pill: ok | final one row
+step: 1. Insert | Kurta starts at 500
+step: 2. Update | Id 1 is now 450
+step: 3. Delete | Id 2 is gone, id 1 remains
+:::
+
+### 5.1 Before and after on paper
+
+The table starts empty. After the insert there are two rows: Kurta at 500 and Shirt at 700. The update sets id 1 to 450. Shirt stays at 700. The delete removes id 2. The final table holds only Kurta at 450. Write the whole table after each verb. The output shows only the end. The middle states are yours to track, so you do not memorize only the last line.
+
+`id` is the primary key, so the update and the delete pick by that key. Updating by name is dangerous when two rows share a name. Both rows would change. Picking by the key promises one row, as long as the key is truly unique.
+
+### 5.2 What this chapter did not do
+
+Here `WHERE` is only `=`. `AND`, `LIKE`, and `IS NULL` are in the next chapter. `JOIN` connects two tables later. One `UPDATE` does not join two tables directly in SQLite the way some engines offer `UPDATE ... FROM`. When two tables must change, first pull the ids with a select, then update, and keep the work in a transaction.
+
+Autocommit means each statement is its own commit. The lesson scripts run in that mode. A wrong update becomes final at once. `BEGIN` stops that final step and leaves room for a rollback. That belongs to the transactions chapter.
+
+```sql
+CREATE TABLE sku (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INT NOT NULL
+);
+INSERT INTO sku VALUES (1, 'Kurta', 500), (2, 'Shirt', 700);
+UPDATE sku SET price = 450 WHERE id = 1;
+DELETE FROM sku WHERE id = 2;
+SELECT id, name, price FROM sku ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|name|price
+1|Kurta|450
+```
+
+> Keep this: INSERT creates a row, SELECT reads, UPDATE changes, DELETE removes a row, and DROP removes the table. Update and delete without WHERE apply to every row.
+
+## Practice Questions
+
+1. Why is city NULL in `INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40)`?
+2. Does `price AS rupees` change the table column name, or only the result heading?
+3. After `UPDATE dish SET price = 90 WHERE id = 1`, what price does Idli keep if it was 40 before?
+4. If `WHERE id = 99` matches no row, does the update raise an error or stay quiet?
+5. After `DELETE FROM dish` with no `WHERE`, what is `COUNT(*)`, and where is the table?
+6. Why does `dish` not show in `sqlite_master` after `DROP TABLE`? Why does `TRUNCATE` not run in SQLite?
+
+## Assignment
+
+Write `SkuStory.java`. Write the three states on paper, then let the code print only the final state. Insert: id 1 Kurta 500, id 2 Shirt 700. Update: the price of id 1 becomes 450. Delete: id 2. The output should hold only the remaining row, then a line `rows` and `1`. Keep the public class name and the file name the same.
+
+```text
+id|name|price
+1|Kurta|450
+rows
+1
+```
+
+## Q&A
+
+:::qa
+Why write a column list in INSERT when VALUES works without a list?
+---
+Without a list, VALUES demands every column of the table, in that order. If a new column appears in the middle, your old statement puts a value in the wrong cell, or it fails. A list ties each value to a name.
+
+Leave a nullable column off the list and NULL is stored. Leave off a NOT NULL column and the insert fails. Leaving a column out is safe only when NULL or a default is truly acceptable.
+:::
+
+:::qa
+The UPDATE ran. Why is the price still the old one?
+---
+`WHERE` may have chosen no row. A wrong id, or a type that does not match, updates zero rows and raises no error. "Statement success" only says the syntax was fine.
+
+Always run `SELECT` with that same filter first. The number of rows you see is the number that will be updated. If you expected one row and ten came back, the `WHERE` is too loose. Do not run the update then.
+:::
+
+:::qa
+What is the difference between DELETE and DROP?
+---
+`DELETE` removes rows. The table, the columns, and the indexes stay. Even without WHERE, the shape stays and the count becomes zero. `DROP TABLE` erases the shape from the catalog. The next SELECT on that name fails.
+
+`TRUNCATE` is the name many server engines use for a fast empty. SQLite does not know that command. There, `DELETE FROM table` is the same intent. On MySQL, TRUNCATE can also commit. Do not run it unnoticed in the middle of a transaction.
+:::
+
+:::qa
+SELECT showed price + 10. Why did the table not change?
+---
+`SELECT` reads. An expression is one column of the result. The row on disk stays as it was. Changing it needs `UPDATE ... SET`, and that statement needs a `WHERE`.
+
+That is why a report query is the smaller risk, and an update is the larger one. A report can show a wrong number. An update writes a wrong number. Count the filter before you write.
+:::
+
+:::qa
+What does a primary key do the second time you use the same id?
+---
+The insert fails. SQLite's message is `UNIQUE constraint failed`. Two rows cannot share one id. You must supply a new id, or update the old row.
+
+The application should catch that error. A quiet retry without a new id repeats the same failure. The JDBC chapter shows `SQLException`. Here it is enough to know the rule lives inside the database, not only inside an if in your code.
+:::
+
+:::qa
+What is RETURNING for?
+---
+After an insert or an update, the client wants the row that was just written. A second SELECT can race if someone else changes the row in between. `RETURNING` is the result of that same statement.
+
+SQLite supports it. Older MySQL did not. When you move from one engine to another, check this clause. The lesson fetched the id and the name of `Poha` with this clause.
+:::

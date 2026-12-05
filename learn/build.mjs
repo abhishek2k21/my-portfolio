@@ -2,9 +2,9 @@
 /**
  * Static builder for /learn.
  *
- *   node learn/build.mjs           build pages and compile Java examples
+ *   node learn/build.mjs           build pages, compile Java, run checked SQL
  *   node learn/build.mjs --draft   allow Java Core chapters that are still missing
- *   node learn/build.mjs --no-java skip javac (structure checks still run)
+ *   node learn/build.mjs --no-java skip javac and the SQLite SQL checker
  *
  * Source markdown lives in learn/content. Generated HTML is written next to
  * this script and is what GitHub Pages serves. Re-run after adding a post
@@ -318,6 +318,21 @@ function renderInline(text) {
         continue;
       }
     }
+    if (text[i] === "!" && text[i + 1] === "[") {
+      const close = text.indexOf("]", i + 2);
+      if (close !== -1 && text[close + 1] === "(") {
+        const end = text.indexOf(")", close + 2);
+        if (end !== -1) {
+          const src = text.slice(close + 2, end).trim();
+          const alt = text.slice(i + 2, close);
+          if (safeHref(src)) {
+            out += `<img src="${esc(src)}" alt="${esc(alt)}">`;
+            i = end + 1;
+            continue;
+          }
+        }
+      }
+    }
     if (text[i] === "[") {
       const close = text.indexOf("]", i + 1);
       if (close !== -1 && text[close + 1] === "(") {
@@ -501,6 +516,7 @@ function codeCaption(lang, meta) {
   const labels = {
     java: "Java",
     junit: "Java",
+    sql: "SQL",
     xml: "XML",
     gradle: "Gradle",
     bash: "Shell",
@@ -806,6 +822,14 @@ function validateChapter(file, blocks, exercises, lang = "hi") {
   if (wordCount(prose) < 700) errors.push(`chapter is too short (${wordCount(prose)} words, need 700)`);
   errors.push(...validateVisuals(blocks));
 
+  blocks.forEach((block, index) => {
+    if (block.type !== "code" || block.lang !== "sql") return;
+    if (/\billustrative\b/i.test(block.meta || "")) return;
+    if (!attachedOutput(blocks, index)) {
+      errors.push("a ```sql example needs an output fence, or mark the fence ```sql illustrative");
+    }
+  });
+
   if (!exercises) {
     const markers = prose.match(/\b(hai|hain|mein|hum|yeh|isliye|kyunki|nahi|nahin|matlab|jaise|chahiye|dekho|yaad|samajh|karo|hota|hoti|hote)\b/gi);
     if (lang === "en") {
@@ -891,14 +915,23 @@ async function checkJava(jobs) {
       fs.mkdirSync(folder, { recursive: true });
       const filePath = path.join(folder, job.filename);
       fs.writeFileSync(filePath, job.code.endsWith("\n") ? job.code : `${job.code}\n`);
-      const compiled = await runCmd("javac", ["--release", "21", filePath], dir, 30000);
+      const h2 = path.join(ROOT, "tools", "h2-2.3.232.jar");
+      const needsH2 = /jdbc:h2|org\.h2/.test(job.code);
+      if (needsH2 && !fs.existsSync(h2)) {
+        return `${job.where} :: ${job.filename}\nmissing H2 jar at learn/tools/h2-2.3.232.jar`;
+      }
+      const javacArgs = needsH2
+        ? ["--release", "21", "-cp", h2, filePath]
+        : ["--release", "21", filePath];
+      const compiled = await runCmd("javac", javacArgs, dir, 30000);
       if (compiled.code !== 0) {
         return `${job.where} :: ${job.filename}\n${compiled.stderr || compiled.stdout}`;
       }
       if (!job.run) return "";
       const className = job.filename.replace(/\.java$/, "");
       const main = pkg ? `${pkg}.${className}` : className;
-      const ran = await runCmd("java", ["-cp", dir, main], dir, 8000);
+      const classpath = needsH2 ? `${dir}${path.delimiter}${h2}` : dir;
+      const ran = await runCmd("java", ["-cp", classpath, main], dir, 15000);
       if (ran.code !== 0) {
         return `${job.where} :: ${job.filename} exited ${ran.code}\n${ran.stderr}${ran.stdout}`;
       }
@@ -913,6 +946,76 @@ async function checkJava(jobs) {
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+}
+
+function sqlJobsFrom(blocks) {
+  const jobs = [];
+  blocks.forEach((block, index) => {
+    if (block.type !== "code" || block.lang !== "sql") return;
+    if (/\billustrative\b/i.test(block.meta || "")) return;
+    const output = attachedOutput(blocks, index);
+    if (!output) return;
+    jobs.push({ code: block.text, expected: output.text });
+  });
+  return jobs;
+}
+
+async function checkSql(jobs) {
+  if (!jobs.length) return [];
+  const script = path.join(ROOT, "tools", "run_sql.py");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "learn-sql-"));
+  try {
+    const failures = await pool(jobs, 4, async (job, index) => {
+      const file = path.join(tmp, `${index}.sql`);
+      fs.writeFileSync(file, job.code.endsWith("\n") ? job.code : `${job.code}\n`);
+      const ran = await runCmd("python3", [script, file], tmp, 8000);
+      if (ran.code !== 0) {
+        return `${job.where} :: SQL failed\n${ran.stderr || ran.stdout}\n${job.code}`;
+      }
+      const actual = ran.stdout.replace(/\r\n/g, "\n").trimEnd();
+      const expected = job.expected.replace(/\r\n/g, "\n").trimEnd();
+      if (actual !== expected) {
+        return `${job.where} :: SQL output mismatch\nexpected: ${JSON.stringify(expected)}\nactual:   ${JSON.stringify(actual)}`;
+      }
+      return "";
+    });
+    return failures.filter(Boolean);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+function localLinkErrors() {
+  const errors = [];
+  const files = [];
+  const walk = (dir) => {
+    for (const name of fs.readdirSync(dir)) {
+      if (name === "node_modules" || name === "tools") continue;
+      const full = path.join(dir, name);
+      if (fs.statSync(full).isDirectory()) walk(full);
+      else if (name.endsWith(".html")) files.push(full);
+    }
+  };
+  walk(ROOT);
+  const attr = /(?:href|src)="([^"]*)"/g;
+  for (const file of files) {
+    const html = fs.readFileSync(file, "utf8");
+    for (const match of html.matchAll(attr)) {
+      const raw = match[1].trim();
+      if (!raw || raw.startsWith("#") || /^[a-z][a-z0-9+.-]*:/i.test(raw)) continue;
+      const pathOnly = raw.split("#")[0].split("?")[0];
+      if (!pathOnly) continue;
+      const target = path.normalize(path.resolve(path.dirname(file), pathOnly));
+      const rel = path.relative(ROOT, target);
+      if (rel.startsWith("..") || path.isAbsolute(rel)) continue;
+      const asDir = pathOnly.endsWith("/") || (fs.existsSync(target) && fs.statSync(target).isDirectory());
+      const check = asDir ? path.join(target, "index.html") : target;
+      if (!fs.existsSync(check)) {
+        errors.push(`${path.relative(ROOT, file)}: broken link ${raw}`);
+      }
+    }
+  }
+  return errors;
 }
 
 function fileSlug(file) {
@@ -1180,7 +1283,7 @@ function renderHome(sections, posts) {
     ${latest}
     <section class="block">
       <h2>Course</h2>
-      <p class="muted">Java Core ke chapters likhe hue hain. Baaki sections ka index ready hai. Unke chapters abhi Coming soon hain.</p>
+      <p class="muted">Jis chapter ki file likhi ja chuki hai, us par Ready likha hai. Jis chapter ki file abhi nahi hai, us par Coming soon likha hai.</p>
       <div class="section-grid">${grid}</div>
     </section>`;
   const sidebar = sectionLinks(sections, 0, "");
@@ -1439,7 +1542,7 @@ async function main() {
       let enDescription = spec.summaryEn || spec.summary;
       let enBlocks = null;
       let enWords = 0;
-      const needsEnglish = section.id === "java-core" || section.id === "dsa";
+      const needsEnglish = section.id === "java-core" || section.id === "dsa" || section.id === "sql";
       if (!fs.existsSync(enFull)) {
         if (needsEnglish && !DRAFT) errors.push(`${where}: missing English file ${path.basename(enFull)}`);
       } else {
@@ -1521,9 +1624,28 @@ async function main() {
     }
   }
 
+  const sqlJobs = [];
+  for (const section of sections) {
+    for (const chapter of section.chapters) {
+      if (!chapter.written) continue;
+      const seenSql = new Set();
+      for (const source of [chapter.blocks, chapter.enBlocks]) {
+        if (!source) continue;
+        for (const job of sqlJobsFrom(source)) {
+          const key = `${job.code}\0${job.expected}`;
+          if (seenSql.has(key)) continue;
+          seenSql.add(key);
+          sqlJobs.push({ ...job, where: chapter.where });
+        }
+      }
+    }
+  }
+
   if (!errors.length && !SKIP_JAVA) {
     const javaErrors = await checkJava(jobs);
     errors.push(...javaErrors);
+    const sqlErrors = await checkSql(sqlJobs);
+    errors.push(...sqlErrors);
   }
 
   if (errors.length) {
@@ -1594,10 +1716,17 @@ async function main() {
   }
   fs.writeFileSync(path.join(ROOT, "search-index.json"), `${JSON.stringify(searchIndex, null, 2)}\n`);
 
+  const linkErrors = localLinkErrors();
+  if (linkErrors.length) {
+    console.error(`Learn site build failed (${linkErrors.length} broken links):\n`);
+    for (const error of linkErrors) console.error(`- ${error}\n`);
+    process.exit(1);
+  }
+
   const ready = sections.reduce((sum, section) => sum + section.chapters.filter((chapter) => chapter.written).length, 0);
   const total = sections.reduce((sum, section) => sum + section.chapters.length, 0);
   const ran = jobs.filter((job) => job.run).length;
-  console.log(`Built learn site: ${posts.length} post(s), ${ready}/${total} chapters, ${jobs.length} Java files (${ran} ran).`);
+  console.log(`Built learn site: ${posts.length} post(s), ${ready}/${total} chapters, ${jobs.length} Java files (${ran} ran), ${sqlJobs.length} SQL scripts.`);
 }
 
 main().catch((error) => {

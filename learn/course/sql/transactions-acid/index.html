@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      if (lang === "en") document.documentElement.setAttribute("data-lang", "en");
+    })();
+  </script>
+  <title>Transactions &amp; ACID — SQL &amp; Databases</title>
+  <meta name="description" content="BEGIN, COMMIT, ROLLBACK, savepoint, ACID, aur isolation ka H2 farak.">
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SQL &amp; Databases</p><ol class="chapter-nav"><li><a href="../../../course/sql/dbms-basics/"><span class="num">01</span>DBMS Basics</a></li><li><a href="../../../course/sql/sql-crud/"><span class="num">02</span>SQL CRUD</a></li><li><a href="../../../course/sql/filtering-sorting/"><span class="num">03</span>Filtering &amp; Sorting</a></li><li><a href="../../../course/sql/aggregation-groupby/"><span class="num">04</span>Aggregation &amp; GROUP BY</a></li><li><a href="../../../course/sql/joins/"><span class="num">05</span>Joins</a></li><li><a href="../../../course/sql/subqueries-cte/"><span class="num">06</span>Subqueries &amp; CTEs</a></li><li><a href="../../../course/sql/keys-constraints/"><span class="num">07</span>Keys &amp; Constraints</a></li><li><a href="../../../course/sql/indexes/"><span class="num">08</span>Indexes</a></li><li><a href="../../../course/sql/transactions-acid/" aria-current="page"><span class="num">09</span>Transactions &amp; ACID</a></li><li><a href="../../../course/sql/normalization/"><span class="num">10</span>Normalization</a></li><li><a href="../../../course/sql/views-stored-procedures/"><span class="num">11</span>Views &amp; Stored Procedures</a></li><li><a href="../../../course/sql/query-optimization/"><span class="num">12</span>Query Optimization</a></li><li><a href="../../../course/sql/jdbc/"><span class="num">13</span>JDBC</a></li><li><a href="../../../course/sql/nosql-mongodb/"><span class="num">14</span>NoSQL MongoDB</a></li><li><a href="../../../course/sql/redis/"><span class="num">15</span>Redis</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 9 of 15</p>
+      <h1>Transactions &amp; ACID</h1>
+      <p class="lede">BEGIN, COMMIT, ROLLBACK, savepoint, ACID, aur isolation ka H2 farak.</p>
+      <ul class="meta">
+        <li>15 min read</li>
+        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=transaction">transaction</a> <a class="tag" href="../../../search/?tag=acid">acid</a> <a class="tag" href="../../../search/?tag=isolation">isolation</a> <a class="tag" href="../../../search/?tag=lock">lock</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-begin-commit-rollback-and-autocommit">1. BEGIN, COMMIT, ROLLBACK, and autocommit</a><ol><li><a href="#hi-11-autocommit-until-begin">1.1 Autocommit until BEGIN</a></li><li><a href="#hi-12-the-transfer-that-must-not-tear">1.2 The transfer that must not tear</a></li></ol></li><li><a href="#hi-2-savepoint">2. SAVEPOINT</a><ol><li><a href="#hi-21-a-bookmark-is-not-a-second-transaction">2.1 A bookmark is not a second transaction</a></li><li><a href="#hi-22-70-stayed-and-10-was-undone">2.2 70 stayed and 10 was undone</a></li></ol></li><li><a href="#hi-3-acid-in-plain-words">3. ACID in plain words</a><ol><li><a href="#hi-31-atomicity-and-consistency">3.1 Atomicity and consistency</a></li><li><a href="#hi-32-isolation-and-durability-with-no-crash-demo">3.2 Isolation and durability, with no crash demo</a></li></ol></li><li><a href="#hi-4-isolation-levels-and-anomalies">4. Isolation levels and anomalies</a><ol><li><a href="#hi-41-four-levels-named-plainly">4.1 Four levels, named plainly</a></li><li><a href="#hi-42-sqlite-does-not-show-the-dirty-read">4.2 SQLite does not show the dirty read</a></li></ol></li><li><a href="#hi-5-locks-and-deadlock">5. Locks and deadlock</a><ol><li><a href="#hi-51-shared-lock-and-exclusive-lock">5.1 Shared lock and exclusive lock</a></li><li><a href="#hi-52-a-deadlock-is-a-circle-of-waits">5.2 A deadlock is a circle of waits</a></li></ol></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+<p>Transaction ka matlab ek group hai. Group ke andar kai <code>UPDATE</code> ho sakte hain. Ya to poora group rehta hai, ya poora group mit jaata hai. <code>BEGIN</code> group kholta hai. <code>COMMIT</code> use rakhta hai. <code>ROLLBACK</code> use mitaata hai. Autocommit ka matlab hai ki <code>BEGIN</code> se pehle har statement apne aap commit ho jaati hai.</p>
+<p>Is chapter mein paanch sawal hain. Transfer ka rollback 100 aur 40 kyun lautata hai? Savepoint 70 ko kyun rakhta hai aur 10 ko kyun mitaata hai? ACID ke chaar shabd, atomicity, consistency, isolation, durability, sadhi bhasha mein kya hain? Isolation levels aur anomalies, dirty read, non-repeatable read, phantom read, lost update, kaun sa number dikhate hain? Shared lock aur exclusive lock deadlock tak kaise jaate hain?</p>
+<p>SQL boxes SQLite pe chalte hain. SQLite apne default lock mein dirty read nahi dikhata. Java box H2 pe chalta hai, <code>jdbc:h2</code>, aur anomalies dikhata hai. Dono engines ko ek mat samajhna. Koi crash demo nahi hai. Balances lesson numbers hain. Rules <a href="../keys-constraints/">Keys &amp; Constraints</a> mein hain. Java connection <a href="../jdbc/">JDBC</a> mein gehra hai.</p>
+<h2 id="hi-1-begin-commit-rollback-and-autocommit"><a href="#hi-1-begin-commit-rollback-and-autocommit">1. BEGIN, COMMIT, ROLLBACK, and autocommit</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Paytm</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Paytm paise ek account se kaat ke doosre mein jod sakta hai, aur ROLLBACK dono ko wapas kar sakta hai. Yeh Paytm ka ledger nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Paytm could subtract money from one account and add it to another, and ROLLBACK can put both back. This is not Paytm's ledger.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Both sides or neither side</p><p class="diagram__sub">Jaise Paytm 30 kaate aur 30 jode, phir rollback kare</p><p class="diagram__pill diagram__pill--ok">atomic</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>100 and 40</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>70 and 70</strong><span>inside</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>rollback</strong><span>restored</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Autocommit","line":"BEGIN se pehle 100 aur 40 reh chuke hain"},{"title":"2. Inside","line":"30 id 1 se id 2 pe jaata, dry run 70 aur 70"},{"title":"3. ROLLBACK","line":"Dono updates mit te hain, 100 aur 40 wapas"}]</script></figure>
+<h3 id="hi-11-autocommit-until-begin"><a href="#hi-11-autocommit-until-begin">1.1 Autocommit until BEGIN</a></h3>
+<p>Jab tak aap <code>BEGIN</code> nahi likhte, har statement akeli hai. Woh safal hote hi commit ho jaati hai. Isi ko autocommit kehte hain. Is chapter ke SQLite runner mein yahi mode hai. <code>INSERT</code> jo <code>BEGIN</code> se pehle hai, woh pehle se rakha hua hai. <code>BEGIN</code> group kholta hai. Uske baad ke <code>UPDATE</code> tab tak aakhri nahi hain jab tak <code>COMMIT</code> na ho. <code>ROLLBACK</code> unhe phenk deta hai aur autocommit wapas laata hai.</p>
+<p><code>COMMIT</code> group ko rakhta hai. Agli <code>SELECT</code> wahi rakha hua data dekhti hai. Durability, yaani crash ke baad bhi row dikhe, agle section ka wada hai. Yahan crash nahi karte. Yahan sirf rollback dikhte hain.</p>
+<h3 id="hi-12-the-transfer-that-must-not-tear"><a href="#hi-12-the-transfer-that-must-not-tear">1.2 The transfer that must not tear</a></h3>
+<p>Do accounts hain. Id 1 pe 100 hai. Id 2 pe 40 hai. Transfer 30 ko id 1 se kaat kar id 2 pe jodta hai. Andar, agar <code>SELECT</code> chalta, balances 70 aur 70 hote. 100 minus 30 barabar 70. 40 plus 30 barabar 70. Script andar <code>SELECT</code> nahi karti. Yeh dry run hai. <code>ROLLBACK</code> dono updates mitaata hai. Bahar wapas 100 aur 40 hain.</p>
+<p>Atomicity ka matlab yahi hai. Dono updates hon, ya koi na ho. 70 aur 40 ek phaadi hui transfer hoti: ek taraf se paisa kata, doosri taraf nahi pahuncha. Rollback woh ant mana nahi karta. Output neeche wahi lautaya hua pair hai.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE acc (id INT PRIMARY KEY, bal INT NOT NULL);
+INSERT INTO acc VALUES (1,100),(2,40);
+BEGIN;
+UPDATE acc SET bal = bal - 30 WHERE id = 1;
+UPDATE acc SET bal = bal + 30 WHERE id = 2;
+ROLLBACK;
+SELECT id, bal FROM acc ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|bal
+1|100
+2|40</code></pre></figure>
+<p><code>ORDER BY id</code> pehle 1 dikhata hai, phir 2. 100 pehli row hai, 40 doosri. Andar wale 70 is output mein nahi hain, kyunki rollback unhe commit se pehle mita chuka hai. Yeh SQLite box hai. Yeh dirty read nahi hai. <code>SELECT</code> rollback ke baad chalta hai.</p>
+<h2 id="hi-2-savepoint"><a href="#hi-2-savepoint">2. SAVEPOINT</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Razorpay</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Razorpay ek payment ke beech mein savepoint rakh sakta hai, taaki aakhri galat step undo ho aur pehla rahe. Yeh Razorpay ka flow nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Razorpay could keep a savepoint in the middle of a payment so the last bad step undoes and the earlier step stays. This is not Razorpay's flow.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Undo the step, keep the group</p><p class="diagram__sub">Jaise Razorpay 70 rakhe aur 10 ko savepoint se mita de</p><p class="diagram__pill diagram__pill--ok">70</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>100</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>70</strong><span>kept</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>10 then back</strong><span>undone</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Set 70","line":"Yeh step savepoint se pehle hai"},{"title":"2. SAVEPOINT sp","line":"Bookmark yahin hai, group abhi khula hai"},{"title":"3. Back from 10","line":"ROLLBACK TO sp, phir COMMIT 70 rakhta hai"}]</script></figure>
+<h3 id="hi-21-a-bookmark-is-not-a-second-transaction"><a href="#hi-21-a-bookmark-is-not-a-second-transaction">2.1 A bookmark is not a second transaction</a></h3>
+<p><code>SAVEPOINT sp</code> khule transaction ke andar ek naam rakhta hai. Yeh doosra <code>BEGIN</code> nahi hai. Group abhi wahi ek group hai. <code>ROLLBACK TO sp</code> sirf us naam ke baad ka kaam mitaata hai. Usse pehle ka kaam group mein rehta hai. <code>ROLLBACK</code> bina <code>TO</code> ke poore group ko mitaata, 70 ko bhi. Hum woh nahi karte. <code>COMMIT</code> tab group ko band karta hai.</p>
+<p>Isliye savepoint tab kaam aata hai jab ek lamba transaction hai aur sirf aakhri step galat nikla. Pehle steps dobara likhne ki zaroorat nahi. Bookmark unhe pakde rahta hai.</p>
+<h3 id="hi-22-70-stayed-and-10-was-undone"><a href="#hi-22-70-stayed-and-10-was-undone">2.2 70 stayed and 10 was undone</a></h3>
+<p>Shuru mein bal 100 hai, autocommit insert. <code>BEGIN</code> ke baad <code>bal = 70</code> likha jaata hai. Phir <code>SAVEPOINT sp</code>. Phir <code>bal = 10</code>. Woh 10 galat step hai. <code>ROLLBACK TO sp</code> 10 ko mitaata hai aur 70 ko chhodta hai. <code>COMMIT</code> 70 ko rakh leta hai. <code>SELECT</code> 70 dikhata hai.</p>
+<p>10 kabhi committed value nahi banta. 70 committed value hai. Output ek hi number hai, kyunki query sirf <code>bal</code> maangti hai.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE acc (id INT PRIMARY KEY, bal INT NOT NULL);
+INSERT INTO acc VALUES (1,100);
+BEGIN;
+UPDATE acc SET bal = 70 WHERE id = 1;
+SAVEPOINT sp;
+UPDATE acc SET bal = 10 WHERE id = 1;
+ROLLBACK TO sp;
+COMMIT;
+SELECT bal FROM acc WHERE id = 1;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>bal
+70</code></pre></figure>
+<p>Agar yahan <code>ROLLBACK</code> hota, <code>TO</code> ke bina, to 70 bhi mit jaata aur <code>SELECT</code> 100 dikhata. Script mein <code>ROLLBACK TO sp</code> hai, phir <code>COMMIT</code>. Isliye 70 bacha. Yeh phir SQLite hai. H2 wala anomaly box agle sections mein hai.</p>
+<h2 id="hi-3-acid-in-plain-words"><a href="#hi-3-acid-in-plain-words">3. ACID in plain words</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zerodha</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zerodha commit ke baad balance ko tikaya hua maan sakta hai, aur negative balance ko rule se rok sakta hai. Yeh Zerodha ka private book nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Zerodha could treat a balance as kept after commit, and a rule can refuse a negative balance. This is not Zerodha's private book.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Four promises, plain words</p><p class="diagram__sub">Jaise Zerodha group, rule, alag session, aur commit ko alag rakhe</p><p class="diagram__pill diagram__pill--ok">ACID</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>A</strong><span>all or nothing</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>C</strong><span>rules</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>I</strong><span>hide</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>D</strong><span>kept</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Atomicity","line":"Transfer ka dono ya kuch nahi"},{"title":"2. Consistency","line":"Balance NULL nahi, rule toota nahi"},{"title":"3. Durability","line":"COMMIT ke baad crash pe bhi row dikhe, demo nahi"}]</script></figure>
+<h3 id="hi-31-atomicity-and-consistency"><a href="#hi-31-atomicity-and-consistency">3.1 Atomicity and consistency</a></h3>
+<p>ACID chaar wade hain. Atomicity: group poora rahe ya poora mite. Upar wala transfer yahi hai. 70 aur 70 andar the. Rollback ke baad 100 aur 40 bahar hain. Beech ka phaada hua pair commit nahi hua.</p>
+<p>Consistency ka matlab hai rules transaction ke ant pe sach rehte hain. Is table mein <code>bal INT NOT NULL</code> hai aur <code>id</code> primary key hai. Balance negative na ho, yeh ek <code>CHECK</code> ho sakta hai. Foreign key bhi yahi parivar hai: course us instructor ko naam nahi de sakta jo instructor table mein hai hi nahi. Woh split <a href="../normalization/">Normalization</a> mein hai. Is chapter mein koi failing check nahi chalta. Idea yeh hai ki khatam hua transaction un rules ko tod kar nahi jaata. Statement rule tode to statement fail hoti hai. Rule sach rehta hai.</p>
+<h3 id="hi-32-isolation-and-durability-with-no-crash-demo"><a href="#hi-32-isolation-and-durability-with-no-crash-demo">3.2 Isolation and durability, with no crash demo</a></h3>
+<p>Isolation ka matlab hai doosri transaction ka adhura kaam aapko kitna dikhe. Level agle section mein hai. Yahan sirf naam rakho: isolation do sessions ke beech ki deewar hai, aur deewar ki unchai level se badalti hai.</p>
+<p>Durability ka matlab hai <code>COMMIT</code> ke baad crash hone pe bhi row dikhni chahiye. Yeh wada hai. Is chapter mein process ko maara nahi jaata. Koi crash demo nahi hai. Savepoint wali script <code>COMMIT</code> ke baad <code>SELECT</code> se 70 dikhati hai, kyunki connection abhi zinda hai. Woh <code>SELECT</code> crash ka proof nahi hai. Woh sirf commit ke baad ki padhai hai. Crash wala hissa engine ka wada hai, jo hum yahan nahi toda.</p>
+<h2 id="hi-4-isolation-levels-and-anomalies"><a href="#hi-4-isolation-levels-and-anomalies">4. Isolation levels and anomalies</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Amazon</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Amazon do sessions ko ek hi row dikha sakta hai, aur level yeh tay karta hai ki adhi update dikhe ya nahi. Yeh Amazon ka lock trace nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Amazon could show the same row to two sessions, and the level decides whether a half-finished update is visible. This is not an Amazon lock trace.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Two engines, two stories</p><p class="diagram__sub">Jaise Amazon do sessions ko level ke hisaab se row dikhaye</p><p class="diagram__pill diagram__pill--warn">H2</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>dirty</strong><span>40 then 100</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>committed</strong><span>100 then 70</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>lost</strong><span>100 to 90</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. SQLite","line":"Default lock dirty read nahi dikhata"},{"title":"2. H2 uncommitted","line":"B 40 dekhta hai, rollback ke baad 100"},{"title":"3. H2 committed","line":"100 phir 70, count 1 phir 2, ant 90"}]</script></figure>
+<h3 id="hi-41-four-levels-named-plainly"><a href="#hi-41-four-levels-named-plainly">4.1 Four levels, named plainly</a></h3>
+<p><code>READ UNCOMMITTED</code> doosri transaction ka abhi commit na hua likha hua data dikha sakta hai. Agar writer baad mein rollback kare, to jo aapne dekha woh dirty read tha. <code>READ COMMITTED</code> sirf commit hua data dikhata hai. Beech mein doosra commit aa jaye to aapki doosri padhai badal sakti hai. Woh non-repeatable read hai. <code>REPEATABLE READ</code> mein wahi row, do baar padho, wahi value rehti hai. Range mein nayi row phir bhi aa sakti hai. Textbook us nayi row ko phantom read kehta hai. <code>SERIALIZABLE</code> ka matlab hai result waisa ho jaise transactions ek ke baad ek chali hon. Phantom aur lost update is level pe chup ke nahi nikalte. Engine zyada lock lagata hai, ya ek transaction ko abort karta hai.</p>
+<p>Is chapter ka Java program sirf do levels set karta hai: pehle <code>READ UNCOMMITTED</code>, phir <code>READ COMMITTED</code>. Woh <code>REPEATABLE READ</code> ya <code>SERIALIZABLE</code> set nahi karta. Un do naam ko upar wale textbook ke hisaab se yaad rakho. Jo numbers chalte hain, woh neeche H2 ke hain.</p>
+<h3 id="hi-42-sqlite-does-not-show-the-dirty-read"><a href="#hi-42-sqlite-does-not-show-the-dirty-read">4.2 SQLite does not show the dirty read</a></h3>
+<p>SQL boxes is chapter mein SQLite hain. SQLite default lock pe dirty read nahi dikhata. Ek writer database pakadta hai. Doosra intezaar karta hai. Rollback wala <code>SELECT</code> rollback ke baad hai, isliye 100 aur 40 committed values hain. Unhe 70 wala dirty read mat padhna. Java box H2 hai. Build <code>jdbc:h2</code> dekh kar H2 jar lagata hai. Do connections ek hi memory database <code>iso</code> pe hain, kyunki pehli URL <code>DB_CLOSE_DELAY=-1</code> rakhti hai.</p>
+<figure class="code"><figcaption><span>IsoLesson.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.ResultSet;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> IsoLesson {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> one(Connection c, String sql) <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">try</span> (ResultSet rs = c.createStatement().executeQuery(sql)) {
+            rs.next();
+            <span class="tok-k">return</span> rs.getInt(<span class="tok-n">1</span>);
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// H2 lesson only. SQLite boxes in this chapter do not show a dirty read.</span>
+        Connection a = DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:iso;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=3000&quot;</span>);
+        Connection b = DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:iso;LOCK_TIMEOUT=3000&quot;</span>);
+        a.createStatement().execute(<span class="tok-s">&quot;CREATE TABLE acc (id INT PRIMARY KEY, bal INT)&quot;</span>);
+        a.createStatement().execute(<span class="tok-s">&quot;INSERT INTO acc VALUES (1, 100)&quot;</span>);
+        a.setAutoCommit(<span class="tok-l">false</span>);
+        a.createStatement().execute(<span class="tok-s">&quot;UPDATE acc SET bal = 40 WHERE id = 1&quot;</span>);
+        b.setTransactionIsolation(Connection.TRANSACTION_READ_UNCOMMITTED);
+        b.setAutoCommit(<span class="tok-l">false</span>);
+        System.out.println(<span class="tok-s">&quot;dirty&quot;</span>);
+        System.out.println(one(b, <span class="tok-s">&quot;SELECT bal FROM acc WHERE id = 1&quot;</span>));
+        a.rollback();
+        System.out.println(one(b, <span class="tok-s">&quot;SELECT bal FROM acc WHERE id = 1&quot;</span>));
+        b.rollback();
+        a.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
+        b.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
+        a.setAutoCommit(<span class="tok-l">false</span>);
+        b.setAutoCommit(<span class="tok-l">false</span>);
+        System.out.println(<span class="tok-s">&quot;nonrepeatable&quot;</span>);
+        System.out.println(one(a, <span class="tok-s">&quot;SELECT bal FROM acc WHERE id = 1&quot;</span>));
+        b.createStatement().execute(<span class="tok-s">&quot;UPDATE acc SET bal = 70 WHERE id = 1&quot;</span>);
+        b.commit();
+        System.out.println(one(a, <span class="tok-s">&quot;SELECT bal FROM acc WHERE id = 1&quot;</span>));
+        a.commit();
+        a.setAutoCommit(<span class="tok-l">false</span>);
+        System.out.println(<span class="tok-s">&quot;phantom&quot;</span>);
+        System.out.println(one(a, <span class="tok-s">&quot;SELECT COUNT(*) FROM acc&quot;</span>));
+        b.setAutoCommit(<span class="tok-l">true</span>);
+        b.createStatement().execute(<span class="tok-s">&quot;INSERT INTO acc VALUES (2, 5)&quot;</span>);
+        System.out.println(one(a, <span class="tok-s">&quot;SELECT COUNT(*) FROM acc&quot;</span>));
+        a.commit();
+        a.setAutoCommit(<span class="tok-l">true</span>);
+        a.createStatement().execute(<span class="tok-s">&quot;UPDATE acc SET bal = 100 WHERE id = 1&quot;</span>);
+        a.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
+        b.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
+        a.setAutoCommit(<span class="tok-l">false</span>);
+        b.setAutoCommit(<span class="tok-l">false</span>);
+        System.out.println(<span class="tok-s">&quot;lost&quot;</span>);
+        <span class="tok-k">int</span> seen = one(a, <span class="tok-s">&quot;SELECT bal FROM acc WHERE id = 1&quot;</span>);
+        <span class="tok-k">int</span> seenB = one(b, <span class="tok-s">&quot;SELECT bal FROM acc WHERE id = 1&quot;</span>);
+        System.out.println(seen);
+        a.createStatement().execute(<span class="tok-s">&quot;UPDATE acc SET bal = &quot;</span> + (seen - <span class="tok-n">30</span>) + <span class="tok-s">&quot; WHERE id = 1&quot;</span>);
+        a.commit();
+        b.createStatement().execute(<span class="tok-s">&quot;UPDATE acc SET bal = &quot;</span> + (seenB - <span class="tok-n">10</span>) + <span class="tok-s">&quot; WHERE id = 1&quot;</span>);
+        b.commit();
+        a.setAutoCommit(<span class="tok-l">true</span>);
+        System.out.println(one(a, <span class="tok-s">&quot;SELECT bal FROM acc WHERE id = 1&quot;</span>));
+        a.close();
+        b.close();
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>dirty
+40
+100
+nonrepeatable
+100
+70
+phantom
+1
+2
+lost
+100
+90</code></pre></figure>
+<p><code>dirty</code>, phir <code>40</code>, phir <code>100</code>. A ne bal ko 40 kiya hai aur commit nahi kiya. B <code>READ UNCOMMITTED</code> pe hai, isliye 40 dekhta hai. Yeh dirty read hai. A rollback karta hai. B phir 100 dekhta hai, jo committed value hai. <code>nonrepeatable</code>, phir <code>100</code>, phir <code>70</code>. Dono <code>READ COMMITTED</code> pe hain. A pehle 100 padhta hai. B 70 likh kar commit karta hai. A dubara padhta hai aur 70 dekhta hai. Wahi row, do values, ek transaction mein. Yeh non-repeatable read hai.</p>
+<p><code>phantom</code>, phir <code>1</code>, phir <code>2</code>. A apne transaction mein count 1 dekhta hai. B row 2 insert karta hai, autocommit se. A dubara count karta hai aur 2 dekhta hai. Read committed ke neeche yeh phantom-style hai: nayi row aa gayi. Textbook phantom aksar repeatable read ke saath bataya jaata hai, jahan purani row ki value tikki rehti hai aur range mein nayi row aa jaati hai. Yahan program woh level set nahi karta. Jo chhapa hai, use read committed ke phantom-style ke naam se padho.</p>
+<p><code>lost</code>, phir <code>100</code>, phir <code>90</code>. Dono 100 padhte hain. A <code>seen - 30</code> likhta hai, yaani 70, aur commit karta hai. B purane <code>seenB</code> 100 se <code>100 - 10</code> likhta hai, yaani 90, aur commit karta hai. Aakhri value 90 hai. A ka 30 kho gaya, kyunki B ne 70 nahi padha. Agar B 70 padhta to 60 likhta. Lost update yahi hai.</p>
+<h2 id="hi-5-locks-and-deadlock"><a href="#hi-5-locks-and-deadlock">5. Locks and deadlock</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Ola</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Ola do bookings ko ek doosre ki row ka wait karwa sakta hai, jab tak engine ek ko victim na bana de. Yeh Ola ka deadlock log nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Ola could leave two bookings each waiting on the other's row until the engine picks a victim. This is not Ola's deadlock log.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Two waits, one circle</p><p class="diagram__sub">Jaise Ola row 1 aur row 2 ko ulta pakde</p><p class="diagram__pill diagram__pill--bad">deadlock</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>shared</strong><span>readers</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>exclusive</strong><span>writer</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>wait</strong><span>circle</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. A lock","line":"Row 1 exclusive hai, row 2 chahiye"},{"title":"2. B lock","line":"Row 2 exclusive hai, row 1 chahiye"},{"title":"3. Victim","line":"Dono wait karte hain, engine ek ko toda ya timeout"}]</script></figure>
+<h3 id="hi-51-shared-lock-and-exclusive-lock"><a href="#hi-51-shared-lock-and-exclusive-lock">5.1 Shared lock and exclusive lock</a></h3>
+<p>Shared lock ko read lock bhi kehte hain. Kai transactions ek hi row padh sakti hain. Woh sirf padh rahe hain. Exclusive lock ko write lock bhi kehte hain. Ek transaction row badlega. Jab tak exclusive lock hai, doosra exclusive lock nahi milta. Doosra intezaar karta hai, ya engine use rokta hai. Reader writer ke saath nikal sakta hai ya nahi, yeh engine aur level pe depend karta hai. Naam yaad rakho: shared padhai ke liye, exclusive likhai ke liye.</p>
+<p>SQLite ka default lock aksar ek row se chauda hota hai. Upar wala rollback script do row locks ki kahani nahi hai. Woh ek writer ka group hai jo rollback se mit gaya. Row-lock wali kahani neeche model hai, live lock nahi.</p>
+<h3 id="hi-52-a-deadlock-is-a-circle-of-waits"><a href="#hi-52-a-deadlock-is-a-circle-of-waits">5.2 A deadlock is a circle of waits</a></h3>
+<p>Do transactions socho. A row 1 pe exclusive lock leta hai, phir row 2 chahta hai. B row 2 pe exclusive lock leta hai, phir row 1 chahta hai. A, B ka intezaar karta hai. B, A ka intezaar karta hai. Koi aage nahi badh sakta. Engine ek victim chunta hai aur us transaction ko rollback karta hai, ya lock timeout ho jaata hai. H2 URLs mein <code>LOCK_TIMEOUT=3000</code> ek alag setting hai. Woh is model program ka hissa nahi hai.</p>
+<p>Neeche wala Java live lock nahi lagata. Woh shabd <code>lock</code> aur <code>wait</code> print karta hai, pehle A ke liye, phir B ke liye. Comment kehta hai ki yeh kahani ka model hai.</p>
+<figure class="code"><figcaption><span>LockWait.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> LockWait {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// commented model, not a live lock: A locks row 1 and waits for row 2, B locks row 2 and waits for row 1</span>
+        System.out.println(<span class="tok-s">&quot;lock&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;wait&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;lock&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;wait&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>lock
+wait
+lock
+wait</code></pre></figure>
+<blockquote><p>Yaad rakho: SQLite boxes dirty read nahi dikhate. H2 box dikhata hai. Rollback 100 aur 40 lautata hai. Savepoint 70 rakhta hai. Commit ke baad crash ka wada hai, demo nahi. Deadlock do waits ka circle hai.</p></blockquote>
+<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<ol><li>Transfer script ke andar dry run 70 aur 70 kyun hai, aur <code>SELECT</code> 100 aur 40 kyun dikhata hai?</li><li><code>ROLLBACK TO sp</code> 10 ko kyun mitaata hai aur 70 ko kyun chhodta hai? Bina <code>TO</code> wala <code>ROLLBACK</code> kya karta?</li><li>Atomicity, consistency, isolation, aur durability ko ek ek line mein kya kehte hain? Crash demo kyun nahi hai?</li><li>SQLite ka rollback box dirty read kyun nahi hai?</li><li>H2 output mein 40 phir 100, 100 phir 70, 1 phir 2, aur ant mein 90 ka kya matlab hai?</li><li>Shared lock aur exclusive lock mein kya farak hai, aur deadlock mein victim kaun ban sakta hai?</li></ol>
+<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
+<p><code>AfterRollback.java</code> likho. Pehli line <code>atomic</code> ho. Phir id 1 ka balance <code>100</code> ho. Phir id 2 ka balance <code>40</code> ho. Yahi woh pair hai jo rollback ke baad bachta hai. Public class aur file ka naam same rakho. Input mat padho. H2 wale 40 ko is output mein mat milao. Woh doosra engine hai.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>atomic
+100
+40</code></pre></figure>
+<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="hi-q1"><summary>ROLLBACK transfer ko kahan wapas le jaata hai?</summary><div class="qa__a prose"><p>Shuru mein 100 aur 40 committed hain, kyunki insert <code>BEGIN</code> se pehle tha aur autocommit unhe rakh chuka hai. Andar 30 id 1 se kat kar id 2 pe judta hai. Dry run 70 aur 70 hai. <code>ROLLBACK</code> dono updates mitaata hai, isliye <code>SELECT</code> phir 100 aur 40 dikhata hai.</p>
+<p>Atomicity ka matlab phaadi hui transfer commit nahi hoti. 70 aur 40 ek saath nahi bachte. Yeh SQLite script hai. Is <code>SELECT</code> ko dirty read mat kaho. Woh rollback ke baad chalta hai, adhure 70 pe nahi.</p></div></details>
+<details class="qa" id="hi-q2"><summary>Savepoint COMMIT se alag kaise hai?</summary><div class="qa__a prose"><p><code>SAVEPOINT sp</code> khule group mein ek bookmark hai. <code>ROLLBACK TO sp</code> bookmark ke baad ka 10 mitaata hai aur pehle wala 70 chhodta hai. Group tab bhi khula rehta hai. <code>COMMIT</code> use band karke 70 rakhta hai. Output <code>bal</code> 70 hai.</p>
+<p>Bina <code>TO</code> ke <code>ROLLBACK</code> poore group ko mitaata, 70 ko bhi, aur balance 100 pe laut aata. Script woh nahi karti. Savepoint doosra transaction nahi hai. Woh ek hi transaction ke andar ka naam hai.</p></div></details>
+<details class="qa" id="hi-q3"><summary>ACID ke chaar shabd sadhi bhasha mein kya hain?</summary><div class="qa__a prose"><p>Atomicity: dono updates ya koi nahi. Consistency: <code>NOT NULL</code>, primary key, foreign key, ya balance negative na ho, yeh rules ant pe sach rehte hain. Is chapter mein failing check nahi chalta. Isolation: doosre session ka adhura kaam level ke hisaab se chhupta hai. Durability: <code>COMMIT</code> ke baad crash pe bhi row dikhni chahiye.</p>
+<p>Durability ka demo nahi hai. Process ko maara nahi jaata. Savepoint ke baad wali <code>SELECT</code> zinda connection ki padhai hai, crash ka proof nahi. Wada alag hai, chalaya hua crash alag hai.</p></div></details>
+<details class="qa" id="hi-q4"><summary>SQLite box dirty read kyun nahi dikhata, aur H2 kyun dikhata hai?</summary><div class="qa__a prose"><p>SQLite default lock pe ek writer database pakadta hai. Doosra connection adhura likha hua data nahi padhta. Woh intezaar karta hai. Isliye SQL boxes mein 40 wala dirty read nahi hai. Rollback ke baad 100 aur 40 committed hain.</p>
+<p>H2 program <code>READ UNCOMMITTED</code> set karta hai. B, A ke commit se pehle 40 dekhta hai, phir rollback ke baad 100. Woh dirty read hai. Dono engines ko ek kahani mat banao. Java file ka comment bhi yahi kehta hai.</p></div></details>
+<details class="qa" id="hi-q5"><summary>H2 ke numbers ka matlab kya hai?</summary><div class="qa__a prose"><p>Dirty pair 40 phir 100 hai: uncommitted value, phir rollback ke baad committed value. Non-repeatable pair 100 phir 70 hai: read committed pe wahi row do baar alag dikhti hai, kyunki beech mein B ne 70 commit kiya. Count 1 phir 2 hai: doosri connection ne row insert ki, aur pehli connection ka count badal gaya. Yeh read committed ke neeche phantom-style hai. Program repeatable read set nahi karta.</p>
+<p>Lost update mein dono 100 padhte hain. A 70 likh kar commit karta hai. B purane 100 se 90 likh kar commit karta hai. Ant 90 hai. A ka 30 kho gaya. 60 tab hota jab B 70 padh kar 10 kaat-ta. Woh nahi hua.</p></div></details>
+<details class="qa" id="hi-q6"><summary>Deadlock aur locks ko kaise bataoge?</summary><div class="qa__a prose"><p>Shared lock, ya read lock, kai padhne walon ko ek saath rehne deta hai. Exclusive lock, ya write lock, ek likhne wale ka hai. Doosra exclusive lock tab tak nahi milta. SQLite aksar ek row se chauda lock lagata hai, isliye rollback script ko do row locks mat samajhna.</p>
+<p>Deadlock mein A row 1 pakad kar row 2 maangta hai, aur B row 2 pakad kar row 1 maangta hai. Dono wait karte hain. Engine ek victim rollback karta hai, ya timeout hota hai. <code>LockWait.java</code> sirf shabd <code>lock</code> aur <code>wait</code> print karta hai. Woh live lock nahi hai.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../indexes/"><span>Pichla</span><strong>Indexes</strong></a><a class="pager__next" href="../normalization/"><span>Agla</span><strong>Normalization</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 9 of 15</p>
+      <h1>Transactions &amp; ACID</h1>
+      <p class="lede">BEGIN, COMMIT, ROLLBACK, savepoints, ACID, and why the H2 box differs.</p>
+      <ul class="meta">
+        <li>15 min read</li>
+        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=transaction">transaction</a> <a class="tag" href="../../../search/?tag=acid">acid</a> <a class="tag" href="../../../search/?tag=isolation">isolation</a> <a class="tag" href="../../../search/?tag=lock">lock</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-begin-commit-rollback-and-autocommit">1. BEGIN, COMMIT, ROLLBACK, and autocommit</a><ol><li><a href="#en-11-autocommit-until-begin">1.1 Autocommit until BEGIN</a></li><li><a href="#en-12-the-transfer-that-must-not-tear">1.2 The transfer that must not tear</a></li></ol></li><li><a href="#en-2-savepoint">2. SAVEPOINT</a><ol><li><a href="#en-21-a-bookmark-is-not-a-second-transaction">2.1 A bookmark is not a second transaction</a></li><li><a href="#en-22-70-stayed-and-10-was-undone">2.2 70 stayed and 10 was undone</a></li></ol></li><li><a href="#en-3-acid-in-plain-words">3. ACID in plain words</a><ol><li><a href="#en-31-atomicity-and-consistency">3.1 Atomicity and consistency</a></li><li><a href="#en-32-isolation-and-durability-with-no-crash-demo">3.2 Isolation and durability, with no crash demo</a></li></ol></li><li><a href="#en-4-isolation-levels-and-anomalies">4. Isolation levels and anomalies</a><ol><li><a href="#en-41-four-levels-named-plainly">4.1 Four levels, named plainly</a></li><li><a href="#en-42-sqlite-does-not-show-the-dirty-read">4.2 SQLite does not show the dirty read</a></li></ol></li><li><a href="#en-5-locks-and-deadlock">5. Locks and deadlock</a><ol><li><a href="#en-51-shared-lock-and-exclusive-lock">5.1 Shared lock and exclusive lock</a></li><li><a href="#en-52-a-deadlock-is-a-circle-of-waits">5.2 A deadlock is a circle of waits</a></li></ol></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+<p>A transaction is a group. Several <code>UPDATE</code> statements can sit inside the group. Either the whole group stays, or the whole group disappears. <code>BEGIN</code> opens the group. <code>COMMIT</code> keeps it. <code>ROLLBACK</code> throws it away. Autocommit means that before <code>BEGIN</code>, each statement commits on its own.</p>
+<p>This chapter answers five questions. Why does the transfer rollback restore 100 and 40? Why does a savepoint keep 70 and undo 10? What do the four ACID words, atomicity, consistency, isolation, and durability, mean in plain words? Which numbers do the isolation anomalies show: dirty read, non-repeatable read, phantom read, and lost update? How do a shared lock and an exclusive lock lead to a deadlock?</p>
+<p>The SQL boxes run on SQLite. SQLite does not show a dirty read under its default lock. The Java box runs on H2, through <code>jdbc:h2</code>, and it does show the anomalies. Do not fold the two engines into one story. There is no crash demo. Balances are lesson numbers. The rules sit in <a href="../keys-constraints/">Keys &amp; Constraints</a>. The Java connection goes deeper in <a href="../jdbc/">JDBC</a>.</p>
+<h2 id="en-1-begin-commit-rollback-and-autocommit"><a href="#en-1-begin-commit-rollback-and-autocommit">1. BEGIN, COMMIT, ROLLBACK, and autocommit</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Paytm</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Paytm paise ek account se kaat ke doosre mein jod sakta hai, aur ROLLBACK dono ko wapas kar sakta hai. Yeh Paytm ka ledger nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Paytm could subtract money from one account and add it to another, and ROLLBACK can put both back. This is not Paytm's ledger.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Both sides or neither side</p><p class="diagram__sub">Like Paytm moving 30 across and then rolling it back</p><p class="diagram__pill diagram__pill--ok">atomic</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>100 and 40</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>70 and 70</strong><span>inside</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>rollback</strong><span>restored</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Autocommit","line":"Before BEGIN, 100 and 40 are already kept"},{"title":"2. Inside","line":"30 moves from id 1 to id 2. The dry run is 70 and 70"},{"title":"3. ROLLBACK","line":"Both updates disappear. 100 and 40 return"}]</script></figure>
+<h3 id="en-11-autocommit-until-begin"><a href="#en-11-autocommit-until-begin">1.1 Autocommit until BEGIN</a></h3>
+<p>Until you write <code>BEGIN</code>, each statement stands alone. As soon as it succeeds, it is committed. That mode is called autocommit. The SQLite runner in this chapter uses that mode. An <code>INSERT</code> that sits before <code>BEGIN</code> is already kept. <code>BEGIN</code> opens a group. The <code>UPDATE</code> statements after it are not final until <code>COMMIT</code>. <code>ROLLBACK</code> throws them away and brings autocommit back.</p>
+<p><code>COMMIT</code> keeps the group. The next <code>SELECT</code> sees the kept data. Durability, the promise that a crash still shows the row, belongs to a later section. This section does not crash anything. It only shows a rollback.</p>
+<h3 id="en-12-the-transfer-that-must-not-tear"><a href="#en-12-the-transfer-that-must-not-tear">1.2 The transfer that must not tear</a></h3>
+<p>There are two accounts. Id 1 holds 100. Id 2 holds 40. The transfer subtracts 30 from id 1 and adds 30 to id 2. Inside the group, a <code>SELECT</code> would have seen 70 and 70. 100 minus 30 is 70. 40 plus 30 is 70. The script does not run that inner <code>SELECT</code>. It is a dry run in words. <code>ROLLBACK</code> undoes both updates. Outside, the balances are 100 and 40 again.</p>
+<p>That is atomicity. Both updates happen, or neither update happens. 70 beside 40 would be a torn transfer: money left one side and never arrived on the other. Rollback does not allow that ending. The output below is the restored pair.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE acc (id INT PRIMARY KEY, bal INT NOT NULL);
+INSERT INTO acc VALUES (1,100),(2,40);
+BEGIN;
+UPDATE acc SET bal = bal - 30 WHERE id = 1;
+UPDATE acc SET bal = bal + 30 WHERE id = 2;
+ROLLBACK;
+SELECT id, bal FROM acc ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|bal
+1|100
+2|40</code></pre></figure>
+<p><code>ORDER BY id</code> shows 1 first, then 2. 100 is the first row, and 40 is the second. The inner 70 values are not in this output, because rollback removed them before any commit. This is a SQLite box. It is not a dirty read. The <code>SELECT</code> runs after the rollback.</p>
+<h2 id="en-2-savepoint"><a href="#en-2-savepoint">2. SAVEPOINT</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Razorpay</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Razorpay ek payment ke beech mein savepoint rakh sakta hai, taaki aakhri galat step undo ho aur pehla rahe. Yeh Razorpay ka flow nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Razorpay could keep a savepoint in the middle of a payment so the last bad step undoes and the earlier step stays. This is not Razorpay's flow.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Undo the step, keep the group</p><p class="diagram__sub">Like Razorpay keeping 70 and undoing 10 from a savepoint</p><p class="diagram__pill diagram__pill--ok">70</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>100</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>70</strong><span>kept</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>10 then back</strong><span>undone</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Set 70","line":"This step sits before the savepoint"},{"title":"2. SAVEPOINT sp","line":"The bookmark is here. The group is still open"},{"title":"3. Back from 10","line":"ROLLBACK TO sp, then COMMIT keeps 70"}]</script></figure>
+<h3 id="en-21-a-bookmark-is-not-a-second-transaction"><a href="#en-21-a-bookmark-is-not-a-second-transaction">2.1 A bookmark is not a second transaction</a></h3>
+<p><code>SAVEPOINT sp</code> places a name inside the open transaction. It is not a second <code>BEGIN</code>. The group is still one group. <code>ROLLBACK TO sp</code> undoes only the work after that name. The work before it stays in the group. A <code>ROLLBACK</code> without <code>TO</code> would undo the whole group, including 70. We do not do that. <code>COMMIT</code> is what closes the group.</p>
+<p>A savepoint helps when a long transaction has only a last step that went wrong. The earlier steps do not need to be written again. The bookmark still holds them.</p>
+<h3 id="en-22-70-stayed-and-10-was-undone"><a href="#en-22-70-stayed-and-10-was-undone">2.2 70 stayed and 10 was undone</a></h3>
+<p>The balance starts at 100, from an autocommit insert. After <code>BEGIN</code>, the script sets <code>bal = 70</code>. Then <code>SAVEPOINT sp</code>. Then <code>bal = 10</code>. That 10 is the bad step. <code>ROLLBACK TO sp</code> undoes 10 and leaves 70. <code>COMMIT</code> keeps 70. The <code>SELECT</code> shows 70.</p>
+<p>10 never becomes the committed value. 70 is the committed value. The output is a single number, because the query asks only for <code>bal</code>.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE acc (id INT PRIMARY KEY, bal INT NOT NULL);
+INSERT INTO acc VALUES (1,100);
+BEGIN;
+UPDATE acc SET bal = 70 WHERE id = 1;
+SAVEPOINT sp;
+UPDATE acc SET bal = 10 WHERE id = 1;
+ROLLBACK TO sp;
+COMMIT;
+SELECT bal FROM acc WHERE id = 1;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>bal
+70</code></pre></figure>
+<p>If this were <code>ROLLBACK</code> without <code>TO</code>, 70 would disappear too and the <code>SELECT</code> would show 100. The script uses <code>ROLLBACK TO sp</code>, then <code>COMMIT</code>. That is why 70 survives. This is SQLite again. The H2 anomaly box is in the later sections.</p>
+<h2 id="en-3-acid-in-plain-words"><a href="#en-3-acid-in-plain-words">3. ACID in plain words</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zerodha</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zerodha commit ke baad balance ko tikaya hua maan sakta hai, aur negative balance ko rule se rok sakta hai. Yeh Zerodha ka private book nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Zerodha could treat a balance as kept after commit, and a rule can refuse a negative balance. This is not Zerodha's private book.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Four promises, plain words</p><p class="diagram__sub">Like Zerodha keeping the group, the rule, the other session, and the commit apart</p><p class="diagram__pill diagram__pill--ok">ACID</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>A</strong><span>all or nothing</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>C</strong><span>rules</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>I</strong><span>hide</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>D</strong><span>kept</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Atomicity","line":"The transfer is both sides or neither side"},{"title":"2. Consistency","line":"Balance is not NULL, and the rule still holds"},{"title":"3. Durability","line":"After COMMIT a crash should still show the row. No demo"}]</script></figure>
+<h3 id="en-31-atomicity-and-consistency"><a href="#en-31-atomicity-and-consistency">3.1 Atomicity and consistency</a></h3>
+<p>ACID is four promises. Atomicity: the group stays whole or disappears whole. The transfer above is that promise. Inside, the balances were 70 and 70. After rollback, they are 100 and 40. The torn pair was not committed.</p>
+<p>Consistency means the rules are still true when the transaction ends. This table has <code>bal INT NOT NULL</code> and a primary key on <code>id</code>. A balance that must not go negative can be a <code>CHECK</code>. A foreign key is the same family: a course cannot name an instructor who is absent from the instructor table. That split is in <a href="../normalization/">Normalization</a>. This chapter does not run a failing check. The idea is that a finished transaction does not leave with the rules broken. If a statement breaks a rule, the statement fails. The rule stays true.</p>
+<h3 id="en-32-isolation-and-durability-with-no-crash-demo"><a href="#en-32-isolation-and-durability-with-no-crash-demo">3.2 Isolation and durability, with no crash demo</a></h3>
+<p>Isolation means how much of another transaction's unfinished work you are allowed to see. The level is the next section. For now, keep the name: isolation is the wall between two sessions, and the height of the wall changes with the level.</p>
+<p>Durability means that after <code>COMMIT</code>, a crash should still show the row. That is a promise. This chapter does not kill the process. There is no crash demo. The savepoint script shows 70 from a <code>SELECT</code> after <code>COMMIT</code>, because the connection is still alive. That <code>SELECT</code> is not proof of a crash. It is only a read after commit. The crash part is the engine's promise, and we do not break the process to test it.</p>
+<h2 id="en-4-isolation-levels-and-anomalies"><a href="#en-4-isolation-levels-and-anomalies">4. Isolation levels and anomalies</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Amazon</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Amazon do sessions ko ek hi row dikha sakta hai, aur level yeh tay karta hai ki adhi update dikhe ya nahi. Yeh Amazon ka lock trace nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Amazon could show the same row to two sessions, and the level decides whether a half-finished update is visible. This is not an Amazon lock trace.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Two engines, two stories</p><p class="diagram__sub">Like Amazon showing a row to two sessions according to the level</p><p class="diagram__pill diagram__pill--warn">H2</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>dirty</strong><span>40 then 100</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>committed</strong><span>100 then 70</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>lost</strong><span>100 to 90</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. SQLite","line":"The default lock does not show a dirty read"},{"title":"2. H2 uncommitted","line":"B sees 40, then 100 after rollback"},{"title":"3. H2 committed","line":"100 then 70, count 1 then 2, final 90"}]</script></figure>
+<h3 id="en-41-four-levels-named-plainly"><a href="#en-41-four-levels-named-plainly">4.1 Four levels, named plainly</a></h3>
+<p><code>READ UNCOMMITTED</code> can show another transaction's write before that write is committed. If the writer later rolls back, what you saw was a dirty read. <code>READ COMMITTED</code> shows only committed data. If another commit lands between your two reads, the second read can change. That is a non-repeatable read. Under <code>REPEATABLE READ</code>, the same row, read twice in one transaction, stays the same value. A new row can still appear in a range. The textbook calls that new row a phantom read. <code>SERIALIZABLE</code> means the result matches some order of running the transactions one after another. Phantoms and lost updates do not slip through at that level. The engine takes more locks, or it aborts one transaction.</p>
+<p>The Java program in this chapter sets only two levels: <code>READ UNCOMMITTED</code> first, then <code>READ COMMITTED</code>. It does not set <code>REPEATABLE READ</code> or <code>SERIALIZABLE</code>. Remember those two names from the textbook above. The numbers that actually run are the H2 numbers below.</p>
+<h3 id="en-42-sqlite-does-not-show-the-dirty-read"><a href="#en-42-sqlite-does-not-show-the-dirty-read">4.2 SQLite does not show the dirty read</a></h3>
+<p>The SQL boxes in this chapter are SQLite. SQLite does not show a dirty read under its default lock. One writer holds the database. The other waits. The rollback <code>SELECT</code> runs after <code>ROLLBACK</code>, so 100 and 40 are committed values. Do not read them as a dirty look at 70. The Java box is H2. The build sees <code>jdbc:h2</code> and adds the H2 jar. Two connections share one in-memory database named <code>iso</code>, because the first URL keeps <code>DB_CLOSE_DELAY=-1</code>.</p>
+<figure class="code"><figcaption><span>IsoLesson.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.ResultSet;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> IsoLesson {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> one(Connection c, String sql) <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">try</span> (ResultSet rs = c.createStatement().executeQuery(sql)) {
+            rs.next();
+            <span class="tok-k">return</span> rs.getInt(<span class="tok-n">1</span>);
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// H2 lesson only. SQLite boxes in this chapter do not show a dirty read.</span>
+        Connection a = DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:iso;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=3000&quot;</span>);
+        Connection b = DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:iso;LOCK_TIMEOUT=3000&quot;</span>);
+        a.createStatement().execute(<span class="tok-s">&quot;CREATE TABLE acc (id INT PRIMARY KEY, bal INT)&quot;</span>);
+        a.createStatement().execute(<span class="tok-s">&quot;INSERT INTO acc VALUES (1, 100)&quot;</span>);
+        a.setAutoCommit(<span class="tok-l">false</span>);
+        a.createStatement().execute(<span class="tok-s">&quot;UPDATE acc SET bal = 40 WHERE id = 1&quot;</span>);
+        b.setTransactionIsolation(Connection.TRANSACTION_READ_UNCOMMITTED);
+        b.setAutoCommit(<span class="tok-l">false</span>);
+        System.out.println(<span class="tok-s">&quot;dirty&quot;</span>);
+        System.out.println(one(b, <span class="tok-s">&quot;SELECT bal FROM acc WHERE id = 1&quot;</span>));
+        a.rollback();
+        System.out.println(one(b, <span class="tok-s">&quot;SELECT bal FROM acc WHERE id = 1&quot;</span>));
+        b.rollback();
+        a.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
+        b.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
+        a.setAutoCommit(<span class="tok-l">false</span>);
+        b.setAutoCommit(<span class="tok-l">false</span>);
+        System.out.println(<span class="tok-s">&quot;nonrepeatable&quot;</span>);
+        System.out.println(one(a, <span class="tok-s">&quot;SELECT bal FROM acc WHERE id = 1&quot;</span>));
+        b.createStatement().execute(<span class="tok-s">&quot;UPDATE acc SET bal = 70 WHERE id = 1&quot;</span>);
+        b.commit();
+        System.out.println(one(a, <span class="tok-s">&quot;SELECT bal FROM acc WHERE id = 1&quot;</span>));
+        a.commit();
+        a.setAutoCommit(<span class="tok-l">false</span>);
+        System.out.println(<span class="tok-s">&quot;phantom&quot;</span>);
+        System.out.println(one(a, <span class="tok-s">&quot;SELECT COUNT(*) FROM acc&quot;</span>));
+        b.setAutoCommit(<span class="tok-l">true</span>);
+        b.createStatement().execute(<span class="tok-s">&quot;INSERT INTO acc VALUES (2, 5)&quot;</span>);
+        System.out.println(one(a, <span class="tok-s">&quot;SELECT COUNT(*) FROM acc&quot;</span>));
+        a.commit();
+        a.setAutoCommit(<span class="tok-l">true</span>);
+        a.createStatement().execute(<span class="tok-s">&quot;UPDATE acc SET bal = 100 WHERE id = 1&quot;</span>);
+        a.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
+        b.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
+        a.setAutoCommit(<span class="tok-l">false</span>);
+        b.setAutoCommit(<span class="tok-l">false</span>);
+        System.out.println(<span class="tok-s">&quot;lost&quot;</span>);
+        <span class="tok-k">int</span> seen = one(a, <span class="tok-s">&quot;SELECT bal FROM acc WHERE id = 1&quot;</span>);
+        <span class="tok-k">int</span> seenB = one(b, <span class="tok-s">&quot;SELECT bal FROM acc WHERE id = 1&quot;</span>);
+        System.out.println(seen);
+        a.createStatement().execute(<span class="tok-s">&quot;UPDATE acc SET bal = &quot;</span> + (seen - <span class="tok-n">30</span>) + <span class="tok-s">&quot; WHERE id = 1&quot;</span>);
+        a.commit();
+        b.createStatement().execute(<span class="tok-s">&quot;UPDATE acc SET bal = &quot;</span> + (seenB - <span class="tok-n">10</span>) + <span class="tok-s">&quot; WHERE id = 1&quot;</span>);
+        b.commit();
+        a.setAutoCommit(<span class="tok-l">true</span>);
+        System.out.println(one(a, <span class="tok-s">&quot;SELECT bal FROM acc WHERE id = 1&quot;</span>));
+        a.close();
+        b.close();
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>dirty
+40
+100
+nonrepeatable
+100
+70
+phantom
+1
+2
+lost
+100
+90</code></pre></figure>
+<p><code>dirty</code>, then <code>40</code>, then <code>100</code>. A has set bal to 40 and has not committed. B is on <code>READ UNCOMMITTED</code>, so B sees 40. That is a dirty read. A rolls back. B then sees 100, the committed value. <code>nonrepeatable</code>, then <code>100</code>, then <code>70</code>. Both connections are on <code>READ COMMITTED</code>. A reads 100 first. B writes 70 and commits. A reads again and sees 70. The same row, two values, inside one transaction. That is a non-repeatable read.</p>
+<p><code>phantom</code>, then <code>1</code>, then <code>2</code>. A sees a count of 1 inside its transaction. B inserts row 2 with autocommit. A counts again and sees 2. Under read committed this is phantom-style: a new row appeared. The textbook phantom is often told with repeatable read, where an old row's value stays fixed and a new row still shows up in the range. This program does not set that level. Read the printed count as phantom-style under read committed.</p>
+<p><code>lost</code>, then <code>100</code>, then <code>90</code>. Both sides read 100. A writes <code>seen - 30</code>, which is 70, and commits. B writes <code>seenB - 10</code> from the stale 100, which is 90, and commits. The final value is 90. A's 30 is lost, because B did not read 70. If B had read 70, B would have written 60. That did not happen. This is a lost update.</p>
+<h2 id="en-5-locks-and-deadlock"><a href="#en-5-locks-and-deadlock">5. Locks and deadlock</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Ola</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Ola do bookings ko ek doosre ki row ka wait karwa sakta hai, jab tak engine ek ko victim na bana de. Yeh Ola ka deadlock log nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Ola could leave two bookings each waiting on the other's row until the engine picks a victim. This is not Ola's deadlock log.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Two waits, one circle</p><p class="diagram__sub">Like Ola holding row 1 and row 2 in opposite hands</p><p class="diagram__pill diagram__pill--bad">deadlock</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>shared</strong><span>readers</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>exclusive</strong><span>writer</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>wait</strong><span>circle</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. A lock","line":"Row 1 is exclusive, and row 2 is wanted"},{"title":"2. B lock","line":"Row 2 is exclusive, and row 1 is wanted"},{"title":"3. Victim","line":"Both wait. The engine aborts one, or a timeout fires"}]</script></figure>
+<h3 id="en-51-shared-lock-and-exclusive-lock"><a href="#en-51-shared-lock-and-exclusive-lock">5.1 Shared lock and exclusive lock</a></h3>
+<p>A shared lock is also called a read lock. Several transactions can read the same row. They are only reading. An exclusive lock is also called a write lock. One transaction is going to change the row. While that exclusive lock is held, a second exclusive lock is not granted. The other transaction waits, or the engine blocks it. Whether a reader can pass a writer depends on the engine and the level. Remember the names: shared is for reading, exclusive is for writing.</p>
+<p>SQLite's default lock is often wider than one row. The rollback script above is not a story of two row locks. It is one writer's group, removed by rollback. The row-lock story below is a model, not a live lock.</p>
+<h3 id="en-52-a-deadlock-is-a-circle-of-waits"><a href="#en-52-a-deadlock-is-a-circle-of-waits">5.2 A deadlock is a circle of waits</a></h3>
+<p>Picture two transactions. A takes an exclusive lock on row 1, then wants row 2. B takes an exclusive lock on row 2, then wants row 1. A waits for B. B waits for A. Neither one can move. The engine picks a victim and rolls that transaction back, or a lock timeout fires. The H2 URLs set <code>LOCK_TIMEOUT=3000</code>. That setting belongs to the other program. It is not part of this model.</p>
+<p>The Java below does not take a live lock. It prints the words <code>lock</code> and <code>wait</code>, first for A, then for B. The comment says this is a model of the story.</p>
+<figure class="code"><figcaption><span>LockWait.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> LockWait {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// commented model, not a live lock: A locks row 1 and waits for row 2, B locks row 2 and waits for row 1</span>
+        System.out.println(<span class="tok-s">&quot;lock&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;wait&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;lock&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;wait&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>lock
+wait
+lock
+wait</code></pre></figure>
+<blockquote><p>Keep this: the SQLite boxes do not show a dirty read. The H2 box does. Rollback restores 100 and 40. The savepoint keeps 70. After commit, a crash should still show the row, and there is no demo. A deadlock is a circle of two waits.</p></blockquote>
+<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<ol><li>Why is the dry run inside the transfer 70 and 70, and why does the <code>SELECT</code> show 100 and 40?</li><li>Why does <code>ROLLBACK TO sp</code> undo 10 and leave 70? What does <code>ROLLBACK</code> without <code>TO</code> do?</li><li>What is one line each for atomicity, consistency, isolation, and durability? Why is there no crash demo?</li><li>Why is the SQLite rollback box not a dirty read?</li><li>In the H2 output, what do 40 then 100, 100 then 70, 1 then 2, and a final 90 mean?</li><li>What is the difference between a shared lock and an exclusive lock, and who can become the victim in a deadlock?</li></ol>
+<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
+<p>Write <code>AfterRollback.java</code>. The first line is <code>atomic</code>. Then the balance of id 1 is <code>100</code>. Then the balance of id 2 is <code>40</code>. That is the pair that remains after rollback. The public class and the file name must match. Do not read input. Do not mix in the H2 value 40 as a dirty read. That is the other engine.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>atomic
+100
+40</code></pre></figure>
+<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="en-q1"><summary>Where does ROLLBACK take the transfer?</summary><div class="qa__a prose"><p>At the start, 100 and 40 are committed, because the insert sat before <code>BEGIN</code> and autocommit already kept it. Inside, 30 leaves id 1 and joins id 2. The dry run is 70 and 70. <code>ROLLBACK</code> undoes both updates, so the <code>SELECT</code> shows 100 and 40 again.</p>
+<p>Atomicity means a torn transfer is not committed. 70 and 40 do not survive together. This is a SQLite script. Do not call this <code>SELECT</code> a dirty read. It runs after the rollback, not on the unfinished 70.</p></div></details>
+<details class="qa" id="en-q2"><summary>How is a savepoint different from COMMIT?</summary><div class="qa__a prose"><p><code>SAVEPOINT sp</code> is a bookmark inside the open group. <code>ROLLBACK TO sp</code> undoes the 10 that came after the bookmark and leaves the earlier 70. The group is still open. <code>COMMIT</code> closes it and keeps 70. The output is <code>bal</code> 70.</p>
+<p>A <code>ROLLBACK</code> without <code>TO</code> would undo the whole group, including 70, and the balance would return to 100. The script does not do that. A savepoint is not a second transaction. It is a name inside the one transaction.</p></div></details>
+<details class="qa" id="en-q3"><summary>What are the four ACID words in plain language?</summary><div class="qa__a prose"><p>Atomicity: both updates, or neither update. Consistency: <code>NOT NULL</code>, a primary key, a foreign key, or a balance that must not go negative, stay true at the end. This chapter does not run a failing check. Isolation: the other session's unfinished work stays hidden according to the level. Durability: after <code>COMMIT</code>, a crash should still show the row.</p>
+<p>There is no durability demo. The process is not killed. The <code>SELECT</code> after the savepoint is a read on a connection that is still alive, not proof of a crash. The promise is one thing. A crash we actually caused is another, and we do not cause one.</p></div></details>
+<details class="qa" id="en-q4"><summary>Why does the SQLite box hide a dirty read, and why does H2 show one?</summary><div class="qa__a prose"><p>Under SQLite's default lock, one writer holds the database. The other connection does not read the unfinished write. It waits. That is why the SQL boxes have no dirty read of 40. After rollback, 100 and 40 are committed.</p>
+<p>The H2 program sets <code>READ UNCOMMITTED</code>. B sees 40 before A commits, then sees 100 after the rollback. That is a dirty read. Do not make the two engines one story. The comment in the Java file says the same thing.</p></div></details>
+<details class="qa" id="en-q5"><summary>What do the H2 numbers mean?</summary><div class="qa__a prose"><p>The dirty pair is 40 then 100: the uncommitted value, then the committed value after rollback. The non-repeatable pair is 100 then 70: on read committed, the same row shows two values, because B committed 70 in between. The count is 1 then 2: the other connection inserted a row, and the first connection's count changed. That is phantom-style under read committed. The program does not set repeatable read.</p>
+<p>In the lost update, both sides read 100. A writes 70 and commits. B writes 90 from the stale 100 and commits. The end is 90. A's 30 is lost. 60 would appear only if B had read 70 and then subtracted 10. That did not happen.</p></div></details>
+<details class="qa" id="en-q6"><summary>How do you explain a deadlock and the locks?</summary><div class="qa__a prose"><p>A shared lock, or read lock, lets several readers hold the row together. An exclusive lock, or write lock, belongs to one writer. A second exclusive lock is not granted while the first is held. SQLite often locks a wider piece than one row, so do not read the rollback script as two row locks.</p>
+<p>In a deadlock, A holds row 1 and wants row 2, and B holds row 2 and wants row 1. Each one waits. The engine rolls back a victim, or a timeout fires. <code>LockWait.java</code> only prints the words <code>lock</code> and <code>wait</code>. It is not a live lock.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../indexes/"><span>Previous</span><strong>Indexes</strong></a><a class="pager__next" href="../normalization/"><span>Next</span><strong>Normalization</strong></a></nav>
+    </div>
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

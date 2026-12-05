@@ -1,0 +1,387 @@
+---
+title: DBMS Basics
+slug: dbms-basics
+section: sql
+description: Database, table, row, column, NULL, aur DBMS file se behtar kyun hai.
+tags: [sql, dbms, null, schema]
+---
+
+## Introduction
+
+Database ek jagah rakha hua data hai. DBMS (database management system) woh software hai jo us data ko likhta hai, padhta hai, aur uski hifazat karta hai. RDBMS (relational DBMS) data ko tables mein rakhta hai. Is course ka SQL (Structured Query Language) usi table wale duniya ki bhasha hai. SQL declarative hai: aap batate ho kya chahiye, engine decide karti hai kaise nikalna hai.
+
+Is chapter mein paanch sawal hain. Database aur DBMS alag cheezein kyun hain? Table, row, aur column ka matlab kya hai? Ek shared file ledger kyun toot jaati hai? NULL zero ya khaali string kyun nahi hai? DDL, DML, DCL, aur TCL kaun sa kaam karte hain?
+
+Neeche ki SQL scripts SQLite pe chalti hain. `node learn/build.mjs` unke output ko inhi boxes se milata hai. Numbers lesson ke hain. Yeh kisi company ka private chart nahi hai. Agle chapter [SQL CRUD](../sql-crud/) mein insert, update, aur delete gehraai se aayenge. Keys [Keys & Constraints](../keys-constraints/) mein hain. NULL ka bada jhaar filtering aur aggregation mein phir khulega.
+
+## 1. Database and DBMS
+
+:::company
+name: IRCTC
+hi: Ek system jaise IRCTC train code se ek row dhoondh sakta hai, kyunki data ek DBMS ke table mein pada hai. Yeh IRCTC ka private schema nahi hai.
+en: A system like IRCTC could look up a train code because the data sits in a DBMS table. This is not IRCTC's private schema.
+:::
+
+:::steps
+title: Ask, do not loop
+subtitle: Jaise IRCTC se train code poochho, file khud mat ghumao
+nodes: You | SQL | DBMS | Row
+captions: question | language | engine | answer
+pill: ok | one row
+step: 1. Sawal | Code 12301 chahiye
+step: 2. SQL | SELECT woh sawal likhta hai
+step: 3. DBMS | Engine row laata hai
+:::
+
+### 1.1 Three words people mix up
+
+Data facts hain. `12301` aur `Howrah Rajdhani` data hain. Database un facts ka rakha hua set hai. DBMS woh program hai jo database ko sambhalta hai. SQLite, MySQL, aur PostgreSQL teen DBMS hain. Unke andar jo file ya disk block pada hai, woh database hai. Dono ko ek naam mat do.
+
+Aap jab query likhte ho, aap DBMS se baat karte ho. DBMS disk padhta hai, lock lagata hai, aur rows lautata hai. Application (Java, website) ek client hai. DBMS server hai, chahe woh aapki machine pe hi kyun na chal raha ho. SQLite ek file ke andar chalta hai, phir bhi woh DBMS hai: rules uske code mein hain, aapki notebook mein nahi.
+
+RDBMS ka matlab hai data tables mein hai aur tables keys se judte hain. MongoDB document rakhta hai. Redis key-value rakhta hai. Woh dono baad ke chapters hain. Is chapter ka model relational hai: row aur column.
+
+### 1.2 Schema and the rows of today
+
+Schema shape hai. Instance woh rows hain jo aaj table mein hain. Shape dheere badalti hai. Rows har order pe badal sakti hain. Degree column count hai. Cardinality row count hai. Do trains aur teen columns ka matlab hai degree 3, cardinality 2.
+
+Metadata data ke baare mein data hai. Table ka naam, column ka type, aur primary key DBMS ke catalog mein rehte hain. Aap sirf trains nahi rakhte. Aap yeh bhi rakhte ho ki train table maujood hai. Bina catalog ke engine ko pata hi nahi hota ki `seats` number hai ya text.
+
+```sql
+CREATE TABLE train (
+  code TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  seats INT
+);
+INSERT INTO train (code, name, seats) VALUES ('12301', 'Howrah Rajdhani', 512);
+INSERT INTO train (code, name, seats) VALUES ('12951', 'Mumbai Rajdhani', NULL);
+SELECT code, name, seats FROM train ORDER BY code;
+```
+
+**Expected output**
+
+```output
+code|name|seats
+12301|Howrah Rajdhani|512
+12951|Mumbai Rajdhani|NULL
+```
+
+`PRIMARY KEY` ka matlab hai `code` har row pe alag hai aur khaali nahi ho sakta. `NOT NULL` ka matlab hai `name` likhna zaroori hai. `seats` pe yeh rule nahi hai, isliye doosri row mein NULL ja sakta hai. `ORDER BY code` rows ko code ke hisaab se lagata hai, taaki output har baar same rahe. Bina order ke engine rows ko kisi bhi order mein de sakti hai. Us order pe bharosa mat karo.
+
+Domain ek column ki allowed values hai. `seats` ka domain integers hai, lekin NULL bhi allowed hai jab tak aap mana na karo. `512` ek value hai. NULL value ki kami hai: seats pata nahi. Yeh baad mein alag section hai.
+
+```java TrainRows.java run
+public class TrainRows {
+    public static void main(String[] args) {
+        // same two rows as the SQL result, printed by a tiny Java model
+        String[] code = {"12301", "12951"};
+        String[] name = {"Howrah Rajdhani", "Mumbai Rajdhani"};
+        String[] seats = {"512", "NULL"};
+        System.out.println("code|name|seats");
+        for (int i = 0; i < code.length; i++) {
+            System.out.println(code[i] + "|" + name[i] + "|" + seats[i]);
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+code|name|seats
+12301|Howrah Rajdhani|512
+12951|Mumbai Rajdhani|NULL
+```
+
+Java model sirf wahi do lines chhaapta hai jo SQL ne di. Woh DBMS nahi hai. Baad ka JDBC chapter asal connection dikhayega. Yahan maksad yeh hai ki row ek record hai: code, name, seats ek saath.
+
+## 2. Tables, rows, and columns
+
+:::company
+name: Swiggy
+hi: Ek system jaise Swiggy ek order ko ek row maan sakta hai aur restaurant id ko ek column. Yeh Swiggy ka order table nahi hai.
+en: A system like Swiggy could treat one order as one row and the restaurant id as one column. This is not Swiggy's order table.
+:::
+
+:::steps
+title: One order, one row
+subtitle: Jaise Swiggy ek order ko ek row mein rakhe
+nodes: Row | code | name | seats
+captions: record | key | text | number
+pill: ok | degree 3
+step: 1. Row | Ek train ka poora record
+step: 2. Column | Har fact ka apna slot
+step: 3. Cell | Ek row aur ek column ka cross
+:::
+
+### 2.1 Words for the same idea
+
+Table ko relation bhi kehte hain. Row ko tuple ya record kehte hain. Column ko attribute ya field kehte hain. Cell ek row aur ek column ka meeting point hai. Interview mein yeh chaar naam ghoomte hain. Matlab ek hi hai.
+
+Ek row ek cheez ka poora record hai. Train `12301` ki row mein uska naam aur seats saath hain. Aap naam ko alag file mein aur seats ko alag file mein rakhoge to judna aapke code pe aa jayega. Table woh judav pehle se rakhta hai.
+
+Column ka order aapke `SELECT` pe depend karta hai. `SELECT name, code` naam pehle dikhata hai. Table ke andar physical order aapki zimmedari nahi. `SELECT *` saare columns laata hai, lekin production mein usse bachna behtar hai, kyunki kal koi naya column aa gaya to aapka program toot sakta hai. Woh baat query optimization chapter mein phir aayegi.
+
+### 2.2 One-to-many, without a join yet
+
+Do tables ka rishta teen tarah ka hota hai. One-to-one: ek aadmi ka ek passport. One-to-many: ek restaurant ke kai orders. Many-to-many: ek student kai courses, ek course ke kai students. Many-to-many ko aksar beech ki table chahiye. Woh join aur keys ke chapters ka kaam hai. Yahan sirf itna yaad rakho: ek cell mein kai values thonpna (jaise `Rahul, Neha` ek hi column mein) relation ko ganda karta hai. Usse first normal form mana karta hai. Normalization chapter us aadat ko todna sikhata hai.
+
+Header row data nahi hai. `code|name|seats` naam hain. Unke neeche ki lines data hain. Log kabhi heading ko pehli row samajh lete hain aur use count kar lete hain. `COUNT(*)` heading nahi ginnta. Woh data rows ginnta hai. Is table mein count 2 hoga, 3 nahi.
+
+> Yaad rakho: schema shape hai, instance rows hain. Degree columns hain. Cardinality rows hain. Header row cardinality mein nahi aati.
+
+## 3. Why a file ledger breaks
+
+:::company
+name: Paytm
+hi: Ek system jaise Paytm ek balance ko do logon se ek saath likhwane se rok sakta hai. Yeh Paytm ka ledger code nahi hai.
+en: A system like Paytm could stop two writers from changing one balance at the same time. This is not Paytm's ledger code.
+:::
+
+:::steps
+title: Two clerks, one notebook
+subtitle: Jaise Paytm ek balance ko do likhai se bachaye
+nodes: Clerk A | File | Clerk B
+captions: writes 70 | torn page | writes 90
+pill: bad | lost write
+step: 1. Dono padhte hain | Dono ko balance 100 dikhta hai
+step: 2. Dono likhte hain | Aakhri likhai jeet ti hai
+step: 3. DBMS | Transaction ek likhai ko poora ya rollback karta hai
+:::
+
+### 3.1 What a notebook cannot promise
+
+Socho balance `100` hai. Do clerks ek hi file kholte hain. Dono `100` padhte hain. Pehla `30` kaat ke `70` likhta hai. Doosra purane `100` se `10` kaat ke `90` likhta hai. File mein `90` bachega. Pehli katoti gayab hai. Isse lost update kehte hain. Transactions chapter ise lock aur ACID se pakdega. Yahan masla yeh hai ki file ko pata hi nahi ki do likhai ek dusre ko kaat rahi hain.
+
+File yeh bhi nahi keh sakti ki `code` do baar repeat na ho. Aap khud check likhte ho. Check bhool gaye to do rows ek hi train code rakh leti hain. Primary key woh check database ke andar rakhta hai. Galat insert fail hota hai, chup chaap dohra nahi banta.
+
+Beech mein bijli gayi to file ka aakhri line aadha ho sakta hai. DBMS transaction ko atomic rakhta hai: ya to poora kaam commit hota hai, ya rollback se purani state laut aati hai. Durability ka matlab hai commit ke baad crash aane pe woh kaam mitt na jaaye. Yeh shabd baad mein khulenge. Abhi itna kaafi hai ki file yeh wada nahi karti.
+
+### 3.2 Query, safety, and many users
+
+"Jin trains ke seats unknown hain" file pe aap poori file padhoge aur khud if likhoge. SQL mein wahi sawal ek `WHERE seats IS NULL` hai. Naya sawal naya loop nahi maangta. Yahi wajah hai ki reporting aur product dono SQL pe tikte hain.
+
+Access bhi file mein kamzor hota hai. Jo file khol sakta hai, woh sab columns padh sakta hai. DBMS grant aur view se column chhupa sakta hai. DCL (GRANT, REVOKE) us permission ki bhasha hai. Views chapter chhupane ka doosra raasta dikhata hai. Ek chhote lesson database mein hum grant nahi chala rahe, kyunki SQLite ka permission model server DBMS jaisa nahi hai. Idea phir bhi wahi hai.
+
+Concurrency ka matlab hai kai log ek saath. Isolation ka matlab hai ek ko doosre ka adhura kaam na dikhe. Woh bhi transactions chapter ka hissa hai. Yahan sirf yaad rakho: DBMS isliye hai kyunki data ikala nahi rehta. Kai readers aur kai writers ek saath aate hain.
+
+## 4. Types and NULL
+
+:::company
+name: PhonePe
+hi: Ek system jaise PhonePe ek amount ko number rakhe aur ek pending payment ko NULL rakhe, zero nahi. Yeh PhonePe ka balance nahi hai.
+en: A system like PhonePe could store an amount as a number and a pending payment as NULL, not as zero. This is not a PhonePe balance.
+:::
+
+:::steps
+title: Unknown is not zero
+subtitle: Jaise PhonePe pending amount ko zero na likhe
+nodes: 512 | NULL | ''
+captions: known seats | unknown | empty text
+pill: warn | three meanings
+step: 1. 512 | Seats pata hain
+step: 2. NULL | Seats pata nahi, zero nahi
+step: 3. Empty text | Text hai, lambai zero, unknown nahi
+:::
+
+### 4.1 Common types
+
+`INT` ya `INTEGER` poora number hai. `TEXT` ya `VARCHAR(n)` text hai. `n` kai engines mein maximum length hai. SQLite type ko loosely rakhta hai, lekin aap ko column ka matlab pakka rakhna chahiye. `REAL` decimal jaisa point wala number hai. Paise ko `REAL` mein mat rakho agar aapko exact paise chahiye, kyunki binary fraction `0.1` ko thoda tedha rakh sakta hai. Lesson mein seats integer hain, isliye yeh masla yahan nahi khulta. Production mein paise ko integer paise (rupee ka sauwa hissa) ya ek exact decimal type mein rakho.
+
+Date ko is course ki scripts `TEXT` mein `2026-12-05` ki tarah rakhti hain, kyunki har engine ka date type alag dikhta hai. Compare tab bhi sahi chalta hai jab format `YYYY-MM-DD` ho, kyunki text order aur calendar order milte hain. `12/05/2026` aur `05/12/2026` is order ko tod dete hain. Ek format chuno aur usi pe tike raho.
+
+Boolean ko SQLite `0` aur `1` ki tarah rakhta hai. `1` true hai, `0` false hai. Kuch engines `TRUE` aur `FALSE` likhte hain. Lesson scripts `0` aur `1` use karti hain taaki output seedha dikhe.
+
+### 4.2 NULL, empty, and zero
+
+NULL ka matlab unknown ya not applicable hai. Woh zero nahi hai. Zero seats ka matlab hai train khali hai, pata hai. NULL seats ka matlab hai abhi pata nahi. Khaali string `''` ek text hai jiski lambai 0 hai. Woh bhi unknown nahi hai. Teen alag facts hain.
+
+SQL mein `NULL = NULL` true nahi hota. Result unknown hota hai. `WHERE` unknown ko nahi chunta. Isliye `WHERE seats = NULL` koi row nahi deta. Sahi test `IS NULL` hai. `IS NOT NULL` unknown ko hata deta hai. Yeh three-valued logic hai: true, false, aur unknown. Filtering chapter ise AND aur OR tak le jayega.
+
+```sql
+CREATE TABLE train (
+  code TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  seats INT
+);
+INSERT INTO train (code, name, seats) VALUES ('12301', 'Howrah Rajdhani', 512);
+INSERT INTO train (code, name, seats) VALUES ('12951', 'Mumbai Rajdhani', NULL);
+SELECT code FROM train WHERE seats = NULL;
+```
+
+**Expected output**
+
+```output
+code
+```
+
+Header `code` hai aur uske neeche koi data line nahi. Comparison ne unknown diya, aur `WHERE` ne use chhod diya. `12951` table mein maujood hai. Woh is result mein isliye nahi aaya kyunki `=` NULL ko nahi pakadta.
+
+```sql
+CREATE TABLE train (
+  code TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  seats INT
+);
+INSERT INTO train (code, name, seats) VALUES ('12301', 'Howrah Rajdhani', 512);
+INSERT INTO train (code, name, seats) VALUES ('12951', 'Mumbai Rajdhani', NULL);
+SELECT code FROM train WHERE seats IS NULL;
+```
+
+**Expected output**
+
+```output
+code
+12951
+```
+
+```sql
+CREATE TABLE note (
+  id INT PRIMARY KEY,
+  city TEXT
+);
+INSERT INTO note VALUES (1, NULL);
+INSERT INTO note VALUES (2, '');
+SELECT id, city FROM note WHERE city IS NULL;
+SELECT id, length(city) AS len FROM note WHERE city = '';
+```
+
+**Expected output**
+
+```output
+id|city
+1|NULL
+
+id|len
+2|0
+```
+
+Pehla result unknown city hai. Doosra result khaali text hai, lambai 0. `IS NULL` doosri row ko nahi chunta. `city = ''` pehli row ko nahi chunta. Aggregation mein `COUNT(city)` NULL ko chhod deta hai aur `COUNT(*)` rows ginnta hai. Woh agle aggregation chapter ka dry run hai. Yahan se sirf yeh le jao: NULL ko kisi number ya khaali text se replace mat karo jab tak business yeh na kahe ki unknown ka matlab zero hai.
+
+```java NullCell.java run
+public class NullCell {
+    public static void main(String[] args) {
+        // Java null == null is true. SQL NULL = NULL is unknown. Do not copy Java here.
+        Integer seats = null;
+        String city = "";
+        System.out.println(seats == null ? "unknown" : "known");
+        System.out.println(city.isEmpty() ? "empty text" : "text");
+        System.out.println("sql-equals-null-is-unknown");
+    }
+}
+```
+
+**Expected output**
+
+```output
+unknown
+empty text
+sql-equals-null-is-unknown
+```
+
+Java mein `null == null` true hota hai. SQL mein wahi comparison unknown hota hai. Yeh farak logon ko kat-ta hai jab woh Java ki aadat SQL mein le aate hain. `IS NULL` likho. `= NULL` mat likho.
+
+## 5. DDL, DML, DCL, and TCL
+
+:::company
+name: Amazon
+hi: Ek system jaise Amazon pehle table ka shape banaye, phir orders likhe, aur permission alag rakhe. Yeh Amazon ka warehouse schema nahi hai.
+en: A system like Amazon could create the table shape first, write orders second, and keep permissions separate. This is not Amazon's warehouse schema.
+:::
+
+:::steps
+title: Four families of SQL
+subtitle: Jaise Amazon shape, rows, permission, aur commit alag rakhe
+nodes: DDL | DML | DCL | TCL
+captions: shape | rows | rights | commit
+pill: ok | four jobs
+step: 1. DDL | CREATE aur DROP shape badalte hain
+step: 2. DML | INSERT, UPDATE, DELETE, SELECT rows
+step: 3. DCL aur TCL | Rights, aur COMMIT ya ROLLBACK
+:::
+
+### 5.1 What each family touches
+
+DDL (data definition language) shape badalta hai: `CREATE TABLE`, `ALTER TABLE`, `DROP TABLE`. DML (data manipulation language) rows badalta ya padhta hai: `INSERT`, `UPDATE`, `DELETE`, `SELECT`. Kuch log `SELECT` ko alag query language kehte hain. Rozmarra mein use DML ke saath hi padhte hain. DCL (data control language) haq deta hai: `GRANT`, `REVOKE`. TCL (transaction control language) kaam ko pakka ya radd karta hai: `BEGIN`, `COMMIT`, `ROLLBACK`.
+
+`CREATE` ne upar `train` banaya. `INSERT` ne rows daali. `SELECT` ne padha. `DROP TABLE train` shape ko hi hata deta hai. `DELETE` rows hatata hai, table rehti hai. Dono ka farak CRUD chapter mein table ke before aur after se dikhega.
+
+`ALTER TABLE` column jod sakta hai. Purani rows mein naye column ki value aksar NULL hoti hai, jab tak `DEFAULT` na ho. Isliye NULL sirf "bhool" nahi hota. Woh naya column bhi hota hai jab tak aap backfill na karo.
+
+### 5.2 Who runs which statement
+
+Ek application user ko roz `DROP` nahi dena chahiye. Uske paas `SELECT` aur limited `INSERT` ho sakta hai. Admin ke paas DDL hota hai. Yeh separation baad mein production ko bachati hai. Lesson scripts ek hi connection se sab chalati hain, taaki example chhota rahe. Asal service mein login alag hote hain.
+
+Client SQL bhejta hai. Engine plan banati hai, data padhti hai, aur result lautati hai. Aap loop nahi likhte. Aap condition likhte ho. Yeh tab bhi loop hai, lekin loop engine ke andar hai. Index us loop ko chhota kar sakta hai. Indexes chapter yeh dikhata hai ki kab engine poori table scan karti hai aur kab seedha slot pe jaati hai.
+
+> Yaad rakho: database data hai, DBMS software hai, SQL bhasha hai. NULL unknown hai. `= NULL` rows nahi laata. `IS NULL` laata hai.
+
+## Practice Questions
+
+1. Database, DBMS, aur SQL mein farak kya hai? RDBMS ka extra wada kya hai?
+2. Schema aur instance alag kyun hain? Degree aur cardinality kis cheez ko ginte hain?
+3. Do clerks ek file mein balance `100` se `30` aur `10` alag alag kaatein to aakhri value `90` kyun ban sakti hai?
+4. `seats = NULL` koi row kyun nahi deta, jabki `12951` ki seats unknown hain?
+5. NULL, `0`, aur `''` teen alag facts kyun hain? `length('')` kya hai?
+6. DDL aur DML mein se kaun shape badalta hai, aur kaun rows badalta hai? `DROP` aur `DELETE` mein se kaun table ko rehne deta hai?
+
+## Assignment
+
+`StationBoard.java` likho. Teen arrays rakho: code `12301` aur `12951`, name `Howrah Rajdhani` aur `Mumbai Rajdhani`, seats `512` aur `NULL`. Pehle header `code|name|seats` print karo. Phir dono rows. Uske baad ek line `unknown` print karo agar doosri seats null ho. File ka naam aur public class same rakho. SQL wala `IS NULL` query khud SQLite ya H2 pe chala ke dekho ki sirf `12951` aata hai.
+
+```text
+code|name|seats
+12301|Howrah Rajdhani|512
+12951|Mumbai Rajdhani|NULL
+unknown
+```
+
+## Q&A
+
+:::qa
+DBMS aur database mein farak kya hai?
+---
+Database rakha hua data hai. DBMS woh software hai jo us data ko rules ke saath padhta aur likhta hai. MySQL ek DBMS hai. Uske andar jo orders pade hain, woh database hain. SQL woh bhasha hai jisse aap DBMS se kaam karwate ho.
+
+Log teeno ko "database" keh dete hain. Interview mein alag rakhna. "Humne MySQL install kiya" DBMS hai. "Orders table mein das rows hain" database ka instance hai.
+:::
+
+:::qa
+NULL zero kyun nahi hai?
+---
+Zero ek jaani hui value hai. NULL ka matlab hai value nahi pata, ya yeh column is row pe lagu nahi hota. Seats `0` ka matlab hai koi seat nahi bachi. Seats NULL ka matlab hai abhi pata hi nahi. Dono pe alag faisla hota hai. Average bhi NULL ko chhod deta hai, zero ko nahi. Woh aggregation chapter mein number ke saath dikhega.
+
+Khaali string teesra case hai. Woh text hai, unknown nahi. `IS NULL` use nahi chunta. `length` uspe `0` deta hai.
+:::
+
+:::qa
+WHERE seats = NULL khali kyun rehta hai?
+---
+SQL teen values jaanta hai: true, false, aur unknown. `NULL = NULL` unknown hai, true nahi. `WHERE` sirf true rows rakhta hai. Unknown gir jaata hai. Isliye comparison se NULL nahi milta.
+
+`IS NULL` isi case ke liye bana hai. `IS NOT NULL` baaki rows deta hai. Java ki aadat yahan galat hai, kyunki Java mein `null == null` true hota hai. SQL mein wahi sawal unknown hai.
+:::
+
+:::qa
+Schema change purani rows ko kaise chheti hai?
+---
+Naya column `ALTER` se judta hai to purani rows ke paas us column ki value aksar NULL hoti hai, jab tak default na do. Woh NULL jaan boojh kar nahi aaya. Woh isliye aaya kyunki purani row us fact ke bina likhi gayi thi. Backfill ka matlab hai baad mein sahi value bharna.
+
+Isliye application ko NULL se darna chahiye tab bhi jab column "required" lage. Required rule kal laga hoga. Purani rows usse pehle ki hain.
+:::
+
+:::qa
+File ruk jaaye to DBMS kya extra deta hai?
+---
+Integrity: primary key dohra code rok sakti hai. Concurrency: do likhai ek doosre ko chup chap overwrite nahi karti, jab transaction aur lock lage hon. Query: naya sawal naya program nahi maangta. Recovery: commit ke baad crash aane pe kaam laut aata hai, aur beech ka adhura kaam rollback ho sakta hai.
+
+Yeh wade baad ke chapters mein code banenge. Yahan yeh jaan lena kaafi hai ki file in mein se koi wada khud nahi karti. Aapko har wada khud likhna padta hai, aur ek bhool data ko tod deti hai.
+:::
+
+:::qa
+SELECT * roz kyun nahi likhna chahiye?
+---
+`SELECT *` aaj ke saare columns laata hai. Kal koi column badh gaya to result ki shape badal jaati hai. Java ka reader agar column number 3 ko seats maanta hai, to naya column us number ko khiska deta hai. Naam se column lena is khiske se bachata hai.
+
+Star se network pe extra bytes bhi jaati hain. Chhote lesson mein star kabhi kabhi theek hai, kyunki table chhoti hai aur aap saara dekhna chahte ho. Service ke query mein columns ke naam likho.
+:::
