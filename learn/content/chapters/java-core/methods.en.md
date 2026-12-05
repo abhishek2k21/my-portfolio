@@ -30,13 +30,26 @@ subtitle: Like PhonePe splitting a bill inside a method
 nodes: Total 900 | share() | Each plus tip
 captions: three people | returns 300 | add 20
 pill: ok | 320
-step: 1. share returns | 900 split across three people gives 300
-step: 2. addTip returns | The new number is 320, and the old each stays 300
+step: 1. share returns | 900 split across three people gives 300 | focus: 0
+step: 2. addTip returns | The new number is 320, and the old each stays 300 | focus: 1
+step: 3. Each plus tip | This node is Each plus tip. Its role in the picture is add 20. | focus: 2
 :::
 
 A method is a named block inside a class. For now these methods are `static`, because `main` is `static` too and the next chapter will build objects. Here `static` means this much: you can call the method without building an object. Writing `share(900, 3)` is enough. `BillSplit.share(900, 3)` also works. Inside the same class, the short name is fine.
 
 ### 1.1 A named piece of work
+
+:::steps
+title: A named piece of work
+subtitle: Like a worked trace of A named piece of work
+nodes: share | total / people | total | people
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. share | The body of is one line, and the name is still better than the line. | focus: 0
+step: 2. total / people | The name says that this splits a total across people. | focus: 1
+step: 3. total | Read and you see the maths, while the purpose stays in the name. | focus: 2
+step: 4. people | The next time you need the same split, write the name again. | focus: 3
+:::
 
 The body of `share` is one line, and the name is still better than the line. The name says that this splits a total across people. Read `total / people` and you see the maths, while the purpose stays in the name. The next time you need the same split, write the name again. When the rule changes, such as a minimum of one rupee, change one method. Five copy-pasted places will not fix themselves.
 
@@ -96,13 +109,26 @@ subtitle: Like PhonePe giving area two parameter lists
 nodes: area(side) | Compiler | area(length, width)
 captions: one int | picks a body | two ints
 pill: ok | 16 and 20
-step: 1. One argument | The square method returns 16
-step: 2. Two arguments | The rectangle method returns 20
+step: 1. One argument | The square method returns 16 | focus: 0
+step: 2. Two arguments | The rectangle method returns 20 | focus: 1
+step: 3. area(length, width) | This node is area(length, width). Its role in the picture is two ints. | focus: 2
 :::
 
 Sometimes one English name sits on two related jobs. A square's area is built from one side. A rectangle's area is built from length and width. Both deserve the name `area`. Java allows that when the parameter lists differ.
 
 ### 2.1 Same name, different parameters
+
+:::steps
+title: Same name, different parameters
+subtitle: Like a worked trace of Same name, different parameters
+nodes: area(int side) | int | area(int length, int width) | area(4)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. area(int side) | Overloading means this: the same method name in the same class, with a different parameter list. | focus: 0
+step: 2. int | The list means the count, the order, and the types. | focus: 1
+step: 3. area(int length, int width) | The compiler looks at the call and chooses. | focus: 2
+step: 4. area(4) | has one argument, so it is the square method. | focus: 3
+:::
 
 Overloading means this: the same method name in the same class, with a different parameter list. The list means the count, the order, and the types. `area(int side)` takes one `int`. `area(int length, int width)` takes two `int` values. The compiler looks at the call and chooses. `area(4)` has one argument, so it is the square method. `area(4, 5)` has two arguments, so it is the rectangle method.
 
@@ -161,13 +187,26 @@ subtitle: Like PhonePe handing a method a copy of an amount
 nodes: Caller box 10 | Copy inside | Caller box 10
 captions: score | copy becomes 11 | outside same
 pill: ok | outside unchanged
-step: 1. A copy goes in | Inside the method the number can become 11
-step: 2. The outside box stays | score stays 10 until a return is assigned back
+step: 1. A copy goes in | Inside the method the number can become 11 | focus: 0
+step: 2. The outside box stays | score stays 10 until a return is assigned back | focus: 1
+step: 3. Caller box 10 | This node is Caller box 10. Its role in the picture is outside same. | focus: 2
 :::
 
 When Java passes an argument, it gives a copy of the value. The method receives its own variable. That variable is a fresh box. The caller's variable keeps a separate box. The rule is easy to see on an `int`. On an object the rule is the same rule, and the value happens to be a reference. That second part lives in the prose.
 
 ### 3.1 An int stays the same outside
+
+:::steps
+title: An int stays the same outside
+subtitle: Like a worked trace of An int stays the same outside
+nodes: score | 10 | main | bump(score)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. score | puts a copy of that into . | focus: 0
+step: 2. 10 | Inside , makes that copy . | focus: 1
+step: 3. main | When the method ends, ends. | focus: 2
+step: 4. bump(score) | People expect the method to touch the caller's variable, because they passed . | focus: 3
+:::
 
 `score` is `10` in `main`. `bump(score)` puts a copy of that `10` into `n`. Inside `bump`, `n = n + 1` makes that copy `11`. The box for `score` stays in `main`. Nobody assigned to it. When the method ends, `n` ends. The `11` leaves with it. The print is `10`.
 
@@ -201,6 +240,18 @@ Drop the hope that the output will be `11`. The `11` lived inside the method. Th
 > Remember this: the method receives a copy of the `int`. Inside, `n = n + 1` leaves the outside `score` unchanged.
 
 ### 3.2 A copy of a reference still sees the object
+
+:::steps
+title: A copy of a reference still sees the object
+subtitle: Like a worked trace of A copy of a reference still sees the object
+nodes: PassByValue.java | int | deposit | balance
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. PassByValue.java | An object's variable holds a reference. | focus: 0
+step: 2. int | Pass by value makes a copy of that reference. | focus: 1
+step: 3. deposit | The copy points at the same object. | focus: 2
+step: 4. balance | If the method changes a field of that object, the caller sees the change as well, because there is one object. | focus: 3
+:::
 
 An object's variable holds a reference. Pass by value makes a copy of that reference. The copy points at the same object. If the method changes a field of that object, the caller sees the change as well, because there is one object. If the method sets the parameter to a new object, it only redirects the local copy. The caller's variable still points at the old object.
 

@@ -30,13 +30,26 @@ subtitle: Like Zomato undoing the last action on nested offers
 nodes: push ( | push ( | pop
 captions: first open | latest open | close one
 pill: ok | empty at end
-step: 1. Two opens | Both ( characters of (()) sit on the stack, and the top one is the newer one
-step: 2. Two closes | Each ) removes the top (, the stack is empty at the end, and the result is true
+step: 1. Two opens | Both ( characters of (()) sit on the stack, and the top one is the newer one | focus: 0
+step: 2. Two closes | Each ) removes the top (, the stack is empty at the end, and the result is true | focus: 1
+step: 3. pop | This node is pop. Its role in the picture is close one. | focus: 2
 :::
 
 The thing on top comes out first. Parentheses sit on this rule, because the open that came last should be the one that closes first.
 
 ### 1.1 Push and pop
+
+:::steps
+title: Push and pop
+subtitle: Like a worked trace of Push and pop
+nodes: Deque<Character> | stack.push(c) | ( | stack.pop()
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. Deque<Character> | holds characters in the parentheses program. | focus: 0
+step: 2. stack.push(c) | removes the top character and also returns it. | focus: 1
+step: 3. ( | The return value is not used in this file, because the sample has only one kind of close, . | focus: 2
+step: 4. stack.pop() | Pop means "the account of one open has been settled." is not in this program. | focus: 3
+:::
 
 `Deque<Character>` holds characters in the parentheses program. `stack.push(c)` puts the current `(` on top. `stack.pop()` removes the top character and also returns it. The return value is not used in this file, because the sample has only one kind of close, `)`. Pop means "the account of one open has been settled." `peek` is not in this program. The next-greater program will use `peek`, because it needs to see the top number without removing it, for as long as that number is useful.
 
@@ -103,13 +116,27 @@ subtitle: Like Zomato scanning for the next greater amount
 nodes: 3 | 1 | 2
 captions: ans -1 | ans 3 | pop 1 keep 3
 pill: ok | right to left
-step: 1. Rightmost | Nothing sits to the right of 3, the answer is -1, then 3 is pushed
-step: 2. Smaller drops | When 2 arrives, the top 1 is popped, and 3 stays as the answer
+step: 1. Rightmost | Nothing sits to the right of 3, the answer is -1, then 3 is pushed | focus: 0
+step: 2. Smaller drops | When 2 arrives, the top 1 is popped, and 3 stays as the answer | focus: 0
+step: 3. 1 | This node is 1. Its role in the picture is ans 3. | focus: 1
+step: 4. 2 | This node is 2. Its role in the picture is pop 1 keep 3. | focus: 2
 :::
 
 In the next question the stack holds numbers, not characters. For each index, the first strictly larger number on the right side is required. If none is found, `-1`.
 
 ### 2.1 Scan from the right
+
+:::steps
+title: Scan from the right
+subtitle: Like a worked trace of Scan from the right
+nodes: 2, 1, 3 | 2 | 3 | 1
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 2, 1, 3 | Looking from the left, the next greater of is , even though sits in between, because is not larger than . | focus: 0
+step: 2. 2 | The next greater of is also . | focus: 1
+step: 3. 3 | There is no index to the right of , so . | focus: 2
+step: 4. 1 | These three answers are written into the array, then three calls show them in order. | focus: 3
+:::
 
 The array is `2, 1, 3`. Looking from the left, the next greater of `2` is `3`, even though `1` sits in between, because `1` is not larger than `2`. The next greater of `1` is also `3`. There is no index to the right of `3`, so `-1`. These three answers are written into the `ans` array, then three `println` calls show them in order.
 
@@ -174,13 +201,27 @@ subtitle: Like an empty Zomato undo stack
 nodes: empty | true | -1
 captions: no plate | offers done | no greater
 pill: warn | check before pop
-step: 1. Nested offers | If the string is over and the stack is empty, every open was closed, so the result is true
-step: 2. Amounts | If the stack is empty after smaller values drop, that index is answered with -1
+step: 1. Nested offers | If the string is over and the stack is empty, every open was closed, so the result is true | focus: 0
+step: 2. Amounts | If the stack is empty after smaller values drop, that index is answered with -1 | focus: 0
+step: 3. true | This node is true. Its role in the picture is offers done. | focus: 1
+step: 4. -1 | This node is -1. Its role in the picture is no greater. | focus: 2
 :::
 
 An empty stack appears in both programs. Do not join the meaning with the same word. First look at what the question is asking.
 
 ### 3.1 No match
+
+:::steps
+title: No match
+subtitle: Like a worked trace of No match
+nodes: false | true | isEmpty | stack.isEmpty() ? -1 : stack
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. false | In parentheses an empty stack shows up in two places. | focus: 0
+step: 2. true | A close arrived and the stack is empty, so that close found no open. | focus: 1
+step: 3. isEmpty | The method returns at once. | focus: 2
+step: 4. stack.isEmpty() ? -1 : stack | The string ended and the stack is empty, so no open remains. | focus: 3
+:::
 
 In parentheses an empty stack shows up in two places. A close arrived and the stack is empty, so that close found no open. That is failure. The method returns `false` at once. The string ended and the stack is empty, so no open remains. That is success. The method returns `true`. One `isEmpty`, two times. The time tells you whether empty is good or bad.
 
@@ -191,6 +232,18 @@ In both, you do not `pop` or peek blindly on empty. Parentheses look at `isEmpty
 `(())` is empty at the end, so the match is complete. `(()` is not empty at the end, so one open still needs a match. In `2, 1, 3` the stack is empty from the start at index `2`, so `3` has no match. At indexes `0` and `1` the stack does not stay empty, and `3` is found sitting there. Being empty is sometimes a decision about the whole string, and sometimes a decision about one index. The programs are separate, so do not mix both into one `if`.
 
 ### 3.2 -1 means none
+
+:::steps
+title: -1 means none
+subtitle: Like a worked trace of -1 means none
+nodes: -1 | 2 | 1 | 3
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. -1 | It means the next greater of this index does not exist. | focus: 0
+step: 2. 2 | Do not read it as a value of the array. | focus: 1
+step: 3. 1 | If the array itself held , the sentinel and the value could get mixed up. | focus: 2
+step: 4. 3 | The values in this sample are , , and . | focus: 3
+:::
 
 `-1` is a sentinel. It means the next greater of this index does not exist. Do not read it as a value of the array. If the array itself held `-1`, the sentinel and the value could get mixed up. The values in this sample are `2`, `1`, and `3`. `-1` is none of them. It arrives only in `ans`, and only at the index whose right side never found a larger number. Here that index is `2`.
 

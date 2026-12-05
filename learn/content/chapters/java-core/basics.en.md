@@ -30,17 +30,42 @@ subtitle: Like IRCTC compiling a ticket and running it
 nodes: Source | Bytecode | JVM
 captions: .java | .class | run
 pill: ok | ticket printed
-step: 1. File written | The passenger data sits in the source file
-step: 2. JVM runs it | The ticket line prints from the bytecode
+step: 1. File written | The passenger data sits in the source file | focus: 0
+step: 2. JVM runs it | The ticket line prints from the bytecode | focus: 2
+step: 3. Bytecode | This node is Bytecode. Its role in the picture is .class. | focus: 1
 :::
 
 ### 1.1 You write a .java file
+
+:::steps
+title: You write a .java file
+subtitle: Like a worked trace of You write a .java file
+nodes: .java | public | HelloJava | HelloJava.java
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. .java | Source code is a text file. | focus: 0
+step: 2. public | Inside it there is a class. | focus: 1
+step: 3. HelloJava | When the class is , the class name and the file name must match. | focus: 2
+step: 4. HelloJava.java | The class lives in the file . | focus: 3
+:::
 
 Source code is a text file. The name ends in `.java`. Inside it there is a class. When the class is `public`, the class name and the file name must match. The `HelloJava` class lives in the file `HelloJava.java`.
 
 You can write that file in Notepad, in VS Code, or in IntelliJ. The tool can change. The rule stays. Inside the file there are words Java already understands: `class`, `public`, `static`, `void`. Those words are keywords. Their meaning is fixed. You cannot use one of them as a variable name.
 
 ### 1.2 javac produces bytecode
+
+:::steps
+title: javac produces bytecode
+subtitle: Like a worked trace of javac produces bytecode
+nodes: javac | .class | HelloJava.class | .java
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. javac | When the writing is wrong, it reports an error and skips the file. | focus: 0
+step: 2. .class | When the writing is right, it creates . | focus: 1
+step: 3. HelloJava.class | Bytecode is a middle form. | focus: 2
+step: 4. .java | It sits between the source text you wrote and the private code of one particular machine. | focus: 3
+:::
 
 `javac` is the compiler. It reads your file. When the writing is wrong, it reports an error and skips the `.class` file. When the writing is right, it creates `HelloJava.class`.
 
@@ -94,11 +119,24 @@ subtitle: Like Google running one build on many machines
 nodes: Source | Bytecode | Many machines
 captions: write once | one .class | each runtime
 pill: ok | same program
-step: 1. Compile once | The JDK turns the source into one bytecode file
-step: 2. Run on each machine | Each operating system brings its own JVM and runs that same file
+step: 1. Compile once | The JDK turns the source into one bytecode file | focus: 0
+step: 2. Run on each machine | Each operating system brings its own JVM and runs that same file | focus: 1
+step: 3. Many machines | This node is Many machines. Its role in the picture is each runtime. | focus: 2
 :::
 
 ### 2.1 What the JVM does
+
+:::steps
+title: What the JVM does
+subtitle: Like a worked trace of What the JVM does
+nodes: .class | What | the | JVM
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. .class | The JVM is a program that runs bytecode. | focus: 0
+step: 2. What | Java's large promise is this: compile once, then run wherever a JVM is present. | focus: 1
+step: 3. the | People call that promise "write once, run anywhere". | focus: 2
+step: 4. JVM | The honest detail is that each operating system has its own JVM, while your file stays the same file. | focus: 3
+:::
 
 The JVM is a program that runs bytecode. Java's large promise is this: compile once, then run wherever a JVM is present. People call that promise "write once, run anywhere". The honest detail is that each operating system has its own JVM, while your `.class` file stays the same file.
 
@@ -108,9 +146,33 @@ A system like Google's could ship one compiled program to many machines and let 
 
 ### 2.2 What the JRE is
 
+:::steps
+title: What the JRE is
+subtitle: Like a worked trace of What the JRE is
+nodes: java.lang | java.util | What | the
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. java.lang | JRE means Java Runtime Environment. | focus: 0
+step: 2. java.util | Inside it you get the JVM, and you get the libraries your program depends on. | focus: 1
+step: 3. What | Packages such as and arrive with that runtime. | focus: 2
+step: 4. the | With a JRE you can run a program. | focus: 3
+:::
+
 JRE means Java Runtime Environment. Inside it you get the JVM, and you get the libraries your program depends on. Packages such as `java.lang` and `java.util` arrive with that runtime. With a JRE you can **run** a program. Compiling a new program is outside the JRE's main job.
 
 ### 2.3 What the JDK is
+
+:::steps
+title: What the JDK is
+subtitle: Like a worked trace of What the JDK is
+nodes: javac | HelloJava.java | What | the
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. javac | JDK means Java Development Kit. | focus: 0
+step: 2. HelloJava.java | Inside it you get the JRE, and you also get . | focus: 1
+step: 3. What | The debugger and the jar tool belong to the same family. | focus: 2
+step: 4. the | You are learning, so you need the JDK. | focus: 3
+:::
 
 JDK means Java Development Kit. Inside it you get the JRE, and you also get `javac`. The debugger and the jar tool belong to the same family. You are learning, so you need the JDK. A JRE alone cannot compile `HelloJava.java`.
 
@@ -136,11 +198,24 @@ subtitle: Like IRCTC starting a ticket from main
 nodes: Public class | main | Printed line
 captions: file name | entry | output
 pill: ok | ticket line
-step: 1. Names match | The public class name matches the file name
-step: 2. JVM enters main | The first ticket line prints from that method
+step: 1. Names match | The public class name matches the file name | focus: 0
+step: 2. JVM enters main | The first ticket line prints from that method | focus: 1
+step: 3. Printed line | This node is Printed line. Its role in the picture is output. | focus: 2
 :::
 
 ### 3.1 What a class is here
+
+:::steps
+title: What a class is here
+subtitle: Like a worked trace of What a class is here
+nodes: public class HelloJava | public | java | main
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. public class HelloJava | In this chapter, treat the class as the box that holds the program. | focus: 0
+step: 2. public | Full object-oriented design comes in later chapters. | focus: 1
+step: 3. java | The name of the box matches the file name. | focus: 2
+step: 4. main | means this class is also visible from outside the file. | focus: 3
+:::
 
 `public class HelloJava` is the name of a type. In this chapter, treat the class as the box that holds the program. Full object-oriented design comes in later chapters. The name of the box matches the file name. `public` means this class is also visible from outside the file. The `java` command looks for that public class.
 
@@ -149,6 +224,18 @@ Keep a single public class in one file. A second public class in the same file m
 A system like IRCTC's could put the ticket screen in one public class and let `main` print the first line a passenger sees. The class is the box. `main` is the door the JVM opens.
 
 ### 3.2 The shape of main
+
+:::steps
+title: The shape of main
+subtitle: Like a worked trace of The shape of main
+nodes: public static void main(Stri | public | static | new
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. public static void main(Stri | The JVM looks for this signature. | focus: 0
+step: 2. public | - , so the JVM can call this method. | focus: 1
+step: 3. static | - , so the method runs without creating an object. | focus: 2
+step: 4. new | You have not learned yet. | focus: 3
+:::
 
 `public static void main(String[] args)` is a fixed shape. The JVM looks for this signature.
 
@@ -179,11 +266,24 @@ subtitle: Like IRCTC storing seats and fare apart
 nodes: Seats | Fare | Total
 captions: int box | int box | product
 pill: ok | total stored
-step: 1. Declare | Each box gets a type and a name
-step: 2. Assign | A new value replaces the old one in that box
+step: 1. Declare | Each box gets a type and a name | focus: 0
+step: 2. Assign | A new value replaces the old one in that box | focus: 1
+step: 3. Total | This node is Total. Its role in the picture is product. | focus: 2
 :::
 
 ### 4.1 Declare and assign
+
+:::steps
+title: Declare and assign
+subtitle: Like a worked trace of Declare and assign
+nodes: int | cups | 3 | =
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. int | A variable is a name that holds a value. | focus: 0
+step: 2. cups | State the type first, then the name, then the value. | focus: 1
+step: 3. 3 | In Java this sign puts the right-hand value into the left-hand name. | focus: 2
+step: 4. = | The old value is replaced. | focus: 3
+:::
 
 A variable is a name that holds a value. State the type first, then the name, then the value.
 
@@ -221,6 +321,18 @@ public class TeaOrder {
 
 ### 4.2 Rules for names
 
+:::steps
+title: Rules for names
+subtitle: Like a worked trace of Rules for names
+nodes: _ | $ | 2ndOrder | order2
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. _ | A name can start with a letter, , or . | focus: 0
+step: 2. $ | It cannot start with a number. | focus: 1
+step: 3. 2ndOrder | A space in the middle is illegal. | focus: 2
+step: 4. order2 | Everyday Java uses camelCase: the first word is lowercase, and the first letter of each later word is uppercase. | focus: 3
+:::
+
 A name can start with a letter, `_`, or `$`. It cannot start with a number. `2ndOrder` is illegal. `order2` is legal. A space in the middle is illegal. `order total` is illegal. `orderTotal` is legal.
 
 Everyday Java uses camelCase: the first word is lowercase, and the first letter of each later word is uppercase. `teaPrice` and `cupCount` follow that shape. A class name uses PascalCase: `TeaOrder`. Give variables and classes different styles, so the difference is visible while you read.
@@ -249,11 +361,24 @@ subtitle: Like IRCTC keeping a count, a name, and a paid flag
 nodes: Count | Name | Paid flag
 captions: int | String | boolean
 pill: ok | types fit
-step: 1. Whole number | A seat count stays in an int box
-step: 2. Text and flag | The name is a String and paid is true or false
+step: 1. Whole number | A seat count stays in an int box | focus: 0
+step: 2. Text and flag | The name is a String and paid is true or false | focus: 1
+step: 3. Paid flag | This node is Paid flag. Its role in the picture is boolean. | focus: 2
 :::
 
 ### 5.1 Eight primitive types
+
+:::steps
+title: Eight primitive types
+subtitle: Like a worked trace of Eight primitive types
+nodes: int | double | boolean | long
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. int | A primitive type holds the value directly. | focus: 0
+step: 2. double | It does not hold the address of an object. | focus: 1
+step: 3. boolean | Java has eight primitive types. | focus: 2
+step: 4. long | Everyday code uses , , , and sometimes a great deal. | focus: 3
+:::
 
 A primitive type holds the value directly. It does not hold the address of an object. Java has eight primitive types. Everyday code uses `int`, `double`, `boolean`, and sometimes `long` a great deal. Learn the rest as well, so you can read an error when it names one of them.
 
@@ -276,6 +401,18 @@ A system like IRCTC's could store a seat count as an `int`, a coach letter as a 
 
 ### 5.2 String and null
 
+:::steps
+title: String and null
+subtitle: Like a worked trace of String and null
+nodes: String | "Abhishek" | char | 'A'
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. String | is a class, so it is outside the primitive list. | focus: 0
+step: 2. "Abhishek" | Double quotes are used: . | focus: 1
+step: 3. char | Single quotes belong only to . | focus: 2
+step: 4. 'A' | They are two different values. | focus: 3
+:::
+
 `String` is a class, so it is outside the primitive list. Text is an object. Double quotes are used: `"Abhishek"`. Single quotes belong only to `char`. `'A'` is one character. `"A"` is a String. They are two different values.
 
 `String name = null` means the variable exists, and it points at no object. The empty string `""` is a different value. The empty string is an object whose length is 0. Call `.length()` on `null` and the program crashes with a `NullPointerException`. Call `null` a missing object. Call `""` empty text.
@@ -283,6 +420,18 @@ A system like IRCTC's could store a seat count as an `int`, a coach letter as a 
 A reference-type variable holds an address. A primitive holds the value itself. That difference returns in the OOP chapter. For now, keep the table: numbers, `boolean`, and `char` are primitives. `String` is a reference.
 
 ### 5.3 A program that prints the types
+
+:::steps
+title: A program that prints the types
+subtitle: Like a worked trace of A program that prints the types
+nodes: char | A | boolean | true
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. char | Below, every primitive and one String is printed. | focus: 0
+step: 2. A | The output has no quotes around the text. | focus: 1
+step: 3. boolean | shows , because also shows a zero after the point when the value is whole. | focus: 2
+step: 4. true | Expected output Compile this program and run it. | focus: 3
+:::
 
 Below, every primitive and one String is printed. The output has no quotes around the text. `char` shows only `A`. `boolean` shows `true`. `float` shows `18.0`, because `println` also shows a zero after the point when the value is whole.
 

@@ -34,11 +34,23 @@ subtitle: Like Zerodha, a smaller price is kept on the left
 nodes: Smaller | Price | Larger
 captions: left tree | this node | right tree
 pill: ok | rule
-step: 1. Compare | Ask whether the new price is smaller than the current price
-step: 2. Place | A smaller price goes left, and a price that is not smaller goes right
+step: 1. Compare | Ask whether the new price is smaller than the current price | focus: 0
+step: 2. Place | A smaller price goes left, and a price that is not smaller goes right | focus: 1
+step: 3. Larger | This node is Larger. Its role in the picture is right tree. | focus: 2
 :::
 
 ### 1.1 Smaller goes left
+
+:::steps
+title: Smaller goes left
+subtitle: Like a worked trace of Smaller goes left
+nodes: Smaller | goes | left
+captions: start | check | result
+pill: ok | trace
+step: 1. Smaller | The same rule holds at every node, not only at the root. | focus: 0
+step: 2. goes | A key that is smaller than the node's value will go into the tree of the left child. | focus: 1
+step: 3. left | Whatever is inside the left side follows the same rule on its own children. | focus: 2
+:::
 
 The same rule holds at every node, not only at the root. A key that is smaller than the node's value will go into the tree of the left child. Whatever is inside the left side follows the same rule on its own children. That means the whole left part stays smaller than the current value. If that promise breaks, the search path starts telling a lie.
 
@@ -92,11 +104,24 @@ subtitle: Like Zerodha, one price is found by going left or right
 nodes: Price | Left | Right
 captions: compare | smaller | not smaller
 pill: ok | search
-step: 1. Insert | A null seat becomes the new price node
-step: 2. Search | True when the price is found, false when the path ends
+step: 1. Insert | A null seat becomes the new price node | focus: 0
+step: 2. Search | True when the price is found, false when the path ends | focus: 1
+step: 3. Right | This node is Right. Its role in the picture is not smaller. | focus: 2
 :::
 
 ### 2.1 Walk down
+
+:::steps
+title: Walk down
+subtitle: Like a worked trace of Walk down
+nodes: insert | n | return new BstNode(v) | n.left = insert(n.left, v)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. insert | Insert is a walk that goes until null, and it builds a new node in place of that null. | focus: 0
+step: 2. n | The first line of is: if is null, . | focus: 1
+step: 3. return new BstNode(v) | That is the home of the new key. | focus: 2
+step: 4. n.left = insert(n.left, v) | If the node exists and the value is smaller, then . | focus: 3
+:::
 
 Insert is a walk that goes until null, and it builds a new node in place of that null. The first line of `insert` is: if `n` is null, `return new BstNode(v)`. That is the home of the new key. If the node exists and the value is smaller, then `n.left = insert(n.left, v)`. If it is larger or equal, then `n.right = insert(n.right, v)`. At the end the method returns `n`, the same node the call arrived on.
 
@@ -180,11 +205,25 @@ subtitle: Like Zerodha, inorder shows the prices in sorted order
 nodes: Leftmost | Inorder | Root
 captions: minimum | small to large | first insert
 pill: ok | sorted
-step: 1. Inorder | Left first, then the price, then the right
-step: 2. Minimum | Keep moving left until no left child remains
+step: 1. Inorder | Left first, then the price, then the right | focus: 1
+step: 2. Minimum | Keep moving left until no left child remains | focus: 1
+step: 3. Leftmost | This node is Leftmost. Its role in the picture is minimum. | focus: 0
+step: 4. Root | This node is Root. Its role in the picture is first insert. | focus: 2
 :::
 
 ### 3.1 Inorder is sorted
+
+:::steps
+title: Inorder is sorted
+subtitle: Like a worked trace of Inorder is sorted
+nodes: 5 | inorder(5) | inorder(2) | inorder(1)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 5 | Inorder is the same walk as in the previous chapter: left first, then the node, then right. | focus: 0
+step: 2. inorder(5) | On a binary search tree this walk writes the keys from small to large. | focus: 1
+step: 3. inorder(2) | The whole left part is printed first, and that part is smaller than the current node. | focus: 2
+step: 4. inorder(1) | Then the right, which is larger than the current node. | focus: 3
+:::
 
 Inorder is the same walk as in the previous chapter: left first, then the node, then right. On a binary search tree this walk writes the keys from small to large. The reason is the rule. The whole left part is printed first, and that part is smaller than the current node. Then the current node. Then the right, which is larger than the current node. The same fact holds at every node, so the whole line is sorted.
 
@@ -260,10 +299,10 @@ subtitle: Like Zomato removing one closed restaurant from a sorted tree
 nodes: Leaf 1 | Node 8 | Node 2 | Missing 4
 captions: no child | successor 9 | successor 3 | still there
 pill: ok | order holds
-step: 1. Leaf | 1 has no child, so its place becomes null
-step: 2. Two children | The smallest key on the right of 8, which is 9, takes its place
-step: 3. One child now | 3 takes the place of 2
-step: 4. Missing | 4 was never in the tree, so the line stays
+step: 1. Leaf | 1 has no child, so its place becomes null | focus: 0
+step: 2. Two children | The smallest key on the right of 8, which is 9, takes its place | focus: 1
+step: 3. One child now | 3 takes the place of 2 | focus: 2
+step: 4. Missing | 4 was never in the tree, so the line stays | focus: 3
 :::
 
 After insert and search, the third job is delete. The key has to leave, and the nodes that remain must still obey the BST rule: smaller goes left, and what is not smaller goes right. There are three shapes. A leaf, one child, and two children. The sample tree is built from the insert order `5, 2, 8, 1, 3, 7, 9`.
@@ -278,6 +317,18 @@ The inorder line starts as `1 2 3 5 7 8 9`. After every delete the inorder line 
 
 ### 4.1 A leaf, and one child
 
+:::steps
+title: A leaf, and one child
+subtitle: Like a worked trace of A leaf, and one child
+nodes: 1 | 2 | null | 2 3 5 7 8 9
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 1 | Removing it means setting the left of its parent to . | focus: 0
+step: 2. 2 | The inorder line becomes . | focus: 1
+step: 3. null | The program prints the full line first, then deletes and prints the second line. | focus: 2
+step: 4. 2 3 5 7 8 9 | On a node with one child, the remaining child moves up. | focus: 3
+:::
+
 A leaf has no child. `1` is a leaf. Removing it means setting the left of its parent `2` to `null`. No new node arrives. The inorder line becomes `2 3 5 7 8 9`. The program prints the full line first, then deletes `1` and prints the second line.
 
 On a node with one child, the remaining child moves up. In this drawing `7` has no child, so it is a leaf. Imagine `7` had `9` on the right and null on the left. Removing `7` would make the left of `8` point straight at `9`. The code does that: if the left is null, return the right; if the right is null, return the left. The parent stores that return in its link. The first delete in this sample is a leaf, so the line `2 3 5 7 8 9` is easy to see.
@@ -285,6 +336,18 @@ On a node with one child, the remaining child moves up. In this drawing `7` has 
 The `min` walk is useful later, not in the leaf case. The leaf case only returns null. Delete on an empty tree returns null. If `main` stores that null as the root, the tree is gone. The root `5` in this file stays alive until the end, because `5` is never deleted.
 
 ### 4.2 Two children, and a missing key
+
+:::steps
+title: Two children, and a missing key
+subtitle: Like a worked trace of Two children, and a missing key
+nodes: 8 | 7 | 9 | 2 3 5 7 9
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 8 | When there are two children, the node cannot simply become null. | focus: 0
+step: 2. 7 | Both the left and the right have to land somewhere. | focus: 1
+step: 3. 9 | The rule is: the smallest key in the right subtree, the inorder successor, takes this node's value. | focus: 2
+step: 4. 2 3 5 7 9 | Then remove that successor from the right subtree. | focus: 3
+:::
 
 When there are two children, the node cannot simply become null. Both the left and the right have to land somewhere. The rule is: the smallest key in the right subtree, the inorder successor, takes this node's value. Then remove that successor from the right subtree. The successor's left is always null, because it is the leftmost node. So its delete is the leaf case or the one-child case. The two-child case does not open again.
 

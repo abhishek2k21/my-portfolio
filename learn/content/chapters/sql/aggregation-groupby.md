@@ -28,12 +28,24 @@ subtitle: Jaise PhonePe NULL amount ko jod mein na gine
 nodes: 4 rows | NULL skip | 200
 captions: all rows | amount only | sum
 pill: warn | NULL skip
-step: 1. COUNT star | Chaar rows, Rahul bhi hai
-step: 2. COUNT amount | Teen, NULL bahar hai
-step: 3. SUM aur AVG | 200 hai, baant 3 se hai
+step: 1. COUNT star | Chaar rows, Rahul bhi hai | focus: 0
+step: 2. COUNT amount | Teen, NULL bahar hai | focus: 1
+step: 3. SUM aur AVG | 200 hai, baant 3 se hai | focus: 2
 :::
 
 ### 1.1 Three counts
+
+:::steps
+title: Three counts
+subtitle: Jaise Three counts ko chhote example se trace karo
+nodes: COUNT | COUNT(*) | COUNT(amount) | amount
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. COUNT | Teen roop hain, aur teenon ka matlab alag hai. | focus: 0
+step: 2. COUNT(*) | Star ka matlab hai row khud, koi ek column nahi. | focus: 1
+step: 3. COUNT(amount) | Amount NULL ho tab bhi row ginnti mein hai. | focus: 2
+step: 4. amount | sirf un rows ko ginnta hai jahan NULL nahi hai. | focus: 3
+:::
 
 `COUNT` ek aggregate hai. Teen roop hain, aur teenon ka matlab alag hai.
 
@@ -140,12 +152,25 @@ subtitle: Jaise Paytm Delhi aur Pune ko alag group banaye
 nodes: Delhi | Pune | two sums
 captions: 100 | 100 | groups
 pill: ok | two groups
-step: 1. Delhi | Do rows, paid 1, jod 100 hai
-step: 2. Pune | Do rows, paid 2, jod 100 hai
-step: 3. ORDER BY | Delhi pehle, phir Pune
+step: 1. Delhi | Do rows, paid 1, jod 100 hai | focus: 0
+step: 2. Pune | Do rows, paid 2, jod 100 hai | focus: 1
+step: 3. ORDER BY | Delhi pehle, phir Pune | focus: 0
+step: 4. two sums | Yeh node two sums hai. Picture mein iska kaam groups hai. | focus: 2
 :::
 
 ### 2.1 Buckets
+
+:::steps
+title: Buckets
+subtitle: Jaise Buckets ko chhote example se trace karo
+nodes: GROUP BY | GROUP BY city | COUNT(*) | COUNT(amount)
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. GROUP BY | rows ko groups mein baantta hai. | focus: 0
+step: 2. GROUP BY city | Group ka matlab hai ek jaisi key wali rows ka bucket. | focus: 1
+step: 3. COUNT(*) | ka matlab hai: jitni alag city values hain, utne buckets. | focus: 2
+step: 4. COUNT(amount) | Har bucket ke andar aggregate alag chalta hai. | focus: 3
+:::
 
 `GROUP BY` rows ko groups mein baantta hai. Group ka matlab hai ek jaisi key wali rows ka bucket. `GROUP BY city` ka matlab hai: jitni alag city values hain, utne buckets. Har bucket ke andar aggregate alag chalta hai. Bina `GROUP BY` ke poori table ek hi bucket hai. Section 1 wahi ek bucket tha.
 
@@ -181,12 +206,24 @@ subtitle: Jaise Razorpay WHERE ko group se pehle chalaye
 nodes: WHERE | GROUP BY | HAVING
 captions: rows | buckets | groups
 pill: warn | order
-step: 1. WHERE | NULL >= 50 unknown hai, Rahul girta hai
-step: 2. GROUP BY | Delhi ki ginnti 1 reh jaati hai
-step: 3. HAVING | Dono cities ka jod 100 hai
+step: 1. WHERE | NULL >= 50 unknown hai, Rahul girta hai | focus: 0
+step: 2. GROUP BY | Delhi ki ginnti 1 reh jaati hai | focus: 1
+step: 3. HAVING | Dono cities ka jod 100 hai | focus: 2
 :::
 
 ### 3.1 WHERE drops rows before buckets exist
+
+:::steps
+title: WHERE drops rows before buckets exist
+subtitle: Jaise WHERE drops rows before buckets exist ko chhote example se trace karo
+nodes: WHERE | GROUP BY | SUM | WHERE amount >= 50
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. WHERE | Jo row yahan girti hai, woh kisi bucket mein nahi jaati, aur uska amount kisi mein nahi jaata. | focus: 0
+step: 2. GROUP BY | Doosri query hai: , phir , phir . | focus: 1
+step: 3. SUM | Row 2, Rahul, Delhi, NULL. | focus: 2
+step: 4. WHERE amount >= 50 | Filtering & Sorting (../filtering-sorting/) wahi rule batati hai: sirf true rakhta hai. | focus: 3
+:::
 
 `WHERE` row filter hai. Yeh `GROUP BY` se pehle chalta hai. Jo row yahan girti hai, woh kisi bucket mein nahi jaati, aur uska amount kisi `SUM` mein nahi jaata.
 
@@ -277,12 +314,24 @@ subtitle: Jaise Amazon city line par random naam na dikhaye
 nodes: city | SUM | illegal name
 captions: grouped | aggregate | not grouped
 pill: bad | one name
-step: 1. Allowed | city GROUP BY mein hai
-step: 2. Allowed | SUM aggregate hai
-step: 3. Not allowed | user_name ek group mein do baar hai
+step: 1. Allowed | city GROUP BY mein hai | focus: 0
+step: 2. Allowed | SUM aggregate hai | focus: 1
+step: 3. Not allowed | user_name ek group mein do baar hai | focus: 2
 :::
 
 ### 4.1 Grouped columns or aggregates
+
+:::steps
+title: Grouped columns or aggregates
+subtitle: Jaise Grouped columns or aggregates ko chhote example se trace karo
+nodes: SELECT | GROUP BY | SELECT city, COUNT(*) , SUM( | city
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. SELECT | Jab ho, to list mein sirf woh columns hon jo mein hain, ya aggregate hon. | focus: 0
+step: 2. GROUP BY | grouped nahi hai, aur aggregate bhi nahi hai. | focus: 1
+step: 3. SELECT city, COUNT(*) , SUM( | Delhi mein do naam hain, Asha aur Rahul. | focus: 2
+step: 4. city | Ek result row pe kaun sa naam aaye? | focus: 3
+:::
 
 `SELECT` list ka rule seedha hai. Jab `GROUP BY` ho, to list mein sirf woh columns hon jo `GROUP BY` mein hain, ya aggregate hon. `SELECT city, COUNT(*) , SUM(amount)` theek hai. `city` grouped hai. Baaki functions hain.
 
@@ -316,12 +365,26 @@ subtitle: Jaise Flipkart WHERE ko GROUP BY se pehle chalaye
 nodes: FROM | WHERE | GROUP | HAVING | SELECT
 captions: rows | keep | buckets | groups | headings
 pill: ok | logical
-step: 1. FROM aur WHERE | Rows chunti hain, SUM abhi nahi
-step: 2. GROUP BY phir HAVING | Pehle bucket, phir group filter
-step: 3. SELECT, ORDER BY, LIMIT | Heading, phir sort, phir kaat
+step: 1. FROM aur WHERE | Rows chunti hain, SUM abhi nahi | focus: 1
+step: 2. GROUP BY phir HAVING | Pehle bucket, phir group filter | focus: 3
+step: 3. SELECT, ORDER BY, LIMIT | Heading, phir sort, phir kaat | focus: 4
+step: 4. FROM | Yeh node FROM hai. Picture mein iska kaam rows hai. | focus: 0
+step: 5. GROUP | Yeh node GROUP hai. Picture mein iska kaam buckets hai. | focus: 2
 :::
 
 ### 5.1 The sequence
+
+:::steps
+title: The sequence
+subtitle: Jaise The sequence ko chhote example se trace karo
+nodes: FROM | WHERE | GROUP BY | HAVING
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. FROM | Logical order yeh hai: , , , , , , , . | focus: 0
+step: 2. WHERE | Matlab se shuru hota hai. | focus: 1
+step: 3. GROUP BY | Teesri query ko is order mein padho. | focus: 2
+step: 4. HAVING | nahi hai, isliye chaaron rehti hain. | focus: 3
+:::
 
 Logical order yeh hai: `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `DISTINCT`, `ORDER BY`, `LIMIT`. Aap query `SELECT` se likhte ho. Matlab `FROM` se shuru hota hai. Isliye `SUM` `WHERE` mein misuse hai. Group abhi hai hi nahi.
 
@@ -332,6 +395,18 @@ Doosri query mein `WHERE amount >= 50` `GROUP BY` se pehle do rows chhodta hai. 
 `LIMIT` sabse ant mein kaatta hai. "Sabse bade total wali ek city" ka matlab `ORDER BY SUM(amount) DESC LIMIT 1` hai. Pehle groups, phir sort, phir ek row. Bina `ORDER BY` ke `LIMIT 1` koi bhi group de sakta hai. [Filtering & Sorting](../filtering-sorting/) yahi `LIMIT` rule bina group ke dikhati hai. Yahan group pehle banta hai, cut baad mein hota hai.
 
 ### 5.2 How to read a wrong number
+
+:::steps
+title: How to read a wrong number
+subtitle: Jaise How to read a wrong number ko chhote example se trace karo
+nodes: COUNT(*) | COUNT(amount) | SUM | WHERE
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. COUNT(*) | Jab number galat lage, query ko likhai ke order mein mat padho. | focus: 0
+step: 2. COUNT(amount) | Engine ke order mein padho. | focus: 1
+step: 3. SUM | Dono alag hon to beech mein NULL hai. | focus: 2
+step: 4. WHERE | chhota lage to dekho kahin ne rows pehle kaat to nahi di. | focus: 3
+:::
 
 Jab number galat lage, query ko likhai ke order mein mat padho. Engine ke order mein padho.
 

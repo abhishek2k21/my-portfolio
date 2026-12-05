@@ -30,11 +30,24 @@ subtitle: Jaise Razorpay build tool library kheenche
 nodes: Coordinate | Cache | Classpath
 captions: group artifact version | jar | ready to compile
 pill: ok | tool fetches
-step: 1. Pata likho | group, artifact, aur version ek library chunte hain
-step: 2. Tool lata hai | Jar classpath pe aata hai, haath se path nahi
+step: 1. Pata likho | group, artifact, aur version ek library chunte hain | focus: 0
+step: 2. Tool lata hai | Jar classpath pe aata hai, haath se path nahi | focus: 1
+step: 3. Classpath | Yeh node Classpath hai. Picture mein iska kaam ready to compile hai. | focus: 2
 :::
 
 ### 1.1 Classpath pain
+
+:::steps
+title: Classpath pain
+subtitle: Jaise Classpath pain ko chhote example se trace karo
+nodes: java -cp . App | ClassNotFoundException | test | .java
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. java -cp . App | Classpath woh list hai jahan se JVM classes dhundhti hai. | focus: 0
+step: 2. ClassNotFoundException | Ek folder ho to kaafi lagta hai. | focus: 1
+step: 3. test | Doosri library aayi to aap uska jar path lagate ho. | focus: 2
+step: 4. .java | Teesri library us jar ke andar se aur jars maangti hai. | focus: 3
+:::
 
 Classpath woh list hai jahan se JVM classes dhundhti hai. Ek folder ho to `java -cp . App` kaafi lagta hai. Doosri library aayi to aap uska jar path lagate ho. Teesri library us jar ke andar se aur jars maangti hai. Path galat hua, version galat hua, ya Windows aur Linux pe separator alag hua, to `ClassNotFoundException` aata hai. Yeh galti code mein nahi hoti. Yeh galti bag mein hoti hai.
 
@@ -96,11 +109,24 @@ subtitle: Jaise Razorpay Maven se library aur jar sambhale
 nodes: Compile | Test | Package
 captions: classes | tests | jar
 pill: ok | one lifecycle
-step: 1. Compile | Main source se class files bante hain
-step: 2. Package | Jar banta hai, test library usme nahi jaati
+step: 1. Compile | Main source se class files bante hain | focus: 0
+step: 2. Package | Jar banta hai, test library usme nahi jaati | focus: 2
+step: 3. Test | Yeh node Test hai. Picture mein iska kaam tests hai. | focus: 1
 :::
 
 ### 2.1 Folders src/main/java
+
+:::steps
+title: Folders src/main/java
+subtitle: Jaise Folders src/main/java ko chhote example se trace karo
+nodes: src/main/java | src/test/java | pom.xml | App.java
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. src/main/java | Maven ek convention maanta hai. | focus: 0
+step: 2. src/test/java | Source code mein hota hai. | focus: 1
+step: 3. pom.xml | project ke root pe hota hai. | focus: 2
+step: 4. App.java | Aap yeh batate nahi ki kahan hai, jab tak aap convention se bahar na jao. | focus: 3
+:::
 
 Maven ek convention maanta hai. Source code `src/main/java` mein hota hai. Test code `src/test/java` mein hota hai. `pom.xml` project ke root pe hota hai. Aap yeh batate nahi ki `App.java` kahan hai, jab tak aap convention se bahar na jao. Tool folder dekh kar classes dhundh leta hai.
 
@@ -201,11 +227,24 @@ subtitle: Jaise Razorpay Gradle se bhi library kheenche
 nodes: Script | Task | Jar
 captions: build.gradle | test | artifact
 pill: ok | same folders
-step: 1. Coordinate likho | testImplementation wahi teen hisse rakhta hai
-step: 2. Task chalao | compileJava, test, aur jar Maven ke naam se milte hain
+step: 1. Coordinate likho | testImplementation wahi teen hisse rakhta hai | focus: 0
+step: 2. Task chalao | compileJava, test, aur jar Maven ke naam se milte hain | focus: 1
+step: 3. Jar | Yeh node Jar hai. Picture mein iska kaam artifact hai. | focus: 2
 :::
 
 ### 3.1 build file
+
+:::steps
+title: build file
+subtitle: Jaise build file ko chhote example se trace karo
+nodes: build.gradle | pom.xml | plugins | group
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. build.gradle | Gradle mein bhi ek build file hoti hai, aksar . | focus: 0
+step: 2. pom.xml | Woh ki tarah project ka pata aur dependencies rakhti hai. | focus: 1
+step: 3. plugins | Yeh ek chhota script hai. | focus: 2
+step: 4. group | batata hai ki Java ka support chahiye. | focus: 3
+:::
 
 Gradle mein bhi ek build file hoti hai, aksar `build.gradle`. Woh `pom.xml` ki tarah project ka pata aur dependencies rakhti hai. Syntax XML nahi hai. Yeh ek chhota script hai. `plugins` batata hai ki Java ka support chahiye. `group` `com.learn` hai aur `version` `1.0.0` hai. Artifact ka naam is chhoti file mein alag tag ki tarah nahi likha. Gradle aksar project folder ka naam, ya `settings.gradle` ka root name, artifact maan leta hai. Folder `notes` ho to coordinate `com.learn:notes:1.0.0` ban sakta hai, wahi teen hisse jo Maven ke `pom` mein seedha likhe hain.
 
@@ -239,6 +278,18 @@ Yeh file bhi is page pe chalti nahi. Yeh dikhane ke liye hai. Isme koi remote pr
 Folder convention Maven se milti-julti hai: `src/main/java` aur `src/test/java`. Isliye `App.java` dono tools mein same jagah reh sakta hai. Badlaav build file ka hai, source tree ka nahi. Yahi wajah hai ki aap ek baar folders seekh lo, phir tool badle to bhi class ki jagah na bhoolo.
 
 ### 3.2 Same idea different syntax
+
+:::steps
+title: Same idea different syntax
+subtitle: Jaise Same idea different syntax ko chhote example se trace karo
+nodes: compile | test | package | compileJava
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. compile | Maven lifecycle ke naam fixed hain: , , . | focus: 0
+step: 2. test | Gradle tasks ke naam rakhta hai. | focus: 1
+step: 3. package | main code compile karta hai. | focus: 2
+step: 4. compileJava | package jaisa jar banata hai. | focus: 3
+:::
 
 Maven lifecycle ke naam fixed hain: `compile`, `test`, `package`. Gradle tasks ke naam rakhta hai. `compileJava` main code compile karta hai. `test` tests chalata hai. `jar` package jaisa jar banata hai. Aap `./gradlew test` likhte ho. Andar Gradle dekhta hai ki `jar` se pehle compile hona chahiye, to woh order khud bana leta hai. Aapko teeno ko hamesha haath se chain nahi karna.
 

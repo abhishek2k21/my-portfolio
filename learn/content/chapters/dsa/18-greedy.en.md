@@ -32,11 +32,23 @@ subtitle: Like IRCTC, the activity that ends first is the one you take
 nodes: Choices | Rule | Keep
 captions: what is left | ends first | do not undo
 pill: ok | greedy
-step: 1. Pick now | Take the choice the rule calls best at this moment
-step: 2. Do not undo | The next decision happens on the room that choice left behind
+step: 1. Pick now | Take the choice the rule calls best at this moment | focus: 0
+step: 2. Do not undo | The next decision happens on the room that choice left behind | focus: 1
+step: 3. Keep | This node is Keep. Its role in the picture is do not undo. | focus: 2
 :::
 
 ### 1.1 One choice now
+
+:::steps
+title: One choice now
+subtitle: Like a worked trace of One choice now
+nodes: One | choice | now
+captions: start | check | result
+pill: ok | trace
+step: 1. One | In greedy you do not try the whole future at once. | focus: 0
+step: 2. choice | You write a rule that gives the choice now. | focus: 1
+step: 3. now | For activities the rule is: give the room to the meeting that finishes first. | focus: 2
+:::
 
 In greedy you do not try the whole future at once. You write a rule that gives the choice now. For activities the rule is: give the room to the meeting that finishes first. For coins the rule is: take as many of the largest coin as fit in the amount. After the choice is made, you do not undo it. The next decision happens on the space that remains after that choice.
 
@@ -70,11 +82,24 @@ subtitle: Like IRCTC, the activity that finishes earlier is taken first
 nodes: End time | Next start | Count
 captions: sort order | start >= end | taken
 pill: ok | activities
-step: 1. Earliest finish | The first activity is the one that ends first
-step: 2. Next start | Take it when the start is at the end or after the end
+step: 1. Earliest finish | The first activity is the one that ends first | focus: 0
+step: 2. Next start | Take it when the start is at the end or after the end | focus: 1
+step: 3. Count | This node is Count. Its role in the picture is taken. | focus: 2
 :::
 
 ### 2.1 Sort by end time
+
+:::steps
+title: Sort by end time
+subtitle: Like a worked trace of Sort by end time
+nodes: a[i][0] | a[i][1] | {1, 3} | {2, 4}
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. a[i][0] | An activity is a pair: start and end. | focus: 0
+step: 2. a[i][1] | The array in the file is , , , . | focus: 1
+step: 3. {1, 3} | The end times are , , , and . | focus: 2
+step: 4. {2, 4} | They are already increasing. | focus: 3
+:::
 
 An activity is a pair: start and end. `a[i][0]` is the start. `a[i][1]` is the end. The array in the file is `{1, 3}`, `{2, 4}`, `{3, 5}`, `{5, 7}`. The end times are `3`, `4`, `5`, and `7`. They are already increasing. `ActivityPick` does not call `sort`. If you drop the pairs in a scrambled order, the loop will pick the wrong first meeting, because it treats index `0` as the one that finishes first.
 
@@ -140,11 +165,24 @@ subtitle: Like Paytm, the larger coin is used first
 nodes: Amount | Largest | Leftover
 captions: what remains | divide | next coin
 pill: ok | coins
-step: 1. How many fit | Divide the amount by the coin
-step: 2. Remainder | The leftover amount moves on to the next coin
+step: 1. How many fit | Divide the amount by the coin | focus: 0
+step: 2. Remainder | The leftover amount moves on to the next coin | focus: 1
+step: 3. Leftover | This node is Leftover. Its role in the picture is next coin. | focus: 2
 :::
 
 ### 3.1 Largest coin first
+
+:::steps
+title: Largest coin first
+subtitle: Like a worked trace of Largest coin first
+nodes: CoinGreedy | 16 | 10 | 5
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. CoinGreedy | makes the amount from the coins , , and . | focus: 0
+step: 2. 16 | The order of the array is the rule: largest first. | focus: 1
+step: 3. 10 | If you write first, the loop will fill the whole amount with first, sixteen coins, and will never get any work. | focus: 2
+step: 4. 5 | The order is written from large to small for that reason. | focus: 3
+:::
 
 `CoinGreedy` makes the amount `16` from the coins `10`, `5`, and `1`. The order of the array is the rule: largest first. The loop does not sort. If you write `1` first, the loop will fill the whole amount with `1` first, sixteen coins, and `10` will never get any work. The order is written from large to small for that reason.
 
@@ -165,6 +203,18 @@ A coin in the middle can also be used zero times. Picture the amount `23`, with 
 A system like Paytm's could try the largest coin that fits, then the next coin on whatever amount remains. In this chapter that rule is safe for `10`, `5`, and `1`. Those values are the chapter's sample. They are not a private Paytm denomination list.
 
 ### 3.2 This coin set is safe
+
+:::steps
+title: This coin set is safe
+subtitle: Like a worked trace of This coin set is safe
+nodes: 10 | 5 | 1 | 0
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 10 | On , , and , largest-first gives the best count. | focus: 0
+step: 2. 5 | is a multiple of , twice. | focus: 1
+step: 3. 1 | is a multiple of five coins. | focus: 2
+step: 4. 0 | If you break a larger coin into smaller coins, the coin count grows. | focus: 3
+:::
 
 On `10`, `5`, and `1`, largest-first gives the best count. `10` is a multiple of `5`, twice. `5` is a multiple of five `1` coins. If you break a larger coin into smaller coins, the coin count grows. It does not shrink. That is why it is not better to skip a larger coin that fits now and start with smaller coins. `1` is at the end, so no positive leftover gets stuck. On this set the second line will be `0` after every non-negative amount, as long as the amount starts at `0` or above and the coins include `1`.
 

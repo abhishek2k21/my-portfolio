@@ -30,11 +30,24 @@ subtitle: Like Flipkart sharing the start of a search
 nodes: c | a | Split
 captions: shared | shared | t or r
 pill: ok | ready
-step: 1. Walk together | cat and car share one path from c through a
-step: 2. Split | t is one product and r is another product
+step: 1. Walk together | cat and car share one path from c through a | focus: 1
+step: 2. Split | t is one product and r is another product | focus: 2
+step: 3. c | This node is c. Its role in the picture is shared. | focus: 0
 :::
 
 ### 1.1 One child per letter
+
+:::steps
+title: One child per letter
+subtitle: Like a worked trace of One child per letter
+nodes: TrieNode | TrieNode[] next = new TrieNo | boolean end | null
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. TrieNode | Every slot of the array starts as . | focus: 0
+step: 2. TrieNode[] next = new TrieNo | means the child for that letter has not been built yet. | focus: 1
+step: 3. boolean end | The first time that letter arrives, the code builds and stores it in that slot. | focus: 2
+step: 4. null | The root itself is not the node of any letter. | focus: 3
+:::
 
 A `TrieNode` has two things. `TrieNode[] next = new TrieNode[26]` and `boolean end`. Every slot of the array starts as `null`. `null` means the child for that letter has not been built yet. The first time that letter arrives, the code builds `new TrieNode()` and stores it in that slot.
 
@@ -74,11 +87,24 @@ subtitle: Like Flipkart telling a full name from a prefix
 nodes: Path | End | Suggest
 captions: letters | mark | prefix
 pill: ok | ready
-step: 1. Full word | The end mark on cat is true, so search is true
-step: 2. Prefix only | The path for ca exists but the end mark is false, and starts is still true
+step: 1. Full word | The end mark on cat is true, so search is true | focus: 0
+step: 2. Prefix only | The path for ca exists but the end mark is false, and starts is still true | focus: 1
+step: 3. Suggest | This node is Suggest. Its role in the picture is prefix. | focus: 2
 :::
 
 ### 2.1 The word must end
+
+:::steps
+title: The word must end
+subtitle: Like a worked trace of The word must end
+nodes: search | cur.next[c] | false | cur.end
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. search | The walk is like insert, with this difference: a missing child does not build a new node. | focus: 0
+step: 2. cur.next[c] | If is null, the method returns at once. | focus: 1
+step: 3. false | That letter of the word is not in the tree. | focus: 2
+step: 4. cur.end | If every letter is found, the loop ends and the method returns . | focus: 3
+:::
 
 `search` asks for a whole word. The walk is like insert, with this difference: a missing child does not build a new node. If `cur.next[c]` is null, the method returns `false` at once. That letter of the word is not in the tree.
 
@@ -171,11 +197,24 @@ subtitle: Like Flipkart counting products under a prefix
 nodes: ca | d | z
 captions: two | one | none
 pill: ok | ready
-step: 1. Under ca | cat and car are found, and the count is 2
-step: 2. Missing letter | z has no product, and the count is 0
+step: 1. Under ca | cat and car are found, and the count is 2 | focus: 0
+step: 2. Missing letter | z has no product, and the count is 0 | focus: 2
+step: 3. d | This node is d. Its role in the picture is one. | focus: 1
 :::
 
 ### 3.1 Walk to the prefix
+
+:::steps
+title: Walk to the prefix
+subtitle: Like a worked trace of Walk to the prefix
+nodes: cat | car | dog | c
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. cat | The second file inserts three words: , , and . | focus: 0
+step: 2. car | The tree now has two branches. | focus: 1
+step: 3. dog | The root has two children, at index and at index . | focus: 2
+step: 4. c | first walks the letters of the prefix, before any count. | focus: 3
+:::
 
 The second file inserts three words: `cat`, `car`, and `dog`. The tree now has two branches. The `c` branch holds `cat` and `car`. The `d` branch holds `dog`. The root has two children, `c` at index `2` and `d` at index `3`.
 
@@ -188,6 +227,18 @@ On `d` the walk is one step. `cur` is on the node for `d`. `dog` is under it. Ev
 If the prefix were `cat`, the walk would go as far as `t`. The end of `t` is true and there is no other word under it. The count would be `1`. The demo does not print this prefix. It prints `ca`, `d`, and `z`. Their values are `2`, `1`, and `0`.
 
 ### 3.2 Count end marks below
+
+:::steps
+title: Count end marks below
+subtitle: Like a worked trace of Count end marks below
+nodes: countEnds | 0 | n.end | 1
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. countEnds | If the argument is null, it returns . | focus: 0
+step: 2. 0 | Otherwise it starts from . | focus: 1
+step: 3. n.end | If end is true, that is . | focus: 2
+step: 4. 1 | If end is false, that is . | focus: 3
+:::
 
 `countEnds` is recursion. If the argument is null, it returns `0`. Otherwise it starts from `n.end`. If end is true, that is `1`. If end is false, that is `0`. Then `countEnds` is added for every child. `for (TNode2 child : n.next)` looks at all `26` slots. A null child returns `0` and comes back. Real nodes add their own end and their own children.
 

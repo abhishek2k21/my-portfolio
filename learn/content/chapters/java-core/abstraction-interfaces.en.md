@@ -30,11 +30,25 @@ subtitle: Like Razorpay showing the caller only charge
 nodes: Caller | charge | Fee
 captions: outside | method name | hidden rule
 pill: ok | abstracted
-step: 1. The caller asks for charge | The side formula stays inside
-step: 2. The fee changes inside | Lines that call charge stay the same
+step: 1. The caller asks for charge | The side formula stays inside | focus: 1
+step: 2. The fee changes inside | Lines that call charge stay the same | focus: 1
+step: 3. Caller | This node is Caller. Its role in the picture is outside. | focus: 0
+step: 4. Fee | This node is Fee. Its role in the picture is hidden rule. | focus: 2
 :::
 
 ### 1.1 Hide the how
+
+:::steps
+title: Hide the how
+subtitle: Like a worked trace of Hide the how
+nodes: side * side | Square | area() | Card
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. side * side | Abstraction is a design decision. | focus: 0
+step: 2. Square | It is a thought first, and a keyword later. | focus: 1
+step: 3. area() | You decide which name the outside code will see, and which calculation will stay inside. | focus: 2
+step: 4. Card | The area of a square is . | focus: 3
+:::
 
 Abstraction is a design decision. It is a thought first, and a keyword later. You decide which name the outside code will see, and which calculation will stay inside. The area of a square is `side * side`. That calculation should stay inside `Square`. Outside code should only ask for `area()`. It does not need to remember the formula for the side.
 
@@ -114,11 +128,24 @@ subtitle: Like Razorpay treating UPI and card as Payment
 nodes: Payment | UPI | Card
 captions: interface | implements | implements
 pill: ok | charged
-step: 1. Both write charge | The contract name stays the same
-step: 2. The object changes | UPI returns 200 and card returns 210
+step: 1. Both write charge | The contract name stays the same | focus: 0
+step: 2. The object changes | UPI returns 200 and card returns 210 | focus: 1
+step: 3. Card | This node is Card. Its role in the picture is implements. | focus: 2
 :::
 
 ### 2.1 Interface methods
+
+:::steps
+title: Interface methods
+subtitle: Like a worked trace of Interface methods
+nodes: Payment | int charge(int amount) | public | abstract
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. Payment | An interface is a contract. | focus: 0
+step: 2. int charge(int amount) | In it you write the method name, the parameters, and the return type. | focus: 1
+step: 3. public | The class that takes this contract will write the body. | focus: 2
+step: 4. abstract | is that kind of contract. | focus: 3
+:::
 
 An interface is a contract. In it you write the method name, the parameters, and the return type. The class that takes this contract will write the body. `Payment` is that kind of contract. It has one job: `int charge(int amount)`. UPI will do this job one way. A card will do it another way. Both are acceptable, and the actual contract is the same.
 
@@ -214,11 +241,24 @@ subtitle: Like Razorpay joining a printable slip to a readable contract
 nodes: Readable | Printable | Note
 captions: parent interface | child interface | class
 pill: ok | both
-step: 1. Printable extends Readable | The read promise comes along
-step: 2. Note writes both methods | read and print both run
+step: 1. Printable extends Readable | The read promise comes along | focus: 1
+step: 2. Note writes both methods | read and print both run | focus: 2
+step: 3. Readable | This node is Readable. Its role in the picture is parent interface. | focus: 0
 :::
 
 ### 3.1 interface extends interface
+
+:::steps
+title: interface extends interface
+subtitle: Like a worked trace of interface extends interface
+nodes: extends | implements | Printable extends Readable | Printable
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. extends | An interface can extend another interface. | focus: 0
+step: 2. implements | Here the keyword is , not . | focus: 1
+step: 3. Printable extends Readable | means: whatever is is also . | focus: 2
+step: 4. Printable | The promise of arrives automatically with , and the new promise of is added. | focus: 3
+:::
 
 An interface can extend another interface. Here the keyword is `extends`, not `implements`. `implements` is the class's job. `Printable extends Readable` means: whatever is `Printable` is also `Readable`. The promise of `read` arrives automatically with `Printable`, and the new promise of `print` is added.
 
@@ -274,6 +314,18 @@ interface Printable extends Readable, Sharable {
 You can also keep a variable on the parent interface. With `Readable page = new Note();`, `page.read()` will run. `page.print()` will not run, because `print` is not visible on the `Readable` type. The object has the method, but the variable's type hides it. Write a call only when the method exists on the type. This is the same rule that allows `area` on `Shape shape`, because `area` is written on `Shape`.
 
 ### 3.2 Abstract class versus interface
+
+:::steps
+title: Abstract class versus interface
+subtitle: Like a worked trace of Abstract class versus interface
+nodes: new | Square | Shape | extends
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. new | Neither makes a direct object with . | focus: 0
+step: 2. Square | The difference is in their intention. | focus: 1
+step: 3. Shape | An abstract class is the parent of a family. | focus: 2
+step: 4. extends | An interface is the contract of a role. | focus: 3
+:::
 
 Both tools hide work. Neither makes a direct object with `new`. The difference is in their intention. An abstract class is the parent of a family. An interface is the contract of a role. `Square` is a `Shape`, so `extends` fits. `Upi` and `Card` are not each other's parent. Both can only charge, so `Payment` is an interface.
 

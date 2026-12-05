@@ -30,13 +30,26 @@ subtitle: Jaise Paytm har user ka naya wallet banaye
 nodes: Wallet class | First new | Second new
 captions: blueprint | balance 100 | balance 50
 pill: ok | balances apart
-step: 1. Pehla new | Abhishek ka wallet 100 se shuru hota hai
-step: 2. Doosra new | Riya ka wallet 50 pe alag rehta hai
+step: 1. Pehla new | Abhishek ka wallet 100 se shuru hota hai | focus: 0
+step: 2. Doosra new | Riya ka wallet 50 pe alag rehta hai | focus: 1
+step: 3. Second new | Yeh node Second new hai. Picture mein iska kaam balance 50 hai. | focus: 2
 :::
 
 Class ek form ka design hai. Usme likha hai kaun se fields honge aur kaun se methods honge. Object ek bhara hua form hai. Design ek baar likhte ho. Form jitne log hon utne banate ho.
 
 ### 1.1 Blueprint
+
+:::steps
+title: Blueprint
+subtitle: Jaise Blueprint ko chhote example se trace karo
+nodes: BankAccount | String owner | int balance | deposit
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. BankAccount | class batati hai ki har account ke paas hoga aur hoga. | focus: 0
+step: 2. String owner | Woh yeh bhi batati hai ki balance mein amount jod dega. | focus: 1
+step: 3. int balance | Class khud kisi ek insaan ka paisa nahi hai. | focus: 2
+step: 4. deposit | Jab tak nahi hota, koi owner aur koi balance exist nahi karta. | focus: 3
+:::
 
 `BankAccount` class batati hai ki har account ke paas `String owner` hoga aur `int balance` hoga. Woh yeh bhi batati hai ki `deposit` balance mein amount jod dega. Class khud kisi ek insaan ka paisa nahi hai. Jab tak `new` nahi hota, koi owner aur koi balance exist nahi karta. `main` ke paas design hai, account nahi.
 
@@ -74,13 +87,26 @@ subtitle: Jaise Paytm wallet ki state aur deposit alag rakhe
 nodes: Fields | deposit | Updated balance
 captions: owner, balance | behaviour | one wallet
 pill: ok | state changed
-step: 1. State | Naam aur balance usi wallet ke andar rehte hain
-step: 2. Behaviour | deposit usi wallet ka balance badalta hai
+step: 1. State | Naam aur balance usi wallet ke andar rehte hain | focus: 0
+step: 2. Behaviour | deposit usi wallet ka balance badalta hai | focus: 1
+step: 3. Updated balance | Yeh node Updated balance hai. Picture mein iska kaam one wallet hai. | focus: 2
 :::
 
 Object do cheezein lekar chalta hai. Jo woh yaad rakhta hai, woh state hai. Jo woh kar sakta hai, woh behaviour hai. Dono class mein likhe hote hain. Values object mein hoti hain.
 
 ### 2.1 State
+
+:::steps
+title: State
+subtitle: Jaise State ko chhote example se trace karo
+nodes: owner | balance | "Abhishek" | 100
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. owner | Abhishek ke object mein owner hai aur balance pehle , deposit ke baad . | focus: 0
+step: 2. balance | Riya ke object mein owner hai aur balance . | focus: 1
+step: 3. "Abhishek" | Same field names, alag values. | focus: 2
+step: 4. 100 | Value object se aati hai. | focus: 3
+:::
 
 `owner` aur `balance` fields hain. Yeh object ki state hai. Abhishek ke object mein owner `"Abhishek"` hai aur balance pehle `100`, deposit ke baad `140`. Riya ke object mein owner `"Riya"` hai aur balance `50`. Same field names, alag values. Naam class se aata hai. Value object se aati hai.
 
@@ -112,13 +138,27 @@ subtitle: Jaise Paytm this se wallet ki field bhare
 nodes: new wallet | this.owner | this.balance
 captions: constructor | field | field
 pill: ok | wallet ready
-step: 1. this.owner | Field parameter se alag hai, owner set hota hai
-step: 2. Deposit pe this | Jo wallet dot ke left mein hai, wahi this hai
+step: 1. this.owner | Field parameter se alag hai, owner set hota hai | focus: 1
+step: 2. Deposit pe this | Jo wallet dot ke left mein hai, wahi this hai | focus: 1
+step: 3. new wallet | Yeh node new wallet hai. Picture mein iska kaam constructor hai. | focus: 0
+step: 4. this.balance | Yeh node this.balance hai. Picture mein iska kaam field hai. | focus: 2
 :::
 
 Object ko adhoora nahi chhodna. Constructor woh method jaisa block hai jo `new` ke waqt chalta hai aur fields ko shuru ki value deta hai. `this` us object ko kehta hai jo abhi ban raha hai, ya jispe method chal rahi hai.
 
 ### 3.1 Constructor
+
+:::steps
+title: Constructor
+subtitle: Jaise Constructor ko chhote example se trace karo
+nodes: BankAccount(String owner, in | void BankAccount(...) | void | new
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. BankAccount(String owner, in | Constructor ka naam class ke naam jaisa hota hai. | focus: 0
+step: 2. void BankAccount(...) | Uske aage return type nahi hota. | focus: 1
+step: 3. void | lagte hi woh ordinary method ban jaata hai. | focus: 2
+step: 4. new | Fields default pe reh jayengi: owner , balance . | focus: 3
+:::
 
 Constructor ka naam class ke naam jaisa hota hai. Uske aage return type nahi hota. `BankAccount(String owner, int balance)` constructor hai. `void BankAccount(...)` constructor nahi hai. `void` lagte hi woh ordinary method ban jaata hai. `new` use nahi bulayega. Fields default pe reh jayengi: owner `null`, balance `0`. Program chal bhi sakta hai, aur pehli line `null` print karega. Yeh shant bug hai. Return type ki jagah khali chhodna yaad rakho.
 
@@ -127,6 +167,18 @@ Constructor tab chalta hai jab `new` hota hai, usse pehle nahi. Arguments wahi h
 Agar aap koi constructor nahi likhte, to Java ek khali constructor de deti hai jiske koi parameter nahi. Jaise hi aap ek constructor likh dete ho, woh khali wala nahi milta. `new BankAccount()` tab compile nahi hoga jab aapka constructor do arguments maangta hai. Yeh acchi rok hai. Account bina owner ke nahi banega.
 
 ### 3.2 this means the current object
+
+:::steps
+title: this means the current object
+subtitle: Jaise this means the current object ko chhote example se trace karo
+nodes: owner | owner = owner | null | this.owner
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. owner | Constructor ke andar do cheezein ho sakta tha. | focus: 0
+step: 2. owner = owner | Parameter jeet jaata hai. | focus: 1
+step: 3. null | Sirf likhoge to parameter milega, field nahi. | focus: 2
+step: 4. this.owner | parameter ko usi ki value de deta hai. | focus: 3
+:::
 
 Constructor ke andar `owner` do cheezein ho sakta tha. Parameter bhi `owner` hai. Field bhi `owner` hai. Parameter jeet jaata hai. Sirf `owner` likhoge to parameter milega, field nahi. `owner = owner` parameter ko usi ki value de deta hai. Field `null` reh jaati hai. `this.owner` clearly field hai, kyunki `this` current object hai. Right side ka `owner` parameter hai. `this.owner = owner` field mein argument rakhta hai. Yahi line is constructor ka sabak hai.
 

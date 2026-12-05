@@ -30,11 +30,24 @@ subtitle: Jaise Google Maps same cost pe hops gine
 nodes: Start | One hop | Two hops
 captions: distance 0 | a neighbour | node 3
 pill: ok | hops
-step: 1. First visit | Pehli baar dikhe to distance likh do
-step: 2. Plus one | Parent ke hops mein ek segment jodo
+step: 1. First visit | Pehli baar dikhe to distance likh do | focus: 0
+step: 2. Plus one | Parent ke hops mein ek segment jodo | focus: 1
+step: 3. Two hops | Yeh node Two hops hai. Picture mein iska kaam node 3 hai. | focus: 2
 :::
 
 ### 1.1 BFS distance
+
+:::steps
+title: BFS distance
+subtitle: Jaise BFS distance ko chhote example se trace karo
+nodes: 1 | 0 | dist[0] = 0 | dist[1] = 1
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 1 | Jab har edge ka cost ho, doori hop count hai. | focus: 0
+step: 2. 0 | Kitni edges paar karni padi. | focus: 1
+step: 3. dist[0] = 0 | se tak zero edges hain, isliye . | focus: 2
+step: 4. dist[1] = 1 | Dono do edges ke hain, isliye . | focus: 3
+:::
 
 Jab har edge ka cost `1` ho, doori hop count hai. Kitni edges paar karni padi. `0` se `0` tak zero edges hain, isliye `dist[0] = 0`. `0` se `1` ek edge hai, `dist[1] = 1`. `0` se `2` bhi ek edge hai, `dist[2] = 1`. `0` se `3` seedha edge nahi. Do raaste hain: `0-1-3` aur `0-2-3`. Dono do edges ke hain, isliye `dist[3] = 2`.
 
@@ -111,11 +124,24 @@ subtitle: Jaise Google Maps alag costs ka sasta raasta nikale
 nodes: Cost | Next | Relax
 captions: smallest first | priority queue | better total
 pill: ok | weights
-step: 1. Smallest cost first | Queue se sabse chhota distance nikalta hai
-step: 2. Relax | Naya total chhota ho to hi distance badlo
+step: 1. Smallest cost first | Queue se sabse chhota distance nikalta hai | focus: 0
+step: 2. Relax | Naya total chhota ho to hi distance badlo | focus: 2
+step: 3. Next | Yeh node Next hai. Picture mein iska kaam priority queue hai. | focus: 1
 :::
 
 ### 2.1 Dijkstra
+
+:::steps
+title: Dijkstra
+subtitle: Jaise Dijkstra ko chhote example se trace karo
+nodes: 1 | 0 | 2 | 4
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 1 | Ab edge ka cost nahi hai. | focus: 0
+step: 2. 0 | se ka ek hi hop hai, lekin weight hai. | focus: 1
+step: 3. 2 | se do hop hai, weights aur , total . | focus: 2
+step: 4. 4 | Hop count yahan sach nahi bolta. | focus: 3
+:::
 
 Ab edge ka cost `1` nahi hai. `0` se `2` ka ek hi hop hai, lekin weight `4` hai. `0` se `3` do hop hai, weights `1` aur `1`, total `2`. Hop count yahan sach nahi bolta. `2` ek hop door hokar bhi mehnga hai. Dijkstra weights ka hisaab rakhta hai.
 
@@ -207,11 +233,24 @@ subtitle: Jaise Google Maps alag cost pe hop count na maane
 nodes: Same cost | Different cost | Negative
 captions: BFS hops | Dijkstra | not this code
 pill: warn | limit
-step: 1. Same cost | BFS ki pehli visit shortest rehti hai
-step: 2. Different cost | Weights jodo, sirf hops mat gino
+step: 1. Same cost | BFS ki pehli visit shortest rehti hai | focus: 0
+step: 2. Different cost | Weights jodo, sirf hops mat gino | focus: 1
+step: 3. Negative | Yeh node Negative hai. Picture mein iska kaam not this code hai. | focus: 2
 :::
 
 ### 3.1 No negative weights here
+
+:::steps
+title: No negative weights here
+subtitle: Jaise No negative weights here ko chhote example se trace karo
+nodes: 1 | 4 | d | dist[u]
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 1 | Is graph ke weights aur hain. | focus: 0
+step: 2. 4 | Dijkstra wali yeh pehli-pop wali soch unhi pe tikti hai: jab aap queue se sabse chhota nikalte ho aur woh se match karta hai, us node ka distance final maante ho. | focus: 1
+step: 3. d | Negative edge baad mein kisi door ke raaste ko sasta kar sakta hai, us node ke "final" hone ke baad bhi. | focus: 2
+step: 4. dist[u] | Tab yeh guard kaafi nahi rehta. | focus: 3
+:::
 
 Is graph ke weights `1` aur `4` hain. Dono zero se bade hain. Dijkstra wali yeh pehli-pop wali soch unhi pe tikti hai: jab aap queue se sabse chhota `d` nikalte ho aur woh `dist[u]` se match karta hai, us node ka distance final maante ho. Negative edge baad mein kisi door ke raaste ko sasta kar sakta hai, us node ke "final" hone ke baad bhi. Tab yeh guard kaafi nahi rehta.
 
@@ -220,6 +259,18 @@ Negative cycle aur bura hai. Ek ghumta hua raasta jiska total weight negative ho
 `Integer.MAX_VALUE` ko weight se jodna bhi is sample mein nahi hota. Relax tabhi chalti hai jab `d` ek asli distance ho, node `0` se pahunch kar. Sentinel sirf "abhi haar jao comparison mein" ke kaam aata hai. Use `+ w` karke overflow mat banana. Is chhoti file mein woh addition hoti hi nahi.
 
 ### 3.2 BFS is wrong when weights differ
+
+:::steps
+title: BFS is wrong when weights differ
+subtitle: Jaise BFS is wrong when weights differ ko chhote example se trace karo
+nodes: BfsDistance | + 1 | 2 | 3
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. BfsDistance | Woh tab sahi hai jab har edge ka cost same ho. | focus: 0
+step: 2. + 1 | Weighted drawing pe hop count yeh bolega: ek hop door hai, do hop door hai, isliye paas hai. | focus: 1
+step: 3. 2 | Do saste hop milkar ek mehnge hop se saste hain. | focus: 2
+step: 4. 3 | BFS yeh hisaab dekh hi nahi paati, kyunki uske paas weight ka column hai hi nahi. | focus: 3
+:::
 
 `BfsDistance` har edge ko `+ 1` maanti hai. Woh tab sahi hai jab har edge ka cost same ho. Weighted drawing pe hop count yeh bolega: `2` ek hop door hai, `3` do hop door hai, isliye `2` paas hai. Weights ulta kehte hain. `2` ka cost `4` hai. `3` ka cost `2` hai. Do saste hop milkar ek mehnge hop se saste hain. BFS yeh hisaab dekh hi nahi paati, kyunki uske paas weight ka column hai hi nahi.
 

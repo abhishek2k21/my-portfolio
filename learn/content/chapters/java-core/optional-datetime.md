@@ -30,11 +30,24 @@ subtitle: Jaise IRCTC ek code se sheher dhoondhe
 nodes: Code | Optional | City
 captions: BLR or XXX | box | name or unknown
 pill: ok | found or unknown
-step: 1. Code aata hai | BLR box mein Bengaluru rakhta hai
-step: 2. Missing code | XXX khaali box pe unknown deta hai
+step: 1. Code aata hai | BLR box mein Bengaluru rakhta hai | focus: 0
+step: 2. Missing code | XXX khaali box pe unknown deta hai | focus: 1
+step: 3. City | Yeh node City hai. Picture mein iska kaam name or unknown hai. | focus: 2
 :::
 
 ### 1.1 The null problem
+
+:::steps
+title: The null problem
+subtitle: Jaise The null problem ko chhote example se trace karo
+nodes: null | .length() | String | cityOf
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. null | ka matlab hai reference kisi object pe nahi hai. | focus: 0
+step: 2. .length() | Empty string usse alag hai. | focus: 1
+step: 3. String | Empty string ek object hai. | focus: 2
+step: 4. cityOf | Yeh aap pehle padh chuke ho. | focus: 3
+:::
 
 `null` ka matlab hai reference kisi object pe nahi hai. Empty string usse alag hai. Empty string ek object hai. `null` pe `.length()` crash karta hai. Yeh aap pehle padh chuke ho. Problem yeh hai ki method ka return type `String` ho to caller ko yaad rakhna padta hai: yeh `null` ho sakta hai. Type us yaad ko nahi dikhata. Signature dono haalat mein `String` hi kehta hai.
 
@@ -101,11 +114,24 @@ subtitle: Jaise IRCTC missing city sirf result mein dikhaye
 nodes: Call | Return | Field
 captions: city code | Optional | plain text
 pill: warn | field pe box nahi
-step: 1. Return pe box | Caller ko pata chale sheher mila ya nahi
-step: 2. Field seedha | Ticket ka sheher Optional mein mat daalo
+step: 1. Return pe box | Caller ko pata chale sheher mila ya nahi | focus: 1
+step: 2. Field seedha | Ticket ka sheher Optional mein mat daalo | focus: 2
+step: 3. Call | Yeh node Call hai. Picture mein iska kaam city code hai. | focus: 0
 :::
 
 ### 2.1 Not for fields
+
+:::steps
+title: Not for fields
+subtitle: Jaise Not for fields ko chhote example se trace karo
+nodes: Optional | Optional<String> city | null | String
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Optional | return type ke liye bana hai. | focus: 0
+step: 2. Optional<String> city | Class ke andar rakhoge to do tareeke se missing ban jaati hai. | focus: 1
+step: 3. null | Field khud ho sakti hai, aur field ke andar ka optional khaali ho sakta hai. | focus: 2
+step: 4. String | Padhne wala dono ko alag check karega. | focus: 3
+:::
 
 `Optional` return type ke liye bana hai. JDK ki salah yahi hai. Field mein mat rakho. Class ke andar `Optional<String> city` rakhoge to do tareeke se missing ban jaati hai. Field khud `null` ho sakti hai, aur field ke andar ka optional khaali ho sakta hai. Padhne wala dono ko alag check karega. Ek missing ke liye do haalat galti hai.
 
@@ -139,11 +165,24 @@ subtitle: Jaise IRCTC do journey dates ka gap nikale
 nodes: Start | Period | Next
 captions: fixed day | one month | later day
 pill: ok | dates fixed
-step: 1. Din bandho | Dono dates LocalDate.of se fixed hain
-step: 2. Gap niklo | Mahine ka tukda 1 hai aur extra din 0 hain
+step: 1. Din bandho | Dono dates LocalDate.of se fixed hain | focus: 0
+step: 2. Gap niklo | Mahine ka tukda 1 hai aur extra din 0 hain | focus: 1
+step: 3. Next | Yeh node Next hai. Picture mein iska kaam later day hai. | focus: 2
 :::
 
 ### 3.1 LocalDate
+
+:::steps
+title: LocalDate
+subtitle: Jaise LocalDate ko chhote example se trace karo
+nodes: LocalDate | LocalDateTime | ZonedDateTime | LocalDate.of(2026, 12, 5)
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. LocalDate | ek calendar ki tareekh hai. | focus: 0
+step: 2. LocalDateTime | Ghadi ka time isme nahi hai. | focus: 1
+step: 3. ZonedDateTime | Exam ki tareekh ke liye yahi kaafi hai. | focus: 2
+step: 4. LocalDate.of(2026, 12, 5) | Jab ghante chahiye hon tab hai. | focus: 3
+:::
 
 `LocalDate` ek calendar ki tareekh hai. Din, mahina, saal. Ghadi ka time isme nahi hai. Time zone isme nahi hai. Exam ki tareekh ke liye yahi kaafi hai. Jab ghante chahiye hon tab `LocalDateTime` hai. Jab zone chahiye, jaise Bangalore ka shaam ka slot, tab `ZonedDateTime` hai. Is chapter ka program sirf din rakhta hai, isliye `LocalDate` hai.
 
@@ -154,6 +193,18 @@ step: 2. Gap niklo | Mahine ka tukda 1 hai aur extra din 0 hain
 `java.util.Date` ko `LocalDate` samajh kar mix mat karna. Purani API kisi library se aa jaaye to use border pe convert karo, andar `Date` mat ghumao. Is course ke naye programs `java.time` use karte hain.
 
 ### 3.2 Period and a formatter
+
+:::steps
+title: Period and a formatter
+subtitle: Jaise Period and a formatter ko chhote example se trace karo
+nodes: Period.between(start, exam) | getMonths() | getYears() | getDays()
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Period.between(start, exam) | start se exam tak ka calendar gap hai. | focus: 0
+step: 2. getMonths() | Saal, mahina, aur din ke tukde. | focus: 1
+step: 3. getYears() | 5 December 2026 se 5 January 2027 tak ek poora mahina hai. | focus: 2
+step: 4. getDays() | Din wahi 5 hai, isliye extra din 0 hain. | focus: 3
+:::
 
 `Period.between(start, exam)` start se exam tak ka calendar gap hai. Saal, mahina, aur din ke tukde. 5 December 2026 se 5 January 2027 tak ek poora mahina hai. Din wahi 5 hai, isliye extra din 0 hain. `getMonths()` mahine wala tukda deta hai, saal ko mahino mein jod kar nahi. `getYears()` alag hai. `getDays()` bache hue din hain, poore gap ko dinon mein badal kar nahi. Is sample mein saal 0 hai, mahina 1 hai, din 0 hain. Program mahina aur din print karta hai: 1 phir 0.
 

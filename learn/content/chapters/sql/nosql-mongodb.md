@@ -30,12 +30,25 @@ subtitle: Jaise Swiggy ek order ko ek document mein rakhe
 nodes: database | collection | document | field
 captions: group | orders | _id 1 | Dosa 80
 pill: ok | embedded
-step: 1. Database | Collections ka named group hai
-step: 2. Document | Asha, Dosa 80, Chai 20 andar hain
-step: 3. _id | Hum 1 khud dete hain
+step: 1. Database | Collections ka named group hai | focus: 0
+step: 2. Document | Asha, Dosa 80, Chai 20 andar hain | focus: 1
+step: 3. _id | Hum 1 khud dete hain | focus: 2
+step: 4. field | Yeh node field hai. Picture mein iska kaam Dosa 80 hai. | focus: 3
 :::
 
 ### 1.1 The words
+
+:::steps
+title: The words
+subtitle: Jaise The words ko chhote example se trace karo
+nodes: _id | user | city | status
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. _id | Document ek order ka object hai. | focus: 0
+step: 2. user | Is lesson mein uske fields hain: , , , , , aur . | focus: 1
+step: 3. city | Pehla item Dosa hai, amount 80. | focus: 2
+step: 4. status | Doosra Chai hai, amount 20. | focus: 3
+:::
 
 Document ek order ka object hai. Is lesson mein uske fields hain: `_id`, `user`, `city`, `status`, `amount`, aur `items`. `items` ek array hai. Pehla item Dosa hai, amount 80. Doosra Chai hai, amount 20. SQL ki ek row is array ko ek cell mein tabhi rakhti hai jab aap koi khaas type use karo, warna doosri table chahiye. Document ka fayda yahi hai: jo data saath mein padha jaata hai, woh saath mein reh sakta hai.
 
@@ -63,12 +76,24 @@ subtitle: Jaise PhonePe phone ko ek baar user par badle
 nodes: embed | reference | stale
 captions: 1 write | 1 write | 2 copies
 pill: warn | 2 copies
-step: 1. Embed | Ek order ke andar phone, ek write
-step: 2. Reference | userId user ki taraf ishara hai
-step: 3. Stale | Do copies, do writes chahiye
+step: 1. Embed | Ek order ke andar phone, ek write | focus: 0
+step: 2. Reference | userId user ki taraf ishara hai | focus: 1
+step: 3. Stale | Do copies, do writes chahiye | focus: 2
 :::
 
 ### 2.1 Snapshot or shared phone
+
+:::steps
+title: Snapshot or shared phone
+subtitle: Jaise Snapshot or shared phone ko chhote example se trace karo
+nodes: userId | reference/phone-writes/1 | Snapshot | shared
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. userId | Embed ka matlab hai bachcha data parent document ke andar hai. | focus: 0
+step: 2. reference/phone-writes/1 | Asha ka order Dosa aur Chai ko embed karta hai, kyunki screen items ko order ke saath padhti hai. | focus: 1
+step: 3. Snapshot | Ek read order aur dono items laata hai. | focus: 2
+step: 4. shared | 80 aur 20 us order ki keemat ka snapshot hain. | focus: 3
+:::
 
 Embed ka matlab hai bachcha data parent document ke andar hai. Asha ka order Dosa aur Chai ko embed karta hai, kyunki screen items ko order ke saath padhti hai. Ek read order aur dono items laata hai. 80 aur 20 us order ki keemat ka snapshot hain. Kal menu ka price badle, to yeh purana order phir bhi 80 aur 20 dikhana chahiye. Yeh purani price receipt hai. Yeh bug nahi hai.
 
@@ -134,12 +159,25 @@ subtitle: Jaise Zomato order ko insert, find, aur paid kare
 nodes: insertOne | find | $set | deleteOne
 captions: create | Delhi | paid | one
 pill: ok | CRUD
-step: 1. insertOne | Order 1 Asha, Dosa aur Chai hai
-step: 2. find | city Delhi wahi order hai
-step: 3. $set | status paid, baaki fields reh jaati hain
+step: 1. insertOne | Order 1 Asha, Dosa aur Chai hai | focus: 0
+step: 2. find | city Delhi wahi order hai | focus: 1
+step: 3. $set | status paid, baaki fields reh jaati hain | focus: 2
+step: 4. deleteOne | Yeh node deleteOne hai. Picture mein iska kaam one hai. | focus: 3
 :::
 
 ### 3.1 Four verbs
+
+:::steps
+title: Four verbs
+subtitle: Jaise Four verbs ko chhote example se trace karo
+nodes: insertOne | open | find | updateOne
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. insertOne | CRUD ka matlab hai create, read, update, delete. | focus: 0
+step: 2. open | Hum order 1 aur order 2 dono insert karte hain. | focus: 1
+step: 3. find | Order 1 mein user Asha, city Delhi, status shuru mein , amount 100, aur items Dosa 80 aur Chai 20 hain. | focus: 2
+step: 4. updateOne | Order 2 mein user Neel, city Pune, amount 40, item Idli 40 hai. | focus: 3
+:::
 
 CRUD ka matlab hai create, read, update, delete.
 
@@ -175,12 +213,24 @@ subtitle: Jaise Amazon city ka amount jod kar sort kare
 nodes: $match | $group | $sort
 captions: keep | sum | order
 pill: ok | two cities
-step: 1. $match | amount 0 se bada hai
-step: 2. $group | Delhi 100 aur Pune 40
-step: 3. $sort | Bada total pehle aata hai
+step: 1. $match | amount 0 se bada hai | focus: 0
+step: 2. $group | Delhi 100 aur Pune 40 | focus: 1
+step: 3. $sort | Bada total pehle aata hai | focus: 2
 :::
 
 ### 4.1 Match, group, sort
+
+:::steps
+title: Match, group, sort
+subtitle: Jaise Match, group, sort ko chhote example se trace karo
+nodes: $match | find | { $match: { amount: { $gt: 0 | $gt: 50
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. $match | Aggregation pipeline stages ki ordered array hai. | focus: 0
+step: 2. find | Ek stage ka output agle stage ka input hota hai. | focus: 1
+step: 3. { $match: { amount: { $gt: 0 | filter karta hai, ke filter jaisa. | focus: 2
+step: 4. $gt: 50 | dono lesson orders rakhta hai, kyunki 100 aur 40 dono 0 se bade hain. | focus: 3
+:::
 
 Aggregation pipeline stages ki ordered array hai. Ek stage ka output agle stage ka input hota hai.
 
@@ -288,12 +338,25 @@ subtitle: Jaise Flipkart userId se seedha order dhoondhe
 nodes: scan | userId | city only
 captions: har doc | jump | no prefix
 pill: warn | leftmost
-step: 1. No index | userId ki find poori collection padhti hai
-step: 2. createIndex | userId leading field hai
-step: 3. city only | Is compound index ka prefix nahi hai
+step: 1. No index | userId ki find poori collection padhti hai | focus: 1
+step: 2. createIndex | userId leading field hai | focus: 1
+step: 3. city only | Is compound index ka prefix nahi hai | focus: 2
+step: 4. scan | Yeh node scan hai. Picture mein iska kaam har doc hai. | focus: 0
 :::
 
 ### 5.1 createIndex and the leading field
+
+:::steps
+title: createIndex and the leading field
+subtitle: Jaise createIndex and the leading field ko chhote example se trace karo
+nodes: userId | find | createIndex({ userId: 1 }) | 1
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. userId | Index ek side structure hai jo field value se documents tak le jaata hai. | focus: 0
+step: 2. find | Bina index ke par collection ka har document padhti hai. | focus: 1
+step: 3. createIndex({ userId: 1 }) | Ise collection scan kehte hain. | focus: 2
+step: 4. 1 | Phir ek user ki find seedha us user par ja sakti hai, Neel ko padhte hue Asha tak nahi. | focus: 3
+:::
 
 Index ek side structure hai jo field value se documents tak le jaata hai. Bina index ke `userId` par `find` collection ka har document padhti hai. Ise collection scan kehte hain. `createIndex({ userId: 1 })` `userId` par index banata hai. `1` ascending order hai. Phir ek user ki find seedha us user par ja sakti hai, Neel ko padhte hue Asha tak nahi.
 
@@ -304,6 +367,18 @@ Edge case: query filter mein fields ka order index ke order ki jagah nahi le sak
 Edge case: har insert, aur indexed field ka har update, index ko bhi likhta hai. Find tez hoti hai. Write par kaam badhta hai. Jo index koi query use na kare, woh sirf kharcha hai.
 
 ### 5.2 $lookup is not a join engine
+
+:::steps
+title: $lookup is not a join engine
+subtitle: Jaise $lookup is not a join engine ko chhote example se trace karo
+nodes: $lookup | userId | _id | $set
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. $lookup | pipeline ka stage hai jo doosri collection se documents kheenchta hai, jahan local field foreign field se milti hai. | focus: 0
+step: 2. userId | Woh user ko order par laga sakta hai. | focus: 1
+step: 3. _id | Isse MongoDB SQL join engine nahi ban jaata. | focus: 2
+step: 4. $set | Koi rule order ko aise se nahi rokta jo exist hi na karta ho. | focus: 3
+:::
 
 `$lookup` pipeline ka stage hai jo doosri collection se documents kheenchta hai, jahan local field foreign field se milti hai. Woh user ko order par laga sakta hai. Isse MongoDB SQL join engine nahi ban jaata. Foreign key nahi hai. Koi rule order ko aise `userId` se nahi rokta jo exist hi na karta ho. Edge case: jab doosri side missing ho, `$lookup` order ko rakhta hai aur joined field mein khali array daalta hai. Order drop nahi hota. Yeh left join jaisa hai, bad id ko reject karne wala rule nahi.
 

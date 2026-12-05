@@ -32,11 +32,24 @@ subtitle: Like Swiggy calling the rule a Strategy
 nodes: Name | Shape | Team
 captions: Strategy | interface | same picture
 pill: ok | name only
-step: 1. Say the name | Both people see the same shape
-step: 2. Do not force it | Extra classes for one rule are noise
+step: 1. Say the name | Both people see the same shape | focus: 0
+step: 2. Do not force it | Extra classes for one rule are noise | focus: 1
+step: 3. Team | This node is Team. Its role in the picture is same picture. | focus: 2
 :::
 
 ### 1.1 A shared name
+
+:::steps
+title: A shared name
+subtitle: Like a worked trace of A shared name
+nodes: build | import | shared | name
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. build | Picture two cooks in a tea shop. | focus: 0
+step: 2. import | One says "the stamp discount". | focus: 1
+step: 3. shared | The other says "that thing that applies at the end of the price". | focus: 2
+step: 4. name | They are talking about the same code, but the talk gets long. | focus: 3
+:::
 
 Picture two cooks in a tea shop. One says "the stamp discount". The other says "that thing that applies at the end of the price". They are talking about the same code, but the talk gets long. Say Strategy, and both know: there is an interface, several classes implement that rule, and the caller does not need the detail of the concrete class.
 
@@ -72,11 +85,24 @@ subtitle: Like Swiggy swapping a discount rule
 nodes: Price | Strategy | Bill
 captions: amount | rule object | result
 pill: ok | rule swapped
-step: 1. A flat rule | The sample price minus 15 becomes 85
-step: 2. No discount | That same sample price stays 100
+step: 1. A flat rule | The sample price minus 15 becomes 85 | focus: 0
+step: 2. No discount | That same sample price stays 100 | focus: 1
+step: 3. Bill | This node is Bill. Its role in the picture is result. | focus: 2
 :::
 
 ### 2.1 Swap the rule
+
+:::steps
+title: Swap the rule
+subtitle: Like a worked trace of Swap the rule
+nodes: 100 | 15 | FlatDiscount | discount
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 100 | Sometimes should come off. | focus: 0
+step: 2. 15 | Sometimes nothing should come off. | focus: 1
+step: 3. FlatDiscount | The rule changes, and the method that holds the price does not. | focus: 2
+step: 4. discount | That is the moment for Strategy. | focus: 3
+:::
 
 The price is `100`. Sometimes `15` should come off. Sometimes nothing should come off. The rule changes, and the method that holds the price does not. That is the moment for Strategy. You put `FlatDiscount` in the `discount` variable one time, and `NoDiscount` another time. The call stays `discount.apply(100)`. The object inside is the rule that runs.
 
@@ -149,11 +175,24 @@ subtitle: Like Swiggy building a pizza order with a builder
 nodes: Size | Cheese | Build
 captions: named step | named step | Pizza
 pill: ok | one object
-step: 1. Name the steps | size and cheese are set by name
-step: 2. Build | The real Pizza appears when build runs
+step: 1. Name the steps | size and cheese are set by name | focus: 0
+step: 2. Build | The real Pizza appears when build runs | focus: 2
+step: 3. Cheese | This node is Cheese. Its role in the picture is named step. | focus: 1
 :::
 
 ### 3.1 Builder for many fields
+
+:::steps
+title: Builder for many fields
+subtitle: Like a worked trace of Builder for many fields
+nodes: new Pizza("large", true) | true | size("large") | cheese(true)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. new Pizza("large", true) | The constructor is short, and in this file it is easy to understand. | focus: 0
+step: 2. true | As soon as the fields grow, a line of booleans at the call site goes blind. | focus: 1
+step: 3. size("large") | Which is cheese, which is sauce, which is extra onion? | focus: 2
+step: 4. cheese(true) | A builder gives every step a name. | focus: 3
+:::
 
 The constructor `new Pizza("large", true)` is short, and in this file it is easy to understand. As soon as the fields grow, a line of booleans at the call site goes blind. Which `true` is cheese, which is sauce, which is extra onion? A builder gives every step a name. `size("large")` is readable as size. `cheese(true)` is readable as cheese.
 
@@ -217,6 +256,18 @@ If you run only `new Pizza.Builder().build()`, the size stays `small` and the ch
 A system like Swiggy could use a Builder for a pizza order, with named steps for size and cheese. The sample's `large` and `true` are lesson values. They are not Swiggy's private menu builder.
 
 ### 3.2 Eager singleton and its cost
+
+:::steps
+title: Eager singleton and its cost
+subtitle: Like a worked trace of Eager singleton and its cost
+nodes: getInstance | static final | new | INSTANCE
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. getInstance | Eager Singleton means: the object is created as soon as the class loads, and it does not wait for the first call. | focus: 0
+step: 2. static final | A field holds that one object. | focus: 1
+step: 3. new | The constructor is private, so a second cannot happen from outside. | focus: 2
+step: 4. INSTANCE | returns that same one object. | focus: 3
+:::
 
 Eager Singleton means: the object is created as soon as the class loads, and it does not wait for the first `getInstance` call. A `static final` field holds that one object. The constructor is private, so a second `new` cannot happen from outside. `getInstance` returns that same one object.
 

@@ -30,11 +30,24 @@ subtitle: Jaise Zerodha PIN ko open method ke peeche rakhe
 nodes: PIN | open | Caller
 captions: private field | gate | outside
 pill: ok | hidden
-step: 1. PIN class ke andar hai | main field ko dot se nahi padh sakta
-step: 2. open try check kare | 1234 true deta hai aur 1111 false
+step: 1. PIN class ke andar hai | main field ko dot se nahi padh sakta | focus: 0
+step: 2. open try check kare | 1234 true deta hai aur 1111 false | focus: 1
+step: 3. Caller | Yeh node Caller hai. Picture mein iska kaam outside hai. | focus: 2
 :::
 
 ### 1.1 private fields
+
+:::steps
+title: private fields
+subtitle: Jaise private fields ko chhote example se trace karo
+nodes: private | main | pin | open
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. private | field sirf usi class ke code se dikhti hai. | focus: 0
+step: 2. main | Doosri class, chahe woh same file ke mein ho, us field ko dot se nahi padh sakti aur nahi likh sakti. | focus: 1
+step: 3. pin | Locker ka isi liye private hai. | focus: 2
+step: 4. open | Program pin ko print nahi karta. | focus: 3
+:::
 
 `private` ek access modifier hai. `private` field sirf usi class ke code se dikhti hai. Doosri class, chahe woh same file ke `main` mein ho, us field ko dot se nahi padh sakti aur nahi likh sakti. Locker ka `pin` isi liye private hai. Program pin ko print nahi karta. Woh sirf `open` ka result print karta hai.
 
@@ -119,11 +132,25 @@ subtitle: Jaise Zerodha har naye order pe ek class count badhaye
 nodes: Order | count | Class
 captions: new object | static field | one number
 pill: ok | shared
-step: 1. Naya order banta hai | Static count ek se badhta hai
-step: 2. Doosra order wahi number dekhe | Count kisi ek order ka pin nahi hai
+step: 1. Naya order banta hai | Static count ek se badhta hai | focus: 1
+step: 2. Doosra order wahi number dekhe | Count kisi ek order ka pin nahi hai | focus: 1
+step: 3. Order | Yeh node Order hai. Picture mein iska kaam new object hai. | focus: 0
+step: 4. Class | Yeh node Class hai. Picture mein iska kaam one number hai. | focus: 2
 :::
 
 ### 2.1 Class level not object level
+
+:::steps
+title: Class level not object level
+subtitle: Jaise Class level not object level ko chhote example se trace karo
+nodes: static | new Locker | pin | lockers
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. static | field class ke paas ek baar rehta hai. | focus: 0
+step: 2. new Locker | Har uski nayi copy nahi banata. | focus: 1
+step: 3. pin | static nahi hai, isliye har locker ka pin alag ho sakta hai. | focus: 2
+step: 4. lockers | static hai, isliye saare lockers ek hi count dekhte hain. | focus: 3
+:::
 
 `static` field class ke paas ek baar rehta hai. Har `new Locker` uski nayi copy nahi banata. `pin` static nahi hai, isliye har locker ka pin alag ho sakta hai. `lockers` static hai, isliye saare lockers ek hi count dekhte hain. Program mein ek hi `new` hai, isliye count 1 print hota hai.
 
@@ -159,11 +186,24 @@ subtitle: Jaise Zerodha GST percent ko ek baar lock kare
 nodes: GST_PERCENT | 18 | withTax
 captions: constant name | final value | helper
 pill: ok | locked
-step: 1. Value ek baar set ho | Compiler doosri assignment rok deta hai
-step: 2. withTax wahi 18 use kare | 100 ka result 118 hota hai
+step: 1. Value ek baar set ho | Compiler doosri assignment rok deta hai | focus: 0
+step: 2. withTax wahi 18 use kare | 100 ka result 118 hota hai | focus: 2
+step: 3. 18 | Yeh node 18 hai. Picture mein iska kaam final value hai. | focus: 1
 :::
 
 ### 3.1 final variable
+
+:::steps
+title: final variable
+subtitle: Jaise final variable ko chhote example se trace karo
+nodes: final | MAX_TRIES | GST_PERCENT | static final
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. final | variable ko ek baar value milti hai. | focus: 0
+step: 2. MAX_TRIES | Uske baad assignment compiler rok deta hai. | focus: 1
+step: 3. GST_PERCENT | Static isliye ki yeh class ka constant hai. | focus: 2
+step: 4. static final | Final isliye ki koi method beech mein use badal na de. | focus: 3
+:::
 
 `final` variable ko ek baar value milti hai. Uske baad assignment compiler rok deta hai. `MAX_TRIES` 3 hai aur 3 hi rahega. `GST_PERCENT` 18 hai aur 18 hi rahega. Dono `static final` hain. Static isliye ki yeh class ka constant hai. Final isliye ki koi method beech mein use badal na de.
 
@@ -203,6 +243,18 @@ Yeh method static hai aur final constant padhta hai. Woh kisi object ka data nah
 `final` local variable bhi hota hai. Method ke andar `final int fee = 10` ke baad `fee = 12` compile nahi hota. Parameter ko bhi final bana sakte ho, taaki method us argument ko beech mein na badle. Shuru mein field wale `static final` ko pehchaan lo. Wahi is program ka constant hai.
 
 ### 3.2 final method and class
+
+:::steps
+title: final method and class
+subtitle: Jaise final method and class ko chhote example se trace karo
+nodes: final | open | class Loose extends Locker | final class Locker
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. final | method ko child class override nahi kar sakti. | focus: 0
+step: 2. open | Locker ka agar final hota, to koi apna likh ke pin check ko hata nahi sakti. | focus: 1
+step: 3. class Loose extends Locker | Security wale checks pe yeh lock kaam aata hai. | focus: 2
+step: 4. final class Locker | Aap chahte ho ki beta class extra log jod sake, par asli check ki body na badle. | focus: 3
+:::
 
 `final` method ko child class override nahi kar sakti. Locker ka `open` agar final hota, to koi `class Loose extends Locker` apna `open` likh ke pin check ko hata nahi sakti. Security wale checks pe yeh lock kaam aata hai. Aap chahte ho ki beta class extra log jod sake, par asli check ki body na badle.
 

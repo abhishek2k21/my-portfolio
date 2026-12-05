@@ -30,13 +30,27 @@ subtitle: Jaise Swiggy restaurant id HashMap se dhoondhe
 nodes: put 2 at 0 | need 7 | return 0,1
 captions: key 2 | lookup | indexes
 pill: ok | found
-step: 1. Pehla number | 2 index 0 pe store hota hai, need 7 map mein nahi
-step: 2. Partner milta hai | 7 ka need 2 hai, map purana index 0 de deta hai
+step: 1. Pehla number | 2 index 0 pe store hota hai, need 7 map mein nahi | focus: 1
+step: 2. Partner milta hai | 7 ka need 2 hai, map purana index 0 de deta hai | focus: 1
+step: 3. put 2 at 0 | Yeh node put 2 at 0 hai. Picture mein iska kaam key 2 hai. | focus: 0
+step: 4. return 0,1 | Yeh node return 0,1 hai. Picture mein iska kaam indexes hai. | focus: 2
 :::
 
 Two sum ka sawal yeh hai: do alag indexes dhoondo jinpe numbers ka sum target ho. Array sorted hai, yeh wada nahi hai. Isliye dono ends wale pointers yahan seedha nahi chalenge. Map original order mein yaad rakhta hai.
 
 ### 1.1 Key to index
+
+:::steps
+title: Key to index
+subtitle: Jaise Key to index ko chhote example se trace karo
+nodes: seen | Map<Integer, Integer> | 2 | 0
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. seen | Key woh number hai jo aap pehle hi dekh chuke ho. | focus: 0
+step: 2. Map<Integer, Integer> | Value us number ka index hai. | focus: 1
+step: 3. 2 | index pe hai to map mein key aur value hai. | focus: 2
+step: 4. 0 | Baad mein koi partner maange to haan kehta hai aur index de deta hai. | focus: 3
+:::
 
 `seen` ek `Map<Integer, Integer>` hai. Key woh number hai jo aap pehle hi dekh chuke ho. Value us number ka index hai. `2` index `0` pe hai to map mein key `2` aur value `0` hai. Baad mein koi partner `2` maange to `containsKey` haan kehta hai aur `get` index `0` de deta hai. Aap array ko phir se shuru se nahi chalate.
 
@@ -100,13 +114,26 @@ subtitle: Jaise Swiggy pehle count kare phir left se scan
 nodes: a x2 | b x2 | c x1
 captions: skip | skip | first unique
 pill: ok | answer c
-step: 1. Poori ginti | a do baar, b do baar, c ek baar, pehli scan answer nahi chunti
-step: 2. String ka order | left se a aur b chhodo, pehla count 1 wala letter c hai
+step: 1. Poori ginti | a do baar, b do baar, c ek baar, pehli scan answer nahi chunti | focus: 0
+step: 2. String ka order | left se a aur b chhodo, pehla count 1 wala letter c hai | focus: 1
+step: 3. c x1 | Yeh node c x1 hai. Picture mein iska kaam first unique hai. | focus: 2
 :::
 
 Unique character ka sawal two sum se alag hai. Yahan partner nahi dhoondh rahe. Yahan ginna hai ki har letter kitni baar aaya, phir left se woh pehla letter chunna hai jo sirf ek baar aaya.
 
 ### 2.1 Frequency
+
+:::steps
+title: Frequency
+subtitle: Jaise Frequency ko chhote example se trace karo
+nodes: count | Map<Character, Integer> | aabbc | a
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. count | Value us character ki ginti hai. | focus: 0
+step: 2. Map<Character, Integer> | se count hota hai, aur use likh deta hai. | focus: 1
+step: 3. aabbc | Ab key maujood hai, purana count hai, naya count hai. | focus: 2
+step: 4. a | Same key pe naya purani value ki jagah aa jaata hai. | focus: 3
+:::
 
 `count` ek `Map<Character, Integer>` hai. Key character hai. Value us character ki ginti hai. String `aabbc` hai. Pehla `a` aata hai. Map mein `a` nahi hai. `getOrDefault(c, 0)` missing key pe `0` deta hai. `0 + 1` se count `1` hota hai, aur `put` use likh deta hai. Doosra `a` aata hai. Ab key maujood hai, purana count `1` hai, naya count `2` hai. Same key pe naya `put` purani value ki jagah aa jaata hai. Yeh overwrite hi ginti badhati hai.
 
@@ -170,13 +197,26 @@ subtitle: Jaise Swiggy ki HashMap restaurant-id lookup
 nodes: Key | HashMap | Hit
 captions: partner id | stored ids | no rescan
 pill: ok | trade
-step: 1. Key poocho | need map mein hai ya nahi, array dubara scan nahi
-step: 2. Extra jagah | jitne ids dekh chuke ho, unki entries map mein baith sakti hain
+step: 1. Key poocho | need map mein hai ya nahi, array dubara scan nahi | focus: 0
+step: 2. Extra jagah | jitne ids dekh chuke ho, unki entries map mein baith sakti hain | focus: 1
+step: 3. Hit | Yeh node Hit hai. Picture mein iska kaam no rescan hai. | focus: 2
 :::
 
 Map tez isliye lagta hai kyunki aap poori list dubara nahi chalte. Us tez ke badle jagah lagti hai. Jagah aur order dono ki seema jaan lo, tab hash choose karo.
 
 ### 3.1 Fast lookup
+
+:::steps
+title: Fast lookup
+subtitle: Jaise Fast lookup ko chhote example se trace karo
+nodes: need | containsKey | get | HashMap
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. need | Two sum bina map ke bhi ban jaata hai. | focus: 0
+step: 2. containsKey | Bahar wala index ek number pakde, andar wala uske right ko dekhe, sum target se milao. | focus: 1
+step: 3. get | Char numbers pe yeh theek hai. | focus: 2
+step: 4. HashMap | Har naya number purane numbers se compare hota hai. | focus: 3
+:::
 
 Two sum bina map ke bhi ban jaata hai. Bahar wala index ek number pakde, andar wala uske right ko dekhe, sum target se milao. Char numbers pe yeh theek hai. Har naya number purane numbers se compare hota hai. Lambi array pe yahi compare tez badhte hain. Map wala tarika har index pe ek `need` poochta hai. `containsKey` aur `get` us key ko dhoondhte hain. Aap partner ko array mein khud scan nahi karte. Java `HashMap` andar hash use karta hai, phir `equals` se key confirm karta hai. Integer key pe yeh kaam class pehle se karti hai. Aapko apna hash likhne ki zaroorat is chapter mein nahi hai.
 
@@ -208,15 +248,27 @@ subtitle: Jaise IRCTC do PNR ko ek bucket mein rakhe
 nodes: Key 1 | Key 5 | Probe 2 | Size 8
 captions: bucket 1 | same bucket | next free slot | after resize
 pill: ok | load 0.75
-step: 1. Key 1 | 1 % 4 bucket 1 hai
-step: 2. Key 5 and 9 | Dono bhi bucket 1 mein girte hain, chain length 3
-step: 3. Open address | Slot 1 bhara hai, 5 agle khali slot 2 pe jaata hai
-step: 4. Resize | 4 entries se pehle capacity 4 se 8 ho jaati hai
+step: 1. Key 1 | 1 % 4 bucket 1 hai | focus: 0
+step: 2. Key 5 and 9 | Dono bhi bucket 1 mein girte hain, chain length 3 | focus: 1
+step: 3. Open address | Slot 1 bhara hai, 5 agle khali slot 2 pe jaata hai | focus: 2
+step: 4. Resize | 4 entries se pehle capacity 4 se 8 ho jaati hai | focus: 3
 :::
 
 Hash ka wada yeh nahi hai ki har key ka bucket alag hoga. Bucket kam hain, keys zyada ho sakti hain. Jab do keys ek hi bucket maangein, use collision kehte hain. Collision error nahi hai. Use sambhalne ke do seedhe tareeke hain: chaining, aur open addressing.
 
 ### 4.1 Chaining and open addressing
+
+:::steps
+title: Chaining and open addressing
+subtitle: Jaise Chaining and open addressing ko chhote example se trace karo
+nodes: 4 | key % 4 | 1 | 5
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 4 | Chhote table ki length rakho. | focus: 0
+step: 2. key % 4 | Keys , , aur sab dete hain, kyunki , , aur teeno hain. | focus: 1
+step: 3. 1 | Teen alag keys, ek bucket. | focus: 2
+step: 4. 5 | Chaining mein bucket ek list hai, ek akela slot nahi. | focus: 3
+:::
 
 Chhote table ki length `4` rakho. Bucket number `key % 4` hai. Keys `1`, `5`, aur `9` sab `1` dete hain, kyunki `1 % 4`, `5 % 4`, aur `9 % 4` teeno `1` hain. Teen alag keys, ek bucket. Yahi collision hai.
 
@@ -229,6 +281,18 @@ Probe mein ek naya darr hai: delete. Slot ko seedha khali kar doge to baad wali 
 Chaining delete seedha hai. List mein se node hatao. Agla bucket nahi toot-ta. Extra memory list ke nodes ki hai. Open addressing extra nodes nahi banati, lekin table jaldi bharne pe probe lambi ho jaati hai. Dono average `O(1)` hain jab load control mein ho. Dono worst `O(n)` hain.
 
 ### 4.2 Load factor and how Java's HashMap resizes
+
+:::steps
+title: Load factor and how Java's HashMap resizes
+subtitle: Jaise Load factor and how Java's HashMap resizes ko chhote example se trace karo
+nodes: 3 | 4 | 3 / 4 | 0.75
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 3 | Load factor bhare hue slots aur table ki length ka ratio hai. | focus: 0
+step: 2. 4 | keys aur length ka load hai, yaani . | focus: 1
+step: 3. 3 / 4 | Java ka default load factor bhi hai. | focus: 2
+step: 4. 0.75 | Yeh number HashMap ke public javadoc (https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html) mein likha hai. | focus: 3
+:::
 
 Load factor bhare hue slots aur table ki length ka ratio hai. `3` keys aur length `4` ka load `3 / 4` hai, yaani `0.75`. Java `HashMap` ka default load factor bhi `0.75` hai. Yeh number [HashMap ke public javadoc](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html) mein likha hai. Jab entries is ratio se aage badhne wali hon, table bada ho jaata hai.
 

@@ -30,14 +30,27 @@ subtitle: Jaise Zomato dish name ke har letter ki ginti rakhe
 nodes: a | b | c
 captions: 2 | 2 | 1
 pill: ok | 26 slots
-step: 1. Slot | letter minus a, a ka index 0
-step: 2. aabbc | a do baar, b do baar, c ek baar
-step: 3. Baaki | Jo letter nahi aaya, uski ginti zero
+step: 1. Slot | letter minus a, a ka index 0 | focus: 0
+step: 2. aabbc | a do baar, b do baar, c ek baar | focus: 2
+step: 3. Baaki | Jo letter nahi aaya, uski ginti zero | focus: 2
+step: 4. b | Yeh node b hai. Picture mein iska kaam 2 hai. | focus: 1
 :::
 
 Frequency ka matlab hai ginti. Letter ka order bhool jao. Sirf yeh yaad rakho kaun kitni baar aaya. Order baad mein anagram ke liye bhi nahi chahiye.
 
 ### 1.1 26 slots
+
+:::steps
+title: 26 slots
+subtitle: Jaise 26 slots ko chhote example se trace karo
+nodes: a | z | 26 | new int[26]
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. a | English ke chhote letters se tak hain. | focus: 0
+step: 2. z | unke liye khane banata hai. | focus: 1
+step: 3. 26 | Naye slots se shuru hote hain. | focus: 2
+step: 4. new int[26] | Jo letter aaya hi nahi, uski ginti rehti hai. | focus: 3
+:::
 
 English ke chhote letters `a` se `z` tak `26` hain. `new int[26]` unke liye `26` khane banata hai. Index `0` ka matlab `a`. Index `1` ka matlab `b`. Index `25` ka matlab `z`. Naye `int` slots `0` se shuru hote hain. Jo letter aaya hi nahi, uski ginti `0` rehti hai. Aapko pehle se `0` bharne ki zaroorat nahi.
 
@@ -99,14 +112,29 @@ subtitle: Jaise Zomato do dish names ki letter ginti milaye
 nodes: l | i | s | t | e | n
 captions: slot | slot | slot | slot | slot | slot
 pill: ok | all zero
-step: 1. Pehla naam | Har letter ke slot mein plus ek
-step: 2. Doosra naam | Usi slot mein minus ek
-step: 3. Anagram | Har slot zero bache to true
+step: 1. Pehla naam | Har letter ke slot mein plus ek | focus: 0
+step: 2. Doosra naam | Usi slot mein minus ek | focus: 1
+step: 3. Anagram | Har slot zero bache to true | focus: 2
+step: 4. t | Yeh node t hai. Picture mein iska kaam slot hai. | focus: 3
+step: 5. e | Yeh node e hai. Picture mein iska kaam slot hai. | focus: 4
+step: 6. n | Yeh node n hai. Picture mein iska kaam slot hai. | focus: 5
 :::
 
 Anagram ka matlab hai do strings mein wahi letters, wahi ginti, order kuch bhi. Jagah badal sakti hai. Extra letter nahi aa sakta. Letter kam nahi ho sakta.
 
 ### 2.1 Same letters
+
+:::steps
+title: Same letters
+subtitle: Jaise Same letters ko chhote example se trace karo
+nodes: listen | silent | l, i, s, t, e, n | rat
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. listen | aur ko alag order mein padho. | focus: 0
+step: 2. silent | Dono mein ek-ek baar hain. | focus: 1
+step: 3. l, i, s, t, e, n | Koi dohra nahi, koi gayab nahi. | focus: 2
+step: 4. rat | Sirf line ulti-sidhi hai. | focus: 3
+:::
 
 `listen` aur `silent` ko alag order mein padho. Dono mein `l, i, s, t, e, n` ek-ek baar hain. Koi dohra nahi, koi gayab nahi. Sirf line ulti-sidhi hai. Yeh anagram hai. `rat` aur `car` mein `a` aur `r` common lagte hain. Phir bhi `rat` ke paas `t` hai aur `car` ke paas `c` hai. Ginti match nahi karti. Yeh anagram nahi hai.
 
@@ -176,14 +204,26 @@ subtitle: Jaise Zomato a se z pe array rakhe aur baaki pe map
 nodes: a–z | A | map
 captions: 26 slots | out of range | any key
 pill: warn | lowercase
-step: 1. Chhota letter | letter minus a seedha slot hai
-step: 2. Capital A | Index 0 se 25 ke bahar, array girti hai
-step: 3. Map | Anjaan character naya key ban jaata hai
+step: 1. Chhota letter | letter minus a seedha slot hai | focus: 0
+step: 2. Capital A | Index 0 se 25 ke bahar, array girti hai | focus: 1
+step: 3. Map | Anjaan character naya key ban jaata hai | focus: 2
 :::
 
 Yeh array ek wade pe khada hai. Wada toote to array galat slot pe jaata hai, ya seedha girta hai. Wada pehchaan na aana hi is tool ki seema hai.
 
 ### 3.1 Lowercase only here
+
+:::steps
+title: Lowercase only here
+subtitle: Jaise Lowercase only here ko chhote example se trace karo
+nodes: 'A' - 'a' | A | 0 | 25
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 'A' - 'a' | Bada chhote se pehle ki encoding mein baitha hai. | focus: 0
+step: 2. A | Farq negative hai, ya kam se kam se ke bahar. | focus: 1
+step: 3. 0 | Woh beech mein girta hai. | focus: 2
+step: 4. 25 | is method ke liye allowed input nahi hai. | focus: 3
+:::
 
 `'A' - 'a'` zero nahi hota. Bada `A` chhote `a` se pehle ki encoding mein baitha hai. Farq negative hai, ya kam se kam `0` se `25` ke bahar. `count[negative]` crash karta hai. `ArrayIndexOutOfBoundsException` aati hai. Program `false` nahi lautaata. Woh beech mein girta hai. `"Listen"` is method ke liye allowed input nahi hai.
 
@@ -194,6 +234,18 @@ Agar problem bole ki case matter nahi karta, to pehle dono strings ko chhote let
 Khali string do ho to length same hai, loop nahi chalta, saare slots zero hain, jawab `true` hai. Do khali strings anagram maan sakte ho. Koi letter nahi, isliye koi farak nahi. Yeh edge case method ke rule se nikalta hai. Alag se likhne ki zaroorat nahi padi.
 
 ### 3.2 When a map is safer
+
+:::steps
+title: When a map is safer
+subtitle: Jaise When a map is safer ko chhote example se trace karo
+nodes: HashMap | 26 | n | O(n)
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. HashMap | Map tab lo jab aapko pata na ho kaun se characters aayenge. | focus: 0
+step: 2. 26 | key mein woh character rakhta hai jo sach mein dikha. | focus: 1
+step: 3. n | Uske liye ka wada nahi chahiye. | focus: 2
+step: 4. O(n) | Digit, space, Hindi letter, ya emoji, jo bhi aaye, ek entry ban sakti hai. | focus: 3
+:::
 
 Map tab lo jab aapko pata na ho kaun se characters aayenge. `HashMap` key mein woh character rakhta hai jo sach mein dikha. Uske liye `26` ka wada nahi chahiye. Digit, space, Hindi letter, ya emoji, jo bhi aaye, ek entry ban sakti hai. Array unpe girta hai. Map girta nahi. Woh naya key bana leta hai.
 

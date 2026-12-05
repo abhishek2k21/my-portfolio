@@ -32,14 +32,26 @@ subtitle: Like Flipkart dropping half of a sorted price list from the middle
 nodes: Low | Mid | High
 captions: lo | check | hi
 pill: ok | log n
-step: 1. Middle | mid = lo + (hi - lo) / 2
-step: 2. Target is larger | Drop the left half, lo = mid + 1
-step: 3. Target is smaller | Drop the right half, hi = mid - 1
+step: 1. Middle | mid = lo + (hi - lo) / 2 | focus: 0
+step: 2. Target is larger | Drop the left half, lo = mid + 1 | focus: 1
+step: 3. Target is smaller | Drop the right half, hi = mid - 1 | focus: 2
 :::
 
 Each step cuts the window about in half. The window is the indexes where the answer can still live. The indexes outside cannot, because the order has already forbidden them.
 
 ### 1.1 Sorted only
+
+:::steps
+title: Sorted only
+subtitle: Like a worked trace of Sorted only
+nodes: 1, 3, 5, 7, 9 | 5 | 7 | 7, 1, 9, 3, 5
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 1, 3, 5, 7, 9 | Sorted means increasing order from left to right. | focus: 0
+step: 2. 5 | In a sorted line, a larger number cannot sit to the left of the middle. | focus: 1
+step: 3. 7 | The left part can legally be thrown away. | focus: 2
+step: 4. 7, 1, 9, 3, 5 | That right is what makes binary search fast. | focus: 3
+:::
 
 Sorted means increasing order from left to right. `1, 3, 5, 7, 9` is sorted. The middle is `5`. The target is `7`. `7` is larger than `5`. In a sorted line, a larger number cannot sit to the left of the middle. The left part can legally be thrown away. That right is what makes binary search fast.
 
@@ -79,14 +91,29 @@ subtitle: Like Flipkart finding the index of an exact price in a sorted list
 nodes: 1 | 3 | 5 | 7 | 9
 captions: drop | drop | mid | hit | keep
 pill: ok | index or -1
-step: 1. Mid is 5 | Target 7 is larger, so lo moves forward
-step: 2. Mid is 7 | They match, so return index 3
-step: 3. Missing 4 | The window ends, so return -1
+step: 1. Mid is 5 | Target 7 is larger, so lo moves forward | focus: 2
+step: 2. Mid is 7 | They match, so return index 3 | focus: 3
+step: 3. Missing 4 | The window ends, so return -1 | focus: 2
+step: 4. 1 | This node is 1. Its role in the picture is drop. | focus: 0
+step: 5. 3 | This node is 3. Its role in the picture is drop. | focus: 1
+step: 6. 9 | This node is 9. Its role in the picture is keep. | focus: 4
 :::
 
 The job of an exact search is: at which index is this value? If it is nowhere, give a number that cannot be an index.
 
 ### 2.1 Equal
+
+:::steps
+title: Equal
+subtitle: Like a worked trace of Equal
+nodes: a[mid] == target | mid | 3 | 7
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. a[mid] == target | The caller sent the value. | focus: 0
+step: 2. mid | If you return , the caller can treat it as an index. | focus: 1
+step: 3. 3 | is also past the length of this array. | focus: 2
+step: 4. 7 | That is not the address of the search. | focus: 3
+:::
 
 As soon as `a[mid] == target`, return `mid`. Do not return the value. The caller sent the value. They want the place. Index `3` holds `7`. If you return `7`, the caller can treat it as an index. `7` is also past the length of this array. That is not the address of the search. It is the thing that was hunted. The return of the method is an index.
 
@@ -148,14 +175,27 @@ subtitle: Like Flipkart finding the first price that is not smaller than the tar
 nodes: 1 | 2 | 2 | 4
 captions: too small | first fit | later | next fit
 pill: ok | lower bound
-step: 1. Smaller price | lo = mid + 1, this one is not a fit
-step: 2. Equal or larger | hi = mid, do not throw this slot away
-step: 3. Target 3 | The first fit is index 3, and the value is 4
+step: 1. Smaller price | lo = mid + 1, this one is not a fit | focus: 0
+step: 2. Equal or larger | hi = mid, do not throw this slot away | focus: 1
+step: 3. Target 3 | The first fit is index 3, and the value is 4 | focus: 3
+step: 4. 2 | This node is 2. Its role in the picture is later. | focus: 2
 :::
 
 A lower bound does not ask for any index of the exact value. It asks for the first index whose value is not smaller than the target. Not smaller means `>=`. Equal is fine. Larger is also fine, if equal is nowhere.
 
 ### 3.1 First fit
+
+:::steps
+title: First fit
+subtitle: Like a worked trace of First fit
+nodes: 1, 2, 2, 4 | 2 | 0 | 1
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 1, 2, 2, 4 | Index is also , but it is not the first. | focus: 0
+step: 2. 2 | When there are duplicates, choose the first one. | focus: 1
+step: 3. 0 | An exact search could also stop on the middle , depending on . | focus: 2
+step: 4. 1 | A lower bound has only one correct index. | focus: 3
+:::
 
 The array is `1, 2, 2, 4`. The target is `2`. The value at index `0` is `1`. That is smaller than `2`. The value at index `1` is `2`. That is not smaller. That is the first fit. Index `2` is also `2`, but it is not the first. When there are duplicates, choose the first one. An exact search could also stop on the middle `2`, depending on `mid`. A lower bound has only one correct index.
 
@@ -168,6 +208,18 @@ If `a[mid] < target`, then `mid` is too small. The fit is after it. `lo = mid + 
 The nodes `1 | 2 | 2 | 4` are that sorted row, duplicates included. A system like Flipkart could use it as a price filter: the first price that is not smaller than the target. For target `2` the first fit is the first `2`. For target `3` the first fit is `4`, because `3` itself is missing.
 
 ### 3.2 hi starts at length
+
+:::steps
+title: hi starts at length
+subtitle: Like a worked trace of hi starts at length
+nodes: hi | length - 1 | -1 | a.length
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. hi | In the exact search, was , because the answer is either some index inside or . | focus: 0
+step: 2. length - 1 | In a lower bound the answer can also be the index after the array. | focus: 1
+step: 3. -1 | If the target is larger than the largest value, the first fit is "after the end." That index is . | focus: 2
+step: 4. a.length | An insert there would be a new end. | focus: 3
+:::
 
 In the exact search, `hi` was `length - 1`, because the answer is either some index inside or `-1`. In a lower bound the answer can also be the index after the array. If the target is larger than the largest value, the first fit is "after the end." That index is `a.length`. There is no slot there. An insert there would be a new end. So `hi` starts at `a.length`, not at `a.length - 1`.
 

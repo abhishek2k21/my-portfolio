@@ -32,11 +32,24 @@ subtitle: Like IRCTC looking up a city from a code
 nodes: Code | Optional | City
 captions: BLR or XXX | box | name or unknown
 pill: ok | found or unknown
-step: 1. A code arrives | BLR keeps Bengaluru inside the box
-step: 2. A missing code | XXX yields unknown from an empty box
+step: 1. A code arrives | BLR keeps Bengaluru inside the box | focus: 0
+step: 2. A missing code | XXX yields unknown from an empty box | focus: 1
+step: 3. City | This node is City. Its role in the picture is name or unknown. | focus: 2
 :::
 
 ### 1.1 The null problem
+
+:::steps
+title: The null problem
+subtitle: Like a worked trace of The null problem
+nodes: null | .length() | String | cityOf
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. null | means the reference does not point at an object. | focus: 0
+step: 2. .length() | An empty string is a different thing. | focus: 1
+step: 3. String | An empty string is an object. | focus: 2
+step: 4. cityOf | You have already met that crash. | focus: 3
+:::
 
 `null` means the reference does not point at an object. An empty string is a different thing. An empty string is an object. Calling `.length()` on `null` crashes. You have already met that crash. The deeper problem is the return type. If a method's return type is `String`, the caller has to remember that the result might be `null`. The type does not show that memory. The signature says `String` in both cases.
 
@@ -103,11 +116,24 @@ subtitle: Like IRCTC showing a missing city only in the result
 nodes: Call | Return | Field
 captions: city code | Optional | plain text
 pill: warn | no box on a field
-step: 1. Box the return | The caller can see whether a city was found
-step: 2. Keep the field plain | A ticket city stays a String, not an Optional
+step: 1. Box the return | The caller can see whether a city was found | focus: 0
+step: 2. Keep the field plain | A ticket city stays a String, not an Optional | focus: 1
+step: 3. Field | This node is Field. Its role in the picture is plain text. | focus: 2
 :::
 
 ### 2.1 Not for fields
+
+:::steps
+title: Not for fields
+subtitle: Like a worked trace of Not for fields
+nodes: Optional | Optional<String> city | null | String
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. Optional | was made for return types. | focus: 0
+step: 2. Optional<String> city | That is the JDK guidance. | focus: 1
+step: 3. null | Do not store it in a field. | focus: 2
+step: 4. String | If a class holds , absence appears in two ways. | focus: 3
+:::
 
 `Optional` was made for return types. That is the JDK guidance. Do not store it in a field. If a class holds `Optional<String> city`, absence appears in two ways. The field itself can be `null`, and the optional inside the field can be empty. A reader has to check both. Two states for one kind of missing value is a mistake.
 
@@ -143,11 +169,24 @@ subtitle: Like IRCTC measuring the gap between two journey dates
 nodes: Start | Period | Next
 captions: fixed day | one month | later day
 pill: ok | dates fixed
-step: 1. Fix the days | Both dates come from LocalDate.of
-step: 2. Measure the gap | The month part is 1 and the extra days are 0
+step: 1. Fix the days | Both dates come from LocalDate.of | focus: 0
+step: 2. Measure the gap | The month part is 1 and the extra days are 0 | focus: 1
+step: 3. Next | This node is Next. Its role in the picture is later day. | focus: 2
 :::
 
 ### 3.1 LocalDate
+
+:::steps
+title: LocalDate
+subtitle: Like a worked trace of LocalDate
+nodes: LocalDate | LocalDateTime | ZonedDateTime | LocalDate.of(2026, 12, 5)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. LocalDate | That is enough for an exam date, and it is enough for a journey date that is only a day. | focus: 0
+step: 2. LocalDateTime | When you need hours, use . | focus: 1
+step: 3. ZonedDateTime | When you need a zone, such as an evening slot in Bangalore, use . | focus: 2
+step: 4. LocalDate.of(2026, 12, 5) | The program in this chapter stores only a day, so it uses . | focus: 3
+:::
 
 `LocalDate` is a calendar date. Day, month, and year. It has no clock time. It has no time zone. That is enough for an exam date, and it is enough for a journey date that is only a day. When you need hours, use `LocalDateTime`. When you need a zone, such as an evening slot in Bangalore, use `ZonedDateTime`. The program in this chapter stores only a day, so it uses `LocalDate`.
 
@@ -160,6 +199,18 @@ Do not mix `java.util.Date` into code while thinking of it as `LocalDate`. If an
 A system like IRCTC could store a journey date as a `LocalDate` created with `of`, so the day does not drift when the clock changes. The dates in the sample are fixed lesson dates. They are not a published IRCTC timetable.
 
 ### 3.2 Period and a formatter
+
+:::steps
+title: Period and a formatter
+subtitle: Like a worked trace of Period and a formatter
+nodes: Period.between(start, exam) | getMonths() | getYears() | getDays()
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. Period.between(start, exam) | is the calendar gap from start to exam. | focus: 0
+step: 2. getMonths() | It is split into years, months, and days. | focus: 1
+step: 3. getYears() | From 5 December 2026 to 5 January 2027 is one full month. | focus: 2
+step: 4. getDays() | The day number is 5 on both dates, so the extra days are 0. | focus: 3
+:::
 
 `Period.between(start, exam)` is the calendar gap from start to exam. It is split into years, months, and days. From 5 December 2026 to 5 January 2027 is one full month. The day number is 5 on both dates, so the extra days are 0. `getMonths()` returns the month part of the period. It does not add the years in as extra months. `getYears()` is separate. `getDays()` is the leftover days, not the whole gap converted into days. In this sample the years are 0, the months are 1, and the days are 0. The program prints the months and the days: 1, then 0.
 

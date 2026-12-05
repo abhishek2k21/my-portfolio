@@ -30,11 +30,24 @@ subtitle: Like Swiggy finding a kitchen from a restaurant id
 nodes: Id | Map | Kitchen
 captions: key | lookup | value
 pill: ok | one pair
-step: 1. The id is the key | The customer chooses a restaurant
-step: 2. The kitchen is the value | One id keeps one kitchen
+step: 1. The id is the key | The customer chooses a restaurant | focus: 0
+step: 2. The kitchen is the value | One id keeps one kitchen | focus: 1
+step: 3. Kitchen | This node is Kitchen. Its role in the picture is value. | focus: 2
 :::
 
 ### 1.1 Not a list
+
+:::steps
+title: Not a list
+subtitle: Like a worked trace of Not a list
+nodes: get(0) | "Abhishek" | "91111" | "rice"
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. get(0) | The place has a number: 0, then 1, then 2. | focus: 0
+step: 2. "Abhishek" | When you say , you receive the first item. | focus: 1
+step: 3. "91111" | If Riya's number sits somewhere in that line and you forgot the index, you have to look at every item. | focus: 2
+step: 4. "rice" | The same value does not stay twice in a set, and "what is Riya's number" is not its question. | focus: 3
+:::
 
 A list is a line. The place has a number: 0, then 1, then 2. When you say `get(0)`, you receive the first item. If Riya's number sits somewhere in that line and you forgot the index, you have to look at every item. A set is different. The same value does not stay twice in a set, and "what is Riya's number" is not its question. A set stores only the value.
 
@@ -74,11 +87,24 @@ subtitle: Like Swiggy writing a new kitchen note on the same restaurant id
 nodes: Id | Put | Kitchen
 captions: key | overwrite | last
 pill: ok | replace
-step: 1. The first put stores a note | The id sits with the old kitchen
-step: 2. The second put replaces it | The size stays put and the value is new
+step: 1. The first put stores a note | The id sits with the old kitchen | focus: 0
+step: 2. The second put replaces it | The size stays put and the value is new | focus: 1
+step: 3. Kitchen | This node is Kitchen. Its role in the picture is last. | focus: 2
 :::
 
 ### 2.1 Same key overwrites
+
+:::steps
+title: Same key overwrites
+subtitle: Like a worked trace of Same key overwrites
+nodes: put | String | ArrayList.add | size()
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. put | A second on the same key removes the old value. | focus: 0
+step: 2. String | A new row is not created. | focus: 1
+step: 3. ArrayList.add | In the phone book the first gives Abhishek 90000. | focus: 2
+step: 4. size() | The third writes 91111 on that same key. | focus: 3
+:::
 
 A second `put` on the same key removes the old value. A new row is not created. In the phone book the first `put` gives Abhishek 90000. The third `put` writes 91111 on that same key. In between, Riya's 80000 stays in its place. Abhishek appears once in the map. He has the new number. The old number was not saved anywhere. If both numbers are required, the value should be a list, or there should be two different keys. The value in this program is one `String`, so one number wins: the one from the last `put`.
 
@@ -176,11 +202,24 @@ subtitle: Like Swiggy looking at every id and kitchen together
 nodes: Entry | Id | Kitchen
 captions: entrySet | key | value
 pill: ok | walk
-step: 1. An entry is a pair | The id and the kitchen arrive together
-step: 2. A sorted walk is another map | Choose TreeMap when key order matters
+step: 1. An entry is a pair | The id and the kitchen arrive together | focus: 0
+step: 2. A sorted walk is another map | Choose TreeMap when key order matters | focus: 1
+step: 3. Kitchen | This node is Kitchen. Its role in the picture is value. | focus: 2
 :::
 
 ### 3.1 entrySet
+
+:::steps
+title: entrySet
+subtitle: Like a worked trace of entrySet
+nodes: entrySet | getKey() | getValue() | main
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. entrySet | Sometimes you must see every pair, and the pair is not one known key. | focus: 0
+step: 2. getKey() | It is a set in which every item is an entry. | focus: 1
+step: 3. getValue() | On an entry, gives the name and gives the value that sits with it. | focus: 2
+step: 4. main | In a phone book the key is a friend's name and the value is the number. | focus: 3
+:::
 
 Sometimes you must see every pair, and the pair is not one known key. `entrySet` is for that. It is a set in which every item is an entry. On an entry, `getKey()` gives the name and `getValue()` gives the value that sits with it. In a phone book the key is a friend's name and the value is the number. In a word count the key is the word and the value is the count.
 
@@ -200,6 +239,18 @@ If you attach `println` inside this loop and the map is a `HashMap`, the order o
 `values()` gives only the values, without the keys. It is useful when you want a list of phone numbers and you do not want the names. When you want to see a count or a pair, `entrySet` is more useful, because the key tells you what the number belongs to.
 
 ### 3.2 TreeMap is sorted keys
+
+:::steps
+title: TreeMap is sorted keys
+subtitle: Like a worked trace of TreeMap is sorted keys
+nodes: TreeMap | Map | put | get
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. TreeMap | The difference is that the keys stay sorted. | focus: 0
+step: 2. Map | With string keys, a walk moves from A toward Z. | focus: 1
+step: 3. put | With integer keys, the smaller number comes first. | focus: 2
+step: 4. get | If the phone book were a and the keys were Abhishek and Riya, the walk would give Abhishek first and then Riya, in spelling order. | focus: 3
+:::
 
 `TreeMap` is also a `Map`. `put` and `get` exist on it too. The difference is that the keys stay sorted. With string keys, a walk moves from A toward Z. With integer keys, the smaller number comes first. If the phone book were a `TreeMap` and the keys were Abhishek and Riya, the walk would give Abhishek first and then Riya, in spelling order. `HashMap` does not follow that order.
 

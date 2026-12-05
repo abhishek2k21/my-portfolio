@@ -30,12 +30,24 @@ subtitle: Jaise Zomato menu:1 par dosa rakhe
 nodes: app | cache | database
 captions: read | RAM | source
 pill: ok | khali ho sakta
-step: 1. Key | menu:1 value ka naam hai
-step: 2. Hit ya miss | RAM galat ya khali ho sakti hai
-step: 3. Database | Asal source disk par rehta hai
+step: 1. Key | menu:1 value ka naam hai | focus: 0
+step: 2. Hit ya miss | RAM galat ya khali ho sakti hai | focus: 1
+step: 3. Database | Asal source disk par rehta hai | focus: 2
 :::
 
 ### 1.1 RAM, key, and value
+
+:::steps
+title: RAM, key, and value
+subtitle: Jaise RAM, key, and value ko chhote example se trace karo
+nodes: menu:1 | dosa | SET | RAM
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. menu:1 | App ko dish ka naam chahiye. | focus: 0
+step: 2. dosa | Database disk par source of truth hai. | focus: 1
+step: 3. SET | Source of truth woh store hai jise aap tab maante ho jab cache galat ho ya khali ho. | focus: 2
+step: 4. RAM | Har read disk par jaaye to dheemi hoti hai. | focus: 3
+:::
 
 App ko dish ka naam chahiye. Database disk par source of truth hai. Source of truth woh store hai jise aap tab maante ho jab cache galat ho ya khali ho. Har read disk par jaaye to dheemi hoti hai. Cache wahi naam RAM mein rakh deti hai. Key `menu:1` hai. Value `dosa` hai. Agli read cache se `dosa` le sakti hai, jab tak copy sahi ho.
 
@@ -63,12 +75,24 @@ subtitle: Jaise Swiggy views ko INCR se badhaye
 nodes: string | hash | TTL
 captions: dosa | Delhi | -2
 pill: ok | dosa
-step: 1. SET aur GET | menu:1 dosa deta hai
-step: 2. INCR | views 1, phir 2
-step: 3. HSET | user:1 city Delhi
+step: 1. SET aur GET | menu:1 dosa deta hai | focus: 0
+step: 2. INCR | views 1, phir 2 | focus: 1
+step: 3. HSET | user:1 city Delhi | focus: 2
 :::
 
 ### 2.1 String, list, hash, set, sorted set
+
+:::steps
+title: String, list, hash, set, sorted set
+subtitle: Jaise String, list, hash, set, sorted set ko chhote example se trace karo
+nodes: SET menu:1 dosa | GET menu:1 | GET | INCR views
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. SET menu:1 dosa | String par value likhta hai. | focus: 0
+step: 2. GET menu:1 | missing key par CLI mein nil dikhata hai, yaani khali. | focus: 1
+step: 3. GET | App us khali read ko miss maane, city ka naam "nil" na samjhe. | focus: 2
+step: 4. INCR views | counter mein 1 jodta hai. | focus: 3
+:::
 
 String par `SET menu:1 dosa` value likhta hai. `GET menu:1` dosa lautata hai. `GET` missing key par CLI mein nil dikhata hai, yaani khali. App us khali read ko miss maane, city ka naam "nil" na samjhe.
 
@@ -157,12 +181,24 @@ subtitle: Jaise Netflix memory full hone par key chune
 nodes: LRU | LFU | volatile
 captions: purani use | kam use | TTL wali
 pill: warn | aath policies
-step: 1. -1 aur -2 | expiry nahi, ya key missing
-step: 2. allkeys-lru | koi bhi key, sabse der se chhui
-step: 3. volatile | sirf jinke paas TTL hai
+step: 1. -1 aur -2 | expiry nahi, ya key missing | focus: 0
+step: 2. allkeys-lru | koi bhi key, sabse der se chhui | focus: 1
+step: 3. volatile | sirf jinke paas TTL hai | focus: 2
 :::
 
 ### 3.1 Eight policies
+
+:::steps
+title: Eight policies
+subtitle: Jaise Eight policies ko chhote example se trace karo
+nodes: noeviction | allkeys-lru | allkeys-lfu | volatile-lru
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. noeviction | Jab memory full ho, Redis ek eviction policy lagata hai. | focus: 0
+step: 2. allkeys-lru | Eviction ka matlab hai jagah banane ke liye keys hataana. | focus: 1
+step: 3. allkeys-lfu | Operator memory ki limit set karta hai. | focus: 2
+step: 4. volatile-lru | Hum koi company ka byte number nahi de rahe. | focus: 3
+:::
 
 Jab memory full ho, Redis ek eviction policy lagata hai. Eviction ka matlab hai jagah banane ke liye keys hataana. Operator memory ki limit set karta hai. Hum koi company ka byte number nahi de rahe. Policy ke naam yeh hain: `noeviction`, `allkeys-lru`, `allkeys-lfu`, `volatile-lru`, `volatile-lfu`, `allkeys-random`, `volatile-random`, aur `volatile-ttl`.
 
@@ -207,12 +243,24 @@ subtitle: Jaise Razorpay snapshot aur write log alag rakhe
 nodes: RDB | AOF | restart
 captions: snapshot | write log | replay ya gap
 pill: warn | crash gap
-step: 1. RDB | Ek point-in-time snapshot
-step: 2. AOF | Writes ka log
-step: 3. Sirf cache | Restart par cache khali ho sakta hai
+step: 1. RDB | Ek point-in-time snapshot | focus: 0
+step: 2. AOF | Writes ka log | focus: 1
+step: 3. Sirf cache | Restart par cache khali ho sakta hai | focus: 2
 :::
 
 ### 4.1 Two ways to survive a restart
+
+:::steps
+title: Two ways to survive a restart
+subtitle: Jaise Two ways to survive a restart ko chhote example se trace karo
+nodes: Two | ways | survive | restart
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Two | Persistence ka matlab hai data disk par likhna taaki restart use phir load kar sake. | focus: 0
+step: 2. ways | RDB ek point-in-time snapshot hai. | focus: 1
+step: 3. survive | Redis us pal ka compact dump likhta hai. | focus: 2
+step: 4. restart | AOF (append-only file) writes ka log hai. | focus: 3
+:::
 
 Persistence ka matlab hai data disk par likhna taaki restart use phir load kar sake. Redis ke do modes hain. RDB ek point-in-time snapshot hai. Redis us pal ka compact dump likhta hai. AOF (append-only file) writes ka log hai. Restart par Redis log ko replay karta hai.
 
@@ -242,9 +290,9 @@ subtitle: Jaise LinkedIn pehle cache dekhe, phir database
 nodes: miss | database | hit
 captions: khali | Delhi | store
 pill: bad | herd
-step: 1. Miss | Pehli read Delhi laati hai
-step: 2. Set | Cache Delhi store karta hai
-step: 3. Lock | Teen waiters, ek rebuild
+step: 1. Miss | Pehli read Delhi laati hai | focus: 0
+step: 2. Set | Cache Delhi store karta hai | focus: 1
+step: 3. Lock | Teen waiters, ek rebuild | focus: 2
 :::
 
 ### 5.1 The picture and the two reads
@@ -308,6 +356,9 @@ stampede
 Edge case: database read ke baad aur cache write se pehle process mar jaaye, to agli read phir miss hai. Yeh dheema hai, aur safe hai, kyunki database ko jhoothi value nahi di gayi. Ulta order khatarnaak hai: cache mein woh value likhna jo database ne reject kar di.
 
 ### 5.2 Stampede, invalidation, and the other two names
+
+![Cache-aside: miss pe database, phir cache](../../../assets/linkedin/redis-cache-aside.png)
+
 
 Cache stampede (thundering herd) tab hota hai jab popular key expire ho aur kai requests ek saath miss hon, aur har request wahi database query chalaaye. Teen mitigations hain. Pehli: lock ya single flight. Ek request rebuild kare, baaki wait karein ya wahi result use karein. Java ka `1` yahi hai. Doosri: early expiry with jitter. Agar jeewan 30 second hai, to 30 se thodi der pehle refresh karo, aur ek-do second ka random offset jod do, taaki kai keys ek hi second par na maren. Jitter wahi random offset hai. Teesri: har request ko rebuild mat karne do. Rebuild pehle se chal rahi ho to baaki database par na jaayein.
 

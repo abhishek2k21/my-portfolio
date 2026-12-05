@@ -28,12 +28,24 @@ subtitle: Like PhonePe leaving a NULL amount out of the sum
 nodes: 4 rows | NULL skip | 200
 captions: all rows | amount only | sum
 pill: warn | NULL skip
-step: 1. COUNT star | Four rows, and Rahul is included
-step: 2. COUNT amount | Three, and NULL stays out
-step: 3. SUM and AVG | The sum is 200, divided by 3
+step: 1. COUNT star | Four rows, and Rahul is included | focus: 0
+step: 2. COUNT amount | Three, and NULL stays out | focus: 1
+step: 3. SUM and AVG | The sum is 200, divided by 3 | focus: 2
 :::
 
 ### 1.1 Three counts
+
+:::steps
+title: Three counts
+subtitle: Like a worked trace of Three counts
+nodes: COUNT | COUNT(*) | COUNT(amount) | amount
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. COUNT | It has three shapes, and the three shapes mean different things. | focus: 0
+step: 2. COUNT(*) | The star means the row itself, not one column. | focus: 1
+step: 3. COUNT(amount) | The row stays in the count even when amount is NULL. | focus: 2
+step: 4. amount | counts only rows where is not NULL. | focus: 3
+:::
 
 `COUNT` is an aggregate. It has three shapes, and the three shapes mean different things.
 
@@ -140,12 +152,25 @@ subtitle: Like Paytm building a separate group for Delhi and for Pune
 nodes: Delhi | Pune | two sums
 captions: 100 | 100 | groups
 pill: ok | two groups
-step: 1. Delhi | Two rows, paid 1, sum 100
-step: 2. Pune | Two rows, paid 2, sum 100
-step: 3. ORDER BY | Delhi first, then Pune
+step: 1. Delhi | Two rows, paid 1, sum 100 | focus: 0
+step: 2. Pune | Two rows, paid 2, sum 100 | focus: 1
+step: 3. ORDER BY | Delhi first, then Pune | focus: 0
+step: 4. two sums | This node is two sums. Its role in the picture is groups. | focus: 2
 :::
 
 ### 2.1 Buckets
+
+:::steps
+title: Buckets
+subtitle: Like a worked trace of Buckets
+nodes: GROUP BY | GROUP BY city | COUNT(*) | COUNT(amount)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. GROUP BY | A group is a bucket of rows that share a key. | focus: 0
+step: 2. GROUP BY city | means one bucket for each distinct city value. | focus: 1
+step: 3. COUNT(*) | The aggregate then runs inside each bucket. | focus: 2
+step: 4. COUNT(amount) | Without , the whole table is one bucket. | focus: 3
+:::
 
 `GROUP BY` splits rows into groups. A group is a bucket of rows that share a key. `GROUP BY city` means one bucket for each distinct city value. The aggregate then runs inside each bucket. Without `GROUP BY`, the whole table is one bucket. Section 1 was that single bucket.
 
@@ -181,12 +206,24 @@ subtitle: Like Razorpay running WHERE before the group
 nodes: WHERE | GROUP BY | HAVING
 captions: rows | buckets | groups
 pill: warn | order
-step: 1. WHERE | NULL >= 50 is unknown, so Rahul drops
-step: 2. GROUP BY | Delhi's count is left at 1
-step: 3. HAVING | Both city sums are 100
+step: 1. WHERE | NULL >= 50 is unknown, so Rahul drops | focus: 0
+step: 2. GROUP BY | Delhi's count is left at 1 | focus: 1
+step: 3. HAVING | Both city sums are 100 | focus: 2
 :::
 
 ### 3.1 WHERE drops rows before buckets exist
+
+:::steps
+title: WHERE drops rows before buckets exist
+subtitle: Like a worked trace of WHERE drops rows before buckets exist
+nodes: WHERE | GROUP BY | SUM | WHERE amount >= 50
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. WHERE | A row that drops here never enters a bucket, and its amount never enters a . | focus: 0
+step: 2. GROUP BY | The second query is , then , then . | focus: 1
+step: 3. SUM | Row 1 is Asha, Delhi, 100. | focus: 2
+step: 4. WHERE amount >= 50 | Row 2 is Rahul, Delhi, NULL. | focus: 3
+:::
 
 `WHERE` is a row filter. It runs before `GROUP BY`. A row that drops here never enters a bucket, and its amount never enters a `SUM`.
 
@@ -277,12 +314,24 @@ subtitle: Like Amazon keeping a random name off the city line
 nodes: city | SUM | illegal name
 captions: grouped | aggregate | not grouped
 pill: bad | one name
-step: 1. Allowed | city is in the GROUP BY
-step: 2. Allowed | SUM is an aggregate
-step: 3. Not allowed | user_name appears twice inside one group
+step: 1. Allowed | city is in the GROUP BY | focus: 0
+step: 2. Allowed | SUM is an aggregate | focus: 1
+step: 3. Not allowed | user_name appears twice inside one group | focus: 2
 :::
 
 ### 4.1 Grouped columns or aggregates
+
+:::steps
+title: Grouped columns or aggregates
+subtitle: Like a worked trace of Grouped columns or aggregates
+nodes: SELECT | GROUP BY | SELECT city, COUNT(*), SUM(a | city
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. SELECT | When is present, the list may hold only columns that appear in , or aggregates. | focus: 0
+step: 2. GROUP BY | The other items are functions. | focus: 1
+step: 3. SELECT city, COUNT(*), SUM(a | breaks the standard rule. | focus: 2
+step: 4. city | is not grouped, and it is not an aggregate. | focus: 3
+:::
 
 The `SELECT` list rule is short. When `GROUP BY` is present, the list may hold only columns that appear in `GROUP BY`, or aggregates. `SELECT city, COUNT(*), SUM(amount)` is valid. `city` is grouped. The other items are functions.
 
@@ -316,12 +365,26 @@ subtitle: Like Flipkart running WHERE before GROUP BY
 nodes: FROM | WHERE | GROUP | HAVING | SELECT
 captions: rows | keep | buckets | groups | headings
 pill: ok | logical
-step: 1. FROM and WHERE | Rows are chosen. SUM does not exist yet
-step: 2. GROUP BY then HAVING | The bucket comes first, then the group filter
-step: 3. SELECT, ORDER BY, LIMIT | Headings, then the sort, then the cut
+step: 1. FROM and WHERE | Rows are chosen. SUM does not exist yet | focus: 1
+step: 2. GROUP BY then HAVING | The bucket comes first, then the group filter | focus: 3
+step: 3. SELECT, ORDER BY, LIMIT | Headings, then the sort, then the cut | focus: 4
+step: 4. FROM | This node is FROM. Its role in the picture is rows. | focus: 0
+step: 5. GROUP | This node is GROUP. Its role in the picture is buckets. | focus: 2
 :::
 
 ### 5.1 The sequence
+
+:::steps
+title: The sequence
+subtitle: Like a worked trace of The sequence
+nodes: FROM | WHERE | GROUP BY | HAVING
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. FROM | The logical order is , , , , , , , . | focus: 0
+step: 2. WHERE | You write the query starting at . | focus: 1
+step: 3. GROUP BY | That is why inside is a misuse. | focus: 2
+step: 4. HAVING | The group does not exist yet. | focus: 3
+:::
 
 The logical order is `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `DISTINCT`, `ORDER BY`, `LIMIT`. You write the query starting at `SELECT`. The meaning starts at `FROM`. That is why `SUM` inside `WHERE` is a misuse. The group does not exist yet.
 
@@ -332,6 +395,18 @@ In the second query, `WHERE amount >= 50` leaves two rows before `GROUP BY`. The
 `LIMIT` cuts last. "The one city with the largest total" means `ORDER BY SUM(amount) DESC LIMIT 1`. Groups first, then the sort, then one row. Without `ORDER BY`, `LIMIT 1` can return any group. [Filtering & Sorting](../filtering-sorting/) shows the same `LIMIT` rule without a group. Here the group is built first, and the cut comes after.
 
 ### 5.2 How to read a wrong number
+
+:::steps
+title: How to read a wrong number
+subtitle: Like a worked trace of How to read a wrong number
+nodes: COUNT(*) | COUNT(amount) | SUM | WHERE
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. COUNT(*) | When a number looks wrong, do not read the query in the order it was typed. | focus: 0
+step: 2. COUNT(amount) | When the two differ, a NULL is in between. | focus: 1
+step: 3. SUM | When looks small, check whether cut rows first. | focus: 2
+step: 4. WHERE | When looks odd, check whether the division is by 4 or by 3. | focus: 3
+:::
 
 When a number looks wrong, do not read the query in the order it was typed. Read it in engine order.
 

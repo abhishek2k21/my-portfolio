@@ -32,11 +32,24 @@ subtitle: Like Flipkart keeping an order on the heap and a call on the stack
 nodes: Call | Stack | Heap
 captions: method | frame | order object
 pill: ok | two places
-step: 1. A call arrives | A frame is pushed on the stack
-step: 2. An order is created | The object stays on the heap
+step: 1. A call arrives | A frame is pushed on the stack | focus: 0
+step: 2. An order is created | The object stays on the heap | focus: 1
+step: 3. Heap | This node is Heap. Its role in the picture is order object. | focus: 2
 :::
 
 ### 1.1 Local variables
+
+:::steps
+title: Local variables
+subtitle: Like a worked trace of Local variables
+nodes: depth | depth(4) | left | 4
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. depth | Each thread has its own stack. | focus: 0
+step: 2. depth(4) | A method call pushes a frame. | focus: 1
+step: 3. left | Parameters and local variables live inside the frame. | focus: 2
+step: 4. 4 | When the method returns, the frame is popped. | focus: 3
+:::
 
 Each thread has its own stack. A method call pushes a frame. Parameters and local variables live inside the frame. When the method returns, the frame is popped. The next call brings a new frame. Picture a stack of plates. The plate on top is the method running now. When the work ends, take the plate away.
 
@@ -101,11 +114,24 @@ subtitle: Like Flipkart letting a dropped order be reclaimed later
 nodes: Root | Chain | Object
 captions: live ref | reachable | or gone
 pill: ok | unreachable can go
-step: 1. Drop the reference | The order cannot be reached from a root
-step: 2. The collector arrives | The memory can be reused later
+step: 1. Drop the reference | The order cannot be reached from a root | focus: 0
+step: 2. The collector arrives | The memory can be reused later | focus: 1
+step: 3. Object | This node is Object. Its role in the picture is or gone. | focus: 2
 :::
 
 ### 2.1 Unreachable objects
+
+:::steps
+title: Unreachable objects
+subtitle: Like a worked trace of Unreachable objects
+nodes: remove | clear | null | System.gc
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. remove | The rule of garbage collection is direct. | focus: 0
+step: 2. clear | An object the collector can remove is one that cannot be reached from a live reference. | focus: 1
+step: 3. null | A live start comes from some roots. | focus: 2
+step: 4. System.gc | Local variables of a method are roots, while the frame is alive. | focus: 3
+:::
 
 The rule of garbage collection is direct. An object the collector can remove is one that cannot be reached from a live reference. A live start comes from some roots. Local variables of a method are roots, while the frame is alive. Static fields are roots too, while the class is loaded. Objects on a chain from those roots are reachable. The rest are unreachable.
 
@@ -139,11 +165,24 @@ subtitle: Like Flipkart filling the heap if a list only grows
 nodes: Static | Add | Heap
 captions: always live | no remove | stays full
 pill: bad | leak if only add
-step: 1. Every order is added | A static list still holds it after the request
-step: 2. Clear drops them | A local list releases references with clear
+step: 1. Every order is added | A static list still holds it after the request | focus: 0
+step: 2. Clear drops them | A local list releases references with clear | focus: 1
+step: 3. Heap | This node is Heap. Its role in the picture is stays full. | focus: 2
 :::
 
 ### 3.1 A static list that only grows
+
+:::steps
+title: A static list that only grows
+subtitle: Like a worked trace of A static list that only grows
+nodes: free | static | add | remove
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. free | A leak in Java does not mean a forgotten the way it does in C. | focus: 0
+step: 2. static | Here a leak means: you are holding a reference you no longer need. | focus: 1
+step: 3. add | The collector cannot touch the object, because your chain still reaches it. | focus: 2
+step: 4. remove | The simplest story is a list that only calls . | focus: 3
+:::
 
 A leak in Java does not mean a forgotten `free` the way it does in C. Here a leak means: you are holding a reference you no longer need. The collector cannot touch the object, because your chain still reaches it. The simplest story is a `static` list that only calls `add`. A static field stays alive with the class. The class stays alive while the program runs. Every order goes into that list. There is no `remove`. The list keeps growing. The heap keeps filling.
 
@@ -188,6 +227,18 @@ When you write a cache, ask the same question. Is there a way to take an old ent
 A system like Flipkart could leak memory if a static list only adds order objects and never drops them. `LeakSketch` does the opposite with a local list. This is not a claim about a Flipkart bug. The strings `order-1` and `order-2` are lesson names.
 
 ### 3.2 OutOfMemoryError versus StackOverflowError
+
+:::steps
+title: OutOfMemoryError versus StackOverflowError
+subtitle: Like a worked trace of OutOfMemoryError versus StackOverflowError
+nodes: OutOfMemoryError | StackOverflowError | depth | left == 0
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. OutOfMemoryError | arrives when the JVM cannot give out new memory. | focus: 0
+step: 2. StackOverflowError | The common heap shape is this: so many objects are reachable, or one allocation is so large, that young and old together cannot make space. | focus: 1
+step: 3. depth | The message often mentions Java heap space. | focus: 2
+step: 4. left == 0 | A static list that only grows is the story of this error, on a long run. | focus: 3
+:::
 
 `OutOfMemoryError` arrives when the JVM cannot give out new memory. The common heap shape is this: so many objects are reachable, or one allocation is so large, that young and old together cannot make space. The message often mentions Java heap space. A static list that only grows is the story of this error, on a long run. On this page we do not fill a list to that limit. Learn the name of the error. Do not produce it on purpose.
 

@@ -30,11 +30,24 @@ subtitle: Jaise PhonePe price total ka test rakhe
 nodes: Price | Qty | Total
 captions: inputs | call | expected
 pill: ok | rerunnable
-step: 1. Rule likho | Chaar items ka total 100 rehna chahiye
-step: 2. Dobara chalao | Test wahi result maangta hai
+step: 1. Rule likho | Chaar items ka total 100 rehna chahiye | focus: 0
+step: 2. Dobara chalao | Test wahi result maangta hai | focus: 1
+step: 3. Total | Yeh node Total hai. Picture mein iska kaam expected hai. | focus: 2
 :::
 
 ### 1.1 A check you can rerun
+
+:::steps
+title: A check you can rerun
+subtitle: Jaise A check you can rerun ko chhote example se trace karo
+nodes: main | 100 | total | +
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. main | Ek baar chala kar dekh lena ek experiment hai. | focus: 0
+step: 2. 100 | Kal aap ke andar laga doge, phir se chalana yaad nahi rahega. | focus: 1
+step: 3. total | Test us experiment ko file mein likh deta hai. | focus: 2
+step: 4. + | Command saari files ko dobara chalati hai. | focus: 3
+:::
 
 Ek baar `main` chala kar `100` dekh lena ek experiment hai. Kal aap `total` ke andar `+` laga doge, phir se `main` chalana yaad nahi rahega. Test us experiment ko file mein likh deta hai. Command `mvn test` saari files ko dobara chalati hai. Jo rule toota, woh laal ho jaata hai. Jo rule zinda hai, woh hare rehta hai.
 
@@ -94,11 +107,24 @@ subtitle: Jaise PhonePe JUnit se total check kare
 nodes: Expect | Call | Result
 captions: wanted | total | pass or fail
 pill: ok | expected first
-step: 1. Equals | assertEquals pehle 100 maangta hai
-step: 2. Throws | Negative quantity IllegalArgumentException deti hai
+step: 1. Equals | assertEquals pehle 100 maangta hai | focus: 0
+step: 2. Throws | Negative quantity IllegalArgumentException deti hai | focus: 1
+step: 3. Result | Yeh node Result hai. Picture mein iska kaam pass or fail hai. | focus: 2
 :::
 
 ### 2.1 @Test and assertEquals
+
+:::steps
+title: @Test and assertEquals
+subtitle: Jaise @Test and assertEquals ko chhote example se trace karo
+nodes: @Test | void | main | mvn test
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. @Test | JUnit 5 woh library hai jo test methods dhundhti hai aur unhe chalati hai. | focus: 0
+step: 2. void | method ke upar lagta hai. | focus: 1
+step: 3. main | Runner us method ko bulata hai. | focus: 2
+step: 4. mvn test | Method ka return hota hai. | focus: 3
+:::
 
 JUnit 5 woh library hai jo test methods dhundhti hai aur unhe chalati hai. `@Test` method ke upar lagta hai. Runner us method ko bulata hai. Method ka return `void` hota hai. Naam aapka hai. Koi `main` test class mein zaroori nahi. `mvn test` runner ko chalata hai, aap `java PriceCalculatorTest` nahi likhte.
 
@@ -154,11 +180,24 @@ subtitle: Jaise PhonePe notifier ka fake banaye
 nodes: Fake | Send | Verify
 captions: mock | saved | call happened
 pill: ok | no real send
-step: 1. Fake banao | mock Notifier console pe print nahi karta
-step: 2. Verify | send saved ek baar hua ya test fail
+step: 1. Fake banao | mock Notifier console pe print nahi karta | focus: 0
+step: 2. Verify | send saved ek baar hua ya test fail | focus: 2
+step: 3. Send | Yeh node Send hai. Picture mein iska kaam saved hai. | focus: 1
 :::
 
 ### 3.1 A fake collaborator
+
+:::steps
+title: A fake collaborator
+subtitle: Jaise A fake collaborator ko chhote example se trace karo
+nodes: PriceCalculator | NotifyDemo | Notifier | send
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. PriceCalculator | Use kisi aur object ki zaroorat nahi. | focus: 0
+step: 2. NotifyDemo | Use ek chahiye jo message le jaaye. | focus: 1
+step: 3. Notifier | Asli duniya mein woh email ho sakta hai. | focus: 2
+step: 4. send | Test mein email nahi bhejni. | focus: 3
+:::
 
 `PriceCalculator` akela tha. Use kisi aur object ki zaroorat nahi. `NotifyDemo` akela nahi hai. Use ek `Notifier` chahiye jo message le jaaye. Asli duniya mein woh email ho sakta hai. Test mein email nahi bhejni. Aap ek fake chahte ho jo call yaad rakhe aur bahar kuch na kare.
 
@@ -197,6 +236,18 @@ saved
 `Notifier` aur `ConsoleNotifier` isi file mein hain, public class `NotifyDemo` hai. Test sample inhe naam se bulata hai. Woh sample `junit` fence mein hai, isliye is page pe compile nahi hota. Maven project mein `NotifyDemo.java` main mein hoga aur test file test folder mein. Dono default package ho to package-private interface test ko dikhega. Alag package ho to interface `public` hona chahiye. Chhoti misaal default package pe rehti hai.
 
 ### 3.2 when and verify
+
+:::steps
+title: when and verify
+subtitle: Jaise when and verify ko chhote example se trace karo
+nodes: when(...).thenReturn(...) | send | thenReturn | doNothing().when(notifier).s
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. when(...).thenReturn(...) | tab chahiye jab method koi value deti hai aur aap woh value fake se chahte ho. | focus: 0
+step: 2. send | Return karne ko kuch nahi hai. | focus: 1
+step: 3. thenReturn | Void method pe fake pehle se kuch nahi karta. | focus: 2
+step: 4. doNothing().when(notifier).s | usi default ko likh kar dikhata hai. | focus: 3
+:::
 
 `when(...).thenReturn(...)` tab chahiye jab method koi value deti hai aur aap woh value fake se chahte ho. `send` void hai. Return karne ko kuch nahi hai. Isliye `thenReturn` yahan nahi hai. Void method pe fake pehle se kuch nahi karta. `doNothing().when(notifier).send("saved")` usi default ko likh kar dikhata hai. Likhna zaroori nahi, lekin padhte waqt saaf hai: is call pe koi asar nahi.
 

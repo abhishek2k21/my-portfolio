@@ -30,14 +30,27 @@ subtitle: Jaise Amazon ki sorted price list ke do ends
 nodes: Left 1 | Right 7 | Right 4 | Pair 2+4
 captions: i = 0 | sum 8 | sum 5 | sum 6
 pill: ok | target 6
-step: 1. Pehli jodi | 1 aur 7 ka sum 8 hai, right end 7 se 4 pe aata hai
-step: 2. Left badhta hai | 1 aur 4 ka sum 5 hai, left end 1 se 2 pe badhta hai
-step: 3. Pair milta hai | 2 aur 4 ka sum 6 hai, walk yahin ruk jaati hai
+step: 1. Pehli jodi | 1 aur 7 ka sum 8 hai, right end 7 se 4 pe aata hai | focus: 0
+step: 2. Left badhta hai | 1 aur 4 ka sum 5 hai, left end 1 se 2 pe badhta hai | focus: 1
+step: 3. Pair milta hai | 2 aur 4 ka sum 6 hai, walk yahin ruk jaati hai | focus: 2
+step: 4. Pair 2+4 | Yeh node Pair 2+4 hai. Picture mein iska kaam sum 6 hai. | focus: 3
 :::
 
 Pair sum mein dono pointers array ke do ends se shuru hote hain. Beech ke indexes tab tak chhupe rehte hain jab tak koi end unki taraf na aaye.
 
 ### 1.1 Sorted array
+
+:::steps
+title: Sorted array
+subtitle: Jaise Sorted array ko chhote example se trace karo
+nodes: 1, 2, 4, 7 | 1 | 2 | 4
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 1, 2, 4, 7 | Sorted ka matlab hai agla number pichhle se bada hai, ya kam se kam barabar hai. | focus: 0
+step: 2. 1 | Is order ki wajah se aap har pair khole bina faisla kar sakte ho. | focus: 1
+step: 3. 2 | Jo index abhi left pointer pe hai, woh bache hue hisse ka sabse chhota number hai. | focus: 2
+step: 4. 4 | Jo index right pointer pe hai, woh bache hue hisse ka sabse bada number hai. | focus: 3
+:::
 
 Sorted ka matlab hai agla number pichhle se bada hai, ya kam se kam barabar hai. `1, 2, 4, 7` is order pe khara hai. Is order ki wajah se aap har pair khole bina faisla kar sakte ho. Jo index abhi left pointer pe hai, woh bache hue hisse ka sabse chhota number hai. Jo index right pointer pe hai, woh bache hue hisse ka sabse bada number hai. Yeh do baatein sirf sorted array deti hai. Unsorted array mein end sirf "aakhri slot" hota hai, sabse bada number nahi.
 
@@ -103,13 +116,26 @@ subtitle: Jaise Amazon ke order code ke do ends
 nodes: l at 0 | e at 1 | v in middle
 captions: matches l | matches e | no partner
 pill: ok | level
-step: 1. Pehli jodi | index 0 ka l index 4 ke l se milta hai, dono pointers beech aate hain
-step: 2. Beech akela | e aur e milte hain, odd length ka v bina partner ke reh jaata hai
+step: 1. Pehli jodi | index 0 ka l index 4 ke l se milta hai, dono pointers beech aate hain | focus: 0
+step: 2. Beech akela | e aur e milte hain, odd length ka v bina partner ke reh jaata hai | focus: 1
+step: 3. v in middle | Yeh node v in middle hai. Picture mein iska kaam no partner hai. | focus: 2
 :::
 
 Palindrome pe bhi do ends hain. Farq yeh hai ki yahan sum nahi banta. Yahan do characters ki jodi match honi chahiye, aur dono pointers hamesha saath chalte hain.
 
 ### 2.1 Compare chars
+
+:::steps
+title: Compare chars
+subtitle: Jaise Compare chars ko chhote example se trace karo
+nodes: level | l | e | v
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. level | Palindrome ka matlab hai string aage se padho ya peeche se, characters same order mein aayein. | focus: 0
+step: 2. l | Peeche se bhi wahi paanch characters hain. | focus: 1
+step: 3. e | aage se se shuru hoti hai aur peeche se se shuru hoti hai. | focus: 2
+step: 4. v | ka matlab hai yeh do jagah same letter nahi hain. | focus: 3
+:::
 
 Palindrome ka matlab hai string aage se padho ya peeche se, characters same order mein aayein. `level` aage se `l`, `e`, `v`, `e`, `l` hai. Peeche se bhi wahi paanch characters hain. `java` aage se `j` se shuru hoti hai aur peeche se `a` se shuru hoti hai. Pehli jodi hi alag hai.
 
@@ -169,13 +195,26 @@ subtitle: Jaise Amazon ki unsorted price list ke ends
 nodes: 7 left | 2 right | 4+2
 captions: sum 9 | dropped | real pair 6
 pill: warn | false
-step: 1. Right hat jaata hai | 7 aur 2 ka sum 9 hai, rule right end 2 ko hata deta hai
-step: 2. Pair chhoot gaya | 4 aur 2 target 6 tha, kyunki right end sabse bada nahi tha
+step: 1. Right hat jaata hai | 7 aur 2 ka sum 9 hai, rule right end 2 ko hata deta hai | focus: 0
+step: 2. Pair chhoot gaya | 4 aur 2 target 6 tha, kyunki right end sabse bada nahi tha | focus: 1
+step: 3. 4+2 | Yeh node 4+2 hai. Picture mein iska kaam real pair 6 hai. | focus: 2
 :::
 
 Dono ends ka sum tab ek honest walk hai jab aap har step pe yeh keh sako: left pe bacha hua sabse chhota hai, right pe bacha hua sabse bada hai. Yeh sentence sorted array ka hai. Uske bina wahi `if` galat index ko retire kar deta hai.
 
 ### 3.1 Unsorted data
+
+:::steps
+title: Unsorted data
+subtitle: Jaise Unsorted data ko chhote example se trace karo
+nodes: 7, 1, 4, 2 | 6 | 4 + 2 | 2
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 7, 1, 4, 2 | Agar bina sort kiye wahi ends wala code chalao, to value pe hai aur value pe hai. | focus: 0
+step: 2. 6 | Code right pointer ko left karega, kyunki use lagta hai right end bada number hai. | focus: 1
+step: 3. 4 + 2 | Agle step , phir bhi bada, right pointer phir left. | focus: 2
+step: 4. 2 | Pointers mil jaate hain aur method bol deta hai. | focus: 3
+:::
 
 Array `7, 1, 4, 2` lo, target `6`. Isme `4 + 2` hai, indexes `2` aur `3`. Agar bina sort kiye wahi ends wala code chalao, to `i` value `7` pe hai aur `j` value `2` pe hai. Sum `9` hai, target se bada. Code right pointer ko left karega, kyunki use lagta hai right end bada number hai. `2` hatt jaata hai. Agle step `7 + 4 = 11`, phir bhi bada, right pointer phir left. Phir `7 + 1 = 8`, phir bhi bada. Pointers mil jaate hain aur method `false` bol deta hai. Pair array mein tha. Rule ne use phenk diya.
 
@@ -184,6 +223,18 @@ Galti addition ki nahi thi. Galti is belief ki thi ki right end sabse bada bacha
 Agar sawal sirf haan ya na poochta hai, to pehle sort kar sakte ho, phir yahi pointers chala sakte ho. Sort ke baad yahi numbers `1, 2, 4, 7` ban jaate hain, aur target `6` pe `true` milta hai. Sort values ka order badal deta hai. Agar sawal original jagah maangta hai, jaise "kaun se index the", to sirf sort kar dena woh jagah mita deta hai. `4` sort ke baad doosri jagah pe nahi rehta jab tak aap purana index us value ke saath save na karo. Haan ya na wale program ko original index ki zaroorat nahi, isliye `PairSum` indexes print hi nahi karta. Woh `true` ya `false` deta hai.
 
 ### 3.2 Use a map instead
+
+:::steps
+title: Use a map instead
+subtitle: Jaise Use a map instead ko chhote example se trace karo
+nodes: 1, 2, 4, 7 | n | O(n) | O(1)
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 1, 2, 4, 7 | Original index chahiye aur array ko hilana mana hai, to map us yaad ko rakhta hai. | focus: 0
+step: 2. n | Jo number dekh liya, uska index map mein rakh do. | focus: 1
+step: 3. O(n) | Agle number pe poocho: target minus yeh number pehle aa chuka hai kya? | focus: 2
+step: 4. O(1) | Aa chuka hai to pair mil gaya, aur map purana index de deta hai. | focus: 3
+:::
 
 Original index chahiye aur array ko hilana mana hai, to map us yaad ko rakhta hai. Left se right chalo. Jo number dekh liya, uska index map mein rakh do. Agle number pe poocho: target minus yeh number pehle aa chuka hai kya? Aa chuka hai to pair mil gaya, aur map purana index de deta hai. Array ka order wahi rehta hai. Yeh agle hashing chapter ka kaam hai. Yahan itna dekho ki two pointers har pair sawal ka tool nahi hain. Tool us waqt fit hai jab ends ka matlab clear ho.
 

@@ -30,14 +30,27 @@ subtitle: Jaise Myntra padosi prices swap karke sorted tail banaye
 nodes: 4 | 1 | 3 | 2
 captions: price | price | price | price
 pill: warn | n squared
-step: 1. Do padosi | Left wali price badi ho to swap
-step: 2. Ek pass | Sabse badi price end pe pahunchti hai
-step: 3. Tail chhodo | Agla pass sorted end ko nahi chhedta
+step: 1. Do padosi | Left wali price badi ho to swap | focus: 0
+step: 2. Ek pass | Sabse badi price end pe pahunchti hai | focus: 1
+step: 3. Tail chhodo | Agla pass sorted end ko nahi chhedta | focus: 2
+step: 4. 2 | Yeh node 2 hai. Picture mein iska kaam price hai. | focus: 3
 :::
 
 Bubble ka rule chhota hai. Do padosi dekho. Left wala bada ho to unhe badlo. Baaki list ki chinta is `if` ko nahi hai. Loops yeh rule baar baar chalate hain.
 
 ### 1.1 Swap neighbours
+
+:::steps
+title: Swap neighbours
+subtitle: Jaise Swap neighbours ko chhote example se trace karo
+nodes: 4, 1, 3, 2 | j | j = 0 | 4 > 1
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 4, 1, 3, 2 | Pehle pass mein un pairs pe chalta hai jahan dono slots abhi tail mein nahi gire. | focus: 0
+step: 2. j | Sabse bada number, , aakhri slot pe pahunch gaya. | focus: 1
+step: 3. j = 0 | Woh ek-ek padosi se aage badha. | focus: 2
+step: 4. 4 > 1 | Ek hi lambi kood nahi ki. | focus: 3
+:::
 
 Array `4, 1, 3, 2` hai. Pehle pass mein `j` un pairs pe chalta hai jahan dono slots abhi tail mein nahi gire. `j = 0` pe `4 > 1`. Swap. Array `1, 4, 3, 2`. `j = 1` pe `4 > 3`. Swap. Array `1, 3, 4, 2`. `j = 2` pe `4 > 2`. Swap. Array `1, 3, 2, 4`. Sabse bada number, `4`, aakhri slot pe pahunch gaya. Woh ek-ek padosi se aage badha. Ek hi lambi kood nahi ki.
 
@@ -108,14 +121,26 @@ subtitle: Jaise Myntra price list ko aadha karke sorted row jode
 nodes: 1,5 | 2,4 | 1,2,4,5
 captions: left | right | merged
 pill: ok | n log n
-step: 1. Aadha todo | Beech se do chhoti ranges
-step: 2. Chhota head | Dono sorted hisse mein se chhoti price
-step: 3. tmp wapas | Merged line asli array mein
+step: 1. Aadha todo | Beech se do chhoti ranges | focus: 0
+step: 2. Chhota head | Dono sorted hisse mein se chhoti price | focus: 1
+step: 3. tmp wapas | Merged line asli array mein | focus: 2
 :::
 
 Merge sort padosi ko baar baar nahi khinchta. Woh list ko tab tak todta hai jab tak ek element na bache. Ek element pehle se sorted hai. Phir woh do sorted hisse ko milata hai.
 
 ### 2.1 Split
+
+:::steps
+title: Split
+subtitle: Jaise Split ko chhote example se trace karo
+nodes: sort | l | r | l >= r
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. sort | method range leta hai, se tak. | focus: 0
+step: 2. l | Ek index, ya khali range, todne layak nahi. | focus: 1
+step: 3. r | Recursion chapter wala rukna yahin hai. | focus: 2
+step: 4. l >= r | Bina is line ke aadha karte raho ge aur stack gir jayegi. | focus: 3
+:::
 
 `sort` method range leta hai, `l` se `r` tak. `l >= r` ho to ruk jao. Ek index, ya khali range, todne layak nahi. Yeh base case hai. Recursion chapter wala rukna yahin hai. Bina is line ke aadha karte raho ge aur stack gir jayegi.
 
@@ -201,14 +226,27 @@ subtitle: Jaise Myntra Arrays.sort se price row seedhi kare
 nodes: 9 | 2 | 7
 captions: raw | raw | raw
 pill: ok | one call
-step: 1. Import | java.util.Arrays ke bina compile nahi
-step: 2. Ek call | Arrays.sort wahi array badalta hai
-step: 3. Order | Pehla 2, beech 7, aakhri 9
+step: 1. Import | java.util.Arrays ke bina compile nahi | focus: 0
+step: 2. Ek call | Arrays.sort wahi array badalta hai | focus: 1
+step: 3. Order | Pehla 2, beech 7, aakhri 9 | focus: 0
+step: 4. 7 | Yeh node 7 hai. Picture mein iska kaam raw hai. | focus: 2
 :::
 
 Apna sort samajhne ke liye hai. Roz ka code library ko bulata hai. Java ke paas `Arrays.sort` hai.
 
 ### 3.1 Arrays.sort
+
+:::steps
+title: Arrays.sort
+subtitle: Jaise Arrays.sort ko chhote example se trace karo
+nodes: Arrays | java.util | System | String
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Arrays | aur se aate hain, isliye unka import nahi likhte. | focus: 0
+step: 2. java.util | Woh line file ki pehli line hai. | focus: 1
+step: 3. System | Use hataoge to class compile nahi hogi. | focus: 2
+step: 4. String | Beech mein khali line nahi hai is file mein. | focus: 3
+:::
 
 `Arrays` package `java.util` mein hai. `System` aur `String` `java.lang` se aate hain, isliye unka import nahi likhte. `Arrays` ke liye `import java.util.Arrays;` zaroori hai. Woh line file ki pehli line hai. Use hataoge to class compile nahi hogi. Beech mein khali line nahi hai is file mein. Import ke turant baad class hai. Use "saaf" karte hue khali line mat ghusa dena jab tak aap jaan ke format na kar rahe ho. Yahan program waisa hi hai jaise file mein hai.
 
@@ -264,14 +302,26 @@ subtitle: Jaise Zomato ek delivery time ke around list baante
 nodes: 5,1,4,2,8 | Pivot 8 | 1,2,4,5,8
 captions: mixed | last element | sorted
 pill: ok | average n log n
-step: 1. Mixed row | 5, 1, 4, 2, 8 abhi order mein nahi hai
-step: 2. Pivot | Aakhri element 8 apni final jagah pe jaata hai
-step: 3. Sorted | Pehla 1, beech 4, aakhri 8
+step: 1. Mixed row | 5, 1, 4, 2, 8 abhi order mein nahi hai | focus: 0
+step: 2. Pivot | Aakhri element 8 apni final jagah pe jaata hai | focus: 1
+step: 3. Sorted | Pehla 1, beech 4, aakhri 8 | focus: 2
 :::
 
 Quick sort ek element ko uski final jagah pe pahunchata hai, aur baaki list ko do hisse mein baant deta hai. Jo pivot se chhote ya barabar hain, woh left mein jaate hain. Jo bade hain, woh right mein rehte hain. Phir wahi kaam dono hisse pe chalta hai. Bubble har padosi ko baar baar dekhta hai. Quick sort har round mein ek pivot ko settle karta hai.
 
 ### 4.1 Partition
+
+:::steps
+title: Partition
+subtitle: Jaise Partition ko chhote example se trace karo
+nodes: 5, 1, 4, 2, 8 | 8 | i | j
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 5, 1, 4, 2, 8 | Is file ka pivot range ka aakhri element hai. | focus: 0
+step: 2. 8 | bhi left se pivot se ek pehle tak chalta hai. | focus: 1
+step: 3. i | Jab pivot se chhota ya barabar ho, use wali jagah se swap karo aur aage badhao. | focus: 2
+step: 4. j | Ant mein pivot ko pe swap karo. | focus: 3
+:::
 
 Is file ka pivot range ka aakhri element hai. Sample `5, 1, 4, 2, 8` hai. Pehli call ka pivot `8` hai. `i` left se chalta hai. `j` bhi left se pivot se ek pehle tak chalta hai. Jab `a[j]` pivot se chhota ya barabar ho, use `i` wali jagah se swap karo aur `i` aage badhao. Ant mein pivot ko `i` pe swap karo. Ab pivot ki left har value chhoti ya barabar hai, aur right har value badi hai. `8` pehle se sabse bada hai, isliye woh ant pe hi settle hota hai. Phir left hissa `5, 1, 4, 2` sort hota hai.
 
@@ -280,6 +330,18 @@ Doosri useful call left pe hoti hai. Numbers chhote padte hain aur swap hote hai
 Barabar values left mein jaati hain, kyunki condition `<=` hai. Do same numbers ka order palat sakta hai. Is sort ko stable mat kehna. Stable ka matlab barabar keys apna purana order na toden. Interview mein yeh farq bolo. `Arrays.sort` objects pe alag promise rakhta hai. Yeh haath ka quick sort woh promise nahi deta.
 
 ### 4.2 Average and the worst case
+
+:::steps
+title: Average and the worst case
+subtitle: Jaise Average and the worst case ko chhote example se trace karo
+nodes: n | log n | O(n log n) | 1, 2, 3, 4
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. n | Average case tab hai jab pivot list ko lagbhag aadha kaat de. | focus: 0
+step: 2. log n | Har level pe lagbhag comparisons hote hain, kyunki har element ek baar pivot se milta hai. | focus: 1
+step: 3. O(n log n) | Levels ke kareeb hote hain, kyunki hissa aadha hota jaata hai. | focus: 2
+step: 4. 1, 2, 3, 4 | Yahi woh number hai jo sorting card quick sort se maangta hai. | focus: 3
+:::
 
 Average case tab hai jab pivot list ko lagbhag aadha kaat de. Har level pe lagbhag `n` comparisons hote hain, kyunki har element ek baar pivot se milta hai. Levels `log n` ke kareeb hote hain, kyunki hissa aadha hota jaata hai. Time `O(n log n)` hai. Yahi woh number hai jo sorting card quick sort se maangta hai. Yeh promise har input pe nahi hai. Yeh achhe pivot ka promise hai.
 

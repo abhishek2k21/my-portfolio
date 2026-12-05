@@ -32,11 +32,24 @@ subtitle: Jaise Amazon ek category ko root, left, aur right se rakhe
 nodes: Root | Left | Right
 captions: top category | one branch | other branch
 pill: ok | tree
-step: 1. Root | Sabse upar wali category, iska koi parent nahi
-step: 2. Two children | Left aur right, ya khaali null
+step: 1. Root | Sabse upar wali category, iska koi parent nahi | focus: 0
+step: 2. Two children | Left aur right, ya khaali null | focus: 1
+step: 3. Right | Yeh node Right hai. Picture mein iska kaam other branch hai. | focus: 2
 :::
 
 ### 1.1 Root and children
+
+:::steps
+title: Root and children
+subtitle: Jaise Root and children ko chhote example se trace karo
+nodes: TreeNode | value | left | right
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. TreeNode | Binary tree mein har node ke paas ek value hoti hai, aur zyada se zyada do children: left aur right. | focus: 0
+step: 2. value | Teen children is shape mein allowed nahi. | focus: 1
+step: 3. left | Zero children bhi allowed hain. | focus: 2
+step: 4. right | Jiske zero children hain, use leaf keh sakte ho. | focus: 3
+:::
 
 Binary tree mein har node ke paas ek value hoti hai, aur zyada se zyada do children: left aur right. Binary yahin se aaya. Teen children is shape mein allowed nahi. Ek child allowed hai. Zero children bhi allowed hain. Jiske zero children hain, use leaf keh sakte ho. Is tree mein 4 leaf hai, aur 3 bhi leaf hai.
 
@@ -84,11 +97,24 @@ subtitle: Jaise Amazon pehle ek poori branch khatam kare
 nodes: Category | Left branch | Right branch
 captions: current | finish this | then the other
 pill: ok | order
-step: 1. Preorder | Pehle category, phir left, phir right
-step: 2. Inorder | Pehle left, phir category, phir right
+step: 1. Preorder | Pehle category, phir left, phir right | focus: 0
+step: 2. Inorder | Pehle left, phir category, phir right | focus: 1
+step: 3. Right branch | Yeh node Right branch hai. Picture mein iska kaam then the other hai. | focus: 2
 :::
 
 ### 2.1 Preorder
+
+:::steps
+title: Preorder
+subtitle: Jaise Preorder ko chhote example se trace karo
+nodes: pre | StringBuilder | pre(n.left, sb) | pre(n.right, sb)
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. pre | Depth-first ka matlab hai ek raaste pe neeche tak jao, ant aane ke baad hi doosra raasta shuru karo. | focus: 0
+step: 2. StringBuilder | Preorder ka order teen kadam ka hai. | focus: 1
+step: 3. pre(n.left, sb) | Pehle current node ki value likho. | focus: 2
+step: 4. pre(n.right, sb) | Phir left ka poora hissa. | focus: 3
+:::
 
 Depth-first ka matlab hai ek raaste pe neeche tak jao, ant aane ke baad hi doosra raasta shuru karo. Preorder ka order teen kadam ka hai. Pehle current node ki value likho. Phir left ka poora hissa. Phir right ka poora hissa. Left ka hissa tabhi khatam maana jaata hai jab uske andar ke left aur right bhi khatam ho chuke hon.
 
@@ -178,11 +204,24 @@ subtitle: Jaise Amazon ek level ke groups saath dikhaye
 nodes: Root | Near | Deeper
 captions: first | children | next level
 pill: ok | queue
-step: 1. Queue | Jo pehle line mein aaya, woh pehle nikalta hai
-step: 2. Left then right | 2 pehle, 3 uske baad, 4 aur baad mein
+step: 1. Queue | Jo pehle line mein aaya, woh pehle nikalta hai | focus: 0
+step: 2. Left then right | 2 pehle, 3 uske baad, 4 aur baad mein | focus: 1
+step: 3. Deeper | Yeh node Deeper hai. Picture mein iska kaam next level hai. | focus: 2
 :::
 
 ### 3.1 A queue
+
+:::steps
+title: A queue
+subtitle: Jaise A queue ko chhote example se trace karo
+nodes: ArrayDeque | add | addLast | removeFirst
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. ArrayDeque | Level order depth-first nahi hai. | focus: 0
+step: 2. add | Yeh level ke hisaab se chalta hai. | focus: 1
+step: 3. addLast | Level un nodes ki line hai jo root se same steps door hain. | focus: 2
+step: 4. removeFirst | Sawal yeh hai: pehle paas wale nodes, phir door wale, aur ek level ke andar left se right. | focus: 3
+:::
 
 Level order depth-first nahi hai. Yeh level ke hisaab se chalta hai. Level un nodes ki line hai jo root se same steps door hain. Level 0 pe sirf 1 hai. Level 1 pe 2 aur 3 hain. Level 2 pe sirf 4 hai. Sawal yeh hai: pehle paas wale nodes, phir door wale, aur ek level ke andar left se right.
 
@@ -195,6 +234,18 @@ Import is file mein dikhai dega. `ArrayDeque` aur `Deque` `java.util` mein hain.
 Depth-first methods ko alag queue ki zaroorat nahi thi, kyunki recursion ka call stack "abhi is gali mein hoon" yaad rakhta hai. Level order ko wahi yaad queue mein chahiye, kyunki hum ek gali mein ant tak nahi jaate. Hum ek level ko chhod kar agle pe tab jaate hain jab poora current level nikal chuka ho. Queue woh waiting line hai.
 
 ### 3.2 Left then right
+
+:::steps
+title: Left then right
+subtitle: Jaise Left then right ko chhote example se trace karo
+nodes: 1 2 3 4 | 1 3 2 4 | sb.length() > 0 | 1
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 1 2 3 4 | Left pehle, right baad mein. | focus: 0
+step: 2. 1 3 2 4 | Yahi wajah hai ki 2, 3 se pehle print hota hai. | focus: 1
+step: 3. sb.length() > 0 | 4 gehra hai, lekin woh queue mein 3 ke peeche lagta hai. | focus: 2
+step: 4. 1 | Jab 2 process hota hai, 3 pehle se line mein khada hota hai. | focus: 3
+:::
 
 Left pehle, right baad mein. Yahi wajah hai ki 2, 3 se pehle print hota hai. 4 gehra hai, lekin woh queue mein 3 ke peeche lagta hai. Jab 2 process hota hai, 3 pehle se line mein khada hota hai. 4 uske peeche judta hai. Isliye 3, 4 se pehle print hota hai. Preorder mein ulta tha: 4, 3 se pehle, kyunki wahan poori left gali pehle khatam hoti hai. Dono walks sahi hain. Dono alag sawal poochte hain.
 

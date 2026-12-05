@@ -30,11 +30,24 @@ subtitle: Like Zerodha keeping a PIN behind an open method
 nodes: PIN | open | Caller
 captions: private field | gate | outside
 pill: ok | hidden
-step: 1. The PIN stays inside the class | main cannot read the field with a dot
-step: 2. open checks the try | 1234 returns true and 1111 returns false
+step: 1. The PIN stays inside the class | main cannot read the field with a dot | focus: 0
+step: 2. open checks the try | 1234 returns true and 1111 returns false | focus: 1
+step: 3. Caller | This node is Caller. Its role in the picture is outside. | focus: 2
 :::
 
 ### 1.1 private fields
+
+:::steps
+title: private fields
+subtitle: Like a worked trace of private fields
+nodes: private | main | pin | open
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. private | A field is visible only to code in that same class. | focus: 0
+step: 2. main | Another class, even in the same file, cannot read that field with a dot and cannot write it. | focus: 1
+step: 3. pin | The locker's is private for this reason. | focus: 2
+step: 4. open | The program does not print the PIN. | focus: 3
+:::
 
 `private` is an access modifier. A `private` field is visible only to code in that same class. Another class, even `main` in the same file, cannot read that field with a dot and cannot write it. The locker's `pin` is private for this reason. The program does not print the PIN. It only prints the result of `open`.
 
@@ -119,11 +132,25 @@ subtitle: Like Zerodha raising one class count for every new order
 nodes: Order | count | Class
 captions: new object | static field | one number
 pill: ok | shared
-step: 1. A new order is created | The static count grows by one
-step: 2. The next order sees the same number | The count is not one order's PIN
+step: 1. A new order is created | The static count grows by one | focus: 1
+step: 2. The next order sees the same number | The count is not one order's PIN | focus: 1
+step: 3. Order | This node is Order. Its role in the picture is new object. | focus: 0
+step: 4. Class | This node is Class. Its role in the picture is one number. | focus: 2
 :::
 
 ### 2.1 Class level not object level
+
+:::steps
+title: Class level not object level
+subtitle: Like a worked trace of Class level not object level
+nodes: static | new Locker | pin | lockers
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. static | A field lives once with the class. | focus: 0
+step: 2. new Locker | Every does not create a new copy of it. | focus: 1
+step: 3. pin | is not static, so each locker can have a different PIN. | focus: 2
+step: 4. lockers | is static, so all lockers see one count. | focus: 3
+:::
 
 A `static` field lives once with the class. Every `new Locker` does not create a new copy of it. `pin` is not static, so each locker can have a different PIN. `lockers` is static, so all lockers see one count. The program has only one `new`, so the count prints as 1.
 
@@ -159,11 +186,24 @@ subtitle: Like Zerodha locking a GST percent after one assignment
 nodes: GST_PERCENT | 18 | withTax
 captions: constant name | final value | helper
 pill: ok | locked
-step: 1. The value is set once | The compiler blocks a second assignment
-step: 2. withTax uses that 18 | 100 becomes 118
+step: 1. The value is set once | The compiler blocks a second assignment | focus: 0
+step: 2. withTax uses that 18 | 100 becomes 118 | focus: 2
+step: 3. 18 | This node is 18. Its role in the picture is final value. | focus: 1
 :::
 
 ### 3.1 final variable
+
+:::steps
+title: final variable
+subtitle: Like a worked trace of final variable
+nodes: final | MAX_TRIES | GST_PERCENT | static final
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. final | A variable receives a value once. | focus: 0
+step: 2. MAX_TRIES | After that, the compiler blocks assignment. | focus: 1
+step: 3. GST_PERCENT | Static, because this is the class's constant. | focus: 2
+step: 4. static final | Final, because no method should change it in the middle. | focus: 3
+:::
 
 A `final` variable receives a value once. After that, the compiler blocks assignment. `MAX_TRIES` is 3 and stays 3. `GST_PERCENT` is 18 and stays 18. Both are `static final`. Static, because this is the class's constant. Final, because no method should change it in the middle.
 
@@ -203,6 +243,18 @@ This method is static and it reads a final constant. It does not touch any objec
 A local variable can be `final` too. After `final int fee = 10` inside a method, `fee = 12` does not compile. A parameter can also be final, so the method does not change that argument in the middle. At the start, recognise the field-level `static final`. That is the constant of this program.
 
 ### 3.2 final method and class
+
+:::steps
+title: final method and class
+subtitle: Like a worked trace of final method and class
+nodes: final | open | class Loose extends Locker | final class Locker
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. final | A child class cannot override a method. | focus: 0
+step: 2. open | If the locker's were final, no could write its own and remove the PIN check. | focus: 1
+step: 3. class Loose extends Locker | This lock is useful on security checks. | focus: 2
+step: 4. final class Locker | You may want the child class to add extra logs, but you do not want the body of the real check to change. | focus: 3
+:::
 
 A child class cannot override a `final` method. If the locker's `open` were final, no `class Loose extends Locker` could write its own `open` and remove the PIN check. This lock is useful on security checks. You may want the child class to add extra logs, but you do not want the body of the real check to change.
 

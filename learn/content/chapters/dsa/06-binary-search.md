@@ -30,14 +30,26 @@ subtitle: Jaise Flipkart sorted prices ke beech se aadha hataaye
 nodes: Low | Mid | High
 captions: lo | check | hi
 pill: ok | log n
-step: 1. Beech | mid = lo + (hi - lo) / 2
-step: 2. Target bada | Left hissa hatao, lo = mid + 1
-step: 3. Target chhota | Right hissa hatao, hi = mid - 1
+step: 1. Beech | mid = lo + (hi - lo) / 2 | focus: 0
+step: 2. Target bada | Left hissa hatao, lo = mid + 1 | focus: 1
+step: 3. Target chhota | Right hissa hatao, hi = mid - 1 | focus: 2
 :::
 
 Har step window ko lagbhag aadha kar deta hai. Window woh indexes hain jahan jawab abhi ho sakta hai. Bahar wale indexes ho nahi sakte, kyunki order unhe mana kar chuka hai.
 
 ### 1.1 Sorted only
+
+:::steps
+title: Sorted only
+subtitle: Jaise Sorted only ko chhote example se trace karo
+nodes: 1, 3, 5, 7, 9 | 5 | 7 | 7, 1, 9, 3, 5
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 1, 3, 5, 7, 9 | Sorted ka matlab hai left se right badhta hua order. | focus: 0
+step: 2. 5 | Sorted line mein bada number beech ke left mein nahi baith sakta. | focus: 1
+step: 3. 7 | Left hissa jaayaz taur pe phenka ja sakta hai. | focus: 2
+step: 4. 7, 1, 9, 3, 5 | Yahi adhikaar binary search ko tez banata hai. | focus: 3
+:::
 
 Sorted ka matlab hai left se right badhta hua order. `1, 3, 5, 7, 9` sorted hai. Beech mein `5` hai. Target `7` hai. `7` bada hai `5` se. Sorted line mein bada number beech ke left mein nahi baith sakta. Left hissa jaayaz taur pe phenka ja sakta hai. Yahi adhikaar binary search ko tez banata hai.
 
@@ -75,14 +87,29 @@ subtitle: Jaise Flipkart sorted list mein exact price ka index dhundhe
 nodes: 1 | 3 | 5 | 7 | 9
 captions: drop | drop | mid | hit | keep
 pill: ok | index or -1
-step: 1. Mid 5 | Target 7 bada hai, lo aage badhta hai
-step: 2. Mid 7 | Barabar mila, return index 3
-step: 3. Missing 4 | Window khatam, return -1
+step: 1. Mid 5 | Target 7 bada hai, lo aage badhta hai | focus: 2
+step: 2. Mid 7 | Barabar mila, return index 3 | focus: 3
+step: 3. Missing 4 | Window khatam, return -1 | focus: 2
+step: 4. 1 | Yeh node 1 hai. Picture mein iska kaam drop hai. | focus: 0
+step: 5. 3 | Yeh node 3 hai. Picture mein iska kaam drop hai. | focus: 1
+step: 6. 9 | Yeh node 9 hai. Picture mein iska kaam keep hai. | focus: 4
 :::
 
 Exact search ka kaam hai: yeh value kis index pe hai? Kahin nahi hai to aisa number do jo index ho hi na sake.
 
 ### 2.1 Equal
+
+:::steps
+title: Equal
+subtitle: Jaise Equal ko chhote example se trace karo
+nodes: a[mid] == target | mid | 3 | 7
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. a[mid] == target | Caller ne value khud bheji thi. | focus: 0
+step: 2. mid | Agar aap return kar do, to caller use index maan sakta hai. | focus: 1
+step: 3. 3 | is array ki length se bhi bahar hai. | focus: 2
+step: 4. 7 | Woh khoj ka pata nahi, khoj ka shikaar hai. | focus: 3
+:::
 
 `a[mid] == target` milte hi `mid` return karo. Value return mat karo. Caller ne value khud bheji thi. Use jagah chahiye. Index `3` pe `7` pada hai. Agar aap `7` return kar do, to caller use index maan sakta hai. `7` is array ki length se bhi bahar hai. Woh khoj ka pata nahi, khoj ka shikaar hai. Method ka return index hai.
 
@@ -142,14 +169,27 @@ subtitle: Jaise Flipkart pehli price dhundhe jo target se chhoti na ho
 nodes: 1 | 2 | 2 | 4
 captions: too small | first fit | later | next fit
 pill: ok | lower bound
-step: 1. Chhoti price | lo = mid + 1, yeh fit nahi
-step: 2. Barabar ya badi | hi = mid, is slot ko mat phenko
-step: 3. Target 3 | Pehli fit index 3 hai, value 4
+step: 1. Chhoti price | lo = mid + 1, yeh fit nahi | focus: 0
+step: 2. Barabar ya badi | hi = mid, is slot ko mat phenko | focus: 1
+step: 3. Target 3 | Pehli fit index 3 hai, value 4 | focus: 3
+step: 4. 2 | Yeh node 2 hai. Picture mein iska kaam later hai. | focus: 2
 :::
 
 Lower bound exact value ka koi bhi index nahi maangta. Woh pehla index maangta hai jiski value target se chhoti na ho. Chhoti nahi, matlab `>=`. Barabar bhi chalega. Bada bhi chalega, agar barabar kahin na ho.
 
 ### 3.1 First fit
+
+:::steps
+title: First fit
+subtitle: Jaise First fit ko chhote example se trace karo
+nodes: 1, 2, 2, 4 | 2 | 0 | 1
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 1, 2, 2, 4 | Index bhi hai, lekin woh pehla nahi hai. | focus: 0
+step: 2. 2 | Duplicates hon to pehla wala chuno. | focus: 1
+step: 3. 0 | Exact search beech wale pe bhi ruk sakti thi, ke hisaab se. | focus: 2
+step: 4. 1 | Lower bound ka ek hi sahi index hai. | focus: 3
+:::
 
 Array `1, 2, 2, 4` hai. Target `2`. Index `0` ki value `1` hai. Yeh `2` se chhoti hai. Index `1` ki value `2` hai. Yeh chhoti nahi hai. Yahi pehli fit hai. Index `2` bhi `2` hai, lekin woh pehla nahi hai. Duplicates hon to pehla wala chuno. Exact search beech wale `2` pe bhi ruk sakti thi, `mid` ke hisaab se. Lower bound ka ek hi sahi index hai.
 
@@ -160,6 +200,18 @@ Yeh "insert yahan karo" wala index bhi hai. Sorted line mein nayi value ko isi j
 `a[mid] < target` ho to `mid` bahut chhota hai. Fit uske baad hai. `lo = mid + 1`. `a[mid] >= target` ho to `mid` khud fit ho sakta hai. Use phenkna mana hai. `hi = mid` rakho, `hi = mid - 1` nahi. `mid - 1` sahi jagah ko window se nikaal dega. Phir aap doosre duplicate pe chale jaoge, ya ek aage ki value pe. Pehli fit ka wada toot jayega.
 
 ### 3.2 hi starts at length
+
+:::steps
+title: hi starts at length
+subtitle: Jaise hi starts at length ko chhote example se trace karo
+nodes: hi | length - 1 | -1 | a.length
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. hi | Exact search mein tha, kyunki jawab ya to andar koi index hai ya . | focus: 0
+step: 2. length - 1 | Lower bound mein jawab array ke baad wala index bhi ho sakta hai. | focus: 1
+step: 3. -1 | Target sabse bade se bhi bada ho to pehli fit "ant ke baad" hai. | focus: 2
+step: 4. a.length | Wahan insert hota to naya ant hota. | focus: 3
+:::
 
 Exact search mein `hi` `length - 1` tha, kyunki jawab ya to andar koi index hai ya `-1`. Lower bound mein jawab array ke baad wala index bhi ho sakta hai. Target sabse bade se bhi bada ho to pehli fit "ant ke baad" hai. Woh index `a.length` hai. Wahan slot nahi hai. Wahan insert hota to naya ant hota. Isliye `hi` shuru mein `a.length` hai, `a.length - 1` nahi.
 

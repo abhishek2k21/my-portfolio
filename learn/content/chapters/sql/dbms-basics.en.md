@@ -28,12 +28,25 @@ subtitle: Like IRCTC, ask for a train code instead of scanning a file yourself
 nodes: You | SQL | DBMS | Row
 captions: question | language | engine | answer
 pill: ok | one row
-step: 1. The question | You want code 12301
-step: 2. SQL | SELECT writes that question
-step: 3. The DBMS | The engine returns the row
+step: 1. The question | You want code 12301 | focus: 0
+step: 2. SQL | SELECT writes that question | focus: 1
+step: 3. The DBMS | The engine returns the row | focus: 2
+step: 4. Row | This node is Row. Its role in the picture is answer. | focus: 3
 :::
 
 ### 1.1 Three words people mix up
+
+:::steps
+title: Three words people mix up
+subtitle: Like a worked trace of Three words people mix up
+nodes: 12301 | Howrah Rajdhani | Three | words
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 12301 | A database is the stored set of those facts. | focus: 0
+step: 2. Howrah Rajdhani | A DBMS is the program that looks after the database. | focus: 1
+step: 3. Three | SQLite, MySQL, and PostgreSQL are three DBMSs. | focus: 2
+step: 4. words | The file or disk blocks inside them are the database. | focus: 3
+:::
 
 Data is facts. `12301` and `Howrah Rajdhani` are data. A database is the stored set of those facts. A DBMS is the program that looks after the database. SQLite, MySQL, and PostgreSQL are three DBMSs. The file or disk blocks inside them are the database. Do not give both the same name.
 
@@ -109,12 +122,25 @@ subtitle: Like Swiggy keeping one order in one row
 nodes: Row | code | name | seats
 captions: record | key | text | number
 pill: ok | degree 3
-step: 1. Row | The whole record of one train
-step: 2. Column | Each fact has its own slot
-step: 3. Cell | The cross of one row and one column
+step: 1. Row | The whole record of one train | focus: 0
+step: 2. Column | Each fact has its own slot | focus: 1
+step: 3. Cell | The cross of one row and one column | focus: 2
+step: 4. seats | This node is seats. Its role in the picture is number. | focus: 3
 :::
 
 ### 2.1 Words for the same idea
+
+:::steps
+title: Words for the same idea
+subtitle: Like a worked trace of Words for the same idea
+nodes: 12301 | SELECT | SELECT name, code | SELECT *
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 12301 | A table is also called a relation. | focus: 0
+step: 2. SELECT | A row is also called a tuple or a record. | focus: 1
+step: 3. SELECT name, code | A column is also called an attribute or a field. | focus: 2
+step: 4. SELECT * | A cell is the meeting point of one row and one column. | focus: 3
+:::
 
 A table is also called a relation. A row is also called a tuple or a record. A column is also called an attribute or a field. A cell is the meeting point of one row and one column. Interviews rotate these four names. The meaning is the same.
 
@@ -144,12 +170,24 @@ subtitle: Like Paytm keeping one balance safe from two writers
 nodes: Clerk A | File | Clerk B
 captions: writes 70 | torn page | writes 90
 pill: bad | lost write
-step: 1. Both read | Both see balance 100
-step: 2. Both write | The last write wins
-step: 3. The DBMS | A transaction finishes the write or rolls it back
+step: 1. Both read | Both see balance 100 | focus: 0
+step: 2. Both write | The last write wins | focus: 1
+step: 3. The DBMS | A transaction finishes the write or rolls it back | focus: 2
 :::
 
 ### 3.1 What a notebook cannot promise
+
+:::steps
+title: What a notebook cannot promise
+subtitle: Like a worked trace of What a notebook cannot promise
+nodes: 100 | 30 | 70 | 10
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 100 | Two clerks open one file. | focus: 0
+step: 2. 30 | The first subtracts and writes . | focus: 1
+step: 3. 70 | The second subtracts from the old and writes . | focus: 2
+step: 4. 10 | The first subtraction vanished. | focus: 3
+:::
 
 Say the balance is `100`. Two clerks open one file. Both read `100`. The first subtracts `30` and writes `70`. The second subtracts `10` from the old `100` and writes `90`. The file keeps `90`. The first subtraction vanished. That is a lost update. The transactions chapter will catch it with locks and ACID. The problem here is that the file does not know two writes are erasing each other.
 
@@ -179,12 +217,24 @@ subtitle: Like PhonePe refusing to store a pending amount as zero
 nodes: 512 | NULL | ''
 captions: known seats | unknown | empty text
 pill: warn | three meanings
-step: 1. 512 | The seats are known
-step: 2. NULL | The seats are unknown, and they are not zero
-step: 3. Empty text | It is text of length zero, not unknown
+step: 1. 512 | The seats are known | focus: 0
+step: 2. NULL | The seats are unknown, and they are not zero | focus: 1
+step: 3. Empty text | It is text of length zero, not unknown | focus: 2
 :::
 
 ### 4.1 Common types
+
+:::steps
+title: Common types
+subtitle: Like a worked trace of Common types
+nodes: INT | INTEGER | TEXT | VARCHAR(n)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. INT | In many engines is a maximum length. | focus: 0
+step: 2. INTEGER | SQLite is loose about types, but you should still keep a firm meaning for each column. | focus: 1
+step: 3. TEXT | is a number with a point. | focus: 2
+step: 4. VARCHAR(n) | Do not store money in when you need exact paise, because a binary fraction can keep slightly crooked. | focus: 3
+:::
 
 `INT` or `INTEGER` is a whole number. `TEXT` or `VARCHAR(n)` is text. In many engines `n` is a maximum length. SQLite is loose about types, but you should still keep a firm meaning for each column. `REAL` is a number with a point. Do not store money in `REAL` when you need exact paise, because a binary fraction can keep `0.1` slightly crooked. Seats in this lesson are integers, so that problem does not open here. In production, store money as integer paise or in an exact decimal type.
 
@@ -295,12 +345,25 @@ subtitle: Like Amazon keeping shape, rows, permission, and commit apart
 nodes: DDL | DML | DCL | TCL
 captions: shape | rows | rights | commit
 pill: ok | four jobs
-step: 1. DDL | CREATE and DROP change the shape
-step: 2. DML | INSERT, UPDATE, DELETE, SELECT touch rows
-step: 3. DCL and TCL | Rights, and COMMIT or ROLLBACK
+step: 1. DDL | CREATE and DROP change the shape | focus: 0
+step: 2. DML | INSERT, UPDATE, DELETE, SELECT touch rows | focus: 1
+step: 3. DCL and TCL | Rights, and COMMIT or ROLLBACK | focus: 3
+step: 4. DCL | This node is DCL. Its role in the picture is rights. | focus: 2
 :::
 
 ### 5.1 What each family touches
+
+:::steps
+title: What each family touches
+subtitle: Like a worked trace of What each family touches
+nodes: CREATE TABLE | ALTER TABLE | DROP TABLE | INSERT
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. CREATE TABLE | DDL (data definition language) changes shape: , , . | focus: 0
+step: 2. ALTER TABLE | DML (data manipulation language) changes or reads rows: , , , . | focus: 1
+step: 3. DROP TABLE | Some people call its own query language. | focus: 2
+step: 4. INSERT | Day to day it is read next to DML. | focus: 3
+:::
 
 DDL (data definition language) changes shape: `CREATE TABLE`, `ALTER TABLE`, `DROP TABLE`. DML (data manipulation language) changes or reads rows: `INSERT`, `UPDATE`, `DELETE`, `SELECT`. Some people call `SELECT` its own query language. Day to day it is read next to DML. DCL (data control language) gives rights: `GRANT`, `REVOKE`. TCL (transaction control language) makes work final or cancels it: `BEGIN`, `COMMIT`, `ROLLBACK`.
 
@@ -309,6 +372,18 @@ DDL (data definition language) changes shape: `CREATE TABLE`, `ALTER TABLE`, `DR
 `ALTER TABLE` can add a column. Old rows usually get NULL in the new column, unless there is a `DEFAULT`. NULL is not only a mistake. It is also what a new column holds until you backfill it.
 
 ### 5.2 Who runs which statement
+
+:::steps
+title: Who runs which statement
+subtitle: Like a worked trace of Who runs which statement
+nodes: DROP | SELECT | INSERT | = NULL
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. DROP | An application user should not receive for daily work. | focus: 0
+step: 2. SELECT | That user can have and a limited . | focus: 1
+step: 3. INSERT | That split saves production later. | focus: 2
+step: 4. = NULL | The lesson scripts run everything on one connection so the example stays small. | focus: 3
+:::
 
 An application user should not receive `DROP` for daily work. That user can have `SELECT` and a limited `INSERT`. An admin has DDL. That split saves production later. The lesson scripts run everything on one connection so the example stays small. A real service uses separate logins.
 

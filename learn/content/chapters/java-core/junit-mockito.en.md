@@ -32,11 +32,24 @@ subtitle: Like PhonePe keeping a test of a price total
 nodes: Price | Qty | Total
 captions: inputs | call | expected
 pill: ok | rerunnable
-step: 1. Write the rule | Four items should total 100
-step: 2. Run it again | The test asks for that same result
+step: 1. Write the rule | Four items should total 100 | focus: 0
+step: 2. Run it again | The test asks for that same result | focus: 1
+step: 3. Total | This node is Total. Its role in the picture is expected. | focus: 2
 :::
 
 ### 1.1 A check you can rerun
+
+:::steps
+title: A check you can rerun
+subtitle: Like a worked trace of A check you can rerun
+nodes: main | 100 | + | total
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. main | Running once and seeing is an experiment. | focus: 0
+step: 2. 100 | Tomorrow you might put a inside , and you will not remember to run again. | focus: 1
+step: 3. + | A test writes that experiment into a file. | focus: 2
+step: 4. total | The command runs every file again. | focus: 3
+:::
 
 Running `main` once and seeing `100` is an experiment. Tomorrow you might put a `+` inside `total`, and you will not remember to run `main` again. A test writes that experiment into a file. The command `mvn test` runs every file again. A rule that broke turns red. A rule that is still alive stays green.
 
@@ -98,11 +111,24 @@ subtitle: Like PhonePe checking a total with JUnit
 nodes: Expect | Call | Result
 captions: wanted | total | pass or fail
 pill: ok | expected first
-step: 1. Equals | assertEquals asks for 100 first
-step: 2. Throws | A negative quantity throws IllegalArgumentException
+step: 1. Equals | assertEquals asks for 100 first | focus: 0
+step: 2. Throws | A negative quantity throws IllegalArgumentException | focus: 1
+step: 3. Result | This node is Result. Its role in the picture is pass or fail. | focus: 2
 :::
 
 ### 2.1 @Test and assertEquals
+
+:::steps
+title: @Test and assertEquals
+subtitle: Like a worked trace of @Test and assertEquals
+nodes: @Test | void | main | mvn test
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. @Test | JUnit 5 is the library that finds test methods and runs them. | focus: 0
+step: 2. void | The runner calls that method. | focus: 1
+step: 3. main | A test class does not need . | focus: 2
+step: 4. mvn test | The first is expected, and the second is actual. | focus: 3
+:::
 
 JUnit 5 is the library that finds test methods and runs them. `@Test` sits above a method. The runner calls that method. The method's return is `void`. The name is yours. A test class does not need `main`. `mvn test` runs the runner. You do not write `java PriceCalculatorTest`.
 
@@ -160,11 +186,24 @@ subtitle: Like PhonePe building a fake of a notifier
 nodes: Fake | Send | Verify
 captions: mock | saved | call happened
 pill: ok | no real send
-step: 1. Build the fake | A mock Notifier does not print on the console
-step: 2. Verify | send of saved happened once, or the test fails
+step: 1. Build the fake | A mock Notifier does not print on the console | focus: 0
+step: 2. Verify | send of saved happened once, or the test fails | focus: 2
+step: 3. Send | This node is Send. Its role in the picture is saved. | focus: 1
 :::
 
 ### 3.1 A fake collaborator
+
+:::steps
+title: A fake collaborator
+subtitle: Like a worked trace of A fake collaborator
+nodes: PriceCalculator | NotifyDemo | Notifier | send
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. PriceCalculator | It did not need another object. | focus: 0
+step: 2. NotifyDemo | It needs a that carries a message away. | focus: 1
+step: 3. Notifier | In the real world that might be email. | focus: 2
+step: 4. send | A test should not send email. | focus: 3
+:::
 
 `PriceCalculator` stood alone. It did not need another object. `NotifyDemo` is not alone. It needs a `Notifier` that carries a message away. In the real world that might be email. A test should not send email. You want a fake that remembers the call and does nothing outside.
 
@@ -205,6 +244,18 @@ saved
 A system like PhonePe could fake a notifier in a test instead of printing. `NotifyDemo` shows the real printer. The fake is in the next sample. Neither is PhonePe's private mock.
 
 ### 3.2 when and verify
+
+:::steps
+title: when and verify
+subtitle: Like a worked trace of when and verify
+nodes: when(...).thenReturn(...) | send | thenReturn | doNothing().when(notifier).s
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. when(...).thenReturn(...) | is needed when a method returns a value and you want that value from the fake. | focus: 0
+step: 2. send | There is nothing to return. | focus: 1
+step: 3. thenReturn | On a void method the fake already does nothing. | focus: 2
+step: 4. doNothing().when(notifier).s | writes that same default so you can see it. | focus: 3
+:::
 
 `when(...).thenReturn(...)` is needed when a method returns a value and you want that value from the fake. `send` is void. There is nothing to return. That is why `thenReturn` is not here. On a void method the fake already does nothing. `doNothing().when(notifier).send("saved")` writes that same default so you can see it. Writing it is not required, but it is clear while you read: this call has no effect.
 

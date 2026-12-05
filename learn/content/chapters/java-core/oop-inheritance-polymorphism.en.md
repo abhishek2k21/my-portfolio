@@ -30,13 +30,26 @@ subtitle: Like Ola keeping a bike inside the vehicle family
 nodes: Vehicle | Bike | fuel
 captions: parent | child | shared method
 pill: ok | inherited
-step: 1. Bike extends Vehicle | The child keeps the parent fuel method
-step: 2. No override yet | The call can still return unknown
+step: 1. Bike extends Vehicle | The child keeps the parent fuel method | focus: 0
+step: 2. No override yet | The call can still return unknown | focus: 1
+step: 3. fuel | This node is fuel. Its role in the picture is shared method. | focus: 2
 :::
 
 Read `class Bike extends Vehicle`: Bike is a child of Vehicle. A method that Vehicle has, Bike keeps, until Bike itself writes a new body under that name. This relationship is called is-a. A bike is a vehicle. If that sentence feels false, do not use `extends`. Do not build a family only to reuse code.
 
 ### 1.1 Child keeps parent behaviour
+
+:::steps
+title: Child keeps parent behaviour
+subtitle: Like a worked trace of Child keeps parent behaviour
+nodes: Vehicle | fuel | "unknown" | Bike
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. Vehicle | has written its own , so a call on a Bike returns . | focus: 0
+step: 2. fuel | Suppose Bike never writes . | focus: 1
+step: 3. "unknown" | Then Bike receives Vehicle's method. | focus: 2
+step: 4. Bike | The parent's behaviour is already there. | focus: 3
+:::
 
 `Vehicle`'s `fuel` method returns `"unknown"`. `Bike` has written its own `fuel`, so a call on a Bike returns `"petrol"`. Suppose Bike never writes `fuel`. Then Bike receives Vehicle's method. `parked.fuel()` prints `"unknown"`. The child is not empty. The parent's behaviour is already there.
 
@@ -81,13 +94,26 @@ subtitle: Like Ola giving a bike a fuel rule different from a car
 nodes: Vehicle | Bike | @Override
 captions: old body | new body | compiler check
 pill: ok | overridden
-step: 1. The signature stays the same | Bike changes the fuel body to petrol
-step: 2. @Override catches a typo | A wrong name fails at compile time
+step: 1. The signature stays the same | Bike changes the fuel body to petrol | focus: 1
+step: 2. @Override catches a typo | A wrong name fails at compile time | focus: 2
+step: 3. Vehicle | This node is Vehicle. Its role in the picture is old body. | focus: 0
 :::
 
 A child can give the same method a new meaning. The name stays, the parameters stay, the body is new. That is overriding. Overloading shares the sound of the name. The work is different. Keep both in mind together, and do not mix them.
 
 ### 2.1 Same method new body
+
+:::steps
+title: Same method new body
+subtitle: Like a worked trace of Same method new body
+nodes: Vehicle.fuel() | String | Bike.fuel() | "unknown"
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. Vehicle.fuel() | The signature of is: no parameters, return type . | focus: 0
+step: 2. String | The signature of is the same. | focus: 1
+step: 3. Bike.fuel() | Because the signature is the same, Bike did not add a new method. | focus: 2
+step: 4. "unknown" | It replaced the body of the parent method, for calls that land on a Bike. | focus: 3
+:::
 
 The signature of `Vehicle.fuel()` is: no parameters, return type `String`. The signature of `Bike.fuel()` is the same. The body is different. Vehicle returns `"unknown"`. Bike returns `"petrol"`. Because the signature is the same, Bike did not add a new method. It replaced the body of the parent method, for calls that land on a Bike.
 
@@ -119,13 +145,26 @@ subtitle: Like Ola treating a cab or a bike as one Vehicle
 nodes: Vehicle | Bike | Car
 captions: parent | child | child
 pill: ok | dispatched
-step: 1. The type is Vehicle | The caller only needs a ride
-step: 2. The real object is a Bike | The bike fuel method runs
+step: 1. The type is Vehicle | The caller only needs a ride | focus: 0
+step: 2. The real object is a Bike | The bike fuel method runs | focus: 1
+step: 3. Car | This node is Car. Its role in the picture is child. | focus: 2
 :::
 
 The plain meaning of polymorphism here is this: one reference type, many object shapes. The variable is `Vehicle`. The object can be a `Bike`, and later some other child. The call `fuel()` stays written the same way. The body changes according to the object.
 
 ### 3.1 Parent reference
+
+:::steps
+title: Parent reference
+subtitle: Like a worked trace of Parent reference
+nodes: Vehicle parked = new Bike(); | parked | Vehicle | fuel()
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. Vehicle parked = new Bike(); | puts two types on one line. | focus: 0
+step: 2. parked | The left side is the reference type. | focus: 1
+step: 3. Vehicle | That is the compile-time contract. | focus: 2
+step: 4. fuel() | On you can write only the methods that has. | focus: 3
+:::
 
 `Vehicle parked = new Bike();` puts two types on one line. The left side is the reference type. That is the compile-time contract. On `parked` you can write only the methods that `Vehicle` has. `fuel()` is on Vehicle, so the call compiles. Suppose Bike has another method, `ringBell()`, which is not on Vehicle. `parked.ringBell()` will not compile. The reference type gives permission. Even if the object has an extra method, that method is not visible through the parent variable.
 
@@ -167,6 +206,18 @@ true
 `petrol` is the body of the override. `true` is the class of the object. `unknown` does not appear in this run, because Java did not choose Vehicle's body. That choice is the topic of the next subsection.
 
 ### 3.2 The real method that runs
+
+:::steps
+title: The real method that runs
+subtitle: Like a worked trace of The real method that runs
+nodes: parked.fuel() | fuel() | Bike | "petrol"
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. parked.fuel() | Dynamic dispatch has a simple meaning. | focus: 0
+step: 2. fuel() | From the variable's type, Java accepts that is allowed. | focus: 1
+step: 3. Bike | When it chooses the body, it does not look at the variable. | focus: 2
+step: 4. "petrol" | It looks at the object the reference points to. | focus: 3
+:::
 
 Dynamic dispatch has a simple meaning. The call `parked.fuel()` arrives. From the variable's type, Java accepts that `fuel()` is allowed. When it chooses the body, it does not look at the variable. It looks at the object the reference points to. The object is a `Bike`. Bike has overridden `fuel()`. Bike's body runs. The result is `"petrol"`.
 

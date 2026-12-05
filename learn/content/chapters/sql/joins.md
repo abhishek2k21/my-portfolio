@@ -28,12 +28,24 @@ subtitle: Jaise Swiggy sirf match hone wale order rakhe
 nodes: Asha | Rahul | order 12
 captions: two rows | drop | drop
 pill: ok | inner
-step: 1. Asha | Order 10 aur 11 usi id 1 se hain
-step: 2. Rahul aur Neha | Koi order nahi, row girti hai
-step: 3. Idli | uid 4 kisi user se nahi milta
+step: 1. Asha | Order 10 aur 11 usi id 1 se hain | focus: 0
+step: 2. Rahul aur Neha | Koi order nahi, row girti hai | focus: 1
+step: 3. Idli | uid 4 kisi user se nahi milta | focus: 2
 :::
 
 ### 1.1 The match, row by row
+
+:::steps
+title: The match, row by row
+subtitle: Jaise The match, row by row ko chhote example se trace karo
+nodes: INNER JOIN | ON u.id = o.uid | uid | ord
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. INNER JOIN | Inner ka matlab hai dono taraf maujood hon. | focus: 0
+step: 2. ON u.id = o.uid | ka matlab hai user ki id order ke ke barabar ho. | focus: 1
+step: 3. uid | Barabar nahi, to row result mein nahi. | focus: 2
+step: 4. ord | Lesson users: id 1 Asha, id 2 Rahul, id 3 Neha. | focus: 3
+:::
 
 `INNER JOIN` sirf match rakhta hai. Inner ka matlab hai dono taraf maujood hon. `ON u.id = o.uid` ka matlab hai user ki id order ke `uid` ke barabar ho. Barabar nahi, to row result mein nahi.
 
@@ -92,12 +104,24 @@ subtitle: Jaise Zomato user ko NULL order ke saath bhi rakhe
 nodes: LEFT | NULL pad | WHERE cut
 captions: all users | Rahul Neha | trap
 pill: bad | WHERE trap
-step: 1. LEFT | Rahul aur Neha NULL id ke saath rehte hain
-step: 2. WHERE | o.id IS NOT NULL un pads ko kaat deta hai
-step: 3. ON | Item ka test ON mein ho to user reh sakta hai
+step: 1. LEFT | Rahul aur Neha NULL id ke saath rehte hain | focus: 0
+step: 2. WHERE | o.id IS NOT NULL un pads ko kaat deta hai | focus: 1
+step: 3. ON | Item ka test ON mein ho to user reh sakta hai | focus: 2
 :::
 
 ### 2.1 Left keeps every user
+
+:::steps
+title: Left keeps every user
+subtitle: Jaise Left keeps every user ko chhote example se trace karo
+nodes: LEFT JOIN | FROM usr u LEFT JOIN ord o | usr | ORDER BY u.name, o.id
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. LEFT JOIN | left table ki har row rakhta hai. | focus: 0
+step: 2. FROM usr u LEFT JOIN ord o | Left table woh hai jo se pehle likhi ho. | focus: 1
+step: 3. usr | Jis user ka order nahi, uske order columns NULL ho jaate hain. | focus: 2
+step: 4. ORDER BY u.name, o.id | Is NULL ko pad kehte hain. | focus: 3
+:::
 
 `LEFT JOIN` left table ki har row rakhta hai. Left table woh hai jo `LEFT JOIN` se pehle likhi ho. `FROM usr u LEFT JOIN ord o` mein left `usr` hai. Jis user ka order nahi, uske order columns NULL ho jaate hain. Is NULL ko pad kehte hain. Pad ka matlab hai "match nahi mila, phir bhi left row rehni chahiye".
 
@@ -187,12 +211,24 @@ subtitle: Jaise Uber dono taraf ke bache hue rows rakhe
 nodes: RIGHT | FULL | NULL name
 captions: users | both | sort first
 pill: warn | NULL first
-step: 1. RIGHT | Is sample mein left jaisa result hai
-step: 2. FULL | Order 12 NULL naam ke saath rehta hai
-step: 3. Sort | SQLite NULL naam ko pehle rakhta hai
+step: 1. RIGHT | Is sample mein left jaisa result hai | focus: 0
+step: 2. FULL | Order 12 NULL naam ke saath rehta hai | focus: 1
+step: 3. Sort | SQLite NULL naam ko pehle rakhta hai | focus: 2
 :::
 
 ### 3.1 RIGHT JOIN is the mirror
+
+:::steps
+title: RIGHT JOIN is the mirror
+subtitle: Jaise RIGHT JOIN is the mirror ko chhote example se trace karo
+nodes: RIGHT JOIN | FROM ord o RIGHT JOIN usr u | usr | LEFT JOIN
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. RIGHT JOIN | right table ki har row rakhta hai. | focus: 0
+step: 2. FROM ord o RIGHT JOIN usr u | Right table hai, kyunki woh ke baad hai. | focus: 1
+step: 3. usr | Unmatched order girta hai. | focus: 2
+step: 4. LEFT JOIN | Is sample mein result left join jaisa hai: Asha 10, Asha 11, Neha NULL, Rahul NULL. | focus: 3
+:::
 
 `RIGHT JOIN` right table ki har row rakhta hai. Script mein `FROM ord o RIGHT JOIN usr u` hai. Right table `usr` hai, kyunki woh `RIGHT JOIN` ke baad hai. Saare users rehte hain. Unmatched order girta hai. Is sample mein result left join jaisa hai: Asha 10, Asha 11, Neha NULL, Rahul NULL.
 
@@ -267,12 +303,24 @@ subtitle: Jaise LinkedIn boss ka naam usi table se padhe
 nodes: self | cross | comma
 captions: boss | 9 pairs | old risk
 pill: warn | comma
-step: 1. Self | Asha ka boss NULL hai, Rahul ka boss Asha hai
-step: 2. CROSS | 3 guna 3, bina match ke 9 hai
-step: 3. Comma | Bina WHERE ke wahi 9, match ke saath inner
+step: 1. Self | Asha ka boss NULL hai, Rahul ka boss Asha hai | focus: 0
+step: 2. CROSS | 3 guna 3, bina match ke 9 hai | focus: 1
+step: 3. Comma | Bina WHERE ke wahi 9, match ke saath inner | focus: 2
 :::
 
 ### 4.1 A table joined to itself
+
+:::steps
+title: A table joined to itself
+subtitle: Jaise A table joined to itself ko chhote example se trace karo
+nodes: emp e | emp b | ON e.boss_id = b.id | LEFT JOIN
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. emp e | Self join ka matlab hai ek hi table ko ek query mein do baar use karna. | focus: 0
+step: 2. emp b | Do aliases chahiye, warna dono roles ka naam ek ho jaata hai. | focus: 1
+step: 3. ON e.boss_id = b.id | employee ki boss id ko boss ki id se milata hai. | focus: 2
+step: 4. LEFT JOIN | Lesson rows: Asha id 1, boss id NULL. | focus: 3
+:::
 
 Self join ka matlab hai ek hi table ko ek query mein do baar use karna. Do aliases chahiye, warna dono roles ka naam ek ho jaata hai. `emp e` employee hai. `emp b` boss hai. `ON e.boss_id = b.id` employee ki boss id ko boss ki id se milata hai.
 
@@ -340,12 +388,25 @@ subtitle: Jaise Myntra ek sku ko teen sizes se guna kare
 nodes: id 1 | id 2 | count 3
 captions: three children | no match | not 1
 pill: warn | fan-out
-step: 1. Inner | id 2 gayab hai, koi child nahi
-step: 2. COUNT star | Teen child rows, parent ek nahi
-step: 3. LEFT count | Pad 1 dikhata hai, COUNT child id 0 dikhata hai
+step: 1. Inner | id 2 gayab hai, koi child nahi | focus: 1
+step: 2. COUNT star | Teen child rows, parent ek nahi | focus: 1
+step: 3. LEFT count | Pad 1 dikhata hai, COUNT child id 0 dikhata hai | focus: 2
+step: 4. id 1 | Yeh node id 1 hai. Picture mein iska kaam three children hai. | focus: 0
 :::
 
 ### 5.1 The inner count is 3
+
+:::steps
+title: The inner count is 3
+subtitle: Jaise The inner count is 3 ko chhote example se trace karo
+nodes: a | b | aid | JOIN
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. a | Table mein id 1 aur id 2 hain. | focus: 0
+step: 2. b | Table mein teen rows hain, teeno ka 1 hai. | focus: 1
+step: 3. aid | Id 1 teen baar match hota hai. | focus: 2
+step: 4. JOIN | Id 2 zero baar match hota hai, isliye inner use gira deta hai. | focus: 3
+:::
 
 Table `a` mein id 1 aur id 2 hain. Table `b` mein teen rows hain, teeno ka `aid` 1 hai. Id 2 ka koi child nahi.
 
@@ -369,6 +430,18 @@ id|n
 ```
 
 ### 5.2 COUNT star on a left join counts the pad
+
+:::steps
+title: COUNT star on a left join counts the pad
+subtitle: Jaise COUNT star on a left join counts the pad ko chhote example se trace karo
+nodes: LEFT JOIN | COUNT(*) | star_n | COUNT(b.id)
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. LEFT JOIN | id 2 ko pad ke saath wapas laata hai. | focus: 0
+step: 2. COUNT(*) | us pad ko ek row maanta hai, isliye id 2 ka 1 hai. | focus: 1
+step: 3. star_n | Yeh teen children nahi hai, aur zero children bhi nahi hai. | focus: 2
+step: 4. COUNT(b.id) | NULL id ko chhodta hai, isliye id 2 ka 0 hai. | focus: 3
+:::
 
 `LEFT JOIN` id 2 ko pad ke saath wapas laata hai. `COUNT(*)` us pad ko ek row maanta hai, isliye id 2 ka `star_n` 1 hai. Yeh teen children nahi hai, aur zero children bhi nahi hai. Yeh pad hai. `COUNT(b.id)` NULL id ko chhodta hai, isliye id 2 ka `child_n` 0 hai. Id 1 ke teen real child ids hain, isliye dono counts 3 hain.
 

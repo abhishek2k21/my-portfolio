@@ -30,11 +30,25 @@ subtitle: Jaise Flipkart orders ko com.flipkart.orders mein rakhe
 nodes: com.flipkart | orders | OrderId
 captions: company root | package | class file
 pill: ok | named
-step: 1. package line folder hai | com.flipkart.orders ka matlab orders folder hai
-step: 2. Class file us folder mein | OrderId.java wahi pe rehti hai
+step: 1. package line folder hai | com.flipkart.orders ka matlab orders folder hai | focus: 1
+step: 2. Class file us folder mein | OrderId.java wahi pe rehti hai | focus: 1
+step: 3. com.flipkart | Yeh node com.flipkart hai. Picture mein iska kaam company root hai. | focus: 0
+step: 4. OrderId | Yeh node OrderId hai. Picture mein iska kaam class file hai. | focus: 2
 :::
 
 ### 1.1 Why packages
+
+:::steps
+title: Why packages
+subtitle: Jaise Why packages ko chhote example se trace karo
+nodes: AccessDemo | List | java.util.List | shop.orders
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. AccessDemo | Bina package ke saari classes ek hi unnamed default package mein padti hain. | focus: 0
+step: 2. List | Chhoti file, jaise , seekhne ke liye wahan reh sakti hai. | focus: 1
+step: 3. java.util.List | Asli shop ke code mein yeh jaldi toot jaata hai. | focus: 2
+step: 4. shop.orders | Do libraries dono naam ki class laa sakti hain. | focus: 3
+:::
 
 Bina package ke saari classes ek hi unnamed default package mein padti hain. Chhoti file, jaise `AccessDemo`, seekhne ke liye wahan reh sakti hai. Asli shop ke code mein yeh jaldi toot jaata hai. Do libraries dono `List` naam ki class laa sakti hain. Package unke poore naam alag kar deta hai. `java.util.List` aur kisi aur parivar ka `List` ek saath reh sakte hain.
 
@@ -90,11 +104,24 @@ subtitle: Jaise Flipkart String bina import ke java.lang se le
 nodes: java.lang | java.util | java.io
 captions: automatic | needs import | streams
 pill: ok | found
-step: 1. String apne aap milta hai | java.lang har file mein maan liya jaata hai
-step: 2. ArrayList import maange | java.util chup chap nahi aata
+step: 1. String apne aap milta hai | java.lang har file mein maan liya jaata hai | focus: 0
+step: 2. ArrayList import maange | java.util chup chap nahi aata | focus: 1
+step: 3. java.io | Yeh node java.io hai. Picture mein iska kaam streams hai. | focus: 2
 :::
 
 ### 2.1 java.lang
+
+:::steps
+title: java.lang
+subtitle: Jaise java.lang ko chhote example se trace karo
+nodes: java.lang | String | System | Integer
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. java.lang | Java ki buniyaadi library hai. | focus: 0
+step: 2. String | , , , , , aur exceptions ka bada hissa yahin rehta hai. | focus: 1
+step: 3. System | Compiler is package ko aapke har file mein khud import maan leta hai. | focus: 2
+step: 4. Integer | bhi isi package se aata hai. | focus: 3
+:::
 
 `java.lang` Java ki buniyaadi library hai. `String`, `System`, `Integer`, `Math`, `Object`, aur exceptions ka bada hissa yahin rehta hai. Compiler is package ko aapke har file mein khud import maan leta hai. Isliye `OrderId` mein `import java.lang.String` nahi likha. `System.out.println` bhi isi package se aata hai.
 
@@ -128,11 +155,24 @@ subtitle: Jaise Flipkart orders aur payments ko alag package de
 nodes: shop.orders | import | shop.payments
 captions: order types | short name | payment types
 pill: ok | linked
-step: 1. Kaam se naam rakho | Order id aur fee alag folders mein hain
-step: 2. Doosre package ko import | Same package bina import dikhta hai
+step: 1. Kaam se naam rakho | Order id aur fee alag folders mein hain | focus: 0
+step: 2. Doosre package ko import | Same package bina import dikhta hai | focus: 1
+step: 3. shop.payments | Yeh node shop.payments hai. Picture mein iska kaam payment types hai. | focus: 2
 :::
 
 ### 3.1 A name like shop.orders
+
+:::steps
+title: A name like shop.orders
+subtitle: Jaise A name like shop.orders ko chhote example se trace karo
+nodes: shop.orders | shop.payments | Payment | Upi
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. shop.orders | Apna package ka naam kaam se rakho, company ke slogan se nahi. | focus: 0
+step: 2. shop.payments | orders ka code hai: id, status, list of items. | focus: 1
+step: 3. Payment | UPI aur Card ka code hai: charge, fee, receipt. | focus: 2
+step: 4. Upi | ko payments ke private fee formula ki zaroorat nahi honi chahiye. | focus: 3
+:::
 
 Apna package ka naam kaam se rakho, company ke slogan se nahi. `shop.orders` orders ka code hai: id, status, list of items. `shop.payments` UPI aur Card ka code hai: charge, fee, receipt. `shop.orders` ko payments ke private fee formula ki zaroorat nahi honi chahiye. Use `Payment` jaisa public type chahiye. Andar ka `Upi` class usi payments package mein reh sakta hai.
 
@@ -168,11 +208,25 @@ subtitle: Jaise Flipkart private fee ko package ke bahar roke
 nodes: private | default | protected | public
 captions: class | package | subclass | everywhere
 pill: ok | guarded
-step: 1. private sirf class mein | secret.code bahar nahi dikhta
-step: 2. public contract bahar | OrderId doosre package tak ja sakti hai
+step: 1. private sirf class mein | secret.code bahar nahi dikhta | focus: 0
+step: 2. public contract bahar | OrderId doosre package tak ja sakti hai | focus: 3
+step: 3. default | Yeh node default hai. Picture mein iska kaam package hai. | focus: 1
+step: 4. protected | Yeh node protected hai. Picture mein iska kaam subclass hai. | focus: 2
 :::
 
 ### 4.1 private
+
+:::steps
+title: private
+subtitle: Jaise private ko chhote example se trace karo
+nodes: private | Secret.code | main | open
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. private | sabse chhota darwaza hai. | focus: 0
+step: 2. Secret.code | Member sirf usi class ke andar dikhta hai. | focus: 1
+step: 3. main | Doosri class same package mein ho tab bhi field nahi dikhti. | focus: 2
+step: 4. open | usi class ke andar hai, isliye code ko padh sakta hai aur use return kar sakta hai. | focus: 3
+:::
 
 `private` sabse chhota darwaza hai. Member sirf usi class ke andar dikhta hai. Doosri class same package mein ho tab bhi `private` field nahi dikhti. `Secret.code` isi liye `main` se chhupa hai. `open` usi class ke andar hai, isliye `open` code ko padh sakta hai aur use return kar sakta hai.
 
@@ -209,6 +263,18 @@ Local variable `code` jaisa access modifier nahi leta. Modifier fields, methods,
 Private ko encapsulation ka taala samjho, jo pichhle chapter ka `pin` tha. Yahan wahi taala `code` pe hai. Package badalne se private khulta nahi. Private package se chhota hai.
 
 ### 4.2 default protected public
+
+:::steps
+title: default protected public
+subtitle: Jaise default protected public ko chhote example se trace karo
+nodes: shop.orders | protected | Gift | Box
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. shop.orders | Modifier na likho to default access hota hai. | focus: 0
+step: 2. protected | Ise package-private bhi kehte hain. | focus: 1
+step: 3. Gift | Same package ki class dekh sakti hai. | focus: 2
+step: 4. Box | Doosre package ki class nahi dekh sakti, chahe woh subclass ho. | focus: 3
+:::
 
 Modifier na likho to default access hota hai. Ise package-private bhi kehte hain. Same package ki class dekh sakti hai. Doosre package ki class nahi dekh sakti, chahe woh subclass ho. Helper method jo sirf `shop.orders` ke andar chahiye, use bina keyword ke chhod sakte ho. Bahar ki team use call nahi kar payegi.
 

@@ -28,12 +28,26 @@ subtitle: Like Zomato asking for both Delhi and veg to be true
 nodes: 4 rows | AND | id 1
 captions: start | both true | kept
 pill: ok | one row
-step: 1. City | Delhi is true on id 1 and id 2
-step: 2. Veg | Only id 1 is also veg 1
-step: 3. Result | Spice drops out
+step: 1. City | Delhi is true on id 1 and id 2 | focus: 2
+step: 2. Veg | Only id 1 is also veg 1 | focus: 2
+step: 3. Result | Spice drops out | focus: 2
+step: 4. 4 rows | This node is 4 rows. Its role in the picture is start. | focus: 0
+step: 5. AND | This node is AND. Its role in the picture is both true. | focus: 1
 :::
 
 ### 1.1 Operators
+
+:::steps
+title: Operators
+subtitle: Like a worked trace of Operators
+nodes: = | <> | != | <
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. = | Order on text is alphabetical, so do not store numbers as text or can look larger than . | focus: 0
+step: 2. <> | False and unknown both fall away. | focus: 1
+step: 3. != | The sample table holds Anand in Delhi with rating 5 and veg 1, Spice in Delhi with rating 3 and veg 0, Coast in Pune with rating NULL and veg 1, and Anand in Pune with rating 4 and veg 1. | focus: 2
+step: 4. < | Spice is in Delhi but veg is 0. | focus: 3
+:::
 
 `=` means equal. `<>` and `!=` both mean not equal. `<`, `>`, `<=`, and `>=` are order. Order on text is alphabetical, so do not store numbers as text or `'9'` can look larger than `'10'`. `WHERE` keeps only true rows. False and unknown both fall away.
 
@@ -119,12 +133,25 @@ subtitle: Like Swiggy refusing to treat an unknown rating as true
 nodes: true | unknown | false
 captions: keep | drop | drop
 pill: warn | 3 values
-step: 1. AND | Both must be true. Unknown drops the line
-step: 2. OR | One true is enough. Unknown depends on the other side
-step: 3. NOT | NOT unknown is still unknown
+step: 1. AND | Both must be true. Unknown drops the line | focus: 0
+step: 2. OR | One true is enough. Unknown depends on the other side | focus: 0
+step: 3. NOT | NOT unknown is still unknown | focus: 1
+step: 4. false | This node is false. Its role in the picture is drop. | focus: 2
 :::
 
 ### 2.1 Precedence
+
+:::steps
+title: Precedence
+subtitle: Like a worked trace of Precedence
+nodes: AND | OR | means | NOT
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. AND | binds before , the way multiplication binds before addition. | focus: 0
+step: 2. OR | Without brackets, the reading in your head is often the other one. | focus: 1
+step: 3. means | keeps rows where veg is not 1. | focus: 2
+step: 4. NOT | In this sample that is only id 2. | focus: 3
+:::
 
 `AND` binds before `OR`, the way multiplication binds before addition. `city = 'Delhi' OR city = 'Pune' AND veg = 1` means `city = 'Delhi' OR (city = 'Pune' AND veg = 1)`. Without brackets, the reading in your head is often the other one. Write brackets. `NOT` binds first. `NOT veg = 1` keeps rows where veg is not 1. In this sample that is only id 2.
 
@@ -179,12 +206,25 @@ subtitle: Like Myntra keeping a range, a list, a prefix, and unknown apart
 nodes: IN | BETWEEN | LIKE | IS NULL
 captions: list | range | pattern | unknown
 pill: ok | named tests
-step: 1. IN and BETWEEN | A list and a closed range. NULL is outside both
-step: 2. LIKE | A% is a prefix. %a% matches in the middle
-step: 3. IS NULL | Only unknown, not an equality test
+step: 1. IN and BETWEEN | A list and a closed range. NULL is outside both | focus: 1
+step: 2. LIKE | A% is a prefix. %a% matches in the middle | focus: 2
+step: 3. IS NULL | Only unknown, not an equality test | focus: 3
+step: 4. IN | This node is IN. Its role in the picture is list. | focus: 0
 :::
 
 ### 3.1 Lists and ranges
+
+:::steps
+title: Lists and ranges
+subtitle: Like a worked trace of Lists and ranges
+nodes: city IN ('Delhi','Pune') | IN | NOT IN | rating BETWEEN 4 AND 5
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. city IN ('Delhi','Pune') | means either of those two. | focus: 0
+step: 2. IN | An empty list is an error on some engines and a surprise on others. | focus: 1
+step: 3. NOT IN | can empty a whole query because of NULL. | focus: 2
+step: 4. rating BETWEEN 4 AND 5 | That trap is in the subquery chapter. | focus: 3
+:::
 
 `city IN ('Delhi','Pune')` means either of those two. An empty `IN` list is an error on some engines and a surprise on others. `NOT IN` can empty a whole query because of NULL. That trap is in the subquery chapter. The list here has no NULL. `rating BETWEEN 4 AND 5` means `rating >= 4 AND rating <= 5`. The range is closed: 4 and 5 are both inside. A NULL rating does not fall inside BETWEEN. Coast is out for that reason. Spice's 3 is out too.
 
@@ -255,12 +295,24 @@ subtitle: Like Uber sorting first and then cutting to two rows
 nodes: DISTINCT | ORDER | LIMIT
 captions: unique | sequence | cut
 pill: ok | top 2
-step: 1. DISTINCT | Anand once
-step: 2. NULLS LAST | The unknown city goes to the end
-step: 3. LIMIT 2 | Only the first two sorted rows
+step: 1. DISTINCT | Anand once | focus: 0
+step: 2. NULLS LAST | The unknown city goes to the end | focus: 1
+step: 3. LIMIT 2 | Only the first two sorted rows | focus: 2
 :::
 
 ### 4.1 Unique names and NULL order
+
+:::steps
+title: Unique names and NULL order
+subtitle: Like a worked trace of Unique names and NULL order
+nodes: DISTINCT name | ORDER BY name | DISTINCT | SELECT DISTINCT city, name
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. DISTINCT name | collapses two Anand rows into one. | focus: 0
+step: 2. ORDER BY name | Without an order, distinct does not promise an order. | focus: 1
+step: 3. DISTINCT | returns Anand, Coast, Spice. | focus: 2
+step: 4. SELECT DISTINCT city, name | applies to the whole selected row. | focus: 3
+:::
 
 `DISTINCT name` collapses two Anand rows into one. Without an order, distinct does not promise an order. `ORDER BY name` returns Anand, Coast, Spice. `DISTINCT` applies to the whole selected row. `SELECT DISTINCT city, name` keeps two Anand rows apart when the city differs. If you only want a unique name, select only the name, or use `GROUP BY` when you also want a count.
 
@@ -337,18 +389,44 @@ subtitle: Like Flipkart running WHERE before SELECT
 nodes: FROM | WHERE | SELECT | ORDER | LIMIT
 captions: rows | keep | headings | sort | cut
 pill: ok | logical
-step: 1. FROM and WHERE | Rows are chosen. The alias does not exist yet
-step: 2. SELECT | Headings and expressions
-step: 3. ORDER BY then LIMIT | The cut is last
+step: 1. FROM and WHERE | Rows are chosen. The alias does not exist yet | focus: 1
+step: 2. SELECT | Headings and expressions | focus: 2
+step: 3. ORDER BY then LIMIT | The cut is last | focus: 4
+step: 4. FROM | This node is FROM. Its role in the picture is rows. | focus: 0
+step: 5. ORDER | This node is ORDER. Its role in the picture is sort. | focus: 3
 :::
 
 ### 5.1 The sequence
+
+:::steps
+title: The sequence
+subtitle: Like a worked trace of The sequence
+nodes: FROM | WHERE | GROUP BY | HAVING
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. FROM | The logical order is , , , , , , , . | focus: 0
+step: 2. WHERE | This chapter has no group, but the order is the same. | focus: 1
+step: 3. GROUP BY | You write the query starting at . | focus: 2
+step: 4. HAVING | That is why a alias is often invisible in . | focus: 3
+:::
 
 The logical order is `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `DISTINCT`, `ORDER BY`, `LIMIT`. This chapter has no group, but the order is the same. You write the query starting at `SELECT`. The engine starts at `FROM`. That is why a `SELECT` alias is often invisible in `WHERE`. `ORDER BY` can see the alias, because it comes after `SELECT`. SQLite accepts an alias in `ORDER BY`. `WHERE rupees > 3` can fail when `rupees` is only an `AS` name. Write the real column name in `WHERE`.
 
 `DISTINCT` happens before `ORDER BY`. You build the unique rows, then you sort them. `LIMIT` cuts last. Sort first, then cut. If you think of it backwards you get "any two", not "the highest two".
 
 ### 5.2 What the optimizer may change
+
+:::steps
+title: What the optimizer may change
+subtitle: Like a worked trace of What the optimizer may change
+nodes: WHERE | LIMIT | EXPLAIN | = NULL
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. WHERE | Logical order is what the result means. | focus: 0
+step: 2. LIMIT | The engine may use an index and do less work inside, as long as the result stays the same. | focus: 1
+step: 3. EXPLAIN | You understand as happening before . | focus: 2
+step: 4. = NULL | The planner may search instead of scan. | focus: 3
+:::
 
 Logical order is what the result means. The engine may use an index and do less work inside, as long as the result stays the same. You understand `WHERE` as happening before `LIMIT`. The planner may search instead of scan. The meaning does not change. The plan does. `EXPLAIN` shows that plan. It is the tool of the indexes chapter and the query optimization chapter.
 

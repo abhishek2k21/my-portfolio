@@ -28,12 +28,24 @@ subtitle: Jaise IRCTC board pe station ka pehla letter khole
 nodes: Board | Letter | Row
 captions: sorted | jump | seat
 pill: ok | search
-step: 1. Board | Shehar letter se lage hain, ghar ghar nahi
-step: 2. Letter | A se shuru naam ek saath hain
-step: 3. Row | Pointer seedha us row pe jaata hai
+step: 1. Board | Shehar letter se lage hain, ghar ghar nahi | focus: 0
+step: 2. Letter | A se shuru naam ek saath hain | focus: 1
+step: 3. Row | Pointer seedha us row pe jaata hai | focus: 2
 :::
 
 ### 1.1 The board, not a theorem
+
+:::steps
+title: The board, not a theorem
+subtitle: Jaise The board, not a theorem ko chhote example se trace karo
+nodes: SEARCH | SCAN | EXPLAIN | The
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. SEARCH | B-tree (balanced tree) ka naam darawna lagta hai. | focus: 0
+step: 2. SCAN | Is chapter mein iska matlab ek hi hai. | focus: 1
+step: 3. EXPLAIN | Bada board sorted keys rakhta hai. | focus: 2
+step: 4. The | Har key agle chhote board ki taraf point karti hai, ya seedha table ki row ki taraf. | focus: 3
+:::
 
 B-tree (balanced tree) ka naam darawna lagta hai. Is chapter mein iska matlab ek hi hai. Bada board sorted keys rakhta hai. Har key agle chhote board ki taraf point karti hai, ya seedha table ki row ki taraf. Aap beech ke hisse pe kudte ho. Aap pehli row se aakhri row tak nahi chalte. Engine isi idea ko pages mein rakhti hai. Page ka matlab yahan disk ka ek tukda hai, theorem ka page nahi. Yeh proof nahi hai. Yeh rasta hai.
 
@@ -59,12 +71,15 @@ subtitle: Jaise Flipkart pehle city khole, phir score
 nodes: city | score | row
 captions: left | inside | found
 pill: ok | prefix
-step: 1. City akeli | Delhi ki saari rows ek saath hain
-step: 2. City aur score | Delhi ke andar 90 milta hai
-step: 3. Score akela | Left column nahi, isliye scan
+step: 1. City akeli | Delhi ki saari rows ek saath hain | focus: 0
+step: 2. City aur score | Delhi ke andar 90 milta hai | focus: 1
+step: 3. Score akela | Left column nahi, isliye scan | focus: 2
 :::
 
 ### 2.1 What the left column can open
+
+![Left column index se kai round trips kam](../../../assets/linkedin/n-plus-one-indexing.png)
+
 
 Composite index ka matlab hai ek se zyada columns ek saath, ek order mein. `CREATE INDEX idx_city_score ON t(city, score)` pehle city se sort karta hai, aur ek city ke andar score se. Leftmost prefix ka matlab hai left se jitna hissa lagatar use ho sake. City akeli left hissa hai. City ke saath score bhi poora prefix hai. Score akela left hissa nahi hai, kyunki score board ka pehla column nahi hai.
 
@@ -151,12 +166,24 @@ subtitle: Jaise Myntra prefix ko index de, aur beech ka pattern na de
 nodes: A% | %ha | UPPER
 captions: range | no start | function
 pill: warn | scan
-step: 1. Prefix | Case-sensitive A% range hai, search hota hai
-step: 2. Leading % | Shuruaat chhupi hai, scan hota hai
-step: 3. UPPER | Stored key function nahi hai, scan hota hai
+step: 1. Prefix | Case-sensitive A% range hai, search hota hai | focus: 0
+step: 2. Leading % | Shuruaat chhupi hai, scan hota hai | focus: 1
+step: 3. UPPER | Stored key function nahi hai, scan hota hai | focus: 2
 :::
 
 ### 3.1 A function and a leading wildcard
+
+:::steps
+title: A function and a leading wildcard
+subtitle: Jaise A function and a leading wildcard ko chhote example se trace karo
+nodes: UPPER(name) = 'ASHA' | Asha | SCAN t | WHERE name = 'Asha'
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. UPPER(name) = 'ASHA' | Index sorted stored value pe chalta hai. | focus: 0
+step: 2. Asha | column ko pehle badal kar compare karta hai. | focus: 1
+step: 3. SCAN t | Planner us board se jump nahi kar sakta. | focus: 2
+step: 4. WHERE name = 'Asha' | Yahi wajah kisi bhi function ki hai jo column ko pehle badal de. | focus: 3
+:::
 
 Index sorted stored value pe chalta hai. `UPPER(name) = 'ASHA'` column ko pehle badal kar compare karta hai. Board pe `Asha` pada hai, `ASHA` nahi. Planner us board se jump nahi kar sakta. Plan `SCAN t` hai. Yahi wajah kisi bhi function ki hai jo column ko pehle badal de. `WHERE name = 'Asha'` alag baat hoti, kyunki woh stored value hai. Is script mein woh query nahi hai. `UPPER` wali hai, aur woh scan hai.
 
@@ -213,12 +240,24 @@ subtitle: Jaise PhonePe jab lagbhag har row same ho to board bekaar lage
 nodes: many hits | planner | scan or search
 captions: wide | choice | plan
 pill: warn | maybe skip
-step: 1. Bahut match | Index padho, phir lagbhag saari rows padho
-step: 2. Planner | Sasti raah scan ho sakti hai
-step: 3. Chhoti table | Hamara EXPLAIN phir bhi SEARCH keh sakta hai
+step: 1. Bahut match | Index padho, phir lagbhag saari rows padho | focus: 0
+step: 2. Planner | Sasti raah scan ho sakti hai | focus: 1
+step: 3. Chhoti table | Hamara EXPLAIN phir bhi SEARCH keh sakta hai | focus: 2
 :::
 
 ### 4.1 Almost every row is a hit
+
+:::steps
+title: Almost every row is a hit
+subtitle: Jaise Almost every row is a hit ko chhote example se trace karo
+nodes: SEARCH | SCAN | EXPLAIN | Almost
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. SEARCH | Selectivity ka matlab hai filter kitni rows chhodta hai. | focus: 0
+step: 2. SCAN | Agar lagbhag har row match karti hai, to index se jump ke baad bhi aapko lagbhag poori table padhni hai. | focus: 1
+step: 3. EXPLAIN | Index ki extra padhai bekaar ho sakti hai. | focus: 2
+step: 4. Almost | Planner tab index ko ignore karke seedha scan chun sakta hai. | focus: 3
+:::
 
 Selectivity ka matlab hai filter kitni rows chhodta hai. Agar lagbhag har row match karti hai, to index se jump ke baad bhi aapko lagbhag poori table padhni hai. Index ki extra padhai bekaar ho sakti hai. Planner tab index ko ignore karke seedha scan chun sakta hai. Yeh "may" hai. Yeh hamesha ka wada nahi hai. Engine, statistics, aur query teeno milkar faisla karte hain.
 
@@ -244,9 +283,9 @@ subtitle: Jaise Amazon ek order pe ek extra query na bheje
 nodes: 1 query | N queries | index seek
 captions: parents | loop | one lookup
 pill: warn | N+1
-step: 1. Parents | Pehli query order ki list laati hai
-step: 2. Loop | Har order pe ek aur query jaati hai
-step: 3. Index | Ek lookup seek ho sakta hai, ginti alag hai
+step: 1. Parents | Pehli query order ki list laati hai | focus: 0
+step: 2. Loop | Har order pe ek aur query jaati hai | focus: 1
+step: 3. Index | Ek lookup seek ho sakta hai, ginti alag hai | focus: 2
 :::
 
 ### 5.1 What the drawing shows
@@ -258,6 +297,18 @@ Neeche wali drawing ek lesson ki drawing hai. Yeh kisi company ka private trace 
 Ek query har parent row pe, yeh N+1 pattern hai. Pehli query parents laati hai. Loop phir har parent ke liye ek aur query chalaata hai. Index us ek lookup mein madad karta hai: seek, scan nahi. Index extra queries ko mitaata nahi. Drawing dono baatein ek saath dikhati hai. Bahut saari queries alag problem hai. Ek lookup ka plan alag problem hai. Dono ko ek mat samajh lena.
 
 ### 5.2 Where the next chapters go
+
+:::steps
+title: Where the next chapters go
+subtitle: Jaise Where the next chapters go ko chhote example se trace karo
+nodes: EXPLAIN QUERY PLAN | % | LIKE 'A%' | SEARCH
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. EXPLAIN QUERY PLAN | batata hai ki ek query search hai ya scan, aur kaun sa index laga. | focus: 0
+step: 2. % | Woh yeh nahi batata ki aapne ek request mein sau queries bhej di hain. | focus: 1
+step: 3. LIKE 'A%' | Ginti aapke loop mein hai. | focus: 2
+step: 4. SEARCH | Query Optimization (../query-optimization/) plan ko aur dheere query ko padhti hai. | focus: 3
+:::
 
 `EXPLAIN QUERY PLAN` batata hai ki ek query search hai ya scan, aur kaun sa index laga. Woh yeh nahi batata ki aapne ek request mein sau queries bhej di hain. Ginti aapke loop mein hai. [Query Optimization](../query-optimization/) plan ko aur dheere query ko padhti hai. [JDBC](../jdbc/) dikhata hai ki Java se woh queries kaise jaati hain. Index chapter yahin rukta hai: sahi column, left prefix, aur kam queries. Drawing ka 50 wala caption drawing ka apna example hai. Use kisi company ka number mat samajhna.
 

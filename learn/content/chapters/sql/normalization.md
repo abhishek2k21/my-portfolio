@@ -28,12 +28,24 @@ subtitle: Jaise LinkedIn Meera ka phone do signup rows pe likhe
 nodes: two phones | update | delete
 captions: copy | drift | gone
 pill: bad | copied
-step: 1. Update | Ek copy badlo, doosri purani reh jaati hai
-step: 2. Insert | Kabir bina student ke row nahi paata
-step: 3. Delete | Asha ki Java row ke saath phone bhi jaata hai
+step: 1. Update | Ek copy badlo, doosri purani reh jaati hai | focus: 0
+step: 2. Insert | Kabir bina student ke row nahi paata | focus: 1
+step: 3. Delete | Asha ki Java row ke saath phone bhi jaata hai | focus: 2
 :::
 
 ### 1.1 The registration table
+
+:::steps
+title: The registration table
+subtitle: Jaise The registration table ko chhote example se trace karo
+nodes: reg | (student, course) | ORDER BY course, student | 9999
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. reg | Ek student ek course mein ek baar hai. | focus: 0
+step: 2. (student, course) | Columns instructor aur phone bhi usi row pe hain. | focus: 1
+step: 3. ORDER BY course, student | Insert order SQL, SQL, Java hai. | focus: 2
+step: 4. 9999 | Java ko pehle lata hai, kyunki J, S se pehle aata hai, aur SQL ke andar Asha, Rahul se pehle aata hai. | focus: 3
+:::
 
 Table `reg` ki key `(student, course)` hai. Ek student ek course mein ek baar hai. Columns instructor aur phone bhi usi row pe hain. Insert order SQL, SQL, Java hai. `ORDER BY course, student` Java ko pehle lata hai, kyunki J, S se pehle aata hai, aur SQL ke andar Asha, Rahul se pehle aata hai. Output wahi order hai.
 
@@ -103,12 +115,24 @@ subtitle: Jaise Google ek cell ko do students mein na baante
 nodes: Rahul, Neha | two rows | one value
 captions: list | split | atomic
 pill: warn | 1NF
-step: 1. Cell | Rahul, Neha do log hain, ek value nahi
-step: 2. Rows | Har student ki apni row
-step: 3. reg | Upar wali table pehle se 1NF mein hai
+step: 1. Cell | Rahul, Neha do log hain, ek value nahi | focus: 0
+step: 2. Rows | Har student ki apni row | focus: 1
+step: 3. reg | Upar wali table pehle se 1NF mein hai | focus: 2
 :::
 
 ### 2.1 Atomic cells
+
+:::steps
+title: Atomic cells
+subtitle: Jaise Atomic cells ko chhote example se trace karo
+nodes: phone1 | phone2 | Rahul, Neha | 9999
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. phone1 | 1NF ka matlab hai har cell atomic ho, aur repeating group na ho. | focus: 0
+step: 2. phone2 | Atomic ka matlab yahan yeh hai ki cell ek value hai, list nahi. | focus: 1
+step: 3. Rahul, Neha | Sawal "Rahul ki row kahan hai" equality se milna chahiye. | focus: 2
+step: 4. 9999 | Repeating group ka matlab hai ek hi tarah ki kai values ek cell mein, ya , jaise columns. | focus: 3
+:::
 
 1NF ka matlab hai har cell atomic ho, aur repeating group na ho. Atomic ka matlab yahan yeh hai ki cell ek value hai, list nahi. Sawal "Rahul ki row kahan hai" equality se milna chahiye. Repeating group ka matlab hai ek hi tarah ki kai values ek cell mein, ya `phone1`, `phone2` jaise columns. Dono 1NF todte hain.
 
@@ -134,12 +158,24 @@ subtitle: Jaise Netflix host ko title se jaane, viewer se nahi
 nodes: student | course | instructor
 captions: part | part | only course
 pill: warn | 2NF
-step: 1. Whole key | Student aur course milkar row pakadte hain
-step: 2. Part | Course akela instructor bata deta hai
-step: 3. Split | Course alag table, enroll alag table
+step: 1. Whole key | Student aur course milkar row pakadte hain | focus: 1
+step: 2. Part | Course akela instructor bata deta hai | focus: 2
+step: 3. Split | Course alag table, enroll alag table | focus: 2
+step: 4. student | Yeh node student hai. Picture mein iska kaam part hai. | focus: 0
 :::
 
 ### 3.1 Partial dependency
+
+:::steps
+title: Partial dependency
+subtitle: Jaise Partial dependency ko chhote example se trace karo
+nodes: (student, course) | Partial | dependency
+captions: shuru | check | result
+pill: ok | trace
+step: 1. (student, course) | 2NF tab sawal hai jab primary key composite ho, yaani do ya zyada columns. | focus: 0
+step: 2. Partial | Partial dependency ka matlab hai koi non-key column key ke sirf ek hisse pe depend kare, poori key pe nahi. | focus: 1
+step: 3. dependency | Instructor course pe depend karta hai. | focus: 2
+:::
 
 2NF tab sawal hai jab primary key composite ho, yaani do ya zyada columns. Yahan key `(student, course)` hai. Partial dependency ka matlab hai koi non-key column key ke sirf ek hisse pe depend kare, poori key pe nahi. Instructor course pe depend karta hai. Student ka naam jaane bina course SQL ka instructor Meera hai, aur course Java ka instructor Kabir hai. Is lesson mein yahi rule hai.
 
@@ -165,12 +201,25 @@ subtitle: Jaise Zomato phone ko instructor ki ek row pe rakhe
 nodes: key | instructor | phone
 captions: enroll | course | once
 pill: ok | one phone
-step: 1. Transitive | Key instructor batati hai, instructor phone
-step: 2. Split | instructor table phone ek baar rakhti hai
-step: 3. JOIN | Wahi teen facts wapas dikhte hain
+step: 1. Transitive | Key instructor batati hai, instructor phone | focus: 1
+step: 2. Split | instructor table phone ek baar rakhti hai | focus: 1
+step: 3. JOIN | Wahi teen facts wapas dikhte hain | focus: 2
+step: 4. key | Yeh node key hai. Picture mein iska kaam enroll hai. | focus: 0
 :::
 
 ### 4.1 Transitive dependency, then the same three facts
+
+:::steps
+title: Transitive dependency, then the same three facts
+subtitle: Jaise Transitive dependency, then the same three facts ko chhote example se trace karo
+nodes: (student, course) | instructor(name, phone) | course(name, instructor) | enroll(student, course)
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. (student, course) | 3NF ka matlab hai transitive dependency na ho. | focus: 0
+step: 2. instructor(name, phone) | Transitive ka matlab hai A, B ko bataye aur B, C ko bataye, isliye A, C ko bhi bata de, lekin C seedha A pe na ho. | focus: 1
+step: 3. course(name, instructor) | Yahan instructor batata hai, aur instructor phone batata hai. | focus: 2
+step: 4. enroll(student, course) | Phone key pe seedha nahi hai. | focus: 3
+:::
 
 3NF ka matlab hai transitive dependency na ho. Transitive ka matlab hai A, B ko bataye aur B, C ko bataye, isliye A, C ko bhi bata de, lekin C seedha A pe na ho. Yahan `(student, course)` instructor batata hai, aur instructor phone batata hai. Phone key pe seedha nahi hai. Woh instructor pe hai. Meera ka phone do enrollment rows pe isliye do baar pada, kyunki Meera do students ko SQL padhati hai.
 
@@ -232,18 +281,42 @@ subtitle: Jaise Flipkart join dheema ho to total store kare
 nodes: join | summary | refresh
 captions: once | faster read | stale risk
 pill: warn | copy
-step: 1. Careful store | Phone ek instructor row pe hai
-step: 2. Summary | Report total ko table mein rakh sakti hai
-step: 3. View | View stored copy nahi, query hai
+step: 1. Careful store | Phone ek instructor row pe hai | focus: 0
+step: 2. Summary | Report total ko table mein rakh sakti hai | focus: 1
+step: 3. View | View stored copy nahi, query hai | focus: 2
 :::
 
 ### 5.1 Faster reads, stale copies
+
+:::steps
+title: Faster reads, stale copies
+subtitle: Jaise Faster reads, stale copies ko chhote example se trace karo
+nodes: Faster | reads | stale | copies
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Faster | Teen tables careful store hain. | focus: 0
+step: 2. reads | Is chapter ki teen rows pe join dheema nahi hai. | focus: 1
+step: 3. stale | Is script ko slow report mat samajhna. | focus: 2
+step: 4. copies | Jab asli report ka join bahut dheema ho, tab denormalize sochte hain. | focus: 3
+:::
 
 Teen tables careful store hain. Is chapter ki teen rows pe join dheema nahi hai. Is script ko slow report mat samajhna. Jab asli report ka join bahut dheema ho, tab denormalize sochte hain. Denormalize ka matlab hai jaan kar copy rakhna. Summary table course, instructor, phone, aur student count rakh sakti hai. Padhai join chhod kar tez ho sakti hai. Meera ka phone badle aur summary refresh na ho, to copy purani reh jaati hai. Refresh tumhara kaam hai.
 
 Tradeoff seedha hai. Likhai aur sachai careful tables mein hai. Report ki raftaar summary mein hai. Dono ek saath muft nahi milte. Stale copy galat phone dikha sakti hai, jo anomaly wapas laane jaisa hai, bas jaan kar.
 
 ### 5.2 A view is not a stored copy
+
+:::steps
+title: A view is not a stored copy
+subtitle: Jaise A view is not a stored copy ko chhote example se trace karo
+nodes: SELECT | reg | Rahul, Neha | CopyCount.java
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. SELECT | Use padhte hi engine join chalaati hai. | focus: 0
+step: 2. reg | Phone ab bhi ek jagah stored hai. | focus: 1
+step: 3. Rahul, Neha | View denormalized table nahi hai. | focus: 2
+step: 4. CopyCount.java | Summary table stored copy hai. | focus: 3
+:::
 
 View ek bachi hui `SELECT` hai. Use padhte hi engine join chalaati hai. Phone ab bhi ek jagah stored hai. View denormalized table nahi hai. Summary table stored copy hai. Dono ke naam mat badlo. [Views & Stored Procedures](../views-stored-procedures/) view ko kholti hai. Yahan farak yaad rakho: view hamesha taza join hai, summary tab tak purani ho sakti hai jab tak refresh na ho.
 

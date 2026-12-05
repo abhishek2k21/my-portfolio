@@ -32,11 +32,24 @@ subtitle: Like LinkedIn using a lambda in a Java service
 nodes: Lambda | Stream | Optional
 captions: small behaviour | pipeline | missing value
 pill: ok | since Java 8
-step: 1. Pass the behaviour | A lambda is a small function
-step: 2. A missing value | Optional shows a value or an empty box
+step: 1. Pass the behaviour | A lambda is a small function | focus: 0
+step: 2. A missing value | Optional shows a value or an empty box | focus: 2
+step: 3. Stream | This node is Stream. Its role in the picture is pipeline. | focus: 1
 :::
 
 ### 1.1 Lambda, stream, and Optional
+
+:::steps
+title: Lambda, stream, and Optional
+subtitle: Like a worked trace of Lambda, stream, and Optional
+nodes: Optional | () -> 21 | PoolDemo | null
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. Optional | Lambda, stream, and already have their own chapters. | focus: 0
+step: 2. () -> 21 | You do not learn them again here. | focus: 1
+step: 3. PoolDemo | Only place them on the timeline. | focus: 2
+step: 4. null | Before Java 8, passing a small behaviour meant writing a whole anonymous class. | focus: 3
+:::
 
 Lambda, stream, and `Optional` already have their own chapters. You do not learn them again here. Only place them on the timeline. Before Java 8, passing a small behaviour meant writing a whole anonymous class. A lambda turned that behaviour into something like a short function. `() -> 21` in `PoolDemo` is that shape. The detail lives in the chapter about functional interfaces.
 
@@ -83,11 +96,24 @@ subtitle: Like LinkedIn using a record in a Java service
 nodes: Fields | Record | Switch
 captions: id and total | value object | band
 pill: ok | data held
-step: 1. Build the record | The constructor holds the data from the components
-step: 2. Choose with switch | The total maps to one band number
+step: 1. Build the record | The constructor holds the data from the components | focus: 0
+step: 2. Choose with switch | The total maps to one band number | focus: 1
+step: 3. Switch | This node is Switch. Its role in the picture is band. | focus: 2
 :::
 
 ### 2.1 var, text blocks, switch
+
+:::steps
+title: var, text blocks, switch
+subtitle: Like a worked trace of var, text blocks, switch
+nodes: var | var city = "Bengaluru" | String | new ArrayList<String>()
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. var | arrived in Java 10, and people picked it up on the Java 11 LTS. | focus: 0
+step: 2. var city = "Bengaluru" | It is for a local variable. | focus: 1
+step: 3. String | The compiler looks at the right side and works out the type. | focus: 2
+step: 4. new ArrayList<String>() | You cannot later put a number into that same variable. | focus: 3
+:::
 
 `var` arrived in Java 10, and people picked it up on the Java 11 LTS. It is for a local variable. The compiler looks at the right side and works out the type. `var city = "Bengaluru"` is a `String`. You cannot later put a number into that same variable. `var` is not dynamic typing. Java still knows the type at compile time. You simply did not write the name twice on the left.
 
@@ -214,11 +240,24 @@ subtitle: Like LinkedIn using a virtual thread in a Java service
 nodes: Task | Virtual | Carrier
 captions: waiting work | light thread | platform thread
 pill: ok | for waiting work
-step: 1. A light thread | ofVirtual starts one virtual thread
-step: 2. Join waits | main moves on after the worker prints
+step: 1. A light thread | ofVirtual starts one virtual thread | focus: 0
+step: 2. Join waits | main moves on after the worker prints | focus: 1
+step: 3. Carrier | This node is Carrier. Its role in the picture is platform thread. | focus: 2
 :::
 
 ### 3.1 Virtual threads
+
+:::steps
+title: Virtual threads
+subtitle: Like a worked trace of Virtual threads
+nodes: Thread | main | join | virtual
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. Thread | Before Java 21 every was a platform thread, tied to an operating-system thread. | focus: 0
+step: 2. main | Many requests that wait on the network ask for that many OS threads. | focus: 1
+step: 3. join | An OS thread is expensive. | focus: 2
+step: 4. virtual | A virtual thread is a light thread of the JVM. | focus: 3
+:::
 
 Before Java 21 every `Thread` was a platform thread, tied to an operating-system thread. Many requests that wait on the network ask for that many OS threads. An OS thread is expensive. A virtual thread is a light thread of the JVM. Many virtual threads run on top of a few platform threads. When a virtual thread waits on the network, the JVM can take that thread off the carrier and run other work on the same carrier.
 
@@ -251,6 +290,18 @@ Read `Executors.newVirtualThreadPerTaskExecutor()` later. Each task gets a virtu
 A system like LinkedIn could use virtual threads in a Java service when work waits on the network. `VirtualDemo` only prints two words. It is not LinkedIn's private thread pool, and it is not a load test.
 
 ### 3.2 What a beginner should actually use
+
+:::steps
+title: What a beginner should actually use
+subtitle: Like a worked trace of What a beginner should actually use
+nodes: Order | Optional | join | var city = "Bengaluru"
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. Order | It is an LTS, and the programs on this site run on it. | focus: 0
+step: 2. Optional | In code, first use the things you can explain on a whiteboard in a minute. | focus: 1
+step: 3. join | - Use a record for small packets of data, such as . | focus: 2
+step: 4. var city = "Bengaluru" | Keep an ordinary class for a large mutable entity. | focus: 3
+:::
 
 Keep the JDK on Java 21. It is an LTS, and the programs on this site run on it. In code, first use the things you can explain on a whiteboard in a minute.
 

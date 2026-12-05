@@ -32,11 +32,24 @@ subtitle: Like Amazon keeping a line of packers
 nodes: Order | Pool | Packer
 captions: task | queue | reused worker
 pill: ok | reused
-step: 1. An order arrives | The task is submitted to the pool
-step: 2. A packer does it | The worker returns to the line when the task ends
+step: 1. An order arrives | The task is submitted to the pool | focus: 0
+step: 2. A packer does it | The worker returns to the line when the task ends | focus: 1
+step: 3. Packer | This node is Packer. Its role in the picture is reused worker. | focus: 2
 :::
 
 ### 1.1 ExecutorService
+
+:::steps
+title: ExecutorService
+subtitle: Like a worked trace of ExecutorService
+nodes: ExecutorService | new Thread | Executors.newSingleThreadExe | newFixedThreadPool
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. ExecutorService | Hiring a new cook for every customer is expensive, and the customer waits during the hiring. | focus: 0
+step: 2. new Thread | It is better if two cooks are already standing there, and the orders form one line. | focus: 1
+step: 3. Executors.newSingleThreadExe | A thread inside the pool is already alive. | focus: 2
+step: 4. newFixedThreadPool | It picks up the task, does it, and waits for the next task. | focus: 3
+:::
 
 Picture a tea shop. Hiring a new cook for every customer is expensive, and the customer waits during the hiring. It is better if two cooks are already standing there, and the orders form one line. `ExecutorService` is that line. You submit a task. A thread inside the pool is already alive. It picks up the task, does it, and waits for the next task.
 
@@ -100,11 +113,24 @@ subtitle: Like Amazon raising a packed count safely
 nodes: Packer | Atomic | Total
 captions: two workers | increment | exact sum
 pill: ok | no lost add
-step: 1. Both increase it | incrementAndGet writes in one step
-step: 2. After join | The print happens when both loops have finished
+step: 1. Both increase it | incrementAndGet writes in one step | focus: 0
+step: 2. After join | The print happens when both loops have finished | focus: 1
+step: 3. Total | This node is Total. Its role in the picture is exact sum. | focus: 2
 :::
 
 ### 2.1 incrementAndGet
+
+:::steps
+title: incrementAndGet
+subtitle: Like a worked trace of incrementAndGet
+nodes: count++ | 10 | 11 | AtomicInteger
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. count++ | On the machine it is three steps: read the old number, add one, write the new number back. | focus: 0
+step: 2. 10 | Two threads can read at the same time. | focus: 1
+step: 3. 11 | One increment disappears. | focus: 2
+step: 4. AtomicInteger | That lost update is called a race. | focus: 3
+:::
 
 `count++` looks like one step. On the machine it is three steps: read the old number, add one, write the new number back. Two threads can read at the same time. Both see `10`. Both write `11`. One increment disappears. That lost update is called a race. The program does not crash. It quietly gives the wrong total, which is worse.
 
@@ -170,11 +196,24 @@ subtitle: Like Amazon keeping blue then red as one shared order
 nodes: Blue | Red | Done
 captions: first lock | second lock | no circle
 pill: warn | opposite order waits
-step: 1. Write the order | Both ask for the blue lock first
-step: 2. Then red | Take the second lock only after the first is held
+step: 1. Write the order | Both ask for the blue lock first | focus: 0
+step: 2. Then red | Take the second lock only after the first is held | focus: 1
+step: 3. Done | This node is Done. Its role in the picture is no circle. | focus: 2
 :::
 
 ### 3.1 Two locks in opposite order
+
+:::steps
+title: Two locks in opposite order
+subtitle: Like a worked trace of Two locks in opposite order
+nodes: synchronized | Two | locks | opposite
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. synchronized | A lock means: only one thread is inside that part at a time. | focus: 0
+step: 2. Two | A second thread that arrives on the same object waits until the first thread releases the lock. | focus: 1
+step: 3. locks | One lock is often enough. | focus: 2
+step: 4. opposite | The problem starts when one thread needs two locks, and another thread needs those same two locks in the opposite order. | focus: 3
+:::
 
 A lock means: only one thread is inside that part at a time. `synchronized` locks an object. A second thread that arrives on the same object waits until the first thread releases the lock. One lock is often enough. The problem starts when one thread needs two locks, and another thread needs those same two locks in the opposite order.
 
@@ -194,6 +233,18 @@ Each line looks correct on its own. Each friend thinks: pick up the pen that is 
 A system like Amazon could hit the same circle if two packers take two locks in opposite order. The pens are a teaching story. They are not Amazon's private lock protocol.
 
 ### 3.2 One shared order
+
+:::steps
+title: One shared order
+subtitle: Like a worked trace of One shared order
+nodes: ExecutorService | Thread | Future.get | shutdown
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. ExecutorService | The cure is to break the circle. | focus: 0
+step: 2. Thread | Write one shared order, and have both friends follow it. | focus: 1
+step: 3. Future.get | The rule is: blue pen first, then red pen. | focus: 2
+step: 4. shutdown | The first friend picks up blue, then red, signs, and puts both pens back. | focus: 3
+:::
 
 The cure is to break the circle. Write one shared order, and have both friends follow it. The rule is: blue pen first, then red pen. The first friend picks up blue, then red, signs, and puts both pens back. The second friend waits on blue. That friend does not touch red until blue has arrived. When the first friend releases both pens, the second takes blue, then red. The wait becomes a line. It does not become a circle.
 

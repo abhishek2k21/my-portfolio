@@ -28,12 +28,26 @@ subtitle: Jaise Zomato Delhi aur veg dono true maange
 nodes: 4 rows | AND | id 1
 captions: start | both true | kept
 pill: ok | one row
-step: 1. City | Delhi true hai id 1 aur 2 pe
-step: 2. Veg | Sirf id 1 pe veg bhi 1 hai
-step: 3. Result | Spice gir jaati hai
+step: 1. City | Delhi true hai id 1 aur 2 pe | focus: 2
+step: 2. Veg | Sirf id 1 pe veg bhi 1 hai | focus: 2
+step: 3. Result | Spice gir jaati hai | focus: 2
+step: 4. 4 rows | Yeh node 4 rows hai. Picture mein iska kaam start hai. | focus: 0
+step: 5. AND | Yeh node AND hai. Picture mein iska kaam both true hai. | focus: 1
 :::
 
 ### 1.1 Operators
+
+:::steps
+title: Operators
+subtitle: Jaise Operators ko chhote example se trace karo
+nodes: = | <> | != | <
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. = | aur dono "barabar nahi" hain. | focus: 0
+step: 2. <> | Text pe order alphabet jaisa hota hai, isliye numbers ko text mat banao warna kabhi se bada dikhta hai. | focus: 1
+step: 3. != | sirf true rows rakhta hai. | focus: 2
+step: 4. < | False aur unknown dono girte hain. | focus: 3
+:::
 
 `=` barabar hai. `<>` aur `!=` dono "barabar nahi" hain. `<`, `>`, `<=`, `>=` order hain. Text pe order alphabet jaisa hota hai, isliye numbers ko text mat banao warna `'9'` kabhi `'10'` se bada dikhta hai. `WHERE` sirf true rows rakhta hai. False aur unknown dono girte hain.
 
@@ -119,12 +133,26 @@ subtitle: Jaise Swiggy unknown rating ko true na maane
 nodes: true | unknown | false
 captions: keep | drop | drop
 pill: warn | 3 values
-step: 1. AND | Dono true chahiye, unknown poori line gira deta hai
-step: 2. OR | Ek true kaafi hai, unknown doosre pe depend karta hai
-step: 3. NOT | NOT unknown bhi unknown hai
+step: 1. AND | Dono true chahiye, unknown poori line gira deta hai | focus: 1
+step: 2. OR | Ek true kaafi hai, unknown doosre pe depend karta hai | focus: 1
+step: 3. NOT | NOT unknown bhi unknown hai | focus: 1
+step: 4. true | Yeh node true hai. Picture mein iska kaam keep hai. | focus: 0
+step: 5. false | Yeh node false hai. Picture mein iska kaam drop hai. | focus: 2
 :::
 
 ### 2.1 Precedence
+
+:::steps
+title: Precedence
+subtitle: Jaise Precedence ko chhote example se trace karo
+nodes: AND | OR | ka matlab hai | NOT
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. AND | se pehle banta hai, jaise gunah jod se pehle. | focus: 0
+step: 2. OR | Jo aap soch rahe ho agar brackets na hon, woh aksar ulta hota hai. | focus: 1
+step: 3. ka matlab hai | un rows ko rakhta hai jahan veg 1 nahi hai. | focus: 2
+step: 4. NOT | Is sample mein sirf id 2. | focus: 3
+:::
 
 `AND` `OR` se pehle banta hai, jaise gunah jod se pehle. `city = 'Delhi' OR city = 'Pune' AND veg = 1` ka matlab hai `city = 'Delhi' OR (city = 'Pune' AND veg = 1)`. Jo aap soch rahe ho agar brackets na hon, woh aksar ulta hota hai. Brackets likho. `NOT` sabse pehle lagta hai. `NOT veg = 1` un rows ko rakhta hai jahan veg 1 nahi hai. Is sample mein sirf id 2.
 
@@ -179,12 +207,25 @@ subtitle: Jaise Myntra range, list, prefix, aur unknown alag rakhe
 nodes: IN | BETWEEN | LIKE | IS NULL
 captions: list | range | pattern | unknown
 pill: ok | named tests
-step: 1. IN aur BETWEEN | List aur band range, NULL dono se bahar
-step: 2. LIKE | A% prefix hai, %a% beech mein hai
-step: 3. IS NULL | Sirf unknown, barabar wala test nahi
+step: 1. IN aur BETWEEN | List aur band range, NULL dono se bahar | focus: 1
+step: 2. LIKE | A% prefix hai, %a% beech mein hai | focus: 2
+step: 3. IS NULL | Sirf unknown, barabar wala test nahi | focus: 3
+step: 4. IN | Yeh node IN hai. Picture mein iska kaam list hai. | focus: 0
 :::
 
 ### 3.1 Lists and ranges
+
+:::steps
+title: Lists and ranges
+subtitle: Jaise Lists and ranges ko chhote example se trace karo
+nodes: city IN ('Delhi','Pune') | IN | NOT IN | rating BETWEEN 4 AND 5
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. city IN ('Delhi','Pune') | un dono mein se koi bhi ho. | focus: 0
+step: 2. IN | khali list pe alag engine alag error dete hain. | focus: 1
+step: 3. NOT IN | agle subquery chapter mein NULL ki wajah se poori query khali kar sakta hai. | focus: 2
+step: 4. rating BETWEEN 4 AND 5 | Yahan list mein NULL nahi hai. | focus: 3
+:::
 
 `city IN ('Delhi','Pune')` un dono mein se koi bhi ho. `IN` khali list pe alag engine alag error dete hain. `NOT IN` agle subquery chapter mein NULL ki wajah se poori query khali kar sakta hai. Yahan list mein NULL nahi hai. `rating BETWEEN 4 AND 5` ka matlab `rating >= 4 AND rating <= 5` hai. Range band hai: 4 aur 5 dono andar hain. NULL rating BETWEEN mein nahi aata. Coast isliye bahar hai. Spice ki 3 bhi bahar hai.
 
@@ -255,12 +296,24 @@ subtitle: Jaise Uber pehle sort kare, phir do rows kaate
 nodes: DISTINCT | ORDER | LIMIT
 captions: unique | sequence | cut
 pill: ok | top 2
-step: 1. DISTINCT | Anand ek baar
-step: 2. NULLS LAST | Unknown city ant mein
-step: 3. LIMIT 2 | Sirf pehli do sorted rows
+step: 1. DISTINCT | Anand ek baar | focus: 0
+step: 2. NULLS LAST | Unknown city ant mein | focus: 1
+step: 3. LIMIT 2 | Sirf pehli do sorted rows | focus: 2
 :::
 
 ### 4.1 Unique names and NULL order
+
+:::steps
+title: Unique names and NULL order
+subtitle: Jaise Unique names and NULL order ko chhote example se trace karo
+nodes: DISTINCT name | ORDER BY name | DISTINCT | SELECT DISTINCT city, name
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. DISTINCT name | do Anand ko ek kar deta hai. | focus: 0
+step: 2. ORDER BY name | Order ke bina distinct ka order wada nahi hai. | focus: 1
+step: 3. DISTINCT | Anand, Coast, Spice deta hai. | focus: 2
+step: 4. SELECT DISTINCT city, name | poori selected row pe lagta hai. | focus: 3
+:::
 
 `DISTINCT name` do Anand ko ek kar deta hai. Order ke bina distinct ka order wada nahi hai. `ORDER BY name` Anand, Coast, Spice deta hai. `DISTINCT` poori selected row pe lagta hai. `SELECT DISTINCT city, name` tab do Anand alag rehte hain jab city alag ho. Sirf naam unique chahiye to sirf naam select karo, ya `GROUP BY` use karo jab aap count bhi maangte ho.
 
@@ -337,18 +390,44 @@ subtitle: Jaise Flipkart WHERE ko SELECT se pehle chalaye
 nodes: FROM | WHERE | SELECT | ORDER | LIMIT
 captions: rows | keep | headings | sort | cut
 pill: ok | logical
-step: 1. FROM aur WHERE | Rows chunti hain, alias abhi nahi
-step: 2. SELECT | Heading aur expression
-step: 3. ORDER BY phir LIMIT | Ant mein kaatna
+step: 1. FROM aur WHERE | Rows chunti hain, alias abhi nahi | focus: 1
+step: 2. SELECT | Heading aur expression | focus: 2
+step: 3. ORDER BY phir LIMIT | Ant mein kaatna | focus: 4
+step: 4. FROM | Yeh node FROM hai. Picture mein iska kaam rows hai. | focus: 0
+step: 5. ORDER | Yeh node ORDER hai. Picture mein iska kaam sort hai. | focus: 3
 :::
 
 ### 5.1 The sequence
+
+:::steps
+title: The sequence
+subtitle: Jaise The sequence ko chhote example se trace karo
+nodes: FROM | WHERE | GROUP BY | HAVING
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. FROM | Logical order yeh hai: , , , , , , , . | focus: 0
+step: 2. WHERE | Is chapter mein group nahi hai, lekin order wahi hai. | focus: 1
+step: 3. GROUP BY | Engine se shuru karti hai. | focus: 2
+step: 4. HAVING | Isliye mein ka alias aksar nahi dikhta. | focus: 3
+:::
 
 Logical order yeh hai: `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `DISTINCT`, `ORDER BY`, `LIMIT`. Is chapter mein group nahi hai, lekin order wahi hai. Aap query `SELECT` se likhte ho. Engine `FROM` se shuru karti hai. Isliye `WHERE` mein `SELECT` ka alias aksar nahi dikhta. `ORDER BY` alias dekh sakta hai, kyunki woh `SELECT` ke baad aata hai. SQLite `ORDER BY` mein alias maan leta hai. `WHERE rupees > 3` fail ho sakta hai agar `rupees` sirf `AS` ho. Column ka asal naam `WHERE` mein likho.
 
 `DISTINCT` `ORDER BY` se pehle hota hai. Aap unique rows banate ho, phir unhe sort karte ho. `LIMIT` sabse ant mein kaatta hai. Pehle sort, phir kaato. Ulta sochoge to "koi bhi do" milenge, "sabse unche do" nahi.
 
 ### 5.2 What the optimizer may change
+
+:::steps
+title: What the optimizer may change
+subtitle: Jaise What the optimizer may change ko chhote example se trace karo
+nodes: WHERE | LIMIT | EXPLAIN | = NULL
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. WHERE | Logical order matlab hai result ka matlab kya hai. | focus: 0
+step: 2. LIMIT | Engine andar se index use karke kaam chhota kar sakti hai, jab tak result wahi rahe. | focus: 1
+step: 3. EXPLAIN | Aap ko se pehle maan ke samajhte ho. | focus: 2
+step: 4. = NULL | Planner scan chhod kar search kar sakti hai. | focus: 3
+:::
 
 Logical order matlab hai result ka matlab kya hai. Engine andar se index use karke kaam chhota kar sakti hai, jab tak result wahi rahe. Aap `WHERE` ko `LIMIT` se pehle maan ke samajhte ho. Planner scan chhod kar search kar sakti hai. Matlab nahi badalta. Plan badalta hai. `EXPLAIN` yeh plan dikhata hai. Woh indexes aur query optimization ke chapters ka tool hai.
 

@@ -30,14 +30,27 @@ subtitle: Jaise Flipkart cart ke prefix total se range bill nikale
 nodes: [2] | [3] | [6] | [10]
 captions: start | so far | so far | all
 pill: ok | one subtract
-step: 1. Pehla item | Prefix seedha us item ki price
-step: 2. Aage jodo | Left ka total plus apni price
-step: 3. Range bill | Ant minus shuru se pehle wala slot
+step: 1. Pehla item | Prefix seedha us item ki price | focus: 0
+step: 2. Aage jodo | Left ka total plus apni price | focus: 1
+step: 3. Range bill | Ant minus shuru se pehle wala slot | focus: 2
+step: 4. [10] | Yeh node [10] hai. Picture mein iska kaam all hai. | focus: 3
 :::
 
 Har baar range ko shuru se jodna mehnga ho jaata hai. Prefix us jod ko pehle se rakh leta hai. Ek slot yeh yaad rakhta hai ki yahan tak ka total kya hai.
 
 ### 1.1 Build the prefix
+
+:::steps
+title: Build the prefix
+subtitle: Jaise Build the prefix ko chhote example se trace karo
+nodes: pre[i] | a[0] | a[i] | 2, 1, 3, 4
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. pre[i] | ka matlab hai se tak ka sum, dono ends samet. | focus: 0
+step: 2. a[0] | Yeh wahan tak ka jama hua hisaab hai. | focus: 1
+step: 3. a[i] | Jaise cricket mein har over ke baad scoreboard total dikhati hai, over ka alag run nahi. | focus: 2
+step: 4. 2, 1, 3, 4 | Agla sawal total se nikalta hai, shuru se ginti dobara nahi. | focus: 3
+:::
 
 `pre[i]` ka matlab hai `a[0]` se `a[i]` tak ka sum, dono ends samet. Yeh sirf `a[i]` nahi hai. Yeh wahan tak ka jama hua hisaab hai. Jaise cricket mein har over ke baad scoreboard total dikhati hai, over ka alag run nahi. Agla sawal total se nikalta hai, shuru se ginti dobara nahi.
 
@@ -100,14 +113,28 @@ subtitle: Jaise Flipkart cart ka last item front pe aaye
 nodes: 4 | 1 | 2 | 3
 captions: front | shifted | shifted | end
 pill: ok | in place
-step: 1. Last bachaao | 4 ek variable mein, overwrite se pehle
-step: 2. End se likho | Har slot apne left neighbour ko le
-step: 3. Front pe | Saved 4 index 0 pe
+step: 1. Last bachaao | 4 ek variable mein, overwrite se pehle | focus: 0
+step: 2. End se likho | Har slot apne left neighbour ko le | focus: 1
+step: 3. Front pe | Saved 4 index 0 pe | focus: 0
+step: 4. 2 | Yeh node 2 hai. Picture mein iska kaam shifted hai. | focus: 2
+step: 5. 3 | Yeh node 3 hai. Picture mein iska kaam end hai. | focus: 3
 :::
 
 Right rotate by one ka matlab hai har value ek index aage chali jaaye. Jo value aakhri slot pe thi, woh front pe aa jaaye. Array ki length nahi badalti. Sirf values ghoomti hain.
 
 ### 2.1 Right by one
+
+:::steps
+title: Right by one
+subtitle: Jaise Right by one ko chhote example se trace karo
+nodes: 1, 2, 3, 4 | 4, 1, 2, 3 | 4 | 3
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 1, 2, 3, 4 | Right by one ke baad hum chahte hain. | focus: 0
+step: 2. 4, 1, 2, 3 | jo index pe tha, woh index pe hai. | focus: 1
+step: 3. 4 | jo index pe tha, woh index pe hai. | focus: 2
+step: 4. 3 | Koi number naya nahi bana. | focus: 3
+:::
 
 Array `1, 2, 3, 4` hai. Right by one ke baad hum `4, 1, 2, 3` chahte hain. `4` jo index `3` pe tha, woh index `0` pe hai. `1` jo index `0` pe tha, woh index `1` pe hai. `2` ek kadam right. `3` ek kadam right. Koi number naya nahi bana. Koi number delete nahi hua. Sab wahi chaar hain, bas unki jagah badli hai.
 
@@ -172,14 +199,27 @@ subtitle: Jaise Flipkart cart ke index 0 se aakhri slot tak hi chalain
 nodes: [0] | [1] | [2] | [3]
 captions: ok | ok | ok | last
 pill: bad | no [4]
-step: 1. Length 4 | Valid indexes 0, 1, 2, aur 3
-step: 2. Ek aage | Slot 4 crash karta hai
-step: 3. Range | Hataane wala index start se ek pehle hai
+step: 1. Length 4 | Valid indexes 0, 1, 2, aur 3 | focus: 3
+step: 2. Ek aage | Slot 4 crash karta hai | focus: 1
+step: 3. Range | Hataane wala index start se ek pehle hai | focus: 2
+step: 4. [0] | Yeh node [0] hai. Picture mein iska kaam ok hai. | focus: 0
 :::
 
 Yeh dono programs naye syntax nahi sikhate. Woh purani do galtiyan pakadte hain. Size fixed hai. Index ek se ulajh jaata hai.
 
 ### 3.1 Fixed size
+
+:::steps
+title: Fixed size
+subtitle: Jaise Fixed size ko chhote example se trace karo
+nodes: new int[a.length] | a[4] | 4 | 0, 1, 2, 3
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. new int[a.length] | utne hi slots banata hai jitne abhi hain. | focus: 0
+step: 2. a[4] | Chaar numbers pe chaar slots. | focus: 1
+step: 3. 4 | Aap nahi likh sakte jab length hai. | focus: 2
+step: 4. 0, 1, 2, 3 | Rotate paanchva slot nahi kholta. | focus: 3
+:::
 
 `new int[a.length]` utne hi slots banata hai jitne abhi hain. Chaar numbers pe chaar slots. Aap `a[4]` nahi likh sakte jab length `4` hai. Valid indexes `0, 1, 2, 3` hain. Rotate paanchva slot nahi kholta. Woh chaar slots ke andar values ghumata hai. Prefix bhi doosri tray mein utni hi length maangta hai. Lambi tray khud nahi badhti.
 
@@ -213,15 +253,29 @@ subtitle: Jaise Uber roz ke profit ka sabse bada hissa chune
 nodes: -2 | 1 | 6 | -1
 captions: start | restart | best window | all negative
 pill: ok | O(n)
-step: 1. Shuru | Pehla din -2 hai, abhi yahi best hai
-step: 2. Restart | 1, purane -2 mein judne se behtar hai
-step: 3. Best window | 4, -1, 2, 1 milkar 6 banate hain
-step: 4. All negative | -3, -1, -2 mein sabse kam bura -1 hai
+step: 1. Shuru | Pehla din -2 hai, abhi yahi best hai | focus: 0
+step: 2. Restart | 1, purane -2 mein judne se behtar hai | focus: 0
+step: 3. Best window | 4, -1, 2, 1 milkar 6 banate hain | focus: 3
+step: 4. All negative | -3, -1, -2 mein sabse kam bura -1 hai | focus: 3
+step: 5. 1 | Yeh node 1 hai. Picture mein iska kaam restart hai. | focus: 1
+step: 6. 6 | Yeh node 6 hai. Picture mein iska kaam best window hai. | focus: 2
 :::
 
 Kadane ek array ke andar woh lagatar hissa dhoondhta hai jiska sum sabse bada ho. Lagatar ka matlab beech mein koi index chhoot nahi sakta. Poori array ka sum alag sawal hai. Yahan aap koi bhi shuru aur koi bhi ant chun sakte ho, bas beech ka hissa poora aana chahiye.
 
 ### 4.1 The running sum
+
+:::steps
+title: The running sum
+subtitle: Jaise The running sum ko chhote example se trace karo
+nodes: -2, 1, -3, 4, -1, 2, 1, -5,  | cur | best | -2
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. -2, 1, -3, 4, -1, 2, 1, -5, | abhi wale hisse ka sum hai. | focus: 0
+step: 2. cur | ab tak ka sabse bada sum hai. | focus: 1
+step: 3. best | Dono pehle element se shuru hote hain, yahan . | focus: 2
+step: 4. -2 | Har agle index pe ek faisla hai. | focus: 3
+:::
 
 Sample yeh hai: `-2, 1, -3, 4, -1, 2, 1, -5, 4`. Do numbers yaad rakho. `cur` abhi wale hisse ka sum hai. `best` ab tak ka sabse bada sum hai. Dono pehle element se shuru hote hain, yahan `-2`.
 
@@ -250,6 +304,18 @@ Har index ek baar dikhta hai. Nested loop har shuru aur har ant ki jodi dekhta, 
 Khali array is method ke liye allowed nahi hai. `a[0]` padhte hi program gir jaayega. Caller ko pehle length check karni chahiye. Ek element pe loop chalti hi nahi. Woh element hi best hai, chahe woh negative ho.
 
 ### 4.2 All negative, and a zero
+
+:::steps
+title: All negative, and a zero
+subtitle: Jaise All negative, and a zero ko chhote example se trace karo
+nodes: -3, -1, -2 | cur | best | -3
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. -3, -1, -2 | hai , jo akela se chhota hai. | focus: 0
+step: 2. cur | bhi , kyunki bada hai se. | focus: 1
+step: 3. best | Akela usse chhota hai, ho jaata hai. | focus: 2
+step: 4. -3 | Yahan "sum zero se neeche gira to hissa chhod do" wala rule adhoora hai. | focus: 3
+:::
 
 Doosra sample `-3, -1, -2` hai. Pehla `cur` aur `best` `-3` hain. `-1` aata hai. `-3 + -1` hai `-4`, jo akela `-1` se chhota hai. `cur` ban ke `-1`. `best` bhi `-1`, kyunki `-1` bada hai `-3` se. `-2` aata hai. `-1 + -2` hai `-3`. Akela `-2` usse chhota hai, `cur` `-2` ho jaata hai. `best` `-1` pe rukta hai.
 

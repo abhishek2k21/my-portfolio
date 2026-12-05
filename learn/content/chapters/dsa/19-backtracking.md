@@ -30,11 +30,24 @@ subtitle: Jaise Flipkart ek kapda try karke wapas rakh de
 nodes: Choose | Explore | Undo
 captions: shirt | look | back
 pill: ok | ready
-step: 1. Kapda lo | Ek shirt is outfit path mein aa gayi
-step: 2. Wapas rakho | Agli choice saaf state se shuru hoti hai
+step: 1. Kapda lo | Ek shirt is outfit path mein aa gayi | focus: 0
+step: 2. Wapas rakho | Agli choice saaf state se shuru hoti hai | focus: 1
+step: 3. Undo | Yeh node Undo hai. Picture mein iska kaam back hai. | focus: 2
 :::
 
 ### 1.1 Three steps
+
+:::steps
+title: Three steps
+subtitle: Jaise Three steps ko chhote example se trace karo
+nodes: i == a.length | path.length() == a.length | StringBuilder | return
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. i == a.length | Teen steps ka naam rakh lo, phir code padhna seedha ho jaata hai. | focus: 0
+step: 2. path.length() == a.length | Har step ek sentence mein bola ja sakta hai. | focus: 1
+step: 3. StringBuilder | Subset mein decision yeh hai: is index ka number path mein aayega, ya is number ko chhod denge. | focus: 2
+step: 4. return | Permutation mein decision yeh hai: is letter ko abhi path ke end pe lagana hai, aur kya yeh letter pehle use ho chuka hai. | focus: 3
+:::
 
 Teen steps ka naam rakh lo, phir code padhna seedha ho jaata hai. Har step ek sentence mein bola ja sakta hai.
 
@@ -72,11 +85,24 @@ subtitle: Jaise Flipkart outfit ke hisse chune
 nodes: Skip | Take | Set
 captions: drop | keep | group
 pill: ok | ready
-step: 1. Pehle skip | Is kapde ko is outfit se bahar rakho
-step: 2. Phir take | Wahi kapda agli branch mein andar aata hai
+step: 1. Pehle skip | Is kapde ko is outfit se bahar rakho | focus: 0
+step: 2. Phir take | Wahi kapda agli branch mein andar aata hai | focus: 1
+step: 3. Set | Yeh node Set hai. Picture mein iska kaam group hai. | focus: 2
 :::
 
 ### 2.1 Skip then take
+
+:::steps
+title: Skip then take
+subtitle: Jaise Skip then take ko chhote example se trace karo
+nodes: 1 | 2 | n | n = 2
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 1 | Subset ka matlab hai array ke kuch numbers ka group. | focus: 0
+step: 2. 2 | Order group ke andar matter nahi karta. | focus: 1
+step: 3. n | Khali group bhi ek subset hai. | focus: 2
+step: 4. n = 2 | Do numbers aur ke chaar subsets hain: kuch nahi, sirf , sirf , aur dono. | focus: 3
+:::
 
 Subset ka matlab hai array ke kuch numbers ka group. Order group ke andar matter nahi karta. Khali group bhi ek subset hai. Do numbers `1` aur `2` ke chaar subsets hain: kuch nahi, sirf `2`, sirf `1`, aur dono. `2` ki power `n` yahi count hai. `n = 2` pe `4`.
 
@@ -151,11 +177,24 @@ subtitle: Jaise Flipkart pehne hue kapde ko wapas kare
 nodes: Used | Order | Free
 captions: flag | path | undo
 pill: ok | ready
-step: 1. Flag on | Yeh kapda is order mein le liya gaya
-step: 2. Flag off | Return ke baad wahi kapda agli order ke liye free hai
+step: 1. Flag on | Yeh kapda is order mein le liya gaya | focus: 0
+step: 2. Flag off | Return ke baad wahi kapda agli order ke liye free hai | focus: 1
+step: 3. Free | Yeh node Free hai. Picture mein iska kaam undo hai. | focus: 2
 :::
 
 ### 3.1 A used slot
+
+:::steps
+title: A used slot
+subtitle: Jaise A used slot ko chhote example se trace karo
+nodes: A | B | AB | BA
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. A | Permutation ka matlab hai saare letters use hue, aur order alag ho sakta hai. | focus: 0
+step: 2. B | Subset mein kuch chhod sakte ho. | focus: 1
+step: 3. AB | Permutation mein chhodna allowed nahi. | focus: 2
+step: 4. BA | aur ke do permutations hain: aur . | focus: 3
+:::
 
 Permutation ka matlab hai saare letters use hue, aur order alag ho sakta hai. Subset mein kuch chhod sakte ho. Permutation mein chhodna allowed nahi. `A` aur `B` ke do permutations hain: `AB` aur `BA`. Teen letters hon to `3 * 2 * 1`, yaani chhe. Ginti factorial se badhti hai. Do letters pe sirf do line ke tukde hain, isliye trace poora dikhta hai.
 
@@ -168,6 +207,18 @@ Base case ke neeche ek `for` loop hai. Loop har index ko ek baar choice ki tarah
 `path + a[i]` naya `String` banata hai. `A` ke baad `B` judne pe path `"AB"` hota hai, aur purana `"A"` caller ke paas rehta hai. Letter wapas kaatne ki line path pe nahi hai. Jo cheez shared hai, woh `used` array hai. Wahi undo maangta hai.
 
 ### 3.2 Put the choice back
+
+:::steps
+title: Put the choice back
+subtitle: Jaise Put the choice back ko chhote example se trace karo
+nodes: used[i] = false | A | B | i = 0
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. used[i] = false | Call se wapas aate hi chalta hai. | focus: 0
+step: 2. A | Yahi "put the choice back" hai. | focus: 1
+step: 3. B | Letter path se isliye gayab hai kyunki path naya string tha aur caller ke paas purana path pada hai. | focus: 2
+step: 4. i = 0 | Slot ko false isliye karna hai kyunki array share hai. | focus: 3
+:::
 
 Call se wapas aate hi `used[i] = false` chalta hai. Yahi "put the choice back" hai. Letter path se isliye gayab hai kyunki path naya string tha aur caller ke paas purana path pada hai. Slot ko false isliye karna hai kyunki array share hai. Dono ko ek saath samjho: path apne aap purana ho jaata hai, flag ko haath se purana karna padta hai.
 
