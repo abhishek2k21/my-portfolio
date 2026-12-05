@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      if (lang === "en") document.documentElement.setAttribute("data-lang", "en");
+    })();
+  </script>
+  <title>Subqueries &amp; CTEs — SQL &amp; Databases</title>
+  <meta name="description" content="Scalar subquery, IN, NOT IN, EXISTS, CTE, aur window functions ka dry run.">
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SQL &amp; Databases</p><ol class="chapter-nav"><li><a href="../../../course/sql/dbms-basics/"><span class="num">01</span>DBMS Basics</a></li><li><a href="../../../course/sql/sql-crud/"><span class="num">02</span>SQL CRUD</a></li><li><a href="../../../course/sql/filtering-sorting/"><span class="num">03</span>Filtering &amp; Sorting</a></li><li><a href="../../../course/sql/aggregation-groupby/"><span class="num">04</span>Aggregation &amp; GROUP BY</a></li><li><a href="../../../course/sql/joins/"><span class="num">05</span>Joins</a></li><li><a href="../../../course/sql/subqueries-cte/" aria-current="page"><span class="num">06</span>Subqueries &amp; CTEs</a></li><li><a href="../../../course/sql/keys-constraints/"><span class="num">07</span>Keys &amp; Constraints</a></li><li><a href="../../../course/sql/indexes/"><span class="num">08</span>Indexes</a></li><li><a href="../../../course/sql/transactions-acid/"><span class="num">09</span>Transactions &amp; ACID</a></li><li><a href="../../../course/sql/normalization/"><span class="num">10</span>Normalization</a></li><li><a href="../../../course/sql/views-stored-procedures/"><span class="num">11</span>Views &amp; Stored Procedures</a></li><li><a href="../../../course/sql/query-optimization/"><span class="num">12</span>Query Optimization</a></li><li><a href="../../../course/sql/jdbc/"><span class="num">13</span>JDBC</a></li><li><a href="../../../course/sql/nosql-mongodb/"><span class="num">14</span>NoSQL MongoDB</a></li><li><a href="../../../course/sql/redis/"><span class="num">15</span>Redis</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 6 of 15</p>
+      <h1>Subqueries &amp; CTEs</h1>
+      <p class="lede">Scalar subquery, IN, NOT IN, EXISTS, CTE, aur window functions ka dry run.</p>
+      <ul class="meta">
+        <li>16 min read</li>
+        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=subquery">subquery</a> <a class="tag" href="../../../search/?tag=exists">exists</a> <a class="tag" href="../../../search/?tag=cte">cte</a> <a class="tag" href="../../../search/?tag=window">window</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-scalar-subquery-in-and-the-not-in-trap">1. Scalar subquery, IN, and the NOT IN trap</a><ol><li><a href="#hi-11-one-value-or-a-list">1.1 One value, or a list</a></li><li><a href="#hi-12-unknown-poisons-not-in">1.2 Unknown poisons NOT IN</a></li></ol></li><li><a href="#hi-2-correlated-subqueries-and-exists">2. Correlated subqueries and EXISTS</a><ol><li><a href="#hi-21-the-inner-query-sees-the-outer-row">2.1 The inner query sees the outer row</a></li><li><a href="#hi-22-exists-is-not-the-same-test-as-in">2.2 EXISTS is not the same test as IN</a></li></ol></li><li><a href="#hi-3-subquery-in-from-and-a-cte">3. Subquery in FROM and a CTE</a><ol><li><a href="#hi-31-the-inner-query-becomes-a-table">3.1 The inner query becomes a table</a></li><li><a href="#hi-32-with-names-that-result">3.2 WITH names that result</a></li></ol></li><li><a href="#hi-4-recursive-cte">4. Recursive CTE</a><ol><li><a href="#hi-41-walk-the-chain">4.1 Walk the chain</a></li><li><a href="#hi-42-the-join-is-the-stop">4.2 The JOIN is the stop</a></li></ol></li><li><a href="#hi-5-window-functions">5. Window functions</a><ol><li><a href="#hi-51-rownumber-rank-and-denserank">5.1 ROW_NUMBER, RANK, and DENSE_RANK</a></li><li><a href="#hi-52-sum-over-keeps-every-row">5.2 SUM OVER keeps every row</a></li></ol></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+<p>Subquery ka matlab hai ek <code>SELECT</code> doosri SQL line ke andar. Jo query bahar hai, use outer kehte hain. Jo brackets mein hai, use inner kehte hain. Is chapter mein paanch sawal hain. Scalar subquery kya hai, aur <code>IN</code> kaun se naam rakhta hai? <code>NOT IN</code> khali kyun ho jaata hai jab city ki list mein NULL ho? Correlated <code>EXISTS</code> <code>IN</code> se kaise alag hai, aur pehli match pe kyun ruk sakta hai? <code>FROM</code> wali subquery aur <code>WITH</code> CTE result ko naam kaise dete hain, aur recursive CTE boss ki chain ko kaise chalti hai? <code>ROW_NUMBER</code>, <code>RANK</code>, <code>DENSE_RANK</code>, aur <code>SUM() OVER</code> har row kyun rakhte hain jab <code>GROUP BY</code> rows ko ek row mein jod deta hai?</p>
+<p>Scripts SQLite pe chalti hain. Amount lesson numbers hain. Yeh kisi company ka private report nahi hai. Table ka naam <code>ord</code> hai kyunki <code>order</code> ek keyword hai. NULL comparison unknown rehta hai, yeh <a href="../filtering-sorting/">Filtering &amp; Sorting</a> dikha chuka hai. Recursive walk ke andar wala <code>JOIN</code> wahi <a href="../joins/">Joins</a> hai. <code>SUM</code> aur <code>GROUP BY</code> <a href="../aggregation-groupby/">Aggregation &amp; GROUP BY</a> mein hain. Galat row ko rokne wale rules <a href="../keys-constraints/">Keys &amp; Constraints</a> mein hain.</p>
+<h2 id="hi-1-scalar-subquery-in-and-the-not-in-trap"><a href="#hi-1-scalar-subquery-in-and-the-not-in-trap">1. Scalar subquery, IN, and the NOT IN trap</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">PhonePe</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise PhonePe sirf un users ko rakh sakta hai jinka order id list mein hai. Yeh PhonePe ka payment code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like PhonePe could keep only the users whose id sits in the order list. This is not PhonePe's payment code.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">IN keeps a match</p><p class="diagram__sub">Jaise PhonePe order list mein id dhundhe</p><p class="diagram__pill diagram__pill--bad">NULL trap</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>outer id</strong><span>user</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>IN list</strong><span>orders</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>keep</strong><span>names</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. IN","line":"Id 1 aur 2 order mein hain, isliye Asha aur Rahul rehte hain"},{"title":"2. NOT IN","line":"City list mein NULL hai, isliye koi data row nahi"},{"title":"3. SUM","line":"NULL amount nahi judta, 100+40 = 140"}]</script></figure>
+<h3 id="hi-11-one-value-or-a-list"><a href="#hi-11-one-value-or-a-list">1.1 One value, or a list</a></h3>
+<p>Scalar subquery ka matlab hai inner query se ek value. Ek column hona chahiye. Do columns pe SQLite error deta hai: <code>sub-select returns 2 columns - expected 1</code>. Zero rows ka result NULL hota hai. Ek se zyada rows pe SQLite error nahi deta. Woh ek row utha leta hai, aur yeh nahi batata kaun si. Is pe bharosa mat karo. <code>SUM</code>, ya primary key pe <code>WHERE</code>, inner query ko ek row par rakhta hai.</p>
+<p><code>IN</code> list se match karta hai. Neeche users hain: 1 Asha Delhi, 2 Rahul Pune, 3 Neha aur uski city NULL. Orders hain: 10 uid 1 amount 100, 11 uid 1 amount 40, 12 uid 2 amount NULL. <code>id IN (SELECT uid FROM ord)</code> ki list 1 aur 2 hai. Asha aur Rahul rehte hain. Neha isliye girti hai kyunki id 3 order mein nahi hai. Uski NULL city is query ka reason nahi hai. <code>ORDER BY name</code> Asha ko Rahul se pehle rakhta hai.</p>
+<h3 id="hi-12-unknown-poisons-not-in"><a href="#hi-12-unknown-poisons-not-in">1.2 Unknown poisons NOT IN</a></h3>
+<p><code>city NOT IN (SELECT city FROM usr)</code> ka matlab hai city list ki har value se alag ho. List mein Delhi, Pune, aur NULL hain. <code>x &lt;&gt; NULL</code> true nahi hota. Woh unknown hota hai. Agar list mein kahin bhi NULL hai, to poora <code>NOT IN</code> har row ke liye unknown ya false ho jaata hai. <code>WHERE</code> sirf true rakhta hai, isliye koi data row nahi aati. Header <code>name</code> phir bhi chhapta hai, kyunki query chali hai. Yeh trap hai. Log <code>NOT IN</code> ko &quot;baaki sab&quot; padhte hain. NULL list mein ho to &quot;baaki sab&quot; unknown hai.</p>
+<p><code>SUM</code> NULL ko chhodta hai. 100 aur 40 judte hain, NULL order nahi judta, isliye grand 140 hai. Doosri query <code>EXISTS</code> hai. Woh agle section mein khulegi. Yahan sirf itna: amount 50 se bada sirf Asha ke paas hai.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE usr (id INT PRIMARY KEY, name TEXT, city TEXT);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, amount INT);
+INSERT INTO usr VALUES (1,'Asha','Delhi'),(2,'Rahul','Pune'),(3,'Neha',NULL);
+INSERT INTO ord VALUES (10,1,100),(11,1,40),(12,2,NULL);
+SELECT name FROM usr WHERE id IN (SELECT uid FROM ord) ORDER BY name;
+SELECT name FROM usr u WHERE EXISTS (SELECT 1 FROM ord o WHERE o.uid = u.id AND o.amount &gt; 50) ORDER BY name;
+SELECT name FROM usr WHERE city NOT IN (SELECT city FROM usr);
+SELECT (SELECT SUM(amount) FROM ord) AS grand;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name
+Asha
+Rahul
+
+name
+Asha
+
+name
+
+grand
+140</code></pre></figure>
+<p>Teesri list mein sirf header hai. Wahan koi naam nahi hai. Yeh error nahi hai. Yeh NULL trap ka khali result hai. Fix likhna ho to NULL ko list se hatao: <code>city IS NOT NULL AND city NOT IN (SELECT city FROM usr WHERE city IS NOT NULL)</code>. Bina is filter ke <code>NOT IN</code> pe bharosa mat karo.</p>
+<figure class="code"><figcaption><span>InList.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> InList {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// ids in orders: 1 and 2. Names sort as Asha then Rahul. Grand total ignores NULL.</span>
+        String[] name = {<span class="tok-s">&quot;Asha&quot;</span>, <span class="tok-s">&quot;Rahul&quot;</span>, <span class="tok-s">&quot;Neha&quot;</span>};
+        <span class="tok-k">int</span>[] inOrder = {<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>};
+        System.out.println(<span class="tok-s">&quot;name&quot;</span>);
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; name.length; i++) {
+            <span class="tok-k">if</span> (inOrder[i] == <span class="tok-n">1</span>) System.out.println(name[i]);
+        }
+        System.out.println(<span class="tok-s">&quot;grand&quot;</span>);
+        System.out.println(<span class="tok-n">100</span> + <span class="tok-n">40</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name
+Asha
+Rahul
+grand
+140</code></pre></figure>
+<h2 id="hi-2-correlated-subqueries-and-exists"><a href="#hi-2-correlated-subqueries-and-exists">2. Correlated subqueries and EXISTS</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Razorpay</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Razorpay har user ke liye pooch sakta hai ki koi payment 50 se badi hai. Yeh Razorpay ka live query nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Razorpay could ask, for each user, whether any payment is above 50. This is not Razorpay's live query.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Once per outer row</p><p class="diagram__sub">Jaise Razorpay har user pe payment dekhe</p><p class="diagram__pill diagram__pill--ok">EXISTS</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>outer row</strong><span>user</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>inner probe</strong><span>match</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>stop</strong><span>first hit</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Asha","line":"100 > 50 true hai, pehli match pe ruk jao"},{"title":"2. Rahul","line":"NULL > 50 unknown hai, koi row nahi"},{"title":"3. Neha","line":"Order hai hi nahi, EXISTS false hai"}]</script></figure>
+<h3 id="hi-21-the-inner-query-sees-the-outer-row"><a href="#hi-21-the-inner-query-sees-the-outer-row">2.1 The inner query sees the outer row</a></h3>
+<p>Correlated subquery ka matlab hai inner query outer row ka column use karti hai. <code>EXISTS</code> wali query mein <code>o.uid = u.id</code> hai. <code>u</code> outer hai. Yeh inner query akeli nahi chal sakti, kyunki <code>u.id</code> tab pata chalta hai jab outer row haath mein ho. Teen users hain, isliye inner query teen baar chalti hai. Matlab ek baar har outer row pe.</p>
+<p>Asha ki pehli order 100 hai. <code>100 &gt; 50</code> true hai. <code>EXISTS</code> pehli match pe ruk sakta hai. Use 40 wali doosri row ki zaroorat nahi. Rahul ki amount NULL hai. <code>NULL &gt; 50</code> unknown hai, true nahi. Inner query koi row nahi deti, isliye <code>EXISTS</code> false hai. Neha ki koi order nahi hai. Inner query khali hai. Woh bhi false hai. Result mein sirf Asha hai.</p>
+<h3 id="hi-22-exists-is-not-the-same-test-as-in"><a href="#hi-22-exists-is-not-the-same-test-as-in">2.2 EXISTS is not the same test as IN</a></h3>
+<p><code>id IN (SELECT uid FROM ord)</code> Rahul ko rakhta hai, kyunki uid 2 list mein hai. <code>EXISTS</code> use isliye giraata hai kyunki filter <code>amount &gt; 50</code> hai, <code>EXISTS</code> ke naam ki wajah se nahi. <code>IN</code> list banata hai. <code>EXISTS</code> poochta hai: kya koi row hai? <code>IN</code> ki list mein NULL ho to woh bhi unknown ho sakta hai, jaise id 3 <code>IN (1, NULL)</code> unknown hai aur <code>WHERE</code> use gira deta hai. Hamari uid list mein NULL nahi hai, isliye pehli query seedhi hai.</p>
+<p>Neeche wali query bhi correlated hai. Har user ke liye <code>SUM</code> usi user ki orders ka hai. Asha ka sum 140 hai, 140 &gt; 50 true hai. Rahul ka <code>SUM</code> sirf NULL pe NULL hota hai. Neha ki koi row nahi, <code>SUM</code> NULL hota hai. <code>NULL &gt; 50</code> unknown hai. Dono girte hain. Yeh <code>EXISTS</code> nahi hai, lekin outer row pe depend karta hai, isliye yeh bhi correlated hai.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE usr (id INT PRIMARY KEY, name TEXT);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, amount INT);
+INSERT INTO usr VALUES (1,'Asha'),(2,'Rahul'),(3,'Neha');
+INSERT INTO ord VALUES (10,1,100),(11,1,40),(12,2,NULL);
+SELECT name FROM usr u
+WHERE (SELECT SUM(o.amount) FROM ord o WHERE o.uid = u.id) &gt; 50
+ORDER BY name;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name
+Asha</code></pre></figure>
+<h2 id="hi-3-subquery-in-from-and-a-cte"><a href="#hi-3-subquery-in-from-and-a-cte">3. Subquery in FROM and a CTE</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Amazon</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Amazon pehle per-user total bana kar us table ko bahar se padh sakta hai. Yeh Amazon ka order code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Amazon could build a per-user total first and then read that result as a table. This is not Amazon's order code.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Name the inner result</p><p class="diagram__sub">Jaise Amazon total ko table ki tarah padhe</p><p class="diagram__pill diagram__pill--ok">one name</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>inner SELECT</strong><span>group</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>alias</strong><span>per</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>outer read</strong><span>totals</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Group","line":"uid 1 ka total 140 hai, uid 2 ka NULL hai"},{"title":"2. Alias","line":"Derived table ka naam per hai"},{"title":"3. WITH","line":"CTE wahi result ko upar naam deti hai"}]</script></figure>
+<h3 id="hi-31-the-inner-query-becomes-a-table"><a href="#hi-31-the-inner-query-becomes-a-table">3.1 The inner query becomes a table</a></h3>
+<p><code>FROM</code> ke andar subquery ko derived table kehte hain. Woh pehle chalti hai, phir outer use ek table ki tarah padhta hai. Is sample mein group yeh hai: uid 1 pe 100+40 = 140. uid 2 ki row hai, lekin amount NULL hai. <code>SUM</code> NULL ko chhodta hai, aur jab koi number na bache to total NULL hota hai, zero nahi. Alias <code>per</code> is table ka naam hai. SQLite bina alias ke bhi yeh shape chala leta hai. PostgreSQL alias maangta hai. Alias likho, taaki query doosre engine pe bhi seedhi rahe.</p>
+<p>Outer query sirf <code>uid</code> aur <code>total</code> padhti hai. Woh columns inner <code>SELECT</code> mein hone chahiye. Bahar unka asal table <code>ord</code> nahi dikhta, kyunki rows pehle group ho chuki hain. <code>ORDER BY uid</code> 1 ko 2 se pehle rakhta hai.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE ord (id INT PRIMARY KEY, uid INT, amount INT);
+INSERT INTO ord VALUES (10,1,100),(11,1,40),(12,2,NULL);
+SELECT uid, total FROM (
+  SELECT uid, SUM(amount) AS total FROM ord GROUP BY uid
+) AS per
+ORDER BY uid;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>uid|total
+1|140
+2|NULL</code></pre></figure>
+<h3 id="hi-32-with-names-that-result"><a href="#hi-32-with-names-that-result">3.2 WITH names that result</a></h3>
+<p>CTE ka matlab hai common table expression. <code>WITH totals AS (...)</code> result ko naam de deta hai. Phir main query <code>FROM totals</code> likhti hai. Yeh table disk pe save nahi hota. Query khatam, naam khatam. View baad mein save hota hai, woh <a href="../views-stored-procedures/">Views &amp; Stored Procedures</a> ka topic hai.</p>
+<p>Agle section ki doosri query yahi CTE hai. Rows hain <code>(1, 100)</code> aur <code>(2, 40)</code>. <code>SUM(amount)</code> 140 hai. <code>UNION ALL</code> dono rows rakhta hai. <code>UNION</code> duplicate hataata hai. Yahan duplicates hain nahi, lekin <code>ALL</code> likhna saaf hai. CTE isliye padhne mein aasaan hai kyunki naam upar hai aur use neeche hai. Lambi <code>FROM</code> subquery beech mein dab jaati hai.</p>
+<h2 id="hi-4-recursive-cte"><a href="#hi-4-recursive-cte">4. Recursive CTE</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">LinkedIn</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise LinkedIn boss se report tak ki chain depth ke saath bana sakta hai. Yeh LinkedIn ka org chart nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like LinkedIn could walk a boss-to-report chain and keep a depth on each person. This is not LinkedIn's org chart.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Anchor, then children</p><p class="diagram__sub">Jaise LinkedIn boss se report tak depth badhaye</p><p class="diagram__pill diagram__pill--warn">must stop</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Asha 0</strong><span>anchor</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Rahul 1</strong><span>child</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Neha 2</strong><span>grandchild</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Anchor","line":"boss_id NULL hai, Asha ki depth 0 hai"},{"title":"2. Join","line":"Rahul ka boss Asha hai, phir Neha ka boss Rahul hai"},{"title":"3. Stop","line":"Koi child nahi mila to walk rukti hai"}]</script></figure>
+<h3 id="hi-41-walk-the-chain"><a href="#hi-41-walk-the-chain">4.1 Walk the chain</a></h3>
+<p><code>emp</code> mein teen log hain. 1 Asha, boss NULL. 2 Rahul, boss 1. 3 Neha, boss 2. Recursive CTE do hisse hain. Anchor pehla hissa hai, jo seedha table se aata hai. <code>WHERE boss_id IS NULL</code> sirf Asha deta hai, depth 0. Yeh row result mein bhi jaati hai aur agle round ke liye <code>chain</code> mein bhi.</p>
+<p>Doosra hissa <code>chain</code> ko khud join karta hai. Pehle round mein <code>chain</code> ke paas Asha ka id 1 hai. Rahul ka <code>boss_id</code> 1 hai, isliye Rahul aata hai, depth 0+1 = 1. Agle round mein Rahul ka id 2 hai. Neha ka boss 2 hai, isliye Neha aati hai, depth 2. Iske baad id 3 ka koi child nahi hai.</p>
+<h3 id="hi-42-the-join-is-the-stop"><a href="#hi-42-the-join-is-the-stop">4.2 The JOIN is the stop</a></h3>
+<p>Is query ka stop number nahi hai. Stop yeh hai ki <code>JOIN</code> koi child nahi dhoondhta. Jab naya round khali ho, walk rukti hai. Doosra style <code>WHERE c.depth + 1 &lt; 5</code> jaisa number hai. Use tab likho jab aap depth kaatna chahte ho. Yahan tree khud chhoti hai, isliye <code>JOIN</code> kaafi hai.</p>
+<p>Agar cycle ho, jaise Neha ka boss Asha ho aur Asha ka boss Neha, to child kabhi khatam nahi hote. Bina stop ke recursive CTE engine ki recursion limit tak chalti hai, phir query fail hoti hai. Stop likhna zaroori hai. Yeh script <code>UNION ALL</code> use karti hai, taaki har generated row rahe. <code>ORDER BY depth, id</code> Asha, Rahul, Neha ka order pakka karta hai. Doosra result wahi <code>totals</code> CTE hai, sum 140.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, boss_id INT);
+INSERT INTO emp VALUES (1,'Asha',NULL),(2,'Rahul',1),(3,'Neha',2);
+WITH RECURSIVE chain(id, name, depth) AS (
+  SELECT id, name, 0 FROM emp WHERE boss_id IS NULL
+  UNION ALL
+  SELECT e.id, e.name, c.depth + 1 FROM emp e JOIN chain c ON e.boss_id = c.id
+)
+SELECT id, name, depth FROM chain ORDER BY depth, id;
+WITH totals AS (
+  SELECT 1 AS id, 100 AS amount
+  UNION ALL
+  SELECT 2, 40
+)
+SELECT SUM(amount) AS total FROM totals;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|depth
+1|Asha|0
+2|Rahul|1
+3|Neha|2
+
+total
+140</code></pre></figure>
+<h2 id="hi-5-window-functions"><a href="#hi-5-window-functions">5. Window functions</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Netflix</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Netflix har city ke andar rank de sakta hai aur city ka total har row pe rakh sakta hai. Yeh Netflix ka ranking code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Netflix could rank rows inside each city and keep the city total on every row. This is not Netflix's ranking code.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Rank, do not collapse</p><p class="diagram__sub">Jaise Netflix city ke andar rank rakhe</p><p class="diagram__pill diagram__pill--ok">windows</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>partition</strong><span>city</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>rank</strong><span>1 then 2</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>sum</strong><span>still 4 rows</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Delhi","line":"100 phir 80, total 180 hai"},{"title":"2. Pune","line":"80 phir NULL, SUM NULL ko nahi jodta"},{"title":"3. Tie","line":"Is sample mein tie nahi, isliye teen ranks same hain"}]</script></figure>
+<h3 id="hi-51-rownumber-rank-and-denserank"><a href="#hi-51-rownumber-rank-and-denserank">5.1 ROW_NUMBER, RANK, and DENSE_RANK</a></h3>
+<p>Window function ka matlab hai hisaab jo rows ke group pe chale, lekin rows ko ek mein na jode. <code>PARTITION BY city</code> do groups banata hai: Delhi aur Pune. <code>GROUP BY</code> inhe do rows bana deta. Window nahi. Char input rows, char output rows.</p>
+<p><code>ORDER BY amount DESC</code> group ke andar lagta hai. Delhi mein 100 pehle, 80 baad mein. Pune mein 80 pehle. Kabir ki amount NULL hai. Is SQLite run mein NULL numbers se chhota maana jaata hai, isliye <code>DESC</code> mein woh ant mein hai. Kabir ka <code>rn</code> 2 hai. Doosra engine NULL ko pehle rakh sakta hai. Jo order chahiye, use <code>NULLS LAST</code> se likho jab engine use samjhe. <a href="../filtering-sorting/">Filtering &amp; Sorting</a> yeh default dikha chuka hai.</p>
+<p><code>ROW_NUMBER</code> 1, 2, 3 deta hai. Tie nahi hota. <code>RANK</code> tie pe same number deta hai, agla number skip karta hai. Do log 80 pe hon to dono rank 1, agla 3. <code>DENSE_RANK</code> skip nahi karta. Dono 1, agla 2. Is sample mein ek city ke andar tie nahi hai, isliye <code>rn</code>, <code>rnk</code>, aur <code>dr</code> same hain: 1 phir 2. Tie ho to yeh teen alag ho jaate hain. <code>ROW_NUMBER</code> phir bhi unique rehta hai, lekin kaun si row 1 hai yeh tab pakka hai jab <code>ORDER BY</code> mein doosra column ho, jaise name.</p>
+<h3 id="hi-52-sum-over-keeps-every-row"><a href="#hi-52-sum-over-keeps-every-row">5.2 SUM OVER keeps every row</a></h3>
+<p><code>SUM(amount) OVER (PARTITION BY city)</code> city ka total har row pe likhta hai. Delhi 100+80 = 180. Yeh total Asha aur Rahul dono pe hai. Pune 80+NULL = 80, kyunki <code>SUM</code> NULL ko nahi jodta. Kabir ki apni amount NULL rehti hai. Uska <code>city_total</code> 80 hai, jo city ka sum hai, uski amount nahi. <code>ORDER BY name</code> Asha, Kabir, Neha, Rahul deta hai.</p>
+<p><code>GROUP BY city</code> do rows deta: Delhi 180 aur Pune 80. Naam gir jaate. Window naam rakhta hai aur total saath chipkaata hai. Window ko isi query ke <code>WHERE</code> mein mat likho. Pehle window CTE mein banao, phir bahar filter karo. Logical order mein <code>WHERE</code> <code>SELECT</code> se pehle hai.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE pay (name TEXT, city TEXT, amount INT);
+INSERT INTO pay VALUES ('Asha','Delhi',100),('Rahul','Delhi',80),('Neha','Pune',80),('Kabir','Pune',NULL);
+SELECT name, city, amount,
+       ROW_NUMBER() OVER (PARTITION BY city ORDER BY amount DESC) AS rn,
+       RANK() OVER (PARTITION BY city ORDER BY amount DESC) AS rnk,
+       DENSE_RANK() OVER (PARTITION BY city ORDER BY amount DESC) AS dr
+FROM pay
+ORDER BY city, rn;
+SELECT name, SUM(amount) OVER (PARTITION BY city) AS city_total FROM pay ORDER BY name;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name|city|amount|rn|rnk|dr
+Asha|Delhi|100|1|1|1
+Rahul|Delhi|80|2|2|2
+Neha|Pune|80|1|1|1
+Kabir|Pune|NULL|2|2|2
+
+name|city_total
+Asha|180
+Kabir|80
+Neha|80
+Rahul|180</code></pre></figure>
+<figure class="code"><figcaption><span>CityWindow.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CityWindow {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Delhi 100+80 = 180. Pune SUM skips NULL so the total is 80. Boss depths are 0, 1, 2.</span>
+        System.out.println(<span class="tok-s">&quot;city_total&quot;</span>);
+        System.out.println(<span class="tok-n">100</span> + <span class="tok-n">80</span>);
+        System.out.println(<span class="tok-n">80</span>);
+        System.out.println(<span class="tok-s">&quot;depth&quot;</span>);
+        System.out.println(<span class="tok-n">0</span>);
+        System.out.println(<span class="tok-n">1</span>);
+        System.out.println(<span class="tok-n">2</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>city_total
+180
+80
+depth
+0
+1
+2</code></pre></figure>
+<blockquote><p>Yaad rakho: <code>NOT IN</code> ki list mein NULL ho to result khali ho sakta hai. <code>EXISTS</code> pehli match pe ruk sakta hai. Correlated subquery har outer row pe chalti hai. Window <code>GROUP BY</code> ki tarah rows nahi jodta.</p></blockquote>
+<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<ol><li><code>IN</code> query Asha aur Rahul kyun deti hai, aur Neha kyun girti hai? Uski NULL city is wajah mein hai ya nahi?</li><li><code>EXISTS</code> with <code>amount &gt; 50</code> sirf Asha kyun rakhta hai? Rahul ki NULL amount unknown kyun hai?</li><li><code>city NOT IN (SELECT city FROM usr)</code> mein data row kyun nahi hai? Header kyun phir bhi aata hai?</li><li>Correlated subquery outer row ke hisaab se kitni baar chalti hai? <code>EXISTS</code> pehli true row pe kya kar sakta hai?</li><li>Recursive chain mein depth 0, 1, 2 kaun hai? Walk rukti kyun hai, aur cycle pe kya ho sakta hai?</li><li>Delhi ka <code>city_total</code> 180 aur Pune ka 80 kyun hai? Tie ho to <code>RANK</code> aur <code>DENSE_RANK</code> kya karte hain?</li></ol>
+<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
+<p><code>CityTotal.java</code> likho. Pehli line <code>city_total</code> ho. Doosri line Delhi ka total ho, 100+80. Teesri line Pune ka total ho, jahan NULL skip hota hai, matlab 80. Public class aur file ka naam same rakho. <code>System.in</code> mat use karo. Window wali SQL khud chala ke in numbers se milao.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>city_total
+180
+80</code></pre></figure>
+<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="hi-q1"><summary>NOT IN khali kyun ho jaata hai jab list mein NULL ho?</summary><div class="qa__a prose"><p><code>NOT IN</code> har value se <code>&lt;&gt;</code> karta hai, phir unhe <code>AND</code> se jodta hai. <code>&lt;&gt; NULL</code> true nahi hota. Woh unknown hota hai. List mein ek bhi NULL ho to jo row known cities se alag bhi ho, uska result unknown reh jaata hai. <code>WHERE</code> unknown ko nahi rakhta, isliye data rows khatam ho jaati hain. Header isliye rehta hai kyunki query fail nahi hui.</p>
+<p>Yeh error nahi hai. Yeh galat result hai, jo tab dikhta hai jab koi city sach mein NULL ho. Fix yeh hai ki list aur outer column dono se NULL hatao, <code>IS NOT NULL</code> se. <code>NOT IN</code> ko tab use karo jab list saaf ho. <code>NOT EXISTS</code> is trap se bachta hai, kyunki woh value ko NULL se compare karke poori list ko zeher nahi deta.</p></div></details>
+<details class="qa" id="hi-q2"><summary>Correlated subquery aur plain subquery mein farak kya hai?</summary><div class="qa__a prose"><p>Plain subquery outer row ko nahi dekhti. <code>SELECT uid FROM ord</code> akeli chal sakti hai. Uski list 1 aur 2 hai, phir outer <code>IN</code> us list ko use karta hai. Correlated subquery outer column use karti hai, jaise <code>o.uid = u.id</code>. Bina current user ke inner query ka matlab nahi banta. Teen users hon to matlab teen baar chalna.</p>
+<p>Optimizer plan badal sakta hai, result ka matlab nahi. Aap samajh yeh rakho: har outer row ke liye inner sawal naya hai. <code>EXISTS</code> us sawal ka jawaab pehli true row pe rok sakta hai. Asha ke 100 ke baad 40 dekhna zaroori nahi. Rahul ke paas true row hai hi nahi, isliye rukne ki jagah khali result hai.</p></div></details>
+<details class="qa" id="hi-q3"><summary>EXISTS aur IN mein interview wala farak kya hai?</summary><div class="qa__a prose"><p><code>IN</code> values ki list hai. <code>EXISTS</code> sirf poochta hai ki koi row mili ya nahi. Dono kabhi same log rakhte hain, jaise uid ki list bina extra filter ke. Jaise hi inner <code>WHERE</code> mein <code>amount &gt; 50</code> aa jaaye, <code>EXISTS</code> Rahul ko gira deta hai kyunki <code>NULL &gt; 50</code> unknown hai. <code>IN</code> usi uid ko rakhta. Farak tool ka nahi, test ka hai.</p>
+<p><code>EXISTS</code> pehli match pe ruk sakta hai. Lambi child table pe yeh kaam chhota kar sakta hai, jab index inner <code>WHERE</code> pe ho. <code>IN</code> ki list mein NULL ho to unknown wapas aa sakta hai. <code>EXISTS</code> NULL se poori list ko zeher nahi karta, kyunki woh equality ki chain nahi hai. NULL wale column pe <code>NOT EXISTS</code> aksar <code>NOT IN</code> se surakshit hai.</p></div></details>
+<details class="qa" id="hi-q4"><summary>CTE aur FROM wali subquery mein kya farak hai?</summary><div class="qa__a prose"><p>Dono ek inner result banate hain. <code>FROM (SELECT ...) AS per</code> us result ko beech mein rakhta hai. <code>WITH totals AS (...)</code> usi result ko upar naam deta hai. Query ek baar padhi jaati hai to CTE saaf hoti hai. Result disk pe nahi rehta. View rehta hai. CTE ko do jagah use karna ho to naam do baar likh sakte ho.</p>
+<p>Derived table ko alias do. SQLite bina alias ke bhi chala leta hai. PostgreSQL nahi chalta. Alias habit hai. <code>UNION ALL</code> CTE ki rows ko duplicate samajh kar nahi hataata. Recursive CTE khud ko join karti hai. Usme stop hona chahiye, warna cycle engine ki recursion limit tak ja sakti hai.</p></div></details>
+<details class="qa" id="hi-q5"><summary>Recursive CTE rukti kaise hai?</summary><div class="qa__a prose"><p>Anchor seed hai. Yahan Asha hai, depth 0, kyunki <code>boss_id</code> NULL hai. Recursive hissa un logo ko lata hai jinka boss pichhli chain row hai. Rahul Asha se aata hai, depth 1. Neha Rahul se aati hai, depth 2. Agle round mein id 3 ka koi child nahi milta. <code>JOIN</code> khali hai, isliye walk rukti hai. Yeh stop number nahi hai. Yeh &quot;aur koi child nahi&quot; hai.</p>
+<p><code>WHERE depth &lt; N</code> wala stop tab hai jab aap gehraai kaatna chahte ho. Cycle mein child kabhi khatam nahi hote. Bina stop ke query recursion limit tak jaati hai aur fail hoti hai. <code>ORDER BY</code> alag hai. Woh result ko lagata hai, walk ko nahi rokta. Depth ka order <code>ORDER BY depth, id</code> se aaya hai.</p></div></details>
+<details class="qa" id="hi-q6"><summary>Window GROUP BY se alag kaise hai?</summary><div class="qa__a prose"><p><code>GROUP BY city</code> har city ki ek row banata hai. Naam us row mein nahi rehte, jab tak aap unhe group mein na daalo. <code>SUM() OVER (PARTITION BY city)</code> har asli row ko rakhta hai aur city ka total uske saath likhta hai. Delhi ki do rows dono 180 dikhati hain. Pune ki do rows 80 dikhati hain, kyunki <code>SUM</code> Kabir ka NULL chhodta hai. Char rows ant mein bhi char hain.</p>
+<p><code>ROW_NUMBER</code> kabhi tie nahi karta. <code>RANK</code> tie pe same rank deta hai aur agla number skip karta hai. <code>DENSE_RANK</code> skip nahi karta. Is sample mein city ke andar tie nahi hai, isliye teen numbers same hain. Tie soch ke yaad rakho, kyunki agla data same amount le aayega. NULL is <code>DESC</code> mein is SQLite run ke ant mein hai, isliye Kabir ka number 2 hai.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../joins/"><span>Pichla</span><strong>Joins</strong></a><a class="pager__next" href="../keys-constraints/"><span>Agla</span><strong>Keys &amp; Constraints</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 6 of 15</p>
+      <h1>Subqueries &amp; CTEs</h1>
+      <p class="lede">A dry run of scalar subqueries, IN, NOT IN, EXISTS, CTEs, and window functions.</p>
+      <ul class="meta">
+        <li>16 min read</li>
+        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=subquery">subquery</a> <a class="tag" href="../../../search/?tag=exists">exists</a> <a class="tag" href="../../../search/?tag=cte">cte</a> <a class="tag" href="../../../search/?tag=window">window</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-scalar-subquery-in-and-the-not-in-trap">1. Scalar subquery, IN, and the NOT IN trap</a><ol><li><a href="#en-11-one-value-or-a-list">1.1 One value, or a list</a></li><li><a href="#en-12-unknown-poisons-not-in">1.2 Unknown poisons NOT IN</a></li></ol></li><li><a href="#en-2-correlated-subqueries-and-exists">2. Correlated subqueries and EXISTS</a><ol><li><a href="#en-21-the-inner-query-sees-the-outer-row">2.1 The inner query sees the outer row</a></li><li><a href="#en-22-exists-is-not-the-same-test-as-in">2.2 EXISTS is not the same test as IN</a></li></ol></li><li><a href="#en-3-subquery-in-from-and-a-cte">3. Subquery in FROM and a CTE</a><ol><li><a href="#en-31-the-inner-query-becomes-a-table">3.1 The inner query becomes a table</a></li><li><a href="#en-32-with-names-that-result">3.2 WITH names that result</a></li></ol></li><li><a href="#en-4-recursive-cte">4. Recursive CTE</a><ol><li><a href="#en-41-walk-the-chain">4.1 Walk the chain</a></li><li><a href="#en-42-the-join-is-the-stop">4.2 The JOIN is the stop</a></li></ol></li><li><a href="#en-5-window-functions">5. Window functions</a><ol><li><a href="#en-51-rownumber-rank-and-denserank">5.1 ROW_NUMBER, RANK, and DENSE_RANK</a></li><li><a href="#en-52-sum-over-keeps-every-row">5.2 SUM OVER keeps every row</a></li></ol></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+<p>A subquery is a <code>SELECT</code> nested inside another SQL statement. The outer query is the one on the outside. The inner query is the one in brackets. This chapter answers five questions. What is a scalar subquery, and which names does <code>IN</code> keep? Why does <code>NOT IN</code> return no data rows when the city list contains NULL? How does a correlated <code>EXISTS</code> differ from <code>IN</code>, and why can it stop at the first match? How do a <code>FROM</code> subquery and a <code>WITH</code> CTE name a result, and how does a recursive CTE walk a boss chain? Why do <code>ROW_NUMBER</code>, <code>RANK</code>, <code>DENSE_RANK</code>, and <code>SUM() OVER</code> keep every row when <code>GROUP BY</code> would fold them into one row per group?</p>
+<p>The scripts run on SQLite. Amounts are lesson numbers. They are not a private company report. The table is named <code>ord</code> because <code>order</code> is a keyword. A comparison with NULL stays unknown, which <a href="../filtering-sorting/">Filtering &amp; Sorting</a> already showed. The <code>JOIN</code> inside the recursive walk is the same <code>JOIN</code> as <a href="../joins/">Joins</a>. <code>SUM</code> and <code>GROUP BY</code> live in <a href="../aggregation-groupby/">Aggregation &amp; GROUP BY</a>. The rules that reject a bad row live in <a href="../keys-constraints/">Keys &amp; Constraints</a>.</p>
+<h2 id="en-1-scalar-subquery-in-and-the-not-in-trap"><a href="#en-1-scalar-subquery-in-and-the-not-in-trap">1. Scalar subquery, IN, and the NOT IN trap</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">PhonePe</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise PhonePe sirf un users ko rakh sakta hai jinka order id list mein hai. Yeh PhonePe ka payment code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like PhonePe could keep only the users whose id sits in the order list. This is not PhonePe's payment code.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">IN keeps a match</p><p class="diagram__sub">Like PhonePe looking up an id in the order list</p><p class="diagram__pill diagram__pill--bad">NULL trap</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>outer id</strong><span>user</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>IN list</strong><span>orders</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>keep</strong><span>names</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. IN","line":"Ids 1 and 2 are in the orders, so Asha and Rahul stay"},{"title":"2. NOT IN","line":"The city list contains NULL, so no data row remains"},{"title":"3. SUM","line":"A NULL amount is skipped, so 100+40 = 140"}]</script></figure>
+<h3 id="en-11-one-value-or-a-list"><a href="#en-11-one-value-or-a-list">1.1 One value, or a list</a></h3>
+<p>A scalar subquery is an inner query used as one value. It must be one column. Two columns make SQLite raise <code>sub-select returns 2 columns - expected 1</code>. Zero rows become NULL. More than one row does not raise in SQLite. The engine picks one row and does not promise which row. Do not depend on that pick. <code>SUM</code>, or a <code>WHERE</code> on a primary key, keeps the inner query to one row.</p>
+<p><code>IN</code> matches against a list. The users are 1 Asha in Delhi, 2 Rahul in Pune, and 3 Neha with a NULL city. The orders are 10 for uid 1 with amount 100, 11 for uid 1 with amount 40, and 12 for uid 2 with amount NULL. <code>id IN (SELECT uid FROM ord)</code> builds the list 1 and 2. Asha and Rahul stay. Neha drops because id 3 is not in an order. Her NULL city is not the reason for this query. <code>ORDER BY name</code> puts Asha before Rahul.</p>
+<h3 id="en-12-unknown-poisons-not-in"><a href="#en-12-unknown-poisons-not-in">1.2 Unknown poisons NOT IN</a></h3>
+<p><code>city NOT IN (SELECT city FROM usr)</code> means &quot;different from every value in the city list&quot;. The list holds Delhi, Pune, and NULL. <code>x &lt;&gt; NULL</code> is not true. It is unknown. If any value in that list is NULL, the whole <code>NOT IN</code> is unknown or false for every row. <code>WHERE</code> keeps only true, so no data row comes back. The header <code>name</code> still prints, because the query ran. That is the trap. People read <code>NOT IN</code> as &quot;everyone else&quot;. When NULL is in the list, &quot;everyone else&quot; is unknown.</p>
+<p><code>SUM</code> skips NULL. 100 and 40 are added, the NULL order is not added, and the grand total is 140. The second query is <code>EXISTS</code>. The next section walks it. For now: only Asha has an amount above 50.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE usr (id INT PRIMARY KEY, name TEXT, city TEXT);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, amount INT);
+INSERT INTO usr VALUES (1,'Asha','Delhi'),(2,'Rahul','Pune'),(3,'Neha',NULL);
+INSERT INTO ord VALUES (10,1,100),(11,1,40),(12,2,NULL);
+SELECT name FROM usr WHERE id IN (SELECT uid FROM ord) ORDER BY name;
+SELECT name FROM usr u WHERE EXISTS (SELECT 1 FROM ord o WHERE o.uid = u.id AND o.amount &gt; 50) ORDER BY name;
+SELECT name FROM usr WHERE city NOT IN (SELECT city FROM usr);
+SELECT (SELECT SUM(amount) FROM ord) AS grand;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name
+Asha
+Rahul
+
+name
+Asha
+
+name
+
+grand
+140</code></pre></figure>
+<p>The third list is only a header. There is no name under it. That is not an error. It is the empty result of the NULL trap. The repair is to remove NULL from both sides: <code>city IS NOT NULL AND city NOT IN (SELECT city FROM usr WHERE city IS NOT NULL)</code>. Do not trust <code>NOT IN</code> without that filter.</p>
+<figure class="code"><figcaption><span>InList.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> InList {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// ids in orders: 1 and 2. Names sort as Asha then Rahul. Grand total ignores NULL.</span>
+        String[] name = {<span class="tok-s">&quot;Asha&quot;</span>, <span class="tok-s">&quot;Rahul&quot;</span>, <span class="tok-s">&quot;Neha&quot;</span>};
+        <span class="tok-k">int</span>[] inOrder = {<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>};
+        System.out.println(<span class="tok-s">&quot;name&quot;</span>);
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; name.length; i++) {
+            <span class="tok-k">if</span> (inOrder[i] == <span class="tok-n">1</span>) System.out.println(name[i]);
+        }
+        System.out.println(<span class="tok-s">&quot;grand&quot;</span>);
+        System.out.println(<span class="tok-n">100</span> + <span class="tok-n">40</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name
+Asha
+Rahul
+grand
+140</code></pre></figure>
+<h2 id="en-2-correlated-subqueries-and-exists"><a href="#en-2-correlated-subqueries-and-exists">2. Correlated subqueries and EXISTS</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Razorpay</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Razorpay har user ke liye pooch sakta hai ki koi payment 50 se badi hai. Yeh Razorpay ka live query nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Razorpay could ask, for each user, whether any payment is above 50. This is not Razorpay's live query.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Once per outer row</p><p class="diagram__sub">Like Razorpay checking a payment for each user</p><p class="diagram__pill diagram__pill--ok">EXISTS</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>outer row</strong><span>user</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>inner probe</strong><span>match</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>stop</strong><span>first hit</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Asha","line":"100 > 50 is true, so stop at the first match"},{"title":"2. Rahul","line":"NULL > 50 is unknown, so there is no row"},{"title":"3. Neha","line":"There is no order, so EXISTS is false"}]</script></figure>
+<h3 id="en-21-the-inner-query-sees-the-outer-row"><a href="#en-21-the-inner-query-sees-the-outer-row">2.1 The inner query sees the outer row</a></h3>
+<p>A correlated subquery uses a column from the outer row. In the <code>EXISTS</code> query, <code>o.uid = u.id</code> points at the outer alias <code>u</code>. That inner query cannot run alone, because <code>u.id</code> is known only when an outer row is in hand. There are three users, so the inner query runs once per outer row.</p>
+<p>Asha's first order is 100. <code>100 &gt; 50</code> is true. <code>EXISTS</code> stops at the first match. It does not need the second row, the one with 40. Rahul's amount is NULL. <code>NULL &gt; 50</code> is unknown, not true. The inner query finds no row, so <code>EXISTS</code> is false. Neha has no order. The inner query is empty. That is false too. The result is only Asha.</p>
+<h3 id="en-22-exists-is-not-the-same-test-as-in"><a href="#en-22-exists-is-not-the-same-test-as-in">2.2 EXISTS is not the same test as IN</a></h3>
+<p><code>id IN (SELECT uid FROM ord)</code> keeps Rahul, because uid 2 is in the list. <code>EXISTS</code> drops him because the filter is <code>amount &gt; 50</code>, not because the name <code>EXISTS</code> dislikes his id. <code>IN</code> builds a list. <code>EXISTS</code> asks whether any row is there. A NULL inside an <code>IN</code> list can also be unknown: id 3 in <code>IN (1, NULL)</code> is unknown, and <code>WHERE</code> drops it. Our uid list has no NULL, so the first query is a plain match.</p>
+<p>The query below is correlated too. For each user, <code>SUM</code> covers only that user's orders. Asha's sum is 140, and 140 &gt; 50 is true. Rahul's <code>SUM</code> of only NULL is NULL. Neha has no row, so her <code>SUM</code> is NULL. <code>NULL &gt; 50</code> is unknown. Both drop. This is not <code>EXISTS</code>, but it depends on the outer row, so it is correlated.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE usr (id INT PRIMARY KEY, name TEXT);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, amount INT);
+INSERT INTO usr VALUES (1,'Asha'),(2,'Rahul'),(3,'Neha');
+INSERT INTO ord VALUES (10,1,100),(11,1,40),(12,2,NULL);
+SELECT name FROM usr u
+WHERE (SELECT SUM(o.amount) FROM ord o WHERE o.uid = u.id) &gt; 50
+ORDER BY name;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name
+Asha</code></pre></figure>
+<h2 id="en-3-subquery-in-from-and-a-cte"><a href="#en-3-subquery-in-from-and-a-cte">3. Subquery in FROM and a CTE</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Amazon</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Amazon pehle per-user total bana kar us table ko bahar se padh sakta hai. Yeh Amazon ka order code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Amazon could build a per-user total first and then read that result as a table. This is not Amazon's order code.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Name the inner result</p><p class="diagram__sub">Like Amazon reading a total as a table</p><p class="diagram__pill diagram__pill--ok">one name</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>inner SELECT</strong><span>group</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>alias</strong><span>per</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>outer read</strong><span>totals</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Group","line":"Uid 1 totals 140, and uid 2 totals NULL"},{"title":"2. Alias","line":"The derived table is named per"},{"title":"3. WITH","line":"A CTE gives that result a name at the top"}]</script></figure>
+<h3 id="en-31-the-inner-query-becomes-a-table"><a href="#en-31-the-inner-query-becomes-a-table">3.1 The inner query becomes a table</a></h3>
+<p>A subquery in <code>FROM</code> is a derived table. It runs first, and the outer query reads it as a table. In this sample the groups are uid 1 with 100+40 = 140, and uid 2 with a row whose amount is NULL. <code>SUM</code> skips NULL, and when no number remains the total is NULL, not zero. The alias <code>per</code> is the name of that table. SQLite also accepts this shape with no alias. PostgreSQL requires the alias. Write the alias so the query stays clear on another engine.</p>
+<p>The outer query reads only <code>uid</code> and <code>total</code>. Those columns must exist in the inner <code>SELECT</code>. The original table <code>ord</code> is not visible outside, because the rows were already grouped. <code>ORDER BY uid</code> puts 1 before 2.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE ord (id INT PRIMARY KEY, uid INT, amount INT);
+INSERT INTO ord VALUES (10,1,100),(11,1,40),(12,2,NULL);
+SELECT uid, total FROM (
+  SELECT uid, SUM(amount) AS total FROM ord GROUP BY uid
+) AS per
+ORDER BY uid;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>uid|total
+1|140
+2|NULL</code></pre></figure>
+<h3 id="en-32-with-names-that-result"><a href="#en-32-with-names-that-result">3.2 WITH names that result</a></h3>
+<p>A CTE, a common table expression, is a named result. <code>WITH totals AS (...)</code> gives the result a name. The main query then says <code>FROM totals</code>. The result is not saved on disk. When the query ends, the name ends. A view is saved, and that topic is <a href="../views-stored-procedures/">Views &amp; Stored Procedures</a>.</p>
+<p>The second query in the next section is this same CTE. The rows are <code>(1, 100)</code> and <code>(2, 40)</code>. <code>SUM(amount)</code> is 140. <code>UNION ALL</code> keeps both rows. <code>UNION</code> removes duplicates. There are no duplicates here, but <code>ALL</code> makes the intent plain. A CTE is easier to read because the name is at the top and the use is below. A long <code>FROM</code> subquery sinks into the middle.</p>
+<h2 id="en-4-recursive-cte"><a href="#en-4-recursive-cte">4. Recursive CTE</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">LinkedIn</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise LinkedIn boss se report tak ki chain depth ke saath bana sakta hai. Yeh LinkedIn ka org chart nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like LinkedIn could walk a boss-to-report chain and keep a depth on each person. This is not LinkedIn's org chart.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Anchor, then children</p><p class="diagram__sub">Like LinkedIn adding depth from a boss to each report</p><p class="diagram__pill diagram__pill--warn">must stop</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Asha 0</strong><span>anchor</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Rahul 1</strong><span>child</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Neha 2</strong><span>grandchild</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Anchor","line":"boss_id is NULL, so Asha has depth 0"},{"title":"2. Join","line":"Rahul reports to Asha, then Neha reports to Rahul"},{"title":"3. Stop","line":"The walk ends when a round finds no child"}]</script></figure>
+<h3 id="en-41-walk-the-chain"><a href="#en-41-walk-the-chain">4.1 Walk the chain</a></h3>
+<p><code>emp</code> holds three people. 1 is Asha, and her boss is NULL. 2 is Rahul, and his boss is 1. 3 is Neha, and her boss is 2. A recursive CTE has two parts. The anchor is the first part, read straight from the table. <code>WHERE boss_id IS NULL</code> returns only Asha, at depth 0. That row goes into the result and also into <code>chain</code> for the next round.</p>
+<p>The second part joins <code>emp</code> to <code>chain</code>. In the first round, <code>chain</code> holds Asha's id 1. Rahul's <code>boss_id</code> is 1, so Rahul is added at depth 0+1 = 1. In the next round, Rahul's id is 2. Neha's boss is 2, so Neha is added at depth 2. After that, nobody has boss id 3.</p>
+<h3 id="en-42-the-join-is-the-stop"><a href="#en-42-the-join-is-the-stop">4.2 The JOIN is the stop</a></h3>
+<p>This query does not stop on a number. It stops because the <code>JOIN</code> finds no child. When a new round is empty, the walk ends. The other style is a number test such as <code>WHERE c.depth + 1 &lt; 5</code>. Write that when you want to cut the depth. Here the tree is already short, so the <code>JOIN</code> is enough.</p>
+<p>If there is a cycle, for example if Neha's boss is Asha and Asha's boss is Neha, children never run out. Without a stop, a recursive CTE runs until the engine's recursion limit, and then the query fails. A stop is required. This script uses <code>UNION ALL</code>, so every generated row stays. <code>ORDER BY depth, id</code> fixes the order as Asha, Rahul, Neha. The second result is the same <code>totals</code> CTE, and the sum is 140.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, boss_id INT);
+INSERT INTO emp VALUES (1,'Asha',NULL),(2,'Rahul',1),(3,'Neha',2);
+WITH RECURSIVE chain(id, name, depth) AS (
+  SELECT id, name, 0 FROM emp WHERE boss_id IS NULL
+  UNION ALL
+  SELECT e.id, e.name, c.depth + 1 FROM emp e JOIN chain c ON e.boss_id = c.id
+)
+SELECT id, name, depth FROM chain ORDER BY depth, id;
+WITH totals AS (
+  SELECT 1 AS id, 100 AS amount
+  UNION ALL
+  SELECT 2, 40
+)
+SELECT SUM(amount) AS total FROM totals;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|depth
+1|Asha|0
+2|Rahul|1
+3|Neha|2
+
+total
+140</code></pre></figure>
+<h2 id="en-5-window-functions"><a href="#en-5-window-functions">5. Window functions</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Netflix</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Netflix har city ke andar rank de sakta hai aur city ka total har row pe rakh sakta hai. Yeh Netflix ka ranking code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Netflix could rank rows inside each city and keep the city total on every row. This is not Netflix's ranking code.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Rank, do not collapse</p><p class="diagram__sub">Like Netflix keeping a rank inside each city</p><p class="diagram__pill diagram__pill--ok">windows</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>partition</strong><span>city</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>rank</strong><span>1 then 2</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>sum</strong><span>still 4 rows</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Delhi","line":"100 then 80, and the total is 180"},{"title":"2. Pune","line":"80 then NULL, and SUM skips NULL"},{"title":"3. Tie","line":"This sample has no tie, so the three ranks match"}]</script></figure>
+<h3 id="en-51-rownumber-rank-and-denserank"><a href="#en-51-rownumber-rank-and-denserank">5.1 ROW_NUMBER, RANK, and DENSE_RANK</a></h3>
+<p>A window function is a calculation over a set of rows that does not fold those rows into one. <code>PARTITION BY city</code> builds two groups, Delhi and Pune. <code>GROUP BY</code> would turn them into two rows. A window does not. Four input rows stay four output rows.</p>
+<p><code>ORDER BY amount DESC</code> applies inside the group. In Delhi, 100 comes first and 80 comes second. In Pune, 80 comes first. Kabir's amount is NULL. In this SQLite run, NULL is treated as smaller than numbers, so <code>DESC</code> puts it last. Kabir's <code>rn</code> is 2. Another engine can put NULL first. When the engine supports it, write <code>NULLS LAST</code> for the order you want. <a href="../filtering-sorting/">Filtering &amp; Sorting</a> already showed that default.</p>
+<p><code>ROW_NUMBER</code> gives 1, 2, 3. It never ties. <code>RANK</code> gives the same number to a tie and skips the next number. Two people at 80 would both be rank 1, and the next would be 3. <code>DENSE_RANK</code> does not skip. Both would be 1, and the next would be 2. This sample has no tie inside a city, so <code>rn</code>, <code>rnk</code>, and <code>dr</code> match: 1 then 2. A tie would split the three. <code>ROW_NUMBER</code> would still be unique, but which row is 1 is fixed only when <code>ORDER BY</code> has a second column, such as name.</p>
+<h3 id="en-52-sum-over-keeps-every-row"><a href="#en-52-sum-over-keeps-every-row">5.2 SUM OVER keeps every row</a></h3>
+<p><code>SUM(amount) OVER (PARTITION BY city)</code> writes the city total on every row. Delhi is 100+80 = 180. That total sits on both Asha and Rahul. Pune is 80+NULL = 80, because <code>SUM</code> does not add NULL. Kabir's own amount stays NULL. His <code>city_total</code> is 80, the city sum, not his amount. <code>ORDER BY name</code> returns Asha, Kabir, Neha, Rahul.</p>
+<p><code>GROUP BY city</code> would return two rows, Delhi 180 and Pune 80. The names would fall away. A window keeps the name and sticks the total beside it. Do not put the window in the <code>WHERE</code> of the same query. Build the window in a CTE, then filter outside. In the logical order, <code>WHERE</code> comes before <code>SELECT</code>.</p>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE pay (name TEXT, city TEXT, amount INT);
+INSERT INTO pay VALUES ('Asha','Delhi',100),('Rahul','Delhi',80),('Neha','Pune',80),('Kabir','Pune',NULL);
+SELECT name, city, amount,
+       ROW_NUMBER() OVER (PARTITION BY city ORDER BY amount DESC) AS rn,
+       RANK() OVER (PARTITION BY city ORDER BY amount DESC) AS rnk,
+       DENSE_RANK() OVER (PARTITION BY city ORDER BY amount DESC) AS dr
+FROM pay
+ORDER BY city, rn;
+SELECT name, SUM(amount) OVER (PARTITION BY city) AS city_total FROM pay ORDER BY name;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name|city|amount|rn|rnk|dr
+Asha|Delhi|100|1|1|1
+Rahul|Delhi|80|2|2|2
+Neha|Pune|80|1|1|1
+Kabir|Pune|NULL|2|2|2
+
+name|city_total
+Asha|180
+Kabir|80
+Neha|80
+Rahul|180</code></pre></figure>
+<figure class="code"><figcaption><span>CityWindow.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CityWindow {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Delhi 100+80 = 180. Pune SUM skips NULL so the total is 80. Boss depths are 0, 1, 2.</span>
+        System.out.println(<span class="tok-s">&quot;city_total&quot;</span>);
+        System.out.println(<span class="tok-n">100</span> + <span class="tok-n">80</span>);
+        System.out.println(<span class="tok-n">80</span>);
+        System.out.println(<span class="tok-s">&quot;depth&quot;</span>);
+        System.out.println(<span class="tok-n">0</span>);
+        System.out.println(<span class="tok-n">1</span>);
+        System.out.println(<span class="tok-n">2</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>city_total
+180
+80
+depth
+0
+1
+2</code></pre></figure>
+<blockquote><p>Keep this: if the <code>NOT IN</code> list contains NULL, the result can be empty. <code>EXISTS</code> stops at the first match. A correlated subquery runs once per outer row. A window does not fold rows the way <code>GROUP BY</code> does.</p></blockquote>
+<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<ol><li>Why does the <code>IN</code> query return Asha and Rahul, and why does Neha drop? Is her NULL city the reason?</li><li>Why does <code>EXISTS</code> with <code>amount &gt; 50</code> keep only Asha? Why is Rahul's NULL amount unknown?</li><li>Why is there no data row from <code>city NOT IN (SELECT city FROM usr)</code>? Why does the header still appear?</li><li>How many times does a correlated subquery run, relative to the outer rows? What can <code>EXISTS</code> do at the first true row?</li><li>Who has depth 0, 1, and 2 in the recursive chain? Why does the walk stop, and what can a cycle do?</li><li>Why is Delhi's <code>city_total</code> 180 and Pune's 80? What do <code>RANK</code> and <code>DENSE_RANK</code> do on a tie?</li></ol>
+<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
+<p>Write <code>CityTotal.java</code>. The first line is <code>city_total</code>. The second line is the Delhi total, 100+80. The third line is the Pune total, where NULL is skipped, so the number is 80. The public class and the file name must match. Do not use <code>System.in</code>. Run the window SQL yourself and match these numbers.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>city_total
+180
+80</code></pre></figure>
+<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="en-q1"><summary>Why does NOT IN come back empty when the list contains NULL?</summary><div class="qa__a prose"><p><code>NOT IN</code> compares with <code>&lt;&gt;</code> against every value, then joins those tests with <code>AND</code>. <code>&lt;&gt; NULL</code> is not true. It is unknown. If the list holds even one NULL, a row that differs from the known cities is still unknown. <code>WHERE</code> does not keep unknown, so the data rows disappear. The header remains because the query did not fail.</p>
+<p>That is not an error. It is a wrong result, and it shows up when some city really is NULL. The repair is to drop NULL on both the outer column and the list, with <code>IS NOT NULL</code>. Use <code>NOT IN</code> when the list is clean. <code>NOT EXISTS</code> avoids this trap, because it does not poison the whole list by comparing a value with NULL.</p></div></details>
+<details class="qa" id="en-q2"><summary>What is the difference between a correlated subquery and a plain subquery?</summary><div class="qa__a prose"><p>A plain subquery does not look at the outer row. <code>SELECT uid FROM ord</code> can run alone. Its list is 1 and 2, and the outer <code>IN</code> then uses that list. A correlated subquery uses an outer column, such as <code>o.uid = u.id</code>. Without the current user, the inner query has no meaning. Three users means the inner query runs three times, once each.</p>
+<p>An optimizer may change the plan. It does not change the meaning of the result. Read it this way: each outer row asks the inner question again. <code>EXISTS</code> can stop that question at the first true row. After Asha's 100, the 40 does not need to be read. Rahul has no true row, so the stop never happens and the inner result is empty.</p></div></details>
+<details class="qa" id="en-q3"><summary>What is the interview difference between EXISTS and IN?</summary><div class="qa__a prose"><p><code>IN</code> is a list of values. <code>EXISTS</code> only asks whether any row was found. They sometimes keep the same people, as with a uid list and no extra filter. As soon as the inner <code>WHERE</code> adds <code>amount &gt; 50</code>, <code>EXISTS</code> drops Rahul because <code>NULL &gt; 50</code> is unknown. <code>IN</code> on that same uid would keep him. The gap is the test, not the tool's name.</p>
+<p><code>EXISTS</code> stops at the first match. On a long child table that can cut the work, when an index supports the inner <code>WHERE</code>. A NULL inside an <code>IN</code> list can bring unknown back. <code>EXISTS</code> does not poison a whole list with NULL, because it is not a chain of equality tests. On a nullable column, <code>NOT EXISTS</code> is usually safer than <code>NOT IN</code>.</p></div></details>
+<details class="qa" id="en-q4"><summary>What is the difference between a CTE and a subquery in FROM?</summary><div class="qa__a prose"><p>Both build an inner result. <code>FROM (SELECT ...) AS per</code> puts that result in the middle. <code>WITH totals AS (...)</code> gives the same kind of result a name at the top. When you read the query once, the CTE is clearer. The result is not stored on disk. A view is stored. If you need the result in two places, you can write the CTE name twice.</p>
+<p>Give a derived table an alias. SQLite will also run it with no alias. PostgreSQL will not. The alias is the habit to keep. <code>UNION ALL</code> does not drop duplicate rows inside the CTE. A recursive CTE joins itself. It needs a stop, or a cycle can run until the engine's recursion limit.</p></div></details>
+<details class="qa" id="en-q5"><summary>How does a recursive CTE stop?</summary><div class="qa__a prose"><p>The anchor is the seed. Here that is Asha, at depth 0, because <code>boss_id</code> is NULL. The recursive part brings in people whose boss is a row already in the chain. Rahul comes from Asha, at depth 1. Neha comes from Rahul, at depth 2. In the next round nobody has boss id 3. The <code>JOIN</code> is empty, so the walk stops. That stop is not a number. It is &quot;no more children&quot;.</p>
+<p>A <code>WHERE depth &lt; N</code> stop is for when you want to cut the depth. In a cycle, children never run out. Without a stop, the query runs to the recursion limit and fails. <code>ORDER BY</code> is separate. It lines up the result. It does not stop the walk. The depth order came from <code>ORDER BY depth, id</code>.</p></div></details>
+<details class="qa" id="en-q6"><summary>How is a window different from GROUP BY?</summary><div class="qa__a prose"><p><code>GROUP BY city</code> builds one row per city. The names do not stay on that row unless you also group by them. <code>SUM() OVER (PARTITION BY city)</code> keeps every original row and writes the city total beside it. Both Delhi rows show 180. Both Pune rows show 80, because <code>SUM</code> skips Kabir's NULL. Four rows are still four rows at the end.</p>
+<p><code>ROW_NUMBER</code> never ties. <code>RANK</code> gives a tie the same rank and skips the next number. <code>DENSE_RANK</code> does not skip. This sample has no tie inside a city, so the three numbers match. Remember the tie in words, because the next data set may repeat an amount. NULL sorts last in this SQLite <code>DESC</code>, so Kabir's number is 2.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../joins/"><span>Previous</span><strong>Joins</strong></a><a class="pager__next" href="../keys-constraints/"><span>Next</span><strong>Keys &amp; Constraints</strong></a></nav>
+    </div>
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

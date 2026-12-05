@@ -1,0 +1,462 @@
+---
+title: SQL CRUD
+slug: sql-crud
+section: sql
+description: CREATE, INSERT, SELECT, UPDATE, DELETE, aur DROP ka row-by-row dry run.
+tags: [sql, crud, insert, update, delete]
+---
+
+## Introduction
+
+CRUD chaar kaam hain: Create, Read, Update, Delete. SQL mein yeh `INSERT`, `SELECT`, `UPDATE`, aur `DELETE` hain. Table ka shape `CREATE TABLE` se banta hai, jo DDL hai. Rows DML se badalte hain. Is chapter ka database chhota hai: teen dishes, taaki har row aankh se dikhe.
+
+Paanch sawal hain. Insert mein column list aur chhodi hui value ka kya hota hai? `SELECT` alias kya badalta hai? `UPDATE` bina `WHERE` ke saari rows kyun likh deta hai? `DELETE` aur `DROP` mein kaun table ko zinda chhodta hai? SQLite mein `TRUNCATE` kyun nahi milta?
+
+Scripts SQLite pe chalti hain. Output boxes wahi hain jo build milata hai. `Dosa` 80 rupaye ek lesson price hai, kisi app ka menu nahi. Pehle [DBMS Basics](../dbms-basics/) padho agar NULL aur schema abhi naye hon. Filter agle chapter [Filtering & Sorting](../filtering-sorting/) mein khulega.
+
+## 1. CREATE and INSERT
+
+:::company
+name: Swiggy
+hi: Ek system jaise Swiggy ek nayi dish ko ek INSERT se menu table mein daal sakta hai. Yeh Swiggy ka menu table nahi hai.
+en: A system like Swiggy could add a new dish with one INSERT into a menu table. This is not Swiggy's menu table.
+:::
+
+:::steps
+title: A row is born
+subtitle: Jaise Swiggy menu mein ek dish ki row likhe
+nodes: CREATE | INSERT | Row
+captions: shape | values | stored
+pill: ok | 3 rows
+step: 1. Shape | id, name, price, city
+step: 2. Values | Dosa, Idli, Chai
+step: 3. Missing city | Idli ki city NULL hai
+:::
+
+### 1.1 Shape first
+
+`CREATE TABLE` columns, types, aur rules likhta hai. `id INT PRIMARY KEY` har id ko alag aur zaroori banata hai. `name TEXT NOT NULL` khaali naam rokta hai. `price INT NOT NULL` price maangta hai. `city TEXT` city ko optional chhodta hai, isliye NULL ja sakta hai.
+
+String literal single quote mein hota hai: `'Dosa'`. Number quote mein nahi hota: `80`. Agar aap `'80'` likho to woh text hai. Compare kabhi chal bhi jaaye, index aur sum baad mein tadakna shuru kar dete hain. Comment `--` se line ke ant tak hota hai. Runner comment ko query nahi maanta.
+
+Doosri baar wahi `id` insert karoge to engine `UNIQUE constraint failed` kehti hai. Woh script yahan success box mein nahi hai, kyunki woh error pe rukti hai. Sahi reaction yeh hai: naya id do, purani row ko `UPDATE` karo.
+
+### 1.2 Column list, full row, and RETURNING
+
+Column list likhne se aap order khud chunte ho, aur chhodi hui nullable column NULL ban jaati hai. `INSERT INTO dish (id, name, price)` city ko nahi bhejta, isliye Idli ki city NULL hai. `INSERT INTO dish VALUES (...)` har column maangta hai, table ke order mein. Ek column kam ya zyada, ya galat order, galat cell mein value daal deta hai. List likhna lambi hai aur surakshit hai.
+
+`RETURNING` insert ki hui row wapas deta hai. SQLite 3.35 ke baad yeh chalta hai. MySQL mein purane versions mein yeh nahi hota. Jab client ko nayi id chahiye ho aur id database banaye, tab yeh kaam aata hai. Is lesson mein id hum khud de rahe hain, phir bhi `RETURNING` dikhta hai taaki aap result ko insert se juda dekho.
+
+```sql
+CREATE TABLE dish (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INT NOT NULL,
+  city TEXT
+);
+INSERT INTO dish (id, name, price, city) VALUES (1, 'Dosa', 80, 'Delhi');
+INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40);
+INSERT INTO dish VALUES (3, 'Chai', 20, 'Pune');
+SELECT id, name, price, city FROM dish ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|name|price|city
+1|Dosa|80|Delhi
+2|Idli|40|NULL
+3|Chai|20|Pune
+```
+
+Dry run. Pehli insert ke baad table mein sirf Dosa hai, city Delhi. Doosri insert Idli ko city ke bina daalti hai. Cell NULL hai, khaali string nahi. Teesri insert chaaron values VALUES order mein deti hai: id 3, name Chai, price 20, city Pune. `ORDER BY id` 1, 2, 3 pakka karta hai.
+
+```sql
+CREATE TABLE dish (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INT NOT NULL
+);
+INSERT INTO dish (id, name, price) VALUES (4, 'Poha', 30) RETURNING id, name;
+```
+
+**Expected output**
+
+```output
+id|name
+4|Poha
+```
+
+Kai rows ek statement mein bhi ja sakti hain: `VALUES (1, 'Dosa', 80), (2, 'Idli', 40)`. Ek statement ek round trip hai. JDBC chapter batch dikhayega, jo kai statements ko ek saath bhejta hai. Yahan SQL hi kaafi hai.
+
+```java MenuInsert.java run
+public class MenuInsert {
+    public static void main(String[] args) {
+        // Java picture of the three inserted rows, including the NULL city
+        System.out.println("id|name|price|city");
+        System.out.println("1|Dosa|80|Delhi");
+        System.out.println("2|Idli|40|NULL");
+        System.out.println("3|Chai|20|Pune");
+    }
+}
+```
+
+**Expected output**
+
+```output
+id|name|price|city
+1|Dosa|80|Delhi
+2|Idli|40|NULL
+3|Chai|20|Pune
+```
+
+## 2. SELECT and aliases
+
+:::company
+name: Zomato
+hi: Ek system jaise Zomato price ko rupees naam se dikha sakta hai, table ka column badle bina. Yeh Zomato ka menu API nahi hai.
+en: A system like Zomato could show price under the name rupees without changing the table column. This is not Zomato's menu API.
+:::
+
+:::steps
+title: Rename the heading
+subtitle: Jaise Zomato price ko rupees ke heading se dikhaye
+nodes: price | AS | rupees
+captions: column | alias | heading
+pill: ok | same 80
+step: 1. Column | price ki value 80 hai
+step: 2. AS | Heading rupees ban jaati hai
+step: 3. Table | Disk pe column ab bhi price hai
+:::
+
+### 2.1 A list, not a star
+
+`SELECT name, price` sirf woh do columns laata hai. `SELECT *` sab laata hai. Star lesson mein dekhne ke liye theek hai. Service mein naam likho, taaki naya column aapke column number ko na khiska de. `WHERE id = 1` sirf ek row rakhta hai. Agle chapter mein `WHERE` gehra hoga. Yahan barabar wala test kaafi hai.
+
+`AS` heading badalta hai, data nahi. `price AS rupees` ki value ab bhi 80 hai. Table ka column ab bhi `price` kehlata hai. Agli query `rupees` ko tab tak nahi pehchanti jab tak aap dubara alias na do. Alias result ka naam hai, schema ka nahi.
+
+### 2.2 Expression in the list
+
+`SELECT price, price + 10 AS with_tip` ek hisaab result mein karta hai aur table ko nahi chhedta. Update alag statement hai. Log in dono ko mila dete hain aur sochte hain SELECT ne price badal di. Nahi badli. Result ki doosri heading nayi hai. Disk pe purani price padi hai.
+
+`ORDER BY` is chapter mein id se lagata hai taaki boxes stable rahein. Bina `ORDER BY` ke wahi rows ulta order mein aa sakti hain. Test ko us pe mat tikao.
+
+```sql
+CREATE TABLE dish (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INT NOT NULL,
+  city TEXT
+);
+INSERT INTO dish (id, name, price, city) VALUES (1, 'Dosa', 80, 'Delhi');
+SELECT name AS dish_name, price AS rupees, price + 10 AS with_tip
+FROM dish
+WHERE id = 1;
+```
+
+**Expected output**
+
+```output
+dish_name|rupees|with_tip
+Dosa|80|90
+```
+
+`with_tip` 90 hai kyunki result ne 10 joda. `SELECT` ke baad table ki price ab bhi 80 hai. Agli section use badlegi, `UPDATE` se.
+
+## 3. UPDATE and the missing WHERE
+
+:::company
+name: PhonePe
+hi: Ek system jaise PhonePe ek payment ki amount sirf uski id pe badle, saari rows pe nahi. Yeh PhonePe ka ledger nahi hai.
+en: A system like PhonePe could change one payment amount by its id, not every row. This is not PhonePe's ledger.
+:::
+
+:::steps
+title: One row, or every row
+subtitle: Jaise PhonePe sirf ek payment id ka amount badle
+nodes: WHERE id=1 | price 90 | other rows
+captions: filter | new value | untouched
+pill: warn | no WHERE
+step: 1. With WHERE | Sirf id 1 ki price 90
+step: 2. No match | id 99 kuch nahi badalta
+step: 3. No WHERE | Har price 10 ho jaati hai
+:::
+
+### 3.1 A precise update
+
+`UPDATE dish SET price = 90 WHERE id = 1` sirf id 1 ko chhuta hai. `SET` nayi value hai. `WHERE` kaun si rows. Dono ke beech `AND` nahi aata. Yeh assignment hai, comparison nahi. `SET price = 90` ka matlab "90 kar do" hai, "check karo 90 hai" nahi.
+
+Agar `WHERE` kisi row se na miley, statement chup chaap 0 rows badalti hai. Error nahi. Id 99 pe update ke baad id 1 ki price 80 hi rehti hai. Isliye "query chali" ka matlab "jo tum soch rahe the woh hua" nahi hai. `SELECT` se baad ki state dekho.
+
+```sql
+CREATE TABLE dish (id INT PRIMARY KEY, name TEXT NOT NULL, price INT NOT NULL);
+INSERT INTO dish VALUES (1, 'Dosa', 80), (2, 'Idli', 40), (3, 'Chai', 20);
+UPDATE dish SET price = 90 WHERE id = 1;
+SELECT id, price FROM dish ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|price
+1|90
+2|40
+3|20
+```
+
+Pehle state: 80, 40, 20. Baad ki state: 90, 40, 20. Sirf pehli row badli. Idli aur Chai wahi hain.
+
+```sql
+CREATE TABLE dish (id INT PRIMARY KEY, price INT NOT NULL);
+INSERT INTO dish VALUES (1, 80);
+UPDATE dish SET price = 1 WHERE id = 99;
+SELECT id, price FROM dish ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|price
+1|80
+```
+
+### 3.2 The disaster
+
+`WHERE` bhool gaye to `SET` har row pe lagta hai. Do dishes ki price 10 ho jaati hai, chahe pehle 80 aur 40 thi. Engine yeh galat nahi maanti. Aapne kaha tha: sabki price 10 karo. Production mein yeh ek hi statement poora menu sasta kar deti hai.
+
+Bachtne ke tareeke: pehle `SELECT` usi `WHERE` ke saath chalao aur rows gino. Phir `UPDATE` likho. Transaction mein chalao aur `SELECT` ke baad commit karo. Transactions chapter `ROLLBACK` dikhata hai. Yahan hum disaster ko sample data pe jaan boojh kar dikha rahe hain, taaki darr seedha dikhe.
+
+```sql
+CREATE TABLE dish (id INT PRIMARY KEY, name TEXT NOT NULL, price INT NOT NULL);
+INSERT INTO dish VALUES (1, 'Dosa', 80), (2, 'Idli', 40);
+UPDATE dish SET price = 10;
+SELECT id, price FROM dish ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|price
+1|10
+2|10
+```
+
+> Yaad rakho: `UPDATE` bina `WHERE` ke poori table hai. Pehle wahi filter `SELECT` se gino.
+
+## 4. DELETE, DROP, and TRUNCATE
+
+:::company
+name: Zomato
+hi: Ek system jaise Zomato ek band dish ki row hata sakta hai aur menu table ko zinda rakh sakta hai. Yeh Zomato ka delete button nahi hai.
+en: A system like Zomato could remove one closed dish and leave the menu table in place. This is not Zomato's delete button.
+:::
+
+:::steps
+title: Row gone, shape stays
+subtitle: Jaise Zomato ek dish hataye aur menu table rakhe
+nodes: DELETE | empty | DROP
+captions: one row | zero rows | no table
+pill: bad | shape gone
+step: 1. DELETE WHERE | Sirf id 3 jaati hai
+step: 2. DELETE all | Rows 0, table rehti hai
+step: 3. DROP | Catalog mein table nahi bachti
+:::
+
+### 4.1 Delete is a row filter
+
+`DELETE FROM dish WHERE id = 3` sirf Chai hatati hai. Dosa aur Idli rehte hain. `DELETE` ka koi column list nahi hota. Poori row jaati hai. Ek column khali karna `UPDATE ... SET city = NULL` hai, delete nahi.
+
+Bina `WHERE` ke `DELETE FROM dish` har row hata deta hai. `COUNT(*)` 0 hota hai. Table phir bhi maujood hai. Aap nayi insert kar sakte ho. Yahi "empty the table, keep the shape" hai.
+
+```sql
+CREATE TABLE dish (id INT PRIMARY KEY, name TEXT NOT NULL, price INT NOT NULL);
+INSERT INTO dish VALUES (1, 'Dosa', 80), (2, 'Idli', 40), (3, 'Chai', 20);
+DELETE FROM dish WHERE id = 3;
+SELECT id, name FROM dish ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|name
+1|Dosa
+2|Idli
+```
+
+```sql
+CREATE TABLE dish (id INT PRIMARY KEY, name TEXT);
+INSERT INTO dish VALUES (1, 'Dosa'), (2, 'Idli');
+DELETE FROM dish;
+SELECT COUNT(*) AS n FROM dish;
+```
+
+**Expected output**
+
+```output
+n
+0
+```
+
+### 4.2 DROP and the word TRUNCATE
+
+`DROP TABLE dish` shape ko catalog se hata deta hai. Uske baad `SELECT` us table pe fail hota hai. Neeche wala script fail nahi hota, kyunki woh `sqlite_master` se poochta hai ki naam `dish` bacha hai ya nahi. Result ka header hai aur koi data line nahi. Table gayab hai.
+
+`TRUNCATE TABLE` MySQL aur PostgreSQL mein hota hai. SQLite mein yeh command nahi hai, isliye yahan chala kar error nahi dikhaya ja raha. Matlab: table khali karo, shape rakho, aur kai engines mein yeh `DELETE` se tez hota hai kyunki woh row-by-row undo kam likhta hai. MySQL mein `TRUNCATE` aksar implicitly commit ho jaata hai, yaani pehle ka transaction wahin band ho sakta hai. PostgreSQL mein `TRUNCATE` transaction ke andar ho sakta hai. Identity column reset hona engine pe depend karta hai. SQLite pe wahi irada `DELETE FROM dish` hai, bina reset ke wade ke.
+
+```sql
+CREATE TABLE dish (id INT PRIMARY KEY, name TEXT);
+INSERT INTO dish VALUES (1, 'Dosa');
+DROP TABLE dish;
+SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'dish';
+```
+
+**Expected output**
+
+```output
+name
+```
+
+```java DeleteOne.java run
+public class DeleteOne {
+    public static void main(String[] args) {
+        // after DELETE WHERE id = 3, Dosa and Idli remain
+        System.out.println("id|name");
+        System.out.println("1|Dosa");
+        System.out.println("2|Idli");
+        System.out.println("left");
+        System.out.println(2);
+    }
+}
+```
+
+**Expected output**
+
+```output
+id|name
+1|Dosa
+2|Idli
+left
+2
+```
+
+## 5. A full CRUD story
+
+:::company
+name: Myntra
+hi: Ek system jaise Myntra ek sku banaye, price badle, aur band size ki row hataye. Yeh Myntra ka catalog nahi hai.
+en: A system like Myntra could create a sku, change its price, and remove a closed size. This is not Myntra's catalog.
+:::
+
+:::steps
+title: One sku, three verbs
+subtitle: Jaise Myntra ek sku likhe, price badle, phir hataye
+nodes: INSERT 500 | UPDATE 450 | DELETE
+captions: created | priced | gone
+pill: ok | final one row
+step: 1. Insert | Kurta 500 se shuru
+step: 2. Update | Id 1 ab 450
+step: 3. Delete | Id 2 hat gayi, id 1 bachi
+:::
+
+### 5.1 Before and after on paper
+
+Shuru ki table khali hai. Insert ke baad do rows: Kurta 500, Shirt 700. Update id 1 ko 450 karta hai. Shirt 700 rehti hai. Delete id 2 hatata hai. Aakhri table mein sirf Kurta 450 hai. Har verb ke baad poori table likho. Output sirf ant dikhata hai. Beech ki state aapki zimmedari hai, taaki aap sirf last line yaad na kar lo.
+
+`id` primary key hai, isliye update aur delete usi se chunte hain. Naam se update karna tab khatarnak hai jab do rows ka naam milta ho. Dono badal jayengi. Key se chunna ek row ka wada hai, jab tak key sach mein unique ho.
+
+### 5.2 What this chapter did not do
+
+Yahan `WHERE` sirf `=` hai. `AND`, `LIKE`, aur `IS NULL` agle chapter mein hain. `JOIN` do tables ko baad mein jodta hai. Ek `UPDATE` do tables ko SQLite mein seedha nahi jodta us tarah jaise kuch engines `UPDATE ... FROM` dete hain. Jab do tables badalni hon, pehle select se ids nikaalo, phir update karo, aur transaction mein rakho.
+
+Autocommit ka matlab hai har statement apna commit hai. Lesson scripts isi mode mein chalti hain. Galat update turant pakka ho jaata hai. `BEGIN` us pakke ko rok kar rollback ka mauka deta hai. Woh transactions chapter hai.
+
+```sql
+CREATE TABLE sku (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INT NOT NULL
+);
+INSERT INTO sku VALUES (1, 'Kurta', 500), (2, 'Shirt', 700);
+UPDATE sku SET price = 450 WHERE id = 1;
+DELETE FROM sku WHERE id = 2;
+SELECT id, name, price FROM sku ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|name|price
+1|Kurta|450
+```
+
+> Yaad rakho: INSERT row banata hai, SELECT padhta hai, UPDATE badalta hai, DELETE row hatata hai, DROP table hatata hai. Bina WHERE ke update aur delete sab par lagte hain.
+
+## Practice Questions
+
+1. `INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40)` city NULL kyun hai?
+2. `price AS rupees` table ke column ka naam badalta hai ya sirf result ki heading?
+3. `UPDATE dish SET price = 90 WHERE id = 1` ke baad Idli ki price kya rehti hai, agar woh pehle 40 thi?
+4. `WHERE id = 99` kisi row se na miley to update error deta hai ya chup rehta hai?
+5. Bina `WHERE` ke `DELETE FROM dish` ke baad `COUNT(*)` kya hai, aur table kahan hai?
+6. `DROP TABLE` ke baad `sqlite_master` mein `dish` kyun nahi dikhti? `TRUNCATE` SQLite mein kyun nahi chala?
+
+## Assignment
+
+`SkuStory.java` likho. Paper pe teen states likho, phir code sirf aakhri state print kare. Insert: id 1 Kurta 500, id 2 Shirt 700. Update: id 1 ki price 450. Delete: id 2. Output mein sirf bachi hui row ho, phir ek line `rows` aur `1`. Public class aur file ka naam same rakho.
+
+```text
+id|name|price
+1|Kurta|450
+rows
+1
+```
+
+## Q&A
+
+:::qa
+INSERT mein column list kyun likhein jab VALUES bina list ke chalta hai?
+---
+Bina list ke VALUES table ke har column ko usi order mein maangta hai. Koi beech mein naya column aa gaya to aapka purana statement galat cell mein value daal dega, ya fail ho jayega. List likhne se aap naam se value jodte ho.
+
+Nullable column ko list se chhodoge to NULL jaati hai. NOT NULL column chhodoge to insert fail hota hai. Chhodna tabhi surakshit hai jab NULL ya default sach mein theek ho.
+:::
+
+:::qa
+UPDATE chala, phir bhi price purani kyun hai?
+---
+`WHERE` ne shayad koi row nahi chuni. Id galat ho, ya type na miley, to zero rows update hoti hain aur koi error nahi aata. "Statement success" sirf itna kehta hai ki syntax theek tha.
+
+Hamesha usi filter ka `SELECT` pehle chalao. Kitni rows aati hain, wahi kitni update hongi. Ek row sochi thi aur das aayi, to `WHERE` bahut dhila hai. Tab update mat chalao.
+:::
+
+:::qa
+DELETE aur DROP mein farak kya hai?
+---
+`DELETE` rows hatata hai. Table, columns, aur indexes rehte hain. Bina WHERE ke bhi shape rehti hai aur count zero ho jaata hai. `DROP TABLE` shape ko catalog se mita deta hai. Agli SELECT us naam pe fail hoti hai.
+
+`TRUNCATE` kai server engines mein tez khali karne ka naam hai. SQLite use nahi jaanta. Wahan `DELETE FROM table` wahi irada hai. MySQL pe TRUNCATE commit bhi kar sakta hai. Use transaction ke beech mein andekha mat chalao.
+:::
+
+:::qa
+SELECT ne price + 10 dikhaya. Table kyun nahi badli?
+---
+`SELECT` padhta hai. Expression result ki ek column hai. Disk pe row waisi hi rehti hai. Badalne ke liye `UPDATE ... SET` chahiye, aur uske saath `WHERE`.
+
+Yahi wajah hai ki report query se darr kam hai, aur update se darr zyada. Report galat number dikha sakti hai. Update galat number likh deta hai. Likhai se pehle filter gino.
+:::
+
+:::qa
+Primary key doosri baar same id pe kya karti hai?
+---
+Insert fail hota hai. SQLite ka message `UNIQUE constraint failed` hota hai. Do rows ek id share nahi kar sakti. Aapko naya id dena hoga, ya purani row ko update karna hoga.
+
+Application ko yeh error pakadna chahiye. Chup chaap retry bina nayi id ke wahi fail dohrayega. JDBC chapter `SQLException` dikhata hai. Yahan itna kaafi hai ki rule database ke andar hai, aapke if ke bharose nahi.
+:::
+
+:::qa
+RETURNING kis kaam aata hai?
+---
+Insert ya update ke baad client ko wahi row chahiye hoti hai jo abhi likhi gayi. Doosri SELECT race kar sakti hai agar koi aur beech mein badal de. `RETURNING` usi statement ka result hai.
+
+SQLite ise support karta hai. Purana MySQL nahi karta tha. Jab aap ek engine se doosre pe jao, is clause ko check karo. Lesson ne `Poha` ki id aur naam isi clause se wapas liye.
+:::
