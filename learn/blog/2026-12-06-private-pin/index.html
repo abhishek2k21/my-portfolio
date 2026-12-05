@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Aaj private field — Blog" data-title-en="Today, a private field — Blog" data-desc-hi="PIN ko field mein chhupaya, aur bahar se sirf haan ya na diya." data-desc-en="The PIN stayed in the field, and the outside only got yes or no.">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+    })();
+  </script>
+  <title>Aaj private field — Blog</title>
+  <meta name="description" content="PIN ko field mein chhupaya, aur bahar se sirf haan ya na diya.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="alternate" type="application/rss+xml" title="Abhishek Kumar — Daily Blog" href="../feed.xml">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../">Home</a><a href="../../blog/" aria-current="page">Blog</a><a href="../../course/">Course</a><a href="../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../">Home</a></li><li><a href="../../blog/" aria-current="page">Blog</a></li><li><a href="../../course/">Course</a></li><li><a href="../../search/">Search</a></li></ul>
+      <p class="side-label">Course</p><ul class="chapter-nav"><li><a href="../../course/java-core/">Java Core <span class="num">27/27</span></a></li><li><a href="../../course/dsa/">DSA in Java <span class="num">23/23</span></a></li><li><a href="../../course/sql/">SQL &amp; Databases <span class="num">15/15</span></a></li><li><a href="../../course/spring/">Spring Boot <span class="num">0/14</span></a></li><li><a href="../../course/system-design/">System Design <span class="num">0/14</span></a></li><li><a href="../../course/git-devops/">Git, Linux &amp; DevOps <span class="num">0/8</span></a></li><li><a href="../../course/english/">English for Engineers <span class="num">0/10</span></a></li></ul>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <p class="kicker">Blog</p>
+      <h1><span class="lang-hi">Aaj private field</span><span class="lang-en">Today, a private field</span></h1>
+      <ul class="meta">
+        <li><time datetime="2026-12-06">6 December 2026</time></li>
+        <li>1 min read</li>
+        <li><a class="tag" href="../../search/?tag=java">java</a> <a class="tag" href="../../search/?tag=encapsulation">encapsulation</a></li>
+      </ul>
+      
+      
+      <div class="prose lang-hi"><p>Aaj maine <a href="../../course/java-core/encapsulation-static-final/">Encapsulation, static, and final</a> dubara padha. Pehle main sochta tha private ka matlab sirf &quot;likhna mana hai&quot;. Asal mein gate ek method hai.</p>
+<p>Locker ka PIN field private hai. <code>main</code> us field ko dot se nahi padh sakta. Woh <code>open(1234)</code> bulata hai aur <code>true</code> ya <code>false</code> leta hai. Secret bahar nahi aata. Faisla bahar aata hai.</p>
+<p><code>static</code> alag baat hai. Woh ek object ka nahi, class ka hota hai. Sau lockers hon to unki ginti ek number ho sakti hai. PIN ko static mat banana. Do users ek dusre ka number dekhne lagenge.</p>
+<p>Kal main ek chhota program likhunga jismein galat try <code>false</code> de aur sahi try <code>true</code>. Output pehle kagaz pe likhunga.</p></div>
+      <div class="prose lang-en"><p>Today I read <a href="../../course/java-core/encapsulation-static-final/">Encapsulation, static, and final</a> again. I used to think private only means &quot;you may not write this&quot;. The real gate is a method.</p>
+<p>The locker's PIN field is private. <code>main</code> cannot read that field with a dot. It calls <code>open(1234)</code> and gets <code>true</code> or <code>false</code>. The secret does not come out. The decision does.</p>
+<p><code>static</code> is a different word. It belongs to the class, not to one object. A hundred lockers can share one count. Do not make the PIN static. Two users would start seeing each other's number.</p>
+<p>Tomorrow I will write a small program where a wrong try returns <code>false</code> and a right try returns <code>true</code>. I will write the output on paper first.</p></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../2026-12-07-mid-is-five/"><span>Newer</span><strong>Beech wala number 5 tha</strong></a><a class="pager__next" href="../2026-12-05-welcome/"><span>Older</span><strong>Welcome — roz ek post, seedha Hinglish mein</strong></a></nav>
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../">Portfolio</a> · <a href="../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../assets/site.js" defer></script>
+</body>
+</html>

@@ -110,7 +110,9 @@ SQL chapters use two of them:
 The rest are still waiting for the System Design chapters:
 
 - `kafka-order-events.png` for messaging
-- `idempotent-payments.png`, `circuit-breaker.png`, `saga-pattern.png`, `saga-demo.mp4`, and `rate-limiting.gif` for microservices and APIs
+- `idempotent-payments.png`, `circuit-breaker.png`, and `saga-pattern.png` for microservices and APIs
+
+`rate-limiting.gif` and `saga-demo.mp4` stay in `learn/src/linkedin/` only. The published `learn/assets/linkedin/` copies are not committed, so the large files are not stored twice.
 
 ## Add a chapter
 
@@ -210,7 +212,7 @@ The line with only `---` splits the question and the answer. The answer is colla
 
 `node learn/build.mjs` fails when a Java Core chapter is missing, when a written chapter skips Introduction / Practice Questions / Assignment / Q&A, when a Java example does not compile or does not match its output, or when a checked SQL script does not match its output.
 
-A `sql` fence followed by an output fence runs on SQLite through `learn/tools/run_sql.py`. Mark a fence `sql illustrative` when it is MySQL, MongoDB shell, or Redis CLI and must not run. JDBC programs that contain `jdbc:h2` compile and run with `learn/tools/h2-2.3.232.jar` on the classpath.
+A `sql` fence followed by an output fence runs on SQLite through `learn/tools/run_sql.py`. Mark a fence `sql illustrative` when it is MySQL, MongoDB shell, or Redis CLI and must not run. JDBC programs that contain `jdbc:h2` compile and run with `learn/tools/h2-2.3.232.jar` on the classpath. The build downloads that jar when it is missing. It is not committed. A Java file with a `// concept-model` comment still runs, and the page labels it Concept model. It is not counted as verified.
 
 `node learn/build.mjs --draft` allows missing Java Core chapters while you are still writing.
 
