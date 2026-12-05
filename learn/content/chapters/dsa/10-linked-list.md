@@ -19,14 +19,14 @@ Main list ko train ke coaches ki tarah padhunga. Har coach pe number likha hai. 
 ## 1. Nodes
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra recently viewed items ki chain rakhe, har item sirf agle item ko yaad rakhe. Yeh Myntra ka private feed nahi hai.
-en: A system like Myntra could keep recently viewed items as a chain where each item only knows the next item. This is not Myntra's private feed.
+name: Swiggy
+hi: Ek system jaise Swiggy recently viewed items ki chain rakhe, har item sirf agle item ko yaad rakhe.
+en: A system like Swiggy could keep recently viewed items as a chain where each item only knows the next item.
 :::
 
 :::steps
 title: Recently viewed chain
-subtitle: Jaise Myntra ke recently viewed items ki chain
+subtitle: Jaise Swiggy ke recently viewed items ki chain
 nodes: 1 | 2 | 3
 captions: head | next | next is null
 pill: ok | no index
@@ -72,14 +72,14 @@ Length na hone ka ek aur asar hai. Aap "beech" nikaalne ke liye pehle poori list
 ## 2. Reverse
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra recently viewed chain ke links palat de, naya head purana aakhri item ho. Yeh Myntra ki asli history nahi hai.
-en: A system like Myntra could reverse the links in a recently viewed chain so the old last item becomes the new head. This is not Myntra's real history.
+name: Netflix
+hi: Ek system jaise Netflix recently viewed chain ke links palat de, naya head purana aakhri item ho.
+en: A system like Netflix could reverse the links in a recently viewed chain so the old last item becomes the new head.
 :::
 
 :::steps
 title: Reverse the viewed chain
-subtitle: Jaise Myntra ki viewed chain palat jaaye
+subtitle: Jaise Netflix ki viewed chain palat jaaye
 nodes: nxt | prev | head 3
 captions: save next | turned link | returned
 pill: ok | 3 then 2 then 1
@@ -168,14 +168,14 @@ List `1-2-3` reverse hokar `3`, phir `2`, phir `1` hoti hai. Teen lines teen nod
 ## 3. Slow and fast
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra viewed chain pe slow ek kadam aur fast do kadam chala kar beech ka item dhoondhe. Yeh Myntra ka ranking formula nahi hai.
-en: A system like Myntra could find the middle of a viewed chain with one slow step and two fast steps. This is not a Myntra ranking formula.
+name: IRCTC
+hi: Ek system jaise IRCTC viewed chain pe slow ek kadam aur fast do kadam chala kar beech ka item dhoondhe.
+en: A system like IRCTC could find the middle of a viewed chain with one slow step and two fast steps.
 :::
 
 :::steps
 title: Middle of the viewed chain
-subtitle: Jaise Myntra ki chain ka beech slow aur fast se
+subtitle: Jaise IRCTC ki chain ka beech slow aur fast se
 nodes: slow 2 | fast 3 | slow 3
 captions: lap 1 | fast at 3 | lap 2 middle
 pill: ok | value 3

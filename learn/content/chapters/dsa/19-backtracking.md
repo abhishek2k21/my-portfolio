@@ -19,14 +19,14 @@ Interview mein yeh sawal aksar "saare answers lao" ke roop mein aata hai. Ek ans
 ## 1. Choose, explore, undo
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart ka outfit box ek kapda choose karke aage dekh sakta hai, phir use hata kar agla try kar sakta hai. Yeh Flipkart ka private code nahi hai.
-en: A system like Flipkart's could choose one clothing item, look ahead, then undo that choice. This is an analogy, not Flipkart's source code.
+name: Swiggy
+hi: Ek system jaise Swiggy ka outfit box ek kapda choose karke aage dekh sakta hai, phir use hata kar agla try kar sakta hai.
+en: A system like Swiggy's could choose one clothing item, look ahead, then undo that choice.
 :::
 
 :::steps
 title: Outfit choice
-subtitle: Jaise Flipkart ek kapda try karke wapas rakh de
+subtitle: Jaise Swiggy ek kapda try karke wapas rakh de
 nodes: Choose | Explore | Undo
 captions: shirt | look | back
 pill: ok | ready
@@ -74,14 +74,14 @@ Subset wale program mein bhi wahi teen steps hain, bas skip aur take do calls ha
 ## 2. Subsets
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart ka outfit box kuch kapde chhod kar kuch rakh sakta hai. Khali choice bhi ek subset hai. Yeh Flipkart ka private code nahi hai.
-en: A system like Flipkart's could skip some clothes and keep others. An empty choice is still a subset. This is an analogy, not Flipkart's source code.
+name: Netflix
+hi: Ek system jaise Netflix ka outfit box kuch kapde chhod kar kuch rakh sakta hai. Khali choice bhi ek subset hai.
+en: A system like Netflix's could skip some clothes and keep others. An empty choice is still a subset.
 :::
 
 :::steps
 title: Skip or take
-subtitle: Jaise Flipkart outfit ke hisse chune
+subtitle: Jaise Netflix outfit ke hisse chune
 nodes: Skip | Take | Set
 captions: drop | keep | group
 pill: ok | ready
@@ -166,14 +166,14 @@ Ek naya number aane pe subsets ki ginti double hoti hai. `{1}` ke do subsets hot
 ## 3. Permutations
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart ka outfit box kapdon ka order badal kar dekh sakta hai, aur pehna hua kapda dubara na le. Yeh Flipkart ka private code nahi hai.
-en: A system like Flipkart's could try clothing in different orders and mark a piece already used. This is an analogy, not Flipkart's source code.
+name: IRCTC
+hi: Ek system jaise IRCTC ka outfit box kapdon ka order badal kar dekh sakta hai, aur pehna hua kapda dubara na le.
+en: A system like IRCTC's could try clothing in different orders and mark a piece already used.
 :::
 
 :::steps
 title: Order and undo
-subtitle: Jaise Flipkart pehne hue kapde ko wapas kare
+subtitle: Jaise IRCTC pehne hue kapde ko wapas kare
 nodes: Used | Order | Free
 captions: flag | path | undo
 pill: ok | ready

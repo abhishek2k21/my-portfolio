@@ -20,8 +20,8 @@ The wrappers in `java.lang` are available without an import. `Integer`, `Long`, 
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ka form age ko Integer object bana sakta hai jab list object maange. Yeh IRCTC ka secret design nahi hai.
-en: A system like IRCTC's could turn a form age into an Integer object when a list needs an object. This is a plausible analogy, not IRCTC's source code.
+hi: Ek system jaise IRCTC ka form age ko Integer object bana sakta hai jab list object maange.
+en: A system like IRCTC's could turn a form age into an Integer object when a list needs an object.
 :::
 
 :::steps
@@ -75,14 +75,14 @@ A form on a site such as IRCTC can type an age as text. The list that stores pas
 ## 2. Boxing
 
 :::company
-name: IRCTC
-hi: Ek system jaise IRCTC ka typed age ko box karke baad mein wapas int mein khol sakta hai. Yeh IRCTC ka secret design nahi hai.
-en: A system like IRCTC's could box a typed age and later unbox it back into an int. This is a plausible analogy, not IRCTC's source code.
+name: Uber
+hi: Ek system jaise Uber ka typed age ko box karke baad mein wapas int mein khol sakta hai.
+en: A system like Uber's could box a typed age and later unbox it back into an int.
 :::
 
 :::steps
 title: Box and unbox
-subtitle: Like IRCTC boxing age 24 and stopping on a null age
+subtitle: Like Uber boxing age 24 and stopping on a null age
 nodes: age | boxed | null
 captions: int 24 | Integer | crash
 pill: warn | unbox
@@ -178,14 +178,14 @@ A `null` can be added to a list when the type is `Integer`. Later a loop will wr
 ## 3. Parsing and cache
 
 :::company
-name: IRCTC
-hi: Ek system jaise IRCTC ka form text "24" ko parseInt se int bana sakta hai. Yeh IRCTC ka secret design nahi hai.
-en: A system like IRCTC's could parse form text such as "24" into an int. This is a plausible analogy, not IRCTC's source code.
+name: Google Maps
+hi: Ek system jaise Google Maps ka form text "24" ko parseInt se int bana sakta hai.
+en: A system like Google Maps's could parse form text such as "24" into an int.
 :::
 
 :::steps
 title: Parse the form text
-subtitle: Like IRCTC parsing form text "24" into an int
+subtitle: Like Google Maps parsing form text "24" into an int
 nodes: "24" | parseInt | equals
 captions: form text | int 24 | safe compare
 pill: ok | parsed

@@ -19,14 +19,14 @@ Backend code mein yahi lines roz aati hain. Discount ka hisaab, age check, aur r
 ## 1. Arithmetic operators
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy ka bill price aur quantity se total nikal sakta hai, phir discount kaat sakta hai. Yeh Swiggy ka private number nahi hai.
-en: A system like Swiggy's could multiply price and quantity into a total, then cut a discount. This is not a private fact about Swiggy.
+name: Google Maps
+hi: Ek system jaise Google Maps ka bill price aur quantity se total nikal sakta hai, phir discount kaat sakta hai.
+en: A system like Google Maps's could multiply price and quantity into a total, then cut a discount.
 :::
 
 :::steps
 title: Bill phir discount
-subtitle: Jaise Swiggy ek order ka bill kaate
+subtitle: Jaise Google Maps ek order ka bill kaate
 nodes: Price x qty | Total | Payable
 captions: 120 x 3 | divide by 10 | minus off
 pill: ok | 324 payable
@@ -114,14 +114,14 @@ Trace chhota hai. `price * qty` se `360`. `total / 10` se `36`. `total - discoun
 ## 2. Decisions
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy ka order age aur din ke hisaab se alag raasta chun sakta hai. Yeh Swiggy ka private rule nahi hai.
-en: A system like Swiggy's could choose a different path from the customer's age and the day of the order. This is not a private fact about Swiggy.
+name: Zomato
+hi: Ek system jaise Zomato ka order age aur din ke hisaab se alag raasta chun sakta hai.
+en: A system like Zomato's could choose a different path from the customer's age and the day of the order.
 :::
 
 :::steps
 title: Order ka raasta
-subtitle: Jaise Swiggy age aur din se raasta chune
+subtitle: Jaise Zomato age aur din se raasta chune
 nodes: Age check | Day cases | Message
 captions: if else | switch | print
 pill: ok | path chosen
@@ -217,8 +217,8 @@ Wednesday
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ka orders ki line pe loop chala kar sum ya bache hue orders ka count nikal sakta hai. Yeh Swiggy ka private design nahi hai.
-en: A system like Swiggy's could loop over orders to add a sum or count how many are still left. This is not a private fact about Swiggy.
+hi: Ek system jaise Swiggy ka orders ki line pe loop chala kar sum ya bache hue orders ka count nikal sakta hai.
+en: A system like Swiggy's could loop over orders to add a sum or count how many are still left.
 :::
 
 :::steps

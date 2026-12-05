@@ -21,14 +21,14 @@ A system like Google Maps could count each road segment as one hop when every se
 ## 1. Unweighted hops
 
 :::company
-name: Google
-hi: Ek system jaise Google Maps har road segment ko ek hop maan kar doori likh sakta hai jab har segment ka cost same ho. Ola routing bhi yahi public idea use kar sakti hai. Yeh Google ka private number nahi.
-en: A system like Google Maps could count each road segment as one hop when every segment has the same cost. Ola routing could use the same public idea. This is not a private Google number.
+name: IRCTC
+hi: Ek system jaise IRCTC Maps har road segment ko ek hop maan kar doori likh sakta hai jab har segment ka cost same ho. Ola routing bhi yahi public idea use kar sakti hai.
+en: A system like IRCTC Maps could count each road segment as one hop when every segment has the same cost. Ola routing could use the same public idea.
 :::
 
 :::steps
 title: Count the road segments
-subtitle: Like Google, equal costs are counted as hops
+subtitle: Like IRCTC, equal costs are counted as hops
 nodes: Start | One hop | Two hops
 captions: distance 0 | a neighbour | node 3
 pill: ok | hops
@@ -117,14 +117,14 @@ The first line is the hops from `0` to `3`. The second line is the hops from `0`
 ## 2. Weights
 
 :::company
-name: Google
-hi: Ek system jaise Google Maps alag road costs ka sabse sasta raasta nikal sakta hai. Ola routing bhi yahi public idea use kar sakti hai. Yeh Google ka private number nahi.
-en: A system like Google Maps could find the cheapest path when road costs differ. Ola routing could use the same public idea. This is not a private Google number.
+name: Uber
+hi: Ek system jaise Uber Maps alag road costs ka sabse sasta raasta nikal sakta hai. Ola routing bhi yahi public idea use kar sakti hai.
+en: A system like Uber Maps could find the cheapest path when road costs differ. Ola routing could use the same public idea.
 :::
 
 :::steps
 title: Cheapest path
-subtitle: Like Google, different costs produce the cheapest path
+subtitle: Like Uber, different costs produce the cheapest path
 nodes: Cost | Next | Relax
 captions: smallest first | priority queue | better total
 pill: ok | weights
@@ -228,14 +228,14 @@ The first line is the best cost of node `3`. The second line is the best cost of
 ## 3. Limits
 
 :::company
-name: Google
-hi: Ek system jaise Google Maps alag costs pe sirf hop count se doori na likhe, aur negative weight is tarah ke code ka case nahi hai. Ola routing bhi yahi public seema maanti hai. Yeh Google ka private number nahi.
-en: A system like Google Maps would not trust a hop count when road costs differ, and this code is not for negative weights. Ola routing meets the same public limit. This is not a private Google number.
+name: Google Maps
+hi: Ek system jaise Google Maps Maps alag costs pe sirf hop count se doori na likhe, aur negative weight is tarah ke code ka case nahi hai. Ola routing bhi yahi public seema maanti hai.
+en: A system like Google Maps Maps would not trust a hop count when road costs differ, and this code is not for negative weights. Ola routing meets the same public limit.
 :::
 
 :::steps
 title: When the shortcut fails
-subtitle: Like Google, a hop count is not used when costs differ
+subtitle: Like Google Maps, a hop count is not used when costs differ
 nodes: Same cost | Different cost | Negative
 captions: BFS hops | Dijkstra | not this code
 pill: warn | limit

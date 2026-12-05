@@ -21,14 +21,14 @@ A system like Razorpay could use a build tool that pulls libraries and builds th
 ## 1. Why build tools
 
 :::company
-name: Razorpay
-hi: Ek system jaise Razorpay ka build tool libraries ko coordinate se kheench kar classpath bana de. Yeh Razorpay ka private build file nahi hai.
-en: A system like Razorpay could use a build tool that pulls libraries by coordinate and builds the classpath. This is not Razorpay's private build file.
+name: Swiggy
+hi: Ek system jaise Swiggy ka build tool libraries ko coordinate se kheench kar classpath bana de.
+en: A system like Swiggy could use a build tool that pulls libraries by coordinate and builds the classpath.
 :::
 
 :::steps
 title: Pull a library
-subtitle: Like Razorpay letting a build tool pull a library
+subtitle: Like Swiggy letting a build tool pull a library
 nodes: Coordinate | Cache | Classpath
 captions: group artifact version | jar | ready to compile
 pill: ok | tool fetches
@@ -102,14 +102,14 @@ Do not slice a version number as if it were a plain number. Comparing `1.10` and
 ## 2. Maven
 
 :::company
-name: Razorpay
-hi: Ek system jaise Razorpay Maven se src/main/java compile kare aur test scope ki library ko final jar se bahar rakhe. Yeh Razorpay ka private pom nahi hai.
-en: A system like Razorpay could compile src/main/java with Maven and keep a test-scoped library out of the final jar. This is not Razorpay's private pom.
+name: Netflix
+hi: Ek system jaise Netflix Maven se src/main/java compile kare aur test scope ki library ko final jar se bahar rakhe.
+en: A system like Netflix could compile src/main/java with Maven and keep a test-scoped library out of the final jar.
 :::
 
 :::steps
 title: Maven commands
-subtitle: Like Razorpay using Maven to handle a library and a jar
+subtitle: Like Netflix using Maven to handle a library and a jar
 nodes: Compile | Test | Package
 captions: classes | tests | jar
 pill: ok | one lifecycle
@@ -222,14 +222,14 @@ If `mvn` is not found in the terminal, Maven is not installed or it is not on th
 ## 3. Gradle
 
 :::company
-name: Razorpay
-hi: Ek system jaise Razorpay Gradle se wahi libraries kheenche, syntax alag ho par folders same hon. Yeh Razorpay ka private Gradle script nahi hai.
-en: A system like Razorpay could pull the same libraries with Gradle, with different syntax and the same source folders. This is not Razorpay's private Gradle script.
+name: IRCTC
+hi: Ek system jaise IRCTC Gradle se wahi libraries kheenche, syntax alag ho par folders same hon.
+en: A system like IRCTC could pull the same libraries with Gradle, with different syntax and the same source folders.
 :::
 
 :::steps
 title: Same idea, other syntax
-subtitle: Like Razorpay pulling a library with Gradle too
+subtitle: Like IRCTC pulling a library with Gradle too
 nodes: Script | Task | Jar
 captions: build.gradle | test | artifact
 pill: ok | same folders

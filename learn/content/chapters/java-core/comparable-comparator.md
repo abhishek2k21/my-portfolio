@@ -19,14 +19,14 @@ Backend job mein sort har list pe aata hai. Products price se, users naam se, ti
 ## 1. Comparable
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra pehle price se sort kare, phir wahi items naam se. Yeh Myntra ka internal code nahi hai.
-en: A system like Myntra's could sort items by price, then by name. This is an analogy, not Myntra's source.
+name: IRCTC
+hi: Ek system jaise IRCTC pehle price se sort kare, phir wahi items naam se.
+en: A system like IRCTC's could sort items by price, then by name.
 :::
 
 :::steps
 title: Cheapest first
-subtitle: Jaise Myntra saste se mehenge ki taraf rakhe
+subtitle: Jaise IRCTC saste se mehenge ki taraf rakhe
 nodes: Book | Pen | Apple
 captions: 10 | 20 | 30
 pill: ok | compareTo
@@ -79,14 +79,14 @@ Class `public` nahi hai, file ka public type `SortProducts` hai. `Product` usi f
 ## 2. Comparator
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra pehle price se sort kare, phir wahi items naam se. Yeh Myntra ka internal code nahi hai.
-en: A system like Myntra's could sort items by price, then by name. This is an analogy, not Myntra's source.
+name: Uber
+hi: Ek system jaise Uber pehle price se sort kare, phir wahi items naam se.
+en: A system like Uber's could sort items by price, then by name.
 :::
 
 :::steps
 title: Then by name
-subtitle: Jaise Myntra wahi items naam se dubara rakhe
+subtitle: Jaise Uber wahi items naam se dubara rakhe
 nodes: Apple | Book | Pen
 captions: name | a | order
 pill: ok | comparator
@@ -179,14 +179,14 @@ Agar aap price badal kar 5 kar do apple ki, to pehli line apple ho sakti hai. Ph
 ## 3. Sorted sets
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra pehle price se sort kare, phir wahi items naam se. Yeh Myntra ka internal code nahi hai.
-en: A system like Myntra's could sort items by price, then by name. This is an analogy, not Myntra's source.
+name: Google Maps
+hi: Ek system jaise Google Maps pehle price se sort kare, phir wahi items naam se.
+en: A system like Google Maps's could sort items by price, then by name.
 :::
 
 :::steps
 title: One copy when equal
-subtitle: Jaise Myntra same price wali doosri copy na gine
+subtitle: Jaise Google Maps same price wali doosri copy na gine
 nodes: Price | Compare | Shelf
 captions: 40 | zero | once
 pill: ok | TreeSet

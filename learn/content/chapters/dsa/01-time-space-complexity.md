@@ -19,14 +19,14 @@ Do programs hain. Pehla ek loop aur ek nested loop ka count print karta hai. Doo
 ## 1. Counting the work
 
 :::company
-name: IRCTC
-hi: Ek system jaise IRCTC ka passenger list badi ho to har naam ko har train se milana bahut dheema ho sakta hai. Yeh IRCTC ka private search number nahi hai.
-en: A system like IRCTC could slow down when a growing passenger list is checked against every train. This is not a claim about IRCTC's private code.
+name: Swiggy
+hi: Ek system jaise Swiggy ka passenger list badi ho to har naam ko har train se milana bahut dheema ho sakta hai.
+en: A system like Swiggy could slow down when a growing passenger list is checked against every train.
 :::
 
 :::steps
 title: Nested work
-subtitle: Jaise IRCTC har passenger ke liye har train dekhe
+subtitle: Jaise Swiggy har passenger ke liye har train dekhe
 nodes: Train | Passenger | Check
 captions: outer | inner | step
 pill: warn | n times n
@@ -112,14 +112,14 @@ public class OpCount {
 ## 2. Big O names
 
 :::company
-name: IRCTC
-hi: Ek system jaise IRCTC pe ek ticket dekhna list ke saath nahi badalta, aur poori passenger list padhna size ke saath badhta hai. Yeh IRCTC ka official time nahi hai.
-en: A system like IRCTC could treat one ticket lookup as flat work and a full passenger-list scan as work that grows with the list. This is not an official IRCTC timing.
+name: Netflix
+hi: Ek system jaise Netflix pe ek ticket dekhna list ke saath nahi badalta, aur poori passenger list padhna size ke saath badhta hai.
+en: A system like Netflix could treat one ticket lookup as flat work and a full passenger-list scan as work that grows with the list.
 :::
 
 :::steps
 title: Growth families
-subtitle: Jaise IRCTC ek ticket, poori list, ya har jodi alag speed se dekhe
+subtitle: Jaise Netflix ek ticket, poori list, ya har jodi alag speed se dekhe
 nodes: Ticket | Coach | Pair
 captions: O(1) | O(n) | O(n^2)
 pill: ok | family name
@@ -168,8 +168,8 @@ Constant drop karne ka matlab yeh nahi ki constant jaan na lo. Production mein `
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC waiting list ki extra copy rakh sakta hai, ya usi list ke do kone badal sakta hai bina doosri list ke. Yeh IRCTC ka storage design nahi hai.
-en: A system like IRCTC could keep an extra copy of a waiting list, or swap the two ends of that same list without a second copy. This is not IRCTC's storage design.
+hi: Ek system jaise IRCTC waiting list ki extra copy rakh sakta hai, ya usi list ke do kone badal sakta hai bina doosri list ke.
+en: A system like IRCTC could keep an extra copy of a waiting list, or swap the two ends of that same list without a second copy.
 :::
 
 :::steps

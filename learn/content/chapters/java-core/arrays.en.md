@@ -19,14 +19,14 @@ In backend work, an array shows up when the count is known ahead of time: seven 
 ## 1. What an array is
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart ka cart fixed slots mein items rakh sakta hai, aur pehla slot index 0 hota hai. Yeh Flipkart ka private layout nahi hai.
-en: A system like Flipkart's could keep cart items in fixed slots, with the first slot at index 0. This is not a private fact about Flipkart.
+name: Swiggy
+hi: Ek system jaise Swiggy ka cart fixed slots mein items rakh sakta hai, aur pehla slot index 0 hota hai.
+en: A system like Swiggy's could keep cart items in fixed slots, with the first slot at index 0.
 :::
 
 :::steps
 title: Cart slots
-subtitle: Like Flipkart filling cart slots from index 0
+subtitle: Like Swiggy filling cart slots from index 0
 nodes: Slot 0 | Slot 1 | Last slot
 captions: first item | next item | length - 1
 pill: ok | size fixed
@@ -80,14 +80,14 @@ When you write a loop, keep the condition `i < steps.length`. `i <= steps.length
 ## 2. Reading and looping
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart ka cart ek slot bracket se padh sakta hai, ya har item par loop chala sakta hai. Yeh Flipkart ka private code nahi hai.
-en: A system like Flipkart's could read one cart slot with brackets, or walk every item in a loop. This is not a private fact about Flipkart.
+name: Netflix
+hi: Ek system jaise Netflix ka cart ek slot bracket se padh sakta hai, ya har item par loop chala sakta hai.
+en: A system like Netflix's could read one cart slot with brackets, or walk every item in a loop.
 :::
 
 :::steps
 title: Read the cart
-subtitle: Like Flipkart reading one slot or the whole cart
+subtitle: Like Netflix reading one slot or the whole cart
 nodes: Cart | One slot | Running total
 captions: items | brackets | for-each
 pill: ok | total ready
@@ -174,14 +174,14 @@ A system like Flipkart's could read the first cart slot with brackets and add ev
 ## 3. Two dimensions
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart ka stock table rows aur columns mein numbers rakh sakta hai. Yeh Flipkart ka private map nahi hai.
-en: A system like Flipkart's could store stock in rows and columns, where each row is its own line of cells. This is not a private fact about Flipkart.
+name: IRCTC
+hi: Ek system jaise IRCTC ka stock table rows aur columns mein numbers rakh sakta hai.
+en: A system like IRCTC's could store stock in rows and columns, where each row is its own line of cells.
 :::
 
 :::steps
 title: Row then cell
-subtitle: Like Flipkart choosing a cell inside a row
+subtitle: Like IRCTC choosing a cell inside a row
 nodes: Row list | Chosen row | Cell
 captions: outer length | row length | value
 pill: ok | cell found

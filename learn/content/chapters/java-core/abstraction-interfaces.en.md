@@ -19,14 +19,14 @@ Read each program as if you were writing it yourself. Guess the output. Then mat
 ## 1. Abstraction
 
 :::company
-name: Razorpay
-hi: Ek system jaise Razorpay ka charge ka naam dikha sakta hai aur fee ka hisaab andar chhupa sakta hai. Yeh Razorpay ka secret design nahi hai.
-en: A system like Razorpay's could show the name charge and hide the fee formula inside. This is a plausible analogy, not Razorpay's source code.
+name: Google Maps
+hi: Ek system jaise Google Maps ka charge ka naam dikha sakta hai aur fee ka hisaab andar chhupa sakta hai.
+en: A system like Google Maps's could show the name charge and hide the fee formula inside.
 :::
 
 :::steps
 title: Hide the how
-subtitle: Like Razorpay showing the caller only charge
+subtitle: Like Google Maps showing the caller only charge
 nodes: Caller | charge | Fee
 captions: outside | method name | hidden rule
 pill: ok | abstracted
@@ -117,14 +117,14 @@ An abstract class can also hold ordinary fields, a constructor, and ordinary met
 ## 2. Interfaces in Java
 
 :::company
-name: Razorpay
-hi: Ek system jaise Razorpay ka UPI aur card ko ek Payment interface ke peeche rakh sakta hai. Yeh Razorpay ka secret design nahi hai.
-en: A system like Razorpay's could keep UPI and card behind one Payment interface. This is a plausible analogy, not Razorpay's source code.
+name: Zomato
+hi: Ek system jaise Zomato ka UPI aur card ko ek Payment interface ke peeche rakh sakta hai.
+en: A system like Zomato's could keep UPI and card behind one Payment interface.
 :::
 
 :::steps
 title: One Payment contract
-subtitle: Like Razorpay treating UPI and card as Payment
+subtitle: Like Zomato treating UPI and card as Payment
 nodes: Payment | UPI | Card
 captions: interface | implements | implements
 pill: ok | charged
@@ -230,14 +230,14 @@ Two parent classes can have methods of the same name and different fields. The l
 ## 3. Inheritance in interfaces
 
 :::company
-name: Razorpay
-hi: Ek system jaise Razorpay ka ek payment contract ko doosre contract ke upar chadha sakta hai. Yeh Razorpay ka secret design nahi hai.
-en: A system like Razorpay's could stack one payment contract on top of another contract. This is a plausible analogy, not Razorpay's source code.
+name: Swiggy
+hi: Ek system jaise Swiggy ka ek payment contract ko doosre contract ke upar chadha sakta hai.
+en: A system like Swiggy's could stack one payment contract on top of another contract.
 :::
 
 :::steps
 title: Contract on contract
-subtitle: Like Razorpay joining a printable slip to a readable contract
+subtitle: Like Swiggy joining a printable slip to a readable contract
 nodes: Readable | Printable | Note
 captions: parent interface | child interface | class
 pill: ok | both

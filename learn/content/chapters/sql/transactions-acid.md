@@ -17,14 +17,14 @@ SQL boxes SQLite pe chalte hain. SQLite apne default lock mein dirty read nahi d
 ## 1. BEGIN, COMMIT, ROLLBACK, and autocommit
 
 :::company
-name: Paytm
-hi: Ek system jaise Paytm paise ek account se kaat ke doosre mein jod sakta hai, aur ROLLBACK dono ko wapas kar sakta hai. Yeh Paytm ka ledger nahi hai.
-en: A system like Paytm could subtract money from one account and add it to another, and ROLLBACK can put both back. This is not Paytm's ledger.
+name: Swiggy
+hi: Ek system jaise Swiggy paise ek account se kaat ke doosre mein jod sakta hai, aur ROLLBACK dono ko wapas kar sakta hai.
+en: A system like Swiggy could subtract money from one account and add it to another, and ROLLBACK can put both back.
 :::
 
 :::steps
 title: Both sides or neither side
-subtitle: Jaise Paytm 30 kaate aur 30 jode, phir rollback kare
+subtitle: Jaise Swiggy 30 kaate aur 30 jode, phir rollback kare
 nodes: 100 and 40 | 70 and 70 | rollback
 captions: start | inside | restored
 pill: ok | atomic
@@ -80,14 +80,14 @@ id|bal
 ## 2. SAVEPOINT
 
 :::company
-name: Razorpay
-hi: Ek system jaise Razorpay ek payment ke beech mein savepoint rakh sakta hai, taaki aakhri galat step undo ho aur pehla rahe. Yeh Razorpay ka flow nahi hai.
-en: A system like Razorpay could keep a savepoint in the middle of a payment so the last bad step undoes and the earlier step stays. This is not Razorpay's flow.
+name: Netflix
+hi: Ek system jaise Netflix ek payment ke beech mein savepoint rakh sakta hai, taaki aakhri galat step undo ho aur pehla rahe.
+en: A system like Netflix could keep a savepoint in the middle of a payment so the last bad step undoes and the earlier step stays.
 :::
 
 :::steps
 title: Undo the step, keep the group
-subtitle: Jaise Razorpay 70 rakhe aur 10 ko savepoint se mita de
+subtitle: Jaise Netflix 70 rakhe aur 10 ko savepoint se mita de
 nodes: 100 | 70 | 10 then back
 captions: start | kept | undone
 pill: ok | 70
@@ -146,14 +146,14 @@ Agar yahan `ROLLBACK` hota, `TO` ke bina, to 70 bhi mit jaata aur `SELECT` 100 d
 ## 3. ACID in plain words
 
 :::company
-name: Zerodha
-hi: Ek system jaise Zerodha commit ke baad balance ko tikaya hua maan sakta hai, aur negative balance ko rule se rok sakta hai. Yeh Zerodha ka private book nahi hai.
-en: A system like Zerodha could treat a balance as kept after commit, and a rule can refuse a negative balance. This is not Zerodha's private book.
+name: IRCTC
+hi: Ek system jaise IRCTC commit ke baad balance ko tikaya hua maan sakta hai, aur negative balance ko rule se rok sakta hai.
+en: A system like IRCTC could treat a balance as kept after commit, and a rule can refuse a negative balance.
 :::
 
 :::steps
 title: Four promises, plain words
-subtitle: Jaise Zerodha group, rule, alag session, aur commit ko alag rakhe
+subtitle: Jaise IRCTC group, rule, alag session, aur commit ko alag rakhe
 nodes: A | C | I | D
 captions: all or nothing | rules | hide | kept
 pill: ok | ACID
@@ -190,14 +190,14 @@ Durability ka matlab hai `COMMIT` ke baad crash hone pe bhi row dikhni chahiye. 
 ## 4. Isolation levels and anomalies
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon do sessions ko ek hi row dikha sakta hai, aur level yeh tay karta hai ki adhi update dikhe ya nahi. Yeh Amazon ka lock trace nahi hai.
-en: A system like Amazon could show the same row to two sessions, and the level decides whether a half-finished update is visible. This is not an Amazon lock trace.
+name: Uber
+hi: Ek system jaise Uber do sessions ko ek hi row dikha sakta hai, aur level yeh tay karta hai ki adhi update dikhe ya nahi.
+en: A system like Uber could show the same row to two sessions, and the level decides whether a half-finished update is visible.
 :::
 
 :::steps
 title: Two engines, two stories
-subtitle: Jaise Amazon do sessions ko level ke hisaab se row dikhaye
+subtitle: Jaise Uber do sessions ko level ke hisaab se row dikhaye
 nodes: dirty | committed | lost
 captions: 40 then 100 | 100 then 70 | 100 to 90
 pill: warn | H2
@@ -322,14 +322,14 @@ lost
 ## 5. Locks and deadlock
 
 :::company
-name: Ola
-hi: Ek system jaise Ola do bookings ko ek doosre ki row ka wait karwa sakta hai, jab tak engine ek ko victim na bana de. Yeh Ola ka deadlock log nahi hai.
-en: A system like Ola could leave two bookings each waiting on the other's row until the engine picks a victim. This is not Ola's deadlock log.
+name: Google Maps
+hi: Ek system jaise Google Maps do bookings ko ek doosre ki row ka wait karwa sakta hai, jab tak engine ek ko victim na bana de.
+en: A system like Google Maps could leave two bookings each waiting on the other's row until the engine picks a victim.
 :::
 
 :::steps
 title: Two waits, one circle
-subtitle: Jaise Ola row 1 aur row 2 ko ulta pakde
+subtitle: Jaise Google Maps row 1 aur row 2 ko ulta pakde
 nodes: shared | exclusive | wait
 captions: readers | writer | circle
 pill: bad | deadlock

@@ -20,8 +20,8 @@ Backend mein pattern tab kaam aata hai jab team same word use karti hai. Pattern
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy discount rule aur pizza order ke liye shared pattern naam use kare. Yeh Swiggy ka private design doc nahi hai.
-en: A system like Swiggy could use a shared pattern name for a discount rule and for a pizza order. This is not Swiggy's private design document.
+hi: Ek system jaise Swiggy discount rule aur pizza order ke liye shared pattern naam use kare.
+en: A system like Swiggy could use a shared pattern name for a discount rule and for a pizza order.
 :::
 
 :::steps
@@ -70,14 +70,14 @@ Factory aur Observer bhi isi test se guzarte hain. Ek hi class `new` ho rahi hai
 ## 2. Strategy
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy discount ke liye Strategy rakhe, taaki rule badle aur bill wala call same rahe. Yeh Swiggy ka private discount code nahi hai.
-en: A system like Swiggy could use Strategy for discounts so the rule changes while the billing call stays the same. This is not Swiggy's private discount code.
+name: Netflix
+hi: Ek system jaise Netflix discount ke liye Strategy rakhe, taaki rule badle aur bill wala call same rahe.
+en: A system like Netflix could use Strategy for discounts so the rule changes while the billing call stays the same.
 :::
 
 :::steps
 title: Discount strategy
-subtitle: Jaise Swiggy discount rule swap kare
+subtitle: Jaise Netflix discount rule swap kare
 nodes: Price | Strategy | Bill
 captions: amount | rule object | result
 pill: ok | rule swapped
@@ -158,14 +158,14 @@ Interface file ke bahar public class nahi hai. `Discount`, `NoDiscount`, aur `Fl
 ## 3. Builder and Singleton
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy pizza order ke liye Builder use kare, size aur cheese naam wale steps se. Yeh Swiggy ka private menu builder nahi hai.
-en: A system like Swiggy could use a Builder for a pizza order, with named steps for size and cheese. This is not Swiggy's private menu builder.
+name: IRCTC
+hi: Ek system jaise IRCTC pizza order ke liye Builder use kare, size aur cheese naam wale steps se.
+en: A system like IRCTC could use a Builder for a pizza order, with named steps for size and cheese.
 :::
 
 :::steps
 title: Pizza builder
-subtitle: Jaise Swiggy pizza order builder se banaye
+subtitle: Jaise IRCTC pizza order builder se banaye
 nodes: Size | Cheese | Build
 captions: named step | named step | Pizza
 pill: ok | one object

@@ -17,14 +17,14 @@ Scripts SQLite pe chalti hain. Salary `900`, `700`, aur `400` lesson numbers hai
 ## 1. A view is a saved SELECT
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy Delhi ke naam dikha sakta hai aur salary column chhupa sakta hai. Yeh Swiggy ka payroll view nahi hai.
-en: A system like Swiggy could show Delhi names and hide the salary column. This is not Swiggy's payroll view.
+name: IRCTC
+hi: Ek system jaise IRCTC Delhi ke naam dikha sakta hai aur salary column chhupa sakta hai.
+en: A system like IRCTC could show Delhi names and hide the salary column.
 :::
 
 :::steps
 title: Hide the salary
-subtitle: Jaise Swiggy Delhi ke naam dikhaye aur salary chhupaye
+subtitle: Jaise IRCTC Delhi ke naam dikhaye aur salary chhupaye
 nodes: emp | delhi view | names
 captions: all rows | saved SELECT | no salary
 pill: ok | names only
@@ -81,14 +81,14 @@ Pune|400
 ## 2. An aggregate view
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato har city ka kul pay ek saved query se dikha sakta hai. Yeh Zomato ka finance report nahi hai.
-en: A system like Zomato could show each city's total pay from one saved query. This is not Zomato's finance report.
+name: Uber
+hi: Ek system jaise Uber har city ka kul pay ek saved query se dikha sakta hai.
+en: A system like Uber could show each city's total pay from one saved query.
 :::
 
 :::steps
 title: Sum by city
-subtitle: Jaise Zomato har city ka total ek view se dikhaye
+subtitle: Jaise Uber har city ka total ek view se dikhaye
 nodes: rows | GROUP BY | total
 captions: salaries | one city | sum
 pill: ok | lesson totals
@@ -166,14 +166,14 @@ Pune
 ## 3. The view sees a base-table change
 
 :::company
-name: PhonePe
-hi: Ek system jaise PhonePe base row badalne ke baad view mein naya naam dikha sakta hai. Yeh PhonePe ka ledger view nahi hai.
-en: A system like PhonePe could show a new name from a view after the base row changes. This is not PhonePe's ledger view.
+name: Google Maps
+hi: Ek system jaise Google Maps base row badalne ke baad view mein naya naam dikha sakta hai.
+en: A system like Google Maps could show a new name from a view after the base row changes.
 :::
 
 :::steps
 title: The view follows the table
-subtitle: Jaise PhonePe base naam badle to view naya naam dikhaye
+subtitle: Jaise Google Maps base naam badle to view naya naam dikhaye
 nodes: emp update | delhi view | Asha K
 captions: base row | same SELECT | new name
 pill: ok | not a copy
@@ -226,14 +226,14 @@ Neha
 ## 4. Stored procedures and a running alias
 
 :::company
-name: Razorpay
-hi: Ek system jaise Razorpay ek chhota hisaab database ke paas rakh sakta hai. Yeh Razorpay ka procedure code nahi hai.
-en: A system like Razorpay could keep a small calculation next to the data. This is not Razorpay's procedure code.
+name: Zomato
+hi: Ek system jaise Zomato ek chhota hisaab database ke paas rakh sakta hai.
+en: A system like Zomato could keep a small calculation next to the data.
 :::
 
 :::steps
 title: Procedure versus alias
-subtitle: Jaise Razorpay chhota hisaab data ke paas rakhe
+subtitle: Jaise Zomato chhota hisaab data ke paas rakhe
 nodes: MySQL text | not run | H2 alias
 captions: illustrative | skipped | 42
 pill: warn | not SQLite
@@ -303,14 +303,14 @@ public class AliasFun {
 ## 5. Where the logic lives
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon logic ko app ke saath ship kar sakta hai ya database mein rakh sakta hai. Yeh Amazon ka deploy rule nahi hai.
-en: A system like Amazon could ship logic with the app or keep it in the database. This is not Amazon's deploy rule.
+name: Swiggy
+hi: Ek system jaise Swiggy logic ko app ke saath ship kar sakta hai ya database mein rakh sakta hai.
+en: A system like Swiggy could ship logic with the app or keep it in the database.
 :::
 
 :::steps
 title: Where the rule lives
-subtitle: Jaise Amazon rule ko app ke saath ship kare
+subtitle: Jaise Swiggy rule ko app ke saath ship kare
 nodes: database | app | release
 captions: near data | near tests | one deploy
 pill: ok | ship with app

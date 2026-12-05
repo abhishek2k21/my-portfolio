@@ -17,14 +17,14 @@ The scripts run on SQLite. The names and items belong to the lesson. They are no
 ## 1. INNER JOIN
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy sirf un users ko rakhe jinka order match kare. Yeh Swiggy ka order table nahi hai.
-en: A system like Swiggy could keep only the users whose orders match. This is not Swiggy's order table.
+name: IRCTC
+hi: Ek system jaise IRCTC sirf un users ko rakhe jinka order match kare.
+en: A system like IRCTC could keep only the users whose orders match.
 :::
 
 :::steps
 title: Keep only matches
-subtitle: Like Swiggy keeping only the orders that match
+subtitle: Like IRCTC keeping only the orders that match
 nodes: Asha | Rahul | order 12
 captions: two rows | drop | drop
 pill: ok | inner
@@ -119,14 +119,14 @@ Asha
 ## 2. LEFT JOIN and the WHERE trap
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato har user ko rakhe, chahe order na ho, aur WHERE se us NULL ko na kaate. Yeh Zomato ka user list nahi hai.
-en: A system like Zomato could keep every user even with no order, and avoid cutting that NULL with WHERE. This is not Zomato's user list.
+name: Uber
+hi: Ek system jaise Uber har user ko rakhe, chahe order na ho, aur WHERE se us NULL ko na kaate.
+en: A system like Uber could keep every user even with no order, and avoid cutting that NULL with WHERE.
 :::
 
 :::steps
 title: Keep the left side
-subtitle: Like Zomato keeping a user even with a NULL order
+subtitle: Like Uber keeping a user even with a NULL order
 nodes: LEFT | NULL pad | WHERE cut
 captions: all users | Rahul Neha | trap
 pill: bad | WHERE trap
@@ -244,14 +244,14 @@ Rahul|NULL
 ## 3. RIGHT JOIN and FULL OUTER JOIN
 
 :::company
-name: Uber
-hi: Ek system jaise Uber unmatched user aur unmatched order dono ko result mein rakhe. Yeh Uber ka trip table nahi hai.
-en: A system like Uber could keep both an unmatched user and an unmatched order in the result. This is not Uber's trip table.
+name: Google Maps
+hi: Ek system jaise Google Maps unmatched user aur unmatched order dono ko result mein rakhe.
+en: A system like Google Maps could keep both an unmatched user and an unmatched order in the result.
 :::
 
 :::steps
 title: The other leftovers
-subtitle: Like Uber keeping leftover rows from both sides
+subtitle: Like Google Maps keeping leftover rows from both sides
 nodes: RIGHT | FULL | NULL name
 captions: users | both | sort first
 pill: warn | NULL first
@@ -336,14 +336,14 @@ pairs
 ## 4. Self join, CROSS JOIN, and the old comma
 
 :::company
-name: LinkedIn
-hi: Ek system jaise LinkedIn ek employee table ko usi table se jod kar boss ka naam nikaale. Yeh LinkedIn ka org chart nahi hai.
-en: A system like LinkedIn could join an employee table to itself to read a boss name. This is not LinkedIn's org chart.
+name: Zomato
+hi: Ek system jaise Zomato ek employee table ko usi table se jod kar boss ka naam nikaale.
+en: A system like Zomato could join an employee table to itself to read a boss name.
 :::
 
 :::steps
 title: Same table, two names
-subtitle: Like LinkedIn reading a boss name from the same table
+subtitle: Like Zomato reading a boss name from the same table
 nodes: self | cross | comma
 captions: boss | 9 pairs | old risk
 pill: warn | comma
@@ -421,14 +421,14 @@ Write a cross join only when every combination is the question, such as every ci
 ## 5. Row multiplication
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra ek sku ko kai sizes se jod kar teen rows bana de. Yeh Myntra ka catalog nahi hai.
-en: A system like Myntra could join one sku to many sizes and turn one row into three. This is not Myntra's catalog.
+name: Swiggy
+hi: Ek system jaise Swiggy ek sku ko kai sizes se jod kar teen rows bana de.
+en: A system like Swiggy could join one sku to many sizes and turn one row into three.
 :::
 
 :::steps
 title: One parent, many children
-subtitle: Like Myntra multiplying one sku by three sizes
+subtitle: Like Swiggy multiplying one sku by three sizes
 nodes: id 1 | id 2 | count 3
 captions: three children | no match | not 1
 pill: warn | fan-out

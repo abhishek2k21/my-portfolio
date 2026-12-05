@@ -17,14 +17,14 @@ Programs H2 memory database pe chalte hain. Balances `100` aur `40`, aur pool si
 ## 1. DriverManager and the URL
 
 :::company
-name: Paytm
-hi: Ek system jaise Paytm Java se database URL khol kar connection le sakta hai. Yeh Paytm ka connection string nahi hai.
-en: A system like Paytm could open a database URL from Java and take a connection. This is not Paytm's connection string.
+name: Swiggy
+hi: Ek system jaise Swiggy Java se database URL khol kar connection le sakta hai.
+en: A system like Swiggy could open a database URL from Java and take a connection.
 :::
 
 :::steps
 title: Open a session
-subtitle: Jaise Paytm URL se connection khole
+subtitle: Jaise Swiggy URL se connection khole
 nodes: URL | DriverManager | Connection
 captions: engine | lookup | session
 pill: ok | in memory
@@ -60,14 +60,14 @@ Try-with-resources yahi band karta hai. Jo resource `try (` ke andar declare hot
 ## 2. Statement and PreparedStatement
 
 :::company
-name: PhonePe
-hi: Ek system jaise PhonePe naam ko parameter bheje, SQL text mein jod kar nahi. Yeh PhonePe ka login query nahi hai.
-en: A system like PhonePe could send a name as a parameter instead of gluing it into the SQL text. This is not PhonePe's login query.
+name: Netflix
+hi: Ek system jaise Netflix naam ko parameter bheje, SQL text mein jod kar nahi.
+en: A system like Netflix could send a name as a parameter instead of gluing it into the SQL text.
 :::
 
 :::steps
 title: Bind the value
-subtitle: Jaise PhonePe naam ko parameter mein bheje
+subtitle: Jaise Netflix naam ko parameter mein bheje
 nodes: glued text | two names | placeholder
 captions: bad | both rows | count 0
 pill: bad | glued sql
@@ -144,14 +144,14 @@ safe
 ## 3. ResultSet and transactions
 
 :::company
-name: Razorpay
-hi: Ek system jaise Razorpay do balance updates ek saath commit kare ya dono rollback kare. Yeh Razorpay ka payment code nahi hai.
-en: A system like Razorpay could commit two balance updates together, or roll both back. This is not Razorpay's payment code.
+name: IRCTC
+hi: Ek system jaise IRCTC do balance updates ek saath commit kare ya dono rollback kare.
+en: A system like IRCTC could commit two balance updates together, or roll both back.
 :::
 
 :::steps
 title: Roll both updates back
-subtitle: Jaise Razorpay dono updates rollback kare
+subtitle: Jaise IRCTC dono updates rollback kare
 nodes: 100 and 40 | minus plus 30 | rollback
 captions: start | uncommitted | still 100 and 40
 pill: warn | not committed
@@ -222,14 +222,14 @@ public class JdbcTx {
 ## 4. Batch and close order
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato kai dish rows ek batch mein bhej sakta hai. Yeh Zomato ka menu insert nahi hai.
-en: A system like Zomato could send many dish rows in one batch. This is not Zomato's menu insert.
+name: Uber
+hi: Ek system jaise Uber kai dish rows ek batch mein bhej sakta hai.
+en: A system like Uber could send many dish rows in one batch.
 :::
 
 :::steps
 title: Two inserts, one batch
-subtitle: Jaise Zomato do dishes ek batch mein bheje
+subtitle: Jaise Uber do dishes ek batch mein bheje
 nodes: addBatch | addBatch | executeBatch
 captions: Dosa | Idli | length 2
 pill: ok | sum 2
@@ -293,14 +293,14 @@ public class BatchDemo {
 ## 5. Pools and the N plus one loop
 
 :::company
-name: Ola
-hi: Ek system jaise Ola connections pool se reuse kare aur users ek join se laaye. Yeh Ola ka pool size nahi hai.
-en: A system like Ola could reuse connections from a pool and load users with one join. This is not Ola's pool size.
+name: Google Maps
+hi: Ek system jaise Google Maps connections pool se reuse kare aur users ek join se laaye.
+en: A system like Google Maps could reuse connections from a pool and load users with one join.
 :::
 
 :::steps
 title: Borrow, then return
-subtitle: Jaise Ola connection pool mein wapas kare
+subtitle: Jaise Google Maps connection pool mein wapas kare
 nodes: pool | borrow | close
 captions: reuse | one session | back in the pool
 pill: ok | lesson size

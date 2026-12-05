@@ -19,14 +19,14 @@ Neeche ke programs poori files hain. `OrderId` ki `package` line hataani nahi ha
 ## 1. Packages in Java
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart ka orders ko com.flipkart.orders jaisa package folder de sakta hai. Yeh Flipkart ka secret design nahi hai.
-en: A system like Flipkart's could give orders a package folder such as com.flipkart.orders. This is a plausible analogy, not Flipkart's source code.
+name: IRCTC
+hi: Ek system jaise IRCTC ka orders ko com.flipkart.orders jaisa package folder de sakta hai.
+en: A system like IRCTC's could give orders a package folder such as com.flipkart.orders.
 :::
 
 :::steps
 title: Package is a folder
-subtitle: Jaise Flipkart orders ko com.flipkart.orders mein rakhe
+subtitle: Jaise IRCTC orders ko com.flipkart.orders mein rakhe
 nodes: com.flipkart | orders | OrderId
 captions: company root | package | class file
 pill: ok | named
@@ -93,14 +93,14 @@ Package ka naam chhote letters mein rakho. Words ke beech dot. `shop.orders` the
 ## 2. API built-in packages
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart ka String ko java.lang se le sakta hai aur list ko java.util se. Yeh Flipkart ka secret design nahi hai.
-en: A system like Flipkart's could take String from java.lang and a list from java.util. This is a plausible analogy, not Flipkart's source code.
+name: Uber
+hi: Ek system jaise Uber ka String ko java.lang se le sakta hai aur list ko java.util se.
+en: A system like Uber's could take String from java.lang and a list from java.util.
 :::
 
 :::steps
 title: Built-in packages
-subtitle: Jaise Flipkart String bina import ke java.lang se le
+subtitle: Jaise Uber String bina import ke java.lang se le
 nodes: java.lang | java.util | java.io
 captions: automatic | needs import | streams
 pill: ok | found
@@ -144,14 +144,14 @@ Ek aur built-in parivar `java.time` hai, dates ke liye. Use `java.util.Date` se 
 ## 3. Organizing your packages
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart ka orders aur payments ko alag package naam de sakta hai. Yeh Flipkart ka secret design nahi hai.
-en: A system like Flipkart's could give orders and payments two different package names. This is a plausible analogy, not Flipkart's source code.
+name: Google Maps
+hi: Ek system jaise Google Maps ka orders aur payments ko alag package naam de sakta hai.
+en: A system like Google Maps's could give orders and payments two different package names.
 :::
 
 :::steps
 title: Separate packages
-subtitle: Jaise Flipkart orders aur payments ko alag package de
+subtitle: Jaise Google Maps orders aur payments ko alag package de
 nodes: shop.orders | import | shop.payments
 captions: order types | short name | payment types
 pill: ok | linked
@@ -197,14 +197,14 @@ Import runtime pe code copy nahi karta. Woh sirf compiler ke liye naam hai. Unus
 ## 4. Access modifiers
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart ka order id ko public rakh sakta hai aur fee field ko private. Yeh Flipkart ka secret design nahi hai.
-en: A system like Flipkart's could keep an order id public and a fee field private. This is a plausible analogy, not Flipkart's source code.
+name: Zomato
+hi: Ek system jaise Zomato ka order id ko public rakh sakta hai aur fee field ko private.
+en: A system like Zomato's could keep an order id public and a fee field private.
 :::
 
 :::steps
 title: Four doors
-subtitle: Jaise Flipkart private fee ko package ke bahar roke
+subtitle: Jaise Zomato private fee ko package ke bahar roke
 nodes: private | default | protected | public
 captions: class | package | subclass | everywhere
 pill: ok | guarded

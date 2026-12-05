@@ -19,14 +19,14 @@ This chapter answers five questions. Why does a cache live in RAM, and why can i
 ## 1. Why a cache is a key-value store
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato dish ka naam ek chhoti key par memory mein rakhe. Yeh Zomato ka menu cache nahi hai.
-en: A system like Zomato could store a dish name under a short key in memory. This is not Zomato's menu cache.
+name: Swiggy
+hi: Ek system jaise Swiggy dish ka naam ek chhoti key par memory mein rakhe.
+en: A system like Swiggy could store a dish name under a short key in memory.
 :::
 
 :::steps
 title: A fast copy
-subtitle: Like Zomato storing dosa under the key menu:1
+subtitle: Like Swiggy storing dosa under the key menu:1
 nodes: app | cache | database
 captions: read | RAM | source
 pill: ok | can be empty
@@ -64,14 +64,14 @@ Edge case: Redis restarts with persistence turned off, and RAM can be empty. Eve
 ## 2. Data types and commands
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy views ko INCR se badhaye aur key par EXPIRE laga de. Yeh Swiggy ka traffic counter nahi hai.
-en: A system like Swiggy could raise a view count with INCR and put an EXPIRE on the key. This is not Swiggy's traffic counter.
+name: Netflix
+hi: Ek system jaise Netflix views ko INCR se badhaye aur key par EXPIRE laga de.
+en: A system like Netflix could raise a view count with INCR and put an EXPIRE on the key.
 :::
 
 :::steps
 title: Five types
-subtitle: Like Swiggy counting views with INCR and setting a TTL
+subtitle: Like Netflix counting views with INCR and setting a TTL
 nodes: string | hash | TTL
 captions: dosa | Delhi | -2
 pill: ok | dosa
@@ -171,14 +171,14 @@ Edge case: a hash key can exist while a field is missing. `HGET` on that field c
 ## 3. TTL and eviction
 
 :::company
-name: Netflix
-hi: Ek system jaise Netflix memory bharne par ek eviction policy se keys hata sakta hai. Yeh Netflix ki setting nahi hai.
-en: A system like Netflix could drop keys with an eviction policy when memory is full. This is not Netflix's setting.
+name: IRCTC
+hi: Ek system jaise IRCTC memory bharne par ek eviction policy se keys hata sakta hai.
+en: A system like IRCTC could drop keys with an eviction policy when memory is full.
 :::
 
 :::steps
 title: Full memory
-subtitle: Like Netflix choosing which key to drop when memory is full
+subtitle: Like IRCTC choosing which key to drop when memory is full
 nodes: LRU | LFU | volatile
 captions: least recent | least often | has TTL
 pill: warn | eight policies
@@ -233,14 +233,14 @@ Edge case: after `EXPIRE` the key dies, `GET` is empty, and `TTL` is `-2`, even 
 ## 4. Persistence: RDB and AOF
 
 :::company
-name: Razorpay
-hi: Ek system jaise Razorpay cache ka snapshot ya write log rakhe, aur database ko source of truth maane. Yeh Razorpay ka ledger nahi hai.
-en: A system like Razorpay could keep a cache snapshot or a write log, and still treat the database as the source of truth. This is not Razorpay's ledger.
+name: Uber
+hi: Ek system jaise Uber cache ka snapshot ya write log rakhe, aur database ko source of truth maane.
+en: A system like Uber could keep a cache snapshot or a write log, and still treat the database as the source of truth.
 :::
 
 :::steps
 title: Snapshot or log
-subtitle: Like Razorpay keeping a snapshot and a write log as two different tools
+subtitle: Like Uber keeping a snapshot and a write log as two different tools
 nodes: RDB | AOF | restart
 captions: snapshot | write log | replay or gap
 pill: warn | crash gap
@@ -280,14 +280,14 @@ Edge case: write-behind, which the next section only names, may not have reached
 ## 5. Cache-aside, stampede, and invalidation
 
 :::company
-name: LinkedIn
-hi: Ek system jaise LinkedIn pehle cache padhe aur miss par database se city laaye. Yeh LinkedIn ka profile cache nahi hai.
-en: A system like LinkedIn could read the cache first and load the city from the database on a miss. This is not LinkedIn's profile cache.
+name: Google Maps
+hi: Ek system jaise Google Maps pehle cache padhe aur miss par database se city laaye.
+en: A system like Google Maps could read the cache first and load the city from the database on a miss.
 :::
 
 :::steps
 title: Check the cache first
-subtitle: Like LinkedIn checking the cache before the database
+subtitle: Like Google Maps checking the cache before the database
 nodes: miss | database | hit
 captions: empty | Delhi | stored
 pill: bad | herd

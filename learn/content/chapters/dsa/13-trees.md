@@ -21,14 +21,14 @@ Backend mein folder ka tree, comment ka reply tree, aur office ka reporting tree
 ## 1. A binary tree
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon ka category tree ek root se left branch aur right branch mein ja sakta hai. Yeh public tree idea hai, Amazon ka koi private number nahi.
-en: A system like Amazon's could keep a category tree with one root, a left branch, and a right branch. This is a public tree idea, not a private Amazon number.
+name: Swiggy
+hi: Ek system jaise Swiggy ka category tree ek root se left branch aur right branch mein ja sakta hai.
+en: A system like Swiggy's could keep a category tree with one root, a left branch, and a right branch.
 :::
 
 :::steps
 title: Category tree
-subtitle: Jaise Amazon ek category ko root, left, aur right se rakhe
+subtitle: Jaise Swiggy ek category ko root, left, aur right se rakhe
 nodes: Root | Left | Right
 captions: top category | one branch | other branch
 pill: ok | tree
@@ -86,14 +86,14 @@ Is baat ko abhi chhota mat samajhna. Aage BST, heap, aur graph mein bhi "yahan k
 ## 2. Depth-first walks
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon ka category tree ek branch ko poora padh kar phir doosri branch shuru kar sakta hai. Yeh depth-first walk hai, Amazon ka private number nahi.
-en: A system like Amazon's could finish one category branch before it starts the next branch. That is a depth-first walk, not a private Amazon number.
+name: Netflix
+hi: Ek system jaise Netflix ka category tree ek branch ko poora padh kar phir doosri branch shuru kar sakta hai.
+en: A system like Netflix's could finish one category branch before it starts the next branch. That is a depth-first walk, not a private Netflix number.
 :::
 
 :::steps
 title: Depth-first categories
-subtitle: Jaise Amazon pehle ek poori branch khatam kare
+subtitle: Jaise Netflix pehle ek poori branch khatam kare
 nodes: Category | Left branch | Right branch
 captions: current | finish this | then the other
 pill: ok | order
@@ -193,14 +193,14 @@ Pehli line preorder hai. Doosri line inorder hai. Terminal pe `javac TreeWalks.j
 ## 3. Level order
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon ka category tree ek level ke saare groups pehle dikha sakta hai, phir agla level. Yeh queue wala public idea hai, Amazon ka private number nahi.
-en: A system like Amazon's could show every category on one level before the next level. That uses a queue, and it is not a private Amazon number.
+name: IRCTC
+hi: Ek system jaise IRCTC ka category tree ek level ke saare groups pehle dikha sakta hai, phir agla level.
+en: A system like IRCTC's could show every category on one level before the next level. That uses a queue, and it is not a private IRCTC number.
 :::
 
 :::steps
 title: One level at a time
-subtitle: Jaise Amazon ek level ke groups saath dikhaye
+subtitle: Jaise IRCTC ek level ke groups saath dikhaye
 nodes: Root | Near | Deeper
 captions: first | children | next level
 pill: ok | queue

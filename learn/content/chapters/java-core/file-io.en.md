@@ -21,14 +21,14 @@ A system like Zerodha could write a trade note to a file this way: a path for th
 ## 1. Path and Files
 
 :::company
-name: Zerodha
-hi: Ek system jaise Zerodha trade note ka path alag rakhe aur bytes tab likhe jab save sach mein ho. Yeh Zerodha ka private file layout nahi hai.
-en: A system like Zerodha could keep a trade-note path separate from the bytes and write those bytes only when the save succeeds. This is not Zerodha's private file layout.
+name: Swiggy
+hi: Ek system jaise Swiggy trade note ka path alag rakhe aur bytes tab likhe jab save sach mein ho.
+en: A system like Swiggy could keep a trade-note path separate from the bytes and write those bytes only when the save succeeds.
 :::
 
 :::steps
 title: Path then bytes
-subtitle: Like Zerodha keeping a trade-note path apart from the bytes
+subtitle: Like Swiggy keeping a trade-note path apart from the bytes
 nodes: Path | Write | Bytes
 captions: note.txt | save | text on disk
 pill: ok | path is not the file
@@ -74,14 +74,14 @@ A system like Zerodha could keep a trade-note path as a `Path` and write the byt
 ## 2. Write and read
 
 :::company
-name: Zerodha
-hi: Ek system jaise Zerodha chhota trade note writeString se likhe aur wahi text readString se wapas padhe. Yeh Zerodha ka private log format nahi hai.
-en: A system like Zerodha could write a short trade note with writeString and read the same text back with readString. This is not Zerodha's private log format.
+name: Netflix
+hi: Ek system jaise Netflix chhota trade note writeString se likhe aur wahi text readString se wapas padhe.
+en: A system like Netflix could write a short trade note with writeString and read the same text back with readString.
 :::
 
 :::steps
 title: Save a trade note
-subtitle: Like Zerodha writing a note into a file
+subtitle: Like Netflix writing a note into a file
 nodes: Note | File | Read
 captions: two lines | note.txt | same text
 pill: ok | written
@@ -166,14 +166,14 @@ The parentheses of `try` can hold several resources, separated by semicolons. Cl
 ## 3. Missing files
 
 :::company
-name: Zerodha
-hi: Ek system jaise Zerodha missing trade note pe exists se false dekhe aur IOException ko chhupaye nahi. Yeh Zerodha ka private error policy nahi hai.
-en: A system like Zerodha could treat a missing trade note as exists false and still surface an IOException instead of hiding it. This is not Zerodha's private error policy.
+name: IRCTC
+hi: Ek system jaise IRCTC missing trade note pe exists se false dekhe aur IOException ko chhupaye nahi.
+en: A system like IRCTC could treat a missing trade note as exists false and still surface an IOException instead of hiding it.
 :::
 
 :::steps
 title: Missing note
-subtitle: Like Zerodha treating a missing note as false
+subtitle: Like IRCTC treating a missing note as false
 nodes: Name | Exists | Result
 captions: never written | check | false
 pill: warn | file missing

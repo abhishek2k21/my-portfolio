@@ -21,14 +21,14 @@ A system like LinkedIn could use records and virtual threads in a Java service. 
 ## 1. Java 8 in one sitting
 
 :::company
-name: LinkedIn
-hi: Ek system jaise LinkedIn ka Java service lambda, stream, aur Optional use kare. Yeh LinkedIn ka private JDK choice nahi hai.
-en: A system like LinkedIn could use lambdas, streams, and Optional in a Java service. This is not a claim about LinkedIn's private JDK choice.
+name: Google Maps
+hi: Ek system jaise Google Maps ka Java service lambda, stream, aur Optional use kare.
+en: A system like Google Maps could use lambdas, streams, and Optional in a Java service.
 :::
 
 :::steps
 title: Java 8 tools
-subtitle: Like LinkedIn using a lambda in a Java service
+subtitle: Like Google Maps using a lambda in a Java service
 nodes: Lambda | Stream | Optional
 captions: small behaviour | pipeline | missing value
 pill: ok | since Java 8
@@ -85,14 +85,14 @@ A default method can give an interface a small utility. Do not turn it into a wh
 ## 2. Java 11 to 17
 
 :::company
-name: LinkedIn
-hi: Ek system jaise LinkedIn ka Java service record se chhota data packet rakhe. Yeh LinkedIn ka private record schema nahi hai.
-en: A system like LinkedIn could use a record for a small data packet in a Java service. This is not LinkedIn's private record schema.
+name: Zomato
+hi: Ek system jaise Zomato ka Java service record se chhota data packet rakhe.
+en: A system like Zomato could use a record for a small data packet in a Java service.
 :::
 
 :::steps
 title: Record as data
-subtitle: Like LinkedIn using a record in a Java service
+subtitle: Like Zomato using a record in a Java service
 nodes: Fields | Record | Switch
 captions: id and total | value object | band
 pill: ok | data held
@@ -229,14 +229,14 @@ If you remove `strip`, the newline at the end of the text block can meet the new
 ## 3. Java 21
 
 :::company
-name: LinkedIn
-hi: Ek system jaise LinkedIn ka Java service virtual threads use kare jab kaam network ka wait kare. Yeh LinkedIn ka private thread pool nahi hai.
-en: A system like LinkedIn could use virtual threads in a Java service when work waits on the network. This is not LinkedIn's private thread pool.
+name: Swiggy
+hi: Ek system jaise Swiggy ka Java service virtual threads use kare jab kaam network ka wait kare.
+en: A system like Swiggy could use virtual threads in a Java service when work waits on the network.
 :::
 
 :::steps
 title: Virtual threads
-subtitle: Like LinkedIn using a virtual thread in a Java service
+subtitle: Like Swiggy using a virtual thread in a Java service
 nodes: Task | Virtual | Carrier
 captions: waiting work | light thread | platform thread
 pill: ok | for waiting work

@@ -19,14 +19,14 @@ Naam dynamic programming lamba hai. Kaam lamba nahi hai. Chhota jawab likho, use
 ## 1. Reuse a smaller answer
 
 :::company
-name: Google
-hi: Ek system jaise Google ka search chhota jawab ek baar nikal kar rakh sakta hai, taaki wahi hisaab dobara na chale. Yeh Google ka private code nahi hai.
-en: A system like Google's could store a smaller answer and reuse it instead of computing it again. This is an analogy, not Google's source code.
+name: IRCTC
+hi: Ek system jaise IRCTC ka search chhota jawab ek baar nikal kar rakh sakta hai, taaki wahi hisaab dobara na chale.
+en: A system like IRCTC's could store a smaller answer and reuse it instead of computing it again.
 :::
 
 :::steps
 title: Reuse the answer
-subtitle: Jaise Google chhota jawab dobara use kare
+subtitle: Jaise IRCTC chhota jawab dobara use kare
 nodes: Ask | Store | Read
 captions: overlap | save | reuse
 pill: ok | ready
@@ -70,14 +70,14 @@ Store karte waqt yeh sawal zaroori hai: main jo padh raha hoon, woh kis round ka
 ## 2. Stairs
 
 :::company
-name: Google
-hi: Ek system jaise Google ka chhota planner seedhiyon ke do pichle jawab jod kar agla count nikaal sakta hai. Yeh Google ka private code nahi hai.
-en: A system like Google's could add the two previous stair counts to get the next one. This is an analogy, not Google's source code.
+name: Uber
+hi: Ek system jaise Uber ka chhota planner seedhiyon ke do pichle jawab jod kar agla count nikaal sakta hai.
+en: A system like Uber's could add the two previous stair counts to get the next one.
 :::
 
 :::steps
 title: Stair counts
-subtitle: Jaise Google do pichle seedhi-count jode
+subtitle: Jaise Uber do pichle seedhi-count jode
 nodes: One | Two | Next
 captions: earlier | previous | sum
 pill: ok | ready
@@ -166,14 +166,14 @@ Agar `n = 5` poochho, to ek aur chakkar chalega. `a = 3`, `b = 5` se `c = 8`, au
 ## 3. Knapsack
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart ka cart budget ke andar items ka best value rakh sakta hai. Item poora lo ya chhodo. Yeh Flipkart ka private cart nahi hai.
-en: A system like Flipkart's could fill a cart up to a budget and keep the best value. Take a whole item or leave it. This is an analogy, not Flipkart's source code.
+name: Google Maps
+hi: Ek system jaise Google Maps ka cart budget ke andar items ka best value rakh sakta hai. Item poora lo ya chhodo.
+en: A system like Google Maps's could fill a cart up to a budget and keep the best value. Take a whole item or leave it.
 :::
 
 :::steps
 title: Cart and budget
-subtitle: Jaise Flipkart cart budget tak bhare
+subtitle: Jaise Google Maps cart budget tak bhare
 nodes: Item | Budget | Value
 captions: once | capacity | best
 pill: ok | ready
@@ -284,14 +284,14 @@ Agar capacity `4` hoti, to best `4` hota, sirf doosra item. Dono nahi samaate. C
 ## 4. Memoization and tabulation
 
 :::company
-name: Netflix
-hi: Ek system jaise Netflix ek chhota jawab pehli baar nikal kar rakh sakta hai, taaki wahi sawal agli branch mein dobara na chale. Yeh Netflix ka private cache nahi hai.
-en: A system like Netflix could compute a small answer once and keep it, so the same question does not run again on the next branch. This is not a private Netflix cache.
+name: Zomato
+hi: Ek system jaise Zomato ek chhota jawab pehli baar nikal kar rakh sakta hai, taaki wahi sawal agli branch mein dobara na chale.
+en: A system like Zomato could compute a small answer once and keep it, so the same question does not run again on the next branch.
 :::
 
 :::steps
 title: Save the small answer
-subtitle: Jaise Netflix chhota jawab ek baar rakh kar padhe
+subtitle: Jaise Zomato chhota jawab ek baar rakh kar padhe
 nodes: Ask n | Memo | Table | Read
 captions: top-down | saved | bottom-up | same 5
 pill: ok | two styles
@@ -404,14 +404,14 @@ Ek edge case: capacity `0` turant `0` return karti hai. Item bacha ho tab bhi ba
 ## 5. Kadane, the third classic
 
 :::company
-name: Uber
-hi: Ek system jaise Uber roz ke profit ki line se sabse bada lagatar hissa nikal sakta hai. Yeh ek chhota DP hai jo sirf do numbers rakhta hai. Yeh Uber ka private profit nahi hai.
-en: A system like Uber could keep the best consecutive stretch of daily profit. That is a small DP that stores only two numbers. This is not a private Uber profit.
+name: Swiggy
+hi: Ek system jaise Swiggy roz ke profit ki line se sabse bada lagatar hissa nikal sakta hai. Yeh ek chhota DP hai jo sirf do numbers rakhta hai.
+en: A system like Swiggy could keep the best consecutive stretch of daily profit. That is a small DP that stores only two numbers.
 :::
 
 :::steps
 title: One choice at each day
-subtitle: Jaise Uber har din purana sum ya naya start chune
+subtitle: Jaise Swiggy har din purana sum ya naya start chune
 nodes: Day -2 | Restart 1 | Window 6 | Best 6
 captions: start | drop the past | 4 to 1 | stays
 pill: ok | O(n)

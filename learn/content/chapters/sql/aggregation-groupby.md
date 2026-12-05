@@ -17,14 +17,14 @@ Scripts SQLite pe chalti hain. Amounts lesson numbers hain. Yeh kisi company ka 
 ## 1. COUNT, SUM, AVG, MIN, and MAX
 
 :::company
-name: PhonePe
-hi: Ek system jaise PhonePe ek din ki payments gin sake aur NULL amount ko total se bahar rakhe. Yeh PhonePe ka ledger nahi hai.
-en: A system like PhonePe could count a day's payments and leave a NULL amount out of the total. This is not PhonePe's ledger.
+name: Google Maps
+hi: Ek system jaise Google Maps ek din ki payments gin sake aur NULL amount ko total se bahar rakhe.
+en: A system like Google Maps could count a day's payments and leave a NULL amount out of the total.
 :::
 
 :::steps
 title: NULL is not zero
-subtitle: Jaise PhonePe NULL amount ko jod mein na gine
+subtitle: Jaise Google Maps NULL amount ko jod mein na gine
 nodes: 4 rows | NULL skip | 200
 captions: all rows | amount only | sum
 pill: warn | NULL skip
@@ -170,14 +170,14 @@ total
 ## 2. GROUP BY
 
 :::company
-name: Paytm
-hi: Ek system jaise Paytm har city ka alag total nikaal sake, ek hi lambi list ke bajay. Yeh Paytm ka report code nahi hai.
-en: A system like Paytm could total each city on its own instead of one long list. This is not Paytm's report code.
+name: Zomato
+hi: Ek system jaise Zomato har city ka alag total nikaal sake, ek hi lambi list ke bajay.
+en: A system like Zomato could total each city on its own instead of one long list.
 :::
 
 :::steps
 title: One bucket per city
-subtitle: Jaise Paytm Delhi aur Pune ko alag group banaye
+subtitle: Jaise Zomato Delhi aur Pune ko alag group banaye
 nodes: Delhi | Pune | two sums
 captions: 100 | 100 | groups
 pill: ok | two groups
@@ -224,14 +224,14 @@ Agle section ka pehla result set yahi do lines hai: Delhi 2, 1, 100 aur Pune 2, 
 ## 3. WHERE before the group, HAVING after
 
 :::company
-name: Razorpay
-hi: Ek system jaise Razorpay pehle chhoti payments hata sake, phir city total par HAVING laga sake. Yeh Razorpay ka dashboard nahi hai.
-en: A system like Razorpay could drop small payments first and then keep city totals with HAVING. This is not Razorpay's dashboard.
+name: Swiggy
+hi: Ek system jaise Swiggy pehle chhoti payments hata sake, phir city total par HAVING laga sake.
+en: A system like Swiggy could drop small payments first and then keep city totals with HAVING.
 :::
 
 :::steps
 title: Cut rows, then cut groups
-subtitle: Jaise Razorpay WHERE ko group se pehle chalaye
+subtitle: Jaise Swiggy WHERE ko group se pehle chalaye
 nodes: WHERE | GROUP BY | HAVING
 captions: rows | buckets | groups
 pill: warn | order
@@ -361,14 +361,14 @@ delhi_paid
 ## 4. What the SELECT list may hold
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon har city ki line par sirf city aur uske totals dikha sake, koi random naam nahi. Yeh Amazon ka order report nahi hai.
-en: A system like Amazon could show only the city and its totals on each city line, not a random name. This is not Amazon's order report.
+name: Netflix
+hi: Ek system jaise Netflix har city ki line par sirf city aur uske totals dikha sake, koi random naam nahi.
+en: A system like Netflix could show only the city and its totals on each city line, not a random name.
 :::
 
 :::steps
 title: Grouped column or aggregate
-subtitle: Jaise Amazon city line par random naam na dikhaye
+subtitle: Jaise Netflix city line par random naam na dikhaye
 nodes: city | SUM | illegal name
 captions: grouped | aggregate | not grouped
 pill: bad | one name
@@ -412,14 +412,14 @@ Khali group emit nahi hota. `WHERE` agar Delhi ki dono rows kaat de, to Delhi re
 ## 5. Logical order of a grouped query
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart pehle rows kaate, phir groups banaye, phir group filter kare. Yeh Flipkart ka SQL engine nahi hai.
-en: A system like Flipkart could cut rows first, build groups second, and filter groups third. This is not Flipkart's SQL engine.
+name: IRCTC
+hi: Ek system jaise IRCTC pehle rows kaate, phir groups banaye, phir group filter kare.
+en: A system like IRCTC could cut rows first, build groups second, and filter groups third.
 :::
 
 :::steps
 title: Written order is not run order
-subtitle: Jaise Flipkart WHERE ko GROUP BY se pehle chalaye
+subtitle: Jaise IRCTC WHERE ko GROUP BY se pehle chalaye
 nodes: FROM | WHERE | GROUP | HAVING | SELECT
 captions: rows | keep | buckets | groups | headings
 pill: ok | logical

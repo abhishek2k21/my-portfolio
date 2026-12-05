@@ -17,14 +17,14 @@ The scripts run on SQLite. The runner prints the `EXPLAIN QUERY PLAN` detail und
 ## 1. A sorted roadside index
 
 :::company
-name: IRCTC
-hi: Ek system jaise IRCTC station ke naam ko sorted board pe dhoondh sakta hai, poori list padhe bina. Yeh IRCTC ka private index nahi hai.
-en: A system like IRCTC could look up a station name on a sorted board without reading every line. This is not IRCTC's private index.
+name: Google Maps
+hi: Ek system jaise Google Maps station ke naam ko sorted board pe dhoondh sakta hai, poori list padhe bina.
+en: A system like Google Maps could look up a station name on a sorted board without reading every line.
 :::
 
 :::steps
 title: Jump by the first letter
-subtitle: Like IRCTC opening a station board at the first letter
+subtitle: Like Google Maps opening a station board at the first letter
 nodes: Board | Letter | Row
 captions: sorted | jump | seat
 pill: ok | search
@@ -60,14 +60,14 @@ Writing `id INT PRIMARY KEY` already builds a unique index on id. A primary key 
 ## 2. Composite index and the leftmost prefix
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart city aur score dono se ek row dhoondh sakta hai, jab index left se city se shuru ho. Yeh Flipkart ka catalog plan nahi hai.
-en: A system like Flipkart could look up a row by city and score when the index starts with city on the left. This is not Flipkart's catalog plan.
+name: Zomato
+hi: Ek system jaise Zomato city aur score dono se ek row dhoondh sakta hai, jab index left se city se shuru ho.
+en: A system like Zomato could look up a row by city and score when the index starts with city on the left.
 :::
 
 :::steps
 title: Left column opens the board
-subtitle: Like Flipkart opening city first and score second
+subtitle: Like Zomato opening city first and score second
 nodes: city | score | row
 captions: left | inside | found
 pill: ok | prefix
@@ -187,14 +187,14 @@ scan
 ## 3. When an index is not used
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra naam ke prefix se sku dhoondh sakta hai, lekin beech ka pattern poori list maangta hai. Yeh Myntra ka search plan nahi hai.
-en: A system like Myntra could look up a sku by a name prefix, while a pattern in the middle asks for the whole list. This is not Myntra's search plan.
+name: Swiggy
+hi: Ek system jaise Swiggy naam ke prefix se sku dhoondh sakta hai, lekin beech ka pattern poori list maangta hai.
+en: A system like Swiggy could look up a sku by a name prefix, while a pattern in the middle asks for the whole list.
 :::
 
 :::steps
 title: Three ways to miss the board
-subtitle: Like Myntra giving the index a prefix and refusing a middle pattern
+subtitle: Like Swiggy giving the index a prefix and refusing a middle pattern
 nodes: A% | %ha | UPPER
 captions: range | no start | function
 pill: warn | scan
@@ -294,14 +294,14 @@ scan
 ## 4. Selectivity and the cost of writes
 
 :::company
-name: PhonePe
-hi: Ek system jaise PhonePe ek status column pe index bana sakta hai, lekin jab lagbhag har row match kare to planner index chhod sakta hai. Yeh PhonePe ka metric nahi hai.
-en: A system like PhonePe could index a status column, and the planner may skip that index when almost every row matches. This is not a PhonePe metric.
+name: Netflix
+hi: Ek system jaise Netflix ek status column pe index bana sakta hai, lekin jab lagbhag har row match kare to planner index chhod sakta hai.
+en: A system like Netflix could index a status column, and the planner may skip that index when almost every row matches.
 :::
 
 :::steps
 title: A match that is almost everyone
-subtitle: Like PhonePe when almost every row is the same and the board helps less
+subtitle: Like Netflix when almost every row is the same and the board helps less
 nodes: many hits | planner | scan or search
 captions: wide | choice | plan
 pill: warn | maybe skip
@@ -337,14 +337,14 @@ So do not build an index on every column. An index earns its place when a query 
 ## 5. Many queries beside one lookup
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon har order ke liye alag query bhej sakta hai. Index ek lookup mein madad karta hai, par queries ki ginti alag sawal hai. Yeh Amazon ka trace nahi hai.
-en: A system like Amazon could send a separate query for every order. An index helps one lookup, and the count of queries is a different question. This is not an Amazon trace.
+name: IRCTC
+hi: Ek system jaise IRCTC har order ke liye alag query bhej sakta hai. Index ek lookup mein madad karta hai, par queries ki ginti alag sawal hai.
+en: A system like IRCTC could send a separate query for every order. An index helps one lookup, and the count of queries is a different question.
 :::
 
 :::steps
 title: Fix the count, then the lookup
-subtitle: Like Amazon not sending one extra query for every order
+subtitle: Like IRCTC not sending one extra query for every order
 nodes: 1 query | N queries | index seek
 captions: parents | loop | one lookup
 pill: warn | N+1

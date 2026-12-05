@@ -19,14 +19,14 @@ There are two programs. The first is a box with two types. The second is a metho
 ## 1. Why generics
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath. Yeh Amazon ka internal code nahi hai.
-en: A system like Amazon's could keep a typed box of items. This is an analogy, not Amazon's source.
+name: IRCTC
+hi: Ek system jaise IRCTC ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath.
+en: A system like IRCTC's could keep a typed box of items.
 :::
 
 :::steps
 title: A typed box
-subtitle: Like Amazon locking a box so it only holds books
+subtitle: Like IRCTC locking a box so it only holds books
 nodes: Box | Book | Count
 captions: T | String | Integer
 pill: ok | type safe
@@ -79,14 +79,14 @@ Ignore the warning and mix a raw type with a generic, and the compiler says "unc
 ## 2. A generic class
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath. Yeh Amazon ka internal code nahi hai.
-en: A system like Amazon's could keep a typed box of items. This is an analogy, not Amazon's source.
+name: Uber
+hi: Ek system jaise Uber ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath.
+en: A system like Uber's could keep a typed box of items.
 :::
 
 :::steps
 title: Store, do not construct
-subtitle: Like Amazon receiving the value from the caller instead of building T
+subtitle: Like Uber receiving the value from the caller instead of building T
 nodes: Caller | Box | Field
 captions: value | T | final
 pill: ok | stored
@@ -169,14 +169,14 @@ An array also cannot be built with `new T[10]`. Erasure needs the array's runtim
 ## 3. Bounds
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath. Yeh Amazon ka internal code nahi hai.
-en: A system like Amazon's could keep a typed box of items. This is an analogy, not Amazon's source.
+name: Google Maps
+hi: Ek system jaise Google Maps ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath.
+en: A system like Google Maps's could keep a typed box of items.
 :::
 
 :::steps
 title: The bigger value
-subtitle: Like Amazon choosing the larger of two prices with a bound
+subtitle: Like Google Maps choosing the larger of two prices with a bound
 nodes: Left | Bound | Right
 captions: compare | extends | winner
 pill: ok | bounded

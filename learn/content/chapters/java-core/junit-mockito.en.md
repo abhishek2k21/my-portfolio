@@ -21,14 +21,14 @@ A system like PhonePe could test a price total and fake a notifier. The samples 
 ## 1. Why tests
 
 :::company
-name: PhonePe
-hi: Ek system jaise PhonePe price total ka test baar baar chalaye, taaki rule tootne pe pata chale. Yeh PhonePe ka private test suite nahi hai.
-en: A system like PhonePe could rerun a test of a price total so a broken rule shows up before a bad charge. This is not PhonePe's private test suite.
+name: Swiggy
+hi: Ek system jaise Swiggy price total ka test baar baar chalaye, taaki rule tootne pe pata chale.
+en: A system like Swiggy could rerun a test of a price total so a broken rule shows up before a bad charge.
 :::
 
 :::steps
 title: Price total check
-subtitle: Like PhonePe keeping a test of a price total
+subtitle: Like Swiggy keeping a test of a price total
 nodes: Price | Qty | Total
 captions: inputs | call | expected
 pill: ok | rerunnable
@@ -100,14 +100,14 @@ One test should hold one fact. The test for `100` should not talk about the exce
 ## 2. JUnit 5
 
 :::company
-name: PhonePe
-hi: Ek system jaise PhonePe JUnit se price total assert kare aur negative quantity pe exception maange. Yeh PhonePe ka private assertion nahi hai.
-en: A system like PhonePe could assert a price total with JUnit and expect an exception for a negative quantity. This is not a private PhonePe assertion.
+name: Netflix
+hi: Ek system jaise Netflix JUnit se price total assert kare aur negative quantity pe exception maange.
+en: A system like Netflix could assert a price total with JUnit and expect an exception for a negative quantity.
 :::
 
 :::steps
 title: Assert the total
-subtitle: Like PhonePe checking a total with JUnit
+subtitle: Like Netflix checking a total with JUnit
 nodes: Expect | Call | Result
 captions: wanted | total | pass or fail
 pill: ok | expected first
@@ -175,14 +175,14 @@ Do not put zero in this test. `total(10, 0)` does not throw. It returns `0`, whi
 ## 3. Mockito
 
 :::company
-name: PhonePe
-hi: Ek system jaise PhonePe test mein notifier ka fake banaye aur verify kare ki send hua. Yeh PhonePe ka private mock nahi hai.
-en: A system like PhonePe could fake a notifier in a test and verify that send was called. This is not PhonePe's private mock.
+name: IRCTC
+hi: Ek system jaise IRCTC test mein notifier ka fake banaye aur verify kare ki send hua.
+en: A system like IRCTC could fake a notifier in a test and verify that send was called.
 :::
 
 :::steps
 title: Fake notifier
-subtitle: Like PhonePe building a fake of a notifier
+subtitle: Like IRCTC building a fake of a notifier
 nodes: Fake | Send | Verify
 captions: mock | saved | call happened
 pill: ok | no real send

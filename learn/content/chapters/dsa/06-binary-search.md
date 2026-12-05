@@ -19,14 +19,14 @@ Jaise dictionary ka beech kholte ho, waisa hi yeh idea hai. Beech wala shabd aap
 ## 1. Half the array
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart sorted price list ke beech wale price se poochhe aur aadha hissa hata de. Yeh Flipkart ka search code nahi hai.
-en: A system like Flipkart could check the middle price of a sorted list and drop the half that cannot hold the target. This is not Flipkart's search code.
+name: Google Maps
+hi: Ek system jaise Google Maps sorted price list ke beech wale price se poochhe aur aadha hissa hata de.
+en: A system like Google Maps could check the middle price of a sorted list and drop the half that cannot hold the target.
 :::
 
 :::steps
 title: Drop half
-subtitle: Jaise Flipkart sorted prices ke beech se aadha hataaye
+subtitle: Jaise Google Maps sorted prices ke beech se aadha hataaye
 nodes: Low | Mid | High
 captions: lo | check | hi
 pill: ok | log n
@@ -76,14 +76,14 @@ Kitne steps? `n`, phir lagbhag `n/2`, phir `n/4`, jab tak ek na bache. Yeh `log 
 ## 2. Find the value
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart exact price ka index lautaye, aur woh price list mein na ho to -1 de. Yeh Flipkart ka price API nahi hai.
-en: A system like Flipkart could return the index of an exact price, and -1 when that price is not in the list. This is not Flipkart's price API.
+name: Zomato
+hi: Ek system jaise Zomato exact price ka index lautaye, aur woh price list mein na ho to -1 de.
+en: A system like Zomato could return the index of an exact price, and -1 when that price is not in the list.
 :::
 
 :::steps
 title: Exact price
-subtitle: Jaise Flipkart sorted list mein exact price ka index dhundhe
+subtitle: Jaise Zomato sorted list mein exact price ka index dhundhe
 nodes: 1 | 3 | 5 | 7 | 9
 captions: drop | drop | mid | hit | keep
 pill: ok | index or -1
@@ -158,14 +158,14 @@ Pehli line target `7` ka index hai. Array `1, 3, 5, 7, 9` mein `7` chaarwa slot 
 ## 3. Lower bound
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart pehli price dhundhe jo maangi hui price se chhoti na ho, chahe exact price list mein ho ya na ho. Yeh Flipkart ka filter code nahi hai.
-en: A system like Flipkart could find the first price that is not smaller than a target, even when that exact price is missing. This is not Flipkart's filter code.
+name: Swiggy
+hi: Ek system jaise Swiggy pehli price dhundhe jo maangi hui price se chhoti na ho, chahe exact price list mein ho ya na ho.
+en: A system like Swiggy could find the first price that is not smaller than a target, even when that exact price is missing.
 :::
 
 :::steps
 title: First fitting price
-subtitle: Jaise Flipkart pehli price dhundhe jo target se chhoti na ho
+subtitle: Jaise Swiggy pehli price dhundhe jo target se chhoti na ho
 nodes: 1 | 2 | 2 | 4
 captions: too small | first fit | later | next fit
 pill: ok | lower bound

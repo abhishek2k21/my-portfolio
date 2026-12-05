@@ -19,14 +19,14 @@ I think of the window as a bus window. Sometimes the width is fixed, such as alw
 ## 1. Fixed size
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy pichhle teen orders ka sum rakhe, naya order jode aur sabse purana order hata de. Yeh Swiggy ka private bill nahi hai.
-en: A system like Swiggy could keep the sum of the last three orders by adding the newest order and removing the oldest. This is not Swiggy's private bill.
+name: IRCTC
+hi: Ek system jaise IRCTC pichhle teen orders ka sum rakhe, naya order jode aur sabse purana order hata de.
+en: A system like IRCTC could keep the sum of the last three orders by adding the newest order and removing the oldest.
 :::
 
 :::steps
 title: Sum of the last three orders
-subtitle: Like Swiggy adding the last three orders
+subtitle: Like IRCTC adding the last three orders
 nodes: Sum 8 | Sum 7 | Sum 9
 captions: 2+1+5 | drop 2 add 1 | drop 1 add 3
 pill: ok | best 9
@@ -100,14 +100,14 @@ There is one line, because the question asks for the largest sum, not a list of 
 ## 2. A moving start
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy ek order note ki window tab tak badhaye jab tak koi letter do baar na aaye. Yeh Swiggy ka asli coupon nahi hai.
-en: A system like Swiggy could grow an order-note window until a letter appears twice, then jump the start past the older copy. This is not a real Swiggy coupon.
+name: Uber
+hi: Ek system jaise Uber ek order note ki window tab tak badhaye jab tak koi letter do baar na aaye.
+en: A system like Uber could grow an order-note window until a letter appears twice, then jump the start past the older copy.
 :::
 
 :::steps
 title: Window until a letter repeats
-subtitle: Like a Swiggy order note with no repeated letter
+subtitle: Like a Uber order note with no repeated letter
 nodes: a | b | c | a
 captions: start 0 | length 2 | length 3 | start jumps
 pill: ok | length 3
@@ -189,14 +189,14 @@ The first line is `abca`. The length of the longest unique window is `3`. The se
 ## 3. Name the difference
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy kabhi fixed teen orders ka sum rakhe aur kabhi repeat tak badhti window ka start. Yeh Swiggy ka internal design nahi hai.
-en: A system like Swiggy could store a fixed sum of three orders, or a moving start when the window grows until a repeat. This is not Swiggy's internal design.
+name: Google Maps
+hi: Ek system jaise Google Maps kabhi fixed teen orders ka sum rakhe aur kabhi repeat tak badhti window ka start.
+en: A system like Google Maps could store a fixed sum of three orders, or a moving start when the window grows until a repeat.
 :::
 
 :::steps
 title: Fixed width or a moving start
-subtitle: Like a Swiggy window that is fixed or still growing
+subtitle: Like a Google Maps window that is fixed or still growing
 nodes: k = 3 | start | best
 captions: width stays | jumps forward | longest kept
 pill: ok | one pass

@@ -19,14 +19,14 @@ Do poori files hain. `BfsDistance` do numbers print karta hai: `dist[3]` phir `d
 ## 1. Unweighted hops
 
 :::company
-name: Google
-hi: Ek system jaise Google Maps har road segment ko ek hop maan kar doori likh sakta hai jab har segment ka cost same ho. Ola routing bhi yahi public idea use kar sakti hai. Yeh Google ka private number nahi.
-en: A system like Google Maps could count each road segment as one hop when every segment has the same cost. Ola routing could use the same public idea. This is not a private Google number.
+name: IRCTC
+hi: Ek system jaise IRCTC Maps har road segment ko ek hop maan kar doori likh sakta hai jab har segment ka cost same ho. Ola routing bhi yahi public idea use kar sakti hai.
+en: A system like IRCTC Maps could count each road segment as one hop when every segment has the same cost. Ola routing could use the same public idea.
 :::
 
 :::steps
 title: Count the road segments
-subtitle: Jaise Google Maps same cost pe hops gine
+subtitle: Jaise IRCTC Maps same cost pe hops gine
 nodes: Start | One hop | Two hops
 captions: distance 0 | a neighbour | node 3
 pill: ok | hops
@@ -113,14 +113,14 @@ Pehli line `0` se `3` tak ke hops hain. Doosri line `0` se `1` tak ke hops hain.
 ## 2. Weights
 
 :::company
-name: Google
-hi: Ek system jaise Google Maps alag road costs ka sabse sasta raasta nikal sakta hai. Ola routing bhi yahi public idea use kar sakti hai. Yeh Google ka private number nahi.
-en: A system like Google Maps could find the cheapest path when road costs differ. Ola routing could use the same public idea. This is not a private Google number.
+name: Uber
+hi: Ek system jaise Uber Maps alag road costs ka sabse sasta raasta nikal sakta hai. Ola routing bhi yahi public idea use kar sakti hai.
+en: A system like Uber Maps could find the cheapest path when road costs differ. Ola routing could use the same public idea.
 :::
 
 :::steps
 title: Cheapest path
-subtitle: Jaise Google Maps alag costs ka sasta raasta nikale
+subtitle: Jaise Uber Maps alag costs ka sasta raasta nikale
 nodes: Cost | Next | Relax
 captions: smallest first | priority queue | better total
 pill: ok | weights
@@ -222,14 +222,14 @@ Pehli line node `3` ka best cost hai. Doosri line node `2` ka best cost hai. Hop
 ## 3. Limits
 
 :::company
-name: Google
-hi: Ek system jaise Google Maps alag costs pe sirf hop count se doori na likhe, aur negative weight is tarah ke code ka case nahi hai. Ola routing bhi yahi public seema maanti hai. Yeh Google ka private number nahi.
-en: A system like Google Maps would not trust a hop count when road costs differ, and this code is not for negative weights. Ola routing meets the same public limit. This is not a private Google number.
+name: Google Maps
+hi: Ek system jaise Google Maps Maps alag costs pe sirf hop count se doori na likhe, aur negative weight is tarah ke code ka case nahi hai. Ola routing bhi yahi public seema maanti hai.
+en: A system like Google Maps Maps would not trust a hop count when road costs differ, and this code is not for negative weights. Ola routing meets the same public limit.
 :::
 
 :::steps
 title: When the shortcut fails
-subtitle: Jaise Google Maps alag cost pe hop count na maane
+subtitle: Jaise Google Maps Maps alag cost pe hop count na maane
 nodes: Same cost | Different cost | Negative
 captions: BFS hops | Dijkstra | not this code
 pill: warn | limit

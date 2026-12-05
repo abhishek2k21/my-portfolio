@@ -19,14 +19,14 @@ Programs ko pehle aankh se chalao. Kaun si line print hogi, kaun si skip hogi, y
 ## 1. What an exception is
 
 :::company
-name: Paytm
-hi: Ek system jaise Paytm ka failed payment normal return ki jagah exception throw kar sakta hai. Yeh Paytm ka secret design nahi hai.
-en: A system like Paytm's could throw an exception when a payment fails instead of returning a normal number. This is a plausible analogy, not Paytm's source code.
+name: Google Maps
+hi: Ek system jaise Google Maps ka failed payment normal return ki jagah exception throw kar sakta hai.
+en: A system like Google Maps's could throw an exception when a payment fails instead of returning a normal number.
 :::
 
 :::steps
 title: A failed payment throws
-subtitle: Jaise Paytm kam balance pe payment throw kare
+subtitle: Jaise Google Maps kam balance pe payment throw kare
 nodes: balance | throw | catch
 captions: 100 left | not enough | app handles
 pill: warn | blocked
@@ -101,14 +101,14 @@ Dono ka parent `Throwable` hai. `Exception` woh cheez hai jise aapka program soc
 ## 2. try catch finally
 
 :::company
-name: Paytm
-hi: Ek system jaise Paytm ka app failed payment ko catch karke user ko blocked dikha sakta hai. Yeh Paytm ka secret design nahi hai.
-en: A system like Paytm's could catch a failed payment and show the user that the payment was blocked. This is a plausible analogy, not Paytm's source code.
+name: Zomato
+hi: Ek system jaise Zomato ka app failed payment ko catch karke user ko blocked dikha sakta hai.
+en: A system like Zomato's could catch a failed payment and show the user that the payment was blocked.
 :::
 
 :::steps
 title: Catch what you expect
-subtitle: Jaise Paytm sirf payment wali exception catch kare
+subtitle: Jaise Zomato sirf payment wali exception catch kare
 nodes: try | catch | finally
 captions: risky lines | expected type | cleanup
 pill: warn | handled
@@ -202,14 +202,14 @@ Java mein `try-with-resources` nayi likhai hai jab resource `Closeable` ho. Pare
 ## 3. throw and throws
 
 :::company
-name: Paytm
-hi: Ek system jaise Paytm ka method throws se caller ko bata sakta hai ki payment fail ho sakti hai. Yeh Paytm ka secret design nahi hai.
-en: A system like Paytm's could put throws on a method so the caller knows the payment may fail. This is a plausible analogy, not Paytm's source code.
+name: Swiggy
+hi: Ek system jaise Swiggy ka method throws se caller ko bata sakta hai ki payment fail ho sakti hai.
+en: A system like Swiggy's could put throws on a method so the caller knows the payment may fail.
 :::
 
 :::steps
 title: throw versus throws
-subtitle: Jaise Paytm low balance ko checked exception banaye
+subtitle: Jaise Swiggy low balance ko checked exception banaye
 nodes: throw | throws | LowBalance
 captions: send now | method promise | custom type
 pill: warn | low
