@@ -18,6 +18,22 @@ Programs do hain. Pehla dabba do types ke saath. Doosra ek method jo compare kar
 
 ## 1. Why generics
 
+:::company
+name: Amazon
+hi: Ek system jaise Amazon ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath. Yeh Amazon ka internal code nahi hai.
+en: A system like Amazon's could keep a typed box of items. This is an analogy, not Amazon's source.
+:::
+
+:::steps
+title: A typed box
+subtitle: Jaise Amazon ek box ko sirf books ke liye lock kare
+nodes: Box | Book | Count
+captions: T | String | Integer
+pill: ok | type safe
+step: 1. Box of books | Galat cheez andar nahi jaati
+step: 2. Box of counts | Integer alag box hai
+:::
+
 ### 1.1 Raw types lose the type
 
 Generics se pehle collections `Object` rakhte the. Aap `String` daalte, `Object` nikalte, aur khud cast karte. Cast sahi ho to chalta. Cast galat ho to `ClassCastException` runtime pe aati. Program compile ho chuka hota tha. Customer ke request pe girta tha.
@@ -47,6 +63,22 @@ Check ka faayda tab dikhta hai jab method lamba ho. `charge` ki list `List<Integ
 Warning ko ignore karke raw aur generic milaoge to compiler "unchecked" bolega. Woh bol raha hai: is assignment ke baad main type ki zimmaari nahi leta. Use chhota karo. Boundary ke bahar raw type ko ek generic variable mein jaan ke daalo, aur us line pe nazar rakho.
 
 ## 2. A generic class
+
+:::company
+name: Amazon
+hi: Ek system jaise Amazon ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath. Yeh Amazon ka internal code nahi hai.
+en: A system like Amazon's could keep a typed box of items. This is an analogy, not Amazon's source.
+:::
+
+:::steps
+title: Store, do not construct
+subtitle: Jaise Amazon box ko value bahar se de, andar new T na ho
+nodes: Caller | Box | Field
+captions: value | T | final
+pill: ok | stored
+step: 1. Caller value deta hai | String aur Integer pehle se bane hain
+step: 2. Box reference rakhta hai | new T() compile nahi hota
+:::
 
 ### 2.1 Box of T
 
@@ -108,6 +140,22 @@ Array bhi `new T[10]` se nahi banta. Erasure ko array ka runtime component type 
 `private final T value` isliye theek hai kyunki `T` yahan ek field ka type hai, ek naya instance nahi. Field reference rakhti hai. `new` reference banane ki koshish hai. Dono ko ek mat samajhna. Store karna erasure ke baad bhi chal jaata hai. `new T()` nahi chalta.
 
 ## 3. Bounds
+
+:::company
+name: Amazon
+hi: Ek system jaise Amazon ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath. Yeh Amazon ka internal code nahi hai.
+en: A system like Amazon's could keep a typed box of items. This is an analogy, not Amazon's source.
+:::
+
+:::steps
+title: The bigger value
+subtitle: Jaise Amazon do prices mein se badi chune, bound ke saath
+nodes: Left | Bound | Right
+captions: compare | extends | winner
+pill: ok | bounded
+step: 1. Bound compare kholta hai | Comparable type hi method mein aata hai
+step: 2. Bada result lautata hai | 8 aur jdk jeet te hain
+:::
 
 ### 3.1 extends Comparable
 

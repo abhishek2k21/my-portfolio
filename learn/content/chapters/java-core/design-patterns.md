@@ -18,6 +18,22 @@ Backend mein pattern tab kaam aata hai jab team same word use karti hai. Pattern
 
 ## 1. Why patterns
 
+:::company
+name: Swiggy
+hi: Ek system jaise Swiggy discount rule aur pizza order ke liye shared pattern naam use kare. Yeh Swiggy ka private design doc nahi hai.
+en: A system like Swiggy could use a shared pattern name for a discount rule and for a pizza order. This is not Swiggy's private design document.
+:::
+
+:::steps
+title: A shared name
+subtitle: Jaise Swiggy rule ko Strategy kahe
+nodes: Name | Shape | Team
+captions: Strategy | interface | same picture
+pill: ok | name only
+step: 1. Naam bolo | Dono log ek hi shape dekhte hain
+step: 2. Force mat karo | Ek hi rule pe extra classes shor hain
+:::
+
 ### 1.1 A shared name
 
 Socho chai ki dukaan mein do cooks hain. Ek kehta hai "stamp wala discount". Doosra kehta hai "wohi cheez jo price ke aakhir mein lagti hai". Dono ek hi code ki baat kar rahe hain, lekin baat lambi ho jaati hai. Strategy keh do, to dono ko pata hai: ek interface hai, kai classes us rule ko implement karti hain, aur caller ko concrete class ki detail nahi chahiye.
@@ -39,6 +55,22 @@ Singleton tab socho jab sach mein ek hi cheez honi chahiye, jaise ek process ka 
 Factory aur Observer bhi isi test se guzarte hain. Ek hi class `new` ho rahi hai to factory method ek extra mod hai. Ek hi listener hai jo hamesha same kaam karta hai to list of listeners shor hai. Seedha call likho. Pattern ko isliye mat laao ki file "professional" dikhe. Professional file woh hai jo agla banda das minute mein padh le.
 
 ## 2. Strategy
+
+:::company
+name: Swiggy
+hi: Ek system jaise Swiggy discount ke liye Strategy rakhe, taaki rule badle aur bill wala call same rahe. Yeh Swiggy ka private discount code nahi hai.
+en: A system like Swiggy could use Strategy for discounts so the rule changes while the billing call stays the same. This is not Swiggy's private discount code.
+:::
+
+:::steps
+title: Discount strategy
+subtitle: Jaise Swiggy discount rule swap kare
+nodes: Price | Strategy | Bill
+captions: amount | rule object | result
+pill: ok | rule swapped
+step: 1. Flat rule | Sample price se 15 hatt kar 85 banta hai
+step: 2. No discount | Wahi sample price 100 rehti hai
+:::
 
 ### 2.1 Swap the rule
 
@@ -98,6 +130,22 @@ Pehli line `100 - 15` hai. Doosri line wahi `100` hai, kyunki doosra rule kuch n
 Interface file ke bahar public class nahi hai. `Discount`, `NoDiscount`, aur `FlatDiscount` isi file mein hain, package-private. Public class `StrategyDemo` hai, isliye file ka naam wahi hai. Chhoti misaal mein ek file kaafi hai. Badi service mein har rule ki apni file ho sakti hai. Shape wahi rehti hai: interface, implementations, ek call site.
 
 ## 3. Builder and Singleton
+
+:::company
+name: Swiggy
+hi: Ek system jaise Swiggy pizza order ke liye Builder use kare, size aur cheese naam wale steps se. Yeh Swiggy ka private menu builder nahi hai.
+en: A system like Swiggy could use a Builder for a pizza order, with named steps for size and cheese. This is not Swiggy's private menu builder.
+:::
+
+:::steps
+title: Pizza builder
+subtitle: Jaise Swiggy pizza order builder se banaye
+nodes: Size | Cheese | Build
+captions: named step | named step | Pizza
+pill: ok | one object
+step: 1. Steps bolo | size aur cheese naam ke saath set hote hain
+step: 2. Build | Asli Pizza tab milta hai jab build chale
+:::
 
 ### 3.1 Builder for many fields
 

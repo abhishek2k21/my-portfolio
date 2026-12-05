@@ -18,6 +18,22 @@ Backend job mein yahi base baar baar aata hai. API ka code bhi class mein hota h
 
 ## 1. Java program kaise chalta hai
 
+:::company
+name: IRCTC
+hi: Ek system jaise IRCTC ka har passenger ke liye ek ticket program chala sakta hai. Yeh IRCTC ka private number nahi hai.
+en: A system like IRCTC's could run one ticket flow per passenger. This is not a private fact about IRCTC.
+:::
+
+:::steps
+title: Program kaise chalta hai
+subtitle: Jaise IRCTC ek ticket ko compile karke chalaaye
+nodes: Source | Bytecode | JVM
+captions: .java | .class | run
+pill: ok | ticket printed
+step: 1. File likhi | Passenger ka data source file mein hai
+step: 2. JVM chalaati hai | Bytecode se ticket print hoti hai
+:::
+
 ### 1.1 Aap ek .java file likhte ho
 
 Source code ek text file hai. Naam `.java` pe khatam hota hai. Andar ek class hoti hai. Class ka naam aur file ka naam same hona chahiye jab class `public` ho. `HelloJava` class `HelloJava.java` file mein rahegi.
@@ -66,6 +82,22 @@ Agar `javac` nahi milta, to JDK install nahi hai, ya PATH mein nahi hai. Agle se
 
 ## 2. JDK, JRE, aur JVM
 
+:::company
+name: Google
+hi: Ek system jaise Google ka ek baar compile kiya hua program kai machines pe chal sakta hai, har machine apni runtime laati hai. Yeh Google ka private design nahi hai.
+en: A system like Google's could compile a program once and run it on many machines, each with its own runtime. This is not a private fact about Google.
+:::
+
+:::steps
+title: Ek baar likho, kahin bhi chalao
+subtitle: Jaise Google ek build ko kai machines pe chalaaye
+nodes: Source | Bytecode | Kai machines
+captions: JDK compile | same .class | har JVM
+pill: ok | same program
+step: 1. JDK compile karti hai | Source se ek bytecode banti hai
+step: 2. Har machine ki JVM | Alag OS, wahi .class file chalti hai
+:::
+
 ### 2.1 JVM kya karti hai
 
 JVM ek program hai jo bytecode chalaati hai. Java ka bada wada yahi hai: aap ek baar compile karo, JVM jahan hai wahan chalao. Is wade ko "write once, run anywhere" kehte hain. Sach yeh hai ki JVM har OS ke liye alag hoti hai, lekin aapka `.class` file same rehta hai.
@@ -89,6 +121,22 @@ Java 21 LTS ek accha target hai. Is site ke examples Java 21 pe check hue hain. 
 > Yaad rakho: code likhna hai to JDK. Code sirf chalana hai to runtime kaafi hai. Seekhne wale ke laptop pe JDK hona chahiye.
 
 ## 3. Pehla program: class aur main
+
+:::company
+name: IRCTC
+hi: Ek system jaise IRCTC ka ticket screen ek public class se shuru ho sakta hai, jisme main pehli line chalaaye. Yeh IRCTC ka private code nahi hai.
+en: A system like IRCTC's could start a ticket screen from one public class whose main method prints the first line. This is not a private fact about IRCTC.
+:::
+
+:::steps
+title: Class aur main
+subtitle: Jaise IRCTC ticket class ka main chalaaye
+nodes: Public class | main | Printed line
+captions: file name | entry | output
+pill: ok | line printed
+step: 1. Naam milta hai | File aur public class ka naam same hota hai
+step: 2. JVM main se aati hai | Pehli ticket line usi method se print hoti hai
+:::
 
 ### 3.1 Class yahan kya hai
 
@@ -114,6 +162,22 @@ Agar aap semicolon bhool jao, compiler line number batata hai. Us number pe jao.
 Jab program chal jaye, tab ek value badal kar phir se compile karo. Yeh habit aage kaam aayegi. Sirf padhne se haath ko yaad nahi rehta.
 
 ## 4. Variables
+
+:::company
+name: IRCTC
+hi: Ek system jaise IRCTC ka ticket seats aur fare ko alag named boxes mein rakh sakta hai. Yeh IRCTC ka private number nahi hai.
+en: A system like IRCTC's could keep seats and fare in separate named boxes on one ticket. This is not a private fact about IRCTC.
+:::
+
+:::steps
+title: Ticket ke named boxes
+subtitle: Jaise IRCTC seats aur fare alag boxes mein rakhe
+nodes: Seats | Fare | Total
+captions: int box | int box | product
+pill: ok | total stored
+step: 1. Declare | Har box ka type aur naam pehle likha jaata hai
+step: 2. Assign | Nayi value usi box mein purani value ki jagah aati hai
+:::
 
 ### 4.1 Declare aur assign
 
@@ -168,6 +232,22 @@ Aap type badal nahi sakte usi variable ka. `int cups` baad mein `String` nahi ba
 Local variable method ke andar hota hai. Usse method ke bahar nahi padh sakte. `main` ke andar `cups` sirf `main` ke liye hai. Doosri method use tab tak nahi dekh sakti jab tak aap use parameter ki tarah bhejo na. Methods agle chapter ka topic hai. Abhi itna jaan lo: variable ki zindagi us block tak hai jahan woh likha hai.
 
 ## 5. Data types
+
+:::company
+name: IRCTC
+hi: Ek system jaise IRCTC ka ticket count, naam, aur paid flag alag types mein rakh sakta hai. Yeh IRCTC ka private number nahi hai.
+en: A system like IRCTC's could store a seat count, a passenger name, and a paid flag in different types. This is not a private fact about IRCTC.
+:::
+
+:::steps
+title: Ticket pe alag types
+subtitle: Jaise IRCTC count, naam, aur paid flag alag rakhe
+nodes: Count | Name | Paid flag
+captions: int | String | boolean
+pill: ok | types fit
+step: 1. Poora number | Seat count int box mein rehta hai
+step: 2. Text aur flag | Naam String hai, paid true ya false hai
+:::
 
 ### 5.1 Eight primitive types
 

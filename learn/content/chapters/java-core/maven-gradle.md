@@ -18,6 +18,22 @@ Backend job ka pehla din aksar yahi hota hai: repo kholo, `mvn test` ya `gradle 
 
 ## 1. Why build tools
 
+:::company
+name: Razorpay
+hi: Ek system jaise Razorpay ka build tool libraries ko coordinate se kheench kar classpath bana de. Yeh Razorpay ka private build file nahi hai.
+en: A system like Razorpay could use a build tool that pulls libraries by coordinate and builds the classpath. This is not Razorpay's private build file.
+:::
+
+:::steps
+title: Pull a library
+subtitle: Jaise Razorpay build tool library kheenche
+nodes: Coordinate | Cache | Classpath
+captions: group artifact version | jar | ready to compile
+pill: ok | tool fetches
+step: 1. Pata likho | group, artifact, aur version ek library chunte hain
+step: 2. Tool lata hai | Jar classpath pe aata hai, haath se path nahi
+:::
+
 ### 1.1 Classpath pain
 
 Classpath woh list hai jahan se JVM classes dhundhti hai. Ek folder ho to `java -cp . App` kaafi lagta hai. Doosri library aayi to aap uska jar path lagate ho. Teesri library us jar ke andar se aur jars maangti hai. Path galat hua, version galat hua, ya Windows aur Linux pe separator alag hua, to `ClassNotFoundException` aata hai. Yeh galti code mein nahi hoti. Yeh galti bag mein hoti hai.
@@ -67,6 +83,22 @@ Ek line hai, teen naam, do colons. `group` parivaar hai, `artifact` project hai,
 Version number ko string samajh ke mat kaato. `1.10` aur `1.9` ko number ki tarah compare karoge to dhoka ho sakta hai, kyunki version ke hisse alag hote hain. Abhi itna kaafi hai: poori string hi coordinate ka hissa hai. `1.0.0` ko `1` mat likh dena.
 
 ## 2. Maven
+
+:::company
+name: Razorpay
+hi: Ek system jaise Razorpay Maven se src/main/java compile kare aur test scope ki library ko final jar se bahar rakhe. Yeh Razorpay ka private pom nahi hai.
+en: A system like Razorpay could compile src/main/java with Maven and keep a test-scoped library out of the final jar. This is not Razorpay's private pom.
+:::
+
+:::steps
+title: Maven commands
+subtitle: Jaise Razorpay Maven se library aur jar sambhale
+nodes: Compile | Test | Package
+captions: classes | tests | jar
+pill: ok | one lifecycle
+step: 1. Compile | Main source se class files bante hain
+step: 2. Package | Jar banta hai, test library usme nahi jaati
+:::
 
 ### 2.1 Folders src/main/java
 
@@ -156,6 +188,22 @@ Teeno ek lifecycle ke hain. `package` andar se compile aur test ko bhi chala let
 Agar `mvn` terminal mein nahi milta, to Maven install nahi hai ya PATH mein nahi hai. JDK alag se chahiye. Maven compiler nahi hai. Woh `javac` ko bulata hai. `java -version` aur Maven dono machine pe hone chahiye. Is chapter ko padhne ke liye command abhi chalana zaroori nahi. Unka kaam pehchaan lo.
 
 ## 3. Gradle
+
+:::company
+name: Razorpay
+hi: Ek system jaise Razorpay Gradle se wahi libraries kheenche, syntax alag ho par folders same hon. Yeh Razorpay ka private Gradle script nahi hai.
+en: A system like Razorpay could pull the same libraries with Gradle, with different syntax and the same source folders. This is not Razorpay's private Gradle script.
+:::
+
+:::steps
+title: Same idea, other syntax
+subtitle: Jaise Razorpay Gradle se bhi library kheenche
+nodes: Script | Task | Jar
+captions: build.gradle | test | artifact
+pill: ok | same folders
+step: 1. Coordinate likho | testImplementation wahi teen hisse rakhta hai
+step: 2. Task chalao | compileJava, test, aur jar Maven ke naam se milte hain
+:::
 
 ### 3.1 build file
 

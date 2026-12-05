@@ -18,6 +18,22 @@ Backend mein repository aksar kehti hai: is id ki row nahi mili. Wahan `Optional
 
 ## 1. Optional
 
+:::company
+name: IRCTC
+hi: Ek system jaise IRCTC station code se sheher dhoondhe aur missing code pe khaali Optional de. Yeh IRCTC ka private code nahi hai.
+en: A system like IRCTC could look up a city from a station code and return an empty Optional when the code is missing. This is not a claim about IRCTC's private code.
+:::
+
+:::steps
+title: Station code lookup
+subtitle: Jaise IRCTC ek code se sheher dhoondhe
+nodes: Code | Optional | City
+captions: BLR or XXX | box | name or unknown
+pill: ok | found or unknown
+step: 1. Code aata hai | BLR box mein Bengaluru rakhta hai
+step: 2. Missing code | XXX khaali box pe unknown deta hai
+:::
+
 ### 1.1 The null problem
 
 `null` ka matlab hai reference kisi object pe nahi hai. Empty string usse alag hai. Empty string ek object hai. `null` pe `.length()` crash karta hai. Yeh aap pehle padh chuke ho. Problem yeh hai ki method ka return type `String` ho to caller ko yaad rakhna padta hai: yeh `null` ho sakta hai. Type us yaad ko nahi dikhata. Signature dono haalat mein `String` hi kehta hai.
@@ -73,6 +89,22 @@ java OptionalDemo
 
 ## 2. Do not overuse Optional
 
+:::company
+name: IRCTC
+hi: Ek system jaise IRCTC Optional ko sirf method ke return pe rakhe, ticket ke field pe nahi. Yeh IRCTC ka internal design nahi hai.
+en: A system like IRCTC could keep Optional on a method return and keep a ticket field as a plain value. This is not IRCTC's private design.
+:::
+
+:::steps
+title: Box on the result
+subtitle: Jaise IRCTC missing city sirf result mein dikhaye
+nodes: Call | Return | Field
+captions: city code | Optional | plain text
+pill: warn | field pe box nahi
+step: 1. Return pe box | Caller ko pata chale sheher mila ya nahi
+step: 2. Field seedha | Ticket ka sheher Optional mein mat daalo
+:::
+
 ### 2.1 Not for fields
 
 `Optional` return type ke liye bana hai. JDK ki salah yahi hai. Field mein mat rakho. Class ke andar `Optional<String> city` rakhoge to do tareeke se missing ban jaati hai. Field khud `null` ho sakti hai, aur field ke andar ka optional khaali ho sakta hai. Padhne wala dono ko alag check karega. Ek missing ke liye do haalat galti hai.
@@ -94,6 +126,22 @@ Dono methods box ko kholte hain. Dono ke baad `String` milta hai, optional nahi.
 > Yaad rakho: Optional return ke liye hai, field ke liye nahi. Sasta default orElse se do. Mehanga backup orElseGet se tab banao jab box khaali ho.
 
 ## 3. java.time
+
+:::company
+name: IRCTC
+hi: Ek system jaise IRCTC journey date ko LocalDate pe rakhe aur do dinon ka gap Period se nikale. Yeh IRCTC ka private number nahi hai.
+en: A system like IRCTC could store a journey date as a LocalDate and measure the gap with Period. This is not a private IRCTC figure.
+:::
+
+:::steps
+title: Journey date gap
+subtitle: Jaise IRCTC do journey dates ka gap nikale
+nodes: Start | Period | Next
+captions: fixed day | one month | later day
+pill: ok | dates fixed
+step: 1. Din bandho | Dono dates LocalDate.of se fixed hain
+step: 2. Gap niklo | Mahine ka tukda 1 hai aur extra din 0 hain
+:::
 
 ### 3.1 LocalDate
 

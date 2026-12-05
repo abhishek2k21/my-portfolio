@@ -18,6 +18,22 @@ Backend code mein yeh roz dikhega. Filter ka rule, map ka badlav, sort ki key. P
 
 ## 1. The problem lambdas solve
 
+:::company
+name: Amazon
+hi: Ek system jaise Amazon ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina. Yeh Amazon ka internal code nahi hai.
+en: A system like Amazon's could write a discount rule as a lambda, without a whole new class. This is an analogy, not Amazon's source.
+:::
+
+:::steps
+title: A small discount rule
+subtitle: Jaise Amazon price wale rule ko lambda mein likhe
+nodes: Price | Lambda | Answer
+captions: 150 | rule | true
+pill: ok | one method
+step: 1. Rule chhota hai | Poori nayi class ke bina expression
+step: 2. Ek abstract method | Lambda usi method ki body hai
+:::
+
 ### 1.1 A tiny behaviour
 
 Ek behaviour ek sawal ya ek badlav hai. "Kya yeh price badi hai?" Ek sawal hai, jawab `true` ya `false`. "Is price mein se 10 hatao." Ek badlav hai, jawab naya number. "Is naam ko hello bolo." Ek badlav hai, jawab naya text. In teeno ko ek method mein likh sakte ho. Woh kaafi hai jab aap hi us method ko call karte ho.
@@ -39,6 +55,22 @@ Default methods aur static methods is ginati mein nahi aate. Woh body rakhte hai
 Purani anonymous class wahi ek method likhti thi, `new Predicate<Integer>() { ... }` ke andar `test`. Lambda usi `test` ko chhota likhta hai. Output same ho sakta hai. Padhai mein lambda chhota hai, isliye yahi use karenge. Anonymous class ko bhoolne ki cheez mat samajhna. Purana code usme milega. Naya chhota rule lambda mein likhna.
 
 ## 2. Lambda syntax
+
+:::company
+name: Amazon
+hi: Ek system jaise Amazon ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina. Yeh Amazon ka internal code nahi hai.
+en: A system like Amazon's could write a discount rule as a lambda, without a whole new class. This is an analogy, not Amazon's source.
+:::
+
+:::steps
+title: Test, then take ten off
+subtitle: Jaise Amazon pehle costly pooche, phir das rupaye hataye
+nodes: Costly | Arrow | Ten off
+captions: test | -> | apply
+pill: ok | typed
+step: 1. 150 costly hai | test true deta hai
+step: 2. 50 se das hatao | apply 40 deta hai
+:::
 
 ### 2.1 Parameters and arrow
 
@@ -92,6 +124,22 @@ java DiscountRules
 `tenOff` price ko badalta nahi jo aapne variable mein rakhi ho. Woh naya number return karta hai. Is program mein `apply` ka result seedha print hota hai. Koi `int price = 50` baad mein 40 nahi ban raha. Lambda ne naya result diya. Purani 50 kahin store hi nahi thi, argument ke alawa.
 
 ## 3. Method references
+
+:::company
+name: Amazon
+hi: Ek system jaise Amazon ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina. Yeh Amazon ka internal code nahi hai.
+en: A system like Amazon's could write a discount rule as a lambda, without a whole new class. This is an analogy, not Amazon's source.
+:::
+
+:::steps
+title: Greeting by method name
+subtitle: Jaise Amazon greeting ko method ke naam se jode
+nodes: Name | Reference | Hello
+captions: Riya | ::hello | text
+pill: ok | same shape
+step: 1. Lambda greeting likhe | Hello aur naam judte hain
+step: 2. Reference wahi method hai | Shape mile to :: baithta hai
+:::
 
 ### 3.1 Class::method
 

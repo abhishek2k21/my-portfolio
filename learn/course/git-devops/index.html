@@ -11,6 +11,9 @@
       else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
         document.documentElement.setAttribute("data-theme", "dark");
       }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      if (lang === "en") document.documentElement.setAttribute("data-lang", "en");
     })();
   </script>
   <title>Git, Linux &amp; DevOps — Course</title>
@@ -34,6 +37,10 @@
       <nav class="topnav" aria-label="Learn"><a href="../../">Home</a><a href="../../blog/">Blog</a><a href="../../course/" aria-current="page">Course</a><a href="../../search/">Search</a></nav>
       <div class="top__tools">
         <a class="tool portfolio-link" href="../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
         <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
       </div>
@@ -49,9 +56,9 @@
       <header class="page-head">
       <p class="kicker">Course</p>
       <h1>Git, Linux &amp; DevOps</h1>
-      <p class="lede">Code save karna, Linux pe kaam karna, aur app ko build aur deploy karna.</p>
+      <p class="lede"><span class="lang-hi">Code save karna, Linux pe kaam karna, aur app ko build aur deploy karna.</span><span class="lang-en">Saving code, working on Linux, and building and deploying an app.</span></p>
     </header>
-    <ol class="chapter-list"><li><div class="row"><span class="num">01</span><span><strong>Git Basics</strong><span class="summary">init, status, add, commit, aur log.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">02</span><span><strong>Branching/Merging</strong><span class="summary">branch, merge, aur conflicts.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">03</span><span><strong>GitHub PRs</strong><span class="summary">Push, pull request, aur review.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">04</span><span><strong>Linux Commands</strong><span class="summary">pwd, ls, cd, grep, aur permissions.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">05</span><span><strong>Shell Scripting</strong><span class="summary">Chhote bash scripts.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">06</span><span><strong>Docker</strong><span class="summary">Image, container, aur Dockerfile.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">07</span><span><strong>CI/CD</strong><span class="summary">Test aur deploy pipeline ka idea.</span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">08</span><span><strong>AWS Basics</strong><span class="summary">EC2, S3, aur RDS ka map.</span></span><span class="badge">Coming soon</span></div></li></ol>
+    <ol class="chapter-list"><li><div class="row"><span class="num">01</span><span><strong>Git Basics</strong><span class="summary"><span class="lang-hi">init, status, add, commit, aur log.</span><span class="lang-en">init, status, add, commit, aur log.</span></span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">02</span><span><strong>Branching/Merging</strong><span class="summary"><span class="lang-hi">branch, merge, aur conflicts.</span><span class="lang-en">branch, merge, aur conflicts.</span></span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">03</span><span><strong>GitHub PRs</strong><span class="summary"><span class="lang-hi">Push, pull request, aur review.</span><span class="lang-en">Push, pull request, aur review.</span></span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">04</span><span><strong>Linux Commands</strong><span class="summary"><span class="lang-hi">pwd, ls, cd, grep, aur permissions.</span><span class="lang-en">pwd, ls, cd, grep, aur permissions.</span></span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">05</span><span><strong>Shell Scripting</strong><span class="summary"><span class="lang-hi">Chhote bash scripts.</span><span class="lang-en">Chhote bash scripts.</span></span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">06</span><span><strong>Docker</strong><span class="summary"><span class="lang-hi">Image, container, aur Dockerfile.</span><span class="lang-en">Image, container, aur Dockerfile.</span></span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">07</span><span><strong>CI/CD</strong><span class="summary"><span class="lang-hi">Test aur deploy pipeline ka idea.</span><span class="lang-en">Test aur deploy pipeline ka idea.</span></span></span><span class="badge">Coming soon</span></div></li><li><div class="row"><span class="num">08</span><span><strong>AWS Basics</strong><span class="summary"><span class="lang-hi">EC2, S3, aur RDS ka map.</span><span class="lang-en">EC2, S3, aur RDS ka map.</span></span></span><span class="badge">Coming soon</span></div></li></ol>
     </main>
   </div>
   <footer class="foot">

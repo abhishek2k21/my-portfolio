@@ -86,6 +86,8 @@ function isBlockStart(line) {
   return (
     line.startsWith("```") ||
     line.trim() === ":::qa" ||
+    line.trim() === ":::steps" ||
+    line.trim() === ":::company" ||
     /^#{1,4}\s+/.test(line) ||
     /^---+$/.test(line.trim()) ||
     /^\*\*\*+$/.test(line.trim()) ||
@@ -149,6 +151,56 @@ function parseBlocks(markdown) {
         question: buf.slice(0, sep).join("\n").trim(),
         answer: buf.slice(sep + 1).join("\n").trim(),
       });
+      continue;
+    }
+
+    if (line.trim() === ":::steps" || line.trim() === ":::company") {
+      const kind = line.trim() === ":::steps" ? "steps" : "company";
+      const buf = [];
+      i += 1;
+      while (i < lines.length && lines[i].trim() !== ":::") {
+        buf.push(lines[i]);
+        i += 1;
+      }
+      if (i >= lines.length) throw new Error(`a ::: ${kind} block is not closed with :::`);
+      i += 1;
+      const fields = {};
+      const steps = [];
+      for (const row of buf) {
+        const match = row.match(/^(title|subtitle|nodes|captions|pill|step|name|hi|en):\s*(.*)$/);
+        if (!match) continue;
+        const key = match[1];
+        const value = match[2].trim();
+        if (key === "step") {
+          const [head, detail] = value.split("|").map((part) => part.trim());
+          steps.push({ title: head || "", line: detail || "" });
+        } else if (key === "nodes" || key === "captions") {
+          fields[key] = value.split("|").map((part) => part.trim()).filter(Boolean);
+        } else {
+          fields[key] = value;
+        }
+      }
+      if (kind === "steps") {
+        const pill = String(fields.pill || "");
+        const [pillKind, pillText] = pill.split("|").map((part) => part.trim());
+        blocks.push({
+          type: "steps",
+          title: fields.title || "",
+          subtitle: fields.subtitle || "",
+          nodes: fields.nodes || [],
+          captions: fields.captions || [],
+          pillKind: pillText ? pillKind : "ok",
+          pill: pillText || pillKind || "",
+          steps,
+        });
+      } else {
+        blocks.push({
+          type: "company",
+          name: fields.name || "",
+          hi: fields.hi || "",
+          en: fields.en || "",
+        });
+      }
       continue;
     }
 
@@ -302,7 +354,7 @@ function slugify(text) {
   return slug || "section";
 }
 
-function assignIds(blocks) {
+function assignIds(blocks, prefix = "") {
   const used = new Set();
   for (const block of blocks) {
     if (block.type !== "heading") continue;
@@ -314,7 +366,7 @@ function assignIds(blocks) {
       n += 1;
     }
     used.add(id);
-    block.id = id;
+    block.id = prefix ? `${prefix}-${id}` : id;
   }
 }
 
@@ -474,8 +526,36 @@ function renderCode(block) {
   return `<figure class="${klass}"><figcaption>${title}<button type="button" data-copy>Copy</button></figcaption><pre><code>${highlighted}</code></pre></figure>`;
 }
 
-function renderBlocks(blocks, { qaStart = 1 } = {}) {
-  let qa = qaStart;
+const COMPANIES = [
+  "swiggy", "zomato", "flipkart", "paytm", "phonepe", "irctc", "ola", "zerodha",
+  "razorpay", "myntra", "google", "amazon", "netflix", "uber", "whatsapp", "linkedin",
+];
+
+const NODE_COLORS = ["green", "blue", "purple", "amber", "red"];
+
+function renderCompany(block) {
+  return `<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">${esc(block.name)}</p><p class="company__line"><span class="company__tag">Hinglish</span> ${esc(block.hi)}</p><p class="company__line"><span class="company__tag">English</span> ${esc(block.en)}</p></aside>`;
+}
+
+function renderSteps(block, lang) {
+  const prev = lang === "en" ? "Prev" : "Pichla";
+  const next = lang === "en" ? "Next" : "Aage";
+  const play = lang === "en" ? "Play" : "Chalao";
+  const nodes = block.nodes
+    .map((label, index) => {
+      const caption = block.captions[index] || "";
+      const color = NODE_COLORS[index % NODE_COLORS.length];
+      return `<div class="node node--${color}" data-node="${index}"><span class="node__orb" aria-hidden="true">${index + 1}</span><strong>${esc(label)}</strong>${caption ? `<span>${esc(caption)}</span>` : ""}</div>${index < block.nodes.length - 1 ? '<span class="node__arrow" aria-hidden="true">→</span>' : ""}`;
+    })
+    .join("");
+  const pillClass = block.pillKind === "bad" ? "bad" : block.pillKind === "warn" ? "warn" : "ok";
+  const payload = JSON.stringify(block.steps).replaceAll("<", "\\u003c");
+  return `<figure class="diagram" data-steps><p class="diagram__title">${esc(block.title)}</p><p class="diagram__sub">${esc(block.subtitle)}</p>${block.pill ? `<p class="diagram__pill diagram__pill--${pillClass}">${esc(block.pill)}</p>` : ""}<div class="diagram__nodes">${nodes}</div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">${prev}</button><button type="button" data-step="play">${play}</button><button type="button" data-step="next">${next}</button></div><script type="application/json" class="steps-data">${payload}</script></figure>`;
+}
+
+function renderBlocks(blocks, options = {}) {
+  const lang = options.lang || "hi";
+  let qa = options.qaStart || 1;
   return blocks
     .map((block) => {
       if (block.type === "heading") {
@@ -512,20 +592,24 @@ function renderBlocks(blocks, { qaStart = 1 } = {}) {
         for (const child of answerBlocks) {
           if (child.id) child.id = `${id}-${child.id}`;
         }
-        const answer = renderBlocks(answerBlocks);
-        return `<details class="qa" id="${id}"><summary>${renderInline(block.question)}</summary><div class="qa__a prose">${answer}</div></details>`;
+        const answer = renderBlocks(answerBlocks, { lang });
+        return `<details class="qa" id="${lang}-${id}"><summary>${renderInline(block.question)}</summary><div class="qa__a prose">${answer}</div></details>`;
       }
+      if (block.type === "company") return renderCompany(block);
+      if (block.type === "steps") return renderSteps(block, lang);
       return "";
     })
     .join("\n");
 }
 
-function plainText(blocks) {
+function plainText(blocks, options = {}) {
   const parts = [];
   for (const block of blocks) {
     if (block.type === "heading" || block.type === "p" || block.type === "quote") parts.push(block.text);
     else if (block.type === "ul" || block.type === "ol") parts.push(block.items.join(" "));
     else if (block.type === "qa") parts.push(`${block.question} ${block.answer}`);
+    else if (block.type === "steps") parts.push([block.title, block.subtitle, ...block.steps.map((step) => `${step.title} ${step.line}`)].join(" "));
+    else if (block.type === "company") parts.push(options.skipCompanyHi ? `${block.name} ${block.en}` : `${block.name} ${block.hi} ${block.en}`);
     else if (block.type === "table") parts.push([...block.header, ...block.rows.flat()].join(" "));
     else if (block.type === "code" && block.lang !== "java" && block.lang !== "junit") parts.push(block.text);
   }
@@ -618,7 +702,68 @@ function sectionBlocks(blocks, title) {
   return out;
 }
 
-function validateChapter(file, blocks, exercises) {
+function validateVisuals(blocks) {
+  const errors = [];
+  let current = null;
+  const finish = () => {
+    if (!current || !current.numbered) return;
+    if (!current.company) errors.push(`"${current.text}" needs a :::company box`);
+    else if (!COMPANIES.includes(current.companyName.toLowerCase())) {
+      errors.push(`"${current.text}" company must be a known name, got ${current.companyName}`);
+    } else {
+      if (current.companyHi.length < 40 || current.companyEn.length < 40) {
+        errors.push(`"${current.text}" company example needs a Hinglish line and an English line`);
+      }
+      if (!current.companyHi.toLowerCase().includes(current.companyName.toLowerCase()) || !current.companyEn.toLowerCase().includes(current.companyName.toLowerCase())) {
+        errors.push(`"${current.text}" company text must mention ${current.companyName}`);
+      }
+    }
+    if (!current.steps) errors.push(`"${current.text}" needs a :::steps visual`);
+    else if (!current.subtitle.toLowerCase().includes((current.companyName || "").toLowerCase())) {
+      errors.push(`"${current.text}" visual subtitle must name ${current.companyName || "the company"}`);
+    }
+  };
+  for (const block of blocks) {
+    if (block.type === "heading" && block.level === 2) {
+      finish();
+      current = {
+        text: block.text.trim(),
+        numbered: /^\d+\.\s+/.test(block.text.trim()),
+        company: null,
+        companyName: "",
+        companyHi: "",
+        companyEn: "",
+        steps: null,
+        subtitle: "",
+      };
+      continue;
+    }
+    if (!current || !current.numbered) continue;
+    if (block.type === "company" && !current.company) {
+      current.company = block;
+      current.companyName = block.name.trim();
+      current.companyHi = block.hi.trim();
+      current.companyEn = block.en.trim();
+    }
+    if (block.type === "steps" && !current.steps) {
+      current.steps = block;
+      current.subtitle = block.subtitle || "";
+      if (!block.title || !block.subtitle) errors.push(`"${current.text}" visual needs title and subtitle`);
+      if (!/^(Jaise |Like )/i.test(block.subtitle || "")) {
+        errors.push(`"${current.text}" subtitle must start with "Jaise " or "Like " and a real-life example`);
+      }
+      if (!block.nodes || block.nodes.length < 2) errors.push(`"${current.text}" visual needs at least 2 nodes`);
+      if (!block.steps || block.steps.length < 2) errors.push(`"${current.text}" visual needs at least 2 steps`);
+      for (const step of block.steps || []) {
+        if (!step.title || !step.line) errors.push(`"${current.text}" has a step missing a title or a line`);
+      }
+    }
+  }
+  finish();
+  return errors;
+}
+
+function validateChapter(file, blocks, exercises, lang = "hi") {
   const errors = [];
   const need = ["introduction", "practice questions", "assignment", "q&a"];
   for (const title of need) {
@@ -657,12 +802,17 @@ function validateChapter(file, blocks, exercises) {
     if (block.answer.length < 80) errors.push(`Q&A ${index + 1} answer is too short`);
   });
 
-  const prose = plainText(blocks.filter((block) => block.type !== "code"));
+  const prose = plainText(blocks.filter((block) => block.type !== "code"), { skipCompanyHi: lang === "en" });
   if (wordCount(prose) < 700) errors.push(`chapter is too short (${wordCount(prose)} words, need 700)`);
+  errors.push(...validateVisuals(blocks));
 
   if (!exercises) {
     const markers = prose.match(/\b(hai|hain|mein|hum|yeh|isliye|kyunki|nahi|nahin|matlab|jaise|chahiye|dekho|yaad|samajh|karo|hota|hoti|hote)\b/gi);
-    if (!markers || markers.length < 20) {
+    if (lang === "en") {
+      const english = prose.match(/\b(the|and|this|that|with|from|when|each|because|which|into|their)\b/gi);
+      if (!english || english.length < 40) errors.push("English chapter does not read as full English");
+      if (markers && markers.length > 8) errors.push("English chapter still has too much Hinglish");
+    } else if (!markers || markers.length < 20) {
       errors.push("explanations should be simple Hinglish (not enough Hinglish markers)");
     }
     const jobs = javaJobsFrom(blocks);
@@ -772,7 +922,7 @@ function fileSlug(file) {
 function loadChapter(section, spec) {
   const dir = path.join(CONTENT, "chapters", section.id);
   if (!fs.existsSync(dir)) return null;
-  const files = fs.readdirSync(dir).filter((name) => name.endsWith(".md"));
+  const files = fs.readdirSync(dir).filter((name) => name.endsWith(".md") && !name.endsWith(".en.md"));
   const hits = [];
   for (const name of files) {
     const full = path.join(dir, name);
@@ -882,6 +1032,9 @@ function layout({ title, description, depth, active, main, extraHead = "" }) {
       else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
         document.documentElement.setAttribute("data-theme", "dark");
       }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      if (lang === "en") document.documentElement.setAttribute("data-lang", "en");
     })();
   </script>
   <title>${esc(title)}</title>
@@ -905,6 +1058,10 @@ function layout({ title, description, depth, active, main, extraHead = "" }) {
       <nav class="topnav" aria-label="Learn">${topLinks}</nav>
       <div class="top__tools">
         <a class="tool portfolio-link" href="${esc(portfolio)}">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
         <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
       </div>
@@ -1005,7 +1162,7 @@ function renderHome(sections, posts) {
       return `<a class="section-card" href="course/${esc(section.id)}/">
         <p class="kicker">${ready} / ${total}</p>
         <h2>${esc(section.title)}</h2>
-        <p>${esc(section.blurb)}</p>
+        <p><span class="lang-hi">${esc(section.blurb)}</span><span class="lang-en">${esc(section.blurbEn || section.blurb)}</span></p>
         <div class="meter" aria-hidden="true"><span style="width:${pct}%"></span></div>
       </a>`;
     })
@@ -1127,14 +1284,14 @@ function renderCourseIndex(sections) {
       return `<a class="section-card" href="${esc(section.id)}/">
         <p class="kicker">${index + 1}. ${ready} / ${section.chapters.length} ready</p>
         <h2>${esc(section.title)}</h2>
-        <p>${esc(section.blurb)}</p>
+        <p><span class="lang-hi">${esc(section.blurb)}</span><span class="lang-en">${esc(section.blurbEn || section.blurb)}</span></p>
       </a>`;
     })
     .join("");
   const main = `<header class="page-head">
       <p class="kicker">Course</p>
-      <h1>Java backend path</h1>
-      <p class="lede">Pehle Java Core. Phir DSA, SQL, Spring Boot, system design, Git, aur English. Jo chapter abhi nahi likha, uspe Coming soon likha hai.</p>
+      <h1><span class="lang-hi">Java backend path</span><span class="lang-en">Java backend path</span></h1>
+      <p class="lede"><span class="lang-hi">Pehle Java Core. Phir DSA, SQL, Spring Boot, system design, Git, aur English. Jo chapter abhi nahi likha, uspe Coming soon likha hai.</span><span class="lang-en">Start with Java Core, then DSA, SQL, Spring Boot, system design, Git, and English. Chapters that are not written yet say Coming soon.</span></p>
     </header>
     <div class="section-grid">${cards}</div>`;
   return layout({
@@ -1150,17 +1307,17 @@ function renderSection(section, depth = 2) {
   const items = section.chapters
     .map((chapter, index) => {
       const num = String(index + 1).padStart(2, "0");
-      const summary = chapter.summary;
+      const summary = `<span class="summary"><span class="lang-hi">${esc(chapter.summary)}</span><span class="lang-en">${esc(chapter.enDescription || chapter.summaryEn || chapter.summary)}</span></span>`;
       if (!chapter.written) {
-        return `<li><div class="row"><span class="num">${num}</span><span><strong>${esc(chapter.title)}</strong><span class="summary">${esc(summary)}</span></span><span class="badge">Coming soon</span></div></li>`;
+        return `<li><div class="row"><span class="num">${num}</span><span><strong>${esc(chapter.title)}</strong>${summary}</span><span class="badge">Coming soon</span></div></li>`;
       }
-      return `<li><a href="${esc(chapter.slug)}/"><span class="num">${num}</span><span><strong>${esc(chapter.title)}</strong><span class="summary">${esc(summary)}</span></span><span class="badge badge--ready">Ready</span></a></li>`;
+      return `<li><a href="${esc(chapter.slug)}/"><span class="num">${num}</span><span><strong><span class="lang-hi">${esc(chapter.title)}</span><span class="lang-en">${esc(chapter.enTitle || chapter.title)}</span></strong>${summary}</span><span class="badge badge--ready">Ready</span></a></li>`;
     })
     .join("");
   const main = `<header class="page-head">
       <p class="kicker">Course</p>
       <h1>${esc(section.title)}</h1>
-      <p class="lede">${esc(section.blurb)}</p>
+      <p class="lede"><span class="lang-hi">${esc(section.blurb)}</span><span class="lang-en">${esc(section.blurbEn || section.blurb)}</span></p>
     </header>
     <ol class="chapter-list">${items}</ol>`;
   return layout({
@@ -1172,26 +1329,40 @@ function renderSection(section, depth = 2) {
   });
 }
 
-function renderChapter(section, chapter, index) {
+function chapterView(section, chapter, index, lang) {
+  const blocks = lang === "en" ? chapter.enBlocks : chapter.blocks;
+  if (!blocks) return "";
+  const title = lang === "en" ? chapter.enTitle : chapter.title;
+  const description = lang === "en" ? chapter.enDescription : chapter.description;
+  const words = lang === "en" ? chapter.enWords : chapter.words;
   const written = section.chapters.filter((item) => item.written);
   const pos = written.findIndex((item) => item.slug === chapter.slug);
   const prev = written[pos - 1];
   const next = written[pos + 1];
-  const toc = renderToc(buildToc(chapter.blocks));
-  const main = `<article class="doc">
+  const prevLabel = lang === "en" ? "Previous" : "Pichla";
+  const nextLabel = lang === "en" ? "Next" : "Agla";
+  const titleOf = (item) => (lang === "en" ? item.enTitle || item.title : item.title);
+  return `<div class="lang-${lang}">
       <p class="kicker"><a href="../">${esc(section.title)}</a> · Chapter ${index + 1} of ${section.chapters.length}</p>
-      <h1>${esc(chapter.title)}</h1>
-      <p class="lede">${esc(chapter.description)}</p>
+      <h1>${esc(title)}</h1>
+      <p class="lede">${esc(description)}</p>
       <ul class="meta">
-        <li>${readingTime(chapter.words)} min read</li>
+        <li>${readingTime(words)} min read</li>
         <li>${tagsHtml(chapter.tags, 3)}</li>
       </ul>
-      ${toc}
-      <div class="prose">${renderBlocks(chapter.blocks)}</div>
+      ${renderToc(buildToc(blocks))}
+      <div class="prose">${renderBlocks(blocks, { lang })}</div>
       ${pager(
-        prev ? { href: `../${prev.slug}/`, label: "Previous", title: prev.title } : null,
-        next ? { href: `../${next.slug}/`, label: "Next", title: next.title } : null,
+        prev ? { href: `../${prev.slug}/`, label: prevLabel, title: titleOf(prev) } : null,
+        next ? { href: `../${next.slug}/`, label: nextLabel, title: titleOf(next) } : null,
       )}
+    </div>`;
+}
+
+function renderChapter(section, chapter, index) {
+  const main = `<article class="doc">
+      ${chapterView(section, chapter, index, "hi")}
+      ${chapterView(section, chapter, index, "en")}
     </article>`;
   return layout({
     title: `${chapter.title} — ${section.title}`,
@@ -1262,15 +1433,54 @@ async function main() {
         errors.push(`${where}: ${error.message}`);
       }
       const exercises = loaded.data.kind === "exercises";
-      for (const problem of validateChapter(where, blocks, exercises)) errors.push(`${where}: ${problem}`);
+      for (const problem of validateChapter(where, blocks, exercises, "hi")) errors.push(`${where}: ${problem}`);
+      const enFull = loaded.full.replace(/\.md$/, ".en.md");
+      let enTitle = spec.title;
+      let enDescription = spec.summaryEn || spec.summary;
+      let enBlocks = null;
+      let enWords = 0;
+      const needsEnglish = section.id === "java-core" || section.id === "dsa";
+      if (!fs.existsSync(enFull)) {
+        if (needsEnglish && !DRAFT) errors.push(`${where}: missing English file ${path.basename(enFull)}`);
+      } else {
+        let enParsed;
+        try {
+          enParsed = parseFrontMatter(fs.readFileSync(enFull, "utf8"));
+          enBlocks = parseBlocks(enParsed.body);
+          assignIds(enBlocks, "en");
+        } catch (error) {
+          errors.push(`${path.relative(ROOT, enFull)}: ${error.message}`);
+        }
+        if (enParsed) {
+          if (enParsed.data.slug && enParsed.data.slug !== spec.slug) {
+            errors.push(`${path.relative(ROOT, enFull)}: slug must be ${spec.slug}`);
+          }
+          if (!enParsed.data.title || !enParsed.data.description) {
+            errors.push(`${path.relative(ROOT, enFull)}: title and description are required`);
+          }
+          enTitle = String(enParsed.data.title || spec.title);
+          enDescription = String(enParsed.data.description || enDescription);
+          if (enBlocks) {
+            for (const problem of validateChapter(path.relative(ROOT, enFull), enBlocks, exercises, "en")) {
+              errors.push(`${path.relative(ROOT, enFull)}: ${problem}`);
+            }
+            enWords = wordCount(plainText(enBlocks.filter((block) => block.type !== "code"), { skipCompanyHi: true }));
+          }
+        }
+      }
+      assignIds(blocks, "hi");
       return {
         ...spec,
         written: true,
         title: String(loaded.data.title || spec.title),
         description: String(loaded.data.description || spec.summary),
+        enTitle,
+        enDescription,
         tags: loaded.data.tags,
         blocks,
+        enBlocks,
         words: wordCount(plainText(blocks.filter((block) => block.type !== "code"))),
+        enWords,
         where,
         url: `course/${section.id}/${spec.slug}/`,
         slug: spec.slug,
@@ -1298,8 +1508,15 @@ async function main() {
   for (const section of sections) {
     for (const chapter of section.chapters) {
       if (!chapter.written || chapter.exercises) continue;
-      for (const job of javaJobsFrom(chapter.blocks)) {
-        jobs.push({ ...job, where: chapter.where });
+      const seenJob = new Set();
+      for (const source of [chapter.blocks, chapter.enBlocks]) {
+        if (!source) continue;
+        for (const job of javaJobsFrom(source)) {
+          const key = `${job.filename}\0${job.code}\0${job.run}\0${job.expected || ""}`;
+          if (seenJob.has(key)) continue;
+          seenJob.add(key);
+          jobs.push({ ...job, where: chapter.where });
+        }
       }
     }
   }

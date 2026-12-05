@@ -18,6 +18,22 @@ Backend mein ek list hoti hai jisme kai roles hote hain. Har object apni body le
 
 ## 1. extends
 
+:::company
+name: Ola
+hi: Ek system jaise Ola ka bike ko Vehicle se extend karke parent behaviour rakh sakta hai. Yeh Ola ka secret design nahi hai.
+en: A system like Ola's could let a bike extend a vehicle and keep the parent behavior. This is a plausible analogy, not Ola's source code.
+:::
+
+:::steps
+title: Child keeps parent
+subtitle: Jaise Ola ek bike ko vehicle family mein rakhe
+nodes: Vehicle | Bike | fuel
+captions: parent | child | shared method
+pill: ok | inherited
+step: 1. Bike extends Vehicle | Child parent ka fuel method rakh leti hai
+step: 2. Override na ho to parent body | Call unknown return kar sakti hai
+:::
+
 `class Bike extends Vehicle` padho: Bike, Vehicle ki child hai. Jo method Vehicle ke paas hai, Bike use rakh leti hai, jab tak Bike khud us naam ki nayi body na de. Is relationship ko is-a kehte hain. Bike ek vehicle hai. Yeh sentence jhoot lage to `extends` mat lagana. Sirf code reuse ke liye family mat banao.
 
 ### 1.1 Child keeps parent behaviour
@@ -53,6 +69,22 @@ Is sketch mein `fuel` parent ka `"unknown"` hi degi, kyunki body `super.fuel()` 
 
 ## 2. Overriding
 
+:::company
+name: Ola
+hi: Ek system jaise Ola ka har vehicle type ko apna fuel rule de sakta hai, naam same rakh ke. Yeh Ola ka secret design nahi hai.
+en: A system like Ola's could give each vehicle type its own fuel rule while keeping the same method name. This is a plausible analogy, not Ola's source code.
+:::
+
+:::steps
+title: Same method new body
+subtitle: Jaise Ola bike ka fuel rule car se alag rakhe
+nodes: Vehicle | Bike | @Override
+captions: old body | new body | compiler check
+pill: ok | overridden
+step: 1. Signature same rehti hai | Bike fuel ki body petrol kar deti hai
+step: 2. @Override typo pakadta hai | Galat naam compile pe ruk jaata hai
+:::
+
 Child same method ko naya matlab de sakti hai. Naam wahi, parameters wahi, body nayi. Isi ko overriding kehte hain. Overloading se iska naam milta hai. Kaam alag hai. Dono ko ek saath yaad rakho, mix mat karo.
 
 ### 2.1 Same method new body
@@ -74,6 +106,22 @@ Bina annotation ke typo ek nayi method bana deta hai. Program compile ho jaata h
 Dono programs yeh annotation lagate hain. `Bike.fuel` pe bhi, `Manager.role` pe bhi. Annotation hataoge to output nahi badlega, jab tak signature sahi hai. Annotation isliye hai taaki kal signature bigde to aaj wala khamoshi na rahe. Nayi override likho to annotation ki aadat rakho.
 
 ## 3. Polymorphism
+
+:::company
+name: Ola
+hi: Ek system jaise Ola ka alag vehicle types ko ek parent type se chala sakta hai. Yeh Ola ka secret design nahi hai.
+en: A system like Ola's could treat bikes and cars as one vehicle type. This is a plausible analogy, not Ola's source code.
+:::
+
+:::steps
+title: Parent reference
+subtitle: Jaise Ola ek cab ya bike ko Vehicle maan le
+nodes: Vehicle | Bike | Car
+captions: parent | child | child
+pill: ok | dispatched
+step: 1. Type Vehicle hai | Caller ko sirf ride chahiye
+step: 2. Asli object Bike hai | Fuel method bike wala chalta hai
+:::
 
 Polymorphism ka seedha matlab yahan yeh hai: ek reference type, kai object shapes. Variable `Vehicle` hai. Object `Bike` bhi ho sakta hai, aur baad mein koi aur child bhi. Call `fuel()` same likhi rehti hai. Body object ke hisaab se badalti hai.
 

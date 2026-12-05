@@ -18,6 +18,22 @@ Programs `java.util` se aate hain, isliye import likha hai. `java.lang` ki tarah
 
 ## 1. The collection idea
 
+:::company
+name: Myntra
+hi: Ek system jaise Myntra ka cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de. Yeh Myntra ka internal code nahi hai.
+en: A system like Myntra's could keep a cart as a list and unique style tags as a set. This is an analogy, not Myntra's source.
+:::
+
+:::steps
+title: Cart list, tag set
+subtitle: Jaise Myntra cart mein do shirts rakhe aur tag ek baar
+nodes: Cart | Shirt | Tag
+captions: List | order | Set
+pill: ok | choose
+step: 1. Cart list hai | Wahi shirt do baar reh sakti hai
+step: 2. Tag set hai | Doosri copy chip nahi banti
+:::
+
 ### 1.1 List keeps order and duplicates
 
 `List` ek ordered collection hai. Jo pehle `add` hua, woh chhote index pe rehta hai, jab tak aap beech mein hataao ya daalo nahi. Index 0 se shuru hota hai. Doosri jagah index 1 hai. Wahi value do baar add ho to list do baar rakhti hai. Playlist mein `"Asha"` do baar isliye size 3 hai, 2 nahi.
@@ -39,6 +55,22 @@ Set ke paas index wala `get` nahi hota. "Teesra tag" koi sawal nahi, jab tak aap
 Set tab chuno jab doosri copy ka koi matlab na ho. Tags, unique user ids, ek baar process ho chuke payment ids. Playlist ke liye set galat hai. Tag ke liye list tab galat hai jab doosri `"java"` screen pe do chip na ban jaye. Tool sawal se chuno, naam ki awaaz se nahi.
 
 ## 2. List
+
+:::company
+name: Myntra
+hi: Ek system jaise Myntra ka cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de. Yeh Myntra ka internal code nahi hai.
+en: A system like Myntra's could keep a cart as a list and unique style tags as a set. This is an analogy, not Myntra's source.
+:::
+
+:::steps
+title: Cart index
+subtitle: Jaise Myntra cart ka pehla item hataye aur baaki khisak jaayein
+nodes: First | Middle | Shift
+captions: remove 0 | get | left
+pill: ok | ArrayList
+step: 1. Teen items add | Order aur duplicate dono rehte hain
+step: 2. Index 0 hatao | Baaki items ek jagah aage aa jaate hain
+:::
 
 ### 2.1 ArrayList add get remove
 
@@ -90,6 +122,22 @@ Playlist, API ki rows, order ki items, saved UPI aur Card methods: in sab mein a
 `LinkedList` `List` bhi hai aur deque bhi. Aap use `List` variable mein rakh sakte ho, jaise `ArrayList` ko rakha. Methods same dikhenge. Time same nahi hoga. Interface same hone ka matlab cost same hona nahi hai. `Playlist` ne `ArrayList` isliye chuna kyunki `get` aur ant mein `add` uska kaam hai. `remove(0)` us chhoti list pe theek hai. Hazaar gaano pe shuru se baar baar remove karna ho to design alag sochna, `LinkedList` ko andhe banakar nahi.
 
 ## 3. Set
+
+:::company
+name: Myntra
+hi: Ek system jaise Myntra ka cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de. Yeh Myntra ka internal code nahi hai.
+en: A system like Myntra's could keep a cart as a list and unique style tags as a set. This is an analogy, not Myntra's source.
+:::
+
+:::steps
+title: Unique style tags
+subtitle: Jaise Myntra ek style tag ko do baar na dikhaye
+nodes: Tag | Equals | Chip
+captions: java | hashCode | once
+pill: ok | unique
+step: 1. java do baar aata hai | Set size nahi badhti
+step: 2. Pehli add ka order | LinkedHashSet chip ka silsila rakhti hai
+:::
 
 ### 3.1 HashSet
 

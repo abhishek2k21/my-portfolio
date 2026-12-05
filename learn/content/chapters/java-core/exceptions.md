@@ -18,6 +18,22 @@ Programs ko pehle aankh se chalao. Kaun si line print hogi, kaun si skip hogi, y
 
 ## 1. What an exception is
 
+:::company
+name: Paytm
+hi: Ek system jaise Paytm ka failed payment normal return ki jagah exception throw kar sakta hai. Yeh Paytm ka secret design nahi hai.
+en: A system like Paytm's could throw an exception when a payment fails instead of returning a normal number. This is a plausible analogy, not Paytm's source code.
+:::
+
+:::steps
+title: A failed payment throws
+subtitle: Jaise Paytm kam balance pe payment throw kare
+nodes: balance | throw | catch
+captions: 100 left | not enough | app handles
+pill: warn | blocked
+step: 1. Amount balance se bada | take exception phenkta hai
+step: 2. App catch karti hai | ok skip hota hai aur blocked dikhta hai
+:::
+
 ### 1.1 Not a normal return
 
 Normal return method ka planned jawab hai. `take(100, 40)` 60 return karta hai, kyunki 100 mein se 40 nikal sakte hain. `take(100, 140)` ke paas koi theek number nahi hai. Minus 40 return karna yeh jhoot hoga ki nikaal liya. Koi magic `-1` bhi caller bhool sakta hai. `throw` us raste ko band karke ek object upar bhejta hai.
@@ -70,6 +86,22 @@ Dono ka parent `Throwable` hai. `Exception` woh cheez hai jise aapka program soc
 `Throwable` ko catch karna aur bhi bada jaal hai, kyunki `Error` bhi usme aa jaati hai. Use chhod do. Aapko business ka rasta `Exception` se milta hai. JVM ki aakhri haalat `Error` se milti hai. Dono ko ek `catch` mein mat milaao.
 
 ## 2. try catch finally
+
+:::company
+name: Paytm
+hi: Ek system jaise Paytm ka app failed payment ko catch karke user ko blocked dikha sakta hai. Yeh Paytm ka secret design nahi hai.
+en: A system like Paytm's could catch a failed payment and show the user that the payment was blocked. This is a plausible analogy, not Paytm's source code.
+:::
+
+:::steps
+title: Catch what you expect
+subtitle: Jaise Paytm sirf payment wali exception catch kare
+nodes: try | catch | finally
+captions: risky lines | expected type | cleanup
+pill: warn | handled
+step: 1. try throw ko ghere | Matching type wala catch hi chalta hai
+step: 2. finally dono raaste pe | Resource band karo, khaali catch mat likho
+:::
 
 ### 2.1 catch the type you expect
 
@@ -142,6 +174,22 @@ Yeh fragment idea dikhata hai. Is chapter ke teen programs `finally` use nahi ka
 Java mein `try-with-resources` nayi likhai hai jab resource `Closeable` ho. Parentheses mein resource khulte hain, aur band apne aap hota hai. File wale chapter mein woh form kaam aayega. Abhi `finally` ko naam se pehchaan lo: woh shared tail hai, jo success aur failure dono pe chalti hai. Use business ka doosra hisaab rakhne ke liye mat use karna. Band karo, hisaab try mein rakho.
 
 ## 3. throw and throws
+
+:::company
+name: Paytm
+hi: Ek system jaise Paytm ka method throws se caller ko bata sakta hai ki payment fail ho sakti hai. Yeh Paytm ka secret design nahi hai.
+en: A system like Paytm's could put throws on a method so the caller knows the payment may fail. This is a plausible analogy, not Paytm's source code.
+:::
+
+:::steps
+title: throw versus throws
+subtitle: Jaise Paytm low balance ko checked exception banaye
+nodes: throw | throws | LowBalance
+captions: send now | method promise | custom type
+pill: warn | low
+step: 1. throw abhi object bheje | Method ki baaki return line nahi chalti
+step: 2. throws signature pe hai | main catch kare warna compile rukta hai
+:::
 
 ### 3.1 Unchecked
 
