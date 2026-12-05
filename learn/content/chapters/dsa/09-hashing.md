@@ -18,6 +18,22 @@ Map ki key aur map ki value alag shabd hain array ki value se. Two sum mein map 
 
 ## 1. Remember what you saw
 
+:::company
+name: Swiggy
+hi: Ek system jaise Swiggy restaurant id ko HashMap mein rakh kar partner id seedha poochh sakta hai. Yeh Swiggy ka internal id nahi hai.
+en: A system like Swiggy could store a restaurant id in a HashMap and ask whether the partner id was already seen. This is not Swiggy's internal id.
+:::
+
+:::steps
+title: Restaurant id already seen
+subtitle: Jaise Swiggy restaurant id HashMap se dhoondhe
+nodes: put 2 at 0 | need 7 | return 0,1
+captions: key 2 | lookup | indexes
+pill: ok | found
+step: 1. Pehla number | 2 index 0 pe store hota hai, need 7 map mein nahi
+step: 2. Partner milta hai | 7 ka need 2 hai, map purana index 0 de deta hai
+:::
+
 Two sum ka sawal yeh hai: do alag indexes dhoondo jinpe numbers ka sum target ho. Array sorted hai, yeh wada nahi hai. Isliye dono ends wale pointers yahan seedha nahi chalenge. Map original order mein yaad rakhta hai.
 
 ### 1.1 Key to index
@@ -72,6 +88,22 @@ Pehli line indexes hain. `2` aur `7` index `0` aur `1` pe hain, aur unka sum `9`
 
 ## 2. Count then scan
 
+:::company
+name: Swiggy
+hi: Ek system jaise Swiggy pehle har restaurant id ki ginti HashMap mein kare, phir pehli id chune jo ek baar aayi. Yeh Swiggy ka asli count nahi hai.
+en: A system like Swiggy could count each restaurant id in a HashMap, then scan in order for the first id that appears once. This is not a real Swiggy count.
+:::
+
+:::steps
+title: First id that appears once
+subtitle: Jaise Swiggy pehle count kare phir left se scan
+nodes: a x2 | b x2 | c x1
+captions: skip | skip | first unique
+pill: ok | answer c
+step: 1. Poori ginti | a do baar, b do baar, c ek baar, pehli scan answer nahi chunti
+step: 2. String ka order | left se a aur b chhodo, pehla count 1 wala letter c hai
+:::
+
 Unique character ka sawal two sum se alag hai. Yahan partner nahi dhoondh rahe. Yahan ginna hai ki har letter kitni baar aaya, phir left se woh pehla letter chunna hai jo sirf ek baar aaya.
 
 ### 2.1 Frequency
@@ -125,6 +157,22 @@ c
 Ek character hai, quotes ke bina. String `aabbc` mein `a` do baar hai, `b` do baar hai, aur `c` ek baar hai. Left se pehla letter jiska count `1` hai, woh `c` hai. Map print nahi hua. `?` bhi print nahi hua, kyunki unique letter mil gaya.
 
 ## 3. The trade
+
+:::company
+name: Swiggy
+hi: Ek system jaise Swiggy HashMap se tez restaurant-id lookup le aur uske badle extra memory de. Yeh Swiggy ka server size nahi hai.
+en: A system like Swiggy could trade extra memory for a fast restaurant-id lookup in a HashMap. This is not a claim about Swiggy's servers.
+:::
+
+:::steps
+title: Fast lookup, extra memory
+subtitle: Jaise Swiggy ki HashMap restaurant-id lookup
+nodes: Key | HashMap | Hit
+captions: partner id | stored ids | no rescan
+pill: ok | trade
+step: 1. Key poocho | need map mein hai ya nahi, array dubara scan nahi
+step: 2. Extra jagah | jitne ids dekh chuke ho, unki entries map mein baith sakti hain
+:::
 
 Map tez isliye lagta hai kyunki aap poori list dubara nahi chalte. Us tez ke badle jagah lagti hai. Jagah aur order dono ki seema jaan lo, tab hash choose karo.
 

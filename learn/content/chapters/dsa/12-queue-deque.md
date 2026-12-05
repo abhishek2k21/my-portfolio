@@ -18,6 +18,22 @@ Dono programs `ArrayDeque` use karte hain. Pichhle chapter ne `push` aur `pop` s
 
 ## 1. Queue
 
+:::company
+name: Zomato
+hi: Ek system jaise Zomato order queue mein pehle aaye order ko pehle nikaale aur naya order peeche jode. Yeh Zomato ka live kitchen nahi hai.
+en: A system like Zomato could run an order queue where the first order in is the first order served, and a new order joins at the back. This is not Zomato's live kitchen.
+:::
+
+:::steps
+title: First order out
+subtitle: Jaise Zomato ki order queue
+nodes: 10 | 20 | 30
+captions: removeFirst | still waiting | addLast
+pill: ok | 10 then 20 then 30
+step: 1. Pehla nikalta | 10 aur 20 judte hain, removeFirst 10 deta hai
+step: 2. 30 peeche | 30 addLast se judta hai, phir 20 nikalta hai aur ant mein 30
+:::
+
 Queue ka front woh hai jo sabse pehle aaya aur abhi tak nahi nikla. Back woh hai jahan naya number judta hai.
 
 ### 1.1 First in first out
@@ -69,6 +85,22 @@ Pehli line `10` hai, jo sabse pehle aaya tha. Doosri line `20` hai. Teesri line 
 
 ## 2. Deque of indexes
 
+:::company
+name: Zomato
+hi: Ek system jaise Zomato hot dishes ki window mein indexes rakhe, bahar wala index front se hataaye aur chhoti value peeche se. Yeh Zomato ka menu score nahi hai.
+en: A system like Zomato could keep indexes for a window of hot dishes, drop an index that left the window, and drop a smaller value at the back. This is not a Zomato menu score.
+:::
+
+:::steps
+title: Indexes of hot dishes
+subtitle: Jaise Zomato ki hot dishes ki window
+nodes: idx 0 | idx 1 | idx 3
+captions: value 1 dropped | value 3 front | value 5
+pill: ok | values fall to the back
+step: 1. Peeche se chhoti | i = 1 pe value 3, index 0 ki value 1 hatt jaati hai
+step: 2. Naya bada | i = 3 pe value 5, peeche ke 2 aur 3 dono hat jaate hain
+:::
+
 Window maximum mein har size `k` ki lagataar window ka sabse bada number chahiye. Deque values nahi, indexes rakhti hai. Front pe us window ke sabse bade number ka index rehta hai.
 
 ### 2.1 Drop what left the window
@@ -92,6 +124,22 @@ Doosra `while` peeche se hatata hai. `a[dq.peekLast()] <= a[i]` ho to woh purana
 `i = 4`, value `4`. Front `3` andar hai, `3 <= 4 - 3` false hai. Peeche `a[3]` `5` hai. `5 <= 4` false hai. Index `4` judta hai. Deque `3`, `4` hai. Values `5`, phir `4`. Phir se front bada hai aur peeche chhota. Yahi shape deque ki pehchaan hai: indexes left se right badhte hain, values front se back chhoti hoti jaati hain. Naya bada aaya to peeche ke chhote girte hain, tabhi yeh shape rehti hai.
 
 ## 3. Window maximum
+
+:::company
+name: Zomato
+hi: Ek system jaise Zomato har hot-dish window ka max front se padhe aur ek line mein 3 5 5 likhe. Yeh Zomato ka sales number nahi hai.
+en: A system like Zomato could read each hot-dish window maximum from the front of the deque and print those maximums on one line. This is not a Zomato sales number.
+:::
+
+:::steps
+title: Hottest dish in each window
+subtitle: Jaise Zomato ki window ka sabse hot dish
+nodes: 3 | 5 | 5
+captions: window 1,3,2 | window 3,2,5 | window 2,5,4
+pill: ok | 3 5 5
+step: 1. Pehli poori window | i = 2 pe front value 3 print hoti hai, space ke bina
+step: 2. Do windows | index 3 ki value 5 front pe rehti hai, line 3 5 5 banti hai
+:::
 
 Jab window poori ho, tab front ki value us window ka maximum hai. Use print karo. Front se hatao mat, jab tak woh window chhod na de.
 

@@ -18,6 +18,23 @@ Do programs hain. Pehla ek loop aur ek nested loop ka count print karta hai. Doo
 
 ## 1. Counting the work
 
+:::company
+name: IRCTC
+hi: Ek system jaise IRCTC ka passenger list badi ho to har naam ko har train se milana bahut dheema ho sakta hai. Yeh IRCTC ka private search number nahi hai.
+en: A system like IRCTC could slow down when a growing passenger list is checked against every train. This is not a claim about IRCTC's private code.
+:::
+
+:::steps
+title: Nested work
+subtitle: Jaise IRCTC har passenger ke liye har train dekhe
+nodes: Train | Passenger | Check
+captions: outer | inner | step
+pill: warn | n times n
+step: 1. Ek train | Bahar wala loop ek baar
+step: 2. Har passenger | Andar wala loop n baar
+step: 3. Kul kaam | n guna n checks, jod nahi
+:::
+
 Complexity ek feeling nahi hai. Yeh ek count hai. Aap sochte ho "yeh loop chhota hai", lekin computer ko aapka feeling nahi dikhta. Use yeh dikhta hai ki body kitni baar chali.
 
 ### 1.1 One loop
@@ -82,6 +99,23 @@ public class OpCount {
 
 ## 2. Big O names
 
+:::company
+name: IRCTC
+hi: Ek system jaise IRCTC pe ek ticket dekhna list ke saath nahi badalta, aur poori passenger list padhna size ke saath badhta hai. Yeh IRCTC ka official time nahi hai.
+en: A system like IRCTC could treat one ticket lookup as flat work and a full passenger-list scan as work that grows with the list. This is not an official IRCTC timing.
+:::
+
+:::steps
+title: Growth families
+subtitle: Jaise IRCTC ek ticket, poori list, ya har jodi alag speed se dekhe
+nodes: Ticket | Coach | Pair
+captions: O(1) | O(n) | O(n^2)
+pill: ok | family name
+step: 1. Ek ticket | Kaam passenger list ke saath nahi badhta
+step: 2. Poori coach | Ek baar padhna seedha O(n) hai
+step: 3. Har jodi | Nested check square O(n^2) hai
+:::
+
 Count exact ho sakta hai. Naam us family ka hota hai. Big O woh family hai. Hum yeh poochte hain: `n` bahut bada ho, to kaun sa term jeetega?
 
 ### 2.1 O(1) O(n) O(n^2)
@@ -107,6 +141,23 @@ Yeh beimaani nahi hai. Yeh zoom out hai. Hum yeh nahi keh rahe ki `16` aur `20` 
 Constant drop karne ka matlab yeh nahi ki constant jaan na lo. Production mein `3n` aur `n` ka farak bill mein dikhta hai. DSA ke naam mein hum use chhupa dete hain taaki do ideas ki family compare ho sake. Jab do algorithms dono `O(n)` hon, tab constant wapas zaroori ho jaata hai. Pehle family alag karo. Phir constant ki baat karo.
 
 ## 3. Space
+
+:::company
+name: IRCTC
+hi: Ek system jaise IRCTC waiting list ki extra copy rakh sakta hai, ya usi list ke do kone badal sakta hai bina doosri list ke. Yeh IRCTC ka storage design nahi hai.
+en: A system like IRCTC could keep an extra copy of a waiting list, or swap the two ends of that same list without a second copy. This is not IRCTC's storage design.
+:::
+
+:::steps
+title: Copy or swap
+subtitle: Jaise IRCTC list ki copy rakhe ya usi list ke kone badle
+nodes: List | Copy | Swap
+captions: seats | extra | in place
+pill: ok | extra space
+step: 1. Nayi copy | Har seat ka ek aur slot, O(n)
+step: 2. Do kone | Left, right, aur ek temp
+step: 3. Wahi list | Ulta order, doosri tray nahi
+:::
 
 Time steps ka count hai. Space extra memory ka count hai. Input ka array caller de chuka hai. Usse hum aksar extra nahi kehte. Extra woh hai jo aapka code input ke upar maangta hai.
 

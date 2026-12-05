@@ -18,6 +18,22 @@ Pehle bits ko paper pe upar neeche likho, phir operator chalao. Decimal yaad kar
 
 ## 1. Bitwise ops
 
+:::company
+name: Razorpay
+hi: Ek system jaise Razorpay ka payment flags rakh sakta hai, jaise paid aur refunded. Yeh Razorpay ka private bit layout nahi hai.
+en: A system like Razorpay's could keep flags on a payment, such as paid and refunded. This is an analogy, not Razorpay's source code.
+:::
+
+:::steps
+title: Payment flags
+subtitle: Jaise Razorpay paid aur refunded flags rakhe
+nodes: Paid | Refunded | Result
+captions: bit | bit | combine
+pill: ok | ready
+step: 1. Dono on | AND tab 1 hai jab us column mein dono flags on hon
+step: 2. Farak | XOR tab 1 hai jab ek flag on ho aur doosra off ho
+:::
+
 ### 1.1 AND OR XOR on 5 and 3
 
 `5` ko tod lo. `4 + 1 = 5`. `4` bit value `100` hai, `1` bit value `001` hai. Saath likho to `101`. Beech ka bit, jiski value `2` hai, `5` mein band hai. `3` hai `2 + 1`, yaani `011`. Left wala bit, value `4`, `3` mein band hai.
@@ -71,6 +87,22 @@ Agar aap `5 & 3` ko calculator pe decimal `AND` dhundhoge to atak jaoge. Paper p
 
 ## 2. Count set bits
 
+:::company
+name: Razorpay
+hi: Ek system jaise Razorpay ka payment kitne flags on hain, yeh ginti nikal sakta hai. Paid aur refunded dono on hon to ginti badhti hai. Yeh Razorpay ka private code nahi hai.
+en: A system like Razorpay's could count how many flags are on for a payment, such as paid and refunded. This is an analogy, not Razorpay's source code.
+:::
+
+:::steps
+title: Count flags that are on
+subtitle: Jaise Razorpay on flags ki ginti kare
+nodes: Last | Shift | Count
+captions: bit | right | total
+pill: ok | ready
+step: 1. Aakhri flag | n and 1 batata hai ki yeh bit on hai ya nahi
+step: 2. Aage badho | Right shift agla flag aakhri jagah pe lata hai
+:::
+
 ### 2.1 The last bit
 
 Set bit woh jagah hai jahan `1` pada hai. `13` ko todo. `8 + 4 + 1 = 13`. `2` wala hissa nahi hai. Bits `1101` hain. Left se: `8` on, `4` on, `2` off, `1` on. Teen `1` hain. Ginti `3` honi chahiye.
@@ -104,6 +136,22 @@ Loop tab tak chalti hai jab tak `n > 0`. Har chakkar do kaam karta hai. Aakhri b
 Zero pe loop chalti hi nahi, count `0` rehta hai. Zero mein koi set bit nahi. Negative number is method ka topic nahi hai. Loop `n > 0` maanti hai. Demo `13` bhejta hai, jo positive hai.
 
 ## 3. Power of two
+
+:::company
+name: Razorpay
+hi: Ek system jaise Razorpay ka payment ek hi flag on rakh sakta hai, jaise sirf paid. Do flags on hon to yeh single-flag test fail hota hai. Yeh Razorpay ka private code nahi hai.
+en: A system like Razorpay's could test that only one flag is on, such as paid and not also refunded. This is an analogy, not Razorpay's source code.
+:::
+
+:::steps
+title: One flag on
+subtitle: Jaise Razorpay ek hi payment flag check kare
+nodes: Flag | Minus | Zero
+captions: one bit | n minus 1 | AND
+pill: ok | ready
+step: 1. Sirf paid | Ek hi bit 1 hai, jaise number 8 ki bits 1000
+step: 2. Test | n and (n minus 1) zero hai to woh single-flag shape hai
+:::
 
 ### 3.1 One bit is on
 

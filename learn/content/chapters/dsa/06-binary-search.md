@@ -18,6 +18,23 @@ Jaise dictionary ka beech kholte ho, waisa hi yeh idea hai. Beech wala shabd aap
 
 ## 1. Half the array
 
+:::company
+name: Flipkart
+hi: Ek system jaise Flipkart sorted price list ke beech wale price se poochhe aur aadha hissa hata de. Yeh Flipkart ka search code nahi hai.
+en: A system like Flipkart could check the middle price of a sorted list and drop the half that cannot hold the target. This is not Flipkart's search code.
+:::
+
+:::steps
+title: Drop half
+subtitle: Jaise Flipkart sorted prices ke beech se aadha hataaye
+nodes: Low | Mid | High
+captions: lo | check | hi
+pill: ok | log n
+step: 1. Beech | mid = lo + (hi - lo) / 2
+step: 2. Target bada | Left hissa hatao, lo = mid + 1
+step: 3. Target chhota | Right hissa hatao, hi = mid - 1
+:::
+
 Har step window ko lagbhag aadha kar deta hai. Window woh indexes hain jahan jawab abhi ho sakta hai. Bahar wale indexes ho nahi sakte, kyunki order unhe mana kar chuka hai.
 
 ### 1.1 Sorted only
@@ -45,6 +62,23 @@ Har branch window ko chhota karti hai. `mid` ko window mein wapas waisa ka waisa
 Kitne steps? `n`, phir lagbhag `n/2`, phir `n/4`, jab tak ek na bache. Yeh `log n` hai. Dus lakh sorted ids pe bhi checks bees ke kareeb hain, dus lakh nahi. Paanch numbers pe farq chhupa hai. Shape ko chhote trace se mat naapo. Trace se sahi index naapo. Shape se cost naapo.
 
 ## 2. Find the value
+
+:::company
+name: Flipkart
+hi: Ek system jaise Flipkart exact price ka index lautaye, aur woh price list mein na ho to -1 de. Yeh Flipkart ka price API nahi hai.
+en: A system like Flipkart could return the index of an exact price, and -1 when that price is not in the list. This is not Flipkart's price API.
+:::
+
+:::steps
+title: Exact price
+subtitle: Jaise Flipkart sorted list mein exact price ka index dhundhe
+nodes: 1 | 3 | 5 | 7 | 9
+captions: drop | drop | mid | hit | keep
+pill: ok | index or -1
+step: 1. Mid 5 | Target 7 bada hai, lo aage badhta hai
+step: 2. Mid 7 | Barabar mila, return index 3
+step: 3. Missing 4 | Window khatam, return -1
+:::
 
 Exact search ka kaam hai: yeh value kis index pe hai? Kahin nahi hai to aisa number do jo index ho hi na sake.
 
@@ -95,6 +129,23 @@ public class BinarySearchDemo {
 Pehli line target `7` ka index hai. Array `1, 3, 5, 7, 9` mein `7` chaarwa slot hai, aur index `0` se ginti hoti hai, isliye `3`. Doosri line target `4` hai. Woh maujood nahi, isliye `-1`.
 
 ## 3. Lower bound
+
+:::company
+name: Flipkart
+hi: Ek system jaise Flipkart pehli price dhundhe jo maangi hui price se chhoti na ho, chahe exact price list mein ho ya na ho. Yeh Flipkart ka filter code nahi hai.
+en: A system like Flipkart could find the first price that is not smaller than a target, even when that exact price is missing. This is not Flipkart's filter code.
+:::
+
+:::steps
+title: First fitting price
+subtitle: Jaise Flipkart pehli price dhundhe jo target se chhoti na ho
+nodes: 1 | 2 | 2 | 4
+captions: too small | first fit | later | next fit
+pill: ok | lower bound
+step: 1. Chhoti price | lo = mid + 1, yeh fit nahi
+step: 2. Barabar ya badi | hi = mid, is slot ko mat phenko
+step: 3. Target 3 | Pehli fit index 3 hai, value 4
+:::
 
 Lower bound exact value ka koi bhi index nahi maangta. Woh pehla index maangta hai jiski value target se chhoti na ho. Chhoti nahi, matlab `>=`. Barabar bhi chalega. Bada bhi chalega, agar barabar kahin na ho.
 

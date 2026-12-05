@@ -18,6 +18,22 @@ Map teen clues ko teen tools pe le jaata hai. `sorted-pair` ka tool two pointers
 
 ## 1. Name the shape first
 
+:::company
+name: Swiggy
+hi: Ek system jaise Swiggy ka restaurant id se menu dhoondh sakta hai. Clue se tool ka naam bhi ek lookup hai. Yeh Swiggy ka private hash nahi hai.
+en: A system like Swiggy's can look up a restaurant by id. A clue-to-tool name is the same kind of lookup. This is not Swiggy's private hash table.
+:::
+
+:::steps
+title: Clue lookup
+subtitle: Jaise Swiggy ek id se kitchen dhundhe
+nodes: Clue | Map | Tool
+captions: key | lookup | name
+pill: ok | ready
+step: 1. Clue aati hai | Sorted pair ka clue two pointers hai
+step: 2. Naam milta hai | Prefix ka clue trie hai, hops ka clue bfs hai
+:::
+
 ### 1.1 Clue then tool
 
 Clue woh chhota hissa hai jo sawal ke sentence mein chhupa hai. Sorted array aur do numbers ka target sum ho, to clue pair hai, tool two pointers hai. Yeh Two Pointers wale chapter ki shape hai. K continuous numbers ka sum ho, to clue window hai, tool sliding window hai. Woh Sliding Window wale chapter ki shape hai.
@@ -39,6 +55,22 @@ Window pe bhi har block ko zero se jod sakte ho. Length `3` ki har window ka sum
 Isliye section 2 mein pehle numbers haath se chalte hain, phir poori file aati hai. File ko pehli baar dekh kar loop mat uthao. Pehle bolo: yeh sorted pair hai, yeh fixed window hai. Phir code mein wahi do hisse dhoondo.
 
 ## 2. Two solved sketches
+
+:::company
+name: Zomato
+hi: Ek system jaise Zomato ka order line purana order hata kar naya order jod sakta hai. Yeh queue jaisa slide hai. Yeh Zomato ka private queue nahi hai.
+en: A system like Zomato's could drop the order that leaves a short line and add the order that arrives. This is a queue-style analogy, not Zomato's source code.
+:::
+
+:::steps
+title: Order line
+subtitle: Jaise Zomato ki order queue aage sarke
+nodes: Leave | Line | Arrive
+captions: old | window | new
+pill: ok | ready
+step: 1. Pehli line | Teen orders ka sum 8 hai, window 2, 1, 5
+step: 2. Slide | 2 nikalta hai aur 3 aata hai, best sum 9 hota hai
+:::
 
 ### 2.1 Sorted pair
 
@@ -107,6 +139,28 @@ File ke upar wala hissa sorted pair hai. Neeche wala hissa window hai. Dono `mai
 `b[t] - b[t - k]` ek hi expression mein do kaam karta hai. `b[t]` naya right hai. `b[t - k]` woh left hai jo window se bahar chala gaya. Length `k` constant hai, isliye bahar jaane wala index `t - k` hai. `k` badlega to yahi expression naya size sambhal lega. Demo mein `k` `3` hai.
 
 ## 3. A pocket list
+
+:::company
+name: Flipkart
+hi: Ek system jaise Flipkart ka search box prefix se product suggest kar sakta hai. Yeh Flipkart ka private trie nahi hai.
+en: A system like Flipkart's could suggest products from a prefix. This is an analogy, not Flipkart's source code.
+:::
+
+:::company
+name: Ola
+hi: Ek system jaise Ola ka route har sadak ko ek hop maan kar kam se kam hops nikal sakta hai. Yeh Ola ka private graph nahi hai.
+en: A system like Ola's could count each road as one hop and look for the fewest hops. This is an analogy, not Ola's source code.
+:::
+
+:::steps
+title: Prefix and hops
+subtitle: Jaise Flipkart prefix se product suggest kare
+nodes: Prefix | Trie | Hops
+captions: ca | words | roads
+pill: ok | ready
+step: 1. Prefix word | cat aur car trie mein ca share karte hain
+step: 2. Shortest hops | Ola jaisi ek-hop sadak pe bfs kam se kam edges deta hai
+:::
 
 ### 3.1 Four clues
 

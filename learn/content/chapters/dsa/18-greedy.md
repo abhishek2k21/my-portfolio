@@ -18,6 +18,22 @@ Do poori files hain. `ActivityPick` ek number print karti hai, count `3`. `CoinG
 
 ## 1. A local rule
 
+:::company
+name: IRCTC
+hi: Ek system jaise IRCTC woh activity chun sakta hai jo sabse pehle khatam ho, aur us choice ko wapas na khole. Yeh public greedy idea hai, IRCTC ka private number nahi.
+en: A system like IRCTC's could pick the activity that ends first and keep that choice. This is a public greedy idea, not a private IRCTC number.
+:::
+
+:::steps
+title: One choice, then move on
+subtitle: Jaise IRCTC sabse pehle khatam hone wali activity le
+nodes: Choices | Rule | Keep
+captions: what is left | ends first | do not undo
+pill: ok | greedy
+step: 1. Pick now | Jo rule abhi sabse achhi choice de, use lo
+step: 2. Do not undo | Agla faisla bachi hui jagah pe hota hai
+:::
+
 ### 1.1 One choice now
 
 Greedy mein aap poore future ko ek saath try nahi karte. Aap ek rule likhte ho jo abhi ki choice de. Activities mein rule yeh hai: jo meeting sabse pehle khatam hoti hai, use room do. Coins mein rule yeh hai: jo sabse bada coin amount mein fit ho jaye, utne lo. Choice ho jaane ke baad use undo nahi karte. Agla faisla us choice ke baad ki bachi hui jagah pe hota hai.
@@ -37,6 +53,22 @@ Coins pe bhi har set safe nahi hota. Coins `4`, `3`, `1` aur amount `6` lo. Sabs
 Safe ko mehsoos karne ka chhota tareeka yeh hai. Activities mein agar aap koi aur pehli meeting choose karo jo baad mein khatam hoti hai, to room baad mein khali hoga. Baaki meetings ke liye time kam bachega, zyada nahi. Coins `10, 5, 1` mein ek `10` ki jagah do `5` use karoge to count badhega. Ek `5` ki jagah paanch `1` use karoge to count badhega. Is set pe bada coin lena count ko ghatata hai.
 
 ## 2. Activities
+
+:::company
+name: IRCTC
+hi: Ek system jaise IRCTC activities ko end time se dekh kar agli woh le jo pehli chuni hui ke end ke baad shuru ho. Yeh public idea hai, IRCTC ka private number nahi.
+en: A system like IRCTC's could order activities by end time and take the next one that starts after the chosen activity ends. This is a public idea, not a private IRCTC number.
+:::
+
+:::steps
+title: Pick the early finish
+subtitle: Jaise IRCTC jaldi khatam hone wali activity pehle le
+nodes: End time | Next start | Count
+captions: sort order | start >= end | taken
+pill: ok | activities
+step: 1. Earliest finish | Pehli activity woh hai jo sabse pehle khatam ho
+step: 2. Next start | Start end ke barabar ya baad ho to use lo
+:::
 
 ### 2.1 Sort by end time
 
@@ -89,6 +121,22 @@ public class ActivityPick {
 Ek hi line count hai. Naam print nahi hote. Kaun si teen chuni, woh aap trace se jaante ho. Agar output `4` aaye, to overlap check hatt gaya hai. Agar `2` aaye, to `>=` ki jagah `>` ho gaya hai. `(3,5)` ka start `3` barabar hone ki wajah se reject ho jaata hai, `end` `3` pe rehta hai, aur `(5,7)` phir bhi chun li jaati hai kyunki `5` us `3` se bada hai. Count `3` se `2` ho jaata hai. `javac ActivityPick.java` phir `java ActivityPick`.
 
 ## 3. Coins
+
+:::company
+name: Paytm
+hi: Ek system jaise Paytm amount banate waqt sabse bada coin pehle le sakta hai, jab yeh chapter wala set 10, 5, aur 1 ho. Yeh public idea hai, Paytm ka private number nahi.
+en: A system like Paytm's could make an amount by taking the largest coin first when the set is 10, 5, and 1, as in this chapter. This is a public idea, not a private Paytm number.
+:::
+
+:::steps
+title: Largest coin that fits
+subtitle: Jaise Paytm bada coin pehle use kare
+nodes: Amount | Largest | Leftover
+captions: what remains | divide | next coin
+pill: ok | coins
+step: 1. How many fit | Amount ko coin se divide karo
+step: 2. Remainder | Bacha hua amount agle coin pe jaata hai
+:::
 
 ### 3.1 Largest coin first
 

@@ -18,6 +18,22 @@ Backend job ka JDK aksar ek LTS hota hai. Java 17 lambi der raha. Java 21 ab woh
 
 ## 1. Java 8 in one sitting
 
+:::company
+name: LinkedIn
+hi: Ek system jaise LinkedIn ka Java service lambda, stream, aur Optional use kare. Yeh LinkedIn ka private JDK choice nahi hai.
+en: A system like LinkedIn could use lambdas, streams, and Optional in a Java service. This is not a claim about LinkedIn's private JDK choice.
+:::
+
+:::steps
+title: Java 8 tools
+subtitle: Jaise LinkedIn ek Java service mein lambda use kare
+nodes: Lambda | Stream | Optional
+captions: small behaviour | pipeline | missing value
+pill: ok | since Java 8
+step: 1. Behaviour do | Lambda chhota function jaisa hai
+step: 2. Missing value | Optional box value ya khaali dikhata hai
+:::
+
 ### 1.1 Lambda, stream, and Optional
 
 Lambda, stream, aur `Optional` pehle ke chapters mein hain. Yahan unhe dobara seekhna nahi hai. Sirf timeline pe unki jagah rakho. Java 8 se pehle ek chhota behaviour pass karne ke liye poori anonymous class likhni padti thi. Lambda ne us behaviour ko ek chhote function jaisa bana diya. `PoolDemo` mein `() -> 21` wahi shape hai. Detail us chapter mein hai jahan functional interfaces hain.
@@ -50,6 +66,22 @@ Yeh sketch hai, running file nahi. `send` ab bhi implementer ki zimmedari hai. `
 Default method se interface ko ek chhoti utility de sakte ho. Use ek poori class mat bana dena. Fields aur constructor interface ka kaam nahi. Agar state chahiye, to class likho. Default method tab sahi hai jab woh doosri methods ko ek saaf tareeke se jodti hai, aur purane implementers ko majboor nahi karti.
 
 ## 2. Java 11 to 17
+
+:::company
+name: LinkedIn
+hi: Ek system jaise LinkedIn ka Java service record se chhota data packet rakhe. Yeh LinkedIn ka private record schema nahi hai.
+en: A system like LinkedIn could use a record for a small data packet in a Java service. This is not LinkedIn's private record schema.
+:::
+
+:::steps
+title: Record as data
+subtitle: Jaise LinkedIn ek Java service record use kare
+nodes: Fields | Record | Switch
+captions: id and total | value object | band
+pill: ok | data held
+step: 1. Record banao | Constructor components se data rakhta hai
+step: 2. Switch chuno | Total ek band number pe map hota hai
+:::
 
 ### 2.1 var, text blocks, switch
 
@@ -163,6 +195,22 @@ hello
 Agar `strip` hata doge, to text block ke end ki newline `println` ki newline ke saath milkar ek khali line bana sakti hai. Is file mein `strip` hai, isliye output sirf `hello` hai. Text block tab use karo jab string sach mein kai lines ki ho, jaise ek chhota SQL ya ek sample JSON. Ek word ke liye ordinary quotes hi saaf hain. Yahan `hello` sirf shape dikhane ke liye hai.
 
 ## 3. Java 21
+
+:::company
+name: LinkedIn
+hi: Ek system jaise LinkedIn ka Java service virtual threads use kare jab kaam network ka wait kare. Yeh LinkedIn ka private thread pool nahi hai.
+en: A system like LinkedIn could use virtual threads in a Java service when work waits on the network. This is not LinkedIn's private thread pool.
+:::
+
+:::steps
+title: Virtual threads
+subtitle: Jaise LinkedIn ek Java service virtual thread use kare
+nodes: Task | Virtual | Carrier
+captions: waiting work | light thread | platform thread
+pill: ok | for waiting work
+step: 1. Halka thread | ofVirtual ek virtual thread start karta hai
+step: 2. Join wait | main tab aage badhta hai jab worker print kar de
+:::
 
 ### 3.1 Virtual threads
 

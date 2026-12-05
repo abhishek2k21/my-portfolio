@@ -18,6 +18,22 @@ Java mein stack ke liye yeh files `ArrayDeque` use karti hain. Purani `Stack` cl
 
 ## 1. Last in first out
 
+:::company
+name: Zomato
+hi: Ek system jaise Zomato last action pehle undo kare, aur nested offers ko parentheses ki tarah stack pe rakhe. Yeh Zomato ka private button nahi hai.
+en: A system like Zomato could undo the last action first, the same way nested offers close the latest open offer before the outer one. This is not Zomato's private button.
+:::
+
+:::steps
+title: Undo the latest nested offer
+subtitle: Jaise Zomato last action pehle undo kare
+nodes: push ( | push ( | pop
+captions: first open | latest open | close one
+pill: ok | empty at end
+step: 1. Do open | (()) ke do ( stack pe hain, upar wala naya hai
+step: 2. Do close | har ) upar wala ( hatata hai, end pe stack khali, true
+:::
+
 Upar wali cheez pehle nikalti hai. Parentheses is rule pe baithe hain, kyunki sabse baad wala open sabse pehle close hona chahiye.
 
 ### 1.1 Push and pop
@@ -75,6 +91,22 @@ Pehli line `(())` hai, `true`. Doosri line `(()` hai, `false`. `(())` valid hai 
 
 ## 2. Next greater
 
+:::company
+name: Zomato
+hi: Ek system jaise Zomato amounts ko right se scan kare aur agla bada amount stack pe rakhe, chhota candidate hata de. Yeh Zomato ka bill nahi hai.
+en: A system like Zomato could scan amounts from the right and keep the next greater amount on a stack while smaller candidates drop. This is not a Zomato bill.
+:::
+
+:::steps
+title: Next greater amount
+subtitle: Jaise Zomato right se agla bada amount
+nodes: 3 | 1 | 2
+captions: ans -1 | ans 3 | pop 1 keep 3
+pill: ok | right to left
+step: 1. Rightmost | 3 ke right mein kuch nahi, answer -1, phir 3 push
+step: 2. Chhota girta hai | 2 aate hi upar ka 1 pop hota hai, 3 reh kar answer banta hai
+:::
+
 Agle sawal mein stack characters nahi, numbers rakhta hai. Har index ke liye right side pe pehla strictly bada number chahiye. Na mile to `-1`.
 
 ### 2.1 Scan from the right
@@ -129,6 +161,22 @@ public class NextGreater {
 `2` ka next greater `3` hai. `1` ka next greater `3` hai. `3` ka next greater nahi hai, isliye `-1`. Teen lines `ans[0]`, `ans[1]`, aur `ans[2]` hain. Beech ka `1` `2` ka answer nahi banta, kyunki `1` chhota hai.
 
 ## 3. Empty stack
+
+:::company
+name: Zomato
+hi: Ek system jaise Zomato khali undo stack ko end pe success maane, aur next greater mein use -1 samjhe. Yeh Zomato ka error code nahi hai.
+en: A system like Zomato could treat an empty undo stack as success at the end of nested offers, and as -1 when no greater amount remains. This is not a Zomato error code.
+:::
+
+:::steps
+title: Empty stack, two meanings
+subtitle: Jaise Zomato ki khali undo stack
+nodes: empty | true | -1
+captions: no plate | offers done | no greater
+pill: warn | check before pop
+step: 1. Nested offers | string khatam aur stack khali ho to har open close ho chuka, true
+step: 2. Amounts | chhote hatne ke baad stack khali ho to us index ka answer -1 hai
+:::
 
 Khali stack dono programs mein aata hai. Matlab same shabd se mat jod dena. Pehle dekho sawal kya poochh raha hai.
 

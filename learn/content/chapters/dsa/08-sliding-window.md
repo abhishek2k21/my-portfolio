@@ -18,6 +18,23 @@ Main window ko ek bus ki khidki ki tarah sochta hoon. Khidki ki chaudai kabhi fi
 
 ## 1. Fixed size
 
+:::company
+name: Swiggy
+hi: Ek system jaise Swiggy pichhle teen orders ka sum rakhe, naya order jode aur sabse purana order hata de. Yeh Swiggy ka private bill nahi hai.
+en: A system like Swiggy could keep the sum of the last three orders by adding the newest order and removing the oldest. This is not Swiggy's private bill.
+:::
+
+:::steps
+title: Sum of the last three orders
+subtitle: Jaise Swiggy ke last 3 orders ka sum
+nodes: Sum 8 | Sum 7 | Sum 9
+captions: 2+1+5 | drop 2 add 1 | drop 1 add 3
+pill: ok | best 9
+step: 1. Pehli window | indexes 0, 1, 2 ka sum 8 hai, yahi shuru ka best hai
+step: 2. Slide | 2 nikalta hai aur 1 aata hai, sum 7 best ko nahi haraata
+step: 3. Jeet | 1 nikalta hai aur 3 aata hai, 5+1+3 ka sum 9 best ban jaata hai
+:::
+
 Fixed window ki width pehle se pata hai. Is program mein width `k` hai, aur `k` ki value `3` hai. Teen numbers andar hain. Ek naya number right se aata hai to ek purana number left se nikalta hai. Width `3` hi rehti hai.
 
 ### 1.1 First window
@@ -69,6 +86,22 @@ public class WindowSum {
 Ek hi line hai, kyunki sawal sabse bada sum maangta hai, windows ki list nahi. Array `2, 1, 5, 1, 3` aur window `3` pe teen sums `8`, `7`, aur `9` hain. `9` jeetta hai. Woh aakhri window `5, 1, 3` hai. Pehli window `8` best ki shuruaat thi. Beech ki window `7` use hara nahi paayi.
 
 ## 2. A moving start
+
+:::company
+name: Swiggy
+hi: Ek system jaise Swiggy ek order note ki window tab tak badhaye jab tak koi letter do baar na aaye. Yeh Swiggy ka asli coupon nahi hai.
+en: A system like Swiggy could grow an order-note window until a letter appears twice, then jump the start past the older copy. This is not a real Swiggy coupon.
+:::
+
+:::steps
+title: Window until a letter repeats
+subtitle: Jaise Swiggy ke order note mein repeat na ho
+nodes: a | b | c | a
+captions: start 0 | length 2 | length 3 | start jumps
+pill: ok | length 3
+step: 1. Window badhti hai | abc tak koi letter do baar nahi, length 3, best 3
+step: 2. Start kudti hai | doosra a index 0 pe pada hai, start 1 pe chali jaati hai, bca ki length 3
+:::
 
 Agli window ki width koi `k` nahi deta. Rule yeh hai: substring mein koi letter do baar nahi aana chahiye. End har step ek aage badhta hai. Start wahin rehti hai jab tak rule poora ho, aur aage kud jaati hai jab koi letter window ke andar doosri baar dikhe.
 
@@ -128,6 +161,22 @@ public class UniqueWindow {
 Pehli line `abca` hai. Sabse lambi unique window ki length `3` hai. Doosri line `bbbb` hai. Wahan length `1` hai. Program substring print nahi karta. `abc` aur `bca` dono `3` hain, isliye sirf number kaafi hai. `best` chhoti window ke saath neeche nahi aata, isliye `bbbb` ke beech mein length `1` hi rehti hai aur wahi print hoti hai.
 
 ## 3. Name the difference
+
+:::company
+name: Swiggy
+hi: Ek system jaise Swiggy kabhi fixed teen orders ka sum rakhe aur kabhi repeat tak badhti window ka start. Yeh Swiggy ka internal design nahi hai.
+en: A system like Swiggy could store a fixed sum of three orders, or a moving start when the window grows until a repeat. This is not Swiggy's internal design.
+:::
+
+:::steps
+title: Fixed width or a moving start
+subtitle: Jaise Swiggy ki fixed aur badhti order window
+nodes: k = 3 | start | best
+captions: width stays | jumps forward | longest kept
+pill: ok | one pass
+step: 1. Fixed slide | naya order judta hai, purana a[i - k] sum se nikalta hai
+step: 2. Start jump | repeat pe start purani copy ke agle index pe chali jaati hai
+:::
 
 Dono programs ek line pe chalte hain. Dono mein right edge aage badhti hai. Farq width ka hai, aur us cheez ka hai jo aap extra variables mein rakhte ho.
 

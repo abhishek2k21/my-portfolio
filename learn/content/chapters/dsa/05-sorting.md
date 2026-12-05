@@ -18,6 +18,23 @@ Chhoti list pe teeno sort ek jaise tez lagenge. Farq bade `n` pe dikhta hai. Bub
 
 ## 1. Bubble sort
 
+:::company
+name: Myntra
+hi: Ek system jaise Myntra padosi prices ko swap karke badi price ko row ke end tak pahuncha sakta hai. Yeh Myntra ka sort code nahi hai.
+en: A system like Myntra could swap neighbouring prices until the larger price sits at the end of the row. This is not Myntra's sort code.
+:::
+
+:::steps
+title: Neighbour prices
+subtitle: Jaise Myntra padosi prices swap karke sorted tail banaye
+nodes: 4 | 1 | 3 | 2
+captions: price | price | price | price
+pill: warn | n squared
+step: 1. Do padosi | Left wali price badi ho to swap
+step: 2. Ek pass | Sabse badi price end pe pahunchti hai
+step: 3. Tail chhodo | Agla pass sorted end ko nahi chhedta
+:::
+
 Bubble ka rule chhota hai. Do padosi dekho. Left wala bada ho to unhe badlo. Baaki list ki chinta is `if` ko nahi hai. Loops yeh rule baar baar chalate hain.
 
 ### 1.1 Swap neighbours
@@ -78,6 +95,23 @@ public class BubbleSort {
 Shuru `4, 1, 3, 2` tha. Ant `1, 2, 3, 4` hai. Program `a[0]`, `a[1]`, aur `a[3]` print karta hai. Woh `1`, `2`, aur `4` hain. Index `2` ki value `3` hai. Woh line output mein nahi hai. Use apne trace mein likho.
 
 ## 2. Merge sort
+
+:::company
+name: Myntra
+hi: Ek system jaise Myntra price list ko aadha kare, dono hisse sort kare, phir unhe ek sorted row mein jod de. Yeh Myntra ka catalogue code nahi hai.
+en: A system like Myntra could split a price list in half, sort both parts, and join them into one sorted row. This is not Myntra's catalogue code.
+:::
+
+:::steps
+title: Split then merge
+subtitle: Jaise Myntra price list ko aadha karke sorted row jode
+nodes: 1,5 | 2,4 | 1,2,4,5
+captions: left | right | merged
+pill: ok | n log n
+step: 1. Aadha todo | Beech se do chhoti ranges
+step: 2. Chhota head | Dono sorted hisse mein se chhoti price
+step: 3. tmp wapas | Merged line asli array mein
+:::
 
 Merge sort padosi ko baar baar nahi khinchta. Woh list ko tab tak todta hai jab tak ek element na bache. Ek element pehle se sorted hai. Phir woh do sorted hisse ko milata hai.
 
@@ -150,6 +184,23 @@ public class MergeSortDemo {
 `5, 1, 4, 2` sort hone ke baad `1, 2, 4, 5` hai. Pehli line pehla slot hai. Doosri line aakhri slot hai. `a[1]` hai `2`. `a[2]` hai `4`. Dono output mein nahi hain.
 
 ## 3. The library
+
+:::company
+name: Myntra
+hi: Ek system jaise Myntra roz ki price row ke liye library sort call kare, aur bubble ko seekhne ke sample tak rakhe. Yeh Myntra ka Java stack nahi hai.
+en: A system like Myntra could call a library sort for an everyday price row and keep bubble sort for a learning sample. This is not a claim about Myntra's Java stack.
+:::
+
+:::steps
+title: Library sort
+subtitle: Jaise Myntra Arrays.sort se price row seedhi kare
+nodes: 9 | 2 | 7
+captions: raw | raw | raw
+pill: ok | one call
+step: 1. Import | java.util.Arrays ke bina compile nahi
+step: 2. Ek call | Arrays.sort wahi array badalta hai
+step: 3. Order | Pehla 2, beech 7, aakhri 9
+:::
 
 Apna sort samajhne ke liye hai. Roz ka code library ko bulata hai. Java ke paas `Arrays.sort` hai.
 

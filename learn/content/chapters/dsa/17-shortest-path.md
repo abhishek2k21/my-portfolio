@@ -18,6 +18,22 @@ Do poori files hain. `BfsDistance` do numbers print karta hai: `dist[3]` phir `d
 
 ## 1. Unweighted hops
 
+:::company
+name: Google
+hi: Ek system jaise Google Maps har road segment ko ek hop maan kar doori likh sakta hai jab har segment ka cost same ho. Ola routing bhi yahi public idea use kar sakti hai. Yeh Google ka private number nahi.
+en: A system like Google Maps could count each road segment as one hop when every segment has the same cost. Ola routing could use the same public idea. This is not a private Google number.
+:::
+
+:::steps
+title: Count the road segments
+subtitle: Jaise Google Maps same cost pe hops gine
+nodes: Start | One hop | Two hops
+captions: distance 0 | a neighbour | node 3
+pill: ok | hops
+step: 1. First visit | Pehli baar dikhe to distance likh do
+step: 2. Plus one | Parent ke hops mein ek segment jodo
+:::
+
 ### 1.1 BFS distance
 
 Jab har edge ka cost `1` ho, doori hop count hai. Kitni edges paar karni padi. `0` se `0` tak zero edges hain, isliye `dist[0] = 0`. `0` se `1` ek edge hai, `dist[1] = 1`. `0` se `2` bhi ek edge hai, `dist[2] = 1`. `0` se `3` seedha edge nahi. Do raaste hain: `0-1-3` aur `0-2-3`. Dono do edges ke hain, isliye `dist[3] = 2`.
@@ -82,6 +98,22 @@ public class BfsDistance {
 Pehli line `0` se `3` tak ke hops hain. Doosri line `0` se `1` tak ke hops hain. `dist[2]` bhi `1` hota, file use print nahi karti. `dist[0]` `0` hai, woh bhi print nahi hota. Output ko "node ka naam" mat padhna. Dono numbers doori hain.
 
 ## 2. Weights
+
+:::company
+name: Google
+hi: Ek system jaise Google Maps alag road costs ka sabse sasta raasta nikal sakta hai. Ola routing bhi yahi public idea use kar sakti hai. Yeh Google ka private number nahi.
+en: A system like Google Maps could find the cheapest path when road costs differ. Ola routing could use the same public idea. This is not a private Google number.
+:::
+
+:::steps
+title: Cheapest path
+subtitle: Jaise Google Maps alag costs ka sasta raasta nikale
+nodes: Cost | Next | Relax
+captions: smallest first | priority queue | better total
+pill: ok | weights
+step: 1. Smallest cost first | Queue se sabse chhota distance nikalta hai
+step: 2. Relax | Naya total chhota ho to hi distance badlo
+:::
 
 ### 2.1 Dijkstra
 
@@ -162,6 +194,22 @@ public class DijkstraDemo {
 Pehli line node `3` ka best cost hai. Doosri line node `2` ka best cost hai. Hop count se padhoge to `2` ko `1` samajh loge, kyunki ek edge hai. File `4` print karti hai, kyunki us edge ka weight `4` hai. Yeh doosra number is chapter ka sabse zaroori check hai.
 
 ## 3. Limits
+
+:::company
+name: Google
+hi: Ek system jaise Google Maps alag costs pe sirf hop count se doori na likhe, aur negative weight is tarah ke code ka case nahi hai. Ola routing bhi yahi public seema maanti hai. Yeh Google ka private number nahi.
+en: A system like Google Maps would not trust a hop count when road costs differ, and this code is not for negative weights. Ola routing meets the same public limit. This is not a private Google number.
+:::
+
+:::steps
+title: When the shortcut fails
+subtitle: Jaise Google Maps alag cost pe hop count na maane
+nodes: Same cost | Different cost | Negative
+captions: BFS hops | Dijkstra | not this code
+pill: warn | limit
+step: 1. Same cost | BFS ki pehli visit shortest rehti hai
+step: 2. Different cost | Weights jodo, sirf hops mat gino
+:::
 
 ### 3.1 No negative weights here
 

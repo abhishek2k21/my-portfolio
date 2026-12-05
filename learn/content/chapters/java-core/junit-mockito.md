@@ -18,6 +18,22 @@ Maven chapter ka `pom` JUnit Jupiter `5.11.0` ko `test` scope pe rakhta hai. Moc
 
 ## 1. Why tests
 
+:::company
+name: PhonePe
+hi: Ek system jaise PhonePe price total ka test baar baar chalaye, taaki rule tootne pe pata chale. Yeh PhonePe ka private test suite nahi hai.
+en: A system like PhonePe could rerun a test of a price total so a broken rule shows up before a bad charge. This is not PhonePe's private test suite.
+:::
+
+:::steps
+title: Price total check
+subtitle: Jaise PhonePe price total ka test rakhe
+nodes: Price | Qty | Total
+captions: inputs | call | expected
+pill: ok | rerunnable
+step: 1. Rule likho | Chaar items ka total 100 rehna chahiye
+step: 2. Dobara chalao | Test wahi result maangta hai
+:::
+
 ### 1.1 A check you can rerun
 
 Ek baar `main` chala kar `100` dekh lena ek experiment hai. Kal aap `total` ke andar `+` laga doge, phir se `main` chalana yaad nahi rahega. Test us experiment ko file mein likh deta hai. Command `mvn test` saari files ko dobara chalati hai. Jo rule toota, woh laal ho jaata hai. Jo rule zinda hai, woh hare rehta hai.
@@ -66,6 +82,22 @@ Ek test ek baat pakde. `100` wala test exception ki baat mat kare. Exception wal
 
 ## 2. JUnit 5
 
+:::company
+name: PhonePe
+hi: Ek system jaise PhonePe JUnit se price total assert kare aur negative quantity pe exception maange. Yeh PhonePe ka private assertion nahi hai.
+en: A system like PhonePe could assert a price total with JUnit and expect an exception for a negative quantity. This is not a private PhonePe assertion.
+:::
+
+:::steps
+title: Assert the total
+subtitle: Jaise PhonePe JUnit se total check kare
+nodes: Expect | Call | Result
+captions: wanted | total | pass or fail
+pill: ok | expected first
+step: 1. Equals | assertEquals pehle 100 maangta hai
+step: 2. Throws | Negative quantity IllegalArgumentException deti hai
+:::
+
 ### 2.1 @Test and assertEquals
 
 JUnit 5 woh library hai jo test methods dhundhti hai aur unhe chalati hai. `@Test` method ke upar lagta hai. Runner us method ko bulata hai. Method ka return `void` hota hai. Naam aapka hai. Koi `main` test class mein zaroori nahi. `mvn test` runner ko chalata hai, aap `java PriceCalculatorTest` nahi likhte.
@@ -109,6 +141,22 @@ Lambda `() -> ...` Java 8 wala chhota function hai. JUnit use tab chalata hai ja
 Zero ko is test mein mat daalna. `total(10, 0)` exception nahi deta. Woh `0` deta hai, jo `main` ne dikhaya. Negative aur zero ko ek test mein jod doge to iraada dhundhla ho jaayega. Alag method, alag naam. `negativeQtyIsRejected` sirf `-1` dekhta hai.
 
 ## 3. Mockito
+
+:::company
+name: PhonePe
+hi: Ek system jaise PhonePe test mein notifier ka fake banaye aur verify kare ki send hua. Yeh PhonePe ka private mock nahi hai.
+en: A system like PhonePe could fake a notifier in a test and verify that send was called. This is not PhonePe's private mock.
+:::
+
+:::steps
+title: Fake notifier
+subtitle: Jaise PhonePe notifier ka fake banaye
+nodes: Fake | Send | Verify
+captions: mock | saved | call happened
+pill: ok | no real send
+step: 1. Fake banao | mock Notifier console pe print nahi karta
+step: 2. Verify | send saved ek baar hua ya test fail
+:::
 
 ### 3.1 A fake collaborator
 

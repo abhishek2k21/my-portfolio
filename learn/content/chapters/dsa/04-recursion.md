@@ -18,6 +18,23 @@ Loop se bhi factorial aur digit sum ho sakte hain. Yeh chapter loop ko haraane n
 
 ## 1. Base case
 
+:::company
+name: Amazon
+hi: Ek system jaise Amazon ek box ke andar chhota box rakh sakta hai aur sabse chhote box pe ruk jaata hai. Yeh Amazon ka warehouse code nahi hai.
+en: A system like Amazon could pack a smaller box inside a box and stop when it reaches the smallest box. This is not Amazon's warehouse code.
+:::
+
+:::steps
+title: Boxes inside boxes
+subtitle: Jaise Amazon box ke andar chhota box rakhe aur base pe ruke
+nodes: Box 5 | Box 2 | Box 1
+captions: 5 times rest | smaller | stop
+pill: ok | base case
+step: 1. Bada box | Apna number times andar ka jawab
+step: 2. Chhota karo | Har call ek box chhota
+step: 3. Sabse chhota | 1 return, aur andar call nahi
+:::
+
 Base case woh line hai jo dubara call nahi karti. Woh ek seedha jawab deti hai. Bina is line ke recursion ek hi sawal ko hamesha ke liye poochti rehti hai.
 
 ### 1.1 The stop
@@ -73,6 +90,23 @@ public class FactorialDemo {
 
 ## 2. The call stack
 
+:::company
+name: Amazon
+hi: Ek system jaise Amazon har khula box stack pe yaad rakhe jab tak andar wala box apna jawab na de de. Yeh Amazon ka call stack nahi hai.
+en: A system like Amazon could remember every open box on a stack until the inner box returns an answer. This is not Amazon's call stack.
+:::
+
+:::steps
+title: Open boxes wait
+subtitle: Jaise Amazon har khula box stack pe wait kare
+nodes: Frame 5 | Frame 3 | Frame 1
+captions: waits | waits | returns 1
+pill: warn | depth n
+step: 1. Bahar ruka | Frame 5 tab tak wait jab tak 4 na aaye
+step: 2. Beech | Har frame apna n alag yaad rakhta hai
+step: 3. Wapas | Neeche se upar multiply hota hai
+:::
+
 Har call ek frame hai. Frame apna `n` yaad rakhta hai, aur yeh bhi yaad rakhta hai ki jawab aane ke baad kya karna hai. Frames ka dher stack hai.
 
 ### 2.1 Each call waits
@@ -104,6 +138,23 @@ fact(5) waits, then 5 * 24
 Upar se neeche call jaati hai. Neeche se upar number aata hai. In dono dishaon ko ek mat samajhna. Paper pe pehle neeche tak likho. Phir upar ki taraf multiply karo. Jo log seedha `120` likh dete hain, woh stack nahi dekh rahe. Chhote `n` pe poora dher likhna hi practice hai.
 
 ## 3. Digit sum
+
+:::company
+name: Amazon
+hi: Ek system jaise Amazon parcel id ka aakhri digit alag kare aur bachi hui chhoti id andar ke folder ko de. Yeh Amazon ka tracking code nahi hai.
+en: A system like Amazon could peel the last digit of a parcel id and hand the smaller id to an inner folder. This is not Amazon's tracking code.
+:::
+
+:::steps
+title: Peel one digit
+subtitle: Jaise Amazon parcel id ka aakhri digit alag kare
+nodes: 123 | 12 | 0
+captions: plus 3 | plus 2 | base 0
+pill: ok | digit sum
+step: 1. Aakhri digit | 123 ka 3, bacha hua 12
+step: 2. Andar ka folder | Chhoti id ka sum laata hai
+step: 3. Khali id | 0 ka sum 0, aur call nahi
+:::
 
 Digit sum wahi shape hai, alag jod. Multiply ki jagah aakhri digit plus bacha hua number. Base ab `0` hai, kyunki jod mein khali ka jawab `0` hota hai.
 

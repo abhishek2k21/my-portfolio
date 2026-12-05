@@ -24,6 +24,22 @@ Tree wali recursion aur queue yahan wapas aati hain. Naya hissa cycle hai. Bina 
 
 ## 1. Adjacency list
 
+:::company
+name: Ola
+hi: Ek system jaise Ola shehar ki sadkon ko jagah aur unke connections ki list mein rakh sakta hai. Yeh public graph idea hai, Ola ka private number nahi.
+en: A system like Ola's could store city roads as places and the list of roads that join each place. This is a public graph idea, not a private Ola number.
+:::
+
+:::steps
+title: City roads as lists
+subtitle: Jaise Ola har jagah ki sadkon ki list rakhe
+nodes: Place | Roads | Both ways
+captions: node number | neighbours | undirected
+pill: ok | list
+step: 1. Two lists | Ek road dono jagah ki list mein likhi jaati hai
+step: 2. Sort | Chhota number pehle aata hai, taaki walk same rahe
+:::
+
 ### 1.1 Nodes and edges
 
 Node yahan ek object nahi hai. Node ek number hai, `0` se `3` tak. Edge do numbers ka pair hai. Undirected edge dono taraf likha jaata hai. `0-1` ka matlab `0` ki list mein `1` hai aur `1` ki list mein `0` hai. Sirf ek taraf likhoge to doosri taraf se wapas nahi dikhega.
@@ -54,6 +70,22 @@ Walk isi order ko padhti hai. DFS pehle chhote unseen neighbour mein ghusega. BF
 Index aur value ko mix mat karna. `g.get(2)` ka matlab node `2` ki list hai. Us list ke andar `0` aur `3` hain. `2` khud us list ka index hai, list ki value nahi. Node ki koi alag `value` field is chapter mein nahi. Node ka naam hi uska number hai.
 
 ## 2. DFS
+
+:::company
+name: Ola
+hi: Ek system jaise Ola ek sadak pe gehra chal kar us path ko khatam kar sakta hai, phir agli sadak. Yeh DFS hai, Ola ka private number nahi.
+en: A system like Ola's could follow one city road until that path ends, and only then try the next road. That is DFS, not a private Ola number.
+:::
+
+:::steps
+title: One road, all the way
+subtitle: Jaise Ola ek sadak ko ant tak follow kare
+nodes: Start | Deep | Seen
+captions: place 0 | next road | stop the loop
+pill: ok | dfs
+step: 1. Go deep | Pehle unseen neighbour ki poori gali
+step: 2. Mark seen | Cycle pe wapas call mat karo
+:::
 
 ### 2.1 Go deep
 
@@ -118,6 +150,22 @@ public class DfsDemo {
 Ek hi line hai. Start node `0` hai, `dfs` ki call `main` mein yahi hai. Agar start `3` karoge to line badlegi, kyunki pehli gali `3` ke chhote neighbour `1` se khulegi. Is file ko `0` pe chhod kar output milao. Compile `javac DfsDemo.java`, run `java DfsDemo`.
 
 ## 3. BFS
+
+:::company
+name: Ola
+hi: Ek system jaise Ola pehle paas ke junctions ko dekh sakta hai, phir door ke junctions ko. Yeh BFS hai, Ola ka private number nahi.
+en: A system like Ola's could look at nearby junctions before farther junctions. That is BFS, not a private Ola number.
+:::
+
+:::steps
+title: Nearby junctions first
+subtitle: Jaise Ola paas ki sadak door ki sadak se pehle dekhe
+nodes: Start | Near | Far
+captions: queue | one road away | two roads away
+pill: ok | bfs
+step: 1. Queue | Jo pehle aaya, woh pehle nikalta hai
+step: 2. Mark on entry | Ek junction ek hi baar line mein aaye
+:::
 
 ### 3.1 A queue
 

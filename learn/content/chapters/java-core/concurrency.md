@@ -18,6 +18,22 @@ Backend job mein yahi teen cheezein baar baar aati hain. Web server ek pool rakh
 
 ## 1. A pool of threads
 
+:::company
+name: Amazon
+hi: Ek system jaise Amazon packers ka pool rakhe, har order pe naya insaan hire kiye bina. Yeh Amazon ka private pool size nahi hai.
+en: A system like Amazon could keep a pool of packers and reuse them instead of hiring a new one for every order. This is not a private Amazon pool size.
+:::
+
+:::steps
+title: Packer pool
+subtitle: Jaise Amazon packers ki ek line rakhe
+nodes: Order | Pool | Packer
+captions: task | queue | reused worker
+pill: ok | reused
+step: 1. Order aata hai | Task pool ko submit hoti hai
+step: 2. Packer karta hai | Worker khatam karke line pe laut aata hai
+:::
+
 ### 1.1 ExecutorService
 
 Socho chai ki dukaan. Har customer ke liye naya cook hire karna mehnga hai, aur hire karte waqt customer wait karta hai. Behtar yeh hai ki do cook pehle se khade hon, aur orders ki ek line ho. `ExecutorService` woh line hai. Aap task submit karte ho. Pool ke andar thread pehle se zinda hai. Woh task uthata hai, karta hai, aur agli task ka wait karta hai.
@@ -67,6 +83,22 @@ public class PoolDemo {
 Ek baat aur. `get` block karta hai. Agar task kabhi return na kare, to `main` bhi usi line pe pada rahega. Is file mein task turant return karti hai, isliye wait chhota hai. Real server mein aap har `get` ko soch kar lagate ho, kyunki ek atki hui task poori request ko rok sakti hai. Abhi itna kaafi hai: receipt tab tak result nahi deti jab tak kaam khatam na ho.
 
 ## 2. Atomics
+
+:::company
+name: Amazon
+hi: Ek system jaise Amazon packed orders ka shared counter AtomicInteger se badhaye. Yeh Amazon ka private order count nahi hai.
+en: A system like Amazon could raise a shared packed-order counter with AtomicInteger so two packers do not lose an update. This is not a private Amazon order count.
+:::
+
+:::steps
+title: Atomic counter
+subtitle: Jaise Amazon ek packed count safe badhaye
+nodes: Packer | Atomic | Total
+captions: two workers | increment | exact sum
+pill: ok | no lost add
+step: 1. Dono badhate hain | incrementAndGet ek step mein likhta hai
+step: 2. Join ke baad | Print tab hota hai jab dono loops khatam hon
+:::
 
 ### 2.1 incrementAndGet
 
@@ -119,6 +151,22 @@ Har run pe `1000` aana chahiye. `incrementAndGet` race ko rokta hai, aur `join` 
 `volatile` ek field ka wada hai: ek thread jo value likhega, doosra thread woh latest value padhega, purani cached copy nahi. Yeh visibility ka tool hai. Yeh `count++` ko atomic nahi banata, kyunki padho, jodo, aur likho phir bhi teen alag steps rehte hain, aur do threads beech mein ek increment kho sakte hain. `volatile` ek flag pe theek baithta hai, jaise `running` ko `false` karna, jahan ek thread likhta hai aur baaki sirf padhte hain. Shared counter ke liye `AtomicInteger` sahi choice hai, isi wajah se upar wala program `volatile int` use nahi karta.
 
 ## 3. Locks and deadlock
+
+:::company
+name: Amazon
+hi: Ek system jaise Amazon do locks ko ek hi order mein le, taaki packers ek doosre ka wait na karte rahein. Yeh Amazon ka private lock protocol nahi hai.
+en: A system like Amazon could take two locks in one shared order so packers do not wait on each other forever. This is not Amazon's private lock protocol.
+:::
+
+:::steps
+title: One lock order
+subtitle: Jaise Amazon blue phir red ek hi order rakhe
+nodes: Blue | Red | Done
+captions: first lock | second lock | no circle
+pill: warn | opposite order waits
+step: 1. Order likho | Dono pehle blue lock maangen
+step: 2. Phir red | Doosra lock tab lo jab pehla mil jaaye
+:::
 
 ### 3.1 Two locks in opposite order
 

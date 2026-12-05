@@ -18,6 +18,22 @@ Dono files `java.util.PriorityQueue` use karti hain. Aap khud nodes ko upar neec
 
 ## 1. Min-heap
 
+:::company
+name: Ola
+hi: Ek system jaise Ola nearest driver ko sabse chhoti distance maan kar pehle nikal sakta hai. Uber bhi yahi public idea use kar sakta hai. Yeh Ola ka private number nahi.
+en: A system like Ola's could treat the nearest driver as the smallest distance and take that driver out first. Uber could use the same public idea. This is not a private Ola number.
+:::
+
+:::steps
+title: Nearest driver
+subtitle: Jaise Ola sabse chhoti distance pehle nikale
+nodes: Drivers | Smallest | Next
+captions: add | root | poll
+pill: ok | nearest
+step: 1. Add | Nayi distance heap mein jaati hai
+step: 2. Poll | Sabse chhoti distance pehle nikalati hai
+:::
+
 ### 1.1 Smallest comes out first
 
 Min-heap ek tree hai jisme parent apne children se chhota ya barabar hota hai. Isliye root sabse chhota hota hai. Left child right child se bada ho sakta hai. Dono children parent se bade ya barabar rehte hain. Yeh BST ka rule nahi hai. BST poore left hissa ko chhota maanta hai. Heap sirf parent aur child ka rishta rakhta hai.
@@ -63,6 +79,22 @@ public class MinHeapDemo {
 Pehli line pehla poll hai. Doosri line doosra poll hai. 5 program ke ant tak andar reh jaata hai. Agar output `1` phir `5` aaye, to poll min-heap nahi padh raha. 5, 3 se bada hai, isliye 3 pehle nikalna chahiye. Compile `javac MinHeapDemo.java` aur run `java MinHeapDemo`.
 
 ## 2. Top K
+
+:::company
+name: Ola
+hi: Ek system jaise Ola har driver ki lambi list ki jagah kuch hi seats rakh sakta hai. Nearest driver phir bhi sabse chhoti distance hai. Uber bhi yahi public idea use kar sakta hai. Yeh Ola ka private number nahi.
+en: A system like Ola's could keep a short list of drivers instead of sorting every driver. The nearest driver is still the smallest distance. Uber could use the same public idea. This is not a private Ola number.
+:::
+
+:::steps
+title: Only K seats
+subtitle: Jaise Ola lambi list ki jagah chhoti list rakhe
+nodes: Add | Size | Drop
+captions: new number | limit K | current smallest
+pill: ok | short list
+step: 1. Add the number | Naya number heap mein jaata hai
+step: 2. Past K | Size K se badi ho to abhi ka sabse chhota poll hota hai
+:::
 
 ### 2.1 Keep only K
 
@@ -119,6 +151,22 @@ public class TopK {
 Pehli line top 2 mein se chhoti hai. Doosri line badi hai. `1` aur `3` is output mein nahi aate, kyunki woh beech mein poll ho kar phenk diye gaye. Agar pehli line `7` aaye, to aap max-heap ki ummeed se padh rahe ho. Yeh file min-heap hai. Chhota winner pehle nikalta hai.
 
 ## 3. Heap versus full sort
+
+:::company
+name: Ola
+hi: Ek system jaise Ola agla nearest driver poori city ko sort kiye bina nikal sakta hai, kyunki nearest sabse chhoti distance hai. Uber bhi yahi public idea use kar sakta hai. Yeh Ola ka private number nahi.
+en: A system like Ola's could take the next nearest driver without sorting every driver in the city, because the nearest driver is the smallest distance. Uber could use the same public idea. This is not a private Ola number.
+:::
+
+:::steps
+title: Next nearest, not a full sort
+subtitle: Jaise Ola poori city sort kiye bina nearest driver nikale
+nodes: Ask | Heap | Answer
+captions: next driver | smallest distance | poll
+pill: ok | few
+step: 1. Need one driver | Sabse chhoti distance kaafi hai
+step: 2. Skip the full sort | Poori sorted line tab chahiye jab har number ka order chahiye
+:::
 
 ### 3.1 You need a few values
 

@@ -11,6 +11,9 @@
       else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
         document.documentElement.setAttribute("data-theme", "dark");
       }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      if (lang === "en") document.documentElement.setAttribute("data-lang", "en");
     })();
   </script>
   <title>Blog — Learn</title>
@@ -34,6 +37,10 @@
       <nav class="topnav" aria-label="Learn"><a href="../">Home</a><a href="../blog/" aria-current="page">Blog</a><a href="../course/">Course</a><a href="../search/">Search</a></nav>
       <div class="top__tools">
         <a class="tool portfolio-link" href="../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
         <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
       </div>

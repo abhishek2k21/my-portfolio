@@ -18,6 +18,22 @@ Backend job mein sort har list pe aata hai. Products price se, users naam se, ti
 
 ## 1. Comparable
 
+:::company
+name: Myntra
+hi: Ek system jaise Myntra pehle price se sort kare, phir wahi items naam se. Yeh Myntra ka internal code nahi hai.
+en: A system like Myntra's could sort items by price, then by name. This is an analogy, not Myntra's source.
+:::
+
+:::steps
+title: Cheapest first
+subtitle: Jaise Myntra saste se mehenge ki taraf rakhe
+nodes: Book | Pen | Apple
+captions: 10 | 20 | 30
+pill: ok | compareTo
+step: 1. Natural order price hai | Chhoti price pehle aati hai
+step: 2. Book index zero pe | 10 sabse chhoti price hai
+:::
+
 ### 1.1 compareTo contract
 
 `Comparable<Product>` ka matlab hai: is class ka ek natural order hai, aur woh `compareTo` mein likha hai. Method doosra `Product` leta hai aur ek `int` deta hai. Number ka sign order batata hai.
@@ -47,6 +63,22 @@ List yeh hai, daalne ka order: pen 20, apple 30, book 10. Sort ke baad price ord
 Class `public` nahi hai, file ka public type `SortProducts` hai. `Product` usi file mein helper hai. Yeh Java ka rule hai: public class ka naam file se match kare. Helper class same file mein bina `public` ke reh sakti hai. Aap `Product.java` alag se bhi bana sakte ho. Is lesson mein ek file kaafi hai.
 
 ## 2. Comparator
+
+:::company
+name: Myntra
+hi: Ek system jaise Myntra pehle price se sort kare, phir wahi items naam se. Yeh Myntra ka internal code nahi hai.
+en: A system like Myntra's could sort items by price, then by name. This is an analogy, not Myntra's source.
+:::
+
+:::steps
+title: Then by name
+subtitle: Jaise Myntra wahi items naam se dubara rakhe
+nodes: Apple | Book | Pen
+captions: name | a | order
+pill: ok | comparator
+step: 1. Class wahi rehti hai | compareTo price pe hi hai
+step: 2. Bahar ka rule naam hai | Apple pehle aata hai
+:::
 
 ### 2.1 Another order without changing the class
 
@@ -117,6 +149,22 @@ java SortProducts
 Agar aap price badal kar 5 kar do apple ki, to pehli line apple ho sakti hai. Phir compile karke dekho. Doosri line tab bhi apple rahegi, kyunki naam order price nahi dekhta. Yeh ek badlav dono orders ka farak dikha deta hai.
 
 ## 3. Sorted sets
+
+:::company
+name: Myntra
+hi: Ek system jaise Myntra pehle price se sort kare, phir wahi items naam se. Yeh Myntra ka internal code nahi hai.
+en: A system like Myntra's could sort items by price, then by name. This is an analogy, not Myntra's source.
+:::
+
+:::steps
+title: One copy when equal
+subtitle: Jaise Myntra same price wali doosri copy na gine
+nodes: Price | Compare | Shelf
+captions: 40 | zero | once
+pill: ok | TreeSet
+step: 1. Zero compare duplicate hai | Doosri same value set mein nahi jaati
+step: 2. First aur last | Chhoti value pehle, badi ant mein
+:::
 
 ### 3.1 TreeSet
 

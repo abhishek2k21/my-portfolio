@@ -18,6 +18,22 @@ Interview mein yeh sawal aksar "saare answers lao" ke roop mein aata hai. Ek ans
 
 ## 1. Choose, explore, undo
 
+:::company
+name: Flipkart
+hi: Ek system jaise Flipkart ka outfit box ek kapda choose karke aage dekh sakta hai, phir use hata kar agla try kar sakta hai. Yeh Flipkart ka private code nahi hai.
+en: A system like Flipkart's could choose one clothing item, look ahead, then undo that choice. This is an analogy, not Flipkart's source code.
+:::
+
+:::steps
+title: Outfit choice
+subtitle: Jaise Flipkart ek kapda try karke wapas rakh de
+nodes: Choose | Explore | Undo
+captions: shirt | look | back
+pill: ok | ready
+step: 1. Kapda lo | Ek shirt is outfit path mein aa gayi
+step: 2. Wapas rakho | Agli choice saaf state se shuru hoti hai
+:::
+
 ### 1.1 Three steps
 
 Teen steps ka naam rakh lo, phir code padhna seedha ho jaata hai. Har step ek sentence mein bola ja sakta hai.
@@ -43,6 +59,22 @@ Agar PermDemo se `used[i] = false` hata do, to pehli branch `AB` likhkar khatam 
 Subset wale program mein bhi wahi teen steps hain, bas skip aur take do calls hain, aur path copy ki tarah aage jaata hai. Agle section mein un do calls ka order dekhte hain. Order yaad rakhna, kyunki print usi order mein banta hai.
 
 ## 2. Subsets
+
+:::company
+name: Flipkart
+hi: Ek system jaise Flipkart ka outfit box kuch kapde chhod kar kuch rakh sakta hai. Khali choice bhi ek subset hai. Yeh Flipkart ka private code nahi hai.
+en: A system like Flipkart's could skip some clothes and keep others. An empty choice is still a subset. This is an analogy, not Flipkart's source code.
+:::
+
+:::steps
+title: Skip or take
+subtitle: Jaise Flipkart outfit ke hisse chune
+nodes: Skip | Take | Set
+captions: drop | keep | group
+pill: ok | ready
+step: 1. Pehle skip | Is kapde ko is outfit se bahar rakho
+step: 2. Phir take | Wahi kapda agli branch mein andar aata hai
+:::
 
 ### 2.1 Skip then take
 
@@ -106,6 +138,22 @@ Ek naya number aane pe subsets ki ginti double hoti hai. `{1}` ke do subsets hot
 `StringBuilder` yahan ek hi dabba hai jisme saare subsets judte hain. Har base case usi dabbe mein append karti hai. Isliye output ek `println` se ek line hai, chaar alag lines nahi. Agar har subset pe alag `println` hota, to pipe ki zaroorat nahi padti. Is demo ne ek line chuni hai taaki order ek nazar mein dikhe.
 
 ## 3. Permutations
+
+:::company
+name: Flipkart
+hi: Ek system jaise Flipkart ka outfit box kapdon ka order badal kar dekh sakta hai, aur pehna hua kapda dubara na le. Yeh Flipkart ka private code nahi hai.
+en: A system like Flipkart's could try clothing in different orders and mark a piece already used. This is an analogy, not Flipkart's source code.
+:::
+
+:::steps
+title: Order and undo
+subtitle: Jaise Flipkart pehne hue kapde ko wapas kare
+nodes: Used | Order | Free
+captions: flag | path | undo
+pill: ok | ready
+step: 1. Flag on | Yeh kapda is order mein le liya gaya
+step: 2. Flag off | Return ke baad wahi kapda agli order ke liye free hai
+:::
 
 ### 3.1 A used slot
 

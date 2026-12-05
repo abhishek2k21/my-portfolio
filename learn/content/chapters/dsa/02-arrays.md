@@ -18,6 +18,23 @@ Backend mein yeh ideas bill ki running total aur ek queue ke last item ko front 
 
 ## 1. Prefix sums
 
+:::company
+name: Flipkart
+hi: Ek system jaise Flipkart cart ki running total pehle se rakh sakta hai, taaki ek price range ek subtraction se nikal aaye. Yeh Flipkart ka checkout code nahi hai.
+en: A system like Flipkart could store a cart's running total so one price range comes out with a subtraction. This is not Flipkart's checkout code.
+:::
+
+:::steps
+title: Cart prefix
+subtitle: Jaise Flipkart cart ke prefix total se range bill nikale
+nodes: [2] | [3] | [6] | [10]
+captions: start | so far | so far | all
+pill: ok | one subtract
+step: 1. Pehla item | Prefix seedha us item ki price
+step: 2. Aage jodo | Left ka total plus apni price
+step: 3. Range bill | Ant minus shuru se pehle wala slot
+:::
+
 Har baar range ko shuru se jodna mehnga ho jaata hai. Prefix us jod ko pehle se rakh leta hai. Ek slot yeh yaad rakhta hai ki yahan tak ka total kya hai.
 
 ### 1.1 Build the prefix
@@ -70,6 +87,23 @@ public class PrefixSum {
 Pehli line `pre[3]` hai. `2 + 1 + 3 + 4 = 10`. Doosri line `pre[3] - pre[0]` hai, yaani `10 - 2 = 8`. Woh indexes `1` se `3` ka sum hai: `1 + 3 + 4`. Index `0` ki value `2` is range mein nahi hai. Isliye woh ghatai gayi.
 
 ## 2. Rotate
+
+:::company
+name: Flipkart
+hi: Ek system jaise Flipkart cart ki aakhri item ko front pe la sakta hai aur baaki items ko ek kadam right khiska sakta hai. Yeh Flipkart ka cart engine nahi hai.
+en: A system like Flipkart could move the last cart item to the front and shift every other item one step to the right. This is not Flipkart's cart engine.
+:::
+
+:::steps
+title: Right by one
+subtitle: Jaise Flipkart cart ka last item front pe aaye
+nodes: 4 | 1 | 2 | 3
+captions: front | shifted | shifted | end
+pill: ok | in place
+step: 1. Last bachaao | 4 ek variable mein, overwrite se pehle
+step: 2. End se likho | Har slot apne left neighbour ko le
+step: 3. Front pe | Saved 4 index 0 pe
+:::
 
 Right rotate by one ka matlab hai har value ek index aage chali jaaye. Jo value aakhri slot pe thi, woh front pe aa jaaye. Array ki length nahi badalti. Sirf values ghoomti hain.
 
@@ -125,6 +159,23 @@ public class RotateRight {
 Shuru ki line `1, 2, 3, 4` thi. Right by one ke baad line `4, 1, 2, 3` hai. `a[0]` hai `4`. `a[1]` hai `1`. `a[3]` hai `3`. Beech ka `a[2]` hai `2`. Woh print nahi hua. Teen lines teen indexes hain, poori chhupi hui value nahi.
 
 ## 3. Habits
+
+:::company
+name: Flipkart
+hi: Ek system jaise Flipkart fixed cart mein sirf index 0 se length minus one tak likhe, kyunki ek aage wala slot hai hi nahi. Yeh Flipkart ki memory limit nahi hai.
+en: A system like Flipkart could write a fixed cart only from index 0 through length minus one, because the next slot does not exist. This is not a Flipkart memory limit.
+:::
+
+:::steps
+title: Safe slots
+subtitle: Jaise Flipkart cart ke index 0 se aakhri slot tak hi chalain
+nodes: [0] | [1] | [2] | [3]
+captions: ok | ok | ok | last
+pill: bad | no [4]
+step: 1. Length 4 | Valid indexes 0, 1, 2, aur 3
+step: 2. Ek aage | Slot 4 crash karta hai
+step: 3. Range | Hataane wala index start se ek pehle hai
+:::
 
 Yeh dono programs naye syntax nahi sikhate. Woh purani do galtiyan pakadte hain. Size fixed hai. Index ek se ulajh jaata hai.
 

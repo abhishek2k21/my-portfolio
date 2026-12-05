@@ -18,6 +18,23 @@ Yeh count baad mein hashing ka chhota bhai lagega. Abhi `HashMap` ki zaroorat na
 
 ## 1. A count of letters
 
+:::company
+name: Zomato
+hi: Ek system jaise Zomato dish name ke letters ki ginti 26 slots mein rakh sakta hai aur order ko bhool sakta hai. Yeh Zomato ka search code nahi hai.
+en: A system like Zomato could count the letters in a dish name with 26 slots and ignore the order of those letters. This is not Zomato's search code.
+:::
+
+:::steps
+title: Letter counts
+subtitle: Jaise Zomato dish name ke har letter ki ginti rakhe
+nodes: a | b | c
+captions: 2 | 2 | 1
+pill: ok | 26 slots
+step: 1. Slot | letter minus a, a ka index 0
+step: 2. aabbc | a do baar, b do baar, c ek baar
+step: 3. Baaki | Jo letter nahi aaya, uski ginti zero
+:::
+
 Frequency ka matlab hai ginti. Letter ka order bhool jao. Sirf yeh yaad rakho kaun kitni baar aaya. Order baad mein anagram ke liye bhi nahi chahiye.
 
 ### 1.1 26 slots
@@ -69,6 +86,23 @@ public class CharFreq {
 Word `aabbc` hai. `count[0]` letter `a` hai, do baar. `count[1]` letter `b` hai, do baar. `count[2]` letter `c` hai, ek baar. Baaki `23` slots zero hain. Unhe program print nahi karta.
 
 ## 2. Anagrams
+
+:::company
+name: Zomato
+hi: Ek system jaise Zomato do dish names ko same maan sakta hai jab letter counts match karein, chahe spelling ka order alag ho. Yeh Zomato ka menu rule nahi hai.
+en: A system like Zomato could treat two dish names as the same letters when the counts match, even if the order of letters differs. This is not a Zomato menu rule.
+:::
+
+:::steps
+title: Plus then minus
+subtitle: Jaise Zomato do dish names ki letter ginti milaye
+nodes: l | i | s | t | e | n
+captions: slot | slot | slot | slot | slot | slot
+pill: ok | all zero
+step: 1. Pehla naam | Har letter ke slot mein plus ek
+step: 2. Doosra naam | Usi slot mein minus ek
+step: 3. Anagram | Har slot zero bache to true
+:::
 
 Anagram ka matlab hai do strings mein wahi letters, wahi ginti, order kuch bhi. Jagah badal sakti hai. Extra letter nahi aa sakta. Letter kam nahi ho sakta.
 
@@ -129,6 +163,23 @@ false
 Pehli line `listen` aur `silent` hai. Same letters, same ginti. Anagram hai. Doosri line `rat` aur `car` hai. `t` aur `c` match nahi karte. Anagram nahi hai.
 
 ## 3. Limits
+
+:::company
+name: Zomato
+hi: Ek system jaise Zomato sirf a se z ke dish letters pe 26 slots use kare, aur mixed text pe map safer maan le. Yeh Zomato ka text stack nahi hai.
+en: A system like Zomato could use 26 slots only for dish letters from a to z, and a map when the name mixes other characters. This is not Zomato's text stack.
+:::
+
+:::steps
+title: Alphabet promise
+subtitle: Jaise Zomato a se z pe array rakhe aur baaki pe map
+nodes: a–z | A | map
+captions: 26 slots | out of range | any key
+pill: warn | lowercase
+step: 1. Chhota letter | letter minus a seedha slot hai
+step: 2. Capital A | Index 0 se 25 ke bahar, array girti hai
+step: 3. Map | Anjaan character naya key ban jaata hai
+:::
 
 Yeh array ek wade pe khada hai. Wada toote to array galat slot pe jaata hai, ya seedha girta hai. Wada pehchaan na aana hi is tool ki seema hai.
 

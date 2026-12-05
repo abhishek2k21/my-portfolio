@@ -18,6 +18,22 @@ Backend mein export, log, aur config file yahi se aate hain. Chhoti file seedhi 
 
 ## 1. Path and Files
 
+:::company
+name: Zerodha
+hi: Ek system jaise Zerodha trade note ka path alag rakhe aur bytes tab likhe jab save sach mein ho. Yeh Zerodha ka private file layout nahi hai.
+en: A system like Zerodha could keep a trade-note path separate from the bytes and write those bytes only when the save succeeds. This is not Zerodha's private file layout.
+:::
+
+:::steps
+title: Path then bytes
+subtitle: Jaise Zerodha trade note ka pata alag rakhe
+nodes: Path | Write | Bytes
+captions: note.txt | save | text on disk
+pill: ok | path is not the file
+step: 1. Naam banao | Path.of file khud nahi banata
+step: 2. Bytes likho | Write ke baad hi note disk pe hota hai
+:::
+
 ### 1.1 Modern NIO.2
 
 `java.nio.file` wala package NIO.2 kehte hain. `Path` location hai. `Files` us location pe kaam karne wale static methods hain: likho, padho, hai ya nahi. Purani `java.io.File` ab bhi language mein hai. Purana code usse milta rahega. Naya code `Path` aur `Files` se likho. `File` ek hi type mein naam aur kai operations mila deti thi. Naya design naam ko `Path` rakhta hai aur kaam ko `Files` pe.
@@ -39,6 +55,22 @@ Do alag sawal hain. Kya naam disk pe maujood hai? Uske liye `exists`. Andar ka t
 Text ka encoding `writeString` aur `readString` mein UTF-8 hai, jab tak aap alag charset na do. `java` aur `sql` ASCII mein hain, UTF-8 unhe waisa hi rakhta hai. Hindi akshar baad mein isi encoding pe theek rahenge. Abhi do English words hain. Dono methods ko alag charset mat de dena, warna padhne pe text bigad sakta hai. Sample default pe hai, dono taraf UTF-8.
 
 ## 2. Write and read
+
+:::company
+name: Zerodha
+hi: Ek system jaise Zerodha chhota trade note writeString se likhe aur wahi text readString se wapas padhe. Yeh Zerodha ka private log format nahi hai.
+en: A system like Zerodha could write a short trade note with writeString and read the same text back with readString. This is not Zerodha's private log format.
+:::
+
+:::steps
+title: Save a trade note
+subtitle: Jaise Zerodha ek note file mein likhe
+nodes: Note | File | Read
+captions: two lines | note.txt | same text
+pill: ok | written
+step: 1. Note likho | java aur sql disk pe chale jaate hain
+step: 2. Wapas padho | Screen wahi text dikhati hai aur exists true hai
+:::
 
 ### 2.1 writeString and readString
 
@@ -100,6 +132,22 @@ try (BufferedReader reader = Files.newBufferedReader(path)) {
 `try` ke bracket mein kai resources ho sakte hain, semicolon se alag. Band hona ulta order mein hota hai: jo last khula, woh pehle band. Is note ko ek reader kaafi hai. Yaad yeh rakho ki jo cheez `Closeable` ho, use is form mein kholo jab aap use khud pakadte ho. `writeString` aapke liye khol aur band kar deta hai, isliye `NoteFile` mein `try` dikhai nahi deta.
 
 ## 3. Missing files
+
+:::company
+name: Zerodha
+hi: Ek system jaise Zerodha missing trade note pe exists se false dekhe aur IOException ko chhupaye nahi. Yeh Zerodha ka private error policy nahi hai.
+en: A system like Zerodha could treat a missing trade note as exists false and still surface an IOException instead of hiding it. This is not Zerodha's private error policy.
+:::
+
+:::steps
+title: Missing note
+subtitle: Jaise Zerodha gayab note ko false maane
+nodes: Name | Exists | Result
+captions: never written | check | false
+pill: warn | file missing
+step: 1. Naam poochho | Path ban sakta hai bina file ke
+step: 2. Jawab false | exists exception nahi deta
+:::
 
 ### 3.1 exists
 

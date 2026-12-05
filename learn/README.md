@@ -58,6 +58,51 @@ Commit the new markdown file **and** the generated pages (blog index, the new po
 
 The RSS feed is `blog/feed.xml`.
 
+## Languages
+
+Written Java Core and DSA chapters have two files and one URL.
+
+- Hinglish: `learn/content/chapters/<section>/<file>.md` (this is the default)
+- English: the same name with `.en.md` before the extension, for example `01-time-space-complexity.md` and `01-time-space-complexity.en.md`
+
+The page URL does not change. A Hinglish / English switch sits in the header. The choice is saved in `localStorage` under `learn-lang` and defaults to Hinglish.
+
+Copy the Java fences into the English file unchanged, including comments, so the program still compiles and prints the same output. Translate the prose, practice questions, assignment, and Q&A into full English.
+
+Each numbered section (`## 1. ...`) in both files needs two blocks:
+
+```markdown
+:::company
+name: Swiggy
+hi: Ek system jaise Swiggy ka restaurant id se menu dhoondh sakta hai. Yeh HashMap wala idea hai. Yeh Swiggy ka internal number nahi hai.
+en: A system like Swiggy's can look up a restaurant by id. That is the same idea as a HashMap. This is not a claim about Swiggy's private code.
+:::
+
+:::steps
+title: Restaurant lookup
+subtitle: Jaise Swiggy ek id se kitchen dhundhe
+nodes: Id | Map | Menu
+captions: key | lookup | plate
+pill: ok | found
+step: 1. Id aati hai | Customer ne restaurant choose kiya
+step: 2. Map jawab deti hai | Id se menu milta hai
+:::
+```
+
+In the English file, `subtitle` starts with `Like ` and names the same company. `title` and `step` lines are English. Keep `hi` and `en` in the company block in both files so the box shows both languages.
+
+Use only these companies: Swiggy, Zomato, Flipkart, Paytm, PhonePe, IRCTC, Ola, Zerodha, Razorpay, Myntra, Google, Amazon, Netflix, Uber, WhatsApp, LinkedIn. Say "a system like X could". Do not invent private numbers, quotes, or internal architecture.
+
+`node learn/build.mjs` checks that every numbered section has the company box and the visual, and it checks the English file reads as English.
+
+## LinkedIn visuals for later chapters
+
+These files are already in `learn/src/linkedin/` and are published at `learn/assets/linkedin/`. No current chapter is about these topics, so they are waiting for the System Design and SQL chapters:
+
+- `kafka-order-events.png` and `redis-cache-aside.png` for messaging and caching
+- `idempotent-payments.png`, `circuit-breaker.png`, `saga-pattern.png`, `saga-demo.mp4`, and `rate-limiting.gif` for microservices and APIs
+- `n-plus-one-indexing.png` for SQL indexing
+
 ## Add a chapter
 
 Chapters that are not written yet already have a row in `learn/syllabus.json`. They show as **Coming soon**.

@@ -18,6 +18,22 @@ Naam dynamic programming lamba hai. Kaam lamba nahi hai. Chhota jawab likho, use
 
 ## 1. Reuse a smaller answer
 
+:::company
+name: Google
+hi: Ek system jaise Google ka search chhota jawab ek baar nikal kar rakh sakta hai, taaki wahi hisaab dobara na chale. Yeh Google ka private code nahi hai.
+en: A system like Google's could store a smaller answer and reuse it instead of computing it again. This is an analogy, not Google's source code.
+:::
+
+:::steps
+title: Reuse the answer
+subtitle: Jaise Google chhota jawab dobara use kare
+nodes: Ask | Store | Read
+captions: overlap | save | reuse
+pill: ok | ready
+step: 1. Same sawal | Chhota jawab kai branches mein wapas aata hai
+step: 2. Padh lo | Ek baar likha hua number agli baar compute nahi hota
+:::
+
 ### 1.1 Overlap
 
 Overlap ka matlab hai wahi chhota sawal kai branches mein wapas aata hai. Stairs pe socho. `n` seedhiyon tak aakhri kadam ya to ek seedhi ka hota hai, ya do seedhi ka. Ek seedhi wale kadam se pehle aap `n - 1` pe the. Do seedhi wale kadam se pehle aap `n - 2` pe the. Dono groups alag hain, kyunki aakhri kadam alag hai. Isliye unki ginti judti hai.
@@ -39,6 +55,22 @@ Stairs wala code array nahi banata. Use sirf do pichle answers chahiye, poori hi
 Store karte waqt yeh sawal zaroori hai: main jo padh raha hoon, woh kis round ka jawab hai? Stairs mein `a` aur `b` hamesha pichle do steps ke answers hain, current step se pehle ke. Knapsack mein `dp[c - weight]` ko is item se update ho chuka hona chahiye ya nahi, yeh loop ki direction batati hai. Galat direction same item ko do baar jod deti hai. Sahi direction pichle items ka jawab padhti hai. Yeh baat section 3.2 ka poora kaam hai.
 
 ## 2. Stairs
+
+:::company
+name: Google
+hi: Ek system jaise Google ka chhota planner seedhiyon ke do pichle jawab jod kar agla count nikaal sakta hai. Yeh Google ka private code nahi hai.
+en: A system like Google's could add the two previous stair counts to get the next one. This is an analogy, not Google's source code.
+:::
+
+:::steps
+title: Stair counts
+subtitle: Jaise Google do pichle seedhi-count jode
+nodes: One | Two | Next
+captions: earlier | previous | sum
+pill: ok | ready
+step: 1. Do purane | ways(1) ki value 1 hai aur ways(2) ki value 2 hai
+step: 2. Jod | ways(4) un do pichle counts ka sum hai, value 5
+:::
 
 ### 2.1 One step or two
 
@@ -106,6 +138,22 @@ public class ClimbStairs {
 Agar `n = 5` poochho, to ek aur chakkar chalega. `a = 3`, `b = 5` se `c = 8`, aur `b` ban ke `8`. Aath raaste honge. Code wahi rahega. Sirf loop ek baar aur ghoomega. Assignment mein yeh aath aap variables se nikaloge, list likhna optional hai.
 
 ## 3. Knapsack
+
+:::company
+name: Flipkart
+hi: Ek system jaise Flipkart ka cart budget ke andar items ka best value rakh sakta hai. Item poora lo ya chhodo. Yeh Flipkart ka private cart nahi hai.
+en: A system like Flipkart's could fill a cart up to a budget and keep the best value. Take a whole item or leave it. This is an analogy, not Flipkart's source code.
+:::
+
+:::steps
+title: Cart and budget
+subtitle: Jaise Flipkart cart budget tak bhare
+nodes: Item | Budget | Value
+captions: once | capacity | best
+pill: ok | ready
+step: 1. Dono items | Weight 2 aur 3 capacity 5 mein samaate hain
+step: 2. Best value | Values 3 aur 4 milkar dp ke last slot ko 7 banate hain
+:::
 
 ### 3.1 Weight and value
 

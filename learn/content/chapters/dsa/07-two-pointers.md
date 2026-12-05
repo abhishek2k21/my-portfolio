@@ -18,6 +18,23 @@ Main examples chhote rakhunga, taaki aap ungli se trace kar sako. Array `1, 2, 4
 
 ## 1. Both ends
 
+:::company
+name: Amazon
+hi: Ek system jaise Amazon sorted price list ke do ends se ek chhoti aur ek badi price jod kar pair dhoondh sakta hai. Yeh Amazon ka private price nahi hai.
+en: A system like Amazon could add a small price and a large price from the two ends of a sorted price list. This is an analogy, not Amazon's private price.
+:::
+
+:::steps
+title: Sorted price pair
+subtitle: Jaise Amazon ki sorted price list ke do ends
+nodes: Left 1 | Right 7 | Right 4 | Pair 2+4
+captions: i = 0 | sum 8 | sum 5 | sum 6
+pill: ok | target 6
+step: 1. Pehli jodi | 1 aur 7 ka sum 8 hai, right end 7 se 4 pe aata hai
+step: 2. Left badhta hai | 1 aur 4 ka sum 5 hai, left end 1 se 2 pe badhta hai
+step: 3. Pair milta hai | 2 aur 4 ka sum 6 hai, walk yahin ruk jaati hai
+:::
+
 Pair sum mein dono pointers array ke do ends se shuru hote hain. Beech ke indexes tab tak chhupe rehte hain jab tak koi end unki taraf na aaye.
 
 ### 1.1 Sorted array
@@ -74,6 +91,22 @@ Pehli line target `6` hai, isliye `true`. Doosri line target `10` hai, isliye `f
 
 ## 2. Palindrome
 
+:::company
+name: Amazon
+hi: Ek system jaise Amazon ek order code ke do ends ke letters milakar dekhe ki code ulta bhi wahi hai. Yeh Amazon ka asli order id nahi hai.
+en: A system like Amazon could compare letters at both ends of an order code to see if the code reads the same backward. This is not a real Amazon order id.
+:::
+
+:::steps
+title: Ends of an order code
+subtitle: Jaise Amazon ke order code ke do ends
+nodes: l at 0 | e at 1 | v in middle
+captions: matches l | matches e | no partner
+pill: ok | level
+step: 1. Pehli jodi | index 0 ka l index 4 ke l se milta hai, dono pointers beech aate hain
+step: 2. Beech akela | e aur e milte hain, odd length ka v bina partner ke reh jaata hai
+:::
+
 Palindrome pe bhi do ends hain. Farq yeh hai ki yahan sum nahi banta. Yahan do characters ki jodi match honi chahiye, aur dono pointers hamesha saath chalte hain.
 
 ### 2.1 Compare chars
@@ -123,6 +156,22 @@ false
 Pehli line `level` hai, isliye `true`. Doosri line `java` hai, isliye `false`. `level` palindrome hai kyunki uske ends `l` se `l` aur phir `e` se `e` milte hain, aur beech ka `v` akela reh jaata hai. `java` palindrome nahi hai kyunki `j` aur `a` pehli hi check pe alag hain. Dono lines `boolean` hain, pair sum wale program ki tarah. Sawal badal gaya hai, print ka type nahi.
 
 ## 3. When this fails
+
+:::company
+name: Amazon
+hi: Ek system jaise Amazon unsorted price list pe ends ko min aur max maan le to asli pair chhoot sakta hai. Yeh Amazon ka catalog nahi hai.
+en: A system like Amazon could miss a real pair if unsorted prices are treated as a minimum at the left end and a maximum at the right end. This is not Amazon's catalog.
+:::
+
+:::steps
+title: Unsorted ends miss the pair
+subtitle: Jaise Amazon ki unsorted price list ke ends
+nodes: 7 left | 2 right | 4+2
+captions: sum 9 | dropped | real pair 6
+pill: warn | false
+step: 1. Right hat jaata hai | 7 aur 2 ka sum 9 hai, rule right end 2 ko hata deta hai
+step: 2. Pair chhoot gaya | 4 aur 2 target 6 tha, kyunki right end sabse bada nahi tha
+:::
 
 Dono ends ka sum tab ek honest walk hai jab aap har step pe yeh keh sako: left pe bacha hua sabse chhota hai, right pe bacha hua sabse bada hai. Yeh sentence sorted array ka hai. Uske bina wahi `if` galat index ko retire kar deta hai.
 

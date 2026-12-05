@@ -18,6 +18,22 @@ Main list ko train ke coaches ki tarah padhunga. Har coach pe number likha hai. 
 
 ## 1. Nodes
 
+:::company
+name: Myntra
+hi: Ek system jaise Myntra recently viewed items ki chain rakhe, har item sirf agle item ko yaad rakhe. Yeh Myntra ka private feed nahi hai.
+en: A system like Myntra could keep recently viewed items as a chain where each item only knows the next item. This is not Myntra's private feed.
+:::
+
+:::steps
+title: Recently viewed chain
+subtitle: Jaise Myntra ke recently viewed items ki chain
+nodes: 1 | 2 | 3
+captions: head | next | next is null
+pill: ok | no index
+step: 1. Pehli node | value 1 hai, next shuru mein null hai
+step: 2. Chain judti hai | 1 ka next 2 hai, 2 ka next 3 hai, 3 ka next null hai
+:::
+
 Node ek chhota object hai. Array ki tarah uske slots ka number pehle se fixed nahi hota. Nayi node `new` se banti hai, aur purani node ke `next` mein uska reference daal diya jaata hai.
 
 ### 1.1 value and next
@@ -41,6 +57,22 @@ Isliye list ke beech mein insert karna array ke beech mein insert karne se alag 
 Length na hone ka ek aur asar hai. Aap "beech" nikaalne ke liye pehle poori list gin kar `length / 2` nahi karte, is program mein. Ginna bhi ek walk hai, phir beech tak doosri walk. Slow aur fast woh beech ek hi walk mein nikalte hain. Reverse bhi ek hi walk hai. Dono programs list ko array mein copy nahi karte.
 
 ## 2. Reverse
+
+:::company
+name: Myntra
+hi: Ek system jaise Myntra recently viewed chain ke links palat de, naya head purana aakhri item ho. Yeh Myntra ki asli history nahi hai.
+en: A system like Myntra could reverse the links in a recently viewed chain so the old last item becomes the new head. This is not Myntra's real history.
+:::
+
+:::steps
+title: Reverse the viewed chain
+subtitle: Jaise Myntra ki viewed chain palat jaaye
+nodes: nxt | prev | head 3
+captions: save next | turned link | returned
+pill: ok | 3 then 2 then 1
+step: 1. Agla bacha lo | cur 1 hai to nxt 2 hai, phir 1 ka next null ho jaata hai
+step: 2. Naya head | teesre chakkar ke baad prev node 3 hai, purana head tail hai
+:::
 
 Reverse ka matlab values ko naye array mein ulta likhna nahi hai. Matlab har node ka `next` pichhli node ki taraf mod dena hai. Purani aage wali kadi todne se pehle use yaad rakhna padta hai, warna baaki train kho jaati hai.
 
@@ -108,6 +140,22 @@ public class ReverseList {
 List `1-2-3` reverse hokar `3`, phir `2`, phir `1` hoti hai. Teen lines teen nodes hain. Naya head `3` hai. Purana head `1` ab aakhri hai. Program `rev` se padhta hai, purane `head` se nahi.
 
 ## 3. Slow and fast
+
+:::company
+name: Myntra
+hi: Ek system jaise Myntra viewed chain pe slow ek kadam aur fast do kadam chala kar beech ka item dhoondhe. Yeh Myntra ka ranking formula nahi hai.
+en: A system like Myntra could find the middle of a viewed chain with one slow step and two fast steps. This is not a Myntra ranking formula.
+:::
+
+:::steps
+title: Middle of the viewed chain
+subtitle: Jaise Myntra ki chain ka beech slow aur fast se
+nodes: slow 2 | fast 3 | slow 3
+captions: lap 1 | fast at 3 | lap 2 middle
+pill: ok | value 3
+step: 1. Pehla lap | slow 1 se 2, fast 1 se 3, dono head se saath chale
+step: 2. Doosra lap | slow 3 pe, fast 5 pe, fast.next null hai, print 3
+:::
 
 Beech nikalne ke liye do pointers hain. Dono ek hi node se chalte hain. Ek dheema hai, ek tez. Tez wala do kadam leta hai. Jab tez wala aage nahi badh sakta, dheema wala beech mein hota hai.
 

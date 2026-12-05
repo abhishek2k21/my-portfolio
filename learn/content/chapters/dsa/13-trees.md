@@ -20,6 +20,22 @@ Backend mein folder ka tree, comment ka reply tree, aur office ka reporting tree
 
 ## 1. A binary tree
 
+:::company
+name: Amazon
+hi: Ek system jaise Amazon ka category tree ek root se left branch aur right branch mein ja sakta hai. Yeh public tree idea hai, Amazon ka koi private number nahi.
+en: A system like Amazon's could keep a category tree with one root, a left branch, and a right branch. This is a public tree idea, not a private Amazon number.
+:::
+
+:::steps
+title: Category tree
+subtitle: Jaise Amazon ek category ko root, left, aur right se rakhe
+nodes: Root | Left | Right
+captions: top category | one branch | other branch
+pill: ok | tree
+step: 1. Root | Sabse upar wali category, iska koi parent nahi
+step: 2. Two children | Left aur right, ya khaali null
+:::
+
 ### 1.1 Root and children
 
 Binary tree mein har node ke paas ek value hoti hai, aur zyada se zyada do children: left aur right. Binary yahin se aaya. Teen children is shape mein allowed nahi. Ek child allowed hai. Zero children bhi allowed hain. Jiske zero children hain, use leaf keh sakte ho. Is tree mein 4 leaf hai, aur 3 bhi leaf hai.
@@ -55,6 +71,22 @@ Socho building ka kamra. Room 2 ke right side pe koi darwaza nahi. Aap diwaar pe
 Is baat ko abhi chhota mat samajhna. Aage BST, heap, aur graph mein bhi "yahan koi node nahi" ka signal aayega. Kabhi null, kabhi `-1`, kabhi ek bahut bada number. Signal alag hoga. Matlab same family ka hai: abhi yahan koi asli cheez nahi. Is chapter mein signal null hai.
 
 ## 2. Depth-first walks
+
+:::company
+name: Amazon
+hi: Ek system jaise Amazon ka category tree ek branch ko poora padh kar phir doosri branch shuru kar sakta hai. Yeh depth-first walk hai, Amazon ka private number nahi.
+en: A system like Amazon's could finish one category branch before it starts the next branch. That is a depth-first walk, not a private Amazon number.
+:::
+
+:::steps
+title: Depth-first categories
+subtitle: Jaise Amazon pehle ek poori branch khatam kare
+nodes: Category | Left branch | Right branch
+captions: current | finish this | then the other
+pill: ok | order
+step: 1. Preorder | Pehle category, phir left, phir right
+step: 2. Inorder | Pehle left, phir category, phir right
+:::
 
 ### 2.1 Preorder
 
@@ -133,6 +165,22 @@ public class TreeWalks {
 Pehli line preorder hai. Doosri line inorder hai. Terminal pe `javac TreeWalks.java` ke baad `java TreeWalks` chalao. Class ka naam likho, `.java` run ke time mat likho. Agar doosri line pehle aa jaye, to `main` mein call ka order dekhna: pehle `pre`, phir `in`.
 
 ## 3. Level order
+
+:::company
+name: Amazon
+hi: Ek system jaise Amazon ka category tree ek level ke saare groups pehle dikha sakta hai, phir agla level. Yeh queue wala public idea hai, Amazon ka private number nahi.
+en: A system like Amazon's could show every category on one level before the next level. That uses a queue, and it is not a private Amazon number.
+:::
+
+:::steps
+title: One level at a time
+subtitle: Jaise Amazon ek level ke groups saath dikhaye
+nodes: Root | Near | Deeper
+captions: first | children | next level
+pill: ok | queue
+step: 1. Queue | Jo pehle line mein aaya, woh pehle nikalta hai
+step: 2. Left then right | 2 pehle, 3 uske baad, 4 aur baad mein
+:::
 
 ### 3.1 A queue
 

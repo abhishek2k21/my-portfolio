@@ -18,6 +18,22 @@ Backend job mein yahi table roz aata hai. User id se profile, item code se price
 
 ## 1. Key and value
 
+:::company
+name: Swiggy
+hi: Ek system jaise Swiggy restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai. Yeh Swiggy ka internal code nahi hai.
+en: A system like Swiggy's could look up a kitchen from a restaurant id. That is the same idea as a map. This is an analogy, not Swiggy's source.
+:::
+
+:::steps
+title: Id to kitchen
+subtitle: Jaise Swiggy ek restaurant id se kitchen dhundhe
+nodes: Id | Map | Kitchen
+captions: key | lookup | value
+pill: ok | one pair
+step: 1. Id key hai | Customer restaurant choose karta hai
+step: 2. Kitchen value hai | Ek id ek kitchen rakhti hai
+:::
+
 ### 1.1 Not a list
 
 List ek line hai. Jagah ka number hota hai: 0, phir 1, phir 2. Aap `get(0)` bolte ho to pehla item milta hai. Agar Riya ka number us line mein kahin hai aur aap index bhool gaye, to aapko har item dekhna padega. Set usse alag hai. Set mein same value do baar nahi rehti, lekin "Riya ka number kya hai" uska sawal nahi hota. Set sirf value rakhta hai.
@@ -45,6 +61,22 @@ Ek aur aadat: key ko map mein daalne ke baad mat badlo. String badalta nahi, woh
 `size()` keys ginta hai, `put` ki calls nahi. Teen baar `put` ho aur do keys hon, to size 2 hai. Yeh agle section ka phone book hai. Pehle methods ke naam haath mein hon: `put`, `get`, `size`.
 
 ## 2. HashMap habits
+
+:::company
+name: Swiggy
+hi: Ek system jaise Swiggy restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai. Yeh Swiggy ka internal code nahi hai.
+en: A system like Swiggy's could look up a kitchen from a restaurant id. That is the same idea as a map. This is an analogy, not Swiggy's source.
+:::
+
+:::steps
+title: Same id, new note
+subtitle: Jaise Swiggy usi restaurant id pe naya kitchen note kare
+nodes: Id | Put | Kitchen
+captions: key | overwrite | last
+pill: ok | replace
+step: 1. Pehli put note karti hai | Id ke saath purana kitchen
+step: 2. Doosri put badal deti hai | Size nahi badhta, value nayi hai
+:::
 
 ### 2.1 Same key overwrites
 
@@ -131,6 +163,22 @@ Pehli baar `java`: default 0, put 1. Phir `sql`: default 0, put 1. Phir `java` d
 > Yaad rakho: same key pe naya put purani value hata deta hai, aur HashMap ko seedha print mat karna, uska order pakka nahi hota.
 
 ## 3. Walking the map
+
+:::company
+name: Swiggy
+hi: Ek system jaise Swiggy restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai. Yeh Swiggy ka internal code nahi hai.
+en: A system like Swiggy's could look up a kitchen from a restaurant id. That is the same idea as a map. This is an analogy, not Swiggy's source.
+:::
+
+:::steps
+title: Walk every pair
+subtitle: Jaise Swiggy har id aur kitchen ek saath dekhe
+nodes: Entry | Id | Kitchen
+captions: entrySet | key | value
+pill: ok | walk
+step: 1. Entry pair hai | Id aur kitchen ek saath milte hain
+step: 2. Sorted alag choice hai | TreeMap tab jab key order chahiye
+:::
 
 ### 3.1 entrySet
 

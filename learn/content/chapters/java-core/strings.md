@@ -18,6 +18,22 @@ Backend mein naam, email, aur city har request pe `String` hain. `==` se email c
 
 ## 1. String is an object
 
+:::company
+name: Zomato
+hi: Ek system jaise Zomato ka dish name trim karke naya text bana sakta hai, purana naam chhedhe bina. Yeh Zomato ka private store nahi hai.
+en: A system like Zomato's could trim a dish name into new text and leave the old name as it was. This is not a private fact about Zomato.
+:::
+
+:::steps
+title: Dish name saaf karo
+subtitle: Jaise Zomato dish name ke kinare saaf kare
+nodes: Raw name | trim | Clean name
+captions: extra spaces | new object | letters only
+pill: ok | name clean
+step: 1. Purana object | Spaces wala naam wahi ka wahi rehta hai
+step: 2. Naya object | trim naya String return karta hai
+:::
+
 Jab type class ho, value seedha box mein nahi baithti. Box mein reference hota hai. Reference batata hai object kahan hai. Do variables ek hi object ko point kar sakte hain. Do variables same letters ke do alag objects ko bhi point kar sakte hain. Yeh farak aage `==` mein kaam aayega.
 
 ### 1.1 Immutability
@@ -69,6 +85,22 @@ Pehli line trimmed text hai, quotes ke bina. Doosri line method `length()` hai. 
 
 ## 2. Comparing text
 
+:::company
+name: Zomato
+hi: Ek system jaise Zomato ka do dish names ko letters se compare kar sakta hai, yeh dekhe bina ki dono ek hi object hain. Yeh Zomato ka private check nahi hai.
+en: A system like Zomato's could compare two dish names by their letters, not by whether both boxes point at one object. This is not a private fact about Zomato.
+:::
+
+:::steps
+title: Letters ya same object
+subtitle: Jaise Zomato do dish names ko equals se mile
+nodes: Dish one | Dish two | Letter match
+captions: new object | new object | equals
+pill: ok | same letters
+step: 1. == poochta hai | Dono boxes ek hi object pe hain ya nahi
+step: 2. equals poochta hai | Letters same hon to true milta hai
+:::
+
 Do naam same dikhte hain. Sawal yeh hai ki aap letters compare kar rahe ho, ya yeh ki dono variables ek hi object ko point kar rahe hain. Java mein yeh do alag operators aur methods hain.
 
 ### 2.1 equals
@@ -97,6 +129,22 @@ boolean sameLetters = a.equals(b);
 > Yaad rakho: text compare karna ho to `equals` use karo. `==` poochta hai ki reference same object pe hai ya nahi.
 
 ## 3. Building text
+
+:::company
+name: Zomato
+hi: Ek system jaise Zomato ka kitchen line dish ke tukde ek StringBuilder buffer mein jod sakta hai. Yeh Zomato ka private buffer nahi hai.
+en: A system like Zomato's could join pieces of a dish line in one StringBuilder buffer. This is not a private fact about Zomato.
+:::
+
+:::steps
+title: Dish line jodo
+subtitle: Jaise Zomato naam ke tukde ek buffer mein jode
+nodes: Start text | append | Full line
+captions: Ben | buffer grows | Bengaluru
+pill: ok | line built
+step: 1. Loop mein plus | Har jod naya String copy karta hai
+step: 2. Builder | append usi buffer mein letters rakhta hai
+:::
 
 Naam jodna, path jodna, aur log line jodna roz ka kaam hai. Chhoti jagah `+` theek hai. Loop mein wahi `+` naye objects ki line laga deta hai.
 

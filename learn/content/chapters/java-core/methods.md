@@ -18,6 +18,22 @@ Backend mein method hi service ka chhota hissa hota hai. `share` jaise naam se r
 
 ## 1. Why methods
 
+:::company
+name: PhonePe
+hi: Ek system jaise PhonePe ka bill split ek method mein rakh sakta hai, taaki wahi hisaab dobara chale. Yeh PhonePe ka private formula nahi hai.
+en: A system like PhonePe's could keep a bill split inside one method so the same math can run again. This is not a private fact about PhonePe.
+:::
+
+:::steps
+title: Bill ko method mein baanto
+subtitle: Jaise PhonePe bill ko method mein baante
+nodes: Total 900 | share() | Each plus tip
+captions: three people | returns 300 | add 20
+pill: ok | 320
+step: 1. share return | 900 teen logon mein 300 deta hai
+step: 2. addTip return | Naya number 320 hai, purana each nahi badalta
+:::
+
 Method class ke andar ek named block hai. Abhi yeh `static` hain, kyunki `main` bhi `static` hai aur agla chapter object banayega. `static` ka matlab yahan itna hai: object banaye bina call kar sakte ho. `share(900, 3)` likhna kaafi hai. `BillSplit.share(900, 3)` bhi chalta hai. Same class ke andar chhota naam theek hai.
 
 ### 1.1 A named piece of work
@@ -66,6 +82,22 @@ public class BillSplit {
 
 ## 2. Overloading
 
+:::company
+name: PhonePe
+hi: Ek system jaise PhonePe ka ek hi naam area ek side se ya lambai aur chaudai se chal sakta hai. Yeh PhonePe ka private API nahi hai.
+en: A system like PhonePe's could offer one name, area, that takes one side or takes length and width. This is not a private fact about PhonePe.
+:::
+
+:::steps
+title: Ek naam, do lists
+subtitle: Jaise PhonePe area ko do parameter lists de
+nodes: area(side) | Compiler | area(length, width)
+captions: one int | picks a body | two ints
+pill: ok | 16 and 20
+step: 1. Ek argument | Square wala method 16 return karta hai
+step: 2. Do arguments | Rectangle wala method 20 return karta hai
+:::
+
 Kabhi ek English naam do related kaamon pe baithta hai. Square ka area ek side se banta hai. Rectangle ka area lambai aur chaudai se. Dono ko `area` kehna padhta hai. Java yeh tab allow karti hai jab parameter list alag ho.
 
 ### 2.1 Same name different parameters
@@ -112,6 +144,22 @@ public class OverloadDemo {
 `16` square hai. `20` rectangle hai. Dono lines same naam se aati hain. Farq parentheses ke andar ka count hai.
 
 ## 3. Pass by value
+
+:::company
+name: PhonePe
+hi: Ek system jaise PhonePe ka method amount ki copy le sakta hai, bahar wala number khud na badle. Yeh PhonePe ka private wallet rule nahi hai.
+en: A system like PhonePe's could pass a copy of an amount into a method so the caller's number stays as it was. This is not a private fact about PhonePe.
+:::
+
+:::steps
+title: Copy jaati hai, box nahi
+subtitle: Jaise PhonePe amount ki copy method ko de
+nodes: Caller box 10 | Copy inside | Caller box 10
+captions: score | n becomes 11 | outside same
+pill: ok | outside unchanged
+step: 1. Copy jaati hai | Method ke andar number 11 ban sakta hai
+step: 2. Box bahar rehta hai | score 10 rehta hai jab tak return assign na ho
+:::
 
 Java argument pass karte waqt value ki copy deti hai. Method ko apna variable milta hai. Woh variable caller ke variable ka doosra naam nahi hai. Yahi rule `int` pe saaf dikhta hai. Object pe bhi wahi rule hai, bas value ek reference hoti hai. Woh doosra hissa prose mein hai.
 

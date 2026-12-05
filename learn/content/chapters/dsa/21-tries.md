@@ -18,6 +18,22 @@ Code lowercase letters maanta hai. Index `word.charAt(i) - 'a'` hai. `a` ka inde
 
 ## 1. A tree of letters
 
+:::company
+name: Flipkart
+hi: Ek system jaise Flipkart ka search box prefix se product suggest kar sakta hai. Yeh Flipkart ka private trie nahi hai.
+en: A system like Flipkart's could suggest products from a prefix. This is an analogy, not Flipkart's source code.
+:::
+
+:::steps
+title: Shared prefix
+subtitle: Jaise Flipkart search box same shuruaat share kare
+nodes: c | a | Split
+captions: shared | shared | t or r
+pill: ok | ready
+step: 1. Saath chalo | cat aur car dono c se a tak ek raasta hain
+step: 2. Alag ho jao | t ek product hai aur r doosra product hai
+:::
+
 ### 1.1 One child per letter
 
 `TrieNode` ke paas do cheezein hain. `TrieNode[] next = new TrieNode[26]` aur `boolean end`. Array ki har jagah shuru mein `null` hai. `null` ka matlab hai us letter ka bachcha abhi bana hi nahi. Jab pehli baar woh letter aata hai, code `new TrieNode()` karke us jagah rakh deta hai.
@@ -45,6 +61,22 @@ Beech ka false end mark baad mein kaam aata hai. Search poochega "kya yahan word
 Agar baad mein koi word `ca` bhi insert ho, to wahi `a` wala node true ho jaayega. `cat` aur `car` uske neeche bane rahenge. Ek node pe end true hona uske bachchon ko nahi mitaata. Word aur uske lamba words saath reh sakte hain. Is demo mein `ca` insert nahi hua, isliye `a.end` false hai. Yeh baat agle section ka output samjhati hai.
 
 ## 2. Search versus prefix
+
+:::company
+name: Flipkart
+hi: Ek system jaise Flipkart ka search box prefix se product suggest kar sakta hai. Yeh Flipkart ka private trie nahi hai.
+en: A system like Flipkart's could suggest products from a prefix. This is an analogy, not Flipkart's source code.
+:::
+
+:::steps
+title: Word or prefix
+subtitle: Jaise Flipkart poora naam aur prefix alag dekhe
+nodes: Path | End | Suggest
+captions: letters | mark | prefix
+pill: ok | ready
+step: 1. Poora word | cat pe end mark true hai, isliye search true hai
+step: 2. Sirf prefix | ca ka path hai par end false hai, starts phir bhi true hai
+:::
 
 ### 2.1 The word must end
 
@@ -126,6 +158,22 @@ false
 Insert do baar chalti hai, pehle `cat`, phir `car`. Search aur starts usi root pe chalte hain. Naya root banaoge to tree khali ho jaayega. Demo ek hi root rakhta hai aur usi mein dono words daalta hai.
 
 ## 3. Count under a prefix
+
+:::company
+name: Flipkart
+hi: Ek system jaise Flipkart ka search box prefix se product suggest kar sakta hai. Yeh Flipkart ka private trie nahi hai.
+en: A system like Flipkart's could suggest products from a prefix. This is an analogy, not Flipkart's source code.
+:::
+
+:::steps
+title: Suggestions under a prefix
+subtitle: Jaise Flipkart prefix ke neeche products gine
+nodes: ca | d | z
+captions: two | one | none
+pill: ok | ready
+step: 1. ca ke neeche | cat aur car milte hain, ginti 2 hai
+step: 2. Missing letter | z ka koi product nahi, ginti 0 hai
+:::
 
 ### 3.1 Walk to the prefix
 

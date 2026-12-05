@@ -20,6 +20,22 @@ Backend mein yahi idea index ka cousin hai. Chhota id left partition mein, bada 
 
 ## 1. The order rule
 
+:::company
+name: Zerodha
+hi: Ek system jaise Zerodha prices is tarah rakh sakta hai ki chhoti price left mein ho aur jo chhoti nahi woh right mein. Yeh public BST idea hai, Zerodha ka private number nahi.
+en: A system like Zerodha's could store prices so a smaller price sits to the left and a price that is not smaller sits to the right. This is a public BST idea, not a private Zerodha number.
+:::
+
+:::steps
+title: Price on the correct side
+subtitle: Jaise Zerodha chhoti price ko left rakhe
+nodes: Smaller | Price | Larger
+captions: left tree | this node | right tree
+pill: ok | rule
+step: 1. Compare | Nayi price current price se chhoti hai ya nahi
+step: 2. Place | Chhoti left jaati hai, jo chhoti nahi woh right
+:::
+
 ### 1.1 Smaller goes left
 
 Har node pe wahi rule hota hai, sirf root pe nahi. Jo key node ki value se chhota hai, woh left child ke tree mein jaayega. Jo left ke andar hai, uske apne children pe bhi yahi rule lagega. Matlab left ka poora hissa current value se chhota rehta hai. Yeh wada toot jaaye to search ka raasta jhoot bolne lagta hai.
@@ -59,6 +75,22 @@ Root pehle insert se banta hai aur baad ke insert use hataate nahi. Pehli file m
 Yeh rule heap ka rule nahi hai. Heap agle chapter mein aayega. Wahan parent children se chhota hota hai, lekin left aur right aapas mein sorted hone zaroori nahi hote. BST mein left ka poora hissa chhota hota hai aur right ka poora hissa usse bada, is code mein barabar right ki taraf. Dono trees ko ek naam se mat bulao.
 
 ## 2. Insert and search
+
+:::company
+name: Zerodha
+hi: Ek system jaise Zerodha ek price dhoondhte waqt poori list na ghum kar left ya right raasta chun sakta hai. Yeh public search idea hai, Zerodha ka private number nahi.
+en: A system like Zerodha's could search for a price by choosing the left path or the right path instead of scanning every stored price. That is a public search idea, not a private Zerodha number.
+:::
+
+:::steps
+title: Find one price
+subtitle: Jaise Zerodha ek price left ya right se dhoondhe
+nodes: Price | Left | Right
+captions: compare | smaller | not smaller
+pill: ok | search
+step: 1. Insert | Null mile to wahan naya price node banta hai
+step: 2. Search | Price mil jaaye to true, raasta khatam ho to false
+:::
 
 ### 2.1 Walk down
 
@@ -131,6 +163,22 @@ false
 Pehli line inorder hai. Doosri line search 8 hai. Teesri line search 3 hai. `true` aur `false` `boolean` ka print hai, String nahi. Inorder ko agle section mein kholenge. Yahan itna dekho ki insert ke baad tree mein wahi char keys hain, aur search unmein se ek ko haan kehti hai aur ek bahar wale ko na.
 
 ## 3. Inorder and minimum
+
+:::company
+name: Zerodha
+hi: Ek system jaise Zerodha inorder walk se prices ko chhote se bade order mein padh sakta hai. Sabse chhoti price leftmost node pe milti hai. Yeh Zerodha ka private number nahi.
+en: A system like Zerodha's could read stored prices from small to large with an inorder walk, and the smallest price would be the leftmost node. This is not a private Zerodha number.
+:::
+
+:::steps
+title: Sorted prices
+subtitle: Jaise Zerodha inorder se sorted prices dikhaye
+nodes: Leftmost | Inorder | Root
+captions: minimum | small to large | first insert
+pill: ok | sorted
+step: 1. Inorder | Pehle left, phir price, phir right
+step: 2. Minimum | Left chalte raho jab tak aur left na bache
+:::
 
 ### 3.1 Inorder is sorted
 
