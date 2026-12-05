@@ -139,11 +139,42 @@ SELECT id, pid, qty FROM child ORDER BY id;</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|pid|qty
 12|2|3</code></pre></figure>
 <p><code>name</code> is table mein <code>UNIQUE NOT NULL</code> hai. Wahi alternate key hai jo pehle section mein thi. <code>id</code> primary hai. <code>code</code> key nahi hai.</p>
-<figure class="code"><figcaption><span>CascadeLeft.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CascadeLeft {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// after parent 1 is deleted, only child 12 remains: id 12, pid 2, qty 3</span>
-        System.out.println(<span class="tok-s">&quot;12|2|3&quot;</span>);
+<figure class="code"><figcaption><span>CascadeLeft.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> CascadeLeft {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:CascadeLeft;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// ON DELETE CASCADE on H2. After parent 1 is deleted, child 12 remains.</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE parent (id INT PRIMARY KEY)&quot;</span>);
+            st.execute(<span class="tok-s">&quot;CREATE TABLE child (id INT PRIMARY KEY, pid INT, qty INT, FOREIGN KEY (pid) REFERENCES parent(id) ON DELETE CASCADE)&quot;</span>);
+            st.execute(<span class="tok-s">&quot;INSERT INTO parent VALUES (1), (2)&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO child (id, pid, qty) VALUES (?, ?, ?)&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">11</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">1</span>); ps.setInt(<span class="tok-n">3</span>, <span class="tok-n">1</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">12</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">2</span>); ps.setInt(<span class="tok-n">3</span>, <span class="tok-n">3</span>); ps.executeUpdate();
+            }
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;DELETE FROM parent WHERE id = ?&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>);
+                ps.executeUpdate();
+            }
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT id, pid, qty FROM child ORDER BY id&quot;</span>);
+                 ResultSet rs = ps.executeQuery()) {
+                <span class="tok-k">while</span> (rs.next()) System.out.println(rs.getInt(<span class="tok-n">1</span>) + <span class="tok-s">&quot;|&quot;</span> + rs.getInt(<span class="tok-n">2</span>) + <span class="tok-s">&quot;|&quot;</span> + rs.getInt(<span class="tok-n">3</span>));
+            }
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>12|2|3</code></pre></figure>
@@ -167,11 +198,43 @@ SELECT id, pid FROM child;</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|pid
 10|NULL</code></pre></figure>
-<figure class="code"><figcaption><span>SetNullPid.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SetNullPid {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// ON DELETE SET NULL clears pid and the child row stays</span>
-        System.out.println(<span class="tok-s">&quot;NULL&quot;</span>);
+<figure class="code"><figcaption><span>SetNullPid.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> SetNullPid {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:SetNullPid;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// ON DELETE SET NULL on H2 clears pid and the child row stays</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE parent (id INT PRIMARY KEY)&quot;</span>);
+            st.execute(<span class="tok-s">&quot;CREATE TABLE child (id INT PRIMARY KEY, pid INT, FOREIGN KEY (pid) REFERENCES parent(id) ON DELETE SET NULL)&quot;</span>);
+            st.execute(<span class="tok-s">&quot;INSERT INTO parent VALUES (1)&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO child (id, pid) VALUES (?, ?)&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">7</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">1</span>); ps.executeUpdate();
+            }
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;DELETE FROM parent WHERE id = ?&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>); ps.executeUpdate();
+            }
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT pid FROM child WHERE id = ?&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">7</span>);
+                <span class="tok-k">try</span> (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    System.out.println(cell(rs, <span class="tok-n">1</span>));
+                }
+            }
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NULL</code></pre></figure>
@@ -296,11 +359,42 @@ SELECT id, pid, qty FROM child ORDER BY id;</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|pid|qty
 12|2|3</code></pre></figure>
 <p><code>name</code> on this table is <code>UNIQUE NOT NULL</code>. That is the alternate key from the first section. <code>id</code> is the primary key. <code>code</code> is not a key.</p>
-<figure class="code"><figcaption><span>CascadeLeft.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CascadeLeft {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// after parent 1 is deleted, only child 12 remains: id 12, pid 2, qty 3</span>
-        System.out.println(<span class="tok-s">&quot;12|2|3&quot;</span>);
+<figure class="code"><figcaption><span>CascadeLeft.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> CascadeLeft {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:CascadeLeft;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// ON DELETE CASCADE on H2. After parent 1 is deleted, child 12 remains.</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE parent (id INT PRIMARY KEY)&quot;</span>);
+            st.execute(<span class="tok-s">&quot;CREATE TABLE child (id INT PRIMARY KEY, pid INT, qty INT, FOREIGN KEY (pid) REFERENCES parent(id) ON DELETE CASCADE)&quot;</span>);
+            st.execute(<span class="tok-s">&quot;INSERT INTO parent VALUES (1), (2)&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO child (id, pid, qty) VALUES (?, ?, ?)&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">11</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">1</span>); ps.setInt(<span class="tok-n">3</span>, <span class="tok-n">1</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">12</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">2</span>); ps.setInt(<span class="tok-n">3</span>, <span class="tok-n">3</span>); ps.executeUpdate();
+            }
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;DELETE FROM parent WHERE id = ?&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>);
+                ps.executeUpdate();
+            }
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT id, pid, qty FROM child ORDER BY id&quot;</span>);
+                 ResultSet rs = ps.executeQuery()) {
+                <span class="tok-k">while</span> (rs.next()) System.out.println(rs.getInt(<span class="tok-n">1</span>) + <span class="tok-s">&quot;|&quot;</span> + rs.getInt(<span class="tok-n">2</span>) + <span class="tok-s">&quot;|&quot;</span> + rs.getInt(<span class="tok-n">3</span>));
+            }
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>12|2|3</code></pre></figure>
@@ -324,11 +418,43 @@ SELECT id, pid FROM child;</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|pid
 10|NULL</code></pre></figure>
-<figure class="code"><figcaption><span>SetNullPid.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SetNullPid {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// ON DELETE SET NULL clears pid and the child row stays</span>
-        System.out.println(<span class="tok-s">&quot;NULL&quot;</span>);
+<figure class="code"><figcaption><span>SetNullPid.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> SetNullPid {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:SetNullPid;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// ON DELETE SET NULL on H2 clears pid and the child row stays</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE parent (id INT PRIMARY KEY)&quot;</span>);
+            st.execute(<span class="tok-s">&quot;CREATE TABLE child (id INT PRIMARY KEY, pid INT, FOREIGN KEY (pid) REFERENCES parent(id) ON DELETE SET NULL)&quot;</span>);
+            st.execute(<span class="tok-s">&quot;INSERT INTO parent VALUES (1)&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO child (id, pid) VALUES (?, ?)&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">7</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">1</span>); ps.executeUpdate();
+            }
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;DELETE FROM parent WHERE id = ?&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>); ps.executeUpdate();
+            }
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT pid FROM child WHERE id = ?&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">7</span>);
+                <span class="tok-k">try</span> (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    System.out.println(cell(rs, <span class="tok-n">1</span>));
+                }
+            }
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NULL</code></pre></figure>

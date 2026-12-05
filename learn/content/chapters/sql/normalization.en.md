@@ -84,13 +84,40 @@ Insert anomaly: Kabir gets no row until some student joins Java. The primary key
 Delete anomaly: Asha's Java row is the only row that knows Kabir. Delete that signup and Kabir's phone disappears with it. You removed an enrollment, not the instructor's number. All three anomalies come out of this one table.
 
 ```java PhoneCopies.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class PhoneCopies {
-    public static void main(String[] args) {
-        // Meera's lesson phone is stored on two reg rows before the split
-        int copies = 2;
-        System.out.println("phone");
-        System.out.println(copies);
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:PhoneCopies;DB_CLOSE_DELAY=-1", "sa", "");
     }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // Meera's lesson phone is stored on two rows before the split
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE reg (id INT PRIMARY KEY, phone VARCHAR(20))");
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO reg (id, phone) VALUES (?, ?)")) {
+                ps.setInt(1, 1); ps.setString(2, "999"); ps.executeUpdate();
+                ps.setInt(1, 2); ps.setString(2, "999"); ps.executeUpdate();
+            }
+            try (PreparedStatement ps = c.prepareStatement("SELECT COUNT(*) FROM reg WHERE phone = ?")) {
+                ps.setString(1, "999");
+                try (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    System.out.println("phone");
+                    System.out.println(rs.getInt(1));
+                }
+            }
+        }
+    }
+
 }
 ```
 
@@ -323,13 +350,39 @@ A view is a saved `SELECT`. When you read it, the engine runs the join. The phon
 After the split, Meera's phone lives on one instructor row. The Java below prints the count 1. The count in the first section was 2, from the two `reg` rows.
 
 ```java PhoneOnce.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class PhoneOnce {
-    public static void main(String[] args) {
-        // after the split, Meera's lesson phone lives on one instructor row
-        int copies = 1;
-        System.out.println("phone");
-        System.out.println(copies);
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:PhoneOnce;DB_CLOSE_DELAY=-1", "sa", "");
     }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // after the split, the phone lives on one instructor row
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE instructor (id INT PRIMARY KEY, phone VARCHAR(20))");
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO instructor (id, phone) VALUES (?, ?)")) {
+                ps.setInt(1, 1); ps.setString(2, "999"); ps.executeUpdate();
+            }
+            try (PreparedStatement ps = c.prepareStatement("SELECT COUNT(*) FROM instructor WHERE phone = ?")) {
+                ps.setString(1, "999");
+                try (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    System.out.println("phone");
+                    System.out.println(rs.getInt(1));
+                }
+            }
+        }
+    }
+
 }
 ```
 

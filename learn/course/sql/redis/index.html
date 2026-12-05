@@ -116,8 +116,9 @@ TTL missing-key -&gt; -2
 HSET user:1 city Delhi
 HGET user:1 city -&gt; Delhi</code></pre></figure>
 <p><code>TypesTtl</code> string <code>dosa</code>, do increments ke baad <code>2</code>, hash city <code>Delhi</code>, missing TTL <code>-2</code>, aur ek policy naam <code>allkeys-lru</code> print karta hai. Yeh Redis server nahi hai. Aath eviction policies agle section mein hain. Program unmein se ek naam print karta hai, poori list nahi. Is environment mein build ke liye Redis server zaroori nahi. Shell yahan execute nahi hui. Build Java ka output check karta hai.</p>
-<figure class="code"><figcaption><span>TypesTtl.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> TypesTtl {
+<figure class="code"><figcaption><span>TypesTtl.java</span><span class="code__lang">Java</span><span class="code__concept">Concept model</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> TypesTtl {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// concept-model</span>
         <span class="tok-c">// Model of a string, a counter, a hash, a missing-key TTL, and one eviction policy. This is not a Redis server.</span>
         String menu = <span class="tok-s">&quot;dosa&quot;</span>;
         <span class="tok-k">int</span> views = <span class="tok-n">0</span>;
@@ -176,8 +177,9 @@ evict|allkeys-lru</code></pre></figure>
 <p>Yeh picture cache-aside hai. App pehle cache check karti hai. Miss par database padhti hai, phir cache mein likhti hai. Hit par database ko nahi chhedti.</p>
 <p><code>CacheAside</code> yahi model hai, Redis server nahi. Pehli read par cache null hai, isliye <code>miss</code> print hota hai. Fake database mein Delhi hai, isliye <code>Delhi</code> print hota hai. Phir cache mein store hota hai: <code>set</code>, phir stored value <code>Delhi</code>. Doosri read hit hai, kyunki cache ab null nahi. <code>hit</code> aur phir <code>Delhi</code>. Yeh do network calls nahi hain. Ek program do reads model karta hai.</p>
 <p>Stampede ka matlab hai kai misses ek saath usi key ko rebuild karein. Model mein teen waiters hain. Lock pehle waiter par lagta hai, <code>rebuilds</code> 1 hota hai, baaki do lock dekh kar rebuild nahi karte. Print <code>stampede</code> phir <code>1</code> hai. Bina lock ke wahi loop teen baar badhta aur 3 print karta. Hum 1 isliye print karte hain kyunki lock held hai.</p>
-<figure class="code"><figcaption><span>CacheAside.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CacheAside {
+<figure class="code"><figcaption><span>CacheAside.java</span><span class="code__lang">Java</span><span class="code__concept">Concept model</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CacheAside {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// concept-model</span>
         <span class="tok-c">// Model of cache-aside with plain flags and ints, not a Redis server. First read misses, loads Delhi from the fake database, and stores it. Second read hits. A lock lets only one of three waiters rebuild.</span>
         String cache = <span class="tok-l">null</span>;
         String database = <span class="tok-s">&quot;Delhi&quot;</span>;
@@ -303,8 +305,9 @@ TTL missing-key -&gt; -2
 HSET user:1 city Delhi
 HGET user:1 city -&gt; Delhi</code></pre></figure>
 <p><code>TypesTtl</code> prints the string <code>dosa</code>, <code>2</code> after two increments, the hash city <code>Delhi</code>, the missing TTL <code>-2</code>, and one policy name, <code>allkeys-lru</code>. This is not a Redis server. The eight eviction policies are in the next section. The program prints one name from that list, not the whole list. This environment has no Redis server requirement for the build. The shell was not executed here. The build checks the Java output.</p>
-<figure class="code"><figcaption><span>TypesTtl.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> TypesTtl {
+<figure class="code"><figcaption><span>TypesTtl.java</span><span class="code__lang">Java</span><span class="code__concept">Concept model</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> TypesTtl {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// concept-model</span>
         <span class="tok-c">// Model of a string, a counter, a hash, a missing-key TTL, and one eviction policy. This is not a Redis server.</span>
         String menu = <span class="tok-s">&quot;dosa&quot;</span>;
         <span class="tok-k">int</span> views = <span class="tok-n">0</span>;
@@ -363,8 +366,9 @@ evict|allkeys-lru</code></pre></figure>
 <p>The picture is cache-aside. The app checks the cache first. On a miss it reads the database, then writes the cache. On a hit it does not touch the database.</p>
 <p><code>CacheAside</code> is that model, not a Redis server. On the first read the cache is null, so it prints <code>miss</code>. The fake database holds Delhi, so it prints <code>Delhi</code>. It then stores the value: <code>set</code>, then the stored value <code>Delhi</code>. The second read is a hit, because the cache is no longer null. It prints <code>hit</code> and then <code>Delhi</code>. These are not two network calls. One program models two reads.</p>
 <p>A stampede means many misses rebuild the same key at once. The model has three waiters. The lock is taken by the first waiter, <code>rebuilds</code> becomes 1, and the other two see the lock and do not rebuild. The print is <code>stampede</code> then <code>1</code>. Without the lock the same loop would increment three times and print 3. We print 1 because the lock is held.</p>
-<figure class="code"><figcaption><span>CacheAside.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CacheAside {
+<figure class="code"><figcaption><span>CacheAside.java</span><span class="code__lang">Java</span><span class="code__concept">Concept model</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CacheAside {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// concept-model</span>
         <span class="tok-c">// Model of cache-aside with plain flags and ints, not a Redis server. First read misses, loads Delhi from the fake database, and stores it. Second read hits. A lock lets only one of three waiters rebuild.</span>
         String cache = <span class="tok-l">null</span>;
         String database = <span class="tok-s">&quot;Delhi&quot;</span>;

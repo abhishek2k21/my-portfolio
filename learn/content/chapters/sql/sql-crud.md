@@ -102,14 +102,46 @@ id|name
 Kai rows ek statement mein bhi ja sakti hain: `VALUES (1, 'Dosa', 80), (2, 'Idli', 40)`. Ek statement ek round trip hai. JDBC chapter batch dikhayega, jo kai statements ko ek saath bhejta hai. Yahan SQL hi kaafi hai.
 
 ```java MenuInsert.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class MenuInsert {
-    public static void main(String[] args) {
-        // Java picture of the three inserted rows, including the NULL city
-        System.out.println("id|name|price|city");
-        System.out.println("1|Dosa|80|Delhi");
-        System.out.println("2|Idli|40|NULL");
-        System.out.println("3|Chai|20|Pune");
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:MenuInsert;DB_CLOSE_DELAY=-1", "sa", "");
     }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // real insert on H2, including a NULL city
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE dish (id INT PRIMARY KEY, name VARCHAR(40), price INT, city VARCHAR(40))");
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO dish (id, name, price, city) VALUES (?, ?, ?, ?)")) {
+                Object[][] rows = {{1, "Dosa", 80, "Delhi"}, {2, "Idli", 40, null}, {3, "Chai", 20, "Pune"}};
+                for (Object[] row : rows) {
+                    ps.setInt(1, (int) row[0]);
+                    ps.setString(2, (String) row[1]);
+                    ps.setInt(3, (int) row[2]);
+                    if (row[3] == null) ps.setNull(4, java.sql.Types.VARCHAR);
+                    else ps.setString(4, (String) row[3]);
+                    ps.executeUpdate();
+                }
+            }
+            System.out.println("id|name|price|city");
+            try (PreparedStatement ps = c.prepareStatement("SELECT id, name, price, city FROM dish ORDER BY id");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    System.out.println(rs.getInt(1) + "|" + rs.getString(2) + "|" + rs.getInt(3) + "|" + cell(rs, 4));
+                }
+            }
+        }
+    }
+
 }
 ```
 
@@ -368,15 +400,48 @@ name
 ```
 
 ```java DeleteOne.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class DeleteOne {
-    public static void main(String[] args) {
-        // after DELETE WHERE id = 3, Dosa and Idli remain
-        System.out.println("id|name");
-        System.out.println("1|Dosa");
-        System.out.println("2|Idli");
-        System.out.println("left");
-        System.out.println(2);
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:DeleteOne;DB_CLOSE_DELAY=-1", "sa", "");
     }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // delete id 3 on H2, then read who remains
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE dish (id INT PRIMARY KEY, name VARCHAR(40))");
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO dish (id, name) VALUES (?, ?)")) {
+                ps.setInt(1, 1); ps.setString(2, "Dosa"); ps.executeUpdate();
+                ps.setInt(1, 2); ps.setString(2, "Idli"); ps.executeUpdate();
+                ps.setInt(1, 3); ps.setString(2, "Chai"); ps.executeUpdate();
+            }
+            try (PreparedStatement ps = c.prepareStatement("DELETE FROM dish WHERE id = ?")) {
+                ps.setInt(1, 3);
+                ps.executeUpdate();
+            }
+            System.out.println("id|name");
+            int left = 0;
+            try (PreparedStatement ps = c.prepareStatement("SELECT id, name FROM dish ORDER BY id");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    System.out.println(rs.getInt(1) + "|" + rs.getString(2));
+                    left++;
+                }
+            }
+            System.out.println("left");
+            System.out.println(left);
+        }
+    }
+
 }
 ```
 

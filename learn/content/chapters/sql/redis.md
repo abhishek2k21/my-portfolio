@@ -136,6 +136,7 @@ HGET user:1 city -> Delhi
 ```java TypesTtl.java run
 public class TypesTtl {
     public static void main(String[] args) {
+        // concept-model
         // Model of a string, a counter, a hash, a missing-key TTL, and one eviction policy. This is not a Redis server.
         String menu = "dosa";
         int views = 0;
@@ -308,6 +309,7 @@ Stampede ka matlab hai kai misses ek saath usi key ko rebuild karein. Model mein
 ```java CacheAside.java run
 public class CacheAside {
     public static void main(String[] args) {
+        // concept-model
         // Model of cache-aside with plain flags and ints, not a Redis server. First read misses, loads Delhi from the fake database, and stores it. Second read hits. A lock lets only one of three waiters rebuild.
         String cache = null;
         String database = "Delhi";

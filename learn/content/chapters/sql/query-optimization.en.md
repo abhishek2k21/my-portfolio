@@ -181,17 +181,54 @@ A correlated subquery is one SQL statement, but the inner `SELECT` is tied to th
 The app N+1 is a different problem. There the client sends three extra statements. Here the client sends one statement, even when the inside is correlated. The rewrite is the join: one plan, one trip, the same rows. The JDBC chapter shows that Java loop on its own. Here the SQL matches both shapes on the same output.
 
 ```java RoundTrips.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class RoundTrips {
-    public static void main(String[] args) {
-        // 3 parents: one list query plus one query each is 4. One join is 1.
-        int parents = 3;
-        int nplus1 = 1 + parents;
-        int join = 1;
-        System.out.println("nplus1");
-        System.out.println(nplus1);
-        System.out.println("join");
-        System.out.println(join);
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:RoundTrips;DB_CLOSE_DELAY=-1", "sa", "");
     }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // 3 parents: one list query plus one query each is 4. One join is 1.
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE usr (id INT PRIMARY KEY, name VARCHAR(20))");
+            st.execute("CREATE TABLE ord (id INT PRIMARY KEY, uid INT, amt INT)");
+            st.execute("INSERT INTO usr VALUES (1,'Asha'),(2,'Rahul'),(3,'Neha')");
+            st.execute("INSERT INTO ord VALUES (10,1,50),(11,2,20),(12,1,30)");
+            int trips = 0;
+            try (PreparedStatement list = c.prepareStatement("SELECT id FROM usr ORDER BY id");
+                 ResultSet ids = list.executeQuery()) {
+                trips++;
+                try (PreparedStatement one = c.prepareStatement("SELECT COUNT(*) FROM ord WHERE uid = ?")) {
+                    while (ids.next()) {
+                        one.setInt(1, ids.getInt(1));
+                        try (ResultSet rs = one.executeQuery()) { rs.next(); }
+                        trips++;
+                    }
+                }
+            }
+            int joins = 0;
+            try (PreparedStatement join = c.prepareStatement(
+                    "SELECT u.name, o.id FROM usr u JOIN ord o ON u.id = o.uid");
+                 ResultSet rs = join.executeQuery()) {
+                while (rs.next()) { /* walk the one result */ }
+                joins++;
+            }
+            System.out.println("nplus1");
+            System.out.println(trips);
+            System.out.println("join");
+            System.out.println(joins);
+        }
+    }
+
 }
 ```
 
@@ -410,18 +447,37 @@ id|name
 ```
 
 ```java KeysetPage.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class KeysetPage {
-    public static void main(String[] args) {
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:KeysetPage;DB_CLOSE_DELAY=-1", "sa", "");
+    }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
         // keyset page: id greater than 2, limit 2, in id order
-        int[] ids = {1, 2, 3, 4};
-        int shown = 0;
-        for (int id : ids) {
-            if (id > 2 && shown < 2) {
-                System.out.println(id);
-                shown = shown + 1;
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE item (id INT PRIMARY KEY)");
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO item (id) VALUES (?)")) {
+                for (int id : new int[]{1, 2, 3, 4}) { ps.setInt(1, id); ps.executeUpdate(); }
+            }
+            try (PreparedStatement ps = c.prepareStatement("SELECT id FROM item WHERE id > ? ORDER BY id LIMIT 2")) {
+                ps.setInt(1, 2);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) System.out.println(rs.getInt(1));
+                }
             }
         }
     }
+
 }
 ```
 

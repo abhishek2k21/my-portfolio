@@ -116,17 +116,46 @@ SELECT SUM(amount)/COUNT(amount) AS int_div, AVG(amount) AS avg_raw, (SUM(amount
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>int_div|avg_raw|real_div
 66|66.6666666667|66.6666666667</code></pre></figure>
-<p>Neeche ka Java program wahi teen numbers print karta hai: 4 rows, 3 known amounts, total 200. Yeh database engine nahi hai. Yeh <code>println</code> hai, taaki ginnti aankhon ke saamne rahe.</p>
-<figure class="code"><figcaption><span>PayTotals.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PayTotals {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// four payment rows, one NULL amount: COUNT(amount) is 3 and SUM is 200</span>
-        System.out.println(<span class="tok-s">&quot;rows&quot;</span>);
-        System.out.println(<span class="tok-n">4</span>);
-        System.out.println(<span class="tok-s">&quot;with_amount&quot;</span>);
-        System.out.println(<span class="tok-n">3</span>);
-        System.out.println(<span class="tok-s">&quot;total&quot;</span>);
-        System.out.println(<span class="tok-n">200</span>);
+<p>Neeche ka Java program H2 se wahi teen numbers padhta hai: 4 rows, 3 known amounts, total 200. <code>COUNT(amount)</code> NULL ko chhodta hai.</p>
+<figure class="code"><figcaption><span>PayTotals.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PayTotals {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:PayTotals;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// four payment rows, one NULL amount</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE pay (id INT PRIMARY KEY, amount INT)&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO pay (id, amount) VALUES (?, ?)&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">100</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">2</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">40</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">3</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">60</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">4</span>); ps.setNull(<span class="tok-n">2</span>, java.sql.Types.INTEGER); ps.executeUpdate();
+            }
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(
+                    <span class="tok-s">&quot;SELECT COUNT(*), COUNT(amount), COALESCE(SUM(amount), 0) FROM pay&quot;</span>);
+                 ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                System.out.println(<span class="tok-s">&quot;rows&quot;</span>);
+                System.out.println(rs.getInt(<span class="tok-n">1</span>));
+                System.out.println(<span class="tok-s">&quot;with_amount&quot;</span>);
+                System.out.println(rs.getInt(<span class="tok-n">2</span>));
+                System.out.println(<span class="tok-s">&quot;total&quot;</span>);
+                System.out.println(rs.getInt(<span class="tok-n">3</span>));
+            }
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>rows
@@ -185,20 +214,49 @@ city|n|total
 Delhi|2|100
 Pune|2|100</code></pre></figure>
 <p>Pehla result set section 2 ke buckets hai. Doosra result set <code>WHERE</code> ke baad hai: Delhi 1, Pune 1. Teesra result set <code>HAVING</code> ke baad hai: dono cities, kyunki dono ka total 100 hai.</p>
-<p>Java program wahi <code>WHERE</code> kahani print karta hai. Delhi ki paid ginnti 1 hai, kyunki 100 rehta hai aur NULL hatt jaata hai. Yeh database engine nahi hai.</p>
-<figure class="code"><figcaption><span>DelhiPaid.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> DelhiPaid {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// WHERE amount &gt;= 50 drops unknown, so the Delhi paid count is 1</span>
-        String[] city = {<span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>};
-        Integer[] amount = {<span class="tok-n">100</span>, <span class="tok-l">null</span>, <span class="tok-n">40</span>, <span class="tok-n">60</span>};
-        <span class="tok-k">int</span> paid = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; city.length; i++) {
-            <span class="tok-k">if</span> (!<span class="tok-s">&quot;Delhi&quot;</span>.equals(city[i])) <span class="tok-k">continue</span>;
-            <span class="tok-k">if</span> (amount[i] != <span class="tok-l">null</span> &amp;&amp; amount[i] &gt;= <span class="tok-n">50</span>) paid++;
-        }
-        System.out.println(<span class="tok-s">&quot;delhi_paid&quot;</span>);
-        System.out.println(paid);
+<p>Java program wahi <code>WHERE</code> H2 pe chalata hai. Delhi ki paid ginnti 1 hai, kyunki 100 rehta hai aur NULL hatt jaata hai.</p>
+<figure class="code"><figcaption><span>DelhiPaid.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> DelhiPaid {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:DelhiPaid;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// WHERE amount &gt;= 50 drops unknown, so the Delhi paid count is 1</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE pay (id INT PRIMARY KEY, city VARCHAR(20), amount INT)&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO pay (id, city, amount) VALUES (?, ?, ?)&quot;</span>)) {
+                Object[][] rows = {{<span class="tok-n">1</span>, <span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-n">100</span>}, {<span class="tok-n">2</span>, <span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-l">null</span>}, {<span class="tok-n">3</span>, <span class="tok-s">&quot;Pune&quot;</span>, <span class="tok-n">40</span>}, {<span class="tok-n">4</span>, <span class="tok-s">&quot;Pune&quot;</span>, <span class="tok-n">60</span>}};
+                <span class="tok-k">for</span> (Object[] row : rows) {
+                    ps.setInt(<span class="tok-n">1</span>, (<span class="tok-k">int</span>) row[<span class="tok-n">0</span>]);
+                    ps.setString(<span class="tok-n">2</span>, (String) row[<span class="tok-n">1</span>]);
+                    <span class="tok-k">if</span> (row[<span class="tok-n">2</span>] == <span class="tok-l">null</span>) ps.setNull(<span class="tok-n">3</span>, java.sql.Types.INTEGER);
+                    <span class="tok-k">else</span> ps.setInt(<span class="tok-n">3</span>, (<span class="tok-k">int</span>) row[<span class="tok-n">2</span>]);
+                    ps.executeUpdate();
+                }
+            }
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(
+                    <span class="tok-s">&quot;SELECT COUNT(*) FROM pay WHERE city = ? AND amount &gt;= ?&quot;</span>)) {
+                ps.setString(<span class="tok-n">1</span>, <span class="tok-s">&quot;Delhi&quot;</span>);
+                ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">50</span>);
+                <span class="tok-k">try</span> (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    System.out.println(<span class="tok-s">&quot;delhi_paid&quot;</span>);
+                    System.out.println(rs.getInt(<span class="tok-n">1</span>));
+                }
+            }
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>delhi_paid
@@ -305,17 +363,46 @@ SELECT SUM(amount)/COUNT(amount) AS int_div, AVG(amount) AS avg_raw, (SUM(amount
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>int_div|avg_raw|real_div
 66|66.6666666667|66.6666666667</code></pre></figure>
-<p>The Java program below prints those three numbers: 4 rows, 3 known amounts, and a total of 200. It is not a database engine. It is <code>println</code>, so the counts stay in front of you.</p>
-<figure class="code"><figcaption><span>PayTotals.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PayTotals {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// four payment rows, one NULL amount: COUNT(amount) is 3 and SUM is 200</span>
-        System.out.println(<span class="tok-s">&quot;rows&quot;</span>);
-        System.out.println(<span class="tok-n">4</span>);
-        System.out.println(<span class="tok-s">&quot;with_amount&quot;</span>);
-        System.out.println(<span class="tok-n">3</span>);
-        System.out.println(<span class="tok-s">&quot;total&quot;</span>);
-        System.out.println(<span class="tok-n">200</span>);
+<p>The Java program below reads those three numbers from H2: 4 rows, 3 known amounts, and a total of 200. <code>COUNT(amount)</code> skips NULL.</p>
+<figure class="code"><figcaption><span>PayTotals.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PayTotals {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:PayTotals;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// four payment rows, one NULL amount</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE pay (id INT PRIMARY KEY, amount INT)&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO pay (id, amount) VALUES (?, ?)&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">100</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">2</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">40</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">3</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">60</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">4</span>); ps.setNull(<span class="tok-n">2</span>, java.sql.Types.INTEGER); ps.executeUpdate();
+            }
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(
+                    <span class="tok-s">&quot;SELECT COUNT(*), COUNT(amount), COALESCE(SUM(amount), 0) FROM pay&quot;</span>);
+                 ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                System.out.println(<span class="tok-s">&quot;rows&quot;</span>);
+                System.out.println(rs.getInt(<span class="tok-n">1</span>));
+                System.out.println(<span class="tok-s">&quot;with_amount&quot;</span>);
+                System.out.println(rs.getInt(<span class="tok-n">2</span>));
+                System.out.println(<span class="tok-s">&quot;total&quot;</span>);
+                System.out.println(rs.getInt(<span class="tok-n">3</span>));
+            }
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>rows
@@ -374,20 +461,49 @@ city|n|total
 Delhi|2|100
 Pune|2|100</code></pre></figure>
 <p>The first result set is the buckets from section 2. The second result set is after <code>WHERE</code>: Delhi 1, Pune 1. The third result set is after <code>HAVING</code>: both cities, because both totals are 100.</p>
-<p>The Java program prints that <code>WHERE</code> story. Delhi's paid count is 1, because 100 stays and NULL is removed. It is not a database engine.</p>
-<figure class="code"><figcaption><span>DelhiPaid.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> DelhiPaid {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// WHERE amount &gt;= 50 drops unknown, so the Delhi paid count is 1</span>
-        String[] city = {<span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>};
-        Integer[] amount = {<span class="tok-n">100</span>, <span class="tok-l">null</span>, <span class="tok-n">40</span>, <span class="tok-n">60</span>};
-        <span class="tok-k">int</span> paid = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; city.length; i++) {
-            <span class="tok-k">if</span> (!<span class="tok-s">&quot;Delhi&quot;</span>.equals(city[i])) <span class="tok-k">continue</span>;
-            <span class="tok-k">if</span> (amount[i] != <span class="tok-l">null</span> &amp;&amp; amount[i] &gt;= <span class="tok-n">50</span>) paid++;
-        }
-        System.out.println(<span class="tok-s">&quot;delhi_paid&quot;</span>);
-        System.out.println(paid);
+<p>The Java program runs that <code>WHERE</code> on H2. Delhi's paid count is 1, because 100 stays and NULL is removed.</p>
+<figure class="code"><figcaption><span>DelhiPaid.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> DelhiPaid {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:DelhiPaid;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// WHERE amount &gt;= 50 drops unknown, so the Delhi paid count is 1</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE pay (id INT PRIMARY KEY, city VARCHAR(20), amount INT)&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO pay (id, city, amount) VALUES (?, ?, ?)&quot;</span>)) {
+                Object[][] rows = {{<span class="tok-n">1</span>, <span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-n">100</span>}, {<span class="tok-n">2</span>, <span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-l">null</span>}, {<span class="tok-n">3</span>, <span class="tok-s">&quot;Pune&quot;</span>, <span class="tok-n">40</span>}, {<span class="tok-n">4</span>, <span class="tok-s">&quot;Pune&quot;</span>, <span class="tok-n">60</span>}};
+                <span class="tok-k">for</span> (Object[] row : rows) {
+                    ps.setInt(<span class="tok-n">1</span>, (<span class="tok-k">int</span>) row[<span class="tok-n">0</span>]);
+                    ps.setString(<span class="tok-n">2</span>, (String) row[<span class="tok-n">1</span>]);
+                    <span class="tok-k">if</span> (row[<span class="tok-n">2</span>] == <span class="tok-l">null</span>) ps.setNull(<span class="tok-n">3</span>, java.sql.Types.INTEGER);
+                    <span class="tok-k">else</span> ps.setInt(<span class="tok-n">3</span>, (<span class="tok-k">int</span>) row[<span class="tok-n">2</span>]);
+                    ps.executeUpdate();
+                }
+            }
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(
+                    <span class="tok-s">&quot;SELECT COUNT(*) FROM pay WHERE city = ? AND amount &gt;= ?&quot;</span>)) {
+                ps.setString(<span class="tok-n">1</span>, <span class="tok-s">&quot;Delhi&quot;</span>);
+                ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">50</span>);
+                <span class="tok-k">try</span> (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    System.out.println(<span class="tok-s">&quot;delhi_paid&quot;</span>);
+                    System.out.println(rs.getInt(<span class="tok-n">1</span>));
+                }
+            }
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>delhi_paid

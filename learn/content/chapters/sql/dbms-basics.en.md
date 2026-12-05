@@ -84,17 +84,37 @@ code|name|seats
 A domain is the allowed values of one column. The domain of `seats` is integers, and NULL is also allowed until you forbid it. `512` is a value. NULL is the absence of a value: the seats are not known. A later section stays on that point.
 
 ```java TrainRows.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class TrainRows {
-    public static void main(String[] args) {
-        // same two rows as the SQL result, printed by a tiny Java model
-        String[] code = {"12301", "12951"};
-        String[] name = {"Howrah Rajdhani", "Mumbai Rajdhani"};
-        String[] seats = {"512", "NULL"};
-        System.out.println("code|name|seats");
-        for (int i = 0; i < code.length; i++) {
-            System.out.println(code[i] + "|" + name[i] + "|" + seats[i]);
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:TrainRows;DB_CLOSE_DELAY=-1", "sa", "");
+    }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // same two rows as the SQL result, read back from H2
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE train (code VARCHAR(10) PRIMARY KEY, name VARCHAR(40), seats INT)");
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO train (code, name, seats) VALUES (?, ?, ?)")) {
+                ps.setString(1, "12301"); ps.setString(2, "Howrah Rajdhani"); ps.setInt(3, 512); ps.executeUpdate();
+                ps.setString(1, "12951"); ps.setString(2, "Mumbai Rajdhani"); ps.setNull(3, java.sql.Types.INTEGER); ps.executeUpdate();
+            }
+            System.out.println("code|name|seats");
+            try (PreparedStatement ps = c.prepareStatement("SELECT code, name, seats FROM train ORDER BY code");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) System.out.println(rs.getString(1) + "|" + rs.getString(2) + "|" + cell(rs, 3));
+            }
         }
     }
+
 }
 ```
 
@@ -106,7 +126,7 @@ code|name|seats
 12951|Mumbai Rajdhani|NULL
 ```
 
-The Java model only prints the two lines the SQL returned. It is not a DBMS. The later JDBC chapter shows a real connection. The point here is that a row is one record: code, name, and seats together.
+The Java program reads those two rows from H2. The later JDBC chapter opens the connection further. The point here is that a row is one record: code, name, and seats together.
 
 ## 2. Tables, rows, and columns
 
@@ -309,15 +329,38 @@ id|len
 The first result is the unknown city. The second result is empty text, length 0. `IS NULL` does not pick the second row. `city = ''` does not pick the first row. In aggregation, `COUNT(city)` skips NULL and `COUNT(*)` counts rows. That dry run belongs to the aggregation chapter. Take only this from here: do not replace NULL with a number or with empty text unless the business says that unknown means zero.
 
 ```java NullCell.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class NullCell {
-    public static void main(String[] args) {
-        // Java null == null is true. SQL NULL = NULL is unknown. Do not copy Java here.
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:NullCell;DB_CLOSE_DELAY=-1", "sa", "");
+    }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // Java null is not SQL NULL. Ask H2 whether NULL = NULL keeps a row.
         Integer seats = null;
         String city = "";
         System.out.println(seats == null ? "unknown" : "known");
         System.out.println(city.isEmpty() ? "empty text" : "text");
-        System.out.println("sql-equals-null-is-unknown");
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE cell (id INT PRIMARY KEY)");
+            st.execute("INSERT INTO cell VALUES (1)");
+            try (PreparedStatement ps = c.prepareStatement("SELECT COUNT(*) FROM cell WHERE NULL = NULL");
+                 ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                System.out.println(rs.getInt(1) == 0 ? "sql-equals-null-is-unknown" : "sql-equals-null-kept-a-row");
+            }
+        }
     }
+
 }
 ```
 
@@ -390,6 +433,54 @@ An application user should not receive `DROP` for daily work. That user can have
 The client sends SQL. The engine builds a plan, reads data, and returns a result. You do not write the loop. You write the condition. There is still a loop, but it is inside the engine. An index can make that loop smaller. The indexes chapter shows when the engine scans the whole table and when it jumps to a slot.
 
 > Keep this: a database is data, a DBMS is software, and SQL is the language. NULL is unknown. `= NULL` returns no rows. `IS NULL` does.
+
+## 6. MySQL and Postgres, the dialects a backend meets
+
+:::company
+name: IRCTC
+hi: Ek system jaise IRCTC wahi sawal MySQL pe aur Postgres pe thode alag likh sakta hai. Table ka matlab same rehta hai. Yeh IRCTC ka database brand nahi hai.
+en: A system like IRCTC could ask the same question on MySQL and on Postgres with a slightly different spelling. The table means the same thing. This is not IRCTC's database brand.
+:::
+
+:::steps
+title: Same question, two spellings
+subtitle: Like IRCTC writing a limit in two dialects
+nodes: LIMIT | FETCH | IDENTITY
+captions: MySQL | Postgres | both
+pill: ok | dialect
+step: 1. LIMIT | MySQL cuts the first rows with LIMIT 2 | focus: 0
+step: 2. FETCH | Postgres also knows the standard FETCH FIRST 2 ROWS ONLY | focus: 1
+step: 3. IDENTITY | Both can fill a new id, and the keyword differs | focus: 2
+:::
+
+H2 runs the Java programs in this chapter. On a job the table is often MySQL or Postgres. The question is the same. The spelling changes a little.
+
+### 6.1 Limit, identity, and quotes
+
+MySQL cuts a short list with `LIMIT 2`. Postgres knows `LIMIT 2` too, and it also knows the standard form `FETCH FIRST 2 ROWS ONLY`. Both mean the first two rows once `ORDER BY` has run.
+
+A new id on MySQL is often `AUTO_INCREMENT`. On Postgres the standard form is `GENERATED BY DEFAULT AS IDENTITY`. The older `SERIAL` still shows up. H2 runs `GENERATED BY DEFAULT AS IDENTITY`, so that form sits closest to the Java samples.
+
+Quoting a name differs. MySQL uses backticks. Postgres uses double quotes, and an unquoted name is folded to lower case. A column `User` on Postgres is `"User"`. Otherwise it becomes `user`.
+
+```sql illustrative
+-- MySQL
+SELECT name FROM dish ORDER BY id LIMIT 2;
+CREATE TABLE dish (id INT PRIMARY KEY AUTO_INCREMENT, name VARCHAR(40));
+-- Postgres
+SELECT name FROM dish ORDER BY id FETCH FIRST 2 ROWS ONLY;
+CREATE TABLE dish (id INT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, name VARCHAR(40));
+```
+
+### 6.2 LIKE, booleans, and RETURNING
+
+MySQL `LIKE` depends on the collation for case. On Postgres `LIKE` is case-sensitive and `ILIKE` is case-blind. H2 knows `ILIKE` too. That is why the index chapter can run an `ILIKE` sample on H2.
+
+A boolean on MySQL often shows up as `TINYINT` 0 or 1. Postgres has a real `BOOLEAN`, `TRUE` and `FALSE`.
+
+`INSERT ... RETURNING id` exists on Postgres and on H2. Older MySQL had no returning. MySQL added `RETURNING` after 8.0.21. The [MySQL manual](https://dev.mysql.com/doc/refman/8.0/en/insert.html) and the [Postgres manual](https://www.postgresql.org/docs/current/sql-insert.html) say so. Until you know the version, take the new id with `getGeneratedKeys`. That JDBC call works on all three.
+
+> Keep this: keep the logic the same and change the spelling for the dialect. `LIMIT` and `FETCH` are the first rows. The identity keyword differs. `ILIKE` belongs to Postgres and H2. Do not assume `RETURNING` without a version.
 
 ## Practice Questions
 

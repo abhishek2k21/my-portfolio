@@ -71,10 +71,10 @@
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 1 of 15</p>
       <p class="lede">Database, table, row, column, NULL, aur DBMS file se behtar kyun hai.</p>
       <ul class="meta">
-        <li>18 min read</li>
+        <li>20 min read</li>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=dbms">dbms</a> <a class="tag" href="../../../search/?tag=null">null</a> <a class="tag" href="../../../search/?tag=schema">schema</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-database-and-dbms">1. Database and DBMS</a><ol><li><a href="#hi-11-three-words-people-mix-up">1.1 Three words people mix up</a></li><li><a href="#hi-12-schema-and-the-rows-of-today">1.2 Schema and the rows of today</a></li></ol></li><li><a href="#hi-2-tables-rows-and-columns">2. Tables, rows, and columns</a><ol><li><a href="#hi-21-words-for-the-same-idea">2.1 Words for the same idea</a></li><li><a href="#hi-22-one-to-many-without-a-join-yet">2.2 One-to-many, without a join yet</a></li></ol></li><li><a href="#hi-3-why-a-file-ledger-breaks">3. Why a file ledger breaks</a><ol><li><a href="#hi-31-what-a-notebook-cannot-promise">3.1 What a notebook cannot promise</a></li><li><a href="#hi-32-query-safety-and-many-users">3.2 Query, safety, and many users</a></li></ol></li><li><a href="#hi-4-types-and-null">4. Types and NULL</a><ol><li><a href="#hi-41-common-types">4.1 Common types</a></li><li><a href="#hi-42-null-empty-and-zero">4.2 NULL, empty, and zero</a></li></ol></li><li><a href="#hi-5-ddl-dml-dcl-and-tcl">5. DDL, DML, DCL, and TCL</a><ol><li><a href="#hi-51-what-each-family-touches">5.1 What each family touches</a></li><li><a href="#hi-52-who-runs-which-statement">5.2 Who runs which statement</a></li></ol></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-database-and-dbms">1. Database and DBMS</a><ol><li><a href="#hi-11-three-words-people-mix-up">1.1 Three words people mix up</a></li><li><a href="#hi-12-schema-and-the-rows-of-today">1.2 Schema and the rows of today</a></li></ol></li><li><a href="#hi-2-tables-rows-and-columns">2. Tables, rows, and columns</a><ol><li><a href="#hi-21-words-for-the-same-idea">2.1 Words for the same idea</a></li><li><a href="#hi-22-one-to-many-without-a-join-yet">2.2 One-to-many, without a join yet</a></li></ol></li><li><a href="#hi-3-why-a-file-ledger-breaks">3. Why a file ledger breaks</a><ol><li><a href="#hi-31-what-a-notebook-cannot-promise">3.1 What a notebook cannot promise</a></li><li><a href="#hi-32-query-safety-and-many-users">3.2 Query, safety, and many users</a></li></ol></li><li><a href="#hi-4-types-and-null">4. Types and NULL</a><ol><li><a href="#hi-41-common-types">4.1 Common types</a></li><li><a href="#hi-42-null-empty-and-zero">4.2 NULL, empty, and zero</a></li></ol></li><li><a href="#hi-5-ddl-dml-dcl-and-tcl">5. DDL, DML, DCL, and TCL</a><ol><li><a href="#hi-51-what-each-family-touches">5.1 What each family touches</a></li><li><a href="#hi-52-who-runs-which-statement">5.2 Who runs which statement</a></li></ol></li><li><a href="#hi-6-mysql-and-postgres-the-dialects-a-backend-meets">6. MySQL and Postgres, the dialects a backend meets</a><ol><li><a href="#hi-61-limit-identity-and-quotes">6.1 Limit, identity, and quotes</a></li><li><a href="#hi-62-like-booleans-and-returning">6.2 LIKE, booleans, and RETURNING</a></li></ol></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
 <p>Database ek jagah rakha hua data hai. DBMS (database management system) woh software hai jo us data ko likhta hai, padhta hai, aur uski hifazat karta hai. RDBMS (relational DBMS) data ko tables mein rakhta hai. Is course ka SQL (Structured Query Language) usi table wale duniya ki bhasha hai. SQL declarative hai: aap batate ho kya chahiye, engine decide karti hai kaise nikalna hai.</p>
 <p>Is chapter mein paanch sawal hain. Database aur DBMS alag cheezein kyun hain? Table, row, aur column ka matlab kya hai? Ek shared file ledger kyun toot jaati hai? NULL zero ya khaali string kyun nahi hai? DDL, DML, DCL, aur TCL kaun sa kaam karte hain?</p>
@@ -104,23 +104,43 @@ SELECT code, name, seats FROM train ORDER BY code;</code></pre></figure>
 12951|Mumbai Rajdhani|NULL</code></pre></figure>
 <p><code>PRIMARY KEY</code> ka matlab hai <code>code</code> har row pe alag hai aur khaali nahi ho sakta. <code>NOT NULL</code> ka matlab hai <code>name</code> likhna zaroori hai. <code>seats</code> pe yeh rule nahi hai, isliye doosri row mein NULL ja sakta hai. <code>ORDER BY code</code> rows ko code ke hisaab se lagata hai, taaki output har baar same rahe. Bina order ke engine rows ko kisi bhi order mein de sakti hai. Us order pe bharosa mat karo.</p>
 <p>Domain ek column ki allowed values hai. <code>seats</code> ka domain integers hai, lekin NULL bhi allowed hai jab tak aap mana na karo. <code>512</code> ek value hai. NULL value ki kami hai: seats pata nahi. Yeh baad mein alag section hai.</p>
-<figure class="code"><figcaption><span>TrainRows.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> TrainRows {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// same two rows as the SQL result, printed by a tiny Java model</span>
-        String[] code = {<span class="tok-s">&quot;12301&quot;</span>, <span class="tok-s">&quot;12951&quot;</span>};
-        String[] name = {<span class="tok-s">&quot;Howrah Rajdhani&quot;</span>, <span class="tok-s">&quot;Mumbai Rajdhani&quot;</span>};
-        String[] seats = {<span class="tok-s">&quot;512&quot;</span>, <span class="tok-s">&quot;NULL&quot;</span>};
-        System.out.println(<span class="tok-s">&quot;code|name|seats&quot;</span>);
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; code.length; i++) {
-            System.out.println(code[i] + <span class="tok-s">&quot;|&quot;</span> + name[i] + <span class="tok-s">&quot;|&quot;</span> + seats[i]);
+<figure class="code"><figcaption><span>TrainRows.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> TrainRows {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:TrainRows;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+    }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// same two rows as the SQL result, read back from H2</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE train (code VARCHAR(10) PRIMARY KEY, name VARCHAR(40), seats INT)&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO train (code, name, seats) VALUES (?, ?, ?)&quot;</span>)) {
+                ps.setString(<span class="tok-n">1</span>, <span class="tok-s">&quot;12301&quot;</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;Howrah Rajdhani&quot;</span>); ps.setInt(<span class="tok-n">3</span>, <span class="tok-n">512</span>); ps.executeUpdate();
+                ps.setString(<span class="tok-n">1</span>, <span class="tok-s">&quot;12951&quot;</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;Mumbai Rajdhani&quot;</span>); ps.setNull(<span class="tok-n">3</span>, java.sql.Types.INTEGER); ps.executeUpdate();
+            }
+            System.out.println(<span class="tok-s">&quot;code|name|seats&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT code, name, seats FROM train ORDER BY code&quot;</span>);
+                 ResultSet rs = ps.executeQuery()) {
+                <span class="tok-k">while</span> (rs.next()) System.out.println(rs.getString(<span class="tok-n">1</span>) + <span class="tok-s">&quot;|&quot;</span> + rs.getString(<span class="tok-n">2</span>) + <span class="tok-s">&quot;|&quot;</span> + cell(rs, <span class="tok-n">3</span>));
+            }
         }
     }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>code|name|seats
 12301|Howrah Rajdhani|512
 12951|Mumbai Rajdhani|NULL</code></pre></figure>
-<p>Java model sirf wahi do lines chhaapta hai jo SQL ne di. Woh DBMS nahi hai. Baad ka JDBC chapter asal connection dikhayega. Yahan maksad yeh hai ki row ek record hai: code, name, seats ek saath.</p>
+<p>Java program H2 se wahi do rows padhta hai. Baad ka JDBC chapter connection ko aur kholega. Yahan maksad yeh hai ki row ek record hai: code, name, seats ek saath.</p>
 <h2 id="hi-2-tables-rows-and-columns"><a href="#hi-2-tables-rows-and-columns">2. Tables, rows, and columns</a></h2>
 <aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line lang-hi">Ek system jaise Swiggy ek order ko ek row maan sakta hai aur restaurant id ko ek column. Yeh Swiggy ka order table nahi hai.</p><p class="company__line lang-en">A system like Swiggy could treat one order as one row and the restaurant id as one column. This is not Swiggy's order table.</p></aside>
 <figure class="diagram" data-steps><p class="diagram__title">One order, one row</p><p class="diagram__sub">Jaise Swiggy ek order ko ek row mein rakhe</p><p class="diagram__pill diagram__pill--ok">degree 3</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Row</strong><span>record</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>code</strong><span>key</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>name</strong><span>text</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>seats</strong><span>number</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Row","line":"Ek train ka poora record","focus":0},{"title":"2. Column","line":"Har fact ka apna slot","focus":1},{"title":"3. Cell","line":"Ek row aur ek column ka cross","focus":2},{"title":"4. seats","line":"Yeh node seats hai. Picture mein iska kaam number hai.","focus":3}]</script></figure>
@@ -193,15 +213,38 @@ SELECT id, length(city) AS len FROM note WHERE city = '';</code></pre></figure>
 id|len
 2|0</code></pre></figure>
 <p>Pehla result unknown city hai. Doosra result khaali text hai, lambai 0. <code>IS NULL</code> doosri row ko nahi chunta. <code>city = ''</code> pehli row ko nahi chunta. Aggregation mein <code>COUNT(city)</code> NULL ko chhod deta hai aur <code>COUNT(*)</code> rows ginnta hai. Woh agle aggregation chapter ka dry run hai. Yahan se sirf yeh le jao: NULL ko kisi number ya khaali text se replace mat karo jab tak business yeh na kahe ki unknown ka matlab zero hai.</p>
-<figure class="code"><figcaption><span>NullCell.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NullCell {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// Java null == null is true. SQL NULL = NULL is unknown. Do not copy Java here.</span>
+<figure class="code"><figcaption><span>NullCell.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> NullCell {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:NullCell;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+    }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// Java null is not SQL NULL. Ask H2 whether NULL = NULL keeps a row.</span>
         Integer seats = <span class="tok-l">null</span>;
         String city = <span class="tok-s">&quot;&quot;</span>;
         System.out.println(seats == <span class="tok-l">null</span> ? <span class="tok-s">&quot;unknown&quot;</span> : <span class="tok-s">&quot;known&quot;</span>);
         System.out.println(city.isEmpty() ? <span class="tok-s">&quot;empty text&quot;</span> : <span class="tok-s">&quot;text&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;sql-equals-null-is-unknown&quot;</span>);
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE cell (id INT PRIMARY KEY)&quot;</span>);
+            st.execute(<span class="tok-s">&quot;INSERT INTO cell VALUES (1)&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT COUNT(*) FROM cell WHERE NULL = NULL&quot;</span>);
+                 ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                System.out.println(rs.getInt(<span class="tok-n">1</span>) == <span class="tok-n">0</span> ? <span class="tok-s">&quot;sql-equals-null-is-unknown&quot;</span> : <span class="tok-s">&quot;sql-equals-null-kept-a-row&quot;</span>);
+            }
+        }
     }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>unknown
@@ -221,6 +264,25 @@ sql-equals-null-is-unknown</code></pre></figure>
 <p>Ek application user ko roz <code>DROP</code> nahi dena chahiye. Uske paas <code>SELECT</code> aur limited <code>INSERT</code> ho sakta hai. Admin ke paas DDL hota hai. Yeh separation baad mein production ko bachati hai. Lesson scripts ek hi connection se sab chalati hain, taaki example chhota rahe. Asal service mein login alag hote hain.</p>
 <p>Client SQL bhejta hai. Engine plan banati hai, data padhti hai, aur result lautati hai. Aap loop nahi likhte. Aap condition likhte ho. Yeh tab bhi loop hai, lekin loop engine ke andar hai. Index us loop ko chhota kar sakta hai. Indexes chapter yeh dikhata hai ki kab engine poori table scan karti hai aur kab seedha slot pe jaati hai.</p>
 <blockquote><p>Yaad rakho: database data hai, DBMS software hai, SQL bhasha hai. NULL unknown hai. <code>= NULL</code> rows nahi laata. <code>IS NULL</code> laata hai.</p></blockquote>
+<h2 id="hi-6-mysql-and-postgres-the-dialects-a-backend-meets"><a href="#hi-6-mysql-and-postgres-the-dialects-a-backend-meets">6. MySQL and Postgres, the dialects a backend meets</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">IRCTC</p><p class="company__line lang-hi">Ek system jaise IRCTC wahi sawal MySQL pe aur Postgres pe thode alag likh sakta hai. Table ka matlab same rehta hai. Yeh IRCTC ka database brand nahi hai.</p><p class="company__line lang-en">A system like IRCTC could ask the same question on MySQL and on Postgres with a slightly different spelling. The table means the same thing. This is not IRCTC's database brand.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Same question, two spellings</p><p class="diagram__sub">Jaise IRCTC limit ko do dialect mein likhe</p><p class="diagram__pill diagram__pill--ok">dialect</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>LIMIT</strong><span>MySQL</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>FETCH</strong><span>Postgres</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>IDENTITY</strong><span>both</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. LIMIT","line":"MySQL pehli rows LIMIT 2 se kaat-ta hai","focus":0},{"title":"2. FETCH","line":"Postgres standard FETCH FIRST 2 ROWS ONLY bhi jaanta hai","focus":1},{"title":"3. IDENTITY","line":"Dono naya id khud bhar sakte hain, keyword alag hai","focus":2}]</script></figure>
+<p>H2 is chapter ke Java programs chalata hai. Job pe table aksar MySQL ya Postgres hota hai. Sawal same hota hai. Likhne ka tarika thoda badalta hai.</p>
+<h3 id="hi-61-limit-identity-and-quotes"><a href="#hi-61-limit-identity-and-quotes">6.1 Limit, identity, and quotes</a></h3>
+<p>MySQL chhoti list <code>LIMIT 2</code> se kaat-ta hai. Postgres bhi <code>LIMIT 2</code> jaanta hai, aur standard form <code>FETCH FIRST 2 ROWS ONLY</code> bhi. Dono ka matlab pehli do rows hai jab <code>ORDER BY</code> pehle lag chuka ho.</p>
+<p>Naya id MySQL mein aksar <code>AUTO_INCREMENT</code> hota hai. Postgres mein <code>GENERATED BY DEFAULT AS IDENTITY</code> standard hai. Purana <code>SERIAL</code> ab bhi milta hai. H2 <code>GENERATED BY DEFAULT AS IDENTITY</code> chalata hai, isliye yahi form Java sample ke kareeb hai.</p>
+<p>Naam quote karna alag hai. MySQL backticks use karta hai. Postgres double quotes use karta hai, aur unquote naam ko lower case bana deta hai. Ek column <code>User</code> Postgres mein <code>&quot;User&quot;</code> hai, warna woh <code>user</code> ban jaata hai.</p>
+<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-- MySQL
+SELECT name FROM dish ORDER BY id LIMIT 2;
+CREATE TABLE dish (id INT PRIMARY KEY AUTO_INCREMENT, name VARCHAR(40));
+-- Postgres
+SELECT name FROM dish ORDER BY id FETCH FIRST 2 ROWS ONLY;
+CREATE TABLE dish (id INT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, name VARCHAR(40));</code></pre></figure>
+<h3 id="hi-62-like-booleans-and-returning"><a href="#hi-62-like-booleans-and-returning">6.2 LIKE, booleans, and RETURNING</a></h3>
+<p>MySQL ka <code>LIKE</code> default case pe depend karta hai, collation se. Postgres mein <code>LIKE</code> case-sensitive hai aur <code>ILIKE</code> case-blind hai. H2 bhi <code>ILIKE</code> jaanta hai. Isliye index wale chapter ka <code>ILIKE</code> sample H2 pe chala.</p>
+<p>Boolean MySQL mein aksar <code>TINYINT 0/1</code> dikhta hai. Postgres mein asli <code>BOOLEAN</code> hai, <code>TRUE</code> aur <code>FALSE</code>.</p>
+<p><code>INSERT ... RETURNING id</code> Postgres aur H2 dono mein hai. Purane MySQL mein returning nahi tha. MySQL 8.0.21 ke baad <code>RETURNING</code> aa gaya hai. <a href="https://dev.mysql.com/doc/refman/8.0/en/insert.html" rel="noopener noreferrer" target="_blank">MySQL ka public manual</a> aur <a href="https://www.postgresql.org/docs/current/sql-insert.html" rel="noopener noreferrer" target="_blank">Postgres ka public manual</a> yeh likhte hain. Jab tak aap version na jaano, naya id <code>getGeneratedKeys</code> se lo. Woh JDBC call teenon pe chalti hai.</p>
+<blockquote><p>Yaad rakho: logic same rakho, spelling dialect ke hisaab se. <code>LIMIT</code> aur <code>FETCH</code> pehli rows hain. Identity keyword alag hai. <code>ILIKE</code> Postgres aur H2 ka hai. <code>RETURNING</code> ko version ke bina mat maano.</p></blockquote>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Database, DBMS, aur SQL mein farak kya hai? RDBMS ka extra wada kya hai?</li><li>Schema aur instance alag kyun hain? Degree aur cardinality kis cheez ko ginte hain?</li><li>Do clerks ek file mein balance <code>100</code> se <code>30</code> aur <code>10</code> alag alag kaatein to aakhri value <code>90</code> kyun ban sakti hai?</li><li><code>seats = NULL</code> koi row kyun nahi deta, jabki <code>12951</code> ki seats unknown hain?</li><li>NULL, <code>0</code>, aur <code>''</code> teen alag facts kyun hain? <code>length('')</code> kya hai?</li><li>DDL aur DML mein se kaun shape badalta hai, aur kaun rows badalta hai? <code>DROP</code> aur <code>DELETE</code> mein se kaun table ko rehne deta hai?</li></ol>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
@@ -248,10 +310,10 @@ unknown</code></pre></figure>
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 1 of 15</p>
       <p class="lede">A database, a table, a row, a column, NULL, and why a DBMS beats a shared file.</p>
       <ul class="meta">
-        <li>17 min read</li>
+        <li>19 min read</li>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=dbms">dbms</a> <a class="tag" href="../../../search/?tag=null">null</a> <a class="tag" href="../../../search/?tag=schema">schema</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-database-and-dbms">1. Database and DBMS</a><ol><li><a href="#en-11-three-words-people-mix-up">1.1 Three words people mix up</a></li><li><a href="#en-12-schema-and-the-rows-of-today">1.2 Schema and the rows of today</a></li></ol></li><li><a href="#en-2-tables-rows-and-columns">2. Tables, rows, and columns</a><ol><li><a href="#en-21-words-for-the-same-idea">2.1 Words for the same idea</a></li><li><a href="#en-22-one-to-many-without-a-join-yet">2.2 One-to-many, without a join yet</a></li></ol></li><li><a href="#en-3-why-a-file-ledger-breaks">3. Why a file ledger breaks</a><ol><li><a href="#en-31-what-a-notebook-cannot-promise">3.1 What a notebook cannot promise</a></li><li><a href="#en-32-query-safety-and-many-users">3.2 Query, safety, and many users</a></li></ol></li><li><a href="#en-4-types-and-null">4. Types and NULL</a><ol><li><a href="#en-41-common-types">4.1 Common types</a></li><li><a href="#en-42-null-empty-and-zero">4.2 NULL, empty, and zero</a></li></ol></li><li><a href="#en-5-ddl-dml-dcl-and-tcl">5. DDL, DML, DCL, and TCL</a><ol><li><a href="#en-51-what-each-family-touches">5.1 What each family touches</a></li><li><a href="#en-52-who-runs-which-statement">5.2 Who runs which statement</a></li></ol></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-database-and-dbms">1. Database and DBMS</a><ol><li><a href="#en-11-three-words-people-mix-up">1.1 Three words people mix up</a></li><li><a href="#en-12-schema-and-the-rows-of-today">1.2 Schema and the rows of today</a></li></ol></li><li><a href="#en-2-tables-rows-and-columns">2. Tables, rows, and columns</a><ol><li><a href="#en-21-words-for-the-same-idea">2.1 Words for the same idea</a></li><li><a href="#en-22-one-to-many-without-a-join-yet">2.2 One-to-many, without a join yet</a></li></ol></li><li><a href="#en-3-why-a-file-ledger-breaks">3. Why a file ledger breaks</a><ol><li><a href="#en-31-what-a-notebook-cannot-promise">3.1 What a notebook cannot promise</a></li><li><a href="#en-32-query-safety-and-many-users">3.2 Query, safety, and many users</a></li></ol></li><li><a href="#en-4-types-and-null">4. Types and NULL</a><ol><li><a href="#en-41-common-types">4.1 Common types</a></li><li><a href="#en-42-null-empty-and-zero">4.2 NULL, empty, and zero</a></li></ol></li><li><a href="#en-5-ddl-dml-dcl-and-tcl">5. DDL, DML, DCL, and TCL</a><ol><li><a href="#en-51-what-each-family-touches">5.1 What each family touches</a></li><li><a href="#en-52-who-runs-which-statement">5.2 Who runs which statement</a></li></ol></li><li><a href="#en-6-mysql-and-postgres-the-dialects-a-backend-meets">6. MySQL and Postgres, the dialects a backend meets</a><ol><li><a href="#en-61-limit-identity-and-quotes">6.1 Limit, identity, and quotes</a></li><li><a href="#en-62-like-booleans-and-returning">6.2 LIKE, booleans, and RETURNING</a></li></ol></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
 <p>A database is stored data. A DBMS (database management system) is the software that writes that data, reads it, and protects it. An RDBMS (relational DBMS) stores the data in tables. The SQL (Structured Query Language) in this course is the language of that table world. SQL is declarative: you say what you want, and the engine decides how to fetch it.</p>
 <p>This chapter answers five questions. Why are a database and a DBMS different things? What do table, row, and column mean? Why does a shared file ledger break? Why is NULL neither zero nor an empty string? What do DDL, DML, DCL, and TCL each touch?</p>
@@ -281,23 +343,43 @@ SELECT code, name, seats FROM train ORDER BY code;</code></pre></figure>
 12951|Mumbai Rajdhani|NULL</code></pre></figure>
 <p><code>PRIMARY KEY</code> means <code>code</code> is different on every row and cannot be empty. <code>NOT NULL</code> means <code>name</code> is required. <code>seats</code> does not have that rule, so the second row can store NULL. <code>ORDER BY code</code> lines the rows up by code, so the output stays the same every time. Without an order, the engine may return rows in any order. Do not trust that order.</p>
 <p>A domain is the allowed values of one column. The domain of <code>seats</code> is integers, and NULL is also allowed until you forbid it. <code>512</code> is a value. NULL is the absence of a value: the seats are not known. A later section stays on that point.</p>
-<figure class="code"><figcaption><span>TrainRows.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> TrainRows {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// same two rows as the SQL result, printed by a tiny Java model</span>
-        String[] code = {<span class="tok-s">&quot;12301&quot;</span>, <span class="tok-s">&quot;12951&quot;</span>};
-        String[] name = {<span class="tok-s">&quot;Howrah Rajdhani&quot;</span>, <span class="tok-s">&quot;Mumbai Rajdhani&quot;</span>};
-        String[] seats = {<span class="tok-s">&quot;512&quot;</span>, <span class="tok-s">&quot;NULL&quot;</span>};
-        System.out.println(<span class="tok-s">&quot;code|name|seats&quot;</span>);
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; code.length; i++) {
-            System.out.println(code[i] + <span class="tok-s">&quot;|&quot;</span> + name[i] + <span class="tok-s">&quot;|&quot;</span> + seats[i]);
+<figure class="code"><figcaption><span>TrainRows.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> TrainRows {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:TrainRows;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+    }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// same two rows as the SQL result, read back from H2</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE train (code VARCHAR(10) PRIMARY KEY, name VARCHAR(40), seats INT)&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO train (code, name, seats) VALUES (?, ?, ?)&quot;</span>)) {
+                ps.setString(<span class="tok-n">1</span>, <span class="tok-s">&quot;12301&quot;</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;Howrah Rajdhani&quot;</span>); ps.setInt(<span class="tok-n">3</span>, <span class="tok-n">512</span>); ps.executeUpdate();
+                ps.setString(<span class="tok-n">1</span>, <span class="tok-s">&quot;12951&quot;</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;Mumbai Rajdhani&quot;</span>); ps.setNull(<span class="tok-n">3</span>, java.sql.Types.INTEGER); ps.executeUpdate();
+            }
+            System.out.println(<span class="tok-s">&quot;code|name|seats&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT code, name, seats FROM train ORDER BY code&quot;</span>);
+                 ResultSet rs = ps.executeQuery()) {
+                <span class="tok-k">while</span> (rs.next()) System.out.println(rs.getString(<span class="tok-n">1</span>) + <span class="tok-s">&quot;|&quot;</span> + rs.getString(<span class="tok-n">2</span>) + <span class="tok-s">&quot;|&quot;</span> + cell(rs, <span class="tok-n">3</span>));
+            }
         }
     }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>code|name|seats
 12301|Howrah Rajdhani|512
 12951|Mumbai Rajdhani|NULL</code></pre></figure>
-<p>The Java model only prints the two lines the SQL returned. It is not a DBMS. The later JDBC chapter shows a real connection. The point here is that a row is one record: code, name, and seats together.</p>
+<p>The Java program reads those two rows from H2. The later JDBC chapter opens the connection further. The point here is that a row is one record: code, name, and seats together.</p>
 <h2 id="en-2-tables-rows-and-columns"><a href="#en-2-tables-rows-and-columns">2. Tables, rows, and columns</a></h2>
 <aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line lang-hi">Ek system jaise Swiggy ek order ko ek row maan sakta hai aur restaurant id ko ek column. Yeh Swiggy ka order table nahi hai.</p><p class="company__line lang-en">A system like Swiggy could treat one order as one row and the restaurant id as one column. This is not Swiggy's order table.</p></aside>
 <figure class="diagram" data-steps><p class="diagram__title">One order, one row</p><p class="diagram__sub">Like Swiggy keeping one order in one row</p><p class="diagram__pill diagram__pill--ok">degree 3</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Row</strong><span>record</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>code</strong><span>key</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>name</strong><span>text</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>seats</strong><span>number</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Row","line":"The whole record of one train","focus":0},{"title":"2. Column","line":"Each fact has its own slot","focus":1},{"title":"3. Cell","line":"The cross of one row and one column","focus":2},{"title":"4. seats","line":"This node is seats. Its role in the picture is number.","focus":3}]</script></figure>
@@ -370,15 +452,38 @@ SELECT id, length(city) AS len FROM note WHERE city = '';</code></pre></figure>
 id|len
 2|0</code></pre></figure>
 <p>The first result is the unknown city. The second result is empty text, length 0. <code>IS NULL</code> does not pick the second row. <code>city = ''</code> does not pick the first row. In aggregation, <code>COUNT(city)</code> skips NULL and <code>COUNT(*)</code> counts rows. That dry run belongs to the aggregation chapter. Take only this from here: do not replace NULL with a number or with empty text unless the business says that unknown means zero.</p>
-<figure class="code"><figcaption><span>NullCell.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NullCell {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// Java null == null is true. SQL NULL = NULL is unknown. Do not copy Java here.</span>
+<figure class="code"><figcaption><span>NullCell.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> NullCell {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:NullCell;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+    }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// Java null is not SQL NULL. Ask H2 whether NULL = NULL keeps a row.</span>
         Integer seats = <span class="tok-l">null</span>;
         String city = <span class="tok-s">&quot;&quot;</span>;
         System.out.println(seats == <span class="tok-l">null</span> ? <span class="tok-s">&quot;unknown&quot;</span> : <span class="tok-s">&quot;known&quot;</span>);
         System.out.println(city.isEmpty() ? <span class="tok-s">&quot;empty text&quot;</span> : <span class="tok-s">&quot;text&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;sql-equals-null-is-unknown&quot;</span>);
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE cell (id INT PRIMARY KEY)&quot;</span>);
+            st.execute(<span class="tok-s">&quot;INSERT INTO cell VALUES (1)&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT COUNT(*) FROM cell WHERE NULL = NULL&quot;</span>);
+                 ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                System.out.println(rs.getInt(<span class="tok-n">1</span>) == <span class="tok-n">0</span> ? <span class="tok-s">&quot;sql-equals-null-is-unknown&quot;</span> : <span class="tok-s">&quot;sql-equals-null-kept-a-row&quot;</span>);
+            }
+        }
     }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>unknown
@@ -398,6 +503,25 @@ sql-equals-null-is-unknown</code></pre></figure>
 <p>An application user should not receive <code>DROP</code> for daily work. That user can have <code>SELECT</code> and a limited <code>INSERT</code>. An admin has DDL. That split saves production later. The lesson scripts run everything on one connection so the example stays small. A real service uses separate logins.</p>
 <p>The client sends SQL. The engine builds a plan, reads data, and returns a result. You do not write the loop. You write the condition. There is still a loop, but it is inside the engine. An index can make that loop smaller. The indexes chapter shows when the engine scans the whole table and when it jumps to a slot.</p>
 <blockquote><p>Keep this: a database is data, a DBMS is software, and SQL is the language. NULL is unknown. <code>= NULL</code> returns no rows. <code>IS NULL</code> does.</p></blockquote>
+<h2 id="en-6-mysql-and-postgres-the-dialects-a-backend-meets"><a href="#en-6-mysql-and-postgres-the-dialects-a-backend-meets">6. MySQL and Postgres, the dialects a backend meets</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">IRCTC</p><p class="company__line lang-hi">Ek system jaise IRCTC wahi sawal MySQL pe aur Postgres pe thode alag likh sakta hai. Table ka matlab same rehta hai. Yeh IRCTC ka database brand nahi hai.</p><p class="company__line lang-en">A system like IRCTC could ask the same question on MySQL and on Postgres with a slightly different spelling. The table means the same thing. This is not IRCTC's database brand.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Same question, two spellings</p><p class="diagram__sub">Like IRCTC writing a limit in two dialects</p><p class="diagram__pill diagram__pill--ok">dialect</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>LIMIT</strong><span>MySQL</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>FETCH</strong><span>Postgres</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>IDENTITY</strong><span>both</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. LIMIT","line":"MySQL cuts the first rows with LIMIT 2","focus":0},{"title":"2. FETCH","line":"Postgres also knows the standard FETCH FIRST 2 ROWS ONLY","focus":1},{"title":"3. IDENTITY","line":"Both can fill a new id, and the keyword differs","focus":2}]</script></figure>
+<p>H2 runs the Java programs in this chapter. On a job the table is often MySQL or Postgres. The question is the same. The spelling changes a little.</p>
+<h3 id="en-61-limit-identity-and-quotes"><a href="#en-61-limit-identity-and-quotes">6.1 Limit, identity, and quotes</a></h3>
+<p>MySQL cuts a short list with <code>LIMIT 2</code>. Postgres knows <code>LIMIT 2</code> too, and it also knows the standard form <code>FETCH FIRST 2 ROWS ONLY</code>. Both mean the first two rows once <code>ORDER BY</code> has run.</p>
+<p>A new id on MySQL is often <code>AUTO_INCREMENT</code>. On Postgres the standard form is <code>GENERATED BY DEFAULT AS IDENTITY</code>. The older <code>SERIAL</code> still shows up. H2 runs <code>GENERATED BY DEFAULT AS IDENTITY</code>, so that form sits closest to the Java samples.</p>
+<p>Quoting a name differs. MySQL uses backticks. Postgres uses double quotes, and an unquoted name is folded to lower case. A column <code>User</code> on Postgres is <code>&quot;User&quot;</code>. Otherwise it becomes <code>user</code>.</p>
+<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-- MySQL
+SELECT name FROM dish ORDER BY id LIMIT 2;
+CREATE TABLE dish (id INT PRIMARY KEY AUTO_INCREMENT, name VARCHAR(40));
+-- Postgres
+SELECT name FROM dish ORDER BY id FETCH FIRST 2 ROWS ONLY;
+CREATE TABLE dish (id INT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, name VARCHAR(40));</code></pre></figure>
+<h3 id="en-62-like-booleans-and-returning"><a href="#en-62-like-booleans-and-returning">6.2 LIKE, booleans, and RETURNING</a></h3>
+<p>MySQL <code>LIKE</code> depends on the collation for case. On Postgres <code>LIKE</code> is case-sensitive and <code>ILIKE</code> is case-blind. H2 knows <code>ILIKE</code> too. That is why the index chapter can run an <code>ILIKE</code> sample on H2.</p>
+<p>A boolean on MySQL often shows up as <code>TINYINT</code> 0 or 1. Postgres has a real <code>BOOLEAN</code>, <code>TRUE</code> and <code>FALSE</code>.</p>
+<p><code>INSERT ... RETURNING id</code> exists on Postgres and on H2. Older MySQL had no returning. MySQL added <code>RETURNING</code> after 8.0.21. The <a href="https://dev.mysql.com/doc/refman/8.0/en/insert.html" rel="noopener noreferrer" target="_blank">MySQL manual</a> and the <a href="https://www.postgresql.org/docs/current/sql-insert.html" rel="noopener noreferrer" target="_blank">Postgres manual</a> say so. Until you know the version, take the new id with <code>getGeneratedKeys</code>. That JDBC call works on all three.</p>
+<blockquote><p>Keep this: keep the logic the same and change the spelling for the dialect. <code>LIMIT</code> and <code>FETCH</code> are the first rows. The identity keyword differs. <code>ILIKE</code> belongs to Postgres and H2. Do not assume <code>RETURNING</code> without a version.</p></blockquote>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What is the difference between a database, a DBMS, and SQL? What extra promise does an RDBMS make?</li><li>Why are schema and instance different? What do degree and cardinality count?</li><li>If two clerks subtract <code>30</code> and <code>10</code> from a file balance of <code>100</code>, why can the final value become <code>90</code>?</li><li>Why does <code>seats = NULL</code> return no row, even though train <code>12951</code> has unknown seats?</li><li>Why are NULL, <code>0</code>, and <code>''</code> three different facts? What is <code>length('')</code>?</li><li>Which of DDL and DML changes shape, and which changes rows? Which of <code>DROP</code> and <code>DELETE</code> leaves the table in place?</li></ol>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>

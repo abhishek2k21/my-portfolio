@@ -113,17 +113,43 @@ SELECT id FROM place WHERE rating &gt; 3 OR city = 'Pune' ORDER BY id;</code></p
 1
 3
 4</code></pre></figure>
-<figure class="code"><figcaption><span>FilterRows.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> FilterRows {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// same keep-rule as city = Delhi AND veg = 1</span>
-        <span class="tok-k">int</span>[] id = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>};
-        String[] city = {<span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>};
-        <span class="tok-k">int</span>[] veg = {<span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>};
-        System.out.println(<span class="tok-s">&quot;id&quot;</span>);
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; id.length; i++) {
-            <span class="tok-k">if</span> (city[i].equals(<span class="tok-s">&quot;Delhi&quot;</span>) &amp;&amp; veg[i] == <span class="tok-n">1</span>) System.out.println(id[i]);
+<figure class="code"><figcaption><span>FilterRows.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> FilterRows {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:FilterRows;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+    }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// city = Delhi AND veg = 1, read from H2</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE dish (id INT PRIMARY KEY, city VARCHAR(20), veg INT)&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO dish (id, city, veg) VALUES (?, ?, ?)&quot;</span>)) {
+                <span class="tok-k">int</span>[][] veg = {{<span class="tok-n">1</span>, <span class="tok-n">1</span>}, {<span class="tok-n">2</span>, <span class="tok-n">0</span>}, {<span class="tok-n">3</span>, <span class="tok-n">1</span>}, {<span class="tok-n">4</span>, <span class="tok-n">1</span>}};
+                String[] city = {<span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>};
+                <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; veg.length; i++) {
+                    ps.setInt(<span class="tok-n">1</span>, veg[i][<span class="tok-n">0</span>]); ps.setString(<span class="tok-n">2</span>, city[i]); ps.setInt(<span class="tok-n">3</span>, veg[i][<span class="tok-n">1</span>]); ps.executeUpdate();
+                }
+            }
+            System.out.println(<span class="tok-s">&quot;id&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT id FROM dish WHERE city = ? AND veg = ? ORDER BY id&quot;</span>)) {
+                ps.setString(<span class="tok-n">1</span>, <span class="tok-s">&quot;Delhi&quot;</span>);
+                ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">1</span>);
+                <span class="tok-k">try</span> (ResultSet rs = ps.executeQuery()) {
+                    <span class="tok-k">while</span> (rs.next()) System.out.println(rs.getInt(<span class="tok-n">1</span>));
+                }
+            }
         }
     }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id
@@ -228,13 +254,40 @@ id
 id
 2
 3</code></pre></figure>
-<figure class="code"><figcaption><span>SortLimit.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SortLimit {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// ratings 5, 3, unknown, 4. Highest two known ratings are 5 then 4.</span>
-        System.out.println(<span class="tok-s">&quot;id&quot;</span>);
-        System.out.println(<span class="tok-n">1</span>);
-        System.out.println(<span class="tok-n">4</span>);
+<figure class="code"><figcaption><span>SortLimit.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> SortLimit {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:SortLimit;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// highest two known ratings. NULL sorts last in this ORDER BY.</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE rate (id INT PRIMARY KEY, stars INT)&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO rate (id, stars) VALUES (?, ?)&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">5</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">2</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">3</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">3</span>); ps.setNull(<span class="tok-n">2</span>, java.sql.Types.INTEGER); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">4</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">4</span>); ps.executeUpdate();
+            }
+            System.out.println(<span class="tok-s">&quot;id&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(
+                    <span class="tok-s">&quot;SELECT id FROM rate WHERE stars IS NOT NULL ORDER BY stars DESC, id ASC LIMIT 2&quot;</span>);
+                 ResultSet rs = ps.executeQuery()) {
+                <span class="tok-k">while</span> (rs.next()) System.out.println(rs.getInt(<span class="tok-n">1</span>));
+            }
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id
@@ -320,17 +373,43 @@ SELECT id FROM place WHERE rating &gt; 3 OR city = 'Pune' ORDER BY id;</code></p
 1
 3
 4</code></pre></figure>
-<figure class="code"><figcaption><span>FilterRows.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> FilterRows {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// same keep-rule as city = Delhi AND veg = 1</span>
-        <span class="tok-k">int</span>[] id = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>};
-        String[] city = {<span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>};
-        <span class="tok-k">int</span>[] veg = {<span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>};
-        System.out.println(<span class="tok-s">&quot;id&quot;</span>);
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; id.length; i++) {
-            <span class="tok-k">if</span> (city[i].equals(<span class="tok-s">&quot;Delhi&quot;</span>) &amp;&amp; veg[i] == <span class="tok-n">1</span>) System.out.println(id[i]);
+<figure class="code"><figcaption><span>FilterRows.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> FilterRows {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:FilterRows;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+    }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// city = Delhi AND veg = 1, read from H2</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE dish (id INT PRIMARY KEY, city VARCHAR(20), veg INT)&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO dish (id, city, veg) VALUES (?, ?, ?)&quot;</span>)) {
+                <span class="tok-k">int</span>[][] veg = {{<span class="tok-n">1</span>, <span class="tok-n">1</span>}, {<span class="tok-n">2</span>, <span class="tok-n">0</span>}, {<span class="tok-n">3</span>, <span class="tok-n">1</span>}, {<span class="tok-n">4</span>, <span class="tok-n">1</span>}};
+                String[] city = {<span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>};
+                <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; veg.length; i++) {
+                    ps.setInt(<span class="tok-n">1</span>, veg[i][<span class="tok-n">0</span>]); ps.setString(<span class="tok-n">2</span>, city[i]); ps.setInt(<span class="tok-n">3</span>, veg[i][<span class="tok-n">1</span>]); ps.executeUpdate();
+                }
+            }
+            System.out.println(<span class="tok-s">&quot;id&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT id FROM dish WHERE city = ? AND veg = ? ORDER BY id&quot;</span>)) {
+                ps.setString(<span class="tok-n">1</span>, <span class="tok-s">&quot;Delhi&quot;</span>);
+                ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">1</span>);
+                <span class="tok-k">try</span> (ResultSet rs = ps.executeQuery()) {
+                    <span class="tok-k">while</span> (rs.next()) System.out.println(rs.getInt(<span class="tok-n">1</span>));
+                }
+            }
         }
     }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id
@@ -435,13 +514,40 @@ id
 id
 2
 3</code></pre></figure>
-<figure class="code"><figcaption><span>SortLimit.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SortLimit {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// ratings 5, 3, unknown, 4. Highest two known ratings are 5 then 4.</span>
-        System.out.println(<span class="tok-s">&quot;id&quot;</span>);
-        System.out.println(<span class="tok-n">1</span>);
-        System.out.println(<span class="tok-n">4</span>);
+<figure class="code"><figcaption><span>SortLimit.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> SortLimit {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:SortLimit;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// highest two known ratings. NULL sorts last in this ORDER BY.</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE rate (id INT PRIMARY KEY, stars INT)&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO rate (id, stars) VALUES (?, ?)&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">5</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">2</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">3</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">3</span>); ps.setNull(<span class="tok-n">2</span>, java.sql.Types.INTEGER); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">4</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">4</span>); ps.executeUpdate();
+            }
+            System.out.println(<span class="tok-s">&quot;id&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(
+                    <span class="tok-s">&quot;SELECT id FROM rate WHERE stars IS NOT NULL ORDER BY stars DESC, id ASC LIMIT 2&quot;</span>);
+                 ResultSet rs = ps.executeQuery()) {
+                <span class="tok-k">while</span> (rs.next()) System.out.println(rs.getInt(<span class="tok-n">1</span>));
+            }
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id

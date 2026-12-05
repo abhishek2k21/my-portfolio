@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 5 of 15</p>
       <p class="lede">INNER, LEFT, RIGHT, FULL OUTER, CROSS, aur self join ka dry run.</p>
       <ul class="meta">
-        <li>20 min read</li>
+        <li>19 min read</li>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=join">join</a> <a class="tag" href="../../../search/?tag=left-join">left-join</a> <a class="tag" href="../../../search/?tag=inner-join">inner-join</a> <a class="tag" href="../../../search/?tag=null">null</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-inner-join">1. INNER JOIN</a><ol><li><a href="#hi-11-the-match-row-by-row">1.1 The match, row by row</a></li><li><a href="#hi-12-both-sides-must-exist">1.2 Both sides must exist</a></li></ol></li><li><a href="#hi-2-left-join-and-the-where-trap">2. LEFT JOIN and the WHERE trap</a><ol><li><a href="#hi-21-left-keeps-every-user">2.1 Left keeps every user</a></li><li><a href="#hi-22-where-after-the-left-join-deletes-the-pad">2.2 WHERE after the left join deletes the pad</a></li></ol></li><li><a href="#hi-3-right-join-and-full-outer-join">3. RIGHT JOIN and FULL OUTER JOIN</a><ol><li><a href="#hi-31-right-join-is-the-mirror">3.1 RIGHT JOIN is the mirror</a></li><li><a href="#hi-32-full-outer-and-the-null-name">3.2 FULL OUTER and the NULL name</a></li></ol></li><li><a href="#hi-4-self-join-cross-join-and-the-old-comma">4. Self join, CROSS JOIN, and the old comma</a><ol><li><a href="#hi-41-a-table-joined-to-itself">4.1 A table joined to itself</a></li><li><a href="#hi-42-cross-join-and-the-comma">4.2 CROSS JOIN and the comma</a></li></ol></li><li><a href="#hi-5-row-multiplication">5. Row multiplication</a><ol><li><a href="#hi-51-the-inner-count-is-3">5.1 The inner count is 3</a></li><li><a href="#hi-52-count-star-on-a-left-join-counts-the-pad">5.2 COUNT star on a left join counts the pad</a></li></ol></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -92,20 +92,46 @@
 <h3 id="hi-12-both-sides-must-exist"><a href="#hi-12-both-sides-must-exist">1.2 Both sides must exist</a></h3>
 <p>Inner &quot;saare users&quot; nahi hai, aur &quot;saare orders&quot; bhi nahi hai. Yeh dono sets ka intersection hai. Sawal &quot;har user, chahe order na ho&quot; ho to inner galat join hai. Woh left join hai, agla section.</p>
 <p>NULL key match nahi karti. <code>ON</code> mein <code>NULL = 1</code> unknown hai, aur join sirf true match rakhta hai. Is sample ka unmatched order uid 4 hai, ek asli number jo <code>usr</code> mein nahi hai. Agar uid NULL hota, woh bhi kisi user se nahi milta. <code>NULL = NULL</code> true nahi hota, isliye do unknown keys bhi inner mein nahi judte.</p>
-<p>Neeche ka Java program arrays se wahi keep rule dikhata hai: jis order ka user id 1 se 3 ke beech hai, uska naam print hota hai. uid 4 girta hai. Asha do baar aati hai. Yeh database engine nahi hai. Comment wahi kehta hai.</p>
-<figure class="code"><figcaption><span>InnerKeep.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> InnerKeep {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// arrays only, not a database engine. Print a name once per matching order.</span>
-        String[] user = {<span class="tok-s">&quot;Asha&quot;</span>, <span class="tok-s">&quot;Rahul&quot;</span>, <span class="tok-s">&quot;Neha&quot;</span>};
-        <span class="tok-k">int</span>[] orderUser = {<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">4</span>};
-        System.out.println(<span class="tok-s">&quot;kept&quot;</span>);
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> o = <span class="tok-n">0</span>; o &lt; orderUser.length; o++) {
-            <span class="tok-k">int</span> id = orderUser[o];
-            <span class="tok-k">if</span> (id &gt;= <span class="tok-n">1</span> &amp;&amp; id &lt;= user.length) {
-                System.out.println(user[id - <span class="tok-n">1</span>]);
+<p>Neeche ka Java program H2 pe wahi inner join chalata hai. uid 4 girta hai. Asha do baar aati hai, kyunki uske do orders hain.</p>
+<figure class="code"><figcaption><span>InnerKeep.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> InnerKeep {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:InnerKeep;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+    }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// inner join on H2. Print a name once per matching order.</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE usr (id INT PRIMARY KEY, name VARCHAR(20))&quot;</span>);
+            st.execute(<span class="tok-s">&quot;CREATE TABLE ord (id INT PRIMARY KEY, uid INT)&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO usr (id, name) VALUES (?, ?)&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;Asha&quot;</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">2</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;Rahul&quot;</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">3</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;Neha&quot;</span>); ps.executeUpdate();
+            }
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO ord (id, uid) VALUES (?, ?)&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">10</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">1</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">11</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">1</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">12</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">4</span>); ps.executeUpdate();
+            }
+            System.out.println(<span class="tok-s">&quot;kept&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(
+                    <span class="tok-s">&quot;SELECT u.name FROM ord o JOIN usr u ON u.id = o.uid ORDER BY o.id&quot;</span>);
+                 ResultSet rs = ps.executeQuery()) {
+                <span class="tok-k">while</span> (rs.next()) System.out.println(rs.getString(<span class="tok-n">1</span>));
             }
         }
     }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>kept
@@ -138,28 +164,46 @@ Rahul|NULL
 
 name|id
 Asha|10</code></pre></figure>
-<p>Java program left side ki NULL pads print karta hai. Order naam ke hisaab se Asha, Neha, Rahul hai. Yeh database engine nahi hai. Yeh arrays hain.</p>
-<figure class="code"><figcaption><span>LeftNull.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> LeftNull {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// arrays only, not a database engine. A user with no order prints NULL.</span>
-        String[] user = {<span class="tok-s">&quot;Asha&quot;</span>, <span class="tok-s">&quot;Neha&quot;</span>, <span class="tok-s">&quot;Rahul&quot;</span>};
-        <span class="tok-k">int</span>[] userId = {<span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">2</span>};
-        <span class="tok-k">int</span>[] orderId = {<span class="tok-n">10</span>, <span class="tok-n">11</span>, <span class="tok-n">12</span>};
-        <span class="tok-k">int</span>[] orderUser = {<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">4</span>};
-        System.out.println(<span class="tok-s">&quot;name|id&quot;</span>);
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> u = <span class="tok-n">0</span>; u &lt; user.length; u++) {
-            <span class="tok-k">boolean</span> any = <span class="tok-l">false</span>;
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> o = <span class="tok-n">0</span>; o &lt; orderUser.length; o++) {
-                <span class="tok-k">if</span> (orderUser[o] == userId[u]) {
-                    System.out.println(user[u] + <span class="tok-s">&quot;|&quot;</span> + orderId[o]);
-                    any = <span class="tok-l">true</span>;
-                }
+<p>Java program H2 pe left join chalata hai aur NULL pads print karta hai. Order Asha, Neha, Rahul hai.</p>
+<figure class="code"><figcaption><span>LeftNull.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> LeftNull {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:LeftNull;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+    }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// left join on H2. A user with no order prints NULL.</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE usr (id INT PRIMARY KEY, name VARCHAR(20), pos INT)&quot;</span>);
+            st.execute(<span class="tok-s">&quot;CREATE TABLE ord (id INT PRIMARY KEY, uid INT)&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO usr (id, name, pos) VALUES (?, ?, ?)&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;Asha&quot;</span>); ps.setInt(<span class="tok-n">3</span>, <span class="tok-n">1</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">3</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;Neha&quot;</span>); ps.setInt(<span class="tok-n">3</span>, <span class="tok-n">2</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">2</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;Rahul&quot;</span>); ps.setInt(<span class="tok-n">3</span>, <span class="tok-n">3</span>); ps.executeUpdate();
             }
-            <span class="tok-k">if</span> (!any) {
-                System.out.println(user[u] + <span class="tok-s">&quot;|NULL&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO ord (id, uid) VALUES (?, ?)&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">10</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">1</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">11</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">1</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">12</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">4</span>); ps.executeUpdate();
+            }
+            System.out.println(<span class="tok-s">&quot;name|id&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(
+                    <span class="tok-s">&quot;SELECT u.name, o.id FROM usr u LEFT JOIN ord o ON u.id = o.uid ORDER BY u.pos, o.id&quot;</span>);
+                 ResultSet rs = ps.executeQuery()) {
+                <span class="tok-k">while</span> (rs.next()) System.out.println(rs.getString(<span class="tok-n">1</span>) + <span class="tok-s">&quot;|&quot;</span> + cell(rs, <span class="tok-n">2</span>));
             }
         }
     }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name|id
@@ -337,20 +381,46 @@ Rahul|NULL</code></pre></figure>
 <h3 id="en-12-both-sides-must-exist"><a href="#en-12-both-sides-must-exist">1.2 Both sides must exist</a></h3>
 <p>Inner is not &quot;every user&quot;, and it is not &quot;every order&quot;. It is the intersection of the two sets. When the question is &quot;every user, even with no order&quot;, inner is the wrong join. That question wants a left join, which is the next section.</p>
 <p>A NULL key does not match. Inside <code>ON</code>, <code>NULL = 1</code> is unknown, and a join keeps only a true match. The unmatched order in this sample has uid 4, a real number that is absent from <code>usr</code>. If uid were NULL, it would also match no user. <code>NULL = NULL</code> is not true, so two unknown keys do not meet in an inner join either.</p>
-<p>The Java program below shows the same keep rule with arrays: when an order's user id is from 1 through 3, the name is printed. uid 4 drops. Asha is printed twice. It is not a database engine. The comment says so.</p>
-<figure class="code"><figcaption><span>InnerKeep.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> InnerKeep {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// arrays only, not a database engine. Print a name once per matching order.</span>
-        String[] user = {<span class="tok-s">&quot;Asha&quot;</span>, <span class="tok-s">&quot;Rahul&quot;</span>, <span class="tok-s">&quot;Neha&quot;</span>};
-        <span class="tok-k">int</span>[] orderUser = {<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">4</span>};
-        System.out.println(<span class="tok-s">&quot;kept&quot;</span>);
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> o = <span class="tok-n">0</span>; o &lt; orderUser.length; o++) {
-            <span class="tok-k">int</span> id = orderUser[o];
-            <span class="tok-k">if</span> (id &gt;= <span class="tok-n">1</span> &amp;&amp; id &lt;= user.length) {
-                System.out.println(user[id - <span class="tok-n">1</span>]);
+<p>The Java program below runs that inner join on H2. uid 4 drops. Asha is printed twice, because she has two orders.</p>
+<figure class="code"><figcaption><span>InnerKeep.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> InnerKeep {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:InnerKeep;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+    }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// inner join on H2. Print a name once per matching order.</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE usr (id INT PRIMARY KEY, name VARCHAR(20))&quot;</span>);
+            st.execute(<span class="tok-s">&quot;CREATE TABLE ord (id INT PRIMARY KEY, uid INT)&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO usr (id, name) VALUES (?, ?)&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;Asha&quot;</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">2</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;Rahul&quot;</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">3</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;Neha&quot;</span>); ps.executeUpdate();
+            }
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO ord (id, uid) VALUES (?, ?)&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">10</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">1</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">11</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">1</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">12</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">4</span>); ps.executeUpdate();
+            }
+            System.out.println(<span class="tok-s">&quot;kept&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(
+                    <span class="tok-s">&quot;SELECT u.name FROM ord o JOIN usr u ON u.id = o.uid ORDER BY o.id&quot;</span>);
+                 ResultSet rs = ps.executeQuery()) {
+                <span class="tok-k">while</span> (rs.next()) System.out.println(rs.getString(<span class="tok-n">1</span>));
             }
         }
     }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>kept
@@ -383,28 +453,46 @@ Rahul|NULL
 
 name|id
 Asha|10</code></pre></figure>
-<p>The Java program prints the NULL pads from the left side. The name order is Asha, Neha, Rahul. It is not a database engine. It is arrays.</p>
-<figure class="code"><figcaption><span>LeftNull.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> LeftNull {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// arrays only, not a database engine. A user with no order prints NULL.</span>
-        String[] user = {<span class="tok-s">&quot;Asha&quot;</span>, <span class="tok-s">&quot;Neha&quot;</span>, <span class="tok-s">&quot;Rahul&quot;</span>};
-        <span class="tok-k">int</span>[] userId = {<span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">2</span>};
-        <span class="tok-k">int</span>[] orderId = {<span class="tok-n">10</span>, <span class="tok-n">11</span>, <span class="tok-n">12</span>};
-        <span class="tok-k">int</span>[] orderUser = {<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">4</span>};
-        System.out.println(<span class="tok-s">&quot;name|id&quot;</span>);
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> u = <span class="tok-n">0</span>; u &lt; user.length; u++) {
-            <span class="tok-k">boolean</span> any = <span class="tok-l">false</span>;
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> o = <span class="tok-n">0</span>; o &lt; orderUser.length; o++) {
-                <span class="tok-k">if</span> (orderUser[o] == userId[u]) {
-                    System.out.println(user[u] + <span class="tok-s">&quot;|&quot;</span> + orderId[o]);
-                    any = <span class="tok-l">true</span>;
-                }
+<p>The Java program runs the left join on H2 and prints the NULL pads. The name order is Asha, Neha, Rahul.</p>
+<figure class="code"><figcaption><span>LeftNull.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> LeftNull {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:LeftNull;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+    }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// left join on H2. A user with no order prints NULL.</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE usr (id INT PRIMARY KEY, name VARCHAR(20), pos INT)&quot;</span>);
+            st.execute(<span class="tok-s">&quot;CREATE TABLE ord (id INT PRIMARY KEY, uid INT)&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO usr (id, name, pos) VALUES (?, ?, ?)&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;Asha&quot;</span>); ps.setInt(<span class="tok-n">3</span>, <span class="tok-n">1</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">3</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;Neha&quot;</span>); ps.setInt(<span class="tok-n">3</span>, <span class="tok-n">2</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">2</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;Rahul&quot;</span>); ps.setInt(<span class="tok-n">3</span>, <span class="tok-n">3</span>); ps.executeUpdate();
             }
-            <span class="tok-k">if</span> (!any) {
-                System.out.println(user[u] + <span class="tok-s">&quot;|NULL&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO ord (id, uid) VALUES (?, ?)&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">10</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">1</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">11</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">1</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">12</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">4</span>); ps.executeUpdate();
+            }
+            System.out.println(<span class="tok-s">&quot;name|id&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(
+                    <span class="tok-s">&quot;SELECT u.name, o.id FROM usr u LEFT JOIN ord o ON u.id = o.uid ORDER BY u.pos, o.id&quot;</span>);
+                 ResultSet rs = ps.executeQuery()) {
+                <span class="tok-k">while</span> (rs.next()) System.out.println(rs.getString(<span class="tok-n">1</span>) + <span class="tok-s">&quot;|&quot;</span> + cell(rs, <span class="tok-n">2</span>));
             }
         }
     }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name|id

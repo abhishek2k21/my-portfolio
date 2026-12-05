@@ -128,16 +128,48 @@ SCAN t
 plan
 SCAN t</code></pre></figure>
 <p>Pehla plan <code>SEARCH t USING INDEX idx_city_score (city=?)</code> hai. City akeli kaafi hai. Doosra plan <code>city=? AND score=?</code> hai. Dono columns left se lage hain, isliye dono search mein aate hain. Teesra plan <code>SCAN t</code> hai. Score akela left column nahi hai. Chautha plan naam ke index pe search hai, kyunki <code>LIKE 'A%'</code> case-sensitive mode mein ek range ban jaata hai: <code>name&gt;? AND name&lt;?</code>. Paanchva <code>LIKE '%ha'</code> scan hai, kyunki shuruaat pata nahi. Chhatha <code>UPPER(name)</code> scan hai, kyunki index mein naam jaisa pada hai, function ka result nahi. Agle section in teen naam wale plans ko kholta hai.</p>
-<figure class="code"><figcaption><span>IndexPlans.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> IndexPlans {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// literals match the six SQLite plans above, in the same order</span>
-        System.out.println(<span class="tok-s">&quot;search&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;search&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;scan&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;search&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;scan&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;scan&quot;</span>);
+<figure class="code"><figcaption><span>IndexPlans.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> IndexPlans {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:IndexPlans;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">static</span> String kind(Connection c, String sql) <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;EXPLAIN &quot;</span> + sql);
+             ResultSet rs = ps.executeQuery()) {
+            StringBuilder plan = <span class="tok-k">new</span> StringBuilder();
+            <span class="tok-k">while</span> (rs.next()) plan.append(rs.getString(<span class="tok-n">1</span>)).append(<span class="tok-s">'\n'</span>);
+            <span class="tok-k">return</span> plan.indexOf(<span class="tok-s">&quot;tableScan&quot;</span>) &gt;= <span class="tok-n">0</span> ? <span class="tok-s">&quot;scan&quot;</span> : <span class="tok-s">&quot;search&quot;</span>;
+        }
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// H2 EXPLAIN: an index comment is search, tableScan is scan</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE t (id INT PRIMARY KEY, city VARCHAR(20), score INT, name VARCHAR(20))&quot;</span>);
+            st.execute(<span class="tok-s">&quot;CREATE INDEX idx_city_score ON t(city, score)&quot;</span>);
+            st.execute(<span class="tok-s">&quot;CREATE INDEX idx_name ON t(name)&quot;</span>);
+            st.execute(<span class="tok-s">&quot;INSERT INTO t VALUES (1,'Delhi',90,'Asha'),(2,'Pune',10,'Neha')&quot;</span>);
+            String[] queries = {
+                <span class="tok-s">&quot;SELECT * FROM t WHERE city = 'Delhi'&quot;</span>,
+                <span class="tok-s">&quot;SELECT * FROM t WHERE city = 'Delhi' AND score = 90&quot;</span>,
+                <span class="tok-s">&quot;SELECT * FROM t WHERE score = 90&quot;</span>,
+                <span class="tok-s">&quot;SELECT * FROM t WHERE name LIKE 'A%'&quot;</span>,
+                <span class="tok-s">&quot;SELECT * FROM t WHERE name LIKE '%ha'&quot;</span>,
+                <span class="tok-s">&quot;SELECT * FROM t WHERE UPPER(name) = 'ASHA'&quot;</span>
+            };
+            <span class="tok-k">for</span> (String sql : queries) System.out.println(kind(c, sql));
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>search
@@ -163,12 +195,45 @@ EXPLAIN QUERY PLAN SELECT * FROM t WHERE name LIKE 'A%';</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
 SCAN t</code></pre></figure>
 <p>Ek row pe bhi <code>SCAN t</code> likha hai. Chhoti table ko bahana mat banao ki &quot;index to hona hi chahiye tha&quot;. Default like prefix ko bhi scan pe rakh sakta hai. Case-sensitive pragma ke baad wahi prefix search ban sakta hai. Dono plans is chapter mein hain. Dono sach hain. Setting alag hai.</p>
-<figure class="code"><figcaption><span>LikePlans.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> LikePlans {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// literals match the SQLite plans above: case-sensitive LIKE 'A%' searches, default LIKE 'A%' scans</span>
-        System.out.println(<span class="tok-s">&quot;search&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;scan&quot;</span>);
+<figure class="code"><figcaption><span>LikePlans.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> LikePlans {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:LikePlans;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">static</span> String kind(String plan) {
+        <span class="tok-k">int</span> hint = plan.indexOf(<span class="tok-s">&quot;/*&quot;</span>);
+        <span class="tok-k">int</span> end = plan.indexOf(<span class="tok-s">&quot;*/&quot;</span>);
+        String index = hint &gt;= <span class="tok-n">0</span> &amp;&amp; end &gt; hint ? plan.substring(hint, end) : <span class="tok-s">&quot;&quot;</span>;
+        <span class="tok-k">if</span> (plan.contains(<span class="tok-s">&quot;tableScan&quot;</span>) || !index.contains(<span class="tok-s">&quot;=&quot;</span>)) <span class="tok-k">return</span> <span class="tok-s">&quot;scan&quot;</span>;
+        <span class="tok-k">return</span> <span class="tok-s">&quot;search&quot;</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// LIKE 'A%' can use a range. ILIKE does not give the index a range.</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE t (name VARCHAR(20))&quot;</span>);
+            st.execute(<span class="tok-s">&quot;CREATE INDEX idx_name ON t(name)&quot;</span>);
+            st.execute(<span class="tok-s">&quot;INSERT INTO t VALUES ('Asha'),('asha')&quot;</span>);
+            <span class="tok-k">for</span> (String sql : <span class="tok-k">new</span> String[]{<span class="tok-s">&quot;SELECT * FROM t WHERE name LIKE 'A%'&quot;</span>, <span class="tok-s">&quot;SELECT * FROM t WHERE name ILIKE 'A%'&quot;</span>}) {
+                <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;EXPLAIN &quot;</span> + sql);
+                     ResultSet rs = ps.executeQuery()) {
+                    StringBuilder plan = <span class="tok-k">new</span> StringBuilder();
+                    <span class="tok-k">while</span> (rs.next()) plan.append(rs.getString(<span class="tok-n">1</span>));
+                    System.out.println(kind(plan.toString()));
+                }
+            }
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>search
@@ -276,16 +341,48 @@ SCAN t
 plan
 SCAN t</code></pre></figure>
 <p>The first plan is <code>SEARCH t USING INDEX idx_city_score (city=?)</code>. City alone is enough. The second plan is <code>city=? AND score=?</code>. Both columns sit from the left, so both take part in the search. The third plan is <code>SCAN t</code>. Score alone is not the left column. The fourth plan searches the name index, because <code>LIKE 'A%'</code> becomes a range when like is case sensitive: <code>name&gt;? AND name&lt;?</code>. The fifth plan, <code>LIKE '%ha'</code>, is a scan, because the start is unknown. The sixth plan, <code>UPPER(name)</code>, is a scan, because the index stores the name as it was written, not the function result. The next section opens those three name plans.</p>
-<figure class="code"><figcaption><span>IndexPlans.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> IndexPlans {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// literals match the six SQLite plans above, in the same order</span>
-        System.out.println(<span class="tok-s">&quot;search&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;search&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;scan&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;search&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;scan&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;scan&quot;</span>);
+<figure class="code"><figcaption><span>IndexPlans.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> IndexPlans {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:IndexPlans;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">static</span> String kind(Connection c, String sql) <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;EXPLAIN &quot;</span> + sql);
+             ResultSet rs = ps.executeQuery()) {
+            StringBuilder plan = <span class="tok-k">new</span> StringBuilder();
+            <span class="tok-k">while</span> (rs.next()) plan.append(rs.getString(<span class="tok-n">1</span>)).append(<span class="tok-s">'\n'</span>);
+            <span class="tok-k">return</span> plan.indexOf(<span class="tok-s">&quot;tableScan&quot;</span>) &gt;= <span class="tok-n">0</span> ? <span class="tok-s">&quot;scan&quot;</span> : <span class="tok-s">&quot;search&quot;</span>;
+        }
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// H2 EXPLAIN: an index comment is search, tableScan is scan</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE t (id INT PRIMARY KEY, city VARCHAR(20), score INT, name VARCHAR(20))&quot;</span>);
+            st.execute(<span class="tok-s">&quot;CREATE INDEX idx_city_score ON t(city, score)&quot;</span>);
+            st.execute(<span class="tok-s">&quot;CREATE INDEX idx_name ON t(name)&quot;</span>);
+            st.execute(<span class="tok-s">&quot;INSERT INTO t VALUES (1,'Delhi',90,'Asha'),(2,'Pune',10,'Neha')&quot;</span>);
+            String[] queries = {
+                <span class="tok-s">&quot;SELECT * FROM t WHERE city = 'Delhi'&quot;</span>,
+                <span class="tok-s">&quot;SELECT * FROM t WHERE city = 'Delhi' AND score = 90&quot;</span>,
+                <span class="tok-s">&quot;SELECT * FROM t WHERE score = 90&quot;</span>,
+                <span class="tok-s">&quot;SELECT * FROM t WHERE name LIKE 'A%'&quot;</span>,
+                <span class="tok-s">&quot;SELECT * FROM t WHERE name LIKE '%ha'&quot;</span>,
+                <span class="tok-s">&quot;SELECT * FROM t WHERE UPPER(name) = 'ASHA'&quot;</span>
+            };
+            <span class="tok-k">for</span> (String sql : queries) System.out.println(kind(c, sql));
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>search
@@ -311,12 +408,45 @@ EXPLAIN QUERY PLAN SELECT * FROM t WHERE name LIKE 'A%';</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
 SCAN t</code></pre></figure>
 <p>The line is <code>SCAN t</code> even with one row. Do not excuse a tiny table with &quot;the index had to be used&quot;. Default like can keep a prefix on a scan. After the case-sensitive pragma, that same prefix can become a search. Both plans are in this chapter. Both are true. The setting is different.</p>
-<figure class="code"><figcaption><span>LikePlans.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> LikePlans {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// literals match the SQLite plans above: case-sensitive LIKE 'A%' searches, default LIKE 'A%' scans</span>
-        System.out.println(<span class="tok-s">&quot;search&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;scan&quot;</span>);
+<figure class="code"><figcaption><span>LikePlans.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> LikePlans {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:LikePlans;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">static</span> String kind(String plan) {
+        <span class="tok-k">int</span> hint = plan.indexOf(<span class="tok-s">&quot;/*&quot;</span>);
+        <span class="tok-k">int</span> end = plan.indexOf(<span class="tok-s">&quot;*/&quot;</span>);
+        String index = hint &gt;= <span class="tok-n">0</span> &amp;&amp; end &gt; hint ? plan.substring(hint, end) : <span class="tok-s">&quot;&quot;</span>;
+        <span class="tok-k">if</span> (plan.contains(<span class="tok-s">&quot;tableScan&quot;</span>) || !index.contains(<span class="tok-s">&quot;=&quot;</span>)) <span class="tok-k">return</span> <span class="tok-s">&quot;scan&quot;</span>;
+        <span class="tok-k">return</span> <span class="tok-s">&quot;search&quot;</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// LIKE 'A%' can use a range. ILIKE does not give the index a range.</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE t (name VARCHAR(20))&quot;</span>);
+            st.execute(<span class="tok-s">&quot;CREATE INDEX idx_name ON t(name)&quot;</span>);
+            st.execute(<span class="tok-s">&quot;INSERT INTO t VALUES ('Asha'),('asha')&quot;</span>);
+            <span class="tok-k">for</span> (String sql : <span class="tok-k">new</span> String[]{<span class="tok-s">&quot;SELECT * FROM t WHERE name LIKE 'A%'&quot;</span>, <span class="tok-s">&quot;SELECT * FROM t WHERE name ILIKE 'A%'&quot;</span>}) {
+                <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;EXPLAIN &quot;</span> + sql);
+                     ResultSet rs = ps.executeQuery()) {
+                    StringBuilder plan = <span class="tok-k">new</span> StringBuilder();
+                    <span class="tok-k">while</span> (rs.next()) plan.append(rs.getString(<span class="tok-n">1</span>));
+                    System.out.println(kind(plan.toString()));
+                }
+            }
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>search

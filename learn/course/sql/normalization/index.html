@@ -107,13 +107,40 @@ Rahul|SQL|Meera|9999</code></pre></figure>
 <p>Update anomaly: Meera ka phone ek fact hai, do copies mein pada hai. Ek copy badal do aur doosri mat badalna. Do SQL rows Meera ke baare mein alag bolengi. Table jhoot bolne lagegi, error ke bina.</p>
 <p>Insert anomaly: Kabir ko tab tak row nahi milti jab tak koi student Java mein na aa jaye. Primary key student aur course dono maangti hai. Instructor akela is table mein ghar nahi hai. Naya instructor, bina class ke, likha hi nahi ja sakta.</p>
 <p>Delete anomaly: Asha ki Java row akeli Kabir ko jaanti hai. Woh signup delete karo aur Kabir ka phone bhi mit jaata hai. Aapne enrollment hatayi thi, instructor ka number nahi. Teen anomalies isi ek table se nikalte hain.</p>
-<figure class="code"><figcaption><span>PhoneCopies.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PhoneCopies {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// Meera's lesson phone is stored on two reg rows before the split</span>
-        <span class="tok-k">int</span> copies = <span class="tok-n">2</span>;
-        System.out.println(<span class="tok-s">&quot;phone&quot;</span>);
-        System.out.println(copies);
+<figure class="code"><figcaption><span>PhoneCopies.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PhoneCopies {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:PhoneCopies;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// Meera's lesson phone is stored on two rows before the split</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE reg (id INT PRIMARY KEY, phone VARCHAR(20))&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO reg (id, phone) VALUES (?, ?)&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;999&quot;</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">2</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;999&quot;</span>); ps.executeUpdate();
+            }
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT COUNT(*) FROM reg WHERE phone = ?&quot;</span>)) {
+                ps.setString(<span class="tok-n">1</span>, <span class="tok-s">&quot;999&quot;</span>);
+                <span class="tok-k">try</span> (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    System.out.println(<span class="tok-s">&quot;phone&quot;</span>);
+                    System.out.println(rs.getInt(<span class="tok-n">1</span>));
+                }
+            }
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>phone
@@ -186,13 +213,39 @@ Rahul|SQL|Meera|9999</code></pre></figure>
 <figure class="diagram" data-steps><p class="diagram__title">A view is not a stored copy</p><p class="diagram__sub">Jaise A view is not a stored copy ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>SELECT</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>reg</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Rahul, Neha</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>CopyCount.java</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. SELECT","line":"Use padhte hi engine join chalaati hai.","focus":0},{"title":"2. reg","line":"Phone ab bhi ek jagah stored hai.","focus":1},{"title":"3. Rahul, Neha","line":"View denormalized table nahi hai.","focus":2},{"title":"4. CopyCount.java","line":"Summary table stored copy hai.","focus":3}]</script></figure>
 <p>View ek bachi hui <code>SELECT</code> hai. Use padhte hi engine join chalaati hai. Phone ab bhi ek jagah stored hai. View denormalized table nahi hai. Summary table stored copy hai. Dono ke naam mat badlo. <a href="../views-stored-procedures/">Views &amp; Stored Procedures</a> view ko kholti hai. Yahan farak yaad rakho: view hamesha taza join hai, summary tab tak purani ho sakti hai jab tak refresh na ho.</p>
 <p>Split ke baad Meera ka phone ek instructor row pe hai. Java wahi ginti 1 print karta hai. Pehle section ki ginti 2 thi, <code>reg</code> ki do rows.</p>
-<figure class="code"><figcaption><span>PhoneOnce.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PhoneOnce {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// after the split, Meera's lesson phone lives on one instructor row</span>
-        <span class="tok-k">int</span> copies = <span class="tok-n">1</span>;
-        System.out.println(<span class="tok-s">&quot;phone&quot;</span>);
-        System.out.println(copies);
+<figure class="code"><figcaption><span>PhoneOnce.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PhoneOnce {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:PhoneOnce;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// after the split, the phone lives on one instructor row</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE instructor (id INT PRIMARY KEY, phone VARCHAR(20))&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO instructor (id, phone) VALUES (?, ?)&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;999&quot;</span>); ps.executeUpdate();
+            }
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT COUNT(*) FROM instructor WHERE phone = ?&quot;</span>)) {
+                ps.setString(<span class="tok-n">1</span>, <span class="tok-s">&quot;999&quot;</span>);
+                <span class="tok-k">try</span> (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    System.out.println(<span class="tok-s">&quot;phone&quot;</span>);
+                    System.out.println(rs.getInt(<span class="tok-n">1</span>));
+                }
+            }
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>phone
@@ -261,13 +314,40 @@ Rahul|SQL|Meera|9999</code></pre></figure>
 <p>Update anomaly: Meera's phone is one fact, stored as two copies. Change one copy and leave the other. The two SQL rows will disagree about Meera. The table starts lying, with no error.</p>
 <p>Insert anomaly: Kabir gets no row until some student joins Java. The primary key demands both a student and a course. An instructor alone has no home in this table. A new instructor, with no class yet, cannot be written.</p>
 <p>Delete anomaly: Asha's Java row is the only row that knows Kabir. Delete that signup and Kabir's phone disappears with it. You removed an enrollment, not the instructor's number. All three anomalies come out of this one table.</p>
-<figure class="code"><figcaption><span>PhoneCopies.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PhoneCopies {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// Meera's lesson phone is stored on two reg rows before the split</span>
-        <span class="tok-k">int</span> copies = <span class="tok-n">2</span>;
-        System.out.println(<span class="tok-s">&quot;phone&quot;</span>);
-        System.out.println(copies);
+<figure class="code"><figcaption><span>PhoneCopies.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PhoneCopies {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:PhoneCopies;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// Meera's lesson phone is stored on two rows before the split</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE reg (id INT PRIMARY KEY, phone VARCHAR(20))&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO reg (id, phone) VALUES (?, ?)&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;999&quot;</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">2</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;999&quot;</span>); ps.executeUpdate();
+            }
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT COUNT(*) FROM reg WHERE phone = ?&quot;</span>)) {
+                ps.setString(<span class="tok-n">1</span>, <span class="tok-s">&quot;999&quot;</span>);
+                <span class="tok-k">try</span> (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    System.out.println(<span class="tok-s">&quot;phone&quot;</span>);
+                    System.out.println(rs.getInt(<span class="tok-n">1</span>));
+                }
+            }
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>phone
@@ -340,13 +420,39 @@ Rahul|SQL|Meera|9999</code></pre></figure>
 <figure class="diagram" data-steps><p class="diagram__title">A view is not a stored copy</p><p class="diagram__sub">Like a worked trace of A view is not a stored copy</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>SELECT</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>reg</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Rahul, Neha</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>CopyCount.java</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. SELECT","line":"When you read it, the engine runs the join.","focus":0},{"title":"2. reg","line":"The phone is still stored in one place.","focus":1},{"title":"3. Rahul, Neha","line":"A view is not a denormalized table.","focus":2},{"title":"4. CopyCount.java","line":"A summary table is a stored copy.","focus":3}]</script></figure>
 <p>A view is a saved <code>SELECT</code>. When you read it, the engine runs the join. The phone is still stored in one place. A view is not a denormalized table. A summary table is a stored copy. Do not swap the names. <a href="../views-stored-procedures/">Views &amp; Stored Procedures</a> opens the view. The difference to keep here: a view is a fresh join every time, and a summary can stay old until a refresh.</p>
 <p>After the split, Meera's phone lives on one instructor row. The Java below prints the count 1. The count in the first section was 2, from the two <code>reg</code> rows.</p>
-<figure class="code"><figcaption><span>PhoneOnce.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PhoneOnce {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// after the split, Meera's lesson phone lives on one instructor row</span>
-        <span class="tok-k">int</span> copies = <span class="tok-n">1</span>;
-        System.out.println(<span class="tok-s">&quot;phone&quot;</span>);
-        System.out.println(copies);
+<figure class="code"><figcaption><span>PhoneOnce.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PhoneOnce {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:PhoneOnce;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// after the split, the phone lives on one instructor row</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE instructor (id INT PRIMARY KEY, phone VARCHAR(20))&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO instructor (id, phone) VALUES (?, ?)&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;999&quot;</span>); ps.executeUpdate();
+            }
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT COUNT(*) FROM instructor WHERE phone = ?&quot;</span>)) {
+                ps.setString(<span class="tok-n">1</span>, <span class="tok-s">&quot;999&quot;</span>);
+                <span class="tok-k">try</span> (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    System.out.println(<span class="tok-s">&quot;phone&quot;</span>);
+                    System.out.println(rs.getInt(<span class="tok-n">1</span>));
+                }
+            }
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>phone

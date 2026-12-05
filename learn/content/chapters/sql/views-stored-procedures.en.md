@@ -120,14 +120,37 @@ An aggregate view helps when the screen wants the same sum every time and you wa
 `1600` is not one person's salary. It is the sum of two rows. You cannot `UPDATE` that row into a new salary, because the engine would not know which part should change. A simple view is not writable in this lesson's SQLite either. The next section keeps that refusal in prose, with the exact message. The Java below only prints the totals the view already showed. It does not touch a database. It is a model, so the sums stay in front of you.
 
 ```java CityPay.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class CityPay {
-    public static void main(String[] args) {
-        // model of city_pay: Delhi is 900 plus 700, Pune is 400
-        System.out.println("Delhi");
-        System.out.println(900 + 700);
-        System.out.println("Pune");
-        System.out.println(400);
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:CityPay;DB_CLOSE_DELAY=-1", "sa", "");
     }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // view city_pay: Delhi is 900 plus 700, Pune is 400
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE pay (city VARCHAR(20), amt INT)");
+            st.execute("INSERT INTO pay VALUES ('Delhi',900),('Delhi',700),('Pune',400)");
+            st.execute("CREATE VIEW city_pay AS SELECT city, SUM(amt) AS total FROM pay GROUP BY city");
+            try (PreparedStatement ps = c.prepareStatement("SELECT city, total FROM city_pay ORDER BY city");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    System.out.println(rs.getString(1));
+                    System.out.println(rs.getInt(2));
+                }
+            }
+        }
+    }
+
 }
 ```
 

@@ -598,6 +598,16 @@ main,
 }
 
 .code__lang { color: #b7ad9f; margin-right: auto; }
+.code__concept {
+  margin-right: auto;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--clay) 22%, transparent);
+  color: var(--clay);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
 
 .code pre {
   margin: 0;
