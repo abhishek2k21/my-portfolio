@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <title>Strings — DSA in Java</title>
+  <meta name="description" content="Character frequency aur anagram check with a 26-slot count.">
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">DSA in Java</p><ol class="chapter-nav"><li><a href="../../../course/dsa/time-space-complexity/"><span class="num">01</span>Time/Space Complexity</a></li><li><a href="../../../course/dsa/arrays/"><span class="num">02</span>Arrays</a></li><li><a href="../../../course/dsa/strings/" aria-current="page"><span class="num">03</span>Strings</a></li><li><a href="../../../course/dsa/recursion/"><span class="num">04</span>Recursion</a></li><li><a href="../../../course/dsa/sorting/"><span class="num">05</span>Sorting</a></li><li><a href="../../../course/dsa/binary-search/"><span class="num">06</span>Binary Search</a></li><li><a href="../../../course/dsa/two-pointers/"><span class="num">07</span>Two Pointers</a></li><li><a href="../../../course/dsa/sliding-window/"><span class="num">08</span>Sliding Window</a></li><li><a href="../../../course/dsa/hashing/"><span class="num">09</span>Hashing</a></li><li><a href="../../../course/dsa/linked-list/"><span class="num">10</span>Linked List</a></li><li><a href="../../../course/dsa/stack/"><span class="num">11</span>Stack</a></li><li><a href="../../../course/dsa/queue-deque/"><span class="num">12</span>Queue/Deque</a></li><li><a href="../../../course/dsa/trees/"><span class="num">13</span>Trees</a></li><li><a href="../../../course/dsa/bst/"><span class="num">14</span>BST</a></li><li><a href="../../../course/dsa/heap-priority-queue/"><span class="num">15</span>Heap/Priority Queue</a></li><li><a href="../../../course/dsa/graphs-bfs-dfs/"><span class="num">16</span>Graphs BFS/DFS</a></li><li><a href="../../../course/dsa/shortest-path/"><span class="num">17</span>Shortest Path</a></li><li><a href="../../../course/dsa/greedy/"><span class="num">18</span>Greedy</a></li><li><a href="../../../course/dsa/backtracking/"><span class="num">19</span>Backtracking</a></li><li><a href="../../../course/dsa/dynamic-programming/"><span class="num">20</span>Dynamic Programming</a></li><li><a href="../../../course/dsa/tries/"><span class="num">21</span>Tries</a></li><li><a href="../../../course/dsa/bit-manipulation/"><span class="num">22</span>Bit Manipulation</a></li><li><a href="../../../course/dsa/interview-patterns/"><span class="num">23</span>Interview Patterns</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <p class="kicker"><a href="../">DSA in Java</a> · Chapter 3 of 23</p>
+      <h1>Strings</h1>
+      <p class="lede">Character frequency aur anagram check with a 26-slot count.</p>
+      <ul class="meta">
+        <li>13 min read</li>
+        <li><a class="tag" href="../../../search/?tag=strings">strings</a> <a class="tag" href="../../../search/?tag=anagram">anagram</a> <a class="tag" href="../../../search/?tag=frequency">frequency</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#introduction">Introduction</a></li><li><a href="#1-a-count-of-letters">1. A count of letters</a><ol><li><a href="#11-26-slots">1.1 26 slots</a></li><li><a href="#12-read-a-word">1.2 Read a word</a></li></ol></li><li><a href="#2-anagrams">2. Anagrams</a><ol><li><a href="#21-same-letters">2.1 Same letters</a></li><li><a href="#22-plus-then-minus">2.2 Plus then minus</a></li></ol></li><li><a href="#3-limits">3. Limits</a><ol><li><a href="#31-lowercase-only-here">3.1 Lowercase only here</a></li><li><a href="#32-when-a-map-is-safer">3.2 When a map is safer</a></li></ol></li><li><a href="#practice-questions">Practice Questions</a></li><li><a href="#assignment">Assignment</a></li><li><a href="#q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="introduction"><a href="#introduction">Introduction</a></h2>
+<p>String ek line hai characters ki. Aap <code>length</code> aur <code>charAt</code> pehle se jaante ho. DSA mein aksar sawal yeh hota hai: har letter kitni baar aaya, aur do words mein wahi letters hain ya nahi? Sort karke compare kar sakte ho. Chhoti alphabet pe usse sasta ek array hai. Chhabbees slots. Ek slot ek letter.</p>
+<p>Is chapter mein teen sawal hain. <code>a</code> se <code>z</code> tak ko <code>0</code> se <code>25</code> tak number kyun banaya jaata hai, aur ek word us array mein kaise girta hai? Anagram ka matlab kya hai, aur ek hi array pe plus phir minus kyun kaafi hai? Yeh <code>26</code> slots kab toot te hain, aur map kab safer hai?</p>
+<p>Do programs hain. Pehla word <code>aabbc</code> hai. <code>a</code> do baar, <code>b</code> do baar, <code>c</code> ek baar. Doosra <code>listen</code> aur <code>silent</code> ko same maanta hai, <code>rat</code> aur <code>car</code> ko nahi. Dono programs sirf chhote English letters maan ke chalte hain. Bada letter abhi mat bhejna. Woh limit ant mein saaf hogi.</p>
+<p>Yeh count baad mein hashing ka chhota bhai lagega. Abhi <code>HashMap</code> ki zaroorat nahi. Fixed alphabet ho to array seedha aur tez hota hai. Pehle yahi haath mein lo.</p>
+<h2 id="1-a-count-of-letters"><a href="#1-a-count-of-letters">1. A count of letters</a></h2>
+<p>Frequency ka matlab hai ginti. Letter ka order bhool jao. Sirf yeh yaad rakho kaun kitni baar aaya. Order baad mein anagram ke liye bhi nahi chahiye.</p>
+<h3 id="11-26-slots"><a href="#11-26-slots">1.1 26 slots</a></h3>
+<p>English ke chhote letters <code>a</code> se <code>z</code> tak <code>26</code> hain. <code>new int[26]</code> unke liye <code>26</code> khane banata hai. Index <code>0</code> ka matlab <code>a</code>. Index <code>1</code> ka matlab <code>b</code>. Index <code>25</code> ka matlab <code>z</code>. Naye <code>int</code> slots <code>0</code> se shuru hote hain. Jo letter aaya hi nahi, uski ginti <code>0</code> rehti hai. Aapko pehle se <code>0</code> bharne ki zaroorat nahi.</p>
+<p>Index letter se kaise banta hai? <code>char</code> andar se ek number hai. <code>'b'</code> ki jagah <code>'a'</code> se ek aage hai. <code>'c'</code> do aage hai. Isliye <code>letter - 'a'</code> us letter ka slot hai. <code>'a' - 'a'</code> hai <code>0</code>. <code>'b' - 'a'</code> hai <code>1</code>. <code>'c' - 'a'</code> hai <code>2</code>. Yeh maths ajeeb lag sakti hai. Yeh sirf zero point shift hai. <code>'a'</code> ko hum zero maan lete hain, taaki array ki shuru se match ho.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>count[letter - 'a']++;</code></pre></figure>
+<p>Kyun array, list kyun nahi? Slot ki ginti pehle se pata hai. Badhegi nahi. <code>O(1)</code> mein us slot tak pahunchte ho, kyunki index seedha hisaab se milta hai. Koi search nahi. Koi sort nahi. Ek letter, ek increment. Word ki length <code>n</code> ho to poora count ek loop hai, <code>O(n)</code>. Extra space <code>26</code> hai. Woh <code>n</code> ke saath nahi badhti. Fixed alphabet pe space <code>O(1)</code> hai, chahe word lakh letters ka ho. Sirf <code>26</code> khane hain.</p>
+<p>Yeh <code>O(1)</code> tab toot jaata hai jab alphabet fixed na ho. Ant wala section wahi baat karega. Abhi wada yeh hai: sirf <code>a</code> se <code>z</code>.</p>
+<h3 id="12-read-a-word"><a href="#12-read-a-word">1.2 Read a word</a></h3>
+<p>Word <code>aabbc</code> hai. Loop <code>i = 0</code> se <code>length</code> tak chalta hai. <code>charAt(i)</code> us jagah ka letter deta hai. String pe <code>length()</code> method hai, array wala field nahi. Parentheses bhoolna compile error hai. Yeh Java core ka farak yahan bhi zinda hai.</p>
+<p><code>i = 0</code> pe <code>'a'</code>. <code>count[0]</code> ek hota hai. <code>i = 1</code> pe phir <code>'a'</code>. <code>count[0]</code> do ho jaata hai. <code>i = 2</code> pe <code>'b'</code>. <code>count[1]</code> ek. <code>i = 3</code> pe phir <code>'b'</code>. <code>count[1]</code> do. <code>i = 4</code> pe <code>'c'</code>. <code>count[2]</code> ek. Baaki slots <code>0</code> rehte hain. Program sirf pehle teen slots print karta hai. Woh <code>a</code>, <code>b</code>, aur <code>c</code> hain. Output <code>2</code>, <code>2</code>, <code>1</code> hai.</p>
+<p>Kyun teeno alag lines? Taaki aap har letter ki ginti alag padh sako. Ek string <code>&quot;2 2 1&quot;</code> bhi sahi hoti, lekin is course ka style ek value, ek line hai. <code>println</code> yahi karta hai.</p>
+<p>Agar word khali ho, to loop ek baar bhi nahi chalta. Teenon prints <code>0</code> rehte. Yeh crash nahi hai. Khali word mein koi letter nahi. Ginti zero hi honi chahiye. <code>charAt</code> khali string pe tab hi girta hai jab aap <code>0</code> padho. Loop condition <code>i &lt; s.length()</code> usse bachati hai. Length zero ho to body nahi chalti.</p>
+<figure class="code"><figcaption><span>CharFreq.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CharFreq {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// verified sample for this note</span>
+        String s = <span class="tok-s">&quot;aabbc&quot;</span>;
+        <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) count[s.charAt(i) - <span class="tok-s">'a'</span>]++;
+        System.out.println(count[<span class="tok-n">0</span>]);
+        System.out.println(count[<span class="tok-n">1</span>]);
+        System.out.println(count[<span class="tok-n">2</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+2
+1</code></pre></figure>
+<p>Word <code>aabbc</code> hai. <code>count[0]</code> letter <code>a</code> hai, do baar. <code>count[1]</code> letter <code>b</code> hai, do baar. <code>count[2]</code> letter <code>c</code> hai, ek baar. Baaki <code>23</code> slots zero hain. Unhe program print nahi karta.</p>
+<h2 id="2-anagrams"><a href="#2-anagrams">2. Anagrams</a></h2>
+<p>Anagram ka matlab hai do strings mein wahi letters, wahi ginti, order kuch bhi. Jagah badal sakti hai. Extra letter nahi aa sakta. Letter kam nahi ho sakta.</p>
+<h3 id="21-same-letters"><a href="#21-same-letters">2.1 Same letters</a></h3>
+<p><code>listen</code> aur <code>silent</code> ko alag order mein padho. Dono mein <code>l, i, s, t, e, n</code> ek-ek baar hain. Koi dohra nahi, koi gayab nahi. Sirf line ulti-sidhi hai. Yeh anagram hai. <code>rat</code> aur <code>car</code> mein <code>a</code> aur <code>r</code> common lagte hain. Phir bhi <code>rat</code> ke paas <code>t</code> hai aur <code>car</code> ke paas <code>c</code> hai. Ginti match nahi karti. Yeh anagram nahi hai.</p>
+<p>Length pehli gate hai. Alag length ho to anagram ho hi nahi sakta, kyunki letters ki kul ginti alag hai. <code>isAnagram</code> shuru mein <code>a.length() != b.length()</code> pe <code>false</code> lautata hai. Yeh sirf shortcut nahi hai. Neeche wala loop sirf <code>a.length()</code> tak chalta hai aur usi <code>i</code> pe <code>b.charAt(i)</code> padhta hai. Agar <code>b</code> chhota ho, to yeh padhna crash karega. Agar <code>b</code> lamba ho, to aakhri extra letters kabhi minus nahi honge. Length check dono nuqsan rokta hai. Alag length pe seedha <code>false</code> sahi jawab bhi hai.</p>
+<p>Same length ka matlab anagram nahi hai. <code>rat</code> aur <code>car</code> same length hain, phir bhi alag hain. Length sirf pehli chhanni hai. Andar ki ginti doosri chhanni hai. Dono chahiye.</p>
+<p>Sort karke bhi compare kar sakte ho. Dono words ke letters ko order mein rakho, phir strings barabar dekho. Woh bhi sahi hai. Sort <code>O(n log n)</code> ke aas-paas hota hai. Count ek loop mein khatam hota hai, fixed alphabet pe. Isliye yahan count hai. Sort wala raasta galat nahi hai. Yeh chapter usse chhota bill dikha raha hai.</p>
+<h3 id="22-plus-then-minus"><a href="#22-plus-then-minus">2.2 Plus then minus</a></h3>
+<p>Ek hi array dono words ko sambhal leta hai. Pehle word ka letter slot mein <code>+1</code> karta hai. Doosre word ka usi index wala letter <code>-1</code> karta hai. Order alag ho to bhi ant mein farak nahi padta. Plus aur minus total dekhte hain, position nahi.</p>
+<p><code>listen</code> aur <code>silent</code> pe har letter ek baar plus hota hai aur ek baar minus. Kabhi ek hi <code>i</code> pe dono same letter nahi hote. Koi baat nahi. <code>l</code> pehli string ke start mein hai aur doosri ke beech mein. Slot ko position se matlab nahi. Ant mein har slot <code>0</code> hai. Loop <code>for (int c : count)</code> koi non-zero nahi dhundhta. Method <code>true</code> lautat hai.</p>
+<p><code>rat</code> aur <code>car</code> pe <code>r</code> plus hota hai, phir <code>c</code> minus. <code>a</code> plus, <code>a</code> minus, <code>a</code> wapas <code>0</code>. <code>t</code> plus, <code>r</code> minus. Ab <code>r</code> wapas <code>0</code> hai, lekin <code>t</code> ek pe atka hai aur <code>c</code> minus ek pe. Koi ek non-zero kaafi hai. Method <code>false</code> lautat hai. Poora array zero hona chahiye. Ek bacha hua letter anagram ko tod deta hai.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>count[a.charAt(i) - 'a']++;
+count[b.charAt(i) - 'a']--;</code></pre></figure>
+<p>Do alag arrays bhi bana sakte the. Pehle word ki frequency, doosre ki frequency, phir slot slot compare. Woh bhi sahi hai. Plus-minus usi compare ko ek array mein sikod deta hai. Kam memory, kam loops. Samajh thodi gehri hai, isliye upar wala trace zaroori hai. Pehle <code>rat</code> aur <code>car</code> ko paper pe <code>26</code> ki jagah sirf <code>a, c, r, t</code> likh ke chalao. Poora <code>26</code> likhne ki zaroorat nahi. Jo slot chhuta hi nahi, woh zero hi rehta hai.</p>
+<p><code>println</code> boolean ko <code>true</code> ya <code>false</code> likhta hai, <code>1</code> ya <code>0</code> nahi. Output ke words yahi hain. Inhe string samajh ke quotes mat dhundhna. <code>println</code> quotes nahi lagata.</p>
+<figure class="code"><figcaption><span>AnagramCheck.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> AnagramCheck {
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> isAnagram(String a, String b) {
+        <span class="tok-k">if</span> (a.length() != b.length()) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length(); i++) {
+            count[a.charAt(i) - <span class="tok-s">'a'</span>]++;
+            count[b.charAt(i) - <span class="tok-s">'a'</span>]--;
+        }
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> c : count) <span class="tok-k">if</span> (c != <span class="tok-n">0</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        <span class="tok-k">return</span> <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// verified sample for this note</span>
+        System.out.println(isAnagram(<span class="tok-s">&quot;listen&quot;</span>, <span class="tok-s">&quot;silent&quot;</span>));
+        System.out.println(isAnagram(<span class="tok-s">&quot;rat&quot;</span>, <span class="tok-s">&quot;car&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false</code></pre></figure>
+<p>Pehli line <code>listen</code> aur <code>silent</code> hai. Same letters, same ginti. Anagram hai. Doosri line <code>rat</code> aur <code>car</code> hai. <code>t</code> aur <code>c</code> match nahi karte. Anagram nahi hai.</p>
+<h2 id="3-limits"><a href="#3-limits">3. Limits</a></h2>
+<p>Yeh array ek wade pe khada hai. Wada toote to array galat slot pe jaata hai, ya seedha girta hai. Wada pehchaan na aana hi is tool ki seema hai.</p>
+<h3 id="31-lowercase-only-here"><a href="#31-lowercase-only-here">3.1 Lowercase only here</a></h3>
+<p><code>'A' - 'a'</code> zero nahi hota. Bada <code>A</code> chhote <code>a</code> se pehle ki encoding mein baitha hai. Farq negative hai, ya kam se kam <code>0</code> se <code>25</code> ke bahar. <code>count[negative]</code> crash karta hai. <code>ArrayIndexOutOfBoundsException</code> aati hai. Program <code>false</code> nahi lautaata. Woh beech mein girta hai. <code>&quot;Listen&quot;</code> is method ke liye allowed input nahi hai.</p>
+<p>Space, digit, aur comma bhi bahar hain. <code>'1' - 'a'</code> bhi <code>26</code> slots mein nahi girta. Is chapter ke words saaf hain: <code>aabbc</code>, <code>listen</code>, <code>silent</code>, <code>rat</code>, <code>car</code>. Koi space nahi, koi capital nahi. Jab aap khud try karo, pehle yahi style rakho.</p>
+<p>Agar problem bole ki case matter nahi karta, to pehle dono strings ko chhote letters mein badlo, phir yeh array chalao. Woh alag kadam hai. Is code mein woh kadam nahi hai. Use chup chap maan mat lena. <code>equals</code> bhi case sunta hai. Yahan count bhi case sunega, aur capital pe gir bhi sakta hai.</p>
+<p>Khali string do ho to length same hai, loop nahi chalta, saare slots zero hain, jawab <code>true</code> hai. Do khali strings anagram maan sakte ho. Koi letter nahi, isliye koi farak nahi. Yeh edge case method ke rule se nikalta hai. Alag se likhne ki zaroorat nahi padi.</p>
+<h3 id="32-when-a-map-is-safer"><a href="#32-when-a-map-is-safer">3.2 When a map is safer</a></h3>
+<p>Map tab lo jab aapko pata na ho kaun se characters aayenge. <code>HashMap</code> key mein woh character rakhta hai jo sach mein dikha. Uske liye <code>26</code> ka wada nahi chahiye. Digit, space, Hindi letter, ya emoji, jo bhi aaye, ek entry ban sakti hai. Array unpe girta hai. Map girta nahi. Woh naya key bana leta hai.</p>
+<p>Map ka bill bada hai. Har update pe hash hota hai. Memory <code>26</code> fixed nahi rehti. Jo characters aaye, unki ginti ke saath badhti hai. Worst case mein alag characters <code>n</code> ho sakte hain. Space <code>O(n)</code> ho jaati hai. Fixed English alphabet pe yeh extra bill bekaar hai. Array sasta aur saaf hai.</p>
+<p>Faisla input ke wade se karo. Problem statement &quot;lowercase English&quot; bole to <code>26</code> slots sahi hain. &quot;Koi bhi string&quot; bole to map, ya koi aur structure jo range pe depend na ho. Galat tool se tez code bhi galat hai. <code>listen</code> pe array jeetta hai. Mixed text pe wahi array interview ko yeh dikhata hai ki aapne wada padha hi nahi.</p>
+<blockquote><p>Yaad rakho: <code>letter - 'a'</code> sirf <code>a</code> se <code>z</code> ke liye hai. Anagram se pehle length check karo. Plus aur minus ke baad har slot zero hona chahiye.</p></blockquote>
+<p>Agla chapter recursion hai. Wahan count nahi, call ka dher hai. Yeh <code>26</code> slots wahan kaam nahi aayenge. Unhe yahin pe pakka kar lo. Ek word haath se count karo. Phir do words ko plus minus se milao.</p>
+<h2 id="practice-questions"><a href="#practice-questions">Practice Questions</a></h2>
+<ol><li><code>'d' - 'a'</code> kaun sa index hai? <code>count</code> us index pe kya rakhta hai, letter ya ginti?</li><li><code>aabbc</code> mein <code>count[2]</code> <code>1</code> kyun hai, aur <code>count[3]</code> print kyun nahi hota?</li><li><code>listen</code> aur <code>silent</code> anagram hain. Ek letter ki position alag hone se count kyun nahi bigadta?</li><li><code>rat</code> aur <code>car</code> same length hain, phir bhi <code>false</code> kyun hai? Kaun se slots zero nahi bachte?</li><li>Length check hata do aur <code>b</code> ko chhota kar do. Code galat <code>false</code> dega, ya gir sakta hai? Kyun?</li><li><code>&quot;Ab&quot;</code> is <code>26</code> slot wale count pe kyun unsafe hai? Map us case mein kya alag karta hai?</li></ol>
+<h2 id="assignment"><a href="#assignment">Assignment</a></h2>
+<p><code>WordCheck.java</code> likho. Word <code>&quot;abba&quot;</code> ki frequency nikaalo, <code>26</code> slots mein, sirf chhote letters. <code>a</code> ki ginti aur <code>b</code> ki ginti do alag lines pe print karo. Dono <code>2</code> hone chahiye.</p>
+<p>Phir ek method <code>isAnagram</code> likho, isi chapter wale plus-minus rule se. Pehle length check. Phir ek array. Ant mein koi slot non-zero ho to <code>false</code>. <code>isAnagram(&quot;abc&quot;, &quot;bca&quot;)</code> print karo. Woh <code>true</code> hona chahiye. <code>isAnagram(&quot;abc&quot;, &quot;abd&quot;)</code> print karo. Woh <code>false</code> hona chahiye. <code>d</code> aur <code>c</code> match nahi karte.</p>
+<p>Capital letter mat bhejna. File ka naam aur public class same rakho. Method <code>static</code> rakh sakte ho, jaise chapter ke program mein hai. Poora solution yahan se copy mat karna. <code>&quot;abba&quot;</code> aur <code>&quot;abc&quot;</code> ka count paper pe banao, phir code likho.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+2
+true
+false</code></pre></figure>
+<h2 id="q-and-a"><a href="#q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="q1"><summary>char minus 'a' interview mein kaise samjhaoge?</summary><div class="qa__a prose"><p><code>char</code> ek number hai. Chhote letters ek ke baad ek encode hote hain. <code>'a'</code> ko zero maan lo to <code>'b'</code> ek hai aur <code>'z'</code> pachees hai. Wahi number array ka index ban jaata hai. Slot ke andar ginti rehti hai, letter nahi.</p>
+<p>Yeh tab hi bolna jab input <code>a</code> se <code>z</code> ho. Bada letter is hisaab se <code>0</code> se <code>25</code> ke bahar chala jaata hai. Wahan array crash karti hai. Trick ko universal mat kehna. Use wade ke saath kehna.</p></div></details>
+<details class="qa" id="q2"><summary>Do alag frequency arrays aur plus-minus mein farak kya hai?</summary><div class="qa__a prose"><p>Do arrays mein aap pehle word ko ek tray mein ginte ho aur doosre ko doosri tray mein. Phir har index pe barabar dekhte ho. Samajhna seedha hai. Space do trays ki hai.</p>
+<p>Plus-minus ek tray hai. Pehla word jodta hai, doosra ghataata hai. Barabar letters zero pe laut aate hain. Kam code hai, wahi <code>O(n)</code> time hai. Paper pe pehle do trays se samajh lo. Phir ek tray mein sikodo. Dono ka jawab same hona chahiye.</p></div></details>
+<details class="qa" id="q3"><summary>Anagram check mein sort kab choose karoge?</summary><div class="qa__a prose"><p>Jab alphabet ka wada na ho aur aap map nahi likhna chahte. Letters ko sort karke do strings compare kar sakte ho. Case aur ajeeb characters bhi sort ho jaate hain, bas compare ka rule clear rakho. Time <code>O(n log n)</code> ke kareeb hai, count wale <code>O(n)</code> se bada.</p>
+<p>Jab problem saaf kahe lowercase English, tab <code>26</code> slots behtar hain. Sort galat nahi hai. Woh bas zyada kaam karta hai jahan seedha index mil sakta tha. Interviewer agar &quot;count use karo&quot; bole to sort mat dikhao.</p></div></details>
+<details class="qa" id="q4"><summary>true aur false print hone ka matlab kya hai?</summary><div class="qa__a prose"><p><code>isAnagram</code> boolean lautat hai. <code>System.out.println</code> boolean ko words mein likhta hai. <code>true</code> ka matlab method ne <code>true</code> return kiya. Quotes nahi aati. Yeh <code>String</code> nahi hai jo aapne banayi ho.</p>
+<p>Agar aap <code>1</code> aur <code>0</code> expect kar rahe ho, to output galat lagega jabki method sahi hai. Java mein boolean ka print yahi hai. Integer chahiye ho to alag se <code>1</code> ya <code>0</code> print karo. Is chapter ka program seedha boolean print karta hai.</p></div></details>
+<details class="qa" id="q5"><summary>Khali string aur ek letter wale string ko anagram method kaise dekhega?</summary><div class="qa__a prose"><p>Do khali strings ki length <code>0</code> hai. Loop nahi chalta. Saare slots zero hain. Jawab <code>true</code> hai. Koi letter na hona bhi same ginti hai.</p>
+<p>Ek letter <code>&quot;a&quot;</code> aur <code>&quot;b&quot;</code> length mein barabar hain. <code>a</code> plus hota hai, <code>b</code> minus. Do slots non-zero rehte hain. Jawab <code>false</code> hai. <code>&quot;a&quot;</code> aur <code>&quot;a&quot;</code> plus minus karke zero ho jaate hain. Jawab <code>true</code> hai. Base cases alag se likhne ki zaroorat nahi. Wahi loop unhe cover karta hai.</p></div></details>
+<details class="qa" id="q6"><summary>Map ko 26 slots se replace karna hamesha upgrade kyun nahi hai?</summary><div class="qa__a prose"><p>Upgrade tab hota hai jab input ka set bada ya anjaan ho. Wahan array girti hai aur map chal jaata hai. Known lowercase word pe map bhi sahi jawab dega, lekin zyada code aur zyada constant cost ke saath. Fixed <code>26</code> pe seedha index sasta hai.</p>
+<p>Interview mein pehle wada dohrao. &quot;Sirf a se z hai?&quot; Haan ho to array. Nahi ho to map. Yeh ek line yeh dikhati hai ki aapne tool ko problem se chuna, aadat se nahi.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../arrays/"><span>Previous</span><strong>Arrays</strong></a><a class="pager__next" href="../recursion/"><span>Next</span><strong>Recursion</strong></a></nav>
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

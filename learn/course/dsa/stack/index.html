@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <title>Stack — DSA in Java</title>
+  <meta name="description" content="Valid parentheses, aur next greater element with a stack.">
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">DSA in Java</p><ol class="chapter-nav"><li><a href="../../../course/dsa/time-space-complexity/"><span class="num">01</span>Time/Space Complexity</a></li><li><a href="../../../course/dsa/arrays/"><span class="num">02</span>Arrays</a></li><li><a href="../../../course/dsa/strings/"><span class="num">03</span>Strings</a></li><li><a href="../../../course/dsa/recursion/"><span class="num">04</span>Recursion</a></li><li><a href="../../../course/dsa/sorting/"><span class="num">05</span>Sorting</a></li><li><a href="../../../course/dsa/binary-search/"><span class="num">06</span>Binary Search</a></li><li><a href="../../../course/dsa/two-pointers/"><span class="num">07</span>Two Pointers</a></li><li><a href="../../../course/dsa/sliding-window/"><span class="num">08</span>Sliding Window</a></li><li><a href="../../../course/dsa/hashing/"><span class="num">09</span>Hashing</a></li><li><a href="../../../course/dsa/linked-list/"><span class="num">10</span>Linked List</a></li><li><a href="../../../course/dsa/stack/" aria-current="page"><span class="num">11</span>Stack</a></li><li><a href="../../../course/dsa/queue-deque/"><span class="num">12</span>Queue/Deque</a></li><li><a href="../../../course/dsa/trees/"><span class="num">13</span>Trees</a></li><li><a href="../../../course/dsa/bst/"><span class="num">14</span>BST</a></li><li><a href="../../../course/dsa/heap-priority-queue/"><span class="num">15</span>Heap/Priority Queue</a></li><li><a href="../../../course/dsa/graphs-bfs-dfs/"><span class="num">16</span>Graphs BFS/DFS</a></li><li><a href="../../../course/dsa/shortest-path/"><span class="num">17</span>Shortest Path</a></li><li><a href="../../../course/dsa/greedy/"><span class="num">18</span>Greedy</a></li><li><a href="../../../course/dsa/backtracking/"><span class="num">19</span>Backtracking</a></li><li><a href="../../../course/dsa/dynamic-programming/"><span class="num">20</span>Dynamic Programming</a></li><li><a href="../../../course/dsa/tries/"><span class="num">21</span>Tries</a></li><li><a href="../../../course/dsa/bit-manipulation/"><span class="num">22</span>Bit Manipulation</a></li><li><a href="../../../course/dsa/interview-patterns/"><span class="num">23</span>Interview Patterns</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <p class="kicker"><a href="../">DSA in Java</a> · Chapter 11 of 23</p>
+      <h1>Stack</h1>
+      <p class="lede">Valid parentheses, aur next greater element with a stack.</p>
+      <ul class="meta">
+        <li>16 min read</li>
+        <li><a class="tag" href="../../../search/?tag=stack">stack</a> <a class="tag" href="../../../search/?tag=parentheses">parentheses</a> <a class="tag" href="../../../search/?tag=next-greater">next-greater</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#introduction">Introduction</a></li><li><a href="#1-last-in-first-out">1. Last in first out</a><ol><li><a href="#11-push-and-pop">1.1 Push and pop</a></li><li><a href="#12-parentheses">1.2 Parentheses</a></li></ol></li><li><a href="#2-next-greater">2. Next greater</a><ol><li><a href="#21-scan-from-the-right">2.1 Scan from the right</a></li><li><a href="#22-drop-smaller-candidates">2.2 Drop smaller candidates</a></li></ol></li><li><a href="#3-empty-stack">3. Empty stack</a><ol><li><a href="#31-no-match">3.1 No match</a></li><li><a href="#32-1-means-none">3.2 -1 means none</a></li></ol></li><li><a href="#practice-questions">Practice Questions</a></li><li><a href="#assignment">Assignment</a></li><li><a href="#q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="introduction"><a href="#introduction">Introduction</a></h2>
+<p>Stack ek line nahi hai jisme aap kahin se bhi nikaal lo. Yeh plates ka dher hai. Jo plate aapne sabse baad mein rakhi, woh sabse pehle uthegi. Is rule ka naam last in, first out hai. <code>push</code> plate rakhta hai. <code>pop</code> upar wali plate hataata hai. <code>peek</code> upar wali plate dekhta hai, use hataye bina. Beech ki plate seedha nahi nikalta, jab tak upar ki plates na hatt jaayein.</p>
+<p>Is chapter mein teen sawal hain. Parentheses mein <code>(</code> push kyun hota hai aur <code>)</code> pop kyun hota hai? Next greater element right se scan kyun hota hai, aur chhote candidates stack se kyun girte hain? Khali stack do programs mein do alag matlab kyun rakhta hai, aur <code>-1</code> kab likha jaata hai?</p>
+<p>Pehli string <code>(())</code> hai. Har open ka close milta hai, aur end pe stack khali hai, isliye <code>true</code>. Doosri string <code>(()</code> hai. Ek <code>(</code> bina close ke reh jaata hai, isliye <code>false</code>. Array <code>2, 1, 3</code> hai. <code>2</code> ke right mein usse bada pehla number <code>3</code> hai. <code>1</code> ke right mein bhi <code>3</code> hai. <code>3</code> ke right mein kuch nahi hai, isliye <code>-1</code>. Program teen lines deta hai: <code>3</code>, <code>3</code>, <code>-1</code>.</p>
+<p>Java mein stack ke liye yeh files <code>ArrayDeque</code> use karti hain. Purani <code>Stack</code> class yahan nahi hai. <code>ArrayDeque</code> ek deque hai, lekin <code>push</code> aur <code>pop</code> use ek side se stack bana dete hain. <code>push</code> upar rakhta hai. <code>pop</code> upar se hataata hai. Agla chapter isi class ko queue ki tarah chalayega, doosre method names se. Yahan method names last in first out pakadte hain. Khali deque pe <code>pop</code> karna crash hai. Dono programs pehle yeh dekhte hain ki stack khali to nahi.</p>
+<h2 id="1-last-in-first-out"><a href="#1-last-in-first-out">1. Last in first out</a></h2>
+<p>Upar wali cheez pehle nikalti hai. Parentheses is rule pe baithe hain, kyunki sabse baad wala open sabse pehle close hona chahiye.</p>
+<h3 id="11-push-and-pop"><a href="#11-push-and-pop">1.1 Push and pop</a></h3>
+<p><code>Deque&lt;Character&gt;</code> parentheses wale program mein characters rakhta hai. <code>stack.push(c)</code> current <code>(</code> ko upar rakh deta hai. <code>stack.pop()</code> upar wala character hata deta hai aur use return bhi karta hai. Is file mein return value use nahi hoti, kyunki sample mein sirf ek type ka close hai, <code>)</code>. Pop ka matlab hai &quot;ek open ka hisaab chukta ho gaya&quot;. <code>peek</code> is program mein nahi hai. Next greater wala program <code>peek</code> use karega, kyunki use upar wala number dekhna hai bina hataye, jab tak woh number kaam ka ho.</p>
+<p>Socho do plates. Pehle <code>(</code> rakha, phir ek aur <code>(</code>. Upar wali doosri plate hai. Pehla <code>)</code> upar wali plate hatata hai. Ab neeche wali pehli plate upar aa gayi. Doosra <code>)</code> use hatata hai. Dher khali hai. Yahi <code>(())</code> ki kahani hai. Agar aap queue ki tarah pehli plate pehle nikalte, to andar wala open pehle close ho jaata, jo parentheses ka order nahi hai. Last in first out yahan isliye fit hai.</p>
+<p><code>(()</code> mein do push hote hain aur ek hi pop. End pe ek plate reh jaati hai. Khali nahi hua, isliye string galat hai. <code>)</code> se shuru hone wali string, jaise <code>)(</code>, pehle hi pop maangti hai jab dher khali hai. Code pop se pehle <code>isEmpty</code> dekhta hai. Khali ho to <code>false</code> return kar deta hai. Bina check ke <code>pop</code> exception deta hai. Sample strings <code>)(</code> nahi hain. Check phir bhi code mein hai, kyunki pehla character close ho sakta hai.</p>
+<p>Yeh method har character ko ya to open maanta hai ya close. <code>c == '('</code> ho to push. Koi aur character ho to pop. Sample mein woh &quot;koi aur&quot; sirf <code>)</code> hai. Letter aa jaye to code use bhi close ki tarah padhega. Is chapter ki dono strings sirf parentheses hain, isliye do cases hain: push, ya safe pop. Alag alag brackets, jaise <code>[]</code> aur <code>{}</code>, is file mein nahi hain. Ek hi jodi hai, isliye stack pe character match karne ki extra jaanch nahi hai. Pop hua, to ek <code>(</code> chukta ho gaya.</p>
+<h3 id="12-parentheses"><a href="#12-parentheses">1.2 Parentheses</a></h3>
+<p><code>(())</code> ki walk character se chalti hai. Pehla <code>(</code> push. Stack mein ek <code>(</code>. Doosra <code>(</code> push. Stack mein do <code>(</code>, upar wala naya hai. Pehla <code>)</code> stack khali nahi hai, pop. Ab ek <code>(</code> bacha. Doosra <code>)</code> phir pop. Stack khali. Loop khatam. <code>return stack.isEmpty()</code> <code>true</code> deta hai. Har open ka close mil gaya, aur koi close aisa nahi tha jo bina open ke aa gaya ho.</p>
+<p><code>(()</code> ki walk do push se shuru hoti hai. Phir ek <code>)</code> ek pop karta hai. Ek <code>(</code> reh jaata hai. String khatam. <code>isEmpty</code> false hai, method <code>false</code> return karta hai. Galti end pe bachi hui plate hai. Beech mein crash nahi hua. Close mila, open bhi tha. Open zyada the.</p>
+<p>Do tarah se string galat hoti hai. Ek, close us waqt aaye jab stack khali ho. Do, string khatam ho aur stack pe ab bhi <code>(</code> pada ho. Pehli galti jaldi <code>false</code> hai. Doosri galti end ka <code>isEmpty</code> hai. <code>(())</code> dono tests paas karti hai. <code>(()</code> doosra test fail karti hai. <code>)</code> akela pehla test fail karta hai. <code>()</code> push aur pop karke khali ho jaata hai, woh <code>true</code> hota, lekin woh string is file ka print nahi hai.</p>
+<p>End pe khali stack hi success hai. Beech mein khali hona success nahi, agar agla character <code>)</code> ho. <code>()()</code> pehle push pop se khali hota hai, phir doosra <code>(</code> push hota hai, phir <code>)</code> pop karke phir khali karta hai. Beech ka khali theek hai kyunki agla character naya open hai, close nahi. Code har close pe khali check karta hai, aur poori string ke baad ek baar aur. Dono jagah ka matlab alag hai.</p>
+<figure class="code"><figcaption><span>ValidParens.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> ValidParens {
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> ok(String s) {
+        Deque&lt;Character&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">char</span> c = s.charAt(i);
+            <span class="tok-k">if</span> (c == <span class="tok-s">'('</span>) stack.push(c);
+            <span class="tok-k">else</span> {
+                <span class="tok-k">if</span> (stack.isEmpty()) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+                stack.pop();
+            }
+        }
+        <span class="tok-k">return</span> stack.isEmpty();
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// verified sample for this note</span>
+        System.out.println(ok(<span class="tok-s">&quot;(())&quot;</span>));
+        System.out.println(ok(<span class="tok-s">&quot;(()&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false</code></pre></figure>
+<p>Pehli line <code>(())</code> hai, <code>true</code>. Doosri line <code>(()</code> hai, <code>false</code>. <code>(())</code> valid hai kyunki do open aur do close sahi order mein hain, aur end pe stack khali hai. <code>(()</code> valid nahi hai kyunki ek <code>(</code> bina close ke reh jaata hai. <code>true</code> aur <code>false</code> quotes ke bina print hote hain.</p>
+<h2 id="2-next-greater"><a href="#2-next-greater">2. Next greater</a></h2>
+<p>Agle sawal mein stack characters nahi, numbers rakhta hai. Har index ke liye right side pe pehla strictly bada number chahiye. Na mile to <code>-1</code>.</p>
+<h3 id="21-scan-from-the-right"><a href="#21-scan-from-the-right">2.1 Scan from the right</a></h3>
+<p>Array <code>2, 1, 3</code> hai. Left se dekho to <code>2</code> ka next greater <code>3</code> hai, chahe beech mein <code>1</code> pada ho, kyunki <code>1</code> <code>2</code> se bada nahi hai. <code>1</code> ka next greater bhi <code>3</code> hai. <code>3</code> ke right mein koi index nahi, isliye <code>-1</code>. Yeh teen jawab <code>ans</code> array mein likhe jaate hain, phir teen <code>println</code> unhe order mein dikhate hain.</p>
+<p>Scan right se left hai. <code>i</code> <code>a.length - 1</code> se <code>0</code> tak ghatta hai. Right se isliye, kyunki &quot;next&quot; ka matlab right side hai. Jab aap index <code>i</code> pe khade ho, tab <code>i</code> ke right wale numbers pehle hi dekh chuke ho. Stack un candidates ko rakhta hai jo abhi bhi kisi left wale number ke kaam aa sakte hain. Khali stack se shuru karte hain, kyunki sabse right index ke right mein kuch nahi hai.</p>
+<p><code>i = 2</code>, value <code>3</code>. Stack khali hai. Koi bada candidate nahi. <code>ans[2] = -1</code>. Phir <code>3</code> push hota hai. Stack upar <code>3</code>. <code>i = 1</code>, value <code>1</code>. Upar <code>3</code> hai. <code>3 &lt;= 1</code> false hai, isliye <code>3</code> nahi hatta. <code>1</code> se bada candidate <code>3</code> hai. <code>ans[1] = 3</code>. Phir <code>1</code> push hota hai. Upar <code>1</code> hai, uske neeche <code>3</code>. <code>i = 0</code>, value <code>2</code>. Upar <code>1</code> hai. <code>1 &lt;= 2</code> sach hai, isliye <code>1</code> pop ho jaata hai. Ab upar <code>3</code> hai. <code>3 &lt;= 2</code> false hai. <code>ans[0] = 3</code>. Phir <code>2</code> push hota hai. Loop khatam.</p>
+<p><code>1</code> beech mein tha aur <code>2</code> se chhota tha, isliye woh <code>2</code> ka next greater nahi ban saka. <code>3</code> uske peeche pada tha aur bada tha. Scan right se hone ki wajah se <code>3</code> stack mein pehle se maujood tha jab <code>2</code> aur <code>1</code> usse left mein the. Left se scan karte to right ka number abhi dekha hi nahi hota. Right se scan un numbers ko pehle stack pe rakh deta hai.</p>
+<h3 id="22-drop-smaller-candidates"><a href="#22-drop-smaller-candidates">2.2 Drop smaller candidates</a></h3>
+<p><code>while</code> tab tak pop karta hai jab tak stack khali na ho aur upar wala number <code>a[i]</code> se chhota ya barabar ho. <code>peek</code> hatata nahi. Woh sirf upar dikhata hai. <code>&lt;=</code> ka matlab hai yeh candidate strictly bada nahi hai. Next greater strictly bada maangta hai. Barabar bhi kaam nahi aata. Is array mein barabar numbers hain hi nahi. Rule phir bhi <code>&lt;=</code> hai, taaki do barabar numbers mein right wala left wale ka greater na ban jaye.</p>
+<p><code>1</code> ko <code>2</code> ke chakkar mein hata diya. <code>1</code> <code>2</code> ke right mein hai aur <code>2</code> se chhota hai. <code>2</code> ke left mein koi index is array mein nahi, lekin rule aam hai. Jo number left mein hai, use right ki taraf next greater chahiye. <code>2</code> uske <code>1</code> se pehle milega, kyunki <code>2</code> beech mein hai. <code>1</code> us <code>2</code> se aage next greater nahi ban sakta. Agar left wala number <code>2</code> se chhota hai, to uska next greater <code>2</code> khud ho sakta hai, <code>1</code> nahi. Agar left wala <code>2</code> se bada ya barabar hai, to <code>1</code> uske liye bhi chhota hai. Dono cases mein <code>1</code> bekaar hai. Use stack se hata do.</p>
+<p>Jo candidates bachte hain, unka upar wala current number se bada hota hai, aur woh current ke right mein sabse paas wala aisa number hota hai. Doosre bade numbers neeche pade reh sakte hain, aur bhi right mein. <code>peek</code> wahi paas wala bada number deta hai. Phir current number khud push ho jaata hai, taaki uske left wale use candidate ki tarah dekh saken. Chhote jo pop ho chuke, woh wapas nahi aate.</p>
+<p>Is sample mein pop sirf ek baar hota hai, jab <code>2</code> <code>1</code> ko hatata hai. <code>3</code> kabhi pop nahi hota, kyunki <code>3</code> <code>1</code> se bhi bada hai aur <code>2</code> se bhi. Isliye <code>ans[0]</code> aur <code>ans[1]</code> dono <code>3</code> hain. Agar array <code>5, 4, 3</code> hoti, to har naya number upar wale chhote ko hatata jaata, stack baar baar khali hota, aur har answer <code>-1</code> hota. Koi number apne right mein khud se bada nahi hai. Woh array is file mein nahi hai. Sample mein sirf aakhri index <code>-1</code> hai.</p>
+<figure class="code"><figcaption><span>NextGreater.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> NextGreater {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span>[] ans = <span class="tok-k">new</span> <span class="tok-k">int</span>[a.length];
+        Deque&lt;Integer&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = a.length - <span class="tok-n">1</span>; i &gt;= <span class="tok-n">0</span>; i--) {
+            <span class="tok-k">while</span> (!stack.isEmpty() &amp;&amp; stack.peek() &lt;= a[i]) stack.pop();
+            ans[i] = stack.isEmpty() ? -<span class="tok-n">1</span> : stack.peek();
+            stack.push(a[i]);
+        }
+        System.out.println(ans[<span class="tok-n">0</span>]);
+        System.out.println(ans[<span class="tok-n">1</span>]);
+        System.out.println(ans[<span class="tok-n">2</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+3
+-1</code></pre></figure>
+<p><code>2</code> ka next greater <code>3</code> hai. <code>1</code> ka next greater <code>3</code> hai. <code>3</code> ka next greater nahi hai, isliye <code>-1</code>. Teen lines <code>ans[0]</code>, <code>ans[1]</code>, aur <code>ans[2]</code> hain. Beech ka <code>1</code> <code>2</code> ka answer nahi banta, kyunki <code>1</code> chhota hai.</p>
+<h2 id="3-empty-stack"><a href="#3-empty-stack">3. Empty stack</a></h2>
+<p>Khali stack dono programs mein aata hai. Matlab same shabd se mat jod dena. Pehle dekho sawal kya poochh raha hai.</p>
+<h3 id="31-no-match"><a href="#31-no-match">3.1 No match</a></h3>
+<p>Parentheses mein khali stack do jagah dikhta hai. Close aaya aur stack khali hai, to us close ka open nahi mila. Yeh failure hai. Method turant <code>false</code> deta hai. String khatam hui aur stack khali hai, to koi open bacha nahi. Yeh success hai. Method <code>true</code> deta hai. Ek hi <code>isEmpty</code>, do waqt. Waqt bataata hai ki khali hona achha hai ya bura.</p>
+<p>Next greater mein khali stack ka matlab hai current number ke right mein koi bacha hua candidate nahi hai jo usse bada ho. Chhote candidates pehle hi pop ho chuke hote hain. Jo bache hi nahi, unme se bada chunna mumkin nahi. Yeh crash nahi hai. Yeh jawab hai. Code <code>stack.isEmpty() ? -1 : stack.peek()</code> likhta hai. Khali ho to <code>-1</code>. Khali na ho to upar wala number answer hai, use hataye bina.</p>
+<p>Dono mein khali pe <code>pop</code> ya andha <code>peek</code> nahi karte. Parentheses <code>pop</code> se pehle <code>isEmpty</code> dekhte hain. Next greater <code>while</code> bhi pehle <code>isEmpty</code> dekhta hai, <code>&amp;&amp;</code> ki wajah se, aur answer choose karte waqt phir dekhta hai. <code>peek</code> khali deque pe theek nahi hota. Check us crash ko jawab mein badal deta hai.</p>
+<p><code>(())</code> end pe khali hai, isliye match poora hai. <code>(()</code> end pe khali nahi hai, isliye ek open ka match bacha hai. <code>2, 1, 3</code> mein index <code>2</code> pe stack shuru se khali hai, isliye <code>3</code> ka match nahi hai. Index <code>0</code> aur <code>1</code> pe stack khali nahi rehta, <code>3</code> wahan pada milta hai. Khali hona kabhi poori string ka faisla hai, kabhi ek index ka faisla. Program alag hain, isliye dono ko ek <code>if</code> mein mat mila dena.</p>
+<h3 id="32-1-means-none"><a href="#32-1-means-none">3.2 -1 means none</a></h3>
+<p><code>-1</code> ek sentinel hai. Iska matlab hai is index ka next greater maujood nahi. Yeh array ki value ki tarah mat padhna. Agar array mein khud <code>-1</code> hota, to sentinel aur value ulajh sakte the. Is sample ki values <code>2</code>, <code>1</code>, aur <code>3</code> hain. <code>-1</code> unme se koi nahi hai. Woh sirf <code>ans</code> mein aata hai, aur sirf us index pe jiske right mein bada number nahi mila. Yahan woh index <code>2</code> hai.</p>
+<p>Rightmost index hamesha is scan ki shuruaat mein khali stack dekhta hai. Isliye <code>ans[2]</code> <code>-1</code> hai, phir <code>3</code> push hota hai taaki left use dekh sake. <code>-1</code> ka matlab yeh nahi ki poora array bekaar hai. Doosre indexes ka answer <code>3</code> hai. Teen lines alag alag indexes ki hain. Pehli line ko dekh kar yeh mat kehna ki sab ka answer <code>3</code> hai. Teesri line <code>-1</code> hai.</p>
+<p>Parentheses wala program <code>-1</code> print nahi karta. Woh <code>boolean</code> print karta hai. Wahan &quot;koi match nahi&quot; <code>false</code> hai, number nahi. Next greater mein har index ka jawab chahiye, chahe woh number ho ya &quot;nahi mila&quot;. &quot;Nahi mila&quot; ko <code>-1</code> likh dete hain taaki <code>ans</code> ek <code>int</code> array reh sake. <code>int</code> mein <code>null</code> nahi jaata. Sentinel wahi kaam karta hai.</p>
+<p>Agar aap <code>-1</code> ki jagah <code>0</code> likh do, to sample phir bhi alag dikhega, lekin <code>0</code> kabhi asli array value ho sakta hai aur &quot;nahi mila&quot; se ulajh jaayega. <code>-1</code> is sample se door hai. Print <code>3</code>, <code>3</code>, <code>-1</code> isi sentinel ke saath padho. Upar wala plate bada candidate hai. Khali dher ka matlab koi plate nahi, isliye <code>-1</code>.</p>
+<blockquote><p>Yaad rakho: parentheses mein end pe khali stack success hai, aur close aate waqt khali stack failure hai. Next greater mein khali stack ka matlab <code>-1</code> hai. <code>2, 1, 3</code> ke jawab <code>3</code>, <code>3</code>, aur <code>-1</code> hain.</p></blockquote>
+<h2 id="practice-questions"><a href="#practice-questions">Practice Questions</a></h2>
+<ol><li><code>(())</code> mein push aur pop kis order mein hote hain, aur end pe stack khali kyun hai?</li><li><code>(()</code> end pe <code>false</code> kyun hai, jabki ek <code>)</code> ne pop kar liya?</li><li>Khali stack pe <code>)</code> aaye to <code>pop</code> se pehle <code>isEmpty</code> kyun dekhte hain?</li><li><code>2, 1, 3</code> ko right se scan karo. <code>3</code> ka answer <code>-1</code> kyun hai, aur woh stack pe kab push hota hai?</li><li>Index <code>0</code> pe value <code>2</code> aati hai to <code>1</code> stack se kyun nikalta hai, aur <code>3</code> kyun reh jaata hai?</li><li><code>&lt;=</code> barabar candidate ko bhi kyun hataata hai, jabki sample mein barabar numbers hain hi nahi?</li><li>Parentheses ka khali stack aur next greater ka khali stack same shabd hokar bhi alag faisla kyun dete hain?</li></ol>
+<h2 id="assignment"><a href="#assignment">Assignment</a></h2>
+<p><code>StackPractice.java</code> likho. Public class file se milao, aur stack ke liye <code>ArrayDeque</code> use karo. Pehla method parentheses check kare, isi chapter ki tarah: <code>(</code> push, baaki character pe khali ho to <code>false</code>, warna pop, end pe khali ho to <code>true</code>. <code>main</code> <code>()()</code> pe <code>true</code> print kare. Woh do baar push aur pop karke khali hota hai. Phir <code>())</code> pe <code>false</code> print kare. Doosra <code>(</code> ke baad do <code>)</code> hain, doosra <code>)</code> khali stack pe aata hai.</p>
+<p>Doosra hissa next greater ka hai. Array <code>4, 5, 2</code> rakho. Right se chalo. <code>2</code> ke right mein kuch nahi, answer <code>-1</code>, phir <code>2</code> push. <code>5</code> us <code>2</code> se bada hai, <code>2</code> hatt jaata hai, stack khali, answer <code>-1</code>, phir <code>5</code> push. <code>4</code> ke upar <code>5</code> hai, <code>5</code> bada hai, answer <code>5</code>. Teen lines <code>5</code>, <code>-1</code>, <code>-1</code> hon. Chhote ya barabar candidates <code>peek</code> se pehchaan kar <code>pop</code> karo. Khali stack pe <code>-1</code> likho, <code>peek</code> mat karo. <code>main</code> pehle do boolean lines print kare, phir yeh teen numbers.</p>
+<h2 id="q-and-a"><a href="#q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="q1"><summary>Stack last in first out kaise rakhta hai?</summary><div class="qa__a prose"><p><code>push</code> nayi cheez upar rakhta hai. <code>pop</code> upar se hataata hai. Jo sabse baad aayi, woh sabse pehle jaati hai. Beech ki cheez tab tak nahi nikalta jab tak upar ki na hatt jaaye. Parentheses mein yahi chahiye, kyunki sabse naya <code>(</code> sabse pehle <code>)</code> se milna chahiye.</p>
+<p>Yeh files <code>ArrayDeque</code> use karti hain. <code>push</code> aur <code>pop</code> use stack bana dete hain. Agla chapter <code>addLast</code> aur <code>removeFirst</code> se isi class ko queue banayega. Class same ho sakti hai. Method names rule choose karte hain. Khali deque pe <code>pop</code> se pehle <code>isEmpty</code> dekho.</p></div></details>
+<details class="qa" id="q2"><summary>(()) valid kyun hai aur (() kyun nahi?</summary><div class="qa__a prose"><p><code>(())</code> do baar push karta hai, phir do baar pop. Har close ke waqt stack pe ek <code>(</code> pada hota hai. End pe koi <code>(</code> nahi bachta. <code>isEmpty</code> true hai. Andar wala open pehle close hota hai, kyunki woh upar tha. Bahar wala baad mein close hota hai. Yahi last in first out hai.</p>
+<p><code>(()</code> do push aur ek pop karta hai. Ek <code>(</code> reh jaata hai. Beech mein crash nahi hota, kyunki jo ek close aaya uska open maujood tha. Galti end pe bachi hui plate hai. Method <code>false</code> deta hai. <code>)</code> akela hota to pehle hi khali stack pe close aa jaata, aur method bina <code>pop</code> kiye <code>false</code> de deta.</p></div></details>
+<details class="qa" id="q3"><summary>Next greater right se kyun scan hota hai?</summary><div class="qa__a prose"><p>Next ka matlab us index ke right mein pehla bada number hai. Right se chalne pe woh right numbers pehle dekh liye jaate hain aur stack pe candidates ban kar rehte hain. Jab left wala number aata hai, tab uske right ka hisaab pehle se pada hota hai.</p>
+<p><code>3</code> sabse pehle dekha jaata hai. Uske right mein kuch nahi, isliye <code>-1</code>, phir woh khud push hota hai. <code>1</code> usse left mein hai aur <code>3</code> usse bada hai, isliye answer <code>3</code>. <code>2</code> bhi <code>3</code> tak pahunchta hai, <code>1</code> ko hata kar. Left se scan karte to right ka number abhi aaya hi nahi hota.</p></div></details>
+<details class="qa" id="q4"><summary>Chhote candidates stack se kyun hatate hain?</summary><div class="qa__a prose"><p>Upar wala number current se chhota ya barabar hai to woh current ka next greater nahi ban sakta. <code>2</code> ke saamne <code>1</code> pada tha. <code>1</code> chhota hai, pop. <code>3</code> bada hai, ruk jaata hai. <code>peek</code> use hataye bina answer bana deta hai.</p>
+<p>Woh chhota number left ke indexes ke liye bhi bekaar ho jaata hai. Current number unke aur us chhote number ke beech mein hai, aur current usse bada ya barabar hai. Left wale ko jo bada chahiye, woh current pe ruk sakta hai, ya current se bhi aage dekhega. Beech ka chhota candidate usse pehle next greater nahi banega. Isliye use wapas stack pe nahi chhodte.</p></div></details>
+<details class="qa" id="q5"><summary>-1 kab likhte hain?</summary><div class="qa__a prose"><p>Jab chhote candidates hatane ke baad stack khali ho, tab current ke right mein koi strictly bada number nahi bacha. Code <code>-1</code> likhta hai. <code>3</code> pe yahi hota hai, kyunki woh scan ki shuruaat hai aur stack khali hai. <code>int</code> mein <code>null</code> nahi jaata, isliye &quot;nahi mila&quot; ek number se likha jaata hai.</p>
+<p>Sample ki asli values <code>2</code>, <code>1</code>, aur <code>3</code> hain. <code>-1</code> unme nahi hai. Woh sirf answer hai. <code>0</code> ko sentinel banana risky hai, kyunki <code>0</code> array mein aa sakta hai. Parentheses wala program <code>-1</code> use nahi karta. Wahan failure <code>false</code> hai. Dono sentinel alag sawal ke hain.</p></div></details>
+<details class="qa" id="q6"><summary>Khali stack parentheses mein aur next greater mein alag kyun hai?</summary><div class="qa__a prose"><p>Parentheses mein end pe khali stack ka matlab har open ka close mil gaya. Woh <code>true</code> hai. Close aate waqt khali stack ka matlab bina open ke close aa gaya. Woh <code>false</code> hai. <code>isEmpty</code> dono jagah hai. Waqt faisla badal deta hai.</p>
+<p>Next greater mein khali stack failure ka exception nahi hai. Woh us index ka jawab hai: koi bada number nahi mila. Tab <code>-1</code> likhte hain. <code>2</code> aur <code>1</code> pe stack khali nahi rehta, isliye unka jawab <code>3</code> hai. Same method <code>isEmpty</code> hai. Uske baad jo likhte ho, woh sawal decide karta hai.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../linked-list/"><span>Previous</span><strong>Linked List</strong></a><a class="pager__next" href="../queue-deque/"><span>Next</span><strong>Queue/Deque</strong></a></nav>
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

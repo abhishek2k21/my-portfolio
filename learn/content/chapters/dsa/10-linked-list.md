@@ -1,0 +1,234 @@
+---
+title: Linked List
+slug: linked-list
+section: dsa
+description: Reverse a singly linked list, aur find the middle with slow and fast.
+tags: [linked-list, reverse, two-pointers]
+---
+
+## Introduction
+
+Array mein slots ek line mein saste hain, aur aap `a[2]` se teesre slot pe seedha pahunch jaate ho. Linked list aisa dabba nahi deti. Har node apna number rakhti hai, aur agle node ka reference rakhti hai. Agla reference `null` ho to list khatam. Beech ki node tak jaane ka koi shortcut index nahi hota. Aap pehli node se chalte ho, `next` follow karte ho, phir phir follow karte ho.
+
+Is chapter mein teen sawal hain. Node mein `value` aur `next` kya rakhte hain, aur random index kyun nahi milta? Reverse karte waqt teen references kyun chahiye, aur naya head purana head kyun nahi rehta? Slow pointer ek kadam aur fast pointer do kadam chale, to beech ki node kaise milti hai?
+
+Pehli list `1`, phir `2`, phir `3` hai. Reverse ke baad wahi nodes `3`, phir `2`, phir `1` ho jaati hain. Program teen lines print karta hai: `3`, `2`, `1`. Doosri list `1` se `5` tak hai. Slow aur fast uski beech ki node pe rukte hain, jiski value `3` hai. Program ek line `3` print karta hai. Dono files alag hain. Pehli file helper class ko `Node` kehti hai. Doosri file use `ListNode` kehti hai. Kaam dono ka same hai: ek number, aur agle node ka reference.
+
+Main list ko train ke coaches ki tarah padhunga. Har coach pe number likha hai. Coupling sirf agle coach ki taraf hai, pichhle ki taraf nahi. Yeh singly linked list hai. Reverse ka matlab coupling palatna hai, coaches ko tod kar naye array mein copy karna nahi. Middle ka matlab yeh hai ki ek coach ek kadam chale aur doosra do kadam, jab tak tez wala end na chhu le. Dheema wala us waqt aadhe raaste pe hota hai.
+
+## 1. Nodes
+
+Node ek chhota object hai. Array ki tarah uske slots ka number pehle se fixed nahi hota. Nayi node `new` se banti hai, aur purani node ke `next` mein uska reference daal diya jaata hai.
+
+### 1.1 value and next
+
+`ReverseList` ki helper class `Node` hai. Uske do fields hain. `value` ek `int` hai, yahi coach ka number hai. `next` ek `Node` hai, yahi agle coach ka reference hai. Constructor sirf `value` set karta hai. `next` us waqt `null` rehta hai, kyunki aapne use diya nahi. `null` ka matlab hai agla coach abhi nahi hai. List ka end yahi dikhta hai.
+
+`main` teen nodes aise jodta hai. `head` ek node hai jiski value `1` hai. `head.next = new Node(2)` doosri node latka deta hai. `head.next.next = new Node(3)` teesri node latka deta hai. Ab chain `1` se `2`, `2` se `3`, aur `3` ka `next` `null` hai. Teen objects hain. Ek array nahi hai. Length naam ka field bhi nahi hai. Aapko ginna ho to aap khud chalo aur `null` tak count karo.
+
+`MiddleNode` mein class ka naam `ListNode` hai. Fields wahi hain: `value` aur `next`. Naam alag isliye hai kyunki woh doosri file hai aur usne apna naam chuna hai. Padhte waqt dono ko ek hi idea samjho. `main` pehle value `1` ki node banata hai, phir `cur` ko usi pe rakhta hai. Loop `v = 2` se `v = 5` tak har baar `cur.next` pe nayi node latkata hai aur `cur` ko us nayi node pe sarka deta hai. Loop ke baad chain `1-2-3-4-5` hai, aur `cur` aakhri node pe khada hai. `head` ab bhi pehli node pe hai. `cur` building ke dauran aage badha, `head` nahi badha.
+
+Helper class `public` nahi hai. File ki public class `ReverseList` ya `MiddleNode` hai, isliye file ka naam usi se milta hai. Helper same file mein reh sakti hai. Doosri file use nahi dekh paati, aur is chapter mein dekhne ki zaroorat bhi nahi, kyunki har program akela compile hota hai.
+
+### 1.2 No random index
+
+Array pe `a[4]` ek jump hai. Linked list pe `head[4]` likhoge to compile nahi hoga. Node ke paas bracket wala index hai hi nahi. Paanchvi node chahiye ho to `head` se shuru karo, `next` ek baar, do baar, teen baar, chaar baar. Har kadam ek reference follow karta hai. Beech ki node ka address aapke paas tab tak nahi hai jab tak aap wahan chal kar na pahunch jao.
+
+Isliye list ke beech mein insert karna array ke beech mein insert karne se alag soch maangta hai. Array mein beech ka slot dalne pe right ke slots shift hote hain. List mein aap jis node ke baad dalna hai, us tak chalo, phir `next` ko nayi node ki taraf mod do, aur nayi node ka `next` purane agle ki taraf kar do. Is chapter ke programs insert practice nahi karte. Woh yeh dikhate hain ki bina index ke bhi reverse aur middle nikal sakte hain, sirf `next` badal kar ya `next` follow kar ke.
+
+`null` pe `.value` ya `.next` padhna crash hai. `NullPointerException` aayega. Isliye loop aksar `cur != null` tak chalta hai. Aakhri node ka `next` `null` hai. Us `null` ko node samajh kar uska `value` mat maango. Reverse wala program teesri line ke baad ek aur `next` nahi padhta, kyunki teesri node ka `next` `null` hai. Middle wala program `fast.next` tab padhta hai jab `fast` khud `null` nahi hai. Woh check agle section mein khulega.
+
+Length na hone ka ek aur asar hai. Aap "beech" nikaalne ke liye pehle poori list gin kar `length / 2` nahi karte, is program mein. Ginna bhi ek walk hai, phir beech tak doosri walk. Slow aur fast woh beech ek hi walk mein nikalte hain. Reverse bhi ek hi walk hai. Dono programs list ko array mein copy nahi karte.
+
+## 2. Reverse
+
+Reverse ka matlab values ko naye array mein ulta likhna nahi hai. Matlab har node ka `next` pichhli node ki taraf mod dena hai. Purani aage wali kadi todne se pehle use yaad rakhna padta hai, warna baaki train kho jaati hai.
+
+### 2.1 Three references
+
+Method teen local variables rakhta hai. `prev` shuru mein `null` hai. Yeh woh hissa hai jo palat chuka hai. Shuru mein palta hua hissa khali hai, isliye `null`. `cur` shuru mein `head` hai, yaani jo node abhi palatni hai. `nxt` loop ke andar banta hai. Yeh agla node hai, jise `cur.next` badalne se pehle bachana hai.
+
+Pehli list `1 -> 2 -> 3 -> null` hai. Pehle chakkar mein `cur` node `1` hai. `nxt` node `2` ko pakad leta hai. Phir `cur.next = prev` node `1` ko `null` ki taraf mod deta hai. Phir `prev` node `1` ban jaata hai. Phir `cur` node `2` ban jaata hai. Ab palta hua hissa `1 -> null` hai, aur baaki chain `2 -> 3 -> null` abhi seedhi hai.
+
+Doosre chakkar mein `cur` node `2` hai. `nxt` node `3` ko bacha leta hai. `cur.next = prev` node `2` ko node `1` ki taraf mod deta hai. `prev` node `2` ban jaata hai. `cur` node `3` ban jaata hai. Ab chain `2 -> 1 -> null` hai, aur node `3` abhi akeli hai, uska `next` abhi bhi `null` hai.
+
+Teesre chakkar mein `cur` node `3` hai. `nxt` `null` hai, kyunki `3` ke aage kuch nahi. `cur.next = prev` node `3` ko node `2` ki taraf mod deta hai. `prev` node `3` ban jaata hai. `cur` `null` ban jaata hai. Loop ki condition `cur != null` toot jaati hai. Poori chain ab `3 -> 2 -> 1 -> null` hai.
+
+Teen references mein se `nxt` sabse aasaan bhool hai. Agar aap seedha `cur.next = prev` likh do aur pehle `nxt` na bachao, to node `2` ka reference mit jaata hai. `cur` ko aage badhane ki jagah hi nahi rehti. Baaki list memory mein kisi ke paas nahi rehti. `nxt` us ek line ka insurance hai. Naam `next` field se alag rakha hai, `nxt`, taaki field aur local variable ek doosre pe na chadh jaayein.
+
+### 2.2 The new head
+
+Method `prev` return karta hai, `head` nahi. Loop ke baad `prev` node `3` pe hai. Wahi naya head hai. Purana `head` variable, jo `main` ke paas hai, ab bhi node `1` ko dikhata hai. Node `1` ab tail hai, uska `next` `null` hai. Aap `head.value` print karoge to `1` aayega, aur `head.next` `null` hoga. Lagega list ek node ki reh gayi. Nodes gayi nahi hain. Aap tail se padh rahe ho. Naya head `rev` mein hai, jo method ne return kiya.
+
+`main` teen lines `rev` se padhta hai. `rev.value` `3` hai. `rev.next.value` `2` hai. `rev.next.next.value` `1` hai. Chauthi line nahi hai, kyunki `rev.next.next.next` `null` hai aur uska `value` crash karega. Print `3`, phir `2`, phir `1` isi wajah se hai. Reverse ne naye nodes nahi banaye. Usne wahi teen objects ke `next` palat diye.
+
+Agar method purana `head` return karta, to `main` ka `rev` node `1` hota, chahe links palat chuke hon. Pehli line `1` hoti, aur agla `next` `null` hota. Test ko lagta reverse hua hi nahi. Links hue the. Shuru ki jagah galat thi. Isliye return value hisaab ka hissa hai, sirf loop ka side effect nahi. Naya head woh node hai jise aakhri chakkar ne `prev` banaya, yaani purani list ki aakhri node.
+
+Khali list pe `head` `null` hota. `cur` `null` hai, loop nahi chalta, `prev` `null` rehta hai, method `null` return karta hai. Is file mein list khali nahi hai. Ek node ki list pe loop ek baar chalta hai, `next` `null` ho jaata hai, aur `prev` wahi akeli node hai. Reverse ke baad bhi wohi node head hai. Sample teen nodes ka hai, isliye teeno lines alag hain.
+
+```java ReverseList.java run
+class Node {
+    int value;
+    Node next;
+    Node(int value) { this.value = value; }
+}
+public class ReverseList {
+    static Node reverse(Node head) {
+        Node prev = null;
+        Node cur = head;
+        while (cur != null) {
+            Node nxt = cur.next;
+            cur.next = prev;
+            prev = cur;
+            cur = nxt;
+        }
+        return prev;
+    }
+    public static void main(String[] args) {
+        // verified sample for this note
+        Node head = new Node(1);
+        head.next = new Node(2);
+        head.next.next = new Node(3);
+        Node rev = reverse(head);
+        System.out.println(rev.value);
+        System.out.println(rev.next.value);
+        System.out.println(rev.next.next.value);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+2
+1
+```
+
+List `1-2-3` reverse hokar `3`, phir `2`, phir `1` hoti hai. Teen lines teen nodes hain. Naya head `3` hai. Purana head `1` ab aakhri hai. Program `rev` se padhta hai, purane `head` se nahi.
+
+## 3. Slow and fast
+
+Beech nikalne ke liye do pointers hain. Dono ek hi node se chalte hain. Ek dheema hai, ek tez. Tez wala do kadam leta hai. Jab tez wala aage nahi badh sakta, dheema wala beech mein hota hai.
+
+### 3.1 Middle
+
+List `1-2-3-4-5` hai. `slow` aur `fast` dono shuru mein `head` pe hain, yaani node `1` pe. Pehle chakkar mein `slow` ek kadam chal kar `2` pe jaata hai. `fast` do kadam chal kar `3` pe jaata hai. Doosre chakkar mein `slow` `3` pe jaata hai. `fast` do kadam chal kar `5` pe jaata hai. Ab `fast.next` `null` hai. Loop rukta hai. `slow.value` `3` hai. Wahi print hota hai.
+
+Odd length mein ek hi beech hota hai. Paanch nodes mein teesri node beech hai. Slow ne do kadam liye, fast ne char kadam liye aur paanchvi node pe ruk gaya. Fast list ke end tak pahunch chuka hai. Slow ne usse aadhe kadam liye hain, kyunki har chakkar mein slow ek leta hai aur fast do. Dono saath shuru hue the, isliye slow aadhe raaste pe hai.
+
+Even length is file mein print nahi hoti. Sochne ke liye list `1-2-3-4` lo, wahi loop. Pehle chakkar: `slow` `2`, `fast` `3`. Doosra chakkar: `slow` `3`, `fast` `4` ke aage `null` pe chala jaata hai. Loop rukta hai. `slow` `3` pe hai. Chaar nodes mein do beech hote hain, `2` aur `3`. Yeh loop baad wale beech pe rukta hai. Sample paanch nodes ka hai, isliye yeh sawal print mein nahi aata. `3` wahan asli ek beech hai. Even list pe "kaun sa beech" sawal alag se poochha jaata hai. Is code ka jawab doosra beech hai.
+
+`main` middle nikalne se pehle list loop se banata hai. `head` value `1` hai. `cur` usi se start hokar `2`, `3`, `4`, `5` latkata hai. Phir `slow` aur `fast` ko `head` pe wapas rakha jaata hai. `cur` us waqt aakhri node pe hai. Use middle ke liye use nahi karte. Naye pointers isliye hain taaki walk shuru se ho, beech se nahi.
+
+### 3.2 Fast takes two steps
+
+Do kadam ki line `fast = fast.next.next` hai. Pehla `next` agla node hai. Doosra `next` uske baad wala node hai. Yeh tabhi safe hai jab `fast` `null` na ho aur `fast.next` bhi `null` na ho. Warna doosra `next` ek `null` pe method call hai, aur program crash karta hai. Loop ki condition yahi do checks hai: `fast != null && fast.next != null`.
+
+`&&` short-circuit karta hai. Pehli condition false ho to doosri check nahi hoti. `fast` agar `null` hai to `fast.next` padha hi nahi jaata. `fast` node `5` pe ho to woh `null` nahi hai, lekin `fast.next` `null` hai, isliye doosri condition false hai aur `fast.next.next` chalta hi nahi. Loop rukta hai. `slow` jahan hai wahi answer hai. Condition ke bina do kadam lena end pe crash hai. Check isliye algorithm ka hissa hai, extra caution nahi.
+
+Ek node ki list pe `fast.next` turant `null` hai. Loop ek baar nahi chalta. `slow` usi akeli node pe rehta hai. Akeli node ka middle wahi node hai. Khali list is program mein hai hi nahi. `head` `null` hota to `slow` bhi `null` hota, loop nahi chalta, aur `slow.value` crash karta. Sample `1` se `5` tak hai, isliye `slow` ek asli node hai aur `3` print hota hai.
+
+Slow ek kadam isliye hai taaki woh fast ki aadhi raftaar pe ho. Fast ko teen kadam de doge to slow beech pe nahi rukega. Fast ko ek hi kadam de doge to dono saath rahenge aur slow end pe pahunch jaayega, beech pe nahi. Do aur ek ka ratio hi aadha raasta hai. Dono ko har chakkar mein ek saath update karo. Fast ko poori list akele chala kar baad mein slow ko mat chalana. Is loop mein dono ek hi `while` mein badhte hain.
+
+```java MiddleNode.java run
+class ListNode {
+    int value;
+    ListNode next;
+    ListNode(int value) { this.value = value; }
+}
+public class MiddleNode {
+    public static void main(String[] args) {
+        // verified sample for this note
+        ListNode head = new ListNode(1);
+        ListNode cur = head;
+        for (int v = 2; v <= 5; v++) {
+            cur.next = new ListNode(v);
+            cur = cur.next;
+        }
+        ListNode slow = head;
+        ListNode fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        System.out.println(slow.value);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+```
+
+List `1-2-3-4-5` hai. Beech ki node `3` hai. `slow` wahan rukta hai jab `fast` node `5` pe pahunch kar aage nahi badh pata. Ek line hai, kyunki middle ek node hai. Reverse wala program teen lines deta hai. Yeh program sirf beech ki value deta hai.
+
+> Yaad rakho: reverse se pehle agla node `nxt` mein bacha lo, aur naya head `prev` hai, purana head nahi. Middle pe slow ek kadam leta hai aur fast do, aur `fast.next` tabhi padho jab `fast` null na ho.
+
+## Practice Questions
+
+1. Node ke `value` aur `next` mein kya rehta hai, aur nayi node ka `next` shuru mein null kyun hota hai?
+2. `head[2]` linked list pe kyun nahi likh sakte? Teesri node tak aap kaise pahunchte ho?
+3. Reverse mein `nxt` bachaye bina `cur.next = prev` karne se baaki list kyun kho jaati hai?
+4. `1-2-3` ke teesre chakkar ke baad `prev` kaun si node hai, aur `main` purane `head` se print kyun nahi karta?
+5. `1-2-3-4-5` pe slow aur fast ke do chakkar kaun si nodes pe khatam hote hain?
+6. `fast != null && fast.next != null` mein pehli condition false ho to doosri kyun nahi dekhi jaati?
+7. Chaar nodes `1-2-3-4` pe yahi loop `slow` ko `2` pe kyun nahi, `3` pe kyun rokta hai?
+
+## Assignment
+
+`ListPractice.java` likho. Public class file ke naam se milao. Helper class same file mein rakhna, `public` kiye bina, fields `int value` aur agla reference. `main` pehle list `5-6-7` banao. Reverse method teen references se links palte: pehle agla bachao, phir current ko pichhle ki taraf modo, phir dono pointers aage badhao. Naya head return karo. `main` teen lines print kare: `7`, phir `6`, phir `5`. Purane head se print mat karna. Chauthi line mat likhna, kyunki tail ka `next` null hai.
+
+Uske baad ek aur list `10-20-30-40-50` banao. Slow aur fast dono head se shuru hon. Jab tak fast aur uska next dono maujood hon, slow ek kadam le aur fast do. Jo value slow pe bachi ho use print karo. Woh `30` hona chahiye. Loop ki condition mein `fast.next.next` se pehle yeh dekho ki fast null to nahi aur fast.next null to nahi. Poori file ek `main` mein dono walks chala sakti hai. Pehle reverse ki teen lines, phir middle ki ek line.
+
+## Q&A
+
+:::qa
+Linked list mein array jaisa index kyun nahi hota?
+---
+Har node sirf apna number aur agle node ka reference jaanti hai. Uske paas slots ki line nahi hoti, isliye `head[2]` likhne ki jagah hi nahi hai. Teesri node chahiye ho to head se `next` do baar follow karo. Jab tak wahan chal kar na pahuncho, us node ka reference aapke paas nahi hota.
+
+Isliye length bhi field ki tarah is chapter mein nahi milti. Aap `null` tak khud ginte ho, ya slow aur fast se beech nikalte ho bina pehle gine. Array ka jump sasta hota hai kyunki memory ek block hoti hai. List ka jump ek ek reference ka safar hai.
+:::
+
+:::qa
+Reverse mein teen references kyun hain?
+---
+`prev` woh hissa hai jo palat chuka hai. Shuru mein woh `null` hai. `cur` woh node hai jo is chakkar mein palat rahi hai. `nxt` agla node hai, jise `cur.next` badalne se pehle pakadna hai. `1-2-3` mein pehle `nxt` node `2` ko bachata hai, phir node `1` ka next `null` ho jaata hai, phir `prev` node `1` ban jaata hai aur `cur` node `2` pe chala jaata hai.
+
+`nxt` na ho to node `1` ko modte hi node `2` ka rasta mit jaata hai. `cur` aage nahi badh sakta. Baaki list us reference ke bina kho jaati hai. Teesre chakkar ke baad `prev` node `3` hota hai aur `cur` `null` ho kar loop rok deta hai. Teen naam teen alag jagah hain. Ek variable se kaam nahi chalta.
+:::
+
+:::qa
+Naya head purana head kyun nahi rehta?
+---
+Purana head node `1` ko dikhata rehta hai. Reverse ke baad node `1` tail hai, uska `next` `null` hai. Wahan se print karoge to sirf `1` dikhega. Baaki nodes gayi nahi hain. Woh `3` se `2` aur `2` se `1` judi hain. Shuru ki jagah badal gayi hai.
+
+Method `prev` return karta hai. Loop ke baad `prev` purani aakhri node pe hota hai, sample mein `3`. `main` us return ko `rev` mein rakhta hai aur teen lines wahin se padhta hai: `3`, `2`, `1`. Agar method purana head return kare, to links palat chuke hon tab bhi pehli line `1` ho aur agla next `null` ho. Return value galat ho to test ko reverse dikhta hi nahi.
+:::
+
+:::qa
+Slow aur fast middle kaise nikalte hain?
+---
+Dono head se saath chalte hain. Har chakkar mein slow ek `next` leta hai aur fast do `next` leta hai. Fast jab aage nahi badh pata, tab tak slow ne lagbhag aadhe kadam liye hote hain. `1-2-3-4-5` mein fast pehle `3` pe jaata hai, phir `5` pe. Slow pehle `2` pe jaata hai, phir `3` pe. `3` beech hai, wahi print hota hai.
+
+Fast ko bhi ek kadam de doge to slow uske saath end tak chala jaayega. Fast ko teen kadam de doge to ratio aadha nahi rahega. Ek aur do ka farq hi is trick ka hai. Dono ek hi loop mein update hote hain. Pehle poori list gin kar `length / 2` karna bhi sahi ho sakta hai, lekin woh do walk hai. Yeh ek walk hai.
+:::
+
+:::qa
+fast.next.next crash se kaise bachta hai?
+---
+Do kadam tabhi lete hain jab `fast` khud null na ho aur `fast.next` bhi null na ho. `&&` pehli condition false hone pe doosri condition padhta hi nahi. Isliye null pe `.next` nahi chalta. Node `5` pe `fast` null nahi hai, lekin uska next null hai, isliye loop rukta hai aur `fast.next.next` likha nahi jaata.
+
+Bina is check ke end ke paas doosra next crash karega. Sample mein fast `5` pe ruk kar bahar aa jaata hai, aur slow `3` pe bachta hai. Ek node ki list pe next turant null hota hai, loop nahi chalta, aur slow usi node pe rehta hai. Khali list is file mein hai hi nahi. `slow.value` tabhi safe hai jab slow ek asli node ho.
+:::
+
+:::qa
+Even length ki list pe yahi middle code kya chunta hai?
+---
+`1-2-3-4` pe pehle chakkar slow ko `2` aur fast ko `3` pe le jaata hai. Doosra chakkar slow ko `3` pe le jaata hai aur fast ko end ke baad null pe. Loop rukta hai. Chaar nodes mein `2` aur `3` dono beech ke qareeb hain. Yeh code baad wala, `3`, chunta hai.
+
+Is chapter ka program woh list print nahi karta. Woh `1-2-3-4-5` print karta hai, jisme ek hi beech `3` hai. Even list pe interview kabhi pehla beech maangta hai aur kabhi doosra. Jo code aapke saamne hai, woh doosra chunta hai, kyunki slow tab tak badhta rehta hai jab tak fast do kadam le sakta hai. Sample ka `3` is sawal se ulajhta nahi, kyunki paanch nodes mein teesri node hi beech hai.
+:::

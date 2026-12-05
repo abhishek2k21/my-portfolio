@@ -1,0 +1,225 @@
+---
+title: Arrays
+slug: arrays
+section: dsa
+description: Prefix sums se range sum, aur array ko right rotate karna.
+tags: [arrays, prefix-sum, rotation]
+---
+
+## Introduction
+
+Array aap pehle bana chuke ho. Slot, index, aur `length` jaan liye hain. DSA mein array sirf storage nahi rehta. Usi line pe sawal pooche jaate hain. "Is range ka sum kya hai?" aur "poori line ko ek kadam right khiska do." Dono sawal naye array rules nahi maangte. Woh purane index ko tez aur surakshit banaate hain.
+
+Is chapter mein teen sawal hain. Prefix sum ek baar jod ke baad range ko subtraction kyun bana deta hai? Right rotate mein last value pehle kyun bachani padti hai, aur index kis disha mein chalna chahiye? Fixed size aur off-by-one in dono programs ko kahan kaat sakte hain?
+
+Examples chhote hain, taaki aap ungli pe gino. Pehla array `2, 1, 3, 4` hai. Prefix ka ant `10` hai. Indexes `1` se `3` tak ka sum `8` hai. Doosra array `1, 2, 3, 4` hai. Right by one ke baad woh `4, 1, 2, 3` banega. Program har slot print nahi karta. Jo lines aati hain, unhe poori line se milao. Beech ka number gayab nahi hota. Woh sirf print nahi hota.
+
+Backend mein yeh ideas bill ki running total aur ek queue ke last item ko front pe laane jaisi cheezon mein dikhte hain. Pehle chaar slots pe saaf trace karo. Badi list usi rule se chalegi.
+
+## 1. Prefix sums
+
+Har baar range ko shuru se jodna mehnga ho jaata hai. Prefix us jod ko pehle se rakh leta hai. Ek slot yeh yaad rakhta hai ki yahan tak ka total kya hai.
+
+### 1.1 Build the prefix
+
+`pre[i]` ka matlab hai `a[0]` se `a[i]` tak ka sum, dono ends samet. Yeh sirf `a[i]` nahi hai. Yeh wahan tak ka jama hua hisaab hai. Jaise cricket mein har over ke baad scoreboard total dikhati hai, over ka alag run nahi. Agla sawal total se nikalta hai, shuru se ginti dobara nahi.
+
+Array `2, 1, 3, 4` hai. `pre[0]` seedha `a[0]` hai, yaani `2`. Iske left mein kuch nahi, isliye jodne ke liye koi purana total nahi. Loop `i = 1` se chalta hai. `pre[1] = pre[0] + a[1] = 2 + 1 = 3`. `pre[2] = 3 + 3 = 6`. `pre[3] = 6 + 4 = 10`. Ant wala `10` poore array ka sum hai. Program yahi `pre[3]` print karta hai.
+
+Loop `1` se kyun? `i = 0` pe `pre[i - 1]` likhoge to `pre[-1]` maangoge. Woh slot hai hi nahi. Program crash karega. Pehla slot haath se bharna padta hai. Baaki slots apne left neighbor ka total lete hain aur apni value jodte hain. Yeh ek hi formula hai, bas pehli jagah formula ko kinaara chahiye.
+
+```text
+pre[0] = a[0];
+pre[i] = pre[i - 1] + a[i];
+```
+
+Naya array `pre` utna hi lamba hai jitna `a`. Yeh extra space `O(n)` hai. Time bhi ek loop hai, `O(n)`. Hum yeh kiraya isliye dete hain kyunki baad ke range sawal loop nahi chalayenge. Ek baar banao, kai baar ghatao. Is sample mein sawal ek hi hai. Habit phir bhi wahi rakho. Interview mein sawal kai hote hain.
+
+### 1.2 A range sum
+
+Indexes `1, 2, 3` ki values `1, 3, 4` hain. Unka sum `8` hai. `pre[3]` mein yeh teen bhi hain, aur index `0` ki value `2` bhi hai. `pre[3]` hai `10`. `pre[0]` hai `2`. `10 - 2 = 8`. Subtraction ne woh hissa hata diya jo range se pehle pada tha.
+
+Rule yaad rakho. Sum from index `L` to index `R` tab `pre[R] - pre[L - 1]` hai jab `L` zero nahi hai. `L - 1` range ke shuru se ek pehle wala slot hai. Yahan `L` hai `1` aur `R` hai `3`, isliye `pre[3] - pre[0]`. Log kabhi `pre[3] - pre[1]` likh dete hain, kyunki range `1` se shuru hoti dikhti hai. `pre[1]` khud `3` hai, jisme `a[1]` shaamil hai. Use ghataoge to `a[1]` bhi hat jayega. Bachega `7`, jo galat hai. Hataane wala index start nahi hai. Start se ek kadam pehle hai.
+
+Agar range index `0` se shuru ho, to left mein kuch hatane ko nahi hai. Tab poora `pre[R]` hi jawab hai. Is program ne woh case nahi liya. Isne beech ki range li, taaki subtraction dikhe. Dono cases ek hi idea hain. "Range se pehle ka total hatao." Zero se shuru pe pehle ka total `0` hai.
+
+Kyun yeh ek step hai? Bina prefix ke `1 + 3 + 4` ke liye teen jod chahiye. Range lambi ho to utne hi jod chahiye. Prefix ke baad lambi range bhi ek subtraction hai. Build ka loop pehle hi kharch ho chuka hai. Yeh tab jeetta hai jab same array pe kai ranges poochi jaayein. Ek hi range pe bhi samajh lo, kyunki yahi line baad mein baar baar aayegi.
+
+```java PrefixSum.java run
+public class PrefixSum {
+    public static void main(String[] args) {
+        // verified sample for this note
+        int[] a = {2, 1, 3, 4};
+        int[] pre = new int[a.length];
+        pre[0] = a[0];
+        for (int i = 1; i < a.length; i++) pre[i] = pre[i - 1] + a[i];
+        int sum = pre[3] - pre[0];
+        System.out.println(pre[3]);
+        System.out.println(sum);
+    }
+}
+```
+
+**Expected output**
+
+```output
+10
+8
+```
+
+Pehli line `pre[3]` hai. `2 + 1 + 3 + 4 = 10`. Doosri line `pre[3] - pre[0]` hai, yaani `10 - 2 = 8`. Woh indexes `1` se `3` ka sum hai: `1 + 3 + 4`. Index `0` ki value `2` is range mein nahi hai. Isliye woh ghatai gayi.
+
+## 2. Rotate
+
+Right rotate by one ka matlab hai har value ek index aage chali jaaye. Jo value aakhri slot pe thi, woh front pe aa jaaye. Array ki length nahi badalti. Sirf values ghoomti hain.
+
+### 2.1 Right by one
+
+Array `1, 2, 3, 4` hai. Right by one ke baad hum `4, 1, 2, 3` chahte hain. `4` jo index `3` pe tha, woh index `0` pe hai. `1` jo index `0` pe tha, woh index `1` pe hai. `2` ek kadam right. `3` ek kadam right. Koi number naya nahi bana. Koi number delete nahi hua. Sab wahi chaar hain, bas unki jagah badli hai.
+
+Last value pehle `last` mein bachao. Yahan `last` hai `4`. Agar aap use pehle na bachao, to shift us slot ko overwrite kar dega. `4` mitt jayega. Baad mein front pe rakhne ke liye kuch nahi bachega. `last` ek hi variable hai. Poora doosra array nahi. Extra space `O(1)` hai. Yeh pichhle chapter wala in-place idea hai.
+
+Phir loop peeche se chalta hai. `i` ki shuruaat `length - 1` hai, yaani `3`. `a[3] = a[2]` se array `1, 2, 3, 3` ban jaata hai. `i = 2` pe `a[2] = a[1]`, array `1, 2, 2, 3`. `i = 1` pe `a[1] = a[0]`, array `1, 1, 2, 3`. Loop rukta hai. Ab `a[0] = last`, array `4, 1, 2, 3`. Yahi maang tha.
+
+Program `a[0]`, `a[1]`, aur `a[3]` print karta hai. Woh `4`, `1`, aur `3` hain. Index `2` ki value `2` print nahi hoti. Poori line phir bhi `4, 1, 2, 3` hai. Output ki teen lines ko adhoori line mat samajhna. Teen indexes choose kiye gaye hain.
+
+### 2.2 Index movement
+
+Har slot apne left neighbor ko apne andar le leta hai. `a[i] = a[i - 1]` ka yahi matlab hai. Value ek kadam right chali. Left slot abhi purana pada hai, jab tak loop us tak na pahunche. Isliye disha right se left hai. Pehle right wala slot likho. Uske baad left wala.
+
+Agar ulta chalo, left se right, to pehli hi likhai nuqsan karti hai. `a[1] = a[0]` original `2` ko mita deta hai. Index `2` ko original `2` chahiye tha. Woh gayab ho chuka hota hai. Aage ki saari values ek hi number se bhar jaati. Peeche se chalna isliye suraksha hai. Jis slot ko aap overwrite karte ho, uski purani value pehle hi right mein copy ho chuki hoti hai. Aakhri slot ki purani value `last` mein hai. Usse right mein rakhne ki jagah nahi thi. Isliye woh alag variable mein hai.
+
+Loop `i > 0` pe rukta hai. `i = 0` chaloge to `a[0] = a[-1]` likhoge. Negative index crash karta hai. Index `0` ko neighbor se nahi bhara jaata. Use `last` se bhara jaata hai. Do alag kadam hain. Unhe ek loop mein mat ghusa dena.
+
+```text
+last = a[length - 1]
+a[i] = a[i - 1]    // i end se 1 tak
+a[0] = last
+```
+
+Ek se zyada kadam right ghumana isi idea ka bada bhai hai. Naya index `(purana index + k) mod length` hota hai. `k = 1` pe yahi program seedha dikhta hai. `mod` isliye kyunki aakhri se aage front hai. Is chapter mein `k` sirf `1` hai, taaki aap shift ko line pe dekh sako. Bada `k` tab likhna jab yeh ek kadam aankh se clear ho.
+
+```java RotateRight.java run
+public class RotateRight {
+    public static void main(String[] args) {
+        // verified sample for this note
+        int[] a = {1, 2, 3, 4};
+        int last = a[a.length - 1];
+        for (int i = a.length - 1; i > 0; i--) a[i] = a[i - 1];
+        a[0] = last;
+        System.out.println(a[0]);
+        System.out.println(a[1]);
+        System.out.println(a[3]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+1
+3
+```
+
+Shuru ki line `1, 2, 3, 4` thi. Right by one ke baad line `4, 1, 2, 3` hai. `a[0]` hai `4`. `a[1]` hai `1`. `a[3]` hai `3`. Beech ka `a[2]` hai `2`. Woh print nahi hua. Teen lines teen indexes hain, poori chhupi hui value nahi.
+
+## 3. Habits
+
+Yeh dono programs naye syntax nahi sikhate. Woh purani do galtiyan pakadte hain. Size fixed hai. Index ek se ulajh jaata hai.
+
+### 3.1 Fixed size
+
+`new int[a.length]` utne hi slots banata hai jitne abhi hain. Chaar numbers pe chaar slots. Aap `a[4]` nahi likh sakte jab length `4` hai. Valid indexes `0, 1, 2, 3` hain. Rotate paanchva slot nahi kholta. Woh chaar slots ke andar values ghumata hai. Prefix bhi doosri tray mein utni hi length maangta hai. Lambi tray khud nahi badhti.
+
+Java core mein yeh rule aa chuka hai. DSA mein yeh rule aur zaroori hai, kyunki algorithm "ek jagah aur chahiye" jaisa sochne lagti hai. Extra jagah chahiye to naya array bolo, size ke saath. Purane array ko lambi mat samajhna. `length` final hai. Use assign nahi kar sakte.
+
+Agar rotation ko aap naye array mein likho, to woh bhi sahi ho sakta hai. Har nayi jagah `(i + 1) mod length` se bhar do, aur last ko front pe. Space `O(n)` ho jayegi. Is chapter ka rotate `O(1)` extra space rakhta hai, kyunki interview mein yeh sawal aksar yahi maangta hai. Dono sahi hain. Unka bill alag hai. Bill pehle se soch ke chuno.
+
+### 3.2 Off-by-one
+
+Off-by-one ka matlab hai range ek slot se aage ya peeche. Array mein yeh crash hai, ya chup chaap galat sum. Dono programs mein yeh khatra alag jagah baitha hai.
+
+Prefix mein loop `i = 1` se `i < a.length` tak hai. `i <= a.length` aakhri chakkar mein `a[4]` padhega. Woh slot nahi hai. Range sum mein `pre[L - 1]` tab hi likho jab `L > 0`. `L` ko khud mat ghatao. Upar `pre[3] - pre[1]` wala `7` isi off-by-one ka hisaab hai. Code chalta rahega. Jawab galat hoga. Crash nahi, jhoot. Yeh zyada khatarnak hai, kyunki test na ho to aap maan loge.
+
+Rotate mein do kinare hain. `i` ko `length - 1` se shuru karo, `length` se nahi. `a[length]` slot nahi hai. Loop ko `i > 0` pe rokna, `i >= 0` pe nahi. Zero pe left neighbor nahi hota. Aur `last` ko shift se pehle padhna. Baad mein padhoge to slot badal chuka hoga. `4` ki jagah koi aur number front pe chala jayega.
+
+> Yaad rakho: index `0` se shuru hota hai. Range se pehle ka total `pre[L - 1]` hai, `pre[L]` nahi. Rotate mein last value pehle bachaao, aur shift ko end se shuru karo.
+
+In galtiyon ko ek baar paper pe likh ke chalao. `2, 1, 3, 4` ka prefix khud banao. Phir `1, 2, 3, 4` ko ek kadam right ghuma ke chaar slots likho. Jo number program print nahi karta, use bhi likho. Aankh ka trace compiler se tez pakadta hai.
+
+## Practice Questions
+
+1. Array `2, 1, 3, 4` pe `pre[2]` kitna hai, aur woh kaun se indexes ka sum hai?
+2. Indexes `1` se `3` ka sum `pre[3] - pre[0]` kyun hai? `pre[3] - pre[1]` galat kyun hai?
+3. Prefix ka loop `i = 0` se kyun nahi chalna chahiye?
+4. `1, 2, 3, 4` ko right by one karo to poori line kya banegi? Output mein `2` kyun nahi dikhta?
+5. Rotate ka loop left se right chale to kaun si value pehle mit-ti hai?
+6. Length `4` wale array pe last valid index kya hai? `a[4]` kya karta hai?
+
+## Assignment
+
+`RangeAndRotate.java` likho. Array `{5, 1, 2, 3}` se prefix banao. Pehla slot haath se bharna. Baaki loop se. Aakhri prefix print karo. Woh `11` hona chahiye, kyunki `5 + 1 + 2 + 3 = 11`.
+
+Phir indexes `1` se `2` ka sum nikaalo. Values `1` aur `2` hain, sum `3`. Use prefix se subtraction se nikaalna, naye loop se jod ke nahi. Doosri line `3` honi chahiye. Dhyan se dekhna: start index `1` hai, isliye ghataane wala prefix index `0` hai.
+
+Uske baad isi array ko, ya ek nayi copy `{5, 1, 2, 3}` ko, right by one ghumao. Last value pehle bachaao. Shift end se karo. Poori nayi line char alag lines pe print karo: `3`, phir `5`, phir `1`, phir `2`. File ka naam aur public class same rakho. Solution yahan mat dhundhna. Trace paper pe karo, phir code likho.
+
+```text
+11
+3
+3
+5
+1
+2
+```
+
+## Q&A
+
+:::qa
+Prefix sum simple loop se behtar kab hai?
+---
+Jab same array pe kai ranges poochi jaayein. Build ek baar `O(n)` mein ho jaati hai. Har range uske baad ek subtraction hai. Bina prefix ke har range apna loop chalati hai. Sau lambi ranges poori list ko sau baar padh sakti hain.
+
+Ek hi chhoti range pe jeet chhoti hai. Is chapter ka sample ek hi sawal poochta hai, taaki number saaf dikhe. Habit phir bhi prefix ki rakho jab sawal ka text "kai baar sum" bole. Extra array us speed ka kiraya hai.
+:::
+
+:::qa
+pre[R] - pre[L] kab sahi hota hai, aur kab nahi?
+---
+Is chapter ka `pre[i]` index `0` se `i` tak ka sum hai, `i` samet. Range `L` se `R` chahiye to left ka extra hissa `0` se `L - 1` tak hai. Use `pre[L - 1]` se hatao. `pre[L]` khud `a[L]` ko rakh chuka hota hai. Use hatane se range ki shuru ki value bhi chali jaati hai.
+
+`L` agar `0` hai to `L - 1` slot nahi hai. Tab jawab seedha `pre[R]` hai. Code mein yeh alag line honi chahiye, ya prefix ke aage ek zero ka sentinel. Is program ne `L = 1` choose kiya, isliye `pre[0]` maujood tha aur subtraction seedhi thi.
+:::
+
+:::qa
+Right rotate mein loop ko end se kyun chalana chahiye?
+---
+Har step left ki value ko right slot mein likhta hai. Right slot ki purani value pehle safe honi chahiye. End se chalne pe woh value ya to aur right ja chuki hoti hai, ya `last` mein padi hoti hai. Left se chalne pe pehli likhai agle slot ka original mita deti hai. Aage ka shift galat number ko aage phenkta hai.
+
+`last` ko loop se pehle padhna isi wajah se hai. Aakhri slot ke right mein koi slot nahi jahan woh value pehle se copy ho. Ek variable us kinare ko sambhalta hai. Phir `a[0]` ko loop ke baad `last` se bhara jaata hai.
+:::
+
+:::qa
+Rotate ke liye doosra array kab theek hai?
+---
+Jab extra space allowed ho aur code seedha chahiye ho. Naye array mein index `(i + 1) % length` likh sakte ho. Purana array safe rehta hai. Padhna aasaan hota hai, kyunki aap overwrite ka darr nahi rakhte.
+
+Jab interviewer `O(1)` extra space bole, tab wahi ek `last` wala tareeka chahiye. Dono ka result same ho sakta hai. Bill alag hai. Sawal ki space limit pehle padho, phir tray maango ya na maango.
+:::
+
+:::qa
+Output mein kuch indexes hi kyun print hote hain?
+---
+Taaki aap poori line khud banao, sirf aankh se output na utha lo. Prefix wala program ant ka total aur ek range dikhata hai, beech ke `pre[1]` aur `pre[2]` nahi. Rotate wala program `a[0]`, `a[1]`, aur `a[3]` dikhata hai. `a[2]` chhupa rehta hai.
+
+Aapko pata hona chahiye ki chhupa hua slot bhi sahi hai. Prefix mein `pre[2]` hai `6`. Rotate ke baad `a[2]` hai `2`. Agar yeh do numbers aapke trace mein nahi hain, to output milne ke baad bhi samajh adhoori hai.
+:::
+
+:::qa
+Fixed size wali array mein "ek aur element" kaise add karte hain?
+---
+Usi object mein nahi. Naya array banao, size ek zyada, purani values copy karo, nayi value ant mein rakho. Purani length badal nahi sakti. Yeh `O(n)` copy hai. Isliye roz ke code mein `ArrayList` aati hai, jo yeh copy andar chhupa leti hai jab uski capacity khatam hoti hai.
+
+DSA ke in-place sawal mein yeh raasta aksar mana hota hai. Rotate ne naya element add nahi kiya. Usne purane char ko ghumaya. "Jagah kam hai" aur "naya number aaya hai" alag problems hain. Unhe ek `a[length] = x` se mat jod dena. Woh crash hai.
+:::

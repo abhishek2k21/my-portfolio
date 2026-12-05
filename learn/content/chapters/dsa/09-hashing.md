@@ -1,0 +1,213 @@
+---
+title: Hashing
+slug: hashing
+section: dsa
+description: Two sum with a map, aur the first character that appears once.
+tags: [hashmap, two-sum, frequency]
+---
+
+## Introduction
+
+Array mein ek number dhoondhna ho to aap shuru se end tak chal sakte ho. Woh chalna sahi hai. Woh har baar shuru se hota hai jab aap naya sawal poochte ho. Hash is dohrane ko yaad se badal deta hai. Jo cheez ek baar dekh li, use ek key bana do. Agli baar key poocho. Map kehta hai yeh key hai ya nahi, aur uske saath jo value rakhi thi woh bhi de deta hai. Java mein yeh kaam `HashMap` karta hai. Aap hash function khud nahi likhte. Aap `put`, `get`, aur `containsKey` use karte ho.
+
+Is chapter mein teen sawal hain. Two sum mein number ko index se kaise yaad rakhte hain, aur partner pehle aa chuka hai ya nahi, yeh kaise poochte hain? Ek string mein har character ki frequency ginne ke baad pehla unique character kaise milta hai? Tez lookup ke badle extra memory kyun dete hain, aur map ko seedha print kyun nahi karte?
+
+Pehla array `2, 7, 11, 15` hai aur target `9` hai. `2 + 7` hai. Unke indexes `0` aur `1` hain. Program `0,1` print karta hai, values nahi. Doosra array `1, 2, 3` hai aur target `7` hai. Koi do alag numbers `7` nahi banate, isliye program `none` print karta hai. String `aabbc` mein `a` do baar hai, `b` do baar hai, aur `c` ek baar hai. Left se pehla unique character `c` hai. Program wahi ek character print karta hai.
+
+Map ki key aur map ki value alag shabd hain array ki value se. Two sum mein map ki key array ka number hai, aur map ki value us number ka index hai. "Value" dono jagah hai. Padhte waqt yeh alag rakho, warna aap index ko number samajh loge aur number ko index. Programs map ko `println` nahi karte. Woh indexes ki string banate hain, ya ek character print karte hain. `HashMap` ka andar ka order har run pe wahi rahe, yeh wada nahi hai.
+
+## 1. Remember what you saw
+
+Two sum ka sawal yeh hai: do alag indexes dhoondo jinpe numbers ka sum target ho. Array sorted hai, yeh wada nahi hai. Isliye dono ends wale pointers yahan seedha nahi chalenge. Map original order mein yaad rakhta hai.
+
+### 1.1 Key to index
+
+`seen` ek `Map<Integer, Integer>` hai. Key woh number hai jo aap pehle hi dekh chuke ho. Value us number ka index hai. `2` index `0` pe hai to map mein key `2` aur value `0` hai. Baad mein koi partner `2` maange to `containsKey` haan kehta hai aur `get` index `0` de deta hai. Aap array ko phir se shuru se nahi chalate.
+
+Loop left se right hai. Current index `i` hai aur current number `a[i]` hai. Jo partner chahiye woh `target - a[i]` hai. Ise `need` kehte hain. `need` map mein pehle se ho to pair mil gaya. Map wali value purana index hai. `i` naya index hai. Method in dono ko comma se jod kar string bana deta hai. Space nahi hai. Isliye print `0,1` hai, `0, 1` nahi.
+
+`put` check ke baad hota hai. Pehle poocho, phir current number ko map mein daalo. Ulta karoge to current number khud ko dhoondh lega. Socho array mein sirf `5` ho aur target `10` ho. `need` bhi `5` hai. Agar aap pehle `put` kar do aur phir poocho, to map kehta hai `5` mil gaya, aur woh isi index ka `5` hai. Do alag jagah nahi thi. Check pehle ho to map mein abhi `5` nahi hai, pair nahi milta, phir `5` store hota hai. Loop khatam, answer `none`. Yeh case is file ka print nahi hai. Yeh line ki order ka reason hai.
+
+Do alag `5` hon aur target `10` ho, to pehla `5` check ke baad store hota hai. Doosra `5` check pe pehle wale ko dhoondh leta hai. Dono indexes alag hain. Pair sach hai. Isliye "pehle check, phir put" same index ko rokti hai aur do copies ko nahi rokti. Is chapter ke samples mein repeat number nahi hai. Rule phir bhi code mein dikh raha hai.
+
+### 1.2 Two sum
+
+Pehli call `2, 7, 11, 15` hai, target `9`. `i = 0`, number `2`, `need` `7`. Map khali hai. `7` nahi milta. `2` ko index `0` ke saath store karo. `i = 1`, number `7`, `need` `2`. `2` map mein hai, index `0`. Method `0` aur `1` ko jod kar `0,1` return kar deta hai. `11` aur `15` is call mein store hi nahi hote, kyunki pair mil chuka hai. `main` yeh string print karta hai.
+
+Chhota index pehle isliye aata hai kyunki pehle wala number pehle store hua tha aur `i` baad wala index hai. Array `7, 2` hota aur target `9` hota to pehle `7` store hota, phir `2` use dhoondh leta, aur string phir bhi pehle purana index aur phir naya index hoti. Is file ka array `2` se shuru hota hai, isliye `0,1` hai. Values `2` aur `7` print nahi hoti. Sawal jagah ka hai.
+
+Doosri call `1, 2, 3` hai, target `7`. `i = 0`, number `1`, `need` `6`. `6` nahi hai. `1` index `0` pe store. `i = 1`, number `2`, `need` `5`. `5` nahi hai. `2` index `1` pe store. `i = 2`, number `3`, `need` `4`. `4` nahi hai. `3` index `2` pe store. Loop khatam. Method `none` return karta hai. Yeh `null` nahi hai aur `-1` bhi nahi hai. Yeh wohi word hai jo `println` doosri line pe likhta hai.
+
+`1 + 2 + 3` teen numbers ka sum hai. Sawal do numbers ka hai. `1 + 2` sirf `3` hai, `1 + 3` sirf `4` hai, `2 + 3` sirf `5` hai. Koi jodi `7` nahi hai, isliye `none` sahi hai. Map mein end tak teen keys hain. Unhe print karne ki zaroorat nahi, kyunki answer "koi pair nahi" hai. Keys kis order mein andar padi hain, usse `none` nahi badalta.
+
+```java TwoSum.java run
+import java.util.HashMap;
+import java.util.Map;
+public class TwoSum {
+    static String find(int[] a, int target) {
+        Map<Integer, Integer> seen = new HashMap<>();
+        for (int i = 0; i < a.length; i++) {
+            int need = target - a[i];
+            if (seen.containsKey(need)) return seen.get(need) + "," + i;
+            seen.put(a[i], i);
+        }
+        return "none";
+    }
+    public static void main(String[] args) {
+        // verified sample for this note
+        System.out.println(find(new int[]{2, 7, 11, 15}, 9));
+        System.out.println(find(new int[]{1, 2, 3}, 7));
+    }
+}
+```
+
+**Expected output**
+
+```output
+0,1
+none
+```
+
+Pehli line indexes hain. `2` aur `7` index `0` aur `1` pe hain, aur unka sum `9` hai. Comma ke baad space nahi hai, kyunki code `","` jodta hai. Doosri line `none` hai. `1, 2, 3` mein `7` ka koi pair nahi hai. Map khud print nahi hua. Agar `println(seen)` laga doge to line ka order JDK ke hisaab se badal sakta hai, aur expected output pakka nahi rehta.
+
+## 2. Count then scan
+
+Unique character ka sawal two sum se alag hai. Yahan partner nahi dhoondh rahe. Yahan ginna hai ki har letter kitni baar aaya, phir left se woh pehla letter chunna hai jo sirf ek baar aaya.
+
+### 2.1 Frequency
+
+`count` ek `Map<Character, Integer>` hai. Key character hai. Value us character ki ginti hai. String `aabbc` hai. Pehla `a` aata hai. Map mein `a` nahi hai. `getOrDefault(c, 0)` missing key pe `0` deta hai. `0 + 1` se count `1` hota hai, aur `put` use likh deta hai. Doosra `a` aata hai. Ab key maujood hai, purana count `1` hai, naya count `2` hai. Same key pe naya `put` purani value ki jagah aa jaata hai. Yeh overwrite hi ginti badhati hai.
+
+`b` pe wahi hota hai. Pehli baar `1`, doosri baar `2`. `c` ek hi baar aata hai, isliye uski value `1` rehti hai. Loop ke baad map mein teen keys hain: `a` ki `2`, `b` ki `2`, `c` ki `1`. Itna pehli scan ka kaam hai. Is scan mein answer decide nahi hota. Pehle `a` ko dekhte waqt aapko nahi pata ki aage ek aur `a` hai. Use unique bol dena jaldi hai.
+
+`get` missing key pe `null` deta hai. `null` pe `+ 1` karoge to woh number nahi hai, program crash karega. `getOrDefault` us missing key ko `0` maan leta hai, jab aap yeh jaante ho ki count kabhi jaan ke `null` store nahi ho raha. Is program mein har value ek `int` count hai. Pehli baar `0 + 1`, uske baad purana count `+ 1`. `char` jab map ki key banta hai tab `Character` ban jaata hai, aur count `Integer` hai. Is line mein aapko alag se box karne ki zaroorat nahi. Java woh conversion kar leti hai.
+
+Ek hi scan mein "pehla unique" tab nikalta jab aap aage ka poora hisa pehle se jaante. Aap nahi jaante. Isliye ginti poori honi chahiye. Set sirf itna kehta hai ki letter pehle dikha ya nahi. Woh yeh nahi batata ki baad mein woh letter cancel hoga. Count cancel ko number se dikhata hai: `2` ka matlab unique nahi, `1` ka matlab unique hai.
+
+### 2.2 First unique
+
+Doosra loop phir string pe left se chalta hai, map ki keys pe nahi. Index `0` pe `a` hai, count `2`, chhodo. Index `1` pe phir `a`, count `2`, chhodo. Index `2` pe `b`, count `2`, chhodo. Index `3` pe phir `b`, count `2`, chhodo. Index `4` pe `c`, count `1`. Yahi pehla unique hai. `answer` us character pe set hota hai aur `break` loop ko rok deta hai. Baaki string dekhne ki zaroorat nahi, kyunki "pehla" mil chuka hai.
+
+`answer` shuru mein `'?'` hai. Yeh placeholder hai. Agar poori string mein har letter do ya usse zyada baar aaya ho, to doosra loop `answer` ko badalta hi nahi, aur `println` `?` likh deta hai. `aabb` aisi string hoti. Is file ki string `aabbc` hai, isliye `c` milta hai aur `?` output mein nahi aata. Placeholder isliye hai taaki variable bina value ke na reh jaye. `char` ko `null` nahi de sakte.
+
+Map ko iterate karke "pehla" mat chuno. `HashMap` keys ko string ke order mein nahi ghumata. Aaj `c` pehle aa jaye aur kal `a` pehle. `a` unique hai bhi nahi, lekin order ka wada hi nahi hai. Doosra loop string ka order pakadta hai. Index `0` se start hai, isliye jo unique sabse left hai wahi jeetta hai. `c` is string mein aakhri bhi hai aur pehla unique bhi, kyunki usse pehle ke letters repeat ho chuke hain.
+
+```java FirstUnique.java run
+import java.util.HashMap;
+import java.util.Map;
+public class FirstUnique {
+    public static void main(String[] args) {
+        // verified sample for this note
+        String s = "aabbc";
+        Map<Character, Integer> count = new HashMap<>();
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            count.put(c, count.getOrDefault(c, 0) + 1);
+        }
+        char answer = '?';
+        for (int i = 0; i < s.length(); i++) {
+            if (count.get(s.charAt(i)) == 1) {
+                answer = s.charAt(i);
+                break;
+            }
+        }
+        System.out.println(answer);
+    }
+}
+```
+
+**Expected output**
+
+```output
+c
+```
+
+Ek character hai, quotes ke bina. String `aabbc` mein `a` do baar hai, `b` do baar hai, aur `c` ek baar hai. Left se pehla letter jiska count `1` hai, woh `c` hai. Map print nahi hua. `?` bhi print nahi hua, kyunki unique letter mil gaya.
+
+## 3. The trade
+
+Map tez isliye lagta hai kyunki aap poori list dubara nahi chalte. Us tez ke badle jagah lagti hai. Jagah aur order dono ki seema jaan lo, tab hash choose karo.
+
+### 3.1 Fast lookup
+
+Two sum bina map ke bhi ban jaata hai. Bahar wala index ek number pakde, andar wala uske right ko dekhe, sum target se milao. Char numbers pe yeh theek hai. Har naya number purane numbers se compare hota hai. Lambi array pe yahi compare tez badhte hain. Map wala tarika har index pe ek `need` poochta hai. `containsKey` aur `get` us key ko dhoondhte hain. Aap partner ko array mein khud scan nahi karte. Java `HashMap` andar hash use karta hai, phir `equals` se key confirm karta hai. Integer key pe yeh kaam class pehle se karti hai. Aapko apna hash likhne ki zaroorat is chapter mein nahi hai.
+
+"Tez" ka matlab yeh nahi ki ek line ka code hamesha chhoti list pe tez dikhega. `2, 7, 11, 15` pe nested loop bhi turant `0,1` nikaal leta. Farq us din dikhta hai jab array lambi ho aur aap har number ka partner baar baar shuru se dhoondh rahe ho. Pattern yeh hai: exact key chahiye, order nahi chahiye, to map fit hai. Two sum mein partner exact number hai, `target - a[i]`. Isliye hash fit hai.
+
+Hash sorted order nahi deta. Aap map se "is number se agla bada number" seedha nahi maang sakte. Woh sawal order ka hai. Stack wala next greater baad mein aata hai, kyunki wahan "agla bada" chahiye, exact partner nahi. Yahan `9` ke liye `2` ka partner exactly `7` hai. Exact sawal hash ka hai. Galat sawal pe hash lagane se code chhote naam ka ban jaata hai aur jawab galat rehta hai.
+
+### 3.2 Extra memory
+
+Map extra jagah leta hai. Two sum mein jitne numbers aap dekh chuke ho, unki entries map mein baith sakti hain, jab tak pair mil kar return na ho jaye. Pehli call jaldi return ho jaati hai, isliye `11` aur `15` store nahi hote. Doosri call mein teeno numbers store hote hain, kyunki pair milta hi nahi. Nested loops ke paas array ke ilawa kuch variables hote hain. Woh extra jagah bachate hain aur compare zyada karte hain. Map compare bachata hai aur jagah leta hai. Interview mein yahi trade bolo: ek walk, extra memory mein dekhe hue numbers.
+
+Frequency wale program mein extra jagah alag shape mein hai. Map mein har alag character ek entry hai, poori string ki copy nahi. `aabbc` mein teen entries hain, paanch characters ke liye. Doosri scan nayi memory nahi banati. Woh purani ginti padhti hai aur string ka order use karti hai. Yahan bhi trade hai. Ek scan kaam nahi karti, kyunki ginti baad mein badal sakti hai. Do scans aur ek chhota map milkar pehla unique nikalte hain.
+
+Map ko `System.out.println` mat dena. Order stable nahi hai. Test us line pe fail ho sakta hai bina aapke logic ke galat hue. Jo jawab chahiye, use khud banao. Two sum mein woh jawab do indexes ki string hai. First unique mein woh jawab ek `char` hai. Dono programs wahi print karte hain. Debug karte waqt bhi map ka poora dump expected output mat banao. Ek key `get` karke dekho. Woh line aapke control mein hai.
+
+> Yaad rakho: HashMap ko seedha print mat karna, order stable nahi hota. Two sum pehle partner dhoondhta hai, phir current number store karta hai, aur indexes `0,1` ki tarah print karta hai. First unique pehle ginti poori karta hai, phir string ke order mein pehla count `1` chunta hai.
+
+## Practice Questions
+
+1. `2, 7, 11, 15` aur target `9` pe `need` pehle kiska `7` banta hai, aur answer `0,1` kab return hota hai?
+2. `put` se pehle `containsKey` kyun hai? Sirf `5` aur target `10` pe ulta order same index ko pair kyun bana deta?
+3. `1, 2, 3` aur target `7` `none` kyun hai? Teenon ka sum `6` is sawal ka answer kyun nahi?
+4. `aabbc` ki pehli scan mein `a` ki value `1` se `2` kaise banti hai, aur `getOrDefault` `0` kyun deta hai?
+5. Doosra loop map ki keys pe kyun nahi chalta? String ke order se pehla unique kaise pakka hota hai?
+6. `'?'` output mein kab aata, aur `aabbc` mein woh print kyun nahi hota?
+7. Map tez lookup ke badle kaun si extra cheez leta hai, aur use seedha print karna answer ko kyun hila deta hai?
+
+## Assignment
+
+`HashPractice.java` likho. Public class file ke naam se milao. Pehla method two sum hai. Array `3, 1, 4` rakho aur target `5` rakho. `3` pehle store hoga, index `0`. `1` uske baad store hoga, index `1`. `4` aayega to `need` `1` hai, jo index `1` pe pada hai. Method `1,2` return kare, space ke bina. Ek aur call `1, 2, 3` target `10` pe `none` de, kyunki `1 + 2`, `1 + 3`, aur `2 + 3` mein se koi `10` nahi. `put` hamesha check ke baad karna. Map ko print mat karna.
+
+Doosra hissa first unique ka hai. String `swiss` rakho. `s` teen baar hai, `w` ek baar hai, `i` ek baar hai. Left se pehla unique `w` hai, kyunki pehla `s` repeat ho chuka hai aur `w` usse pehle aata hai `i` se. Pehle poori ginti banao, phir string ko left se dekho. `main` teen lines print kare: `1,2`, phir `none`, phir `w`. Character pe quotes mat lagana. `println` khud ek character likh dega.
+
+## Q&A
+
+:::qa
+Two sum mein map number ko index se kyun yaad rakhta hai?
+---
+Sawal values ka sum hai, lekin print indexes maangta hai. `2` aur `7` ka sum `9` hai, aur program `0,1` likhta hai. Map ki key number hai, map ki value us number ki jagah hai. Partner `target - a[i]` hai. Woh key pehle se maujood ho to purana index mil jaata hai, aur current `i` doosra index hai.
+
+Array sorted hai, yeh maana nahi gaya. Isliye dono ends wale pointers yahan seedha nahi chal sakte. Map original order mein yaad rakhta hai. Nested loop bhi sahi indexes nikaal sakta hai. Map har number ka partner array mein dubara scan kiye bina poochta hai.
+:::
+
+:::qa
+containsKey se pehle put kar dena kya bigaadta hai?
+---
+Current number map mein aa jaata hai, phir aap usi number ko partner ki tarah dhoondhte ho. Target us number ka dugna ho to `need` current number hi hai. Map haan keh deta hai, lekin doosri jagah hai hi nahi. Ek akela `5` target `10` pe jhootha pair ban jaata hai.
+
+Code pehle `need` poochta hai, jab current number abhi map mein nahi hai. Phir `put` karta hai. Do alag `5` hon to pehla store ho chuka hota hai aur doosra use dhoondh leta hai. Wahi order same index ko rokta hai aur do copies ko maan leta hai. Is file ke samples mein repeat nahi hai, lekin line ki order yahi bachati hai.
+:::
+
+:::qa
+First unique ke liye do baar string kyun chalti hai?
+---
+Pehli baar aap ginte ho. Pehla `a` aate waqt aage ek aur `a` baaki hai. Use unique kehna jaldi hai. Jab poori ginti ban jaaye, tab `a` ki value `2` hai, `b` ki `2` hai, aur `c` ki `1` hai. Tab jaakar "ek baar" ka matlab pakka hai.
+
+Doosri baar aap string ko left se padhte ho, map ko nahi. "Pehla" string ka order hai. `HashMap` ka order string ka order nahi hota. Keys pe chaloge to `c` pehle bhi aa sakta hai aur baad mein bhi. Index `0` se scan `a` aur `b` ko chhod kar `c` pe rukti hai. Wahi print hota hai.
+:::
+
+:::qa
+getOrDefault yahan 0 kyun leta hai?
+---
+Pehli baar koi letter aata hai to uski key map mein hoti hi nahi. `get` us pe `null` deta hai. `null` mein `1` jodna crash hai, kyunki `null` number nahi hai. `getOrDefault(c, 0)` missing key ko `0` maan leta hai. `0 + 1` se pehli ginti `1` ban jaati hai.
+
+Doosri baar key maujood hoti hai, isliye default use nahi hota. Purana count milta hai aur usme `1` judta hai. `put` same key ki purani value ki jagah naya count likh deta hai. Is program ki values jaan ke `null` nahi hain. Woh hamesha ek count hain.
+:::
+
+:::qa
+HashMap ko seedha print karna answer kyun hila deta hai?
+---
+`HashMap` keys ko ek fixed order mein ghumane ka wada nahi karta. Aaj ki run mein ek order dikhe aur doosri run mein doosra. Logic sahi ho tab bhi expected output ki line match nahi karegi. Isliye dono programs map ko `println` nahi karte.
+
+Two sum apni string khud banata hai, pehle purana index, phir comma, phir naya index. First unique ek `char` print karta hai jo doosri scan ne chuna. Dono lines aapke code ke control mein hain. Debug mein bhi poora map dump mat karo. Ek key `get` karke dekho.
+:::
+
+:::qa
+Tez lookup ke saath extra memory ka trade kya hai?
+---
+Map dekhe hue numbers ya letters ko alag se rakhta hai. Two sum mein har dekha hua number ek entry ho sakta hai, jab tak pair mil kar method return na ho jaye. Nested loops woh extra entries nahi rakhte. Woh andar wale loop mein compare karte hain. Chhoti array pe dono turant jawab de dete hain. Lambi array pe map repeat scan hatata hai aur jagah leta hai.
+
+Frequency map poori string ki copy nahi rakhta. Woh har alag character ki ek ginti rakhta hai. `aabbc` mein teen entries hain. Doosri scan nayi jagah nahi maangti. Exact key wale sawal pe yeh trade theek hai. "Agla bada number" jaise order wale sawal pe hash akela order nahi dega.
+:::

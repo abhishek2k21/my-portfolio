@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <title>Graphs BFS/DFS — DSA in Java</title>
+  <meta name="description" content="An adjacency list, DFS, and BFS on four nodes.">
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">DSA in Java</p><ol class="chapter-nav"><li><a href="../../../course/dsa/time-space-complexity/"><span class="num">01</span>Time/Space Complexity</a></li><li><a href="../../../course/dsa/arrays/"><span class="num">02</span>Arrays</a></li><li><a href="../../../course/dsa/strings/"><span class="num">03</span>Strings</a></li><li><a href="../../../course/dsa/recursion/"><span class="num">04</span>Recursion</a></li><li><a href="../../../course/dsa/sorting/"><span class="num">05</span>Sorting</a></li><li><a href="../../../course/dsa/binary-search/"><span class="num">06</span>Binary Search</a></li><li><a href="../../../course/dsa/two-pointers/"><span class="num">07</span>Two Pointers</a></li><li><a href="../../../course/dsa/sliding-window/"><span class="num">08</span>Sliding Window</a></li><li><a href="../../../course/dsa/hashing/"><span class="num">09</span>Hashing</a></li><li><a href="../../../course/dsa/linked-list/"><span class="num">10</span>Linked List</a></li><li><a href="../../../course/dsa/stack/"><span class="num">11</span>Stack</a></li><li><a href="../../../course/dsa/queue-deque/"><span class="num">12</span>Queue/Deque</a></li><li><a href="../../../course/dsa/trees/"><span class="num">13</span>Trees</a></li><li><a href="../../../course/dsa/bst/"><span class="num">14</span>BST</a></li><li><a href="../../../course/dsa/heap-priority-queue/"><span class="num">15</span>Heap/Priority Queue</a></li><li><a href="../../../course/dsa/graphs-bfs-dfs/" aria-current="page"><span class="num">16</span>Graphs BFS/DFS</a></li><li><a href="../../../course/dsa/shortest-path/"><span class="num">17</span>Shortest Path</a></li><li><a href="../../../course/dsa/greedy/"><span class="num">18</span>Greedy</a></li><li><a href="../../../course/dsa/backtracking/"><span class="num">19</span>Backtracking</a></li><li><a href="../../../course/dsa/dynamic-programming/"><span class="num">20</span>Dynamic Programming</a></li><li><a href="../../../course/dsa/tries/"><span class="num">21</span>Tries</a></li><li><a href="../../../course/dsa/bit-manipulation/"><span class="num">22</span>Bit Manipulation</a></li><li><a href="../../../course/dsa/interview-patterns/"><span class="num">23</span>Interview Patterns</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <p class="kicker"><a href="../">DSA in Java</a> · Chapter 16 of 23</p>
+      <h1>Graphs BFS/DFS</h1>
+      <p class="lede">An adjacency list, DFS, and BFS on four nodes.</p>
+      <ul class="meta">
+        <li>14 min read</li>
+        <li><a class="tag" href="../../../search/?tag=graph">graph</a> <a class="tag" href="../../../search/?tag=dfs">dfs</a> <a class="tag" href="../../../search/?tag=bfs">bfs</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#introduction">Introduction</a></li><li><a href="#1-adjacency-list">1. Adjacency list</a><ol><li><a href="#11-nodes-and-edges">1.1 Nodes and edges</a></li><li><a href="#12-sort-the-neighbours">1.2 Sort the neighbours</a></li></ol></li><li><a href="#2-dfs">2. DFS</a><ol><li><a href="#21-go-deep">2.1 Go deep</a></li><li><a href="#22-mark-seen">2.2 Mark seen</a></li></ol></li><li><a href="#3-bfs">3. BFS</a><ol><li><a href="#31-a-queue">3.1 A queue</a></li><li><a href="#32-visit-near-nodes-first">3.2 Visit near nodes first</a></li></ol></li><li><a href="#practice-questions">Practice Questions</a></li><li><a href="#assignment">Assignment</a></li><li><a href="#q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="introduction"><a href="#introduction">Introduction</a></h2>
+<p>Tree mein neeche se upar wapas aane wala edge nahi tha. Is chapter ke graph mein cycle hai. Chaar nodes hain, number <code>0</code>, <code>1</code>, <code>2</code>, aur <code>3</code>. Undirected edges hain: <code>0-1</code>, <code>0-2</code>, <code>1-3</code>, aur <code>2-3</code>. Road dono taraf chalti hai. Aap <code>0</code> se <code>1</code> ja sakte ho aur <code>1</code> se <code>0</code> bhi. Square ka shape hai. <code>0</code> se <code>3</code> seedha edge nahi hai. <code>3</code> tak <code>1</code> se bhi raasta hai aur <code>2</code> se bhi.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0 —— 1
+|    |
+2 —— 3</code></pre></figure>
+<p>Is chapter mein teen sawal hain. Adjacency list nodes aur edges ko kaise rakhti hai, aur neighbours ko sort kyun karte hain? DFS ek raaste mein gehra kyun chala jaata hai, aur <code>seen</code> cycle ko rokta kaise hai? BFS queue se paas wale nodes pehle kyun likhta hai?</p>
+<p>Do poori files hain. Dono same graph banati hain. <code>DfsDemo</code> ki line <code>0 1 3 2</code> hai. <code>BfsDemo</code> ki line <code>0 1 2 3</code> hai. Neighbours sort hote hain, taaki walk har baar yahi rahe. Pehle lists kagaz pe likho, phir output milao.</p>
+<p>Tree wali recursion aur queue yahan wapas aati hain. Naya hissa cycle hai. Bina <code>seen</code> ke DFS usi square pe ghumta rahega. BFS ek node ko do baar line mein laga sakta hai, kyunki <code>3</code> ko <code>1</code> bhi jaanta hai aur <code>2</code> bhi. Graph tree se isliye alag hai. Shape mein loop allowed hai.</p>
+<h2 id="1-adjacency-list"><a href="#1-adjacency-list">1. Adjacency list</a></h2>
+<h3 id="11-nodes-and-edges"><a href="#11-nodes-and-edges">1.1 Nodes and edges</a></h3>
+<p>Node yahan ek object nahi hai. Node ek number hai, <code>0</code> se <code>3</code> tak. Edge do numbers ka pair hai. Undirected edge dono taraf likha jaata hai. <code>0-1</code> ka matlab <code>0</code> ki list mein <code>1</code> hai aur <code>1</code> ki list mein <code>0</code> hai. Sirf ek taraf likhoge to doosri taraf se wapas nahi dikhega.</p>
+<p>Adjacency list ek list ki list hai. Bahar wali list ka index node hai. <code>g.get(0)</code> node <code>0</code> ke neighbours hain. Pehle char khaali lists banti hain, kyunki char nodes hain. Woh loop bhoologe to <code>g.get(0)</code> pe hi program gir jayega, kyunki bahar wali list khaali hogi. Edges baad mein bharti hain.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0: 1, 2
+1: 0, 3
+2: 0, 3
+3: 1, 2</code></pre></figure>
+<p>Yeh lists edge array <code>{{0, 1}, {0, 2}, {1, 3}, {2, 3}}</code> se banti hain. Har pair pe code <code>e[0]</code> ki list mein <code>e[1]</code> daalta hai aur <code>e[1]</code> ki list mein <code>e[0]</code>. <code>0</code> pehle <code>1</code> milta hai, phir <code>2</code>. <code>3</code> pehle <code>1</code> milta hai, phir <code>2</code>. Is edge order mein numbers pehle se badhte hue hain. Sort phir bhi agle subsection mein hai, taaki kal edge array ka order badle to walk na badle.</p>
+<p>Graph mein parent field nahi hoti. <code>1</code> ka neighbour <code>0</code> bhi hai aur <code>3</code> bhi. Tree mein child sirf neeche hota tha. Yahan link &quot;jude hue&quot; ka hai, upar-neeche ka nahi. Isliye walk ko yaad rakhna padta hai kaun sa node pehle aa chuka hai. Warna <code>0</code> se <code>1</code>, <code>1</code> se <code>0</code>, aur phir wapas, yahi ghumta rahega.</p>
+<h3 id="12-sort-the-neighbours"><a href="#12-sort-the-neighbours">1.2 Sort the neighbours</a></h3>
+<p>Dono files neighbours ko <code>nbrs.sort(Integer::compareTo)</code> se sort karti hain. Yeh chhote number ko pehle karta hai. <code>2, 1</code> hota to <code>1, 2</code> ban jaata. Is sample ki lists sort se badalti nahi, kyunki edge array ne unhe pehle hi badhte order mein bhara. Sort ka kaam stability hai. Aap edge ki line ko <code>0-2</code> pehle aur <code>0-1</code> baad mein likh do, phir bhi <code>0</code> ke neighbours <code>1</code> phir <code>2</code> rahenge.</p>
+<p>Walk isi order ko padhti hai. DFS pehle chhote unseen neighbour mein ghusega. BFS pehle chhote neighbour ko queue mein dalega. Bina sort ke dono answers edge array ke order pe depend karte. Interview ka sample tab hilta hai jab koi pair upar neeche ho jaye. Sort ke baad sample tikta hai.</p>
+<p><code>Integer::compareTo</code> method reference hai. Matlab list ke integers ko unke apne compare se sort karo. Aap <code>Collections.sort</code> bhi soch sakte ho. Yahan list khud <code>sort</code> karti hai. Char chhoti lists hain. Mehnga nahi. Fayda yeh hai ki agli subsection ki trace har machine pe yahi rahe.</p>
+<blockquote><p>Yaad rakho: undirected edge dono lists mein likha hai. Neighbours sort hain, taaki chhota number pehle aaye. Walk usi order ko follow karti hai.</p></blockquote>
+<p>Index aur value ko mix mat karna. <code>g.get(2)</code> ka matlab node <code>2</code> ki list hai. Us list ke andar <code>0</code> aur <code>3</code> hain. <code>2</code> khud us list ka index hai, list ki value nahi. Node ki koi alag <code>value</code> field is chapter mein nahi. Node ka naam hi uska number hai.</p>
+<h2 id="2-dfs"><a href="#2-dfs">2. DFS</a></h2>
+<h3 id="21-go-deep"><a href="#21-go-deep">2.1 Go deep</a></h3>
+<p>DFS depth-first hai, tree ke preorder ki tarah. Node pe aao, use likho, phir pehle unseen neighbour ki poori gali khatam karo, phir agla neighbour. <code>dfs</code> method yahi karti hai. <code>seen[u] = true</code> pehle. Phir number ko builder mein. Phir <code>g.get(u)</code> ke har <code>v</code> pe, agar <code>seen[v]</code> false ho to <code>dfs</code> khud ko <code>v</code> pe call karti hai.</p>
+<p>Start <code>0</code> se hai. <code>0</code> ke neighbours <code>1</code> phir <code>2</code> hain. Pehle <code>1</code>. <code>1</code> ke neighbours <code>0</code> phir <code>3</code> hain. <code>0</code> pehle se seen hai. <code>3</code> naya hai. <code>3</code> ke neighbours <code>1</code> phir <code>2</code> hain. <code>1</code> seen hai. <code>2</code> naya hai. <code>2</code> ke neighbours <code>0</code> aur <code>3</code> dono seen hain. Wapas lautte hue <code>0</code> ka doosra neighbour <code>2</code> bhi seen milta hai. Nayi call nahi hoti.</p>
+<table><thead><tr><th>Call</th><th>Print</th><th>Agla naya call</th></tr></thead><tbody><tr><td>dfs 0</td><td>0</td><td>dfs 1</td></tr><tr><td>dfs 1</td><td>1</td><td>dfs 3</td></tr><tr><td>dfs 3</td><td>3</td><td>dfs 2</td></tr><tr><td>dfs 2</td><td>2</td><td>koi nahi</td></tr></tbody></table>
+<p>Line <code>0 1 3 2</code> hai. <code>2</code> ant mein isliye aaya kyunki <code>0</code> se seedha <code>2</code> pe jaane se pehle <code>1</code> ki gali ne <code>3</code> ke through <code>2</code> ko khaa liya. Depth-first pehli gali ko khatam karti hai. <code>2</code> us gali ka ant hai. Level ke hisaab se <code>2</code>, <code>0</code> ka padosi hai, lekin DFS level nahi dekhti.</p>
+<p>Yeh recursion chhoti hai. Char se zyada frames ek saath nahi. Cycle ke bawajood rukna <code>seen</code> ki wajah se hai, null ki wajah se nahi. Graph mein &quot;child null hai&quot; wala ant nahi hota. Ant tab hai jab saare neighbours seen hon.</p>
+<h3 id="22-mark-seen"><a href="#22-mark-seen">2.2 Mark seen</a></h3>
+<p><code>seen</code> ek <code>boolean[4]</code> hai. Index node hai. Shuru mein sab false hain, kyunki <code>new boolean[4]</code> false se bharti hai. Method ke andar pehli kaam <code>seen[u] = true</code> hai, print se pehle. Matlab jis node pe call aa gayi, use dubara mat ghusna.</p>
+<p>Square socho. <code>0-1-3-2-0</code>. Bina seen ke <code>0</code> se <code>1</code>, <code>1</code> se <code>0</code>, aur yeh kabhi khatam nahi hota. Stack badhta rahega. <code>seen</code> us loop ko kaat deta hai. <code>1</code> jab <code>0</code> ko neighbour mein dekhta hai, <code>seen[0]</code> true hota hai, isliye call nahi hoti.</p>
+<p>Mark tab hota hai jab node pe call shuru hoti hai, baad mein nahi. Agar mark ant mein karo, to beech ki cycle phir bhi ghus sakti hai. Is code mein mark entry pe hai. Neighbour loop sirf unseen pe call karta hai. Dono lines ek saath kaam karti hain.</p>
+<p>Tree ko aisa array isliye nahi chahiye tha kyunki tree ke walk parent ki taraf edge follow nahi karte the. Woh left aur right pe jaate the, aur return se upar aate the. Is graph mein <code>0</code> aur <code>1</code> dono ek dusre ki list mein hain. Wapas jaane wala edge asal mein likha hua hai. <code>seen</code> us edge ko walk ke liye band karta hai, list se delete nahi karta.</p>
+<figure class="code"><figcaption><span>DfsDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+<span class="tok-k">public</span> <span class="tok-k">class</span> DfsDemo {
+    <span class="tok-k">static</span> <span class="tok-k">void</span> dfs(List&lt;List&lt;Integer&gt;&gt; g, <span class="tok-k">int</span> u, <span class="tok-k">boolean</span>[] seen, StringBuilder sb) {
+        seen[u] = <span class="tok-l">true</span>;
+        <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+        sb.append(u);
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : g.get(u)) <span class="tok-k">if</span> (!seen[v]) dfs(g, v, seen, sb);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// verified sample for this note</span>
+        List&lt;List&lt;Integer&gt;&gt; g = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">4</span>; i++) g.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
+        <span class="tok-k">int</span>[][] edges = {{<span class="tok-n">0</span>, <span class="tok-n">1</span>}, {<span class="tok-n">0</span>, <span class="tok-n">2</span>}, {<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">3</span>}};
+        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : edges) {
+            g.get(e[<span class="tok-n">0</span>]).add(e[<span class="tok-n">1</span>]);
+            g.get(e[<span class="tok-n">1</span>]).add(e[<span class="tok-n">0</span>]);
+        }
+        <span class="tok-k">for</span> (List&lt;Integer&gt; nbrs : g) nbrs.sort(Integer::compareTo);
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        dfs(g, <span class="tok-n">0</span>, <span class="tok-k">new</span> <span class="tok-k">boolean</span>[<span class="tok-n">4</span>], sb);
+        System.out.println(sb);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0 1 3 2</code></pre></figure>
+<p>Ek hi line hai. Start node <code>0</code> hai, <code>dfs</code> ki call <code>main</code> mein yahi hai. Agar start <code>3</code> karoge to line badlegi, kyunki pehli gali <code>3</code> ke chhote neighbour <code>1</code> se khulegi. Is file ko <code>0</code> pe chhod kar output milao. Compile <code>javac DfsDemo.java</code>, run <code>java DfsDemo</code>.</p>
+<h2 id="3-bfs"><a href="#3-bfs">3. BFS</a></h2>
+<h3 id="31-a-queue"><a href="#31-a-queue">3.1 A queue</a></h3>
+<p>BFS paas se door jaata hai. Queue wahi karti hai jo level order mein ki thi. Jo pehle line mein aaya, woh pehle nikalta hai. <code>ArrayDeque</code> hai. <code>add</code> aur <code>addLast</code> peeche lagate hain. <code>removeFirst</code> aage se nikalta hai.</p>
+<p>Shuru mein queue mein <code>0</code> hai, aur <code>seen[0]</code> pehle se true hai, loop se pehle. Yeh mark DFS se thoda alag waqt pe hai. DFS mark call ke andar karta hai. BFS mark queue mein daalte waqt karta hai. Dono ka matlab hai: is node ko discover kar liya, dobara line mein mat lao.</p>
+<p>Loop khaali hone tak chalta hai. Aage se <code>u</code> niklo, use print karo, phir uske neighbours mein se jo seen nahi unhe seen karke peeche lagao. Neighbour sort hai, isliye <code>0</code> pehle <code>1</code> ko dalega, phir <code>2</code> ko. <code>3</code> <code>0</code> ki list mein hai hi nahi. <code>3</code> tab aayega jab <code>1</code> niklega, kyunki <code>1</code> ki list mein <code>3</code> hai. <code>2</code> jab niklega tab <code>3</code> pehle se seen hoga.</p>
+<table><thead><tr><th>Nikla</th><th>Print</th><th>Queue mein naya</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>1, phir 2</td></tr><tr><td>1</td><td>1</td><td>3</td></tr><tr><td>2</td><td>2</td><td>koi nahi</td></tr><tr><td>3</td><td>3</td><td>koi nahi</td></tr></tbody></table>
+<p><code>2</code> ke neighbours <code>0</code> aur <code>3</code> hain. Dono seen hain. Isliye <code>2</code> ke time koi naya number nahi lagta. <code>3</code> ke neighbours <code>1</code> aur <code>2</code> bhi seen hain. Line <code>0 1 2 3</code> hai.</p>
+<h3 id="32-visit-near-nodes-first"><a href="#32-visit-near-nodes-first">3.2 Visit near nodes first</a></h3>
+<p><code>1</code> aur <code>2</code> dono <code>0</code> se ek edge door hain. Dono <code>3</code> se pehle print hote hain. <code>3</code> do edges door hai, chahe raasta <code>0-1-3</code> ho ya <code>0-2-3</code>. BFS pehle ek-edge wale nodes khatam karti hai, phir do-edge wale. DFS ne <code>3</code> ko <code>2</code> se pehle likha tha, kyunki woh gali mein gehra chali gayi thi. BFS gali mein nahi phans ti. Woh line ko level ki tarah khatam karti hai.</p>
+<p>Mark daalte waqt isliye hai taaki <code>3</code> ek hi baar queue mein aaye. <code>1</code> use daal kar seen kar deta hai. Jab <code>2</code> apni list mein <code>3</code> dekhta hai, <code>seen[3]</code> true hota hai, doosri entry nahi banti. Agar mark nikalte waqt karo aur daalte waqt na karo, to <code>1</code> bhi <code>3</code> ko daalega aur <code>2</code> bhi, kyunki dono ke nikalne se pehle <code>3</code> seen nahi hoga. Print mein <code>3</code> do baar aa sakta hai. Is file mein mark pehle hai, isliye <code>3</code> ek baar hai.</p>
+<p>Tree ka level order is queue ka cousin hai. Farak <code>seen</code> hai, aur farak yeh hai ki neighbour list left-right fields nahi hai. Left-right ki jagah <code>for (int v : g.get(u))</code> hai. Sort ne &quot;left pehle&quot; wala wada number ke order se kar diya hai. Chhota neighbour pehle line mein lagta hai.</p>
+<figure class="code"><figcaption><span>BfsDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">import</span> java.util.List;
+<span class="tok-k">public</span> <span class="tok-k">class</span> BfsDemo {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// verified sample for this note</span>
+        List&lt;List&lt;Integer&gt;&gt; g = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">4</span>; i++) g.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
+        <span class="tok-k">int</span>[][] edges = {{<span class="tok-n">0</span>, <span class="tok-n">1</span>}, {<span class="tok-n">0</span>, <span class="tok-n">2</span>}, {<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">3</span>}};
+        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : edges) {
+            g.get(e[<span class="tok-n">0</span>]).add(e[<span class="tok-n">1</span>]);
+            g.get(e[<span class="tok-n">1</span>]).add(e[<span class="tok-n">0</span>]);
+        }
+        <span class="tok-k">for</span> (List&lt;Integer&gt; nbrs : g) nbrs.sort(Integer::compareTo);
+        <span class="tok-k">boolean</span>[] seen = <span class="tok-k">new</span> <span class="tok-k">boolean</span>[<span class="tok-n">4</span>];
+        Deque&lt;Integer&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        q.add(<span class="tok-n">0</span>);
+        seen[<span class="tok-n">0</span>] = <span class="tok-l">true</span>;
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        <span class="tok-k">while</span> (!q.isEmpty()) {
+            <span class="tok-k">int</span> u = q.removeFirst();
+            <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+            sb.append(u);
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> v : g.get(u)) {
+                <span class="tok-k">if</span> (!seen[v]) {
+                    seen[v] = <span class="tok-l">true</span>;
+                    q.addLast(v);
+                }
+            }
+        }
+        System.out.println(sb);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0 1 2 3</code></pre></figure>
+<p>DFS ki line <code>0 1 3 2</code> thi. BFS ki line <code>0 1 2 3</code> hai. Graph same hai. Start same hai. Farak sirf walk ka hai. <code>2</code> BFS mein <code>3</code> se pehle hai kyunki <code>2</code> seedha <code>0</code> se juda hai. <code>3</code> door hai. Dono files ko alag compile karo. Helper class ka naam clash nahi karta, kyunki dono lists local hain.</p>
+<p>Agla chapter isi BFS pe distance likhega. Abhi sirf visit order hai. Kitne edges door hai, woh number is output mein nahi. Order se aap andaza laga sakte ho: <code>1</code> aur <code>2</code> <code>3</code> se pehle aaye, isliye woh paas hain. Exact hop agle chapter ka <code>dist</code> array hai.</p>
+<h2 id="practice-questions"><a href="#practice-questions">Practice Questions</a></h2>
+<ol><li>Node <code>0</code> ki neighbour list kya hai, aur node <code>3</code> ki kya hai?</li><li>Edge <code>0-1</code> dono lists mein kyun likha jaata hai?</li><li>Sort hataoge to is particular edge array pe lists badlengi ya nahi? Sort phir bhi kyun hai?</li><li>DFS <code>0 1 3 2</code> kyun hai? <code>2</code> ant mein kyun aata hai?</li><li>BFS mein <code>3</code> <code>2</code> ke baad kyun aata hai?</li><li><code>seen</code> ke bina DFS is square pe kya karta rahega?</li><li><code>3</code> ko queue mein daalte waqt mark na karo to woh do baar kyun aa sakta hai?</li></ol>
+<h2 id="assignment"><a href="#assignment">Assignment</a></h2>
+<p>Kagaz pe wahi char lists likho, sort ke baad. Phir DFS aur BFS dono ko start node <code>3</code> se trace karo, <code>0</code> se nahi. Neighbours ka order wahi rakho: chhota pehle. <code>seen</code> ko har naye node pe wahi jagah mark karo jahan file karti hai. DFS mein mark call ki shuruaat pe. BFS mein mark queue mein daalte waqt, aur start ko daalne se pehle.</p>
+<p>DFS <code>3</code> se pehle <code>3</code> likhega, phir chhota neighbour <code>1</code>, phir <code>1</code> se naya <code>0</code>, phir <code>0</code> se naya <code>2</code>. Line <code>3 1 0 2</code> honi chahiye. <code>3</code> ka doosra neighbour <code>2</code> us waqt tak seen ho chuka hoga. BFS <code>3</code> se <code>1</code> aur <code>2</code> ko pehle line mein rakhega, phir <code>1</code> se <code>0</code> aayega, <code>2</code> se koi naya nahi aayega. Line <code>3 1 2 0</code> honi chahiye. Kagaz ke baad file mein start <code>0</code> ki jagah <code>3</code> likh kar chalao aur milao. Wapas <code>0</code> kar dena jab sample phir se dekhna ho. Dono walks ka farak start badalne pe bhi wahi hai: DFS pehli gali khatam karti hai, BFS paas wale nodes pehle likhti hai.</p>
+<h2 id="q-and-a"><a href="#q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="q1"><summary>Adjacency list kya rakhti hai?</summary><div class="qa__a prose"><p>Bahar wali list ka index node hai. Andar wali list us node ke neighbours hai. Is graph mein <code>g.get(0)</code> mein <code>1</code> aur <code>2</code> hain, <code>g.get(3)</code> mein <code>1</code> aur <code>2</code> hain. Node ka alag object nahi banta. Node ka number hi uski pehchaan hai, <code>0</code> se <code>3</code> tak.</p>
+<p>Pehle char khaali lists <code>add</code> hoti hain, phir edges bharti hain. Khaali lists ke bina <code>get</code> gir jayega. Edge undirected hai, isliye har pair dono index pe likha jaata hai. <code>0-1</code> sirf <code>0</code> ki list mein ho to <code>1</code> se <code>0</code> dikhega hi nahi.</p></div></details>
+<details class="qa" id="q2"><summary>Neighbours ko sort kyun karte hain?</summary><div class="qa__a prose"><p>Walk neighbour list ke order ko follow karti hai. Sort chhote number ko pehle rakhata hai, isliye DFS pehle chhote unseen neighbour mein jaati hai aur BFS pehle chhote neighbour ko queue mein daalti hai. Is sample ki lines <code>0 1 3 2</code> aur <code>0 1 2 3</code> usi order se banti hain.</p>
+<p>Is edge array se lists pehle hi sorted hain. Sort hataoge to aaj ka output nahi badlega. Kal agar <code>0-2</code> pair <code>0-1</code> se pehle likha ho, to bina sort ke <code>0</code> ki list <code>2, 1</code> ho sakti hai aur walk badal sakti hai. Sort wahi badlaav rokta hai. Sample stable rehta hai.</p></div></details>
+<details class="qa" id="q3"><summary>DFS ki line 0 1 3 2 kyun hai?</summary><div class="qa__a prose"><p>Start <code>0</code> hai. Uske neighbours <code>1</code> phir <code>2</code> hain, isliye pehli gali <code>1</code> ki hai. <code>1</code> se naya neighbour <code>3</code> hai, kyunki <code>0</code> seen hai. <code>3</code> se naya neighbour <code>2</code> hai, kyunki <code>1</code> seen hai. <code>2</code> ke dono neighbours seen hain. Wapas <code>0</code> pe <code>2</code> bhi seen milta hai. Print usi order mein hai jis order mein call shuru hui: <code>0</code>, <code>1</code>, <code>3</code>, <code>2</code>.</p>
+<p><code>2</code> seedha <code>0</code> ka neighbour hote hue bhi ant mein hai. DFS level nahi dekhti. Woh pehli gali ko ant tak le jaati hai, aur <code>2</code> us gali ke ant mein <code>3</code> se milta hai. Doosri gali shuru hone se pehle kaam khatam ho chuka hota hai.</p></div></details>
+<details class="qa" id="q4"><summary>BFS ki line 0 1 2 3 kyun hai?</summary><div class="qa__a prose"><p>Queue pehle <code>0</code> nikalati hai aur uske neighbours <code>1</code> aur <code>2</code> ko peeche lagati hai. Dono <code>0</code> se ek edge door hain, isliye <code>3</code> se pehle aate hain. <code>1</code> nikalte waqt <code>3</code> naya hai, queue mein lagta hai. <code>2</code> nikalte waqt <code>3</code> seen hai. <code>3</code> ant mein nikalta hai. Line <code>0 1 2 3</code> hai.</p>
+<p>Yahi graph DFS mein <code>0 1 3 2</code> tha. Data same hai. Sawal alag hai. BFS paas wale nodes ko pehle likhta hai. <code>2</code> paas hai, <code>3</code> door hai. Queue wahi doori sambhalti hai, kyunki pehle aayi entry pehle nikalti hai aur naye neighbours hamesha peeche lagte hain.</p></div></details>
+<details class="qa" id="q5"><summary>seen array ke bina kya bura hota hai?</summary><div class="qa__a prose"><p>Is graph mein cycle hai: <code>0</code> se <code>1</code>, <code>1</code> se <code>3</code>, <code>3</code> se <code>2</code>, <code>2</code> se <code>0</code>. DFS bina seen ke usi cycle pe recursive call karti rahegi. Stack badhta rahega. Program visit order print karke khatam nahi hoga.</p>
+<p>BFS mein bhi <code>3</code> do raston se dikhta hai. Bina mark ke <code>1</code> bhi use queue mein dalega aur <code>2</code> bhi. <code>3</code> do baar print ho sakta hai. <code>seen</code> ya uska cousin, jaise agle chapter ka distance <code>-1</code>, discovery ko ek baar ka banata hai. Tree mein yeh array isliye nahi tha kyunki wapas jaane wala edge likha hi nahi tha.</p></div></details>
+<details class="qa" id="q6"><summary>DFS aur BFS dono seen ko same waqt pe mark kyun nahi karte?</summary><div class="qa__a prose"><p>DFS tab mark karta hai jab node pe call shuru hoti hai. Call hi uski &quot;line mein aa gaya&quot; hai. Andar <code>seen[u] = true</code> pehli line hai, phir print, phir neighbours. Koi alag queue nahi.</p>
+<p>BFS tab mark karta hai jab node queue mein jaata hai, nikalne ka wait karte hue. Start ko loop se pehle mark kiya gaya hai. Neighbour ko <code>addLast</code> se pehle mark kiya jaata hai. Agar nikalne tak intezaar karo, to do parents use do baar daal sakte hain. Maqsad dono mein same hai: ek node ek baar discover ho. Jagah code ke structure ke hisaab se alag hai.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../heap-priority-queue/"><span>Previous</span><strong>Heap/Priority Queue</strong></a><a class="pager__next" href="../shortest-path/"><span>Next</span><strong>Shortest Path</strong></a></nav>
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

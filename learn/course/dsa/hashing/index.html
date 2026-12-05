@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <title>Hashing — DSA in Java</title>
+  <meta name="description" content="Two sum with a map, aur the first character that appears once.">
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">DSA in Java</p><ol class="chapter-nav"><li><a href="../../../course/dsa/time-space-complexity/"><span class="num">01</span>Time/Space Complexity</a></li><li><a href="../../../course/dsa/arrays/"><span class="num">02</span>Arrays</a></li><li><a href="../../../course/dsa/strings/"><span class="num">03</span>Strings</a></li><li><a href="../../../course/dsa/recursion/"><span class="num">04</span>Recursion</a></li><li><a href="../../../course/dsa/sorting/"><span class="num">05</span>Sorting</a></li><li><a href="../../../course/dsa/binary-search/"><span class="num">06</span>Binary Search</a></li><li><a href="../../../course/dsa/two-pointers/"><span class="num">07</span>Two Pointers</a></li><li><a href="../../../course/dsa/sliding-window/"><span class="num">08</span>Sliding Window</a></li><li><a href="../../../course/dsa/hashing/" aria-current="page"><span class="num">09</span>Hashing</a></li><li><a href="../../../course/dsa/linked-list/"><span class="num">10</span>Linked List</a></li><li><a href="../../../course/dsa/stack/"><span class="num">11</span>Stack</a></li><li><a href="../../../course/dsa/queue-deque/"><span class="num">12</span>Queue/Deque</a></li><li><a href="../../../course/dsa/trees/"><span class="num">13</span>Trees</a></li><li><a href="../../../course/dsa/bst/"><span class="num">14</span>BST</a></li><li><a href="../../../course/dsa/heap-priority-queue/"><span class="num">15</span>Heap/Priority Queue</a></li><li><a href="../../../course/dsa/graphs-bfs-dfs/"><span class="num">16</span>Graphs BFS/DFS</a></li><li><a href="../../../course/dsa/shortest-path/"><span class="num">17</span>Shortest Path</a></li><li><a href="../../../course/dsa/greedy/"><span class="num">18</span>Greedy</a></li><li><a href="../../../course/dsa/backtracking/"><span class="num">19</span>Backtracking</a></li><li><a href="../../../course/dsa/dynamic-programming/"><span class="num">20</span>Dynamic Programming</a></li><li><a href="../../../course/dsa/tries/"><span class="num">21</span>Tries</a></li><li><a href="../../../course/dsa/bit-manipulation/"><span class="num">22</span>Bit Manipulation</a></li><li><a href="../../../course/dsa/interview-patterns/"><span class="num">23</span>Interview Patterns</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <p class="kicker"><a href="../">DSA in Java</a> · Chapter 9 of 23</p>
+      <h1>Hashing</h1>
+      <p class="lede">Two sum with a map, aur the first character that appears once.</p>
+      <ul class="meta">
+        <li>16 min read</li>
+        <li><a class="tag" href="../../../search/?tag=hashmap">hashmap</a> <a class="tag" href="../../../search/?tag=two-sum">two-sum</a> <a class="tag" href="../../../search/?tag=frequency">frequency</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#introduction">Introduction</a></li><li><a href="#1-remember-what-you-saw">1. Remember what you saw</a><ol><li><a href="#11-key-to-index">1.1 Key to index</a></li><li><a href="#12-two-sum">1.2 Two sum</a></li></ol></li><li><a href="#2-count-then-scan">2. Count then scan</a><ol><li><a href="#21-frequency">2.1 Frequency</a></li><li><a href="#22-first-unique">2.2 First unique</a></li></ol></li><li><a href="#3-the-trade">3. The trade</a><ol><li><a href="#31-fast-lookup">3.1 Fast lookup</a></li><li><a href="#32-extra-memory">3.2 Extra memory</a></li></ol></li><li><a href="#practice-questions">Practice Questions</a></li><li><a href="#assignment">Assignment</a></li><li><a href="#q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="introduction"><a href="#introduction">Introduction</a></h2>
+<p>Array mein ek number dhoondhna ho to aap shuru se end tak chal sakte ho. Woh chalna sahi hai. Woh har baar shuru se hota hai jab aap naya sawal poochte ho. Hash is dohrane ko yaad se badal deta hai. Jo cheez ek baar dekh li, use ek key bana do. Agli baar key poocho. Map kehta hai yeh key hai ya nahi, aur uske saath jo value rakhi thi woh bhi de deta hai. Java mein yeh kaam <code>HashMap</code> karta hai. Aap hash function khud nahi likhte. Aap <code>put</code>, <code>get</code>, aur <code>containsKey</code> use karte ho.</p>
+<p>Is chapter mein teen sawal hain. Two sum mein number ko index se kaise yaad rakhte hain, aur partner pehle aa chuka hai ya nahi, yeh kaise poochte hain? Ek string mein har character ki frequency ginne ke baad pehla unique character kaise milta hai? Tez lookup ke badle extra memory kyun dete hain, aur map ko seedha print kyun nahi karte?</p>
+<p>Pehla array <code>2, 7, 11, 15</code> hai aur target <code>9</code> hai. <code>2 + 7</code> hai. Unke indexes <code>0</code> aur <code>1</code> hain. Program <code>0,1</code> print karta hai, values nahi. Doosra array <code>1, 2, 3</code> hai aur target <code>7</code> hai. Koi do alag numbers <code>7</code> nahi banate, isliye program <code>none</code> print karta hai. String <code>aabbc</code> mein <code>a</code> do baar hai, <code>b</code> do baar hai, aur <code>c</code> ek baar hai. Left se pehla unique character <code>c</code> hai. Program wahi ek character print karta hai.</p>
+<p>Map ki key aur map ki value alag shabd hain array ki value se. Two sum mein map ki key array ka number hai, aur map ki value us number ka index hai. &quot;Value&quot; dono jagah hai. Padhte waqt yeh alag rakho, warna aap index ko number samajh loge aur number ko index. Programs map ko <code>println</code> nahi karte. Woh indexes ki string banate hain, ya ek character print karte hain. <code>HashMap</code> ka andar ka order har run pe wahi rahe, yeh wada nahi hai.</p>
+<h2 id="1-remember-what-you-saw"><a href="#1-remember-what-you-saw">1. Remember what you saw</a></h2>
+<p>Two sum ka sawal yeh hai: do alag indexes dhoondo jinpe numbers ka sum target ho. Array sorted hai, yeh wada nahi hai. Isliye dono ends wale pointers yahan seedha nahi chalenge. Map original order mein yaad rakhta hai.</p>
+<h3 id="11-key-to-index"><a href="#11-key-to-index">1.1 Key to index</a></h3>
+<p><code>seen</code> ek <code>Map&lt;Integer, Integer&gt;</code> hai. Key woh number hai jo aap pehle hi dekh chuke ho. Value us number ka index hai. <code>2</code> index <code>0</code> pe hai to map mein key <code>2</code> aur value <code>0</code> hai. Baad mein koi partner <code>2</code> maange to <code>containsKey</code> haan kehta hai aur <code>get</code> index <code>0</code> de deta hai. Aap array ko phir se shuru se nahi chalate.</p>
+<p>Loop left se right hai. Current index <code>i</code> hai aur current number <code>a[i]</code> hai. Jo partner chahiye woh <code>target - a[i]</code> hai. Ise <code>need</code> kehte hain. <code>need</code> map mein pehle se ho to pair mil gaya. Map wali value purana index hai. <code>i</code> naya index hai. Method in dono ko comma se jod kar string bana deta hai. Space nahi hai. Isliye print <code>0,1</code> hai, <code>0, 1</code> nahi.</p>
+<p><code>put</code> check ke baad hota hai. Pehle poocho, phir current number ko map mein daalo. Ulta karoge to current number khud ko dhoondh lega. Socho array mein sirf <code>5</code> ho aur target <code>10</code> ho. <code>need</code> bhi <code>5</code> hai. Agar aap pehle <code>put</code> kar do aur phir poocho, to map kehta hai <code>5</code> mil gaya, aur woh isi index ka <code>5</code> hai. Do alag jagah nahi thi. Check pehle ho to map mein abhi <code>5</code> nahi hai, pair nahi milta, phir <code>5</code> store hota hai. Loop khatam, answer <code>none</code>. Yeh case is file ka print nahi hai. Yeh line ki order ka reason hai.</p>
+<p>Do alag <code>5</code> hon aur target <code>10</code> ho, to pehla <code>5</code> check ke baad store hota hai. Doosra <code>5</code> check pe pehle wale ko dhoondh leta hai. Dono indexes alag hain. Pair sach hai. Isliye &quot;pehle check, phir put&quot; same index ko rokti hai aur do copies ko nahi rokti. Is chapter ke samples mein repeat number nahi hai. Rule phir bhi code mein dikh raha hai.</p>
+<h3 id="12-two-sum"><a href="#12-two-sum">1.2 Two sum</a></h3>
+<p>Pehli call <code>2, 7, 11, 15</code> hai, target <code>9</code>. <code>i = 0</code>, number <code>2</code>, <code>need</code> <code>7</code>. Map khali hai. <code>7</code> nahi milta. <code>2</code> ko index <code>0</code> ke saath store karo. <code>i = 1</code>, number <code>7</code>, <code>need</code> <code>2</code>. <code>2</code> map mein hai, index <code>0</code>. Method <code>0</code> aur <code>1</code> ko jod kar <code>0,1</code> return kar deta hai. <code>11</code> aur <code>15</code> is call mein store hi nahi hote, kyunki pair mil chuka hai. <code>main</code> yeh string print karta hai.</p>
+<p>Chhota index pehle isliye aata hai kyunki pehle wala number pehle store hua tha aur <code>i</code> baad wala index hai. Array <code>7, 2</code> hota aur target <code>9</code> hota to pehle <code>7</code> store hota, phir <code>2</code> use dhoondh leta, aur string phir bhi pehle purana index aur phir naya index hoti. Is file ka array <code>2</code> se shuru hota hai, isliye <code>0,1</code> hai. Values <code>2</code> aur <code>7</code> print nahi hoti. Sawal jagah ka hai.</p>
+<p>Doosri call <code>1, 2, 3</code> hai, target <code>7</code>. <code>i = 0</code>, number <code>1</code>, <code>need</code> <code>6</code>. <code>6</code> nahi hai. <code>1</code> index <code>0</code> pe store. <code>i = 1</code>, number <code>2</code>, <code>need</code> <code>5</code>. <code>5</code> nahi hai. <code>2</code> index <code>1</code> pe store. <code>i = 2</code>, number <code>3</code>, <code>need</code> <code>4</code>. <code>4</code> nahi hai. <code>3</code> index <code>2</code> pe store. Loop khatam. Method <code>none</code> return karta hai. Yeh <code>null</code> nahi hai aur <code>-1</code> bhi nahi hai. Yeh wohi word hai jo <code>println</code> doosri line pe likhta hai.</p>
+<p><code>1 + 2 + 3</code> teen numbers ka sum hai. Sawal do numbers ka hai. <code>1 + 2</code> sirf <code>3</code> hai, <code>1 + 3</code> sirf <code>4</code> hai, <code>2 + 3</code> sirf <code>5</code> hai. Koi jodi <code>7</code> nahi hai, isliye <code>none</code> sahi hai. Map mein end tak teen keys hain. Unhe print karne ki zaroorat nahi, kyunki answer &quot;koi pair nahi&quot; hai. Keys kis order mein andar padi hain, usse <code>none</code> nahi badalta.</p>
+<figure class="code"><figcaption><span>TwoSum.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">public</span> <span class="tok-k">class</span> TwoSum {
+    <span class="tok-k">static</span> String find(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> target) {
+        Map&lt;Integer, Integer&gt; seen = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">int</span> need = target - a[i];
+            <span class="tok-k">if</span> (seen.containsKey(need)) <span class="tok-k">return</span> seen.get(need) + <span class="tok-s">&quot;,&quot;</span> + i;
+            seen.put(a[i], i);
+        }
+        <span class="tok-k">return</span> <span class="tok-s">&quot;none&quot;</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// verified sample for this note</span>
+        System.out.println(find(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">2</span>, <span class="tok-n">7</span>, <span class="tok-n">11</span>, <span class="tok-n">15</span>}, <span class="tok-n">9</span>));
+        System.out.println(find(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>}, <span class="tok-n">7</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0,1
+none</code></pre></figure>
+<p>Pehli line indexes hain. <code>2</code> aur <code>7</code> index <code>0</code> aur <code>1</code> pe hain, aur unka sum <code>9</code> hai. Comma ke baad space nahi hai, kyunki code <code>&quot;,&quot;</code> jodta hai. Doosri line <code>none</code> hai. <code>1, 2, 3</code> mein <code>7</code> ka koi pair nahi hai. Map khud print nahi hua. Agar <code>println(seen)</code> laga doge to line ka order JDK ke hisaab se badal sakta hai, aur expected output pakka nahi rehta.</p>
+<h2 id="2-count-then-scan"><a href="#2-count-then-scan">2. Count then scan</a></h2>
+<p>Unique character ka sawal two sum se alag hai. Yahan partner nahi dhoondh rahe. Yahan ginna hai ki har letter kitni baar aaya, phir left se woh pehla letter chunna hai jo sirf ek baar aaya.</p>
+<h3 id="21-frequency"><a href="#21-frequency">2.1 Frequency</a></h3>
+<p><code>count</code> ek <code>Map&lt;Character, Integer&gt;</code> hai. Key character hai. Value us character ki ginti hai. String <code>aabbc</code> hai. Pehla <code>a</code> aata hai. Map mein <code>a</code> nahi hai. <code>getOrDefault(c, 0)</code> missing key pe <code>0</code> deta hai. <code>0 + 1</code> se count <code>1</code> hota hai, aur <code>put</code> use likh deta hai. Doosra <code>a</code> aata hai. Ab key maujood hai, purana count <code>1</code> hai, naya count <code>2</code> hai. Same key pe naya <code>put</code> purani value ki jagah aa jaata hai. Yeh overwrite hi ginti badhati hai.</p>
+<p><code>b</code> pe wahi hota hai. Pehli baar <code>1</code>, doosri baar <code>2</code>. <code>c</code> ek hi baar aata hai, isliye uski value <code>1</code> rehti hai. Loop ke baad map mein teen keys hain: <code>a</code> ki <code>2</code>, <code>b</code> ki <code>2</code>, <code>c</code> ki <code>1</code>. Itna pehli scan ka kaam hai. Is scan mein answer decide nahi hota. Pehle <code>a</code> ko dekhte waqt aapko nahi pata ki aage ek aur <code>a</code> hai. Use unique bol dena jaldi hai.</p>
+<p><code>get</code> missing key pe <code>null</code> deta hai. <code>null</code> pe <code>+ 1</code> karoge to woh number nahi hai, program crash karega. <code>getOrDefault</code> us missing key ko <code>0</code> maan leta hai, jab aap yeh jaante ho ki count kabhi jaan ke <code>null</code> store nahi ho raha. Is program mein har value ek <code>int</code> count hai. Pehli baar <code>0 + 1</code>, uske baad purana count <code>+ 1</code>. <code>char</code> jab map ki key banta hai tab <code>Character</code> ban jaata hai, aur count <code>Integer</code> hai. Is line mein aapko alag se box karne ki zaroorat nahi. Java woh conversion kar leti hai.</p>
+<p>Ek hi scan mein &quot;pehla unique&quot; tab nikalta jab aap aage ka poora hisa pehle se jaante. Aap nahi jaante. Isliye ginti poori honi chahiye. Set sirf itna kehta hai ki letter pehle dikha ya nahi. Woh yeh nahi batata ki baad mein woh letter cancel hoga. Count cancel ko number se dikhata hai: <code>2</code> ka matlab unique nahi, <code>1</code> ka matlab unique hai.</p>
+<h3 id="22-first-unique"><a href="#22-first-unique">2.2 First unique</a></h3>
+<p>Doosra loop phir string pe left se chalta hai, map ki keys pe nahi. Index <code>0</code> pe <code>a</code> hai, count <code>2</code>, chhodo. Index <code>1</code> pe phir <code>a</code>, count <code>2</code>, chhodo. Index <code>2</code> pe <code>b</code>, count <code>2</code>, chhodo. Index <code>3</code> pe phir <code>b</code>, count <code>2</code>, chhodo. Index <code>4</code> pe <code>c</code>, count <code>1</code>. Yahi pehla unique hai. <code>answer</code> us character pe set hota hai aur <code>break</code> loop ko rok deta hai. Baaki string dekhne ki zaroorat nahi, kyunki &quot;pehla&quot; mil chuka hai.</p>
+<p><code>answer</code> shuru mein <code>'?'</code> hai. Yeh placeholder hai. Agar poori string mein har letter do ya usse zyada baar aaya ho, to doosra loop <code>answer</code> ko badalta hi nahi, aur <code>println</code> <code>?</code> likh deta hai. <code>aabb</code> aisi string hoti. Is file ki string <code>aabbc</code> hai, isliye <code>c</code> milta hai aur <code>?</code> output mein nahi aata. Placeholder isliye hai taaki variable bina value ke na reh jaye. <code>char</code> ko <code>null</code> nahi de sakte.</p>
+<p>Map ko iterate karke &quot;pehla&quot; mat chuno. <code>HashMap</code> keys ko string ke order mein nahi ghumata. Aaj <code>c</code> pehle aa jaye aur kal <code>a</code> pehle. <code>a</code> unique hai bhi nahi, lekin order ka wada hi nahi hai. Doosra loop string ka order pakadta hai. Index <code>0</code> se start hai, isliye jo unique sabse left hai wahi jeetta hai. <code>c</code> is string mein aakhri bhi hai aur pehla unique bhi, kyunki usse pehle ke letters repeat ho chuke hain.</p>
+<figure class="code"><figcaption><span>FirstUnique.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">public</span> <span class="tok-k">class</span> FirstUnique {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// verified sample for this note</span>
+        String s = <span class="tok-s">&quot;aabbc&quot;</span>;
+        Map&lt;Character, Integer&gt; count = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">char</span> c = s.charAt(i);
+            count.put(c, count.getOrDefault(c, <span class="tok-n">0</span>) + <span class="tok-n">1</span>);
+        }
+        <span class="tok-k">char</span> answer = <span class="tok-s">'?'</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">if</span> (count.get(s.charAt(i)) == <span class="tok-n">1</span>) {
+                answer = s.charAt(i);
+                <span class="tok-k">break</span>;
+            }
+        }
+        System.out.println(answer);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>c</code></pre></figure>
+<p>Ek character hai, quotes ke bina. String <code>aabbc</code> mein <code>a</code> do baar hai, <code>b</code> do baar hai, aur <code>c</code> ek baar hai. Left se pehla letter jiska count <code>1</code> hai, woh <code>c</code> hai. Map print nahi hua. <code>?</code> bhi print nahi hua, kyunki unique letter mil gaya.</p>
+<h2 id="3-the-trade"><a href="#3-the-trade">3. The trade</a></h2>
+<p>Map tez isliye lagta hai kyunki aap poori list dubara nahi chalte. Us tez ke badle jagah lagti hai. Jagah aur order dono ki seema jaan lo, tab hash choose karo.</p>
+<h3 id="31-fast-lookup"><a href="#31-fast-lookup">3.1 Fast lookup</a></h3>
+<p>Two sum bina map ke bhi ban jaata hai. Bahar wala index ek number pakde, andar wala uske right ko dekhe, sum target se milao. Char numbers pe yeh theek hai. Har naya number purane numbers se compare hota hai. Lambi array pe yahi compare tez badhte hain. Map wala tarika har index pe ek <code>need</code> poochta hai. <code>containsKey</code> aur <code>get</code> us key ko dhoondhte hain. Aap partner ko array mein khud scan nahi karte. Java <code>HashMap</code> andar hash use karta hai, phir <code>equals</code> se key confirm karta hai. Integer key pe yeh kaam class pehle se karti hai. Aapko apna hash likhne ki zaroorat is chapter mein nahi hai.</p>
+<p>&quot;Tez&quot; ka matlab yeh nahi ki ek line ka code hamesha chhoti list pe tez dikhega. <code>2, 7, 11, 15</code> pe nested loop bhi turant <code>0,1</code> nikaal leta. Farq us din dikhta hai jab array lambi ho aur aap har number ka partner baar baar shuru se dhoondh rahe ho. Pattern yeh hai: exact key chahiye, order nahi chahiye, to map fit hai. Two sum mein partner exact number hai, <code>target - a[i]</code>. Isliye hash fit hai.</p>
+<p>Hash sorted order nahi deta. Aap map se &quot;is number se agla bada number&quot; seedha nahi maang sakte. Woh sawal order ka hai. Stack wala next greater baad mein aata hai, kyunki wahan &quot;agla bada&quot; chahiye, exact partner nahi. Yahan <code>9</code> ke liye <code>2</code> ka partner exactly <code>7</code> hai. Exact sawal hash ka hai. Galat sawal pe hash lagane se code chhote naam ka ban jaata hai aur jawab galat rehta hai.</p>
+<h3 id="32-extra-memory"><a href="#32-extra-memory">3.2 Extra memory</a></h3>
+<p>Map extra jagah leta hai. Two sum mein jitne numbers aap dekh chuke ho, unki entries map mein baith sakti hain, jab tak pair mil kar return na ho jaye. Pehli call jaldi return ho jaati hai, isliye <code>11</code> aur <code>15</code> store nahi hote. Doosri call mein teeno numbers store hote hain, kyunki pair milta hi nahi. Nested loops ke paas array ke ilawa kuch variables hote hain. Woh extra jagah bachate hain aur compare zyada karte hain. Map compare bachata hai aur jagah leta hai. Interview mein yahi trade bolo: ek walk, extra memory mein dekhe hue numbers.</p>
+<p>Frequency wale program mein extra jagah alag shape mein hai. Map mein har alag character ek entry hai, poori string ki copy nahi. <code>aabbc</code> mein teen entries hain, paanch characters ke liye. Doosri scan nayi memory nahi banati. Woh purani ginti padhti hai aur string ka order use karti hai. Yahan bhi trade hai. Ek scan kaam nahi karti, kyunki ginti baad mein badal sakti hai. Do scans aur ek chhota map milkar pehla unique nikalte hain.</p>
+<p>Map ko <code>System.out.println</code> mat dena. Order stable nahi hai. Test us line pe fail ho sakta hai bina aapke logic ke galat hue. Jo jawab chahiye, use khud banao. Two sum mein woh jawab do indexes ki string hai. First unique mein woh jawab ek <code>char</code> hai. Dono programs wahi print karte hain. Debug karte waqt bhi map ka poora dump expected output mat banao. Ek key <code>get</code> karke dekho. Woh line aapke control mein hai.</p>
+<blockquote><p>Yaad rakho: HashMap ko seedha print mat karna, order stable nahi hota. Two sum pehle partner dhoondhta hai, phir current number store karta hai, aur indexes <code>0,1</code> ki tarah print karta hai. First unique pehle ginti poori karta hai, phir string ke order mein pehla count <code>1</code> chunta hai.</p></blockquote>
+<h2 id="practice-questions"><a href="#practice-questions">Practice Questions</a></h2>
+<ol><li><code>2, 7, 11, 15</code> aur target <code>9</code> pe <code>need</code> pehle kiska <code>7</code> banta hai, aur answer <code>0,1</code> kab return hota hai?</li><li><code>put</code> se pehle <code>containsKey</code> kyun hai? Sirf <code>5</code> aur target <code>10</code> pe ulta order same index ko pair kyun bana deta?</li><li><code>1, 2, 3</code> aur target <code>7</code> <code>none</code> kyun hai? Teenon ka sum <code>6</code> is sawal ka answer kyun nahi?</li><li><code>aabbc</code> ki pehli scan mein <code>a</code> ki value <code>1</code> se <code>2</code> kaise banti hai, aur <code>getOrDefault</code> <code>0</code> kyun deta hai?</li><li>Doosra loop map ki keys pe kyun nahi chalta? String ke order se pehla unique kaise pakka hota hai?</li><li><code>'?'</code> output mein kab aata, aur <code>aabbc</code> mein woh print kyun nahi hota?</li><li>Map tez lookup ke badle kaun si extra cheez leta hai, aur use seedha print karna answer ko kyun hila deta hai?</li></ol>
+<h2 id="assignment"><a href="#assignment">Assignment</a></h2>
+<p><code>HashPractice.java</code> likho. Public class file ke naam se milao. Pehla method two sum hai. Array <code>3, 1, 4</code> rakho aur target <code>5</code> rakho. <code>3</code> pehle store hoga, index <code>0</code>. <code>1</code> uske baad store hoga, index <code>1</code>. <code>4</code> aayega to <code>need</code> <code>1</code> hai, jo index <code>1</code> pe pada hai. Method <code>1,2</code> return kare, space ke bina. Ek aur call <code>1, 2, 3</code> target <code>10</code> pe <code>none</code> de, kyunki <code>1 + 2</code>, <code>1 + 3</code>, aur <code>2 + 3</code> mein se koi <code>10</code> nahi. <code>put</code> hamesha check ke baad karna. Map ko print mat karna.</p>
+<p>Doosra hissa first unique ka hai. String <code>swiss</code> rakho. <code>s</code> teen baar hai, <code>w</code> ek baar hai, <code>i</code> ek baar hai. Left se pehla unique <code>w</code> hai, kyunki pehla <code>s</code> repeat ho chuka hai aur <code>w</code> usse pehle aata hai <code>i</code> se. Pehle poori ginti banao, phir string ko left se dekho. <code>main</code> teen lines print kare: <code>1,2</code>, phir <code>none</code>, phir <code>w</code>. Character pe quotes mat lagana. <code>println</code> khud ek character likh dega.</p>
+<h2 id="q-and-a"><a href="#q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="q1"><summary>Two sum mein map number ko index se kyun yaad rakhta hai?</summary><div class="qa__a prose"><p>Sawal values ka sum hai, lekin print indexes maangta hai. <code>2</code> aur <code>7</code> ka sum <code>9</code> hai, aur program <code>0,1</code> likhta hai. Map ki key number hai, map ki value us number ki jagah hai. Partner <code>target - a[i]</code> hai. Woh key pehle se maujood ho to purana index mil jaata hai, aur current <code>i</code> doosra index hai.</p>
+<p>Array sorted hai, yeh maana nahi gaya. Isliye dono ends wale pointers yahan seedha nahi chal sakte. Map original order mein yaad rakhta hai. Nested loop bhi sahi indexes nikaal sakta hai. Map har number ka partner array mein dubara scan kiye bina poochta hai.</p></div></details>
+<details class="qa" id="q2"><summary>containsKey se pehle put kar dena kya bigaadta hai?</summary><div class="qa__a prose"><p>Current number map mein aa jaata hai, phir aap usi number ko partner ki tarah dhoondhte ho. Target us number ka dugna ho to <code>need</code> current number hi hai. Map haan keh deta hai, lekin doosri jagah hai hi nahi. Ek akela <code>5</code> target <code>10</code> pe jhootha pair ban jaata hai.</p>
+<p>Code pehle <code>need</code> poochta hai, jab current number abhi map mein nahi hai. Phir <code>put</code> karta hai. Do alag <code>5</code> hon to pehla store ho chuka hota hai aur doosra use dhoondh leta hai. Wahi order same index ko rokta hai aur do copies ko maan leta hai. Is file ke samples mein repeat nahi hai, lekin line ki order yahi bachati hai.</p></div></details>
+<details class="qa" id="q3"><summary>First unique ke liye do baar string kyun chalti hai?</summary><div class="qa__a prose"><p>Pehli baar aap ginte ho. Pehla <code>a</code> aate waqt aage ek aur <code>a</code> baaki hai. Use unique kehna jaldi hai. Jab poori ginti ban jaaye, tab <code>a</code> ki value <code>2</code> hai, <code>b</code> ki <code>2</code> hai, aur <code>c</code> ki <code>1</code> hai. Tab jaakar &quot;ek baar&quot; ka matlab pakka hai.</p>
+<p>Doosri baar aap string ko left se padhte ho, map ko nahi. &quot;Pehla&quot; string ka order hai. <code>HashMap</code> ka order string ka order nahi hota. Keys pe chaloge to <code>c</code> pehle bhi aa sakta hai aur baad mein bhi. Index <code>0</code> se scan <code>a</code> aur <code>b</code> ko chhod kar <code>c</code> pe rukti hai. Wahi print hota hai.</p></div></details>
+<details class="qa" id="q4"><summary>getOrDefault yahan 0 kyun leta hai?</summary><div class="qa__a prose"><p>Pehli baar koi letter aata hai to uski key map mein hoti hi nahi. <code>get</code> us pe <code>null</code> deta hai. <code>null</code> mein <code>1</code> jodna crash hai, kyunki <code>null</code> number nahi hai. <code>getOrDefault(c, 0)</code> missing key ko <code>0</code> maan leta hai. <code>0 + 1</code> se pehli ginti <code>1</code> ban jaati hai.</p>
+<p>Doosri baar key maujood hoti hai, isliye default use nahi hota. Purana count milta hai aur usme <code>1</code> judta hai. <code>put</code> same key ki purani value ki jagah naya count likh deta hai. Is program ki values jaan ke <code>null</code> nahi hain. Woh hamesha ek count hain.</p></div></details>
+<details class="qa" id="q5"><summary>HashMap ko seedha print karna answer kyun hila deta hai?</summary><div class="qa__a prose"><p><code>HashMap</code> keys ko ek fixed order mein ghumane ka wada nahi karta. Aaj ki run mein ek order dikhe aur doosri run mein doosra. Logic sahi ho tab bhi expected output ki line match nahi karegi. Isliye dono programs map ko <code>println</code> nahi karte.</p>
+<p>Two sum apni string khud banata hai, pehle purana index, phir comma, phir naya index. First unique ek <code>char</code> print karta hai jo doosri scan ne chuna. Dono lines aapke code ke control mein hain. Debug mein bhi poora map dump mat karo. Ek key <code>get</code> karke dekho.</p></div></details>
+<details class="qa" id="q6"><summary>Tez lookup ke saath extra memory ka trade kya hai?</summary><div class="qa__a prose"><p>Map dekhe hue numbers ya letters ko alag se rakhta hai. Two sum mein har dekha hua number ek entry ho sakta hai, jab tak pair mil kar method return na ho jaye. Nested loops woh extra entries nahi rakhte. Woh andar wale loop mein compare karte hain. Chhoti array pe dono turant jawab de dete hain. Lambi array pe map repeat scan hatata hai aur jagah leta hai.</p>
+<p>Frequency map poori string ki copy nahi rakhta. Woh har alag character ki ek ginti rakhta hai. <code>aabbc</code> mein teen entries hain. Doosri scan nayi jagah nahi maangti. Exact key wale sawal pe yeh trade theek hai. &quot;Agla bada number&quot; jaise order wale sawal pe hash akela order nahi dega.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../sliding-window/"><span>Previous</span><strong>Sliding Window</strong></a><a class="pager__next" href="../linked-list/"><span>Next</span><strong>Linked List</strong></a></nav>
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

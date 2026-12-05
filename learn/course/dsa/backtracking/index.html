@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <title>Backtracking — DSA in Java</title>
+  <meta name="description" content="Subsets by take-or-skip, and permutations with a used flag.">
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">DSA in Java</p><ol class="chapter-nav"><li><a href="../../../course/dsa/time-space-complexity/"><span class="num">01</span>Time/Space Complexity</a></li><li><a href="../../../course/dsa/arrays/"><span class="num">02</span>Arrays</a></li><li><a href="../../../course/dsa/strings/"><span class="num">03</span>Strings</a></li><li><a href="../../../course/dsa/recursion/"><span class="num">04</span>Recursion</a></li><li><a href="../../../course/dsa/sorting/"><span class="num">05</span>Sorting</a></li><li><a href="../../../course/dsa/binary-search/"><span class="num">06</span>Binary Search</a></li><li><a href="../../../course/dsa/two-pointers/"><span class="num">07</span>Two Pointers</a></li><li><a href="../../../course/dsa/sliding-window/"><span class="num">08</span>Sliding Window</a></li><li><a href="../../../course/dsa/hashing/"><span class="num">09</span>Hashing</a></li><li><a href="../../../course/dsa/linked-list/"><span class="num">10</span>Linked List</a></li><li><a href="../../../course/dsa/stack/"><span class="num">11</span>Stack</a></li><li><a href="../../../course/dsa/queue-deque/"><span class="num">12</span>Queue/Deque</a></li><li><a href="../../../course/dsa/trees/"><span class="num">13</span>Trees</a></li><li><a href="../../../course/dsa/bst/"><span class="num">14</span>BST</a></li><li><a href="../../../course/dsa/heap-priority-queue/"><span class="num">15</span>Heap/Priority Queue</a></li><li><a href="../../../course/dsa/graphs-bfs-dfs/"><span class="num">16</span>Graphs BFS/DFS</a></li><li><a href="../../../course/dsa/shortest-path/"><span class="num">17</span>Shortest Path</a></li><li><a href="../../../course/dsa/greedy/"><span class="num">18</span>Greedy</a></li><li><a href="../../../course/dsa/backtracking/" aria-current="page"><span class="num">19</span>Backtracking</a></li><li><a href="../../../course/dsa/dynamic-programming/"><span class="num">20</span>Dynamic Programming</a></li><li><a href="../../../course/dsa/tries/"><span class="num">21</span>Tries</a></li><li><a href="../../../course/dsa/bit-manipulation/"><span class="num">22</span>Bit Manipulation</a></li><li><a href="../../../course/dsa/interview-patterns/"><span class="num">23</span>Interview Patterns</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <p class="kicker"><a href="../">DSA in Java</a> · Chapter 19 of 23</p>
+      <h1>Backtracking</h1>
+      <p class="lede">Subsets by take-or-skip, and permutations with a used flag.</p>
+      <ul class="meta">
+        <li>16 min read</li>
+        <li><a class="tag" href="../../../search/?tag=backtracking">backtracking</a> <a class="tag" href="../../../search/?tag=subsets">subsets</a> <a class="tag" href="../../../search/?tag=permutations">permutations</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#introduction">Introduction</a></li><li><a href="#1-choose-explore-undo">1. Choose, explore, undo</a><ol><li><a href="#11-three-steps">1.1 Three steps</a></li><li><a href="#12-why-undo">1.2 Why undo</a></li></ol></li><li><a href="#2-subsets">2. Subsets</a><ol><li><a href="#21-skip-then-take">2.1 Skip then take</a></li><li><a href="#22-how-to-read-the-print">2.2 How to read the print</a></li></ol></li><li><a href="#3-permutations">3. Permutations</a><ol><li><a href="#31-a-used-slot">3.1 A used slot</a></li><li><a href="#32-put-the-choice-back">3.2 Put the choice back</a></li></ol></li><li><a href="#practice-questions">Practice Questions</a></li><li><a href="#assignment">Assignment</a></li><li><a href="#q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="introduction"><a href="#introduction">Introduction</a></h2>
+<p>Backtracking ek tarika hai choices ko try karne ka. Aap ek choice pakadte ho, us choice ke saath aage badhte ho, aur jab woh raasta khatam ho jaye to choice hata dete ho. Hataane ke baad agli choice saaf state se shuru hoti hai. Is chapter mein do chhote programs hain. Pehla subsets banata hai. Doosra permutations banata hai.</p>
+<p>Abhishek, aap basic Java jaante ho: class, <code>main</code>, array, <code>if</code>, aur method call. Yahan recursion bhi hai. Recursion ka matlab hai ek method khud ko call kare, chhote kaam ke saath, aur ek base case pe ruk jaye. Backtracking recursion ke upar ek aadat hai. Call se wapas aane ke baad shared state ko purani halat mein lao.</p>
+<p>SubsetDemo array <code>1, 2</code> ke subsets print karta hai. Order skip-first hai. Khali subset screen pe <code>-</code> dikhta hai. Uske baad <code>2</code>, phir <code>1</code>, phir <code>1,2</code>. PermDemo letters <code>A</code> aur <code>B</code> ke permutations print karta hai. Pehle <code>AB</code>, phir <code>BA</code>. Dono files poori hain. Output neeche likha hai. Pehle haath se order socho, phir print se match karo.</p>
+<p>Interview mein yeh sawal aksar &quot;saare answers lao&quot; ke roop mein aata hai. Ek answer nikaalna alag kaam hai. Saare answers tabhi saaf rehte hain jab undo bhoola na jaye. Isliye yahan formula ratne se pehle do programs ko line by line padho. Chhota input isliye rakha hai taaki poora call tree kaagaz pe sama sake.</p>
+<h2 id="1-choose-explore-undo"><a href="#1-choose-explore-undo">1. Choose, explore, undo</a></h2>
+<h3 id="11-three-steps"><a href="#11-three-steps">1.1 Three steps</a></h3>
+<p>Teen steps ka naam rakh lo, phir code padhna seedha ho jaata hai. Har step ek sentence mein bola ja sakta hai.</p>
+<p>Choose. Aap ek decision lete ho. Subset mein decision yeh hai: is index ka number path mein aayega, ya is number ko chhod denge. Permutation mein decision yeh hai: is letter ko abhi path ke end pe lagana hai, aur kya yeh letter pehle use ho chuka hai.</p>
+<p>Explore. Decision ke baad aap wahi method dobara call karte ho. Call ke andar index aage badhta hai, ya path lamba hota hai. Yeh recursion hai. Method tab tak call hoti rehti hai jab tak base case na aa jaye. SubsetDemo mein base case <code>i == a.length</code> hai. PermDemo mein base case <code>path.length() == a.length</code> hai. Base case pe answer <code>StringBuilder</code> mein likha jaata hai, phir <code>return</code>. Return ka matlab hai call stack se ek level upar aana.</p>
+<p>Undo. Return ke baad woh change hatao jo is branch ne kiya tha. Agli branch ko pichli branch ka kachra nahi milna chahiye. PermDemo mein yeh line seedhi likhi hai: <code>used[i] = false</code>. SubsetDemo mein path ek naya <code>String</code> hai. Caller ka <code>path</code> badalta hi nahi, isliye kaatne ki alag line nahi hai. Idea dono jagah ek hai. State kahan rakhi hai, usse undo ki likhai badalti hai.</p>
+<p>Ek chhota picture socho. Aap ek darwaze se andar gaye, kamra dekha, aur bahar aaye. Bahar aate waqt darwaza wapas band karna undo hai. Agar darwaza khula chhoot jaye, to agli baar aap galat kamre ko &quot;already open&quot; samajh loge. Backtracking ka poora kaam yahi band karna hai.</p>
+<h3 id="12-why-undo"><a href="#12-why-undo">1.2 Why undo</a></h3>
+<p>Socho do kameezein hain, <code>A</code> aur <code>B</code>, aur ek jhola hai jisme likha hai kaun si kameez pehni hui hai. Aap <code>A</code> pehnte ho, phir <code>B</code>, photo lete ho. Jhole mein dono true ho jaati hain. Agar aap <code>A</code> ko wapas na utaaro, to <code>B</code> se shuru hone wali photo ka mauka hi nahi milta. Jhola abhi bhi kehta hai ki <code>A</code> pehni hai. Undo ka matlab jhole ko us letter ke liye false karna hai, taaki doosri photo alag order ki ho.</p>
+<p>Shared array isliye dhyaan maangta hai kyunki har call wahi array dekhti hai. Naya <code>String</code> isliye alag hai kyunki purana path alag object pe pada rehta hai. Jab code <code>path + a[i]</code> likhta hai, Java naya <code>String</code> banati hai. Purana <code>path</code> apni jagah rehta hai. <code>used[i] = true</code> purane array ke andar hi likhta hai. Isliye usi array pe wapas <code>false</code> likhna padta hai.</p>
+<p>Agar PermDemo se <code>used[i] = false</code> hata do, to pehli branch <code>AB</code> likhkar khatam hogi aur dono flags true reh jaayenge. Bahar wala loop <code>i = 1</code> pe <code>B</code> ko skip kar dega, kyunki <code>used[1]</code> abhi true hai. <code>BA</code> ki call shuru hi nahi hogi. Output sirf <code>AB</code> reh jaayega. Undo line wahi hai jo doosra order wapas laati hai.</p>
+<blockquote><p>Yaad rakho: choose, explore, undo. Shared <code>used</code> array pe <code>false</code> likhna undo hai. Naya <code>String</code> banane pe caller ka path khud waisa hi rehta hai.</p></blockquote>
+<p>Subset wale program mein bhi wahi teen steps hain, bas skip aur take do calls hain, aur path copy ki tarah aage jaata hai. Agle section mein un do calls ka order dekhte hain. Order yaad rakhna, kyunki print usi order mein banta hai.</p>
+<h2 id="2-subsets"><a href="#2-subsets">2. Subsets</a></h2>
+<h3 id="21-skip-then-take"><a href="#21-skip-then-take">2.1 Skip then take</a></h3>
+<p>Subset ka matlab hai array ke kuch numbers ka group. Order group ke andar matter nahi karta. Khali group bhi ek subset hai. Do numbers <code>1</code> aur <code>2</code> ke chaar subsets hain: kuch nahi, sirf <code>2</code>, sirf <code>1</code>, aur dono. <code>2</code> ki power <code>n</code> yahi count hai. <code>n = 2</code> pe <code>4</code>.</p>
+<p><code>go</code> method chaar cheezein leti hai. <code>a</code> woh array hai. <code>i</code> woh index hai jiske baare mein abhi decision lena hai. <code>path</code> ab tak chune hue numbers ka text hai. <code>out</code> saare subsets ko ek string mein jodta hai. Shuru mein <code>i</code> zero hai aur <code>path</code> khali string hai.</p>
+<p>Base case tab chalta hai jab <code>i</code> array ke end ke barabar ho. Ab koi decision bacha nahi. Agar <code>out</code> pehle se khali nahi hai, to pehle <code>|</code> lagta hai. Phir path likha jaata hai. Path khali ho to <code>-</code> likha jaata hai. Khali string seedha print karoge to screen pe kuch dikhega nahi, isliye dash ek nishaan hai.</p>
+<p>Base case ke neeche do calls hain, aur order likhai ka order hai. Pehli call skip hai: <code>go(a, i + 1, path, out)</code>. Index aage badhta hai, path wahi rehta hai. Matlab <code>a[i]</code> is subset mein nahi aaya. Doosri call take hai. Pehle <code>next</code> banta hai. Path khali ho to <code>next</code> sirf <code>a[i]</code> ka text hai. Path mein pehle se kuch ho to beech mein comma aata hai: <code>path + &quot;,&quot; + a[i]</code>. Phir <code>go(a, i + 1, next, out)</code>.</p>
+<p>Array <code>{1, 2}</code> pe yeh tree banta hai. Shuru <code>i = 0</code>, path khali.</p>
+<p>Pehli call <code>1</code> ko skip karti hai. Ab <code>i = 1</code>, path abhi bhi khali. Uske andar pehli call <code>2</code> ko bhi skip karti hai. <code>i = 2</code>, base case, path khali, print <code>-</code>. Wapas aakar <code>2</code> ko liya jaata hai. <code>next</code> ban ke <code>&quot;2&quot;</code> hota hai. Base case <code>2</code> print karta hai.</p>
+<p>Jab yeh poori skip-<code>1</code> wali branch khatam hoti hai, tab take-<code>1</code> chalti hai. Caller ka path abhi bhi khali hai, kyunki skip ne use badla nahi. <code>next</code> ban ke <code>&quot;1&quot;</code> hota hai. <code>i = 1</code> pe phir do calls. <code>2</code> skip: path <code>&quot;1&quot;</code> print hota hai. <code>2</code> take: <code>next</code> ban ke <code>&quot;1,2&quot;</code> hota hai, woh print hota hai.</p>
+<p>Isi order ko code neeche chalata hai. <code>main</code> ek <code>StringBuilder</code> banata hai, <code>go</code> ko <code>{1, 2}</code> deta hai, aur poora <code>out</code> ek line pe print karta hai.</p>
+<figure class="code"><figcaption><span>SubsetDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SubsetDemo {
+    <span class="tok-k">static</span> <span class="tok-k">void</span> go(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> i, String path, StringBuilder out) {
+        <span class="tok-k">if</span> (i == a.length) {
+            <span class="tok-k">if</span> (out.length() &gt; <span class="tok-n">0</span>) out.append(<span class="tok-s">'|'</span>);
+            out.append(path.isEmpty() ? <span class="tok-s">&quot;-&quot;</span> : path);
+            <span class="tok-k">return</span>;
+        }
+        go(a, i + <span class="tok-n">1</span>, path, out);
+        String next = path.isEmpty() ? Integer.toString(a[i]) : path + <span class="tok-s">&quot;,&quot;</span> + a[i];
+        go(a, i + <span class="tok-n">1</span>, next, out);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// verified sample for this note</span>
+        StringBuilder out = <span class="tok-k">new</span> StringBuilder();
+        go(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>}, <span class="tok-n">0</span>, <span class="tok-s">&quot;&quot;</span>, out);
+        System.out.println(out);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-|2|1|1,2</code></pre></figure>
+<p><code>main</code> ke upar <code>go</code> static hai, isliye object banane ki zaroorat nahi. Aap methods wale chapter mein <code>static</code> dekh chuke ho. Yahan <code>static</code> isliye hai taaki <code>main</code> seedha <code>go</code> ko call kar sake.</p>
+<h3 id="22-how-to-read-the-print"><a href="#22-how-to-read-the-print">2.2 How to read the print</a></h3>
+<p>Print ek hi line hai: <code>-|2|1|1,2</code>. Char hisse hain, beech mein pipe. Pipe subset ka hissa nahi hai. Pipe sirf alag karne ke liye hai. Pehla hissa tab likha gaya jab <code>out</code> khali tha, isliye uske aage pipe nahi hai. Baaki har naye subset se pehle code <code>out.length() &gt; 0</code> dekh kar pipe lagata hai.</p>
+<p><code>-</code> khali subset hai. Dono numbers skip hue. Yeh valid subset hai. Use bhoolna common galti hai, kyunki khali group sochne mein ajeeb lagta hai. Code use dash se dikha kar bachata hai.</p>
+<p><code>2</code> woh subset hai jisme <code>1</code> skip hua aur <code>2</code> liya gaya. <code>1</code> baad mein isliye aata hai kyunki <code>1</code> wali take call skip wali call ke return ke baad chalti hai. <code>1,2</code> last hai: dono take hue, aur comma tab laga jab path pehle se <code>&quot;1&quot;</code> tha.</p>
+<p>Agar aap socho ki output <code>1,2</code> se shuru hona chahiye, to aap take-first soch rahe ho. Is file mein skip ki call upar likhi hai, take ki call neeche. Jo call upar hai, woh pehle poori hoti hai, uske andar ki base cases pehle print hote hain. Isliye khali subset sabse pehle hai, aur dono numbers wala subset sabse baad mein.</p>
+<p>Ek naya number aane pe subsets ki ginti double hoti hai. <code>{1}</code> ke do subsets hote: <code>-</code> aur <code>1</code>. <code>{1, 2}</code> ke chaar. <code>{1, 2, 3}</code> ke aath. Assignment mein teesra number aap khud paper pe jodoge. Code ko abhi mat badalna. Pehle is line ko un chaar calls se match kar lo.</p>
+<p><code>StringBuilder</code> yahan ek hi dabba hai jisme saare subsets judte hain. Har base case usi dabbe mein append karti hai. Isliye output ek <code>println</code> se ek line hai, chaar alag lines nahi. Agar har subset pe alag <code>println</code> hota, to pipe ki zaroorat nahi padti. Is demo ne ek line chuni hai taaki order ek nazar mein dikhe.</p>
+<h2 id="3-permutations"><a href="#3-permutations">3. Permutations</a></h2>
+<h3 id="31-a-used-slot"><a href="#31-a-used-slot">3.1 A used slot</a></h3>
+<p>Permutation ka matlab hai saare letters use hue, aur order alag ho sakta hai. Subset mein kuch chhod sakte ho. Permutation mein chhodna allowed nahi. <code>A</code> aur <code>B</code> ke do permutations hain: <code>AB</code> aur <code>BA</code>. Teen letters hon to <code>3 * 2 * 1</code>, yaani chhe. Ginti factorial se badhti hai. Do letters pe sirf do line ke tukde hain, isliye trace poora dikhta hai.</p>
+<p><code>go</code> yahan <code>char[] a</code>, <code>boolean[] used</code>, <code>String path</code>, aur <code>StringBuilder out</code> leti hai. <code>main</code> letters <code>A</code> aur <code>B</code> deti hai. <code>new boolean[2]</code> dono slots ko <code>false</code> se shuru karta hai. Java mein boolean array ka default <code>false</code> hota hai. <code>false</code> ka matlab hai yeh letter abhi path mein nahi hai.</p>
+<p>Base case tab hai jab path ki length array ki length ke barabar ho. Do letters ho to path mein do characters hone chahiye. Tab ek permutation taiyaar hai. <code>out</code> khali na ho to pehle ek space append hota hai, phir path. Isliye dono answers ek hi line pe hain, beech mein space: <code>AB BA</code>.</p>
+<p>Base case ke neeche ek <code>for</code> loop hai. Loop har index ko ek baar choice ki tarah dekhta hai. <code>if (used[i]) continue</code> ka matlab hai yeh letter is path mein pehle se hai, agli index pe jao. Warna <code>used[i] = true</code> karke letter path ke end pe jod do, aur <code>go</code> ko call karo. Call ke baad wali line agle subsection ka undo hai.</p>
+<p><code>path + a[i]</code> naya <code>String</code> banata hai. <code>A</code> ke baad <code>B</code> judne pe path <code>&quot;AB&quot;</code> hota hai, aur purana <code>&quot;A&quot;</code> caller ke paas rehta hai. Letter wapas kaatne ki line path pe nahi hai. Jo cheez shared hai, woh <code>used</code> array hai. Wahi undo maangta hai.</p>
+<h3 id="32-put-the-choice-back"><a href="#32-put-the-choice-back">3.2 Put the choice back</a></h3>
+<p>Call se wapas aate hi <code>used[i] = false</code> chalta hai. Yahi &quot;put the choice back&quot; hai. Letter path se isliye gayab hai kyunki path naya string tha aur caller ke paas purana path pada hai. Slot ko false isliye karna hai kyunki array share hai. Dono ko ek saath samjho: path apne aap purana ho jaata hai, flag ko haath se purana karna padta hai.</p>
+<p><code>A</code> aur <code>B</code> ka trace yeh hai. Shuru mein dono flags false hain, path khali hai.</p>
+<p>Loop <code>i = 0</code> pe <code>A</code> ko leta hai. Flag zero true hota hai. Call path <code>&quot;A&quot;</code> ke saath jaati hai. Andar loop pehle <code>i = 0</code> ko skip karta hai, kyunki <code>A</code> use ho chuka hai. <code>i = 1</code> pe <code>B</code> free hai. Flag one true hota hai. Path <code>&quot;AB&quot;</code> base case pe pahunchta hai. <code>out</code> mein <code>AB</code> likha jaata hai. Wapas aate hi <code>B</code> ka flag false hota hai. <code>&quot;A&quot;</code> wali call ke loop mein aur koi letter nahi. Woh call bhi return karti hai, aur <code>A</code> ka flag false ho jaata hai.</p>
+<p>Bahar wala loop ab <code>i = 1</code> pe <code>B</code> ko pehla letter banata hai. Flag one true, path <code>&quot;B&quot;</code>. Andar <code>i = 0</code> pe <code>A</code> free hai. Path <code>&quot;BA&quot;</code> base case pe likha jaata hai, usse pehle ek space. Wapas aate hi <code>A</code> ka flag false, phir <code>B</code> ka flag false. Dono slots phir se khali hain. Loop khatam. <code>main</code> poora <code>out</code> print karti hai.</p>
+<p>Space sirf doosre permutation se pehle aata hai, kyunki pehli baar <code>out.length()</code> zero hota hai. Yeh wahi idea hai jo subset mein pipe ka tha. Separator tab lagta hai jab dabbe mein pehle se koi answer ho.</p>
+<p>Agar teesra letter <code>C</code> hota, to har pehle letter ke baad do bache hue letters ke do order aate. Paper pe order yeh hota: <code>ABC</code>, <code>ACB</code>, <code>BAC</code>, <code>BCA</code>, <code>CAB</code>, <code>CBA</code>. Loop hamesha chhote index se bada index try karta hai, isliye <code>A</code> se shuru hone wale answers pehle aate hain. Yeh sort nahi hai. Yeh loop ka daayana order hai.</p>
+<figure class="code"><figcaption><span>PermDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PermDemo {
+    <span class="tok-k">static</span> <span class="tok-k">void</span> go(<span class="tok-k">char</span>[] a, <span class="tok-k">boolean</span>[] used, String path, StringBuilder out) {
+        <span class="tok-k">if</span> (path.length() == a.length) {
+            <span class="tok-k">if</span> (out.length() &gt; <span class="tok-n">0</span>) out.append(<span class="tok-s">' '</span>);
+            out.append(path);
+            <span class="tok-k">return</span>;
+        }
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">if</span> (used[i]) <span class="tok-k">continue</span>;
+            used[i] = <span class="tok-l">true</span>;
+            go(a, used, path + a[i], out);
+            used[i] = <span class="tok-l">false</span>;
+        }
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// verified sample for this note</span>
+        StringBuilder out = <span class="tok-k">new</span> StringBuilder();
+        go(<span class="tok-k">new</span> <span class="tok-k">char</span>[]{<span class="tok-s">'A'</span>, <span class="tok-s">'B'</span>}, <span class="tok-k">new</span> <span class="tok-k">boolean</span>[<span class="tok-n">2</span>], <span class="tok-s">&quot;&quot;</span>, out);
+        System.out.println(out);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>AB BA</code></pre></figure>
+<p><code>continue</code> us index ko chhodta hai, method ko khatam nahi karta. Yeh operators wale chapter ka loop-control hai. Yahan uska kaam saaf hai: jo letter used hai, uspe explore mat karo. Agle index pe jao, shayad woh free ho.</p>
+<p>Dono programs ko ab saath rakh kar dekho. Subset har index pe do calls karta hai, skip phir take, aur index hamesha <code>i + 1</code> hota hai. Permutation ek loop se koi bhi bacha hua index chun sakta hai, isliye <code>used</code> chahiye. Subset mein index aage badh chuka hota hai, pichla number dobara aane ka sawal hi nahi. Permutation mein pichla letter dobara aa sakta tha, isliye flag usse rokta hai.</p>
+<p>Practice mein inhi do files ke numbers se sawal hain. Nayi file likhne se pehle in traces ko bina code dekhe bol kar dekho. Agar <code>BA</code> ka undo atak jaye, to section 3.2 ka trace phir se do flags ke saath chalao.</p>
+<h2 id="practice-questions"><a href="#practice-questions">Practice Questions</a></h2>
+<ol><li><code>{1, 2}</code> pe skip-first order mein chaar subsets kaun se hain, aur khali subset screen pe kaise dikhta hai?</li><li>SubsetDemo mein take wali call skip wali call ke baad kyun chalti hai?</li><li><code>path + &quot;,&quot; + a[i]</code> tab hi comma kyun lagata hai jab path pehle se khali nahi hai?</li><li>PermDemo mein <code>new boolean[2]</code> ke dono slots shuru mein true hain ya false?</li><li><code>AB</code> print hone ke baad <code>used[1] = false</code> na likho to <code>BA</code> kyun nahi banta?</li><li>Base case subset mein <code>i == a.length</code> hai aur permutation mein <code>path.length() == a.length</code> hai. Dono rukne ki shartein apne shabdon mein bolo.</li><li>Do letters ke do permutations hain. Teesra letter aane pe ginti chhe kyun ho jaati hai?</li></ol>
+<h2 id="assignment"><a href="#assignment">Assignment</a></h2>
+<p>Paper pe <code>{1, 2, 3}</code> ke subsets usi skip-then-take order mein likho jo <code>go</code> use karti hai. Khali subset ko <code>-</code> likho. Beech mein pipe lagao, jaise SubsetDemo ek line banata hai. Har subset ke saath ek chhota note likho: kaun sa number skip hua aur kaun sa take hua. Aath subsets aane chahiye, kyunki har naya number ginti double karta hai.</p>
+<p>Uske baad permutations ka trace likho, code chalaye bina. Letters <code>A</code>, <code>B</code>, <code>C</code> hon to chhe permutations us order mein likho jo <code>for</code> loop degi: pehle <code>A</code> se shuru, phir <code>B</code> se, phir <code>C</code> se. Har permutation ke neeche teen flags ka haal likho jab base case chalta hai, aur likho ki return ke baad kaun sa index <code>false</code> hota hai. <code>used[i] = false</code> hatane pe sirf <code>ABC</code> kyun bachega, yeh do-teen sentences mein apne shabdon mein likho. Nayi Java file is assignment ka hissa nahi. Paper ka trace hi jawab hai.</p>
+<h2 id="q-and-a"><a href="#q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="q1"><summary>Backtracking aur recursion ka farak aap interview mein kaise bataoge?</summary><div class="qa__a prose"><p>Recursion ka matlab hai method khud ko call karti hai, aur base case pe rukti hai. Call stack us kaam ko sambhalti hai. Factorial jaisa recursion ek hi raasta niche jaata hai aur ek number lekar upar aata hai. Wahan choice ki list nahi hoti.</p>
+<p>Backtracking us recursion pe tab baithta hai jab har level pe kai choices hon. Aap ek choice karke explore karte ho, answer record karte ho, phir undo karke doosri choice try karte ho. Subsets aur permutations dono yahi karte hain. Interview mein ek line kaafi hai: recursion call hai, backtracking call ke baad state wapas laane ka qayda hai.</p></div></details>
+<details class="qa" id="q2"><summary>SubsetDemo khali subset ko dash kyun banata hai?</summary><div class="qa__a prose"><p>Khali path ek sahi subset hai. Dono numbers skip hue, aur base case phir bhi chalta hai. Agar code khali string ko seedha append kare, to print mein woh hissa dikhai nahi dega. Padhne wala sochega ki teen subsets hain.</p>
+<p>Dash ek nishaan hai, number nahi. Pipe uske baad tab aata hai jab doosra subset judta hai. Isliye line <code>-</code> se shuru hoti hai. Agar aap dash ko &quot;galat output&quot; samajh kar hataoge, to khali subset gayab ho jaayega. Ginti <code>2</code> ki power <code>n</code> se match karna band ho jaayegi.</p></div></details>
+<details class="qa" id="q3"><summary>Skip pehle likhne se output ka order kya ban jaata hai?</summary><div class="qa__a prose"><p>Java method ko upar se neeche chalti hai. <code>go</code> ke andar pehli recursive call skip hai, doosri take hai. Skip wali call poori tarah return hone ke baad hi take wali call shuru hoti hai. Isliye <code>{1, 2}</code> pe pehle woh subsets aate hain jisme <code>1</code> nahi hai.</p>
+<p>Pehle <code>-</code>, phir <code>2</code>. Uske baad <code>1</code> liya jaata hai, aur uske andar phir skip-then-take: <code>1</code>, phir <code>1,2</code>. Agar take ki line upar kar do, to order badal jaayega. Algorithm ka idea same rahega, print ka sequence nahi. Is file ko padhte waqt order ko code ki likhai se jodo, yaad kiye hue sorted order se nahi.</p></div></details>
+<details class="qa" id="q4"><summary>Permutation mein used array kyun chahiye, subset mein kyun nahi?</summary><div class="qa__a prose"><p>Subset har step pe index <code>i + 1</code> karta hai. Pichla index wapas decision mein aata hi nahi. Ek number ek subset mein do baar aa hi nahi sakta, kyunki array ke us index pe dobara call nahi hoti.</p>
+<p>Permutation agla letter kahin se bhi le sakta hai, aage se ya peeche se. Loop har baar zero se end tak chalti hai. Bina flag ke <code>A</code> phir se <code>A</code> ke baad lag sakta hai. <code>used[i]</code> yeh yaad rakhta hai ki yeh index is path mein le liya gaya hai. <code>continue</code> us index ko chhod deta hai. Flag hataoge to repeat letters wale galat strings banne lagenge.</p></div></details>
+<details class="qa" id="q5"><summary>used[i] = false call ke baad kyun aata hai, call se pehle kyun nahi?</summary><div class="qa__a prose"><p>Call se pehle flag true hota hai, taaki andar ki calls is letter ko dobara na lein. Explore us true ke saath hota hai. Jab andar ki saari choices return ho jaayen, tab yeh letter agli bahar wali choice ke liye free chahiye.</p>
+<p>Agar false call se pehle likh do, to letter kabhi used dikhega hi nahi. Agar false likhna bhool jao, to letter used hi reh jaata hai. <code>AB</code> ke baad <code>A</code> aur <code>B</code> dono ke slots true reh jaate hain. Bahar wala loop <code>B</code> ko pehla letter bana hi nahi pata. Yeh line call ke turant baad aati hai. Yahi backtracking ka undo step hai.</p></div></details>
+<details class="qa" id="q6"><summary>String path aur boolean array ki state ek jaise kaise nahi hoti?</summary><div class="qa__a prose"><p><code>String</code> badalta nahi. <code>path + a[i]</code> naya object banata hai aur use agle call ko de deta hai. Caller ke variable <code>path</code> mein purana text pada rehta hai. Return hote hi purana text hi maujood hota hai. Alag se kaatne ki line likhne ki zaroorat nahi.</p>
+<p><code>boolean[]</code> ek object hai jise saari calls share karti hain. <code>used[i] = true</code> usi object ke andar likhta hai. Return hone se array purana nahi ho jaata. Isliye <code>used[i] = false</code> haath se likhna padta hai. Interview mein yeh farak bolna kaafi hota hai: jo cheez nayi ban kar pass hoti hai, woh apne aap undo ho jaati hai. Jo cheez shared array mein likhi jaati hai, use wapas mitao.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../greedy/"><span>Previous</span><strong>Greedy</strong></a><a class="pager__next" href="../dynamic-programming/"><span>Next</span><strong>Dynamic Programming</strong></a></nav>
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

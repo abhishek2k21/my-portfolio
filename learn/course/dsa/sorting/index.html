@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <title>Sorting — DSA in Java</title>
+  <meta name="description" content="Bubble sort, merge sort, aur Arrays.sort.">
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">DSA in Java</p><ol class="chapter-nav"><li><a href="../../../course/dsa/time-space-complexity/"><span class="num">01</span>Time/Space Complexity</a></li><li><a href="../../../course/dsa/arrays/"><span class="num">02</span>Arrays</a></li><li><a href="../../../course/dsa/strings/"><span class="num">03</span>Strings</a></li><li><a href="../../../course/dsa/recursion/"><span class="num">04</span>Recursion</a></li><li><a href="../../../course/dsa/sorting/" aria-current="page"><span class="num">05</span>Sorting</a></li><li><a href="../../../course/dsa/binary-search/"><span class="num">06</span>Binary Search</a></li><li><a href="../../../course/dsa/two-pointers/"><span class="num">07</span>Two Pointers</a></li><li><a href="../../../course/dsa/sliding-window/"><span class="num">08</span>Sliding Window</a></li><li><a href="../../../course/dsa/hashing/"><span class="num">09</span>Hashing</a></li><li><a href="../../../course/dsa/linked-list/"><span class="num">10</span>Linked List</a></li><li><a href="../../../course/dsa/stack/"><span class="num">11</span>Stack</a></li><li><a href="../../../course/dsa/queue-deque/"><span class="num">12</span>Queue/Deque</a></li><li><a href="../../../course/dsa/trees/"><span class="num">13</span>Trees</a></li><li><a href="../../../course/dsa/bst/"><span class="num">14</span>BST</a></li><li><a href="../../../course/dsa/heap-priority-queue/"><span class="num">15</span>Heap/Priority Queue</a></li><li><a href="../../../course/dsa/graphs-bfs-dfs/"><span class="num">16</span>Graphs BFS/DFS</a></li><li><a href="../../../course/dsa/shortest-path/"><span class="num">17</span>Shortest Path</a></li><li><a href="../../../course/dsa/greedy/"><span class="num">18</span>Greedy</a></li><li><a href="../../../course/dsa/backtracking/"><span class="num">19</span>Backtracking</a></li><li><a href="../../../course/dsa/dynamic-programming/"><span class="num">20</span>Dynamic Programming</a></li><li><a href="../../../course/dsa/tries/"><span class="num">21</span>Tries</a></li><li><a href="../../../course/dsa/bit-manipulation/"><span class="num">22</span>Bit Manipulation</a></li><li><a href="../../../course/dsa/interview-patterns/"><span class="num">23</span>Interview Patterns</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <p class="kicker"><a href="../">DSA in Java</a> · Chapter 5 of 23</p>
+      <h1>Sorting</h1>
+      <p class="lede">Bubble sort, merge sort, aur Arrays.sort.</p>
+      <ul class="meta">
+        <li>14 min read</li>
+        <li><a class="tag" href="../../../search/?tag=sorting">sorting</a> <a class="tag" href="../../../search/?tag=bubble">bubble</a> <a class="tag" href="../../../search/?tag=merge">merge</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#introduction">Introduction</a></li><li><a href="#1-bubble-sort">1. Bubble sort</a><ol><li><a href="#11-swap-neighbours">1.1 Swap neighbours</a></li><li><a href="#12-the-sorted-tail">1.2 The sorted tail</a></li></ol></li><li><a href="#2-merge-sort">2. Merge sort</a><ol><li><a href="#21-split">2.1 Split</a></li><li><a href="#22-merge-two-halves">2.2 Merge two halves</a></li></ol></li><li><a href="#3-the-library">3. The library</a><ol><li><a href="#31-arrayssort">3.1 Arrays.sort</a></li><li><a href="#32-when-to-write-your-own">3.2 When to write your own</a></li></ol></li><li><a href="#practice-questions">Practice Questions</a></li><li><a href="#assignment">Assignment</a></li><li><a href="#q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="introduction"><a href="#introduction">Introduction</a></h2>
+<p>Sorting ka matlab hai numbers ko ek order mein rakhna. Yahan order badhta hua hai. Chhota left mein, bada right mein. Aap loop aur array jaante ho. Aap recursion ka base case bhi jaan chuke ho. Sort un teeno ko ek kaam pe lagaata hai.</p>
+<p>Is chapter mein teen sawal hain. Bubble sort padosi ko swap karke aakhri tail ko sorted kyun chhod deta hai? Merge sort list ko aadha kyun karta hai, aur do sorted hisse ko kaise jodta hai? <code>Arrays.sort</code> kab likhna chahiye, aur apna sort kab likhna chahiye?</p>
+<p>Teen programs hain. Bubble <code>4, 1, 3, 2</code> ko <code>1, 2, 3, 4</code> banata hai, aur indexes <code>0</code>, <code>1</code>, aur <code>3</code> print karta hai. Woh lines <code>1</code>, <code>2</code>, aur <code>4</code> hain. Merge <code>5, 1, 4, 2</code> ko sort karke pehla <code>1</code> aur aakhri <code>5</code> print karta hai. <code>Arrays.sort</code> <code>9, 2, 7</code> pe pehla <code>2</code> aur aakhri <code>9</code> print karta hai. Beech ke numbers gayab nahi hote. Woh print nahi hote. Poori line paper pe likh ke chalao.</p>
+<p>Chhoti list pe teeno sort ek jaise tez lagenge. Farq bade <code>n</code> pe dikhta hai. Bubble nested loops hai. Merge list ko baar baar aadha karta hai. Library wahi tez raasta hai jab aapko seekhna nahi, kaam khatam karna hai.</p>
+<h2 id="1-bubble-sort"><a href="#1-bubble-sort">1. Bubble sort</a></h2>
+<p>Bubble ka rule chhota hai. Do padosi dekho. Left wala bada ho to unhe badlo. Baaki list ki chinta is <code>if</code> ko nahi hai. Loops yeh rule baar baar chalate hain.</p>
+<h3 id="11-swap-neighbours"><a href="#11-swap-neighbours">1.1 Swap neighbours</a></h3>
+<p>Array <code>4, 1, 3, 2</code> hai. Pehle pass mein <code>j</code> un pairs pe chalta hai jahan dono slots abhi tail mein nahi gire. <code>j = 0</code> pe <code>4 &gt; 1</code>. Swap. Array <code>1, 4, 3, 2</code>. <code>j = 1</code> pe <code>4 &gt; 3</code>. Swap. Array <code>1, 3, 4, 2</code>. <code>j = 2</code> pe <code>4 &gt; 2</code>. Swap. Array <code>1, 3, 2, 4</code>. Sabse bada number, <code>4</code>, aakhri slot pe pahunch gaya. Woh ek-ek padosi se aage badha. Ek hi lambi kood nahi ki.</p>
+<p>Swap ke liye <code>t</code> chahiye. <code>a[j]</code> ko seedha <code>a[j + 1]</code> se replace kar doge to left ki value mit jaati hai. <code>t</code> use ek pal rok ke rakhta hai. Yeh wahi teen line ka swap hai jo reverse mein tha. Yahan padosi hain, do kinare nahi.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>t = a[j]
+a[j] = a[j + 1]
+a[j + 1] = t</code></pre></figure>
+<p>Kyun sirf padosi? Kyunki rule local hai. Aapko poori list ka sabse chhota dhundhne ki zaroorat nahi is inner <code>if</code> mein. Galat order wala pair khud sudhar jaata hai. Kai passes ke baad har pair theek ho jaata hai, isliye poori list theek ho jaati hai. Yeh dheema hai. Yeh saaf bhi hai. Pehli baar sort dekhte waqt saaf jeetta hai.</p>
+<p>Agar left chhota ya barabar ho, to swap nahi hota. <code>1</code> aur <code>3</code> pehle pass ke baad milte hain aur apni jagah rehte hain. Barabar numbers ko hum nahi chhedte. Dono same hain. Unki order se jawab nahi badalta, integers pe.</p>
+<h3 id="12-the-sorted-tail"><a href="#12-the-sorted-tail">1.2 The sorted tail</a></h3>
+<p>Pehle pass ke baad aakhri slot sahi hai. <code>4</code> wahan hai. Dusre pass ko us slot se khelne ki zaroorat nahi. Inner loop tab tak chalta hai jab <code>j &lt; a.length - 1 - i</code>. <code>length - 1</code> isliye, kyunki hum <code>j</code> aur <code>j + 1</code> dono padhte hain. Agar <code>j</code> aakhri index tak pahunch jaaye, to <code>j + 1</code> array ke bahar hoga. <code>- i</code> isliye, kyunki <code>i</code> passes khatam ho chuke hain aur utne bade numbers tail mein baith chuke hain.</p>
+<p><code>i = 1</code> pe array <code>1, 3, 2, 4</code> hai. <code>j</code> sirf <code>0</code> aur <code>1</code> tak jaata hai. <code>j = 0</code> pe <code>1 &gt; 3</code> jhoot hai. <code>j = 1</code> pe <code>3 &gt; 2</code> sach hai. Swap. Array <code>1, 2, 3, 4</code>. Ab aakhri do slots <code>3, 4</code> sorted tail hain. <code>i = 2</code> pe <code>j</code> sirf <code>0</code> hai. <code>1 &gt; 2</code> jhoot hai. <code>i = 3</code> pe inner limit zero hai. <code>j</code> bhi zero se shuru hota hai, isliye <code>j &lt; 0</code> jhoot hai. Inner loop chalta hi nahi. List pehle hi <code>1, 2, 3, 4</code> hai.</p>
+<p>Tail sorted isliye banti hai kyunki har pass agla sabse bada number unsorted hisse ke aakhri slot pe rakhta hai. Woh slot tail ka naya shuru hai. Peeche wale passes apne bade numbers aur right rakh chuke hain. Order banta chala jaata hai.</p>
+<p>Bina <code>- i</code> ke bhi sort ho sakta hai. Aap tail ko dobara compare karoge. Jawab sahi rahega. Kaam zyada hoga. Bound optimization hai, aur yeh dikhane ka tareeka bhi hai ki tail khatam ho chuki hai. <code>O(n^2)</code> se yeh chhoti bachat aapko <code>O(n)</code> nahi de deti. Dono loops ab bhi input ke saath badhte hain. Complexity chapter wala square yahin hai. Chaar numbers pe <code>16</code> jaisa chhota kaam hai. Hazaar numbers pe yeh bubble dheema padta hai.</p>
+<figure class="code"><figcaption><span>BubbleSort.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BubbleSort {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">2</span>};
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> j = <span class="tok-n">0</span>; j &lt; a.length - <span class="tok-n">1</span> - i; j++) {
+                <span class="tok-k">if</span> (a[j] &gt; a[j + <span class="tok-n">1</span>]) {
+                    <span class="tok-k">int</span> t = a[j];
+                    a[j] = a[j + <span class="tok-n">1</span>];
+                    a[j + <span class="tok-n">1</span>] = t;
+                }
+            }
+        }
+        System.out.println(a[<span class="tok-n">0</span>]);
+        System.out.println(a[<span class="tok-n">1</span>]);
+        System.out.println(a[<span class="tok-n">3</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2
+4</code></pre></figure>
+<p>Shuru <code>4, 1, 3, 2</code> tha. Ant <code>1, 2, 3, 4</code> hai. Program <code>a[0]</code>, <code>a[1]</code>, aur <code>a[3]</code> print karta hai. Woh <code>1</code>, <code>2</code>, aur <code>4</code> hain. Index <code>2</code> ki value <code>3</code> hai. Woh line output mein nahi hai. Use apne trace mein likho.</p>
+<h2 id="2-merge-sort"><a href="#2-merge-sort">2. Merge sort</a></h2>
+<p>Merge sort padosi ko baar baar nahi khinchta. Woh list ko tab tak todta hai jab tak ek element na bache. Ek element pehle se sorted hai. Phir woh do sorted hisse ko milata hai.</p>
+<h3 id="21-split"><a href="#21-split">2.1 Split</a></h3>
+<p><code>sort</code> method range leta hai, <code>l</code> se <code>r</code> tak. <code>l &gt;= r</code> ho to ruk jao. Ek index, ya khali range, todne layak nahi. Yeh base case hai. Recursion chapter wala rukna yahin hai. Bina is line ke aadha karte raho ge aur stack gir jayegi.</p>
+<p>Warna <code>m = (l + r) / 2</code>. Left <code>l</code> se <code>m</code> tak hai. Right <code>m + 1</code> se <code>r</code> tak hai. Pehle left ko sort karo. Phir right ko. Phir merge. Order yahi hai. Bina sorted halves ke merge ka wada toot jaata hai. Merge yeh maan ke chalta hai ki dono hisse andar se badhte hue hain.</p>
+<p>Is sample mein array <code>5, 1, 4, 2</code> hai. Indexes <code>0</code> se <code>3</code> hain. Beech wala index <code>(0 + 3) / 2</code> hai, yaani <code>1</code>. Left indexes <code>0</code> aur <code>1</code> hain, values <code>5, 1</code>. Right indexes <code>2</code> aur <code>3</code> hain, values <code>4, 2</code>. Left phir do single slots mein bikhar jaata hai, phir <code>1, 5</code> ban ke wapas aata hai. Right <code>2, 4</code> ban ke wapas aata hai. Phir in dono ka merge poori list <code>1, 2, 4, 5</code> banata hai.</p>
+<p><code>(l + r) / 2</code> is file mein seedha likha hai. Indexes chhote hain, sum <code>int</code> mein fit hai. Bahut bade indexes pe <code>l + r</code> overflow kar sakta hai. Binary search wala chapter beech nikalne ka safer hisaab dikhayega: <code>l + (r - l) / 2</code>. Yahan sample chhota hai, isliye yeh line kaafi hai. Bade index pe us safer form ki aadat le aana. Galat beech range ko bigaad deta hai.</p>
+<p>Gehraai yahan <code>n</code> nahi hai. Har call range ko lagbhag aadha karti hai. Frames ka dher <code>log n</code> ke kareeb hai. <code>fact</code> har call pe sirf ek ghatata tha, isliye gehraai <code>n</code> thi. Merge ki recursion stack usse chhoti hai. Yeh bhi recursion hai. Shrink ka size alag hai.</p>
+<h3 id="22-merge-two-halves"><a href="#22-merge-two-halves">2.2 Merge two halves</a></h3>
+<p>Do pointers hain. <code>i</code> left hisse pe chalta hai. <code>j</code> right hisse pe. <code>tmp[k]</code> un dono heads mein se chhote ko leta hai. Barabar pe code left ko leta hai, kyunki condition <code>a[i] &lt;= a[j]</code> hai. Phir jis pointer ka number chala gaya, woh aage badhta hai.</p>
+<p>Ek hissa khatam ho to doosre ka bacha hua hissa seedha copy ho jaata hai. Woh hissa pehle se sorted hai. Use dobara compare karne ki zaroorat nahi. Bas order mein utha lo. Phir <code>tmp</code> ki us range ko wapas <code>a</code> mein likho. Caller <code>a</code> dekhta hai, <code>tmp</code> nahi. Scratch pad ant mein asli array mein aana chahiye.</p>
+<p><code>5</code> aur <code>1</code> mil ke <code>1, 5</code> ho chuke hain. <code>4</code> aur <code>2</code> mil ke <code>2, 4</code> ho chuke hain. Ab poora merge: <code>1</code> aur <code>2</code> mein se <code>1</code>. Phir <code>5</code> aur <code>2</code> mein se <code>2</code>. Phir <code>5</code> aur <code>4</code> mein se <code>4</code>. Left mein <code>5</code> bachta hai. Result <code>1, 2, 4, 5</code>. Program <code>a[0]</code> aur <code>a[3]</code> print karta hai. <code>1</code> aur <code>5</code>. Beech ke <code>2</code> aur <code>4</code> sahi hain. Woh print nahi hote.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>while both halves have items, take the smaller head
+copy what is left in the other half
+write tmp back into a</code></pre></figure>
+<p><code>tmp</code> kyun chahiye? Dono hisse <code>a</code> ke andar hi rehte hain. Chhota number seedha <code>a</code> mein likhoge to koi aisi value mit sakti hai jo doosre hisse ko abhi chahiye. Alag tray pe merged line likhna saaf hai. Phir ek loop use wapas copy karta hai. Extra space <code>O(n)</code> hai, kyunki <code>tmp</code> har element ke liye ek slot rakhta hai. In-place merge mushkil hai. Is chapter mein woh nahi hai. Saaf tarika pehle seekho.</p>
+<p>Time ka shape bubble se alag hai. Har level pe lagbhag <code>n</code> copy hoti hai. Levels <code>log n</code> ke kareeb hain, kyunki aadha hote ho. Bade <code>n</code> pe yeh <code>n^2</code> se chhota hota hai. Chaar elements pe farq chhupa hai. Trace ke liye chaar kaafi hain. Cost ke faisle ke liye shape dekho, chaar ka clock mat dekho.</p>
+<figure class="code"><figcaption><span>MergeSortDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MergeSortDemo {
+    <span class="tok-k">static</span> <span class="tok-k">void</span> merge(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> l, <span class="tok-k">int</span> m, <span class="tok-k">int</span> r, <span class="tok-k">int</span>[] tmp) {
+        <span class="tok-k">int</span> i = l, j = m + <span class="tok-n">1</span>, k = l;
+        <span class="tok-k">while</span> (i &lt;= m &amp;&amp; j &lt;= r) {
+            <span class="tok-k">if</span> (a[i] &lt;= a[j]) tmp[k++] = a[i++];
+            <span class="tok-k">else</span> tmp[k++] = a[j++];
+        }
+        <span class="tok-k">while</span> (i &lt;= m) tmp[k++] = a[i++];
+        <span class="tok-k">while</span> (j &lt;= r) tmp[k++] = a[j++];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> t = l; t &lt;= r; t++) a[t] = tmp[t];
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> sort(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> l, <span class="tok-k">int</span> r, <span class="tok-k">int</span>[] tmp) {
+        <span class="tok-k">if</span> (l &gt;= r) <span class="tok-k">return</span>;
+        <span class="tok-k">int</span> m = (l + r) / <span class="tok-n">2</span>;
+        sort(a, l, m, tmp);
+        sort(a, m + <span class="tok-n">1</span>, r, tmp);
+        merge(a, l, m, r, tmp);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">4</span>, <span class="tok-n">2</span>};
+        sort(a, <span class="tok-n">0</span>, a.length - <span class="tok-n">1</span>, <span class="tok-k">new</span> <span class="tok-k">int</span>[a.length]);
+        System.out.println(a[<span class="tok-n">0</span>]);
+        System.out.println(a[<span class="tok-n">3</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+5</code></pre></figure>
+<p><code>5, 1, 4, 2</code> sort hone ke baad <code>1, 2, 4, 5</code> hai. Pehli line pehla slot hai. Doosri line aakhri slot hai. <code>a[1]</code> hai <code>2</code>. <code>a[2]</code> hai <code>4</code>. Dono output mein nahi hain.</p>
+<h2 id="3-the-library"><a href="#3-the-library">3. The library</a></h2>
+<p>Apna sort samajhne ke liye hai. Roz ka code library ko bulata hai. Java ke paas <code>Arrays.sort</code> hai.</p>
+<h3 id="31-arrayssort"><a href="#31-arrayssort">3.1 Arrays.sort</a></h3>
+<p><code>Arrays</code> package <code>java.util</code> mein hai. <code>System</code> aur <code>String</code> <code>java.lang</code> se aate hain, isliye unka import nahi likhte. <code>Arrays</code> ke liye <code>import java.util.Arrays;</code> zaroori hai. Woh line file ki pehli line hai. Use hataoge to class compile nahi hogi. Beech mein khali line nahi hai is file mein. Import ke turant baad class hai. Use &quot;saaf&quot; karte hue khali line mat ghusa dena jab tak aap jaan ke format na kar rahe ho. Yahan program waisa hi hai jaise file mein hai.</p>
+<p><code>Arrays.sort(a)</code> wahi array badalta hai. Naya array return nahi hota. <code>{9, 2, 7}</code> ke baad order <code>2, 7, 9</code> hai. <code>a[0]</code> hai <code>2</code>. <code>a[2]</code> hai <code>9</code>. Beech ka <code>7</code> print nahi hota. Method call ke baad hi print hai. Sort se pehle print karoge to purana order dikhega.</p>
+<p>Andar kaun sa algorithm hai, yeh JDK ke version ka detail hai. <code>int</code> array pe yeh ek tez library sort hai. Object array pe Java alag raasta use karti hai. Naam yaad rakhna is chapter ka target nahi hai. Target yeh hai: ek call, poora array, badhta order. Aap nested loops nahi likhte. Aap <code>tmp</code> nahi banate. Library woh sambhalti hai.</p>
+<figure class="code"><figcaption><span>BuiltInSort.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+<span class="tok-k">public</span> <span class="tok-k">class</span> BuiltInSort {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">9</span>, <span class="tok-n">2</span>, <span class="tok-n">7</span>};
+        Arrays.sort(a);
+        System.out.println(a[<span class="tok-n">0</span>]);
+        System.out.println(a[<span class="tok-n">2</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+9</code></pre></figure>
+<p><code>9, 2, 7</code> sort hone ke baad <code>2, 7, 9</code> hai. Pehli line sabse chhota hai. Doosri line sabse bada hai. Index <code>1</code> ki value <code>7</code> hai. Use trace mein rakho.</p>
+<h3 id="32-when-to-write-your-own"><a href="#32-when-to-write-your-own">3.2 When to write your own</a></h3>
+<p>Service ka code <code>int</code> array ko sort karna chahe to <code>Arrays.sort</code> likho. Bubble wahan mat chipkao. Aap dekh chuke ho ki bubble <code>O(n^2)</code> hai. Library is shape se behtar hai, aur edge cases pe woh aapke haath se zyada tested hai. Interview mein bhi, jab tak koi na kahe &quot;library mat use karna&quot;, tab tak <code>Arrays.sort</code> adult jawab hai.</p>
+<p>Apna sort tab likho jab aap seekh rahe ho, ya jab interviewer bubble ya merge ka trace maange. Tab library se kaam chhup jaata hai. Apna sort tab bhi likho jab data array of <code>int</code> na ho. Linked structure, ya koi aisa order jo seedha <code>sort</code> ko na bataya ja sake. Comparator baad mein aayega. Abhi itna kaafi hai: plain <code>int</code> array, production, library.</p>
+<p>Bubble ko &quot;galat&quot; mat kehna. Use &quot;seekhne ka sort&quot; kehna. Merge ko &quot;samajhne ka tez sort&quot; kehna. <code>Arrays.sort</code> ko &quot;kaam wala sort&quot; kehna. Teenon ka maqsad alag hai. Ek file mein teeno ko ek hi sawal pe mat lada dena.</p>
+<blockquote><p>Yaad rakho: bubble padosi swap karta hai aur tail ko chhod deta hai. Merge do sorted hisse jodta hai, isliye <code>tmp</code> chahiye. Kaam ke <code>int</code> array pe <code>Arrays.sort</code> likho.</p></blockquote>
+<p>Chaar numbers ka trace band karo tab hi jab beech ke chhupe slots bhi sahi hon. Output ki kam lines aapko aadha sort na dikha dein.</p>
+<h2 id="practice-questions"><a href="#practice-questions">Practice Questions</a></h2>
+<ol><li><code>4, 1, 3, 2</code> ke pehle pass ke baad array kya hai? <code>4</code> aakhri slot pe kyun pahunchta hai?</li><li>Inner loop <code>a.length - 1 - i</code> tak kyun hai? <code>- i</code> hata do to sort galat hoga ya sirf slow?</li><li>Merge <code>l &gt;= r</code> pe kyun return karta hai? Ek element ko sort karne ko kya bacha hai?</li><li><code>1, 5</code> aur <code>2, 4</code> ko merge karo to poori line kya banegi? <code>a[1]</code> output mein kyun nahi hai?</li><li><code>tmp</code> hata kar seedha <code>a</code> mein likhna kyun khatarnak hai?</li><li>Roz ke backend code mein bubble kyun nahi likhte, aur <code>import</code> <code>Arrays</code> pe kyun zaroori hai?</li></ol>
+<h2 id="assignment"><a href="#assignment">Assignment</a></h2>
+<p><code>SortPractice.java</code> likho. Array <code>{3, 1, 2}</code> pe bubble sort chalao, padosi swap ke saath, aur tail wala inner bound ke saath. Teen slots teen lines pe print karo. Order <code>1</code>, phir <code>2</code>, phir <code>3</code> hona chahiye.</p>
+<p>Uske baad ek alag array <code>{8, 8, 1}</code> banao. Uspe <code>Arrays.sort</code> chalao. Pehla slot aur aakhri slot print karo. Lines <code>1</code> aur <code>8</code> honi chahiye. Do <code>8</code> ka order aapas mein same reh sakta hai. Unhe alag karne ki zaroorat nahi. Import likhna mat bhoolna.</p>
+<p>File ka naam aur public class same rakho. Merge ko is assignment mein mat likhna. Bubble ek baar haath se, library ek baar call se. Dono ke beech farak comment ki ek line mein likho: kaun sa seekhne ke liye hai, kaun sa kaam ke liye.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2
+3
+1
+8</code></pre></figure>
+<h2 id="q-and-a"><a href="#q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="q1"><summary>Bubble sort ko O(n^2) kyun kehte hain jab tail har pass chhoti ho jaati hai?</summary><div class="qa__a prose"><p>Tail ki bachat constant ko aur chhote terms ko chhuti hai. Comparisons phir bhi lagbhag <code>n + (n - 1) + ... + 1</code> hain. Is jod ka bada term <code>n^2</code> hai. Complexity chapter ne yahi kaha tha: sabse tez badhne wala term naam ban jaata hai.</p>
+<p>Chaar elements pe yeh chhota lagta hai. Hazaar elements pe comparisons lakh ke aas-paas pahunchte hain. Tail ko chhodna samajh ka hissa hai. Woh square ko line nahi bana deta. Isliye bade data pe bubble pehli choice nahi hai.</p></div></details>
+<details class="qa" id="q2"><summary>Merge sort recursion chapter se kaise judta hai?</summary><div class="qa__a prose"><p><code>sort</code> khud ko do chhoti ranges pe bulata hai. Base case <code>l &gt;= r</code> hai, jahan aur todne ko kuch nahi. Har call ko bharosa hai ki chhoti range sorted wapas aayegi. Phir woh do ranges ko merge karke apna jawab banati hai. Yeh wahi &quot;chhota sawal, phir jodo&quot; hai.</p>
+<p>Farq shrink ka hai. Factorial ek se ghatata hai. Merge aadha karta hai. Stack ki gehraai isliye <code>log n</code> ke kareeb rehti hai, <code>n</code> frames nahi. Base case yahan bhi zaroori hai. Use hataoge to range kabhi rukegi nahi.</p></div></details>
+<details class="qa" id="q3"><summary>Barabar elements pe bubble aur merge alag kyun dikh sakte hain?</summary><div class="qa__a prose"><p>Bubble <code>&gt;</code> pe swap karta hai, <code>&gt;=</code> pe nahi. Barabar padosi apni jagah rehte hain. Merge <code>&lt;=</code> pe left wala pehle leta hai. Dono stable behaviour ki taraf hain, is chhote code mein. Do same numbers ka aapas ka order result ki value nahi badalta.</p>
+<p>Agar aap objects sort karoge aur unki original order rakhni ho, to stable ka naam baad mein aayega. Abhi <code>int</code> pe <code>8</code> aur <code>8</code> same hain. Assignment mein dono <code>8</code> ko lekar ghabraana nahi hai. Pehla <code>1</code> hai, aakhri <code>8</code> hai.</p></div></details>
+<details class="qa" id="q4"><summary>Arrays.sort naya array kyun nahi deta?</summary><div class="qa__a prose"><p>Yeh method <code>void</code> jaisa kaam karta hai aapke array pe. Woh andar ki values badalta hai. Variable <code>a</code> usi object ko point karta rehta hai. Naya reference nahi milta. Isliye <code>a = Arrays.sort(a)</code> mat likhna. Woh compile nahi hoga, kyunki assign karne ko koi array return nahi ho raha.</p>
+<p>Agar purana order bhi chahiye, to pehle copy banao, phir copy pe sort chalao. Woh extra <code>O(n)</code> space aap maangte ho. Library khud purani line nahi bachati. In-place hone ka yahi matlab hai is call pe.</p></div></details>
+<details class="qa" id="q5"><summary>Interview mein bubble trace kaise dikhana chahiye?</summary><div class="qa__a prose"><p>Poori array har swap ke baad likho, sirf ant ka order nahi. <code>4, 1, 3, 2</code> se <code>1, 4, 3, 2</code>, phir <code>1, 3, 4, 2</code>, phir <code>1, 3, 2, 4</code>. Phir dusra pass <code>1, 2, 3, 4</code>. Tail ko alag se gher lo, taaki dikhe inner loop chhota kyun hua.</p>
+<p>Output ki teen lines <code>1</code>, <code>2</code>, <code>4</code> hain. Bolo ki index <code>2</code> pe <code>3</code> hai, print nahi hua. Jo banda sirf printed numbers ko poori array maan le, woh <code>3</code> kho deta hai. Trace poori line ka hota hai.</p></div></details>
+<details class="qa" id="q6"><summary>Merge ke tmp ko har level pe naya banana padta hai kya?</summary><div class="qa__a prose"><p>Is program mein ek hi <code>tmp</code> <code>main</code> se pass hota hai, length poore array jitni. Har merge usi tray ke us hisse ko use karta hai jo uski range hai. Har call apna naya array nahi banati. Yeh space ko <code>O(n)</code> pe rokta hai.</p>
+<p>Agar har call <code>new int[r - l + 1]</code> kare, to jawab phir bhi sahi ho sakta hai. Allocation zyada hoga. Is file ka design ek scratch pad hai. Use wapas <code>a</code> mein copy karna mat bhoolna. Caller <code>tmp</code> nahi padhta.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../recursion/"><span>Previous</span><strong>Recursion</strong></a><a class="pager__next" href="../binary-search/"><span>Next</span><strong>Binary Search</strong></a></nav>
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

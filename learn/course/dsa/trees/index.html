@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <title>Trees — DSA in Java</title>
+  <meta name="description" content="Preorder, inorder, and level order on one small binary tree.">
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">DSA in Java</p><ol class="chapter-nav"><li><a href="../../../course/dsa/time-space-complexity/"><span class="num">01</span>Time/Space Complexity</a></li><li><a href="../../../course/dsa/arrays/"><span class="num">02</span>Arrays</a></li><li><a href="../../../course/dsa/strings/"><span class="num">03</span>Strings</a></li><li><a href="../../../course/dsa/recursion/"><span class="num">04</span>Recursion</a></li><li><a href="../../../course/dsa/sorting/"><span class="num">05</span>Sorting</a></li><li><a href="../../../course/dsa/binary-search/"><span class="num">06</span>Binary Search</a></li><li><a href="../../../course/dsa/two-pointers/"><span class="num">07</span>Two Pointers</a></li><li><a href="../../../course/dsa/sliding-window/"><span class="num">08</span>Sliding Window</a></li><li><a href="../../../course/dsa/hashing/"><span class="num">09</span>Hashing</a></li><li><a href="../../../course/dsa/linked-list/"><span class="num">10</span>Linked List</a></li><li><a href="../../../course/dsa/stack/"><span class="num">11</span>Stack</a></li><li><a href="../../../course/dsa/queue-deque/"><span class="num">12</span>Queue/Deque</a></li><li><a href="../../../course/dsa/trees/" aria-current="page"><span class="num">13</span>Trees</a></li><li><a href="../../../course/dsa/bst/"><span class="num">14</span>BST</a></li><li><a href="../../../course/dsa/heap-priority-queue/"><span class="num">15</span>Heap/Priority Queue</a></li><li><a href="../../../course/dsa/graphs-bfs-dfs/"><span class="num">16</span>Graphs BFS/DFS</a></li><li><a href="../../../course/dsa/shortest-path/"><span class="num">17</span>Shortest Path</a></li><li><a href="../../../course/dsa/greedy/"><span class="num">18</span>Greedy</a></li><li><a href="../../../course/dsa/backtracking/"><span class="num">19</span>Backtracking</a></li><li><a href="../../../course/dsa/dynamic-programming/"><span class="num">20</span>Dynamic Programming</a></li><li><a href="../../../course/dsa/tries/"><span class="num">21</span>Tries</a></li><li><a href="../../../course/dsa/bit-manipulation/"><span class="num">22</span>Bit Manipulation</a></li><li><a href="../../../course/dsa/interview-patterns/"><span class="num">23</span>Interview Patterns</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <p class="kicker"><a href="../">DSA in Java</a> · Chapter 13 of 23</p>
+      <h1>Trees</h1>
+      <p class="lede">Preorder, inorder, and level order on one small binary tree.</p>
+      <ul class="meta">
+        <li>18 min read</li>
+        <li><a class="tag" href="../../../search/?tag=tree">tree</a> <a class="tag" href="../../../search/?tag=traversal">traversal</a> <a class="tag" href="../../../search/?tag=bfs">bfs</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#introduction">Introduction</a></li><li><a href="#1-a-binary-tree">1. A binary tree</a><ol><li><a href="#11-root-and-children">1.1 Root and children</a></li><li><a href="#12-null-means-no-child">1.2 Null means no child</a></li></ol></li><li><a href="#2-depth-first-walks">2. Depth-first walks</a><ol><li><a href="#21-preorder">2.1 Preorder</a></li><li><a href="#22-inorder">2.2 Inorder</a></li></ol></li><li><a href="#3-level-order">3. Level order</a><ol><li><a href="#31-a-queue">3.1 A queue</a></li><li><a href="#32-left-then-right">3.2 Left then right</a></li></ol></li><li><a href="#practice-questions">Practice Questions</a></li><li><a href="#assignment">Assignment</a></li><li><a href="#q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="introduction"><a href="#introduction">Introduction</a></h2>
+<p>Abhishek, ab tak aapne numbers ko line mein rakha hoga. Array ek line hai. Queue bhi ek line hai. Tree ka shape alag hai. Ek node upar hota hai. Uske neeche children hote hain. Har child khud ek chhota tree ho sakta hai. Is chapter ka tree jaan boojh kar chhota hai, taaki aap chaaron nodes ko ungli se trace kar sako.</p>
+<p>Shape yeh hai. Root ki value 1 hai. 1 ka left child 2 hai aur right child 3 hai. 2 ka left child 4 hai. 2 ke right mein koi child nahi. 3 ke neeche koi child nahi. 4 ke neeche bhi koi child nahi. Chaar nodes, teen links. Koi cycle nahi. Neeche se upar wapas aane wala edge is drawing mein nahi hai.</p>
+<p>Is chapter mein teen sawal hain. Binary tree mein root aur children ka matlab kya hai, aur null ka matlab khaali seat kyun hai? Depth-first walk mein preorder aur inorder ka print order alag kyun hota hai? Level order ek queue se level ko left se right kaise padhta hai?</p>
+<p>Do poori files hain. <code>TreeWalks</code> preorder aur inorder dono ek-ek line mein print karta hai. <code>LevelOrder</code> wahi tree queue se padhta hai. Dono ko compile karke chalao. Output neeche likha hai. Pehle kagaz pe tree banao, phir program se milao.</p>
+<p>Backend mein folder ka tree, comment ka reply tree, aur office ka reporting tree isi idea ke cousin hain. Interview ka pehla tree sawal bhi yahi hota hai: is node pe kya karna hai, left kab jaana hai, right kab jaana hai. Yahan ki null check baad mein <code>NullPointerException</code> se bachati hai.</p>
+<h2 id="1-a-binary-tree"><a href="#1-a-binary-tree">1. A binary tree</a></h2>
+<h3 id="11-root-and-children"><a href="#11-root-and-children">1.1 Root and children</a></h3>
+<p>Binary tree mein har node ke paas ek value hoti hai, aur zyada se zyada do children: left aur right. Binary yahin se aaya. Teen children is shape mein allowed nahi. Ek child allowed hai. Zero children bhi allowed hain. Jiske zero children hain, use leaf keh sakte ho. Is tree mein 4 leaf hai, aur 3 bhi leaf hai.</p>
+<p>Root 1 hai. Root ka parent nahi hota. Baaki har node ka ek parent hota hai. 2 aur 3 dono ka parent 1 hai. 4 ka parent 2 hai. 4 tak jaane ka raasta seedha hai: 1 se 2, phir 2 se 4. 4 aur 3 ke beech koi seedha link nahi. 3 ke paas se 4 tak jaane ke liye wapas 1 pe aana padta, phir 2 pe. Walk methods parent ki taraf nahi jaati. Woh sirf left aur right follow karti hain. Wapas lautna call ke return se hota hai.</p>
+<p>Socho ek chhoti team. 1 lead hai. 2 aur 3 seedha 1 ko report karte hain. 4 sirf 2 ko report karta hai. 3 ke neeche koi junior nahi. Yeh org chart hi is chapter ka tree hai. Meeting mein aap &quot;poori left team&quot; pooch sakte ho, ya &quot;jo log lead se ek step door hain&quot; pooch sakte ho. Dono sawal alag walks banenge. Pehla sawal depth-first hai. Doosra sawal level order hai.</p>
+<p><code>TreeNode</code> ek chhoti class hai. <code>value</code> number hai. <code>left</code> aur <code>right</code> doosre nodes ka reference hain. Constructor sirf value set karta hai. Left aur right shuru mein null rehte hain, kyunki Java object ke reference field ko null se shuru karti hai jab aap use assign na karo. <code>main</code> baad mein links lagata hai: <code>root.left = new TreeNode(2)</code>, phir <code>root.right = new TreeNode(3)</code>, phir <code>root.left.left = new TreeNode(4)</code>.</p>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>      1
+     / \
+    2   3
+   /
+  4</code></pre></figure>
+<p>Yeh drawing aankh ke liye hai. Program in slashes ko nahi padhta. Program objects ke references padhta hai. File ka naam <code>TreeWalks.java</code> hai, kyunki public class <code>TreeWalks</code> hai. <code>TreeNode</code> public nahi hai. Woh isi file mein helper class hai. Doosri file mein helper ka naam <code>TNode</code> hai, taaki ek hi folder mein dono files ek saath compile ho saken. Shape dono jagah same hai.</p>
+<p>List se farak yahan pakdo. Linked list mein agla node ek hota hai, aksar <code>next</code> ke naam se. Tree mein agla ek nahi hota. Left ek raasta hai, right doosra raasta hai. Dono khali ho sakte hain. Dono bhare ho sakte hain. Is tree mein 1 ke dono bhare hain, 2 ka sirf left bhara hai, 3 aur 4 ke dono khali hain.</p>
+<h3 id="12-null-means-no-child"><a href="#12-null-means-no-child">1.2 Null means no child</a></h3>
+<p>Null ka matlab hai reference kisi node ko point nahi karta. 2 ka right null hai. Iska matlab &quot;right child ki value zero hai&quot; mat lena. Zero ek asli node ho sakta hai, jiski value 0 ho. Null ka matlab hai woh seat khaali hai. Is tree mein zero value hai hi nahi. Khaali seats hain: 2 ka right, 3 ka left, 3 ka right, 4 ka left, 4 ka right.</p>
+<p>Walk likhte waqt pehli line yahi hoti hai. Agar node null hai to return. Aap null ki value nahi padh sakte. Aap null ka left nahi padh sakte. Padhoge to program <code>NullPointerException</code> pe gir jayega. Dono depth-first methods <code>if (n == null) return;</code> se shuru hoti hain. Level order null ko queue mein daalta hi nahi, isliye queue se nikla hua node hamesha asli hota hai.</p>
+<p>Socho building ka kamra. Room 2 ke right side pe koi darwaza nahi. Aap diwaar pe knock karke andar ka naam nahi poochte. Aap seedha wapas mud jaate ho. Null check wahi mudna hai. Print mein woh khaali darwaze dikhte nahi. Output mein sirf 1, 2, 3, aur 4 aate hain.</p>
+<blockquote><p>Yaad rakho: null ka matlab koi child nahi. Zero ek number ho sakta hai. Null ek khaali reference hai. Walk null pe return karti hai, null ko print nahi karti.</p></blockquote>
+<p>Is baat ko abhi chhota mat samajhna. Aage BST, heap, aur graph mein bhi &quot;yahan koi node nahi&quot; ka signal aayega. Kabhi null, kabhi <code>-1</code>, kabhi ek bahut bada number. Signal alag hoga. Matlab same family ka hai: abhi yahan koi asli cheez nahi. Is chapter mein signal null hai.</p>
+<h2 id="2-depth-first-walks"><a href="#2-depth-first-walks">2. Depth-first walks</a></h2>
+<h3 id="21-preorder"><a href="#21-preorder">2.1 Preorder</a></h3>
+<p>Depth-first ka matlab hai ek raaste pe neeche tak jao, ant aane ke baad hi doosra raasta shuru karo. Preorder ka order teen kadam ka hai. Pehle current node ki value likho. Phir left ka poora hissa. Phir right ka poora hissa. Left ka hissa tabhi khatam maana jaata hai jab uske andar ke left aur right bhi khatam ho chuke hon.</p>
+<p><code>pre</code> method yahi karti hai. Null pe return. Warna value ko <code>StringBuilder</code> mein daalti hai. Agar builder mein pehle se text hai to value se pehle ek space. Phir <code>pre(n.left, sb)</code>. Phir <code>pre(n.right, sb)</code>. Method khud ko call karti hai. Yeh recursion hai. Chhote tree pe darne wali baat nahi. Base case null hai. Null pe method aur aage call nahi karti.</p>
+<p>Is tree pe ungli rakh kar chalo.</p>
+<p><code>pre(1)</code> value 1 likhta hai, phir left pe jaata hai. <code>pre(2)</code> value 2 likhta hai, phir left pe jaata hai. <code>pre(4)</code> value 4 likhta hai. 4 ka left null hai, woh call turant laut aati hai. 4 ka right bhi null hai, woh bhi turant laut aati hai. Ab 2 ka right null hai, woh call bhi laut aati hai. Phir <code>pre(3)</code> value 3 likhta hai. 3 ke dono children null hain. Line ban gayi: <code>1 2 4 3</code>.</p>
+<p>Root pehle aaya, kyunki preorder node ko children se pehle likhta hai. 4, 3 se pehle aaya, kyunki 4 left ke raaste mein pada, aur left poora khatam hone se pehle right shuru nahi hota. 2, 4 se pehle aaya, kyunki 2, 4 ka parent hai aur preorder parent ko pehle likhta hai. Call stack yahan plate ki tarah hai. <code>pre(1)</code> ke upar <code>pre(2)</code>, uske upar <code>pre(4)</code>. 4 return hota hai to plate hatt ti hai, aur 2 apna right try karta hai.</p>
+<p>Space ka rule output ko saaf rakhta hai. Pehli value se pehle space nahi, kyunki builder ki length tab zero hoti hai. Do values ke beech ek space. Aakhri value ke baad space nahi, kyunki space value se pehle lagta hai, baad mein nahi. Agar har value ka alag <code>println</code> hota to har number nayi line pe aata. Yahan ek walk ek line hai, isliye builder mein jod kar ek baar print hota hai. <code>StringBuilder</code> <code>java.lang</code> mein hai, isliye is file mein import nahi hai.</p>
+<h3 id="22-inorder"><a href="#22-inorder">2.2 Inorder</a></h3>
+<p>Inorder ka order badla hua hai. Pehle left ka poora hissa. Phir current node. Phir right ka poora hissa. <code>in</code> method pehle <code>in(n.left, sb)</code> call karti hai. Value uske baad append hoti hai. Phir right. Null check wahi pehli line hai. Bina uske left ke ant pe program gir jaayega.</p>
+<p>Wahi tree, doosra order.</p>
+<p><code>in(1)</code> pehle left pe jaata hai. 1 abhi print nahi hota. <code>in(2)</code> bhi pehle left pe jaata hai. <code>in(4)</code> ka left null hai, phir 4 print hota hai, phir right null. Ab control 2 pe laut ta hai aur 2 print hota hai. 2 ka right null hai. Ab control 1 pe laut ta hai aur 1 print hota hai. Phir <code>in(3)</code> 3 print karta hai. Line: <code>4 2 1 3</code>.</p>
+<p>4 is baar sabse pehle hai, kyunki woh leftmost leaf hai aur inorder left ko node se pehle likhta hai. 1 beech mein hai, kyunki uska left hissa pehle khatam hua. 3 ant mein hai, kyunki woh right mein hai. Parent &quot;beech&quot; mein tab aata hai jab left khatam ho chuka ho aur right abhi baaki ho.</p>
+<p>Yeh numbers sorted line nahi hain. <code>4 2 1 3</code> badhta hua order nahi hai. Is tree pe &quot;chhota left mein rahega&quot; wala rule hai hi nahi. 2, jo 1 se bada hai, phir bhi 1 ke left pe latka hai. Inorder yahan sirf walk ka naam hai: left, node, right. Agle chapter mein BST yeh walk sorted isliye banegi kyunki wahan insert ka rule hi aisa hoga. Is file ko sorted print mat samajhna.</p>
+<p>Ek teesra depth-first order bhi hota hai, postorder: pehle left, phir right, phir node. Is file mein woh method nahi hai. Is tree pe woh line <code>4 2 3 1</code> hoti. Node tab likhta hai jab dono children khatam ho chuke hon. Yahan hum preorder aur inorder pe rukte hain, kyunki wahi do methods code mein hain.</p>
+<p>Neeche poori file hai. <code>main</code> tree banata hai, do alag builders banata hai, <code>pre</code> chalaata hai, <code>in</code> chalaata hai, phir do lines print karta hai. Dono walks ek dusre ka builder nahi chhedte.</p>
+<figure class="code"><figcaption><span>TreeWalks.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> TreeNode {
+    <span class="tok-k">int</span> value;
+    TreeNode left, right;
+    TreeNode(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+}
+<span class="tok-k">public</span> <span class="tok-k">class</span> TreeWalks {
+    <span class="tok-k">static</span> <span class="tok-k">void</span> pre(TreeNode n, StringBuilder sb) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span>;
+        <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+        sb.append(n.value);
+        pre(n.left, sb);
+        pre(n.right, sb);
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> in(TreeNode n, StringBuilder sb) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span>;
+        in(n.left, sb);
+        <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+        sb.append(n.value);
+        in(n.right, sb);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// verified sample for this note</span>
+        TreeNode root = <span class="tok-k">new</span> TreeNode(<span class="tok-n">1</span>);
+        root.left = <span class="tok-k">new</span> TreeNode(<span class="tok-n">2</span>);
+        root.right = <span class="tok-k">new</span> TreeNode(<span class="tok-n">3</span>);
+        root.left.left = <span class="tok-k">new</span> TreeNode(<span class="tok-n">4</span>);
+        StringBuilder pre = <span class="tok-k">new</span> StringBuilder();
+        StringBuilder in = <span class="tok-k">new</span> StringBuilder();
+        pre(root, pre);
+        in(root, in);
+        System.out.println(pre);
+        System.out.println(in);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 2 4 3
+4 2 1 3</code></pre></figure>
+<p>Pehli line preorder hai. Doosri line inorder hai. Terminal pe <code>javac TreeWalks.java</code> ke baad <code>java TreeWalks</code> chalao. Class ka naam likho, <code>.java</code> run ke time mat likho. Agar doosri line pehle aa jaye, to <code>main</code> mein call ka order dekhna: pehle <code>pre</code>, phir <code>in</code>.</p>
+<h2 id="3-level-order"><a href="#3-level-order">3. Level order</a></h2>
+<h3 id="31-a-queue"><a href="#31-a-queue">3.1 A queue</a></h3>
+<p>Level order depth-first nahi hai. Yeh level ke hisaab se chalta hai. Level un nodes ki line hai jo root se same steps door hain. Level 0 pe sirf 1 hai. Level 1 pe 2 aur 3 hain. Level 2 pe sirf 4 hai. Sawal yeh hai: pehle paas wale nodes, phir door wale, aur ek level ke andar left se right.</p>
+<p>Queue ek line hai. Jo pehle line mein aaya, woh pehle nikalta hai. <code>ArrayDeque</code> yahan queue ki tarah use ho raha hai. <code>add</code> peeche lagata hai. <code>addLast</code> bhi peeche lagata hai. <code>removeFirst</code> aage se nikalta hai. Stack ulta karta: jo baad mein aaya, woh pehle nikalta. Level order ko stack nahi chahiye, kyunki humein purane level ko naye level se pehle khatam karna hai. Jo node pehle mila, use pehle likhna hai.</p>
+<p><code>LevelOrder</code> shuru mein queue mein sirf root daalta hai. Loop tab tak chalta hai jab tak queue khaali na ho. Har baar aage se ek node nikalta hai, uski value likhta hai, phir uske left ko peeche lagata hai agar left null na ho, phir right ko. Null child queue mein jaata hi nahi. Isliye level order ke loop ke andar <code>n.value</code> safe hai. Node queue mein tabhi aaya tha jab woh asli node tha.</p>
+<p>Import is file mein dikhai dega. <code>ArrayDeque</code> aur <code>Deque</code> <code>java.util</code> mein hain. <code>StringBuilder</code> phir se bina import ke milta hai. <code>Deque</code> type hai, <code>ArrayDeque</code> us type ka ek implementation hai. Aap queue ko <code>add</code> aur <code>removeFirst</code> se chala rahe ho. Andar array grow ho sakta hai. Char nodes ke liye woh detail matter nahi karti.</p>
+<p>Depth-first methods ko alag queue ki zaroorat nahi thi, kyunki recursion ka call stack &quot;abhi is gali mein hoon&quot; yaad rakhta hai. Level order ko wahi yaad queue mein chahiye, kyunki hum ek gali mein ant tak nahi jaate. Hum ek level ko chhod kar agle pe tab jaate hain jab poora current level nikal chuka ho. Queue woh waiting line hai.</p>
+<h3 id="32-left-then-right"><a href="#32-left-then-right">3.2 Left then right</a></h3>
+<p>Left pehle, right baad mein. Yahi wajah hai ki 2, 3 se pehle print hota hai. 4 gehra hai, lekin woh queue mein 3 ke peeche lagta hai. Jab 2 process hota hai, 3 pehle se line mein khada hota hai. 4 uske peeche judta hai. Isliye 3, 4 se pehle print hota hai. Preorder mein ulta tha: 4, 3 se pehle, kyunki wahan poori left gali pehle khatam hoti hai. Dono walks sahi hain. Dono alag sawal poochte hain.</p>
+<p>Shuru mein queue mein 1 hai. Uske baad yeh trace hai.</p>
+<table><thead><tr><th>Step</th><th>Jo nikla</th><th>Jo print hua</th><th>Jo peeche laga</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>1</td><td>2, phir 3</td></tr><tr><td>2</td><td>2</td><td>2</td><td>4</td></tr><tr><td>3</td><td>3</td><td>3</td><td>koi child nahi</td></tr><tr><td>4</td><td>4</td><td>4</td><td>koi child nahi</td></tr></tbody></table>
+<p>Step 3 pe 3 ke dono children null hain, isliye queue mein nayi entry nahi judti. Step 2 pe judi hui 4 tab tak peeche wait karti hai. Ant mein line <code>1 2 3 4</code> hai. Teen level ek hi line mein aa gaye, beech mein level ka alag marker nahi hai. Is chapter ko sirf visit order chahiye. Level ka number alag se print nahi hota.</p>
+<p>Agar left aur right ka order ulat do, matlab pehle right queue mein jaaye, phir left, to line <code>1 3 2 4</code> banegi. 1 ke baad pehle 3 niklega, phir 2, aur 4 tab judega jab 2 niklega. Code aisa nahi karta. Code pehle left check karta hai, phir right. Interview mein yeh order bolna padta hai, kyunki &quot;level order&quot; akela left-to-right ka wada hai jab aap left pehle daalte ho.</p>
+<p><code>sb.length() &gt; 0</code> wahi space rule hai jo preorder mein tha. Pehli value <code>1</code> bina space ke likhi jaati hai. Baaki values se pehle ek space. Output ki ek hi line hai.</p>
+<figure class="code"><figcaption><span>LevelOrder.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">class</span> TNode {
+    <span class="tok-k">int</span> value;
+    TNode left, right;
+    TNode(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+}
+<span class="tok-k">public</span> <span class="tok-k">class</span> LevelOrder {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// verified sample for this note</span>
+        TNode root = <span class="tok-k">new</span> TNode(<span class="tok-n">1</span>);
+        root.left = <span class="tok-k">new</span> TNode(<span class="tok-n">2</span>);
+        root.right = <span class="tok-k">new</span> TNode(<span class="tok-n">3</span>);
+        root.left.left = <span class="tok-k">new</span> TNode(<span class="tok-n">4</span>);
+        Deque&lt;TNode&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        q.add(root);
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        <span class="tok-k">while</span> (!q.isEmpty()) {
+            TNode n = q.removeFirst();
+            <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+            sb.append(n.value);
+            <span class="tok-k">if</span> (n.left != <span class="tok-l">null</span>) q.addLast(n.left);
+            <span class="tok-k">if</span> (n.right != <span class="tok-l">null</span>) q.addLast(n.right);
+        }
+        System.out.println(sb);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 2 3 4</code></pre></figure>
+<p><code>q.add(root)</code> pehli entry hai. <code>ArrayDeque</code> mein <code>add</code> tail pe lagta hai, <code>addLast</code> ki tarah. Loop ke andar children ke liye code <code>addLast</code> likhta hai. Dono is program mein peeche hi rakhte hain. <code>removeFirst</code> hamesha sabse purani entry nikalta hai. Is chhote tree mein queue kabhi do se zyada nodes nahi pakadti: kabhi <code>2</code> aur <code>3</code>, kabhi <code>3</code> aur <code>4</code>. Badi file mein queue ek poore level jitni badi ho sakti hai. Yahan level 1 ki lambai 2 hai.</p>
+<p>Compile <code>javac LevelOrder.java</code> se hoga, run <code>java LevelOrder</code> se. Pehli file ka output do lines tha. Is file ka output ek line hai. Dono ko ek dusre ke upar mat rakh dena. <code>1 2 4 3</code> depth-first preorder hai. <code>1 2 3 4</code> level order hai. Farak sirf 4 aur 3 ki jagah ka hai, aur wahi farak is chapter ka sabak hai.</p>
+<h2 id="practice-questions"><a href="#practice-questions">Practice Questions</a></h2>
+<ol><li>Is tree ka root kaun hai, aur 4 ka parent kaun hai?</li><li>2 ka right child null hai. Null aur value 0 mein farak kya hai?</li><li>Preorder <code>1 2 4 3</code> kyun hai? 4, 3 se pehle kyun aata hai?</li><li>Inorder mein 4 sabse pehle kyun print hota hai?</li><li>Level order mein 3, 4 se pehle kyun aata hai?</li><li><code>if (n == null) return;</code> hata den to <code>pre</code> kis jagah gir sakta hai?</li><li>Queue mein left se pehle right daaloge to level order ki line kya banegi?</li></ol>
+<h2 id="assignment"><a href="#assignment">Assignment</a></h2>
+<p>Kagaz pe ek naya binary tree banao. Root 10 ho. 10 ka left 20 ho aur right 30 ho. 30 ka left 40 ho. 20 ke koi child na ho. 40 ke koi child na ho. Is shape ka preorder, inorder, aur level order khud likho, program se pehle. Phir <code>TreeWalks</code> aur <code>LevelOrder</code> ki values ko is naye shape pe badal ke chalao. Teen outputs ko apni kagaz se milao.</p>
+<p>Preorder mein pehle 10 aana chahiye, phir left ka 20, phir right side: 30 aur uske left ka 40. Matlab line <code>10 20 30 40</code>. Inorder left ko pehle likhta hai, isliye 20 pehle aayega, phir 10, phir 30 se pehle 40, phir 30. Matlab <code>20 10 40 30</code>. Level order <code>10 20 30 40</code> hona chahiye, kyunki 20 aur 30 ek hi level pe hain aur 40 agle level pe unke peeche wait karta hai. Agar koi line alag aaye, to us walk ka order wapas ungli se trace karo. Null child ko print mat hone dena, aur space sirf do numbers ke beech rakhna.</p>
+<h2 id="q-and-a"><a href="#q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="q1"><summary>Binary tree aur ek simple linked list mein farak kya hai?</summary><div class="qa__a prose"><p>Linked list mein har node ke aage ek hi agla node hota hai. Tree mein har node ke paas do seats hain, left aur right. Dono seats khali ho sakti hain. Is chapter mein 1 ke dono seats bhari hain, 2 ki sirf left seat bhari hai. Isliye walk ko har node pe do raaste dekhne padte hain, ek nahi.</p>
+<p>List ko aage badhte jao to ek hi order milta hai. Tree mein order aapke rule se banta hai. Preorder pehle node likhta hai. Inorder left ke baad node likhta hai. Level order queue se paas wale nodes pehle likhta hai. Data same ho sakta hai. Print phir bhi alag hota hai.</p></div></details>
+<details class="qa" id="q2"><summary>Preorder aur inorder ka print order alag kyun hota hai?</summary><div class="qa__a prose"><p>Dono methods same tree pe chalti hain aur same null check rakhti hain. Farak sirf value likhne ki jagah ka hai. <code>pre</code> value pehle likhti hai, phir left, phir right. <code>in</code> pehle left ko poora chalaati hai, phir value likhti hai, phir right. Isliye 1 preorder ki shuruaat hai aur inorder ke beech mein aata hai.</p>
+<p>4 preorder mein 2 ke baad aata hai, kyunki parent pehle likha jaata hai. Inorder mein 4, 2 se pehle aata hai, kyunki left pehle khatam hota hai. 3 dono mein ant ke paas hai, kyunki woh right mein hai aur right sabse baad shuru hota hai. Code ki do methods ko ek saath padho. Sirf output yaad mat karo.</p></div></details>
+<details class="qa" id="q3"><summary>Level order ke liye queue kyun use hoti hai?</summary><div class="qa__a prose"><p>Level order ko pehle woh nodes chahiye jo root ke paas hain, baad mein woh jo door hain. Queue wahi order rakhti hai. Root pehle line mein aata hai, isliye pehle nikalta hai. Uske children peeche lagte hain, isliye agle level mein aate hain. Jo child baad mein laga, woh apne parent ke siblings ke baad nikalta hai. 4 isliye 3 ke baad aata hai.</p>
+<p>Recursion ka stack depth-first ke liye kaafi tha, kyunki wahan hum ek raaste mein neeche jaate hain. Level order ek raaste mein nahi atakta. Woh level ko side se complete karta hai. Stack se yahi kaam karoge to baad wala node pehle nikal aayega, aur level toot jayega. Is file mein <code>removeFirst</code> aur <code>addLast</code> wahi line sambhalte hain.</p></div></details>
+<details class="qa" id="q4"><summary>Null child ko print kyun nahi karte?</summary><div class="qa__a prose"><p>Null koi node nahi hai. Uske paas value nahi hai. <code>pre</code> aur <code>in</code> null pe turant return karti hain, isliye <code>n.value</code> us pe chalta hi nahi. Level order null ko <code>addLast</code> karta hi nahi. Dono tareeke output se khaali seat ko bahar rakhte hain. Is tree ki khaali seats paanch hain, aur output mein unka koi number nahi aata.</p>
+<p>Agar null check hataoge to pehli khaali seat pe <code>n.value</code> program ko gira dega. <code>NullPointerException</code> aayegi. Zero se compare karke bhi yeh bug nahi pakda jaata, kyunki null zero nahi hota. Check reference pe hai: <code>n == null</code>.</p></div></details>
+<details class="qa" id="q5"><summary>Is tree ka inorder sorted kyun nahi hai?</summary><div class="qa__a prose"><p>Inorder ka matlab left, phir node, phir right hai. Woh tab sorted numbers deta hai jab tree ka banne ka rule hi yeh ho ki chhota left mein gaya aur bada right mein gaya. Is chapter ke tree ne woh rule follow nahi kiya. 2, 1 se bada hai, phir bhi 1 ke left pe hai. Walk sirf shape padhti hai. Woh numbers ko sort nahi karti.</p>
+<p>Isliye doosri line <code>4 2 1 3</code> hai. Padhte waqt yeh line theek hai. Use &quot;sorted tree&quot; mat kehna. Agle chapter mein insert us rule ko banayega, aur wahan inorder <code>1 2 5 8</code> jaisi badhti hui line dega. Tool wahi rahega. Wada naya hoga.</p></div></details>
+<details class="qa" id="q6"><summary>Left aur right ka queue order badalne se level order kyun badalta hai?</summary><div class="qa__a prose"><p>Queue wohi order nikalti hai jis order mein aapne daala. Code pehle left daalta hai, phir right. 1 ke children isliye 2 phir 3 bante hain. Agar pehle right daaloge, to 1 ke baad 3 niklega, phir 2. 4 tab queue mein aayega jab 2 niklega, isliye woh 2 ke baad aayega. Line <code>1 3 2 4</code> ho jayegi.</p>
+<p>Level order ka aam wada left-to-right hai. Woh wada code ki do <code>if</code> lines ka order hai. Drawing mein left aur right badal doge to tree hi badal jayega. Sirf <code>addLast</code> ka order badloge to tree same rahega aur print badlega. Dono changes ko alag rakhna.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../queue-deque/"><span>Previous</span><strong>Queue/Deque</strong></a><a class="pager__next" href="../bst/"><span>Next</span><strong>BST</strong></a></nav>
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>
