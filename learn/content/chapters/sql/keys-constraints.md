@@ -188,11 +188,42 @@ id|pid|qty
 `name` is table mein `UNIQUE NOT NULL` hai. Wahi alternate key hai jo pehle section mein thi. `id` primary hai. `code` key nahi hai.
 
 ```java CascadeLeft.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class CascadeLeft {
-    public static void main(String[] args) {
-        // after parent 1 is deleted, only child 12 remains: id 12, pid 2, qty 3
-        System.out.println("12|2|3");
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:CascadeLeft;DB_CLOSE_DELAY=-1", "sa", "");
     }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // ON DELETE CASCADE on H2. After parent 1 is deleted, child 12 remains.
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE parent (id INT PRIMARY KEY)");
+            st.execute("CREATE TABLE child (id INT PRIMARY KEY, pid INT, qty INT, FOREIGN KEY (pid) REFERENCES parent(id) ON DELETE CASCADE)");
+            st.execute("INSERT INTO parent VALUES (1), (2)");
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO child (id, pid, qty) VALUES (?, ?, ?)")) {
+                ps.setInt(1, 11); ps.setInt(2, 1); ps.setInt(3, 1); ps.executeUpdate();
+                ps.setInt(1, 12); ps.setInt(2, 2); ps.setInt(3, 3); ps.executeUpdate();
+            }
+            try (PreparedStatement ps = c.prepareStatement("DELETE FROM parent WHERE id = ?")) {
+                ps.setInt(1, 1);
+                ps.executeUpdate();
+            }
+            try (PreparedStatement ps = c.prepareStatement("SELECT id, pid, qty FROM child ORDER BY id");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) System.out.println(rs.getInt(1) + "|" + rs.getInt(2) + "|" + rs.getInt(3));
+            }
+        }
+    }
+
 }
 ```
 
@@ -261,11 +292,43 @@ id|pid
 ```
 
 ```java SetNullPid.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class SetNullPid {
-    public static void main(String[] args) {
-        // ON DELETE SET NULL clears pid and the child row stays
-        System.out.println("NULL");
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:SetNullPid;DB_CLOSE_DELAY=-1", "sa", "");
     }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // ON DELETE SET NULL on H2 clears pid and the child row stays
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE parent (id INT PRIMARY KEY)");
+            st.execute("CREATE TABLE child (id INT PRIMARY KEY, pid INT, FOREIGN KEY (pid) REFERENCES parent(id) ON DELETE SET NULL)");
+            st.execute("INSERT INTO parent VALUES (1)");
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO child (id, pid) VALUES (?, ?)")) {
+                ps.setInt(1, 7); ps.setInt(2, 1); ps.executeUpdate();
+            }
+            try (PreparedStatement ps = c.prepareStatement("DELETE FROM parent WHERE id = ?")) {
+                ps.setInt(1, 1); ps.executeUpdate();
+            }
+            try (PreparedStatement ps = c.prepareStatement("SELECT pid FROM child WHERE id = ?")) {
+                ps.setInt(1, 7);
+                try (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    System.out.println(cell(rs, 1));
+                }
+            }
+        }
+    }
+
 }
 ```
 

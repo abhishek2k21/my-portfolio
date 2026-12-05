@@ -98,17 +98,43 @@ id
 ```
 
 ```java FilterRows.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class FilterRows {
-    public static void main(String[] args) {
-        // same keep-rule as city = Delhi AND veg = 1
-        int[] id = {1, 2, 3, 4};
-        String[] city = {"Delhi", "Delhi", "Pune", "Pune"};
-        int[] veg = {1, 0, 1, 1};
-        System.out.println("id");
-        for (int i = 0; i < id.length; i++) {
-            if (city[i].equals("Delhi") && veg[i] == 1) System.out.println(id[i]);
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:FilterRows;DB_CLOSE_DELAY=-1", "sa", "");
+    }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // city = Delhi AND veg = 1, read from H2
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE dish (id INT PRIMARY KEY, city VARCHAR(20), veg INT)");
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO dish (id, city, veg) VALUES (?, ?, ?)")) {
+                int[][] veg = {{1, 1}, {2, 0}, {3, 1}, {4, 1}};
+                String[] city = {"Delhi", "Delhi", "Pune", "Pune"};
+                for (int i = 0; i < veg.length; i++) {
+                    ps.setInt(1, veg[i][0]); ps.setString(2, city[i]); ps.setInt(3, veg[i][1]); ps.executeUpdate();
+                }
+            }
+            System.out.println("id");
+            try (PreparedStatement ps = c.prepareStatement("SELECT id FROM dish WHERE city = ? AND veg = ? ORDER BY id")) {
+                ps.setString(1, "Delhi");
+                ps.setInt(2, 1);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) System.out.println(rs.getInt(1));
+                }
+            }
         }
     }
+
 }
 ```
 
@@ -357,13 +383,40 @@ id
 ```
 
 ```java SortLimit.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class SortLimit {
-    public static void main(String[] args) {
-        // ratings 5, 3, unknown, 4. Highest two known ratings are 5 then 4.
-        System.out.println("id");
-        System.out.println(1);
-        System.out.println(4);
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:SortLimit;DB_CLOSE_DELAY=-1", "sa", "");
     }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // highest two known ratings. NULL sorts last in this ORDER BY.
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE rate (id INT PRIMARY KEY, stars INT)");
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO rate (id, stars) VALUES (?, ?)")) {
+                ps.setInt(1, 1); ps.setInt(2, 5); ps.executeUpdate();
+                ps.setInt(1, 2); ps.setInt(2, 3); ps.executeUpdate();
+                ps.setInt(1, 3); ps.setNull(2, java.sql.Types.INTEGER); ps.executeUpdate();
+                ps.setInt(1, 4); ps.setInt(2, 4); ps.executeUpdate();
+            }
+            System.out.println("id");
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT id FROM rate WHERE stars IS NOT NULL ORDER BY stars DESC, id ASC LIMIT 2");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) System.out.println(rs.getInt(1));
+            }
+        }
+    }
+
 }
 ```
 

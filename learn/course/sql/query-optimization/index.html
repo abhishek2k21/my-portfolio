@@ -141,17 +141,54 @@ Rahul</code></pre></figure>
 <h3 id="hi-32-same-rows-from-a-subquery-or-a-join"><a href="#hi-32-same-rows-from-a-subquery-or-a-join">3.2 Same rows from a subquery or a join</a></h3>
 <p>Correlated subquery ek SQL statement hai, lekin andar ka <code>SELECT</code> bahar ki row se juda hai. Engine use har order pe dobara soch sakti hai. Join wahi kaam set ki tarah karta hai. Neeche dono queries same rows deti hain: order <code>10</code> Asha, <code>11</code> Rahul, <code>12</code> Asha. Neha <code>usr</code> mein hai, lekin uska order nahi hai, isliye result mein nahi. Inner join aur yeh subquery dono orders se shuru hote hain.</p>
 <p>App wala N+1 alag hai. Wahan client teen extra statements bhejta hai. Yahan client ek statement bhejta hai, chahe andar correlation ho. Rewrite isliye join hai: ek plan, ek trip, wahi rows. JDBC chapter us Java loop ko alag dikhata hai. Yahan SQL dono shapes ko same output pe milaata hai.</p>
-<figure class="code"><figcaption><span>RoundTrips.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> RoundTrips {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 3 parents: one list query plus one query each is 4. One join is 1.</span>
-        <span class="tok-k">int</span> parents = <span class="tok-n">3</span>;
-        <span class="tok-k">int</span> nplus1 = <span class="tok-n">1</span> + parents;
-        <span class="tok-k">int</span> join = <span class="tok-n">1</span>;
-        System.out.println(<span class="tok-s">&quot;nplus1&quot;</span>);
-        System.out.println(nplus1);
-        System.out.println(<span class="tok-s">&quot;join&quot;</span>);
-        System.out.println(join);
+<figure class="code"><figcaption><span>RoundTrips.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> RoundTrips {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:RoundTrips;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// 3 parents: one list query plus one query each is 4. One join is 1.</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE usr (id INT PRIMARY KEY, name VARCHAR(20))&quot;</span>);
+            st.execute(<span class="tok-s">&quot;CREATE TABLE ord (id INT PRIMARY KEY, uid INT, amt INT)&quot;</span>);
+            st.execute(<span class="tok-s">&quot;INSERT INTO usr VALUES (1,'Asha'),(2,'Rahul'),(3,'Neha')&quot;</span>);
+            st.execute(<span class="tok-s">&quot;INSERT INTO ord VALUES (10,1,50),(11,2,20),(12,1,30)&quot;</span>);
+            <span class="tok-k">int</span> trips = <span class="tok-n">0</span>;
+            <span class="tok-k">try</span> (PreparedStatement list = c.prepareStatement(<span class="tok-s">&quot;SELECT id FROM usr ORDER BY id&quot;</span>);
+                 ResultSet ids = list.executeQuery()) {
+                trips++;
+                <span class="tok-k">try</span> (PreparedStatement one = c.prepareStatement(<span class="tok-s">&quot;SELECT COUNT(*) FROM ord WHERE uid = ?&quot;</span>)) {
+                    <span class="tok-k">while</span> (ids.next()) {
+                        one.setInt(<span class="tok-n">1</span>, ids.getInt(<span class="tok-n">1</span>));
+                        <span class="tok-k">try</span> (ResultSet rs = one.executeQuery()) { rs.next(); }
+                        trips++;
+                    }
+                }
+            }
+            <span class="tok-k">int</span> joins = <span class="tok-n">0</span>;
+            <span class="tok-k">try</span> (PreparedStatement join = c.prepareStatement(
+                    <span class="tok-s">&quot;SELECT u.name, o.id FROM usr u JOIN ord o ON u.id = o.uid&quot;</span>);
+                 ResultSet rs = join.executeQuery()) {
+                <span class="tok-k">while</span> (rs.next()) { <span class="tok-c">/* walk the one result */</span> }
+                joins++;
+            }
+            System.out.println(<span class="tok-s">&quot;nplus1&quot;</span>);
+            System.out.println(trips);
+            System.out.println(<span class="tok-s">&quot;join&quot;</span>);
+            System.out.println(joins);
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>nplus1
@@ -250,18 +287,37 @@ SELECT id, name FROM t ORDER BY id LIMIT 2 OFFSET 2;</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
 3|Neha
 4|Kabir</code></pre></figure>
-<figure class="code"><figcaption><span>KeysetPage.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> KeysetPage {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+<figure class="code"><figcaption><span>KeysetPage.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> KeysetPage {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:KeysetPage;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+    }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
         <span class="tok-c">// keyset page: id greater than 2, limit 2, in id order</span>
-        <span class="tok-k">int</span>[] ids = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>};
-        <span class="tok-k">int</span> shown = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> id : ids) {
-            <span class="tok-k">if</span> (id &gt; <span class="tok-n">2</span> &amp;&amp; shown &lt; <span class="tok-n">2</span>) {
-                System.out.println(id);
-                shown = shown + <span class="tok-n">1</span>;
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE item (id INT PRIMARY KEY)&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO item (id) VALUES (?)&quot;</span>)) {
+                <span class="tok-k">for</span> (<span class="tok-k">int</span> id : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>}) { ps.setInt(<span class="tok-n">1</span>, id); ps.executeUpdate(); }
+            }
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT id FROM item WHERE id &gt; ? ORDER BY id LIMIT 2&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">2</span>);
+                <span class="tok-k">try</span> (ResultSet rs = ps.executeQuery()) {
+                    <span class="tok-k">while</span> (rs.next()) System.out.println(rs.getInt(<span class="tok-n">1</span>));
+                }
             }
         }
     }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
@@ -366,17 +422,54 @@ Rahul</code></pre></figure>
 <h3 id="en-32-same-rows-from-a-subquery-or-a-join"><a href="#en-32-same-rows-from-a-subquery-or-a-join">3.2 Same rows from a subquery or a join</a></h3>
 <p>A correlated subquery is one SQL statement, but the inner <code>SELECT</code> is tied to the outer row. The engine may think about it again for every order. A join does that work as a set. The two queries below return the same rows: order <code>10</code> is Asha, <code>11</code> is Rahul, and <code>12</code> is Asha. Neha is in <code>usr</code>, but she has no order, so she is not in the result. The inner join and this subquery both start from the orders.</p>
 <p>The app N+1 is a different problem. There the client sends three extra statements. Here the client sends one statement, even when the inside is correlated. The rewrite is the join: one plan, one trip, the same rows. The JDBC chapter shows that Java loop on its own. Here the SQL matches both shapes on the same output.</p>
-<figure class="code"><figcaption><span>RoundTrips.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> RoundTrips {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 3 parents: one list query plus one query each is 4. One join is 1.</span>
-        <span class="tok-k">int</span> parents = <span class="tok-n">3</span>;
-        <span class="tok-k">int</span> nplus1 = <span class="tok-n">1</span> + parents;
-        <span class="tok-k">int</span> join = <span class="tok-n">1</span>;
-        System.out.println(<span class="tok-s">&quot;nplus1&quot;</span>);
-        System.out.println(nplus1);
-        System.out.println(<span class="tok-s">&quot;join&quot;</span>);
-        System.out.println(join);
+<figure class="code"><figcaption><span>RoundTrips.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> RoundTrips {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:RoundTrips;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// 3 parents: one list query plus one query each is 4. One join is 1.</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE usr (id INT PRIMARY KEY, name VARCHAR(20))&quot;</span>);
+            st.execute(<span class="tok-s">&quot;CREATE TABLE ord (id INT PRIMARY KEY, uid INT, amt INT)&quot;</span>);
+            st.execute(<span class="tok-s">&quot;INSERT INTO usr VALUES (1,'Asha'),(2,'Rahul'),(3,'Neha')&quot;</span>);
+            st.execute(<span class="tok-s">&quot;INSERT INTO ord VALUES (10,1,50),(11,2,20),(12,1,30)&quot;</span>);
+            <span class="tok-k">int</span> trips = <span class="tok-n">0</span>;
+            <span class="tok-k">try</span> (PreparedStatement list = c.prepareStatement(<span class="tok-s">&quot;SELECT id FROM usr ORDER BY id&quot;</span>);
+                 ResultSet ids = list.executeQuery()) {
+                trips++;
+                <span class="tok-k">try</span> (PreparedStatement one = c.prepareStatement(<span class="tok-s">&quot;SELECT COUNT(*) FROM ord WHERE uid = ?&quot;</span>)) {
+                    <span class="tok-k">while</span> (ids.next()) {
+                        one.setInt(<span class="tok-n">1</span>, ids.getInt(<span class="tok-n">1</span>));
+                        <span class="tok-k">try</span> (ResultSet rs = one.executeQuery()) { rs.next(); }
+                        trips++;
+                    }
+                }
+            }
+            <span class="tok-k">int</span> joins = <span class="tok-n">0</span>;
+            <span class="tok-k">try</span> (PreparedStatement join = c.prepareStatement(
+                    <span class="tok-s">&quot;SELECT u.name, o.id FROM usr u JOIN ord o ON u.id = o.uid&quot;</span>);
+                 ResultSet rs = join.executeQuery()) {
+                <span class="tok-k">while</span> (rs.next()) { <span class="tok-c">/* walk the one result */</span> }
+                joins++;
+            }
+            System.out.println(<span class="tok-s">&quot;nplus1&quot;</span>);
+            System.out.println(trips);
+            System.out.println(<span class="tok-s">&quot;join&quot;</span>);
+            System.out.println(joins);
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>nplus1
@@ -475,18 +568,37 @@ SELECT id, name FROM t ORDER BY id LIMIT 2 OFFSET 2;</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
 3|Neha
 4|Kabir</code></pre></figure>
-<figure class="code"><figcaption><span>KeysetPage.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> KeysetPage {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+<figure class="code"><figcaption><span>KeysetPage.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> KeysetPage {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:KeysetPage;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+    }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
         <span class="tok-c">// keyset page: id greater than 2, limit 2, in id order</span>
-        <span class="tok-k">int</span>[] ids = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>};
-        <span class="tok-k">int</span> shown = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> id : ids) {
-            <span class="tok-k">if</span> (id &gt; <span class="tok-n">2</span> &amp;&amp; shown &lt; <span class="tok-n">2</span>) {
-                System.out.println(id);
-                shown = shown + <span class="tok-n">1</span>;
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE item (id INT PRIMARY KEY)&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO item (id) VALUES (?)&quot;</span>)) {
+                <span class="tok-k">for</span> (<span class="tok-k">int</span> id : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>}) { ps.setInt(<span class="tok-n">1</span>, id); ps.executeUpdate(); }
+            }
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT id FROM item WHERE id &gt; ? ORDER BY id LIMIT 2&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">2</span>);
+                <span class="tok-k">try</span> (ResultSet rs = ps.executeQuery()) {
+                    <span class="tok-k">while</span> (rs.next()) System.out.println(rs.getInt(<span class="tok-n">1</span>));
+                }
             }
         }
     }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3

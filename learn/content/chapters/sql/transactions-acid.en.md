@@ -379,6 +379,7 @@ The Java below does not take a live lock. It prints the words `lock` and `wait`,
 ```java LockWait.java run
 public class LockWait {
     public static void main(String[] args) {
+        // concept-model
         // commented model, not a live lock: A locks row 1 and waits for row 2, B locks row 2 and waits for row 1
         System.out.println("lock");
         System.out.println("wait");

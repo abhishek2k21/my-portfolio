@@ -85,18 +85,43 @@ grand
 The third list is only a header. There is no name under it. That is not an error. It is the empty result of the NULL trap. The repair is to remove NULL from both sides: `city IS NOT NULL AND city NOT IN (SELECT city FROM usr WHERE city IS NOT NULL)`. Do not trust `NOT IN` without that filter.
 
 ```java InList.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class InList {
-    public static void main(String[] args) {
-        // ids in orders: 1 and 2. Names sort as Asha then Rahul. Grand total ignores NULL.
-        String[] name = {"Asha", "Rahul", "Neha"};
-        int[] inOrder = {1, 1, 0};
-        System.out.println("name");
-        for (int i = 0; i < name.length; i++) {
-            if (inOrder[i] == 1) System.out.println(name[i]);
-        }
-        System.out.println("grand");
-        System.out.println(100 + 40);
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:InList;DB_CLOSE_DELAY=-1", "sa", "");
     }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // names in the order list, then a sum that ignores NULL
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE usr (id INT PRIMARY KEY, name VARCHAR(20))");
+            st.execute("CREATE TABLE ord (id INT PRIMARY KEY, uid INT, amt INT)");
+            st.execute("INSERT INTO usr VALUES (1,'Asha'),(2,'Rahul'),(3,'Neha')");
+            st.execute("INSERT INTO ord VALUES (10,1,100),(11,2,40),(12,1,NULL)");
+            System.out.println("name");
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT name FROM usr WHERE id IN (SELECT uid FROM ord) ORDER BY name");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) System.out.println(rs.getString(1));
+            }
+            try (PreparedStatement ps = c.prepareStatement("SELECT COALESCE(SUM(amt), 0) FROM ord");
+                 ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                System.out.println("grand");
+                System.out.println(rs.getInt(1));
+            }
+        }
+    }
+
 }
 ```
 
@@ -389,17 +414,47 @@ Rahul|180
 ```
 
 ```java CityWindow.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class CityWindow {
-    public static void main(String[] args) {
-        // Delhi 100+80 = 180. Pune SUM skips NULL so the total is 80. Boss depths are 0, 1, 2.
-        System.out.println("city_total");
-        System.out.println(100 + 80);
-        System.out.println(80);
-        System.out.println("depth");
-        System.out.println(0);
-        System.out.println(1);
-        System.out.println(2);
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:CityWindow;DB_CLOSE_DELAY=-1", "sa", "");
     }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // Delhi 180, Pune 80 because SUM skips NULL. Boss depths are 0, 1, 2.
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE pay (city VARCHAR(20), amt INT)");
+            st.execute("INSERT INTO pay VALUES ('Delhi',100),('Delhi',80),('Pune',80),('Pune',NULL)");
+            st.execute("CREATE TABLE emp (id INT PRIMARY KEY, boss INT)");
+            st.execute("INSERT INTO emp VALUES (1,NULL),(2,1),(3,2)");
+            System.out.println("city_total");
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT COALESCE(SUM(amt),0) FROM pay GROUP BY city ORDER BY city");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) System.out.println(rs.getInt(1));
+            }
+            System.out.println("depth");
+            try (PreparedStatement ps = c.prepareStatement(
+                    "WITH RECURSIVE tree (id, depth) AS ("
+                    + " SELECT id, 0 FROM emp WHERE boss IS NULL"
+                    + " UNION ALL"
+                    + " SELECT e.id, t.depth + 1 FROM emp e JOIN tree t ON e.boss = t.id"
+                    + ") SELECT depth FROM tree ORDER BY id");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) System.out.println(rs.getInt(1));
+            }
+        }
+    }
+
 }
 ```
 

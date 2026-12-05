@@ -107,8 +107,9 @@
 <table><thead><tr><th>Situation</th><th>Phone writes</th></tr></thead><tbody><tr><td>One order embeds the phone</td><td>1</td></tr><tr><td>Reference, phone on the user</td><td>1</td></tr><tr><td>Two orders each embed the phone</td><td>2</td></tr></tbody></table>
 <p>Edge case: reference aise user ki taraf point kar sakta hai jo hai hi nahi. Order phir bhi maujood hai. Phone ki read khali aati hai. App ko decide karna hota hai kya dikhana hai. Embed mein yeh hole nahi hota, kyunki copy order ke andar hai, lekin phir stale copy aapki zimmedari hai.</p>
 <p>Edge case: bahut gehra embed bade documents banata hai aur har level par copy purani ho sakti hai. Order user ke andar, user city ke andar, city region ke andar. MongoDB ka published BSON document limit 16 MB hai. Usse bada document reject hota hai. Bada document bhejne mein bhi dheema hota hai. Woh items embed karo jo parent ke saath hamesha padhe jaate hain. Shared user ko reference rakho.</p>
-<figure class="code"><figcaption><span>EmbedOrRef.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> EmbedOrRef {
+<figure class="code"><figcaption><span>EmbedOrRef.java</span><span class="code__lang">Java</span><span class="code__concept">Concept model</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> EmbedOrRef {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// concept-model</span>
         <span class="tok-c">// one embedded order stores the phone inside, so one order update fixes that order only; if two orders embedded the same phone, two writes are needed; a reference fixes the user once.</span>
         <span class="tok-k">int</span> embedPhoneWrites = <span class="tok-n">1</span>;
         <span class="tok-k">int</span> referencePhoneWrites = <span class="tok-n">1</span>;
@@ -162,8 +163,9 @@ find city Delhi -&gt; _id 1, user Asha, items Dosa 80 and Chai 20, amount 100
 updateOne $set status to paid on _id 1
 $group sum of amount by city -&gt; Delhi 100, Pune 40</code></pre></figure>
 <p><code>OrderModel</code> wahi kahani arrays aur loops se chalata hai. Pehle har order ke item amounts ka sum amount banata hai: 80+20 = 100, aur 40 = 40. Phir <code>_id</code> 1 par status <code>paid</code> likhta hai, jaise <code>updateOne</code> aur <code>$set</code>. Phir sirf Delhi wala order print karta hai. Ant mein city buckets jodta hai. Yeh live server nahi hai. Koi socket nahi khulta.</p>
-<figure class="code"><figcaption><span>OrderModel.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OrderModel {
+<figure class="code"><figcaption><span>OrderModel.java</span><span class="code__lang">Java</span><span class="code__concept">Concept model</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OrderModel {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// concept-model</span>
         <span class="tok-c">// This models the document story, not a live Mongo server.</span>
         <span class="tok-k">int</span>[] id = {<span class="tok-n">1</span>, <span class="tok-n">2</span>};
         String[] user = {<span class="tok-s">&quot;Asha&quot;</span>, <span class="tok-s">&quot;Neel&quot;</span>};
@@ -290,8 +292,9 @@ stale-copies|2</code></pre></figure>
 <table><thead><tr><th>Situation</th><th>Phone writes</th></tr></thead><tbody><tr><td>One order embeds the phone</td><td>1</td></tr><tr><td>Reference, phone on the user</td><td>1</td></tr><tr><td>Two orders each embed the phone</td><td>2</td></tr></tbody></table>
 <p>Edge case: a reference can point at a user that is not there. The order still exists. The phone read finds nothing. The app has to decide what to show. Embed does not have that hole, because the copy is inside the order, but then you own the stale-copy problem.</p>
 <p>Edge case: embedding too deep makes large documents, and a copy can go stale at every level. An order inside a user, a user inside a city, a city inside a region. MongoDB's published BSON document limit is 16 MB. A document past that limit is rejected. A large document is also slow to send. Embed the items you always read with the parent. Reference the user that many orders share.</p>
-<figure class="code"><figcaption><span>EmbedOrRef.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> EmbedOrRef {
+<figure class="code"><figcaption><span>EmbedOrRef.java</span><span class="code__lang">Java</span><span class="code__concept">Concept model</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> EmbedOrRef {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// concept-model</span>
         <span class="tok-c">// one embedded order stores the phone inside, so one order update fixes that order only; if two orders embedded the same phone, two writes are needed; a reference fixes the user once.</span>
         <span class="tok-k">int</span> embedPhoneWrites = <span class="tok-n">1</span>;
         <span class="tok-k">int</span> referencePhoneWrites = <span class="tok-n">1</span>;
@@ -345,8 +348,9 @@ find city Delhi -&gt; _id 1, user Asha, items Dosa 80 and Chai 20, amount 100
 updateOne $set status to paid on _id 1
 $group sum of amount by city -&gt; Delhi 100, Pune 40</code></pre></figure>
 <p><code>OrderModel</code> runs that story with arrays and loops. It first sums the item amounts on each order: 80+20 = 100, and 40 = 40. It then writes status <code>paid</code> on <code>_id</code> 1, the way <code>updateOne</code> and <code>$set</code> do. It then prints only the Delhi order. At the end it adds the city buckets. This is not a live server. No socket is opened.</p>
-<figure class="code"><figcaption><span>OrderModel.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OrderModel {
+<figure class="code"><figcaption><span>OrderModel.java</span><span class="code__lang">Java</span><span class="code__concept">Concept model</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OrderModel {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// concept-model</span>
         <span class="tok-c">// This models the document story, not a live Mongo server.</span>
         <span class="tok-k">int</span>[] id = {<span class="tok-n">1</span>, <span class="tok-n">2</span>};
         String[] user = {<span class="tok-s">&quot;Asha&quot;</span>, <span class="tok-s">&quot;Neel&quot;</span>};

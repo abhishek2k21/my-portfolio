@@ -63,22 +63,48 @@ Inner is not "every user", and it is not "every order". It is the intersection o
 
 A NULL key does not match. Inside `ON`, `NULL = 1` is unknown, and a join keeps only a true match. The unmatched order in this sample has uid 4, a real number that is absent from `usr`. If uid were NULL, it would also match no user. `NULL = NULL` is not true, so two unknown keys do not meet in an inner join either.
 
-The Java program below shows the same keep rule with arrays: when an order's user id is from 1 through 3, the name is printed. uid 4 drops. Asha is printed twice. It is not a database engine. The comment says so.
+The Java program below runs that inner join on H2. uid 4 drops. Asha is printed twice, because she has two orders.
 
 ```java InnerKeep.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class InnerKeep {
-    public static void main(String[] args) {
-        // arrays only, not a database engine. Print a name once per matching order.
-        String[] user = {"Asha", "Rahul", "Neha"};
-        int[] orderUser = {1, 1, 4};
-        System.out.println("kept");
-        for (int o = 0; o < orderUser.length; o++) {
-            int id = orderUser[o];
-            if (id >= 1 && id <= user.length) {
-                System.out.println(user[id - 1]);
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:InnerKeep;DB_CLOSE_DELAY=-1", "sa", "");
+    }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // inner join on H2. Print a name once per matching order.
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE usr (id INT PRIMARY KEY, name VARCHAR(20))");
+            st.execute("CREATE TABLE ord (id INT PRIMARY KEY, uid INT)");
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO usr (id, name) VALUES (?, ?)")) {
+                ps.setInt(1, 1); ps.setString(2, "Asha"); ps.executeUpdate();
+                ps.setInt(1, 2); ps.setString(2, "Rahul"); ps.executeUpdate();
+                ps.setInt(1, 3); ps.setString(2, "Neha"); ps.executeUpdate();
+            }
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO ord (id, uid) VALUES (?, ?)")) {
+                ps.setInt(1, 10); ps.setInt(2, 1); ps.executeUpdate();
+                ps.setInt(1, 11); ps.setInt(2, 1); ps.executeUpdate();
+                ps.setInt(1, 12); ps.setInt(2, 4); ps.executeUpdate();
+            }
+            System.out.println("kept");
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT u.name FROM ord o JOIN usr u ON u.id = o.uid ORDER BY o.id");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) System.out.println(rs.getString(1));
             }
         }
     }
+
 }
 ```
 
@@ -160,30 +186,48 @@ name|id
 Asha|10
 ```
 
-The Java program prints the NULL pads from the left side. The name order is Asha, Neha, Rahul. It is not a database engine. It is arrays.
+The Java program runs the left join on H2 and prints the NULL pads. The name order is Asha, Neha, Rahul.
 
 ```java LeftNull.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class LeftNull {
-    public static void main(String[] args) {
-        // arrays only, not a database engine. A user with no order prints NULL.
-        String[] user = {"Asha", "Neha", "Rahul"};
-        int[] userId = {1, 3, 2};
-        int[] orderId = {10, 11, 12};
-        int[] orderUser = {1, 1, 4};
-        System.out.println("name|id");
-        for (int u = 0; u < user.length; u++) {
-            boolean any = false;
-            for (int o = 0; o < orderUser.length; o++) {
-                if (orderUser[o] == userId[u]) {
-                    System.out.println(user[u] + "|" + orderId[o]);
-                    any = true;
-                }
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:LeftNull;DB_CLOSE_DELAY=-1", "sa", "");
+    }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // left join on H2. A user with no order prints NULL.
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE usr (id INT PRIMARY KEY, name VARCHAR(20), pos INT)");
+            st.execute("CREATE TABLE ord (id INT PRIMARY KEY, uid INT)");
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO usr (id, name, pos) VALUES (?, ?, ?)")) {
+                ps.setInt(1, 1); ps.setString(2, "Asha"); ps.setInt(3, 1); ps.executeUpdate();
+                ps.setInt(1, 3); ps.setString(2, "Neha"); ps.setInt(3, 2); ps.executeUpdate();
+                ps.setInt(1, 2); ps.setString(2, "Rahul"); ps.setInt(3, 3); ps.executeUpdate();
             }
-            if (!any) {
-                System.out.println(user[u] + "|NULL");
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO ord (id, uid) VALUES (?, ?)")) {
+                ps.setInt(1, 10); ps.setInt(2, 1); ps.executeUpdate();
+                ps.setInt(1, 11); ps.setInt(2, 1); ps.executeUpdate();
+                ps.setInt(1, 12); ps.setInt(2, 4); ps.executeUpdate();
+            }
+            System.out.println("name|id");
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT u.name, o.id FROM usr u LEFT JOIN ord o ON u.id = o.uid ORDER BY u.pos, o.id");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) System.out.println(rs.getString(1) + "|" + cell(rs, 2));
             }
         }
     }
+
 }
 ```
 

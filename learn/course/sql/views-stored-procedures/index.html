@@ -112,14 +112,37 @@ Pune|400</code></pre></figure>
 <p>Aggregate view tab kaam aati hai jab screen ko har baar wahi jod chahiye aur aap <code>GROUP BY</code> ko ek naam dena chahte ho. Consumer <code>SELECT city, total FROM city_pay</code> likhta hai. Use <code>emp</code> ka schema yaad nahi rakhna padta. Jo hisaab view mein hai, wahi hisaab har caller ko milta hai. Agar koi salary badlegi, agla read naya jod dikhayega, kyunki view rows ki copy nahi hai.</p>
 <h3 id="hi-22-a-sum-is-not-a-row-you-can-edit"><a href="#hi-22-a-sum-is-not-a-row-you-can-edit">2.2 A sum is not a row you can edit</a></h3>
 <p><code>1600</code> ek insaan ki salary nahi hai. Yeh do rows ka jod hai. Is row ko <code>UPDATE</code> karke ek salary nahi badal sakte, kyunki engine ko pata nahi kaun sa hissa badle. Simple view bhi is lesson ke SQLite mein likhi nahi jaati. Agle section wahi rok, prose mein, exact message ke saath hai. Java neeche sirf wahi totals print karti hai jo view ne dikhaye. Woh database ko chhedti nahi. Yeh model hai, taaki jod aankhon ke saamne rahe.</p>
-<figure class="code"><figcaption><span>CityPay.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CityPay {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// model of city_pay: Delhi is 900 plus 700, Pune is 400</span>
-        System.out.println(<span class="tok-s">&quot;Delhi&quot;</span>);
-        System.out.println(<span class="tok-n">900</span> + <span class="tok-n">700</span>);
-        System.out.println(<span class="tok-s">&quot;Pune&quot;</span>);
-        System.out.println(<span class="tok-n">400</span>);
+<figure class="code"><figcaption><span>CityPay.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> CityPay {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:CityPay;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// view city_pay: Delhi is 900 plus 700, Pune is 400</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE pay (city VARCHAR(20), amt INT)&quot;</span>);
+            st.execute(<span class="tok-s">&quot;INSERT INTO pay VALUES ('Delhi',900),('Delhi',700),('Pune',400)&quot;</span>);
+            st.execute(<span class="tok-s">&quot;CREATE VIEW city_pay AS SELECT city, SUM(amt) AS total FROM pay GROUP BY city&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT city, total FROM city_pay ORDER BY city&quot;</span>);
+                 ResultSet rs = ps.executeQuery()) {
+                <span class="tok-k">while</span> (rs.next()) {
+                    System.out.println(rs.getString(<span class="tok-n">1</span>));
+                    System.out.println(rs.getInt(<span class="tok-n">2</span>));
+                }
+            }
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Delhi
@@ -261,14 +284,37 @@ Pune|400</code></pre></figure>
 <p>An aggregate view helps when the screen wants the same sum every time and you want to give that <code>GROUP BY</code> a name. The consumer writes <code>SELECT city, total FROM city_pay</code>. They do not have to remember the <code>emp</code> schema. Every caller gets the calculation that lives in the view. If a salary changes, the next read shows the new sum, because the view is not a copy of the rows.</p>
 <h3 id="en-22-a-sum-is-not-a-row-you-can-edit"><a href="#en-22-a-sum-is-not-a-row-you-can-edit">2.2 A sum is not a row you can edit</a></h3>
 <p><code>1600</code> is not one person's salary. It is the sum of two rows. You cannot <code>UPDATE</code> that row into a new salary, because the engine would not know which part should change. A simple view is not writable in this lesson's SQLite either. The next section keeps that refusal in prose, with the exact message. The Java below only prints the totals the view already showed. It does not touch a database. It is a model, so the sums stay in front of you.</p>
-<figure class="code"><figcaption><span>CityPay.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CityPay {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// model of city_pay: Delhi is 900 plus 700, Pune is 400</span>
-        System.out.println(<span class="tok-s">&quot;Delhi&quot;</span>);
-        System.out.println(<span class="tok-n">900</span> + <span class="tok-n">700</span>);
-        System.out.println(<span class="tok-s">&quot;Pune&quot;</span>);
-        System.out.println(<span class="tok-n">400</span>);
+<figure class="code"><figcaption><span>CityPay.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> CityPay {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:CityPay;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// view city_pay: Delhi is 900 plus 700, Pune is 400</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE pay (city VARCHAR(20), amt INT)&quot;</span>);
+            st.execute(<span class="tok-s">&quot;INSERT INTO pay VALUES ('Delhi',900),('Delhi',700),('Pune',400)&quot;</span>);
+            st.execute(<span class="tok-s">&quot;CREATE VIEW city_pay AS SELECT city, SUM(amt) AS total FROM pay GROUP BY city&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT city, total FROM city_pay ORDER BY city&quot;</span>);
+                 ResultSet rs = ps.executeQuery()) {
+                <span class="tok-k">while</span> (rs.next()) {
+                    System.out.println(rs.getString(<span class="tok-n">1</span>));
+                    System.out.println(rs.getInt(<span class="tok-n">2</span>));
+                }
+            }
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Delhi

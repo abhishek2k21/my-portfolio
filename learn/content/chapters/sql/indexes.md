@@ -128,16 +128,48 @@ SCAN t
 Pehla plan `SEARCH t USING INDEX idx_city_score (city=?)` hai. City akeli kaafi hai. Doosra plan `city=? AND score=?` hai. Dono columns left se lage hain, isliye dono search mein aate hain. Teesra plan `SCAN t` hai. Score akela left column nahi hai. Chautha plan naam ke index pe search hai, kyunki `LIKE 'A%'` case-sensitive mode mein ek range ban jaata hai: `name>? AND name<?`. Paanchva `LIKE '%ha'` scan hai, kyunki shuruaat pata nahi. Chhatha `UPPER(name)` scan hai, kyunki index mein naam jaisa pada hai, function ka result nahi. Agle section in teen naam wale plans ko kholta hai.
 
 ```java IndexPlans.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class IndexPlans {
-    public static void main(String[] args) {
-        // literals match the six SQLite plans above, in the same order
-        System.out.println("search");
-        System.out.println("search");
-        System.out.println("scan");
-        System.out.println("search");
-        System.out.println("scan");
-        System.out.println("scan");
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:IndexPlans;DB_CLOSE_DELAY=-1", "sa", "");
     }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    static String kind(Connection c, String sql) throws Exception {
+        try (PreparedStatement ps = c.prepareStatement("EXPLAIN " + sql);
+             ResultSet rs = ps.executeQuery()) {
+            StringBuilder plan = new StringBuilder();
+            while (rs.next()) plan.append(rs.getString(1)).append('\n');
+            return plan.indexOf("tableScan") >= 0 ? "scan" : "search";
+        }
+    }
+    public static void main(String[] args) throws Exception {
+        // H2 EXPLAIN: an index comment is search, tableScan is scan
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE t (id INT PRIMARY KEY, city VARCHAR(20), score INT, name VARCHAR(20))");
+            st.execute("CREATE INDEX idx_city_score ON t(city, score)");
+            st.execute("CREATE INDEX idx_name ON t(name)");
+            st.execute("INSERT INTO t VALUES (1,'Delhi',90,'Asha'),(2,'Pune',10,'Neha')");
+            String[] queries = {
+                "SELECT * FROM t WHERE city = 'Delhi'",
+                "SELECT * FROM t WHERE city = 'Delhi' AND score = 90",
+                "SELECT * FROM t WHERE score = 90",
+                "SELECT * FROM t WHERE name LIKE 'A%'",
+                "SELECT * FROM t WHERE name LIKE '%ha'",
+                "SELECT * FROM t WHERE UPPER(name) = 'ASHA'"
+            };
+            for (String sql : queries) System.out.println(kind(c, sql));
+        }
+    }
+
 }
 ```
 
@@ -210,12 +242,45 @@ SCAN t
 Ek row pe bhi `SCAN t` likha hai. Chhoti table ko bahana mat banao ki "index to hona hi chahiye tha". Default like prefix ko bhi scan pe rakh sakta hai. Case-sensitive pragma ke baad wahi prefix search ban sakta hai. Dono plans is chapter mein hain. Dono sach hain. Setting alag hai.
 
 ```java LikePlans.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class LikePlans {
-    public static void main(String[] args) {
-        // literals match the SQLite plans above: case-sensitive LIKE 'A%' searches, default LIKE 'A%' scans
-        System.out.println("search");
-        System.out.println("scan");
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:LikePlans;DB_CLOSE_DELAY=-1", "sa", "");
     }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    static String kind(String plan) {
+        int hint = plan.indexOf("/*");
+        int end = plan.indexOf("*/");
+        String index = hint >= 0 && end > hint ? plan.substring(hint, end) : "";
+        if (plan.contains("tableScan") || !index.contains("=")) return "scan";
+        return "search";
+    }
+    public static void main(String[] args) throws Exception {
+        // LIKE 'A%' can use a range. ILIKE does not give the index a range.
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE t (name VARCHAR(20))");
+            st.execute("CREATE INDEX idx_name ON t(name)");
+            st.execute("INSERT INTO t VALUES ('Asha'),('asha')");
+            for (String sql : new String[]{"SELECT * FROM t WHERE name LIKE 'A%'", "SELECT * FROM t WHERE name ILIKE 'A%'"}) {
+                try (PreparedStatement ps = c.prepareStatement("EXPLAIN " + sql);
+                     ResultSet rs = ps.executeQuery()) {
+                    StringBuilder plan = new StringBuilder();
+                    while (rs.next()) plan.append(rs.getString(1));
+                    System.out.println(kind(plan.toString()));
+                }
+            }
+        }
+    }
+
 }
 ```
 

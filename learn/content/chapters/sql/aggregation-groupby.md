@@ -111,19 +111,48 @@ int_div|avg_raw|real_div
 66|66.6666666667|66.6666666667
 ```
 
-Neeche ka Java program wahi teen numbers print karta hai: 4 rows, 3 known amounts, total 200. Yeh database engine nahi hai. Yeh `println` hai, taaki ginnti aankhon ke saamne rahe.
+Neeche ka Java program H2 se wahi teen numbers padhta hai: 4 rows, 3 known amounts, total 200. `COUNT(amount)` NULL ko chhodta hai.
 
 ```java PayTotals.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class PayTotals {
-    public static void main(String[] args) {
-        // four payment rows, one NULL amount: COUNT(amount) is 3 and SUM is 200
-        System.out.println("rows");
-        System.out.println(4);
-        System.out.println("with_amount");
-        System.out.println(3);
-        System.out.println("total");
-        System.out.println(200);
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:PayTotals;DB_CLOSE_DELAY=-1", "sa", "");
     }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // four payment rows, one NULL amount
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE pay (id INT PRIMARY KEY, amount INT)");
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO pay (id, amount) VALUES (?, ?)")) {
+                ps.setInt(1, 1); ps.setInt(2, 100); ps.executeUpdate();
+                ps.setInt(1, 2); ps.setInt(2, 40); ps.executeUpdate();
+                ps.setInt(1, 3); ps.setInt(2, 60); ps.executeUpdate();
+                ps.setInt(1, 4); ps.setNull(2, java.sql.Types.INTEGER); ps.executeUpdate();
+            }
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT COUNT(*), COUNT(amount), COALESCE(SUM(amount), 0) FROM pay");
+                 ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                System.out.println("rows");
+                System.out.println(rs.getInt(1));
+                System.out.println("with_amount");
+                System.out.println(rs.getInt(2));
+                System.out.println("total");
+                System.out.println(rs.getInt(3));
+            }
+        }
+    }
+
 }
 ```
 
@@ -274,22 +303,51 @@ Pune|2|100
 
 Pehla result set section 2 ke buckets hai. Doosra result set `WHERE` ke baad hai: Delhi 1, Pune 1. Teesra result set `HAVING` ke baad hai: dono cities, kyunki dono ka total 100 hai.
 
-Java program wahi `WHERE` kahani print karta hai. Delhi ki paid ginnti 1 hai, kyunki 100 rehta hai aur NULL hatt jaata hai. Yeh database engine nahi hai.
+Java program wahi `WHERE` H2 pe chalata hai. Delhi ki paid ginnti 1 hai, kyunki 100 rehta hai aur NULL hatt jaata hai.
 
 ```java DelhiPaid.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class DelhiPaid {
-    public static void main(String[] args) {
-        // WHERE amount >= 50 drops unknown, so the Delhi paid count is 1
-        String[] city = {"Delhi", "Delhi", "Pune", "Pune"};
-        Integer[] amount = {100, null, 40, 60};
-        int paid = 0;
-        for (int i = 0; i < city.length; i++) {
-            if (!"Delhi".equals(city[i])) continue;
-            if (amount[i] != null && amount[i] >= 50) paid++;
-        }
-        System.out.println("delhi_paid");
-        System.out.println(paid);
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:DelhiPaid;DB_CLOSE_DELAY=-1", "sa", "");
     }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // WHERE amount >= 50 drops unknown, so the Delhi paid count is 1
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE pay (id INT PRIMARY KEY, city VARCHAR(20), amount INT)");
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO pay (id, city, amount) VALUES (?, ?, ?)")) {
+                Object[][] rows = {{1, "Delhi", 100}, {2, "Delhi", null}, {3, "Pune", 40}, {4, "Pune", 60}};
+                for (Object[] row : rows) {
+                    ps.setInt(1, (int) row[0]);
+                    ps.setString(2, (String) row[1]);
+                    if (row[2] == null) ps.setNull(3, java.sql.Types.INTEGER);
+                    else ps.setInt(3, (int) row[2]);
+                    ps.executeUpdate();
+                }
+            }
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT COUNT(*) FROM pay WHERE city = ? AND amount >= ?")) {
+                ps.setString(1, "Delhi");
+                ps.setInt(2, 50);
+                try (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    System.out.println("delhi_paid");
+                    System.out.println(rs.getInt(1));
+                }
+            }
+        }
+    }
+
 }
 ```
 

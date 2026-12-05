@@ -116,14 +116,46 @@ INSERT INTO dish (id, name, price) VALUES (4, 'Poha', 30) RETURNING id, name;</c
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
 4|Poha</code></pre></figure>
 <p>Kai rows ek statement mein bhi ja sakti hain: <code>VALUES (1, 'Dosa', 80), (2, 'Idli', 40)</code>. Ek statement ek round trip hai. JDBC chapter batch dikhayega, jo kai statements ko ek saath bhejta hai. Yahan SQL hi kaafi hai.</p>
-<figure class="code"><figcaption><span>MenuInsert.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MenuInsert {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// Java picture of the three inserted rows, including the NULL city</span>
-        System.out.println(<span class="tok-s">&quot;id|name|price|city&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;1|Dosa|80|Delhi&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;2|Idli|40|NULL&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;3|Chai|20|Pune&quot;</span>);
+<figure class="code"><figcaption><span>MenuInsert.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> MenuInsert {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:MenuInsert;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// real insert on H2, including a NULL city</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE dish (id INT PRIMARY KEY, name VARCHAR(40), price INT, city VARCHAR(40))&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO dish (id, name, price, city) VALUES (?, ?, ?, ?)&quot;</span>)) {
+                Object[][] rows = {{<span class="tok-n">1</span>, <span class="tok-s">&quot;Dosa&quot;</span>, <span class="tok-n">80</span>, <span class="tok-s">&quot;Delhi&quot;</span>}, {<span class="tok-n">2</span>, <span class="tok-s">&quot;Idli&quot;</span>, <span class="tok-n">40</span>, <span class="tok-l">null</span>}, {<span class="tok-n">3</span>, <span class="tok-s">&quot;Chai&quot;</span>, <span class="tok-n">20</span>, <span class="tok-s">&quot;Pune&quot;</span>}};
+                <span class="tok-k">for</span> (Object[] row : rows) {
+                    ps.setInt(<span class="tok-n">1</span>, (<span class="tok-k">int</span>) row[<span class="tok-n">0</span>]);
+                    ps.setString(<span class="tok-n">2</span>, (String) row[<span class="tok-n">1</span>]);
+                    ps.setInt(<span class="tok-n">3</span>, (<span class="tok-k">int</span>) row[<span class="tok-n">2</span>]);
+                    <span class="tok-k">if</span> (row[<span class="tok-n">3</span>] == <span class="tok-l">null</span>) ps.setNull(<span class="tok-n">4</span>, java.sql.Types.VARCHAR);
+                    <span class="tok-k">else</span> ps.setString(<span class="tok-n">4</span>, (String) row[<span class="tok-n">3</span>]);
+                    ps.executeUpdate();
+                }
+            }
+            System.out.println(<span class="tok-s">&quot;id|name|price|city&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT id, name, price, city FROM dish ORDER BY id&quot;</span>);
+                 ResultSet rs = ps.executeQuery()) {
+                <span class="tok-k">while</span> (rs.next()) {
+                    System.out.println(rs.getInt(<span class="tok-n">1</span>) + <span class="tok-s">&quot;|&quot;</span> + rs.getString(<span class="tok-n">2</span>) + <span class="tok-s">&quot;|&quot;</span> + rs.getInt(<span class="tok-n">3</span>) + <span class="tok-s">&quot;|&quot;</span> + cell(rs, <span class="tok-n">4</span>));
+                }
+            }
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|price|city
@@ -221,15 +253,48 @@ DROP TABLE dish;
 SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'dish';</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name</code></pre></figure>
-<figure class="code"><figcaption><span>DeleteOne.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> DeleteOne {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// after DELETE WHERE id = 3, Dosa and Idli remain</span>
-        System.out.println(<span class="tok-s">&quot;id|name&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;1|Dosa&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;2|Idli&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;left&quot;</span>);
-        System.out.println(<span class="tok-n">2</span>);
+<figure class="code"><figcaption><span>DeleteOne.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> DeleteOne {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:DeleteOne;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// delete id 3 on H2, then read who remains</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE dish (id INT PRIMARY KEY, name VARCHAR(40))&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO dish (id, name) VALUES (?, ?)&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;Dosa&quot;</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">2</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;Idli&quot;</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">3</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;Chai&quot;</span>); ps.executeUpdate();
+            }
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;DELETE FROM dish WHERE id = ?&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">3</span>);
+                ps.executeUpdate();
+            }
+            System.out.println(<span class="tok-s">&quot;id|name&quot;</span>);
+            <span class="tok-k">int</span> left = <span class="tok-n">0</span>;
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT id, name FROM dish ORDER BY id&quot;</span>);
+                 ResultSet rs = ps.executeQuery()) {
+                <span class="tok-k">while</span> (rs.next()) {
+                    System.out.println(rs.getInt(<span class="tok-n">1</span>) + <span class="tok-s">&quot;|&quot;</span> + rs.getString(<span class="tok-n">2</span>));
+                    left++;
+                }
+            }
+            System.out.println(<span class="tok-s">&quot;left&quot;</span>);
+            System.out.println(left);
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
@@ -333,14 +398,46 @@ INSERT INTO dish (id, name, price) VALUES (4, 'Poha', 30) RETURNING id, name;</c
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
 4|Poha</code></pre></figure>
 <p>Several rows can also go in one statement: <code>VALUES (1, 'Dosa', 80), (2, 'Idli', 40)</code>. One statement is one round trip. The JDBC chapter will show a batch, which sends several statements together. SQL alone is enough here.</p>
-<figure class="code"><figcaption><span>MenuInsert.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MenuInsert {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// Java picture of the three inserted rows, including the NULL city</span>
-        System.out.println(<span class="tok-s">&quot;id|name|price|city&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;1|Dosa|80|Delhi&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;2|Idli|40|NULL&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;3|Chai|20|Pune&quot;</span>);
+<figure class="code"><figcaption><span>MenuInsert.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> MenuInsert {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:MenuInsert;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// real insert on H2, including a NULL city</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE dish (id INT PRIMARY KEY, name VARCHAR(40), price INT, city VARCHAR(40))&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO dish (id, name, price, city) VALUES (?, ?, ?, ?)&quot;</span>)) {
+                Object[][] rows = {{<span class="tok-n">1</span>, <span class="tok-s">&quot;Dosa&quot;</span>, <span class="tok-n">80</span>, <span class="tok-s">&quot;Delhi&quot;</span>}, {<span class="tok-n">2</span>, <span class="tok-s">&quot;Idli&quot;</span>, <span class="tok-n">40</span>, <span class="tok-l">null</span>}, {<span class="tok-n">3</span>, <span class="tok-s">&quot;Chai&quot;</span>, <span class="tok-n">20</span>, <span class="tok-s">&quot;Pune&quot;</span>}};
+                <span class="tok-k">for</span> (Object[] row : rows) {
+                    ps.setInt(<span class="tok-n">1</span>, (<span class="tok-k">int</span>) row[<span class="tok-n">0</span>]);
+                    ps.setString(<span class="tok-n">2</span>, (String) row[<span class="tok-n">1</span>]);
+                    ps.setInt(<span class="tok-n">3</span>, (<span class="tok-k">int</span>) row[<span class="tok-n">2</span>]);
+                    <span class="tok-k">if</span> (row[<span class="tok-n">3</span>] == <span class="tok-l">null</span>) ps.setNull(<span class="tok-n">4</span>, java.sql.Types.VARCHAR);
+                    <span class="tok-k">else</span> ps.setString(<span class="tok-n">4</span>, (String) row[<span class="tok-n">3</span>]);
+                    ps.executeUpdate();
+                }
+            }
+            System.out.println(<span class="tok-s">&quot;id|name|price|city&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT id, name, price, city FROM dish ORDER BY id&quot;</span>);
+                 ResultSet rs = ps.executeQuery()) {
+                <span class="tok-k">while</span> (rs.next()) {
+                    System.out.println(rs.getInt(<span class="tok-n">1</span>) + <span class="tok-s">&quot;|&quot;</span> + rs.getString(<span class="tok-n">2</span>) + <span class="tok-s">&quot;|&quot;</span> + rs.getInt(<span class="tok-n">3</span>) + <span class="tok-s">&quot;|&quot;</span> + cell(rs, <span class="tok-n">4</span>));
+                }
+            }
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|price|city
@@ -438,15 +535,48 @@ DROP TABLE dish;
 SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'dish';</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name</code></pre></figure>
-<figure class="code"><figcaption><span>DeleteOne.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> DeleteOne {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// after DELETE WHERE id = 3, Dosa and Idli remain</span>
-        System.out.println(<span class="tok-s">&quot;id|name&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;1|Dosa&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;2|Idli&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;left&quot;</span>);
-        System.out.println(<span class="tok-n">2</span>);
+<figure class="code"><figcaption><span>DeleteOne.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> DeleteOne {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:DeleteOne;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// delete id 3 on H2, then read who remains</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE dish (id INT PRIMARY KEY, name VARCHAR(40))&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO dish (id, name) VALUES (?, ?)&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;Dosa&quot;</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">2</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;Idli&quot;</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">3</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;Chai&quot;</span>); ps.executeUpdate();
+            }
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;DELETE FROM dish WHERE id = ?&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">3</span>);
+                ps.executeUpdate();
+            }
+            System.out.println(<span class="tok-s">&quot;id|name&quot;</span>);
+            <span class="tok-k">int</span> left = <span class="tok-n">0</span>;
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT id, name FROM dish ORDER BY id&quot;</span>);
+                 ResultSet rs = ps.executeQuery()) {
+                <span class="tok-k">while</span> (rs.next()) {
+                    System.out.println(rs.getInt(<span class="tok-n">1</span>) + <span class="tok-s">&quot;|&quot;</span> + rs.getString(<span class="tok-n">2</span>));
+                    left++;
+                }
+            }
+            System.out.println(<span class="tok-s">&quot;left&quot;</span>);
+            System.out.println(left);
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name

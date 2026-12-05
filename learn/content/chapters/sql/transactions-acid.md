@@ -378,6 +378,7 @@ Neeche wala Java live lock nahi lagata. Woh shabd `lock` aur `wait` print karta 
 ```java LockWait.java run
 public class LockWait {
     public static void main(String[] args) {
+        // concept-model
         // commented model, not a live lock: A locks row 1 and waits for row 2, B locks row 2 and waits for row 1
         System.out.println("lock");
         System.out.println("wait");

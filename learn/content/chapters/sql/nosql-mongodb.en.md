@@ -124,6 +124,7 @@ Edge case: embedding too deep makes large documents, and a copy can go stale at 
 ```java EmbedOrRef.java run
 public class EmbedOrRef {
     public static void main(String[] args) {
+        // concept-model
         // one embedded order stores the phone inside, so one order update fixes that order only; if two orders embedded the same phone, two writes are needed; a reference fixes the user once.
         int embedPhoneWrites = 1;
         int referencePhoneWrites = 1;
@@ -268,6 +269,7 @@ $group sum of amount by city -> Delhi 100, Pune 40
 ```java OrderModel.java run
 public class OrderModel {
     public static void main(String[] args) {
+        // concept-model
         // This models the document story, not a live Mongo server.
         int[] id = {1, 2};
         String[] user = {"Asha", "Neel"};

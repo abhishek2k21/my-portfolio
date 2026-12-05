@@ -544,9 +544,11 @@ function renderCode(block) {
     ? highlightJava(block.text)
     : esc(block.text);
   const klass = block.lang === "output" || block.lang === "text" ? "code code--out" : "code";
+  const concept = (block.lang === "java" || block.lang === "junit") && /\/\/\s*concept-model\b/.test(block.text);
+  const conceptLabel = concept ? `<span class="code__concept">Concept model</span>` : "";
   const title = filename
-    ? `<span>${esc(filename)}</span><span class="code__lang">${esc(label)}</span>`
-    : `<span>${esc(label)}</span>`;
+    ? `<span>${esc(filename)}</span><span class="code__lang">${esc(label)}</span>${conceptLabel}`
+    : `<span>${esc(label)}</span>${conceptLabel}`;
   return `<figure class="${klass}"><figcaption>${title}<button type="button" data-copy>Copy</button></figcaption><pre><code>${highlighted}</code></pre></figure>`;
 }
 
@@ -1818,8 +1820,11 @@ async function main() {
 
   const ready = sections.reduce((sum, section) => sum + section.chapters.filter((chapter) => chapter.written).length, 0);
   const total = sections.reduce((sum, section) => sum + section.chapters.length, 0);
+  const concept = (code) => /\/\/\s*concept-model\b/.test(code);
+  const conceptJobs = jobs.filter((job) => concept(job.code));
+  const verifiedJobs = jobs.filter((job) => job.run && !concept(job.code));
   const ran = jobs.filter((job) => job.run).length;
-  console.log(`Built learn site: ${posts.length} post(s), ${ready}/${total} chapters, ${jobs.length} Java files (${ran} ran), ${sqlJobs.length} SQL scripts.`);
+  console.log(`Built learn site: ${posts.length} post(s), ${ready}/${total} chapters, ${jobs.length} Java files (${ran} ran), ${verifiedJobs.length} verified, ${conceptJobs.length} concept-model, ${sqlJobs.length} SQL scripts.`);
 }
 
 main().catch((error) => {
