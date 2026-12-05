@@ -213,6 +213,30 @@ false
 
 `bits` wali loop aur yeh test alag kaam hain. Loop `1` ki ginti karti hai. Test poochta hai kya ginti exactly ek hai, aur number positive hai. `8` pe ginti ek hai. `6` pe ginti do hai. `13` pe ginti teen hai. Teen wale number ko power of two mat kaho. Uske teen bits on hain.
 
+## Complexity
+
+`5` binary `101` hai, `3` binary `011`. AND `001` yaani `1`. OR `111` yaani `7`. XOR `110` yaani `6`. `1 << 3` hai `8`. Yeh chaar operations ek word pe hain. Java `int` 32 bit hai. Time `O(1)`, space `O(1)`. Shift itna bada ho ki bits khatam ho jaayein to result `0` ho sakta hai. Negative numbers two's complement mein hain. `>>` sign rakhta hai, `>>>` zero se bharta hai. Is chapter ke samples non-negative hain.
+
+Set bits ginna: har baar last bit `n & 1`, phir `n >>>= 1` ya `n = n >>> 1`. 32 bits tak, time `O(1)` kyunki width fixed hai. `n & (n - 1)` ek set bit hatata hai, isliye set bits jitni iterations, phir bhi `O(1)` for an int. Power of two: ek hi bit on. `n > 0 && (n & (n - 1)) == 0`. Zero false hai. Negative false hai. `1` true hai, `2` true, `3` false.
+
+| Kaam | Time | Space | Kyun |
+| --- | --- | --- | --- |
+| AND, OR, XOR, shift | `O(1)` | `O(1)` | Ek machine word. `5 & 3 = 1`, `5 | 3 = 7`, `5 ^ 3 = 6`, `1 << 3 = 8`. |
+| Count set bits | `O(1)` | `O(1)` | Width 32 fixed hai. `n & (n - 1)` ek bit hatata hai. |
+| Power of two | `O(1)` | `O(1)` | Ek bit on, aur `n > 0`. Zero aur negative false. |
+| Shift off the end | `O(1)` | `O(1)` | Bits gir jaayein to `0`. Java shift distance mask karta hai, `int` pe 5 bits. |
+
+## Interview practice
+
+Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
+
+1. [Single Number](https://leetcode.com/problems/single-number/). XOR sab ka `O(n)` time `O(1)` space. Do copies cancel. Khali nahi hota is problem mein.
+2. [Number of 1 Bits](https://leetcode.com/problems/number-of-1-bits/). `O(1)` on a word. Unsigned treat karo, warna negative shift ajeeb lagta hai.
+3. [Power of Two](https://leetcode.com/problems/power-of-two/). `O(1)`. `1` true, `0` false, negative false.
+4. [Counting Bits](https://leetcode.com/problems/counting-bits/). `0` se `n` tak `O(n)`. `dp[i] = dp[i >> 1] + (i & 1)`.
+5. [Reverse Bits](https://leetcode.com/problems/reverse-bits/). 32 steps `O(1)`. Order ulta. Leading zeros matter.
+6. [Missing Number](https://leetcode.com/problems/missing-number/). XOR ya sum `O(n)` time `O(1)` space. Range `0` se `n` hai, ek number gayab.
+7. [Sum of Two Integers](https://leetcode.com/problems/sum-of-two-integers/). XOR sum bina carry, AND shift carry. Loop bits `O(1)`.
 ## Practice Questions
 
 1. `5` ki bits `101` aur `3` ki bits `011` hain. `&`, `|`, aur `^` ka decimal jawab kya hai?

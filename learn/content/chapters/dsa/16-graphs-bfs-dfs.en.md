@@ -247,6 +247,30 @@ The DFS line was `0 1 3 2`. The BFS line is `0 1 2 3`. The graph is the same. Th
 
 The next chapter will write distance on this same BFS. For now there is only the visit order. How many edges away a node is does not appear as a number in this output. From the order you can guess: `1` and `2` arrived before `3`, so they are nearer. The exact hop is the `dist` array in the next chapter.
 
+## Complexity
+
+Four nodes `0, 1, 2, 3` and edges `0-1`, `0-2`, `1-3`, `2-3`. An adjacency list stores each edge once (twice for an undirected edge, one copy in each direction). Space is `O(V + E)`. `V` is nodes, `E` is edges. A matrix is `O(V^2)`, cheap on four nodes and expensive on a thousand. This chapter chooses the list.
+
+DFS and BFS visit each node once through `seen`, and each edge once. Time is `O(V + E)`. Space is the `seen` array `O(V)`, plus a DFS stack of `O(V)` at the worst, or a BFS queue of `O(V)` at the worst. Sorting neighbours makes the order stable. The extra bill of the sort is a `log` of the degree. Without `seen`, DFS on a cycle never stops. From one source a disconnected graph does not reach every node. A loop over every component is required, and the total is still `O(V + E)`.
+
+| Operation | Time | Space | Why |
+| --- | --- | --- | --- |
+| Adjacency list | `O(1) per edge add` | `O(V + E)` | A matrix is `O(V^2)` space. The list is cheaper on a sparse graph. |
+| DFS | `O(V + E)` | `O(V)` | `seen` stops a cycle. The stack height can be a whole chain. |
+| BFS | `O(V + E)` | `O(V)` | The queue. The first visit is the nearest hop, on an unweighted graph. |
+| Sort neighbours | `O(E log d)` | `O(1) extra` | Only to keep the order fixed. Correctness of the search does not depend on it. |
+
+## Interview practice
+
+The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
+
+1. [Number of Islands](https://leetcode.com/problems/number-of-islands/). Grid DFS or BFS is `O(rows * cols)`. Do not count water and `seen` cells again.
+2. [Number of Provinces](https://leetcode.com/problems/number-of-provinces/). Each component is `O(V + E)`. A matrix input still has to be read in `O(V^2)`.
+3. [Clone Graph](https://leetcode.com/problems/clone-graph/). BFS or DFS is `O(V + E)`. A map goes from the old node to the new node. A cycle needs `seen`.
+4. [Course Schedule](https://leetcode.com/problems/course-schedule/). Cycle detection is `O(V + E)`. Kahn's algorithm with indegree has the same bill.
+5. [Pacific Atlantic Water Flow](https://leetcode.com/problems/pacific-atlantic-water-flow/). Two BFS walks are `O(rows * cols)`. Not uphill. Follow the heights.
+6. [Rotting Oranges](https://leetcode.com/problems/rotting-oranges/). Multi-source BFS is `O(rows * cols)`. If a fresh orange remains, return `-1`.
+7. [Word Ladder](https://leetcode.com/problems/word-ladder/). BFS is `O(n * L^2)` where `L` is the word length. Do not put a visited word back on the queue.
 ## Practice Questions
 
 1. What is the neighbour list of node `0`, and what is the neighbour list of node `3`?

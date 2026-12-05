@@ -191,6 +191,32 @@ Nested loops bhi sahi jawaab de dete hain, chahe array sorted ho ya na ho. Bahar
 
 > Yaad rakho: pair sum ke two pointers tab sahi chalte hain jab array sorted ho. Left tab badhta hai jab sum chhota ho, right tab ghatta hai jab sum bada ho. Palindrome pe dono ends ke characters milte hain, aur ek mismatch poori string ko false kar deta hai.
 
+## Complexity
+
+`1, 2, 4, 7` pe pair sum ke pointers sirf andar aate hain. Har index left se ya right se ek baar chhoot sakta hai. Loop body `n` se zyada baar nahi chalti. Time `O(n)`, extra space `O(1)`, do integers. Nested pairs `O(n^2)` hote. Target `6` teesre step pe milta hai. Target `10` pointers ke milne pe false hai.
+
+Khali array pe `j` `-1` hai, `i < j` false, `O(1)` mein false. Ek element pair nahi hai. Duplicates sorted hon to `2, 2` target `4` tabhi true hai jab do alag slots hon. `i < j` same slot ko pair nahi banne deta.
+
+Palindrome `level` aadhe comparisons karta hai, time `O(n)`, space `O(1)` agar characters ko jagah pe padho. Ulti copy `O(n)` space hai, zaroori nahi. Unsorted pair pe yeh rule galat hai. Tab map average `O(n)` time aur `O(n)` space, ya nested `O(n^2)` time `O(1)` space.
+
+| Kaam | Time | Space | Kyun |
+| --- | --- | --- | --- |
+| Sorted pair sum | `O(n)` | `O(1)` | Dono ends andar. Har index ek direction mein ek baar. |
+| Palindrome | `O(n)` | `O(1)` | Aadhe pairs. Ulti string banani space ko `O(n)` kar deti hai. |
+| Unsorted fallback, map | `O(n)` | `O(n)` | Average hash. Worst chain `O(n)` lookup ho sakti hai. |
+| Unsorted fallback, loops | `O(n^2)` | `O(1)` | Har jodi. Chhoti list pe theek, lambi list pe dheema. |
+
+## Interview practice
+
+Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
+
+1. [Two Sum II](https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/). Sorted hai isliye ends chalenge. 1-index wapas dena. Ek element aur khali input pair nahi dete.
+2. [Valid Palindrome](https://leetcode.com/problems/valid-palindrome/). Letters aur digits ke alawa skip. Khali string true hai. Case fold karo.
+3. [Container With Most Water](https://leetcode.com/problems/container-with-most-water/). Chhoti height wala pointer hatao. Time `O(n)`. Har jodi `O(n^2)` hai.
+4. [3Sum](https://leetcode.com/problems/3sum/). Sort `O(n log n)`, phir har index pe pair scan. Duplicates skip karo warna same triple baar baar aayegi.
+5. [Remove Duplicates from Sorted Array](https://leetcode.com/problems/remove-duplicates-from-sorted-array/). Ek slow pointer `O(n)` time `O(1)` space. Unsorted pe pehle sort alag bill hai.
+6. [Trapping Rain Water](https://leetcode.com/problems/trapping-rain-water/). Do pointers ya do prefix max `O(n)`. Har jodi `O(n^2)` hai.
+7. [Sort Colors](https://leetcode.com/problems/sort-colors/). Teen pointers, ek walk `O(n)` `O(1)`. Sirf teen values.
 ## Practice Questions
 
 1. Array `1, 2, 4, 7` aur target `6` pe kaun si values milti hain, aur pointers wahan tak kaise pahunchte hain?

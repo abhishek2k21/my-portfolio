@@ -2,7 +2,7 @@
 title: Dynamic Programming
 slug: dynamic-programming
 section: dsa
-description: Climbing stairs with two previous answers, and a tiny 0/1 knapsack.
+description: Stairs memo and tabulation, a tiny 0/1 knapsack, and Kadane.
 tags: [dp, knapsack, stairs]
 ---
 
@@ -242,6 +242,203 @@ public class KnapsackDemo {
 
 If the capacity were `4`, the best would be `4`, only the second item. Both do not fit. You can see that from the table without changing the code. If the capacity changes, the length of `dp` changes, and the right-to-left rule stays the same.
 
+## 4. Memoization and tabulation
+
+:::company
+name: Netflix
+hi: Ek system jaise Netflix ek chhota jawab pehli baar nikal kar rakh sakta hai, taaki wahi sawal agli branch mein dobara na chale. Yeh Netflix ka private cache nahi hai.
+en: A system like Netflix could compute a small answer once and keep it, so the same question does not run again on the next branch. This is not a private Netflix cache.
+:::
+
+:::steps
+title: Save the small answer
+subtitle: Like Netflix storing a small answer and reading it back
+nodes: Ask n | Memo | Table | Read
+captions: top-down | saved | bottom-up | same 5
+pill: ok | two styles
+step: 1. Ask | ways(4) asks for the smaller 3 and 2
+step: 2. Memo | A number written once is not computed again
+step: 3. Table | A loop fills the array from 1 up to n
+step: 4. Read | Both styles give 5 for ways(4)
+:::
+
+The stairs code above is already bottom-up, with two variables. The new part of this section is two names. Memoization is top-down: recursion calls the smaller problem, and writes the answer into an array. Tabulation is bottom-up: a loop fills a table from the small index to the large index. Both answers should match. The difference is the order, and the difference is the stack.
+
+### 4.1 Top-down on the stairs
+
+`ways(4)` needs `ways(3)` and `ways(2)`. `ways(3)` needs `ways(2)` and `ways(1)`. Without memory, `ways(2)` runs separately in two branches. On a small `n` that stays hidden. A large `n` asks the same small question again and again. A memo array stops that repeat.
+
+`memo[n] != 0` means this slot is already filled. Stair answers start at `1`, and zero is not a valid answer, so zero can mean "still empty". `ways(1)` and `ways(2)` return `1` and `2` directly. They do not need the memo. On `ways(4)` the method first calls `ways(3)`. `ways(3)` writes `ways(2) + ways(1)`, which is `2 + 1 = 3`, and `memo[3] = 3`. Then `ways(4)` adds `ways(2)`. `memo[4] = 3 + 2 = 5`. If another branch asks for `ways(3)`, the array returns `3`. A second recursion does not run.
+
+The time is `O(n)`, because each index is computed once. Without the memo this same recursion makes about `O(2^n)` calls, in the Fibonacci shape. The space is in two places: the `memo` array is `O(n)`, and the recursion stack is `O(n)` deep, because the first branch walks from `n` down to `1` before any return. Top-down asks for a stack. On `n = 4` the stack is short. On a large `n`, keep stack overflow in mind.
+
+### 4.2 Bottom-up, and the knapsack memo
+
+Bottom-up reverses the order. First write `dp[1] = 1` and `dp[2] = 2`. Then the loop from `i = 3` to `n` sets `dp[i] = dp[i - 1] + dp[i - 2]`. When `i` arrives, both smaller answers are already in the table. There is no recursion. `ways(4)` is `5` again. `ways(5)` is one more step: `5 + 3 = 8`. The program prints three lines, `5`, `5`, and `8`. The first is top-down, the second is bottom-up `4`, and the third is bottom-up `5`.
+
+The table's space is `O(n)`. The two variables from the earlier section fold this table into `O(1)` space, because only the two previous numbers are required. Memoization does not get those two variables for free, because recursion keeps the middle calls on the stack. When you only need the final answer and a loop can walk the order, tabulation uses less stack.
+
+The knapsack memo has two dimensions. `memo[i][c]` means: from item `i` onward, the best value at capacity `c`. `-1` means an empty slot, because the value `0` can be a real answer. Do not treat zero as "empty". That is why the array is filled with `-1` first.
+
+`go(0, 5)` looks at two roads. Skip item `0`: `go(1, 5)`. Take item `0`, because weight `2` fits in capacity `5`: value `3` plus `go(1, 3)`. Item `1` has weight `3` and value `4`. `go(1, 5)` can take it, `4 + go(2, 2)`. `i == 2` is the base and returns `0`, so that road is `4`. `go(1, 3)` can also take item `1`, which is `4` again. Together with item `0` that is `3 + 4 = 7`. The skip road's `4` is smaller. The best is `7`, the same `dp[5]` the earlier section computed bottom-up.
+
+The calls overlap. `memo` stores each of them once. There are `n` items and a capacity `W`. The distinct states are `n * (W + 1)`. The time is `O(nW)`. The space is `O(nW)` for the memo, plus a recursion stack of `O(n)`. The earlier bottom-up folds onto one array of `O(W)`, and the right-to-left loop stops an item from being taken twice. Both styles give the same `7`. In an interview, say: top-down is recursion plus a memo, bottom-up is a loop plus a table. The answer is the same. The bill is different.
+
+```java StairsMemo.java run
+public class StairsMemo {
+    static int topDown(int n, int[] memo) {
+        // 0 means this step is not filled yet; stair answers start at 1
+        if (n <= 2) return n;
+        if (memo[n] != 0) return memo[n];
+        memo[n] = topDown(n - 1, memo) + topDown(n - 2, memo);
+        return memo[n];
+    }
+    static int bottomUp(int n) {
+        if (n <= 2) return n;
+        int[] dp = new int[n + 1];
+        dp[1] = 1;
+        dp[2] = 2;
+        for (int i = 3; i <= n; i++) dp[i] = dp[i - 1] + dp[i - 2];
+        return dp[n];
+    }
+    public static void main(String[] args) {
+        int n = 4;
+        System.out.println(topDown(n, new int[n + 1]));
+        System.out.println(bottomUp(n));
+        System.out.println(bottomUp(5));
+    }
+}
+```
+
+**Expected output**
+
+```output
+5
+5
+8
+```
+
+```java KnapsackMemo.java run
+import java.util.Arrays;
+public class KnapsackMemo {
+    static int go(int i, int c, int[] w, int[] v, int[][] memo) {
+        if (i == w.length || c == 0) return 0;
+        if (memo[i][c] != -1) return memo[i][c];
+        int skip = go(i + 1, c, w, v, memo);
+        int take = 0;
+        if (w[i] <= c) take = v[i] + go(i + 1, c - w[i], w, v, memo);
+        memo[i][c] = Math.max(skip, take);
+        return memo[i][c];
+    }
+    public static void main(String[] args) {
+        // -1 marks an empty slot because 0 is a real value
+        int[] w = {2, 3};
+        int[] v = {3, 4};
+        int cap = 5;
+        int[][] memo = new int[w.length][cap + 1];
+        for (int[] row : memo) Arrays.fill(row, -1);
+        System.out.println(go(0, cap, w, v, memo));
+    }
+}
+```
+
+**Expected output**
+
+```output
+7
+```
+
+One edge case: a capacity of `0` returns `0` at once. Even if items remain, the bag is empty. A second edge: when the weight is larger than the capacity, only the skip runs. The `take` branch stays closed. A third edge: do not fill the memo with `0` when `0` is a valid answer. On a knapsack that mistake turns an old call into a new call.
+
+## 5. Kadane, the third classic
+
+:::company
+name: Uber
+hi: Ek system jaise Uber roz ke profit ki line se sabse bada lagatar hissa nikal sakta hai. Yeh ek chhota DP hai jo sirf do numbers rakhta hai. Yeh Uber ka private profit nahi hai.
+en: A system like Uber could keep the best consecutive stretch of daily profit. That is a small DP that stores only two numbers. This is not a private Uber profit.
+:::
+
+:::steps
+title: One choice at each day
+subtitle: Like Uber choosing the old sum or a fresh start each day
+nodes: Day -2 | Restart 1 | Window 6 | Best 6
+captions: start | drop the past | 4 to 1 | stays
+pill: ok | O(n)
+step: 1. Start | The first day -2 is both the best and the current sum
+step: 2. Restart | 1 alone is better than joining it to -2
+step: 3. Window | The sum of 4, -1, 2 and 1 is 6
+step: 4. Best | After -5 the best still stays at 6
+:::
+
+### 5.1 The choice at each index
+
+Kadane is the DP whose state is small. At index `i` there are two choices. Add this element to the old stretch, or start a new stretch here. The old stretch is useful only when its sum is larger together with this element. On the sample `-2, 1, -3, 4, -1, 2, 1, -5, 4` the best window is `4, -1, 2, 1`, and the sum is `6`.
+
+The same idea can be written top-down: let `best(i)` mean the best sum of a stretch that ends at index `i`. A formula `best(i) = a[i] + max(0, best(i - 1))` refuses to fall below zero, but that is wrong on an all-negative array, because at least one element is required. The code in this file keeps `Math.max(a[i], cur + a[i])`. The all-negative `-3, -1, -2` answers `-1`, not zero.
+
+### 5.2 Why the space is O(1)
+
+There is no need to keep a full table `dp[i]`, because the next index only needs the previous `cur`. Two variables, `cur` and `best`, are enough. The time is `O(n)`, one walk. The space is `O(1)`. It is the same fold as the two stair variables. The difference is that Kadane keeps a max, and the stairs keep a sum.
+
+On an empty array, `a[0]` crashes. On one element the loop does not run, and that element is the best.
+
+```java KadaneDemo.java run
+public class KadaneDemo {
+    static int maxSum(int[] a) {
+        // cur is the stretch ending here; best never moves backward
+        int best = a[0];
+        int cur = a[0];
+        for (int i = 1; i < a.length; i++) {
+            cur = Math.max(a[i], cur + a[i]);
+            best = Math.max(best, cur);
+        }
+        return best;
+    }
+    public static void main(String[] args) {
+        System.out.println(maxSum(new int[]{-2, 1, -3, 4, -1, 2, 1, -5, 4}));
+        System.out.println(maxSum(new int[]{-3, -1, -2}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+6
+-1
+```
+
+> Keep this: memoization reminds the recursion. Tabulation fills a table from the small index. The stairs give `5` either way. The knapsack memo gives `7`, in `O(nW)`. Kadane gives `6` in one walk, in `O(1)` space, and on an all-negative line it keeps the least bad element.
+
+## Complexity
+
+Stairs `ways(4)` is `5` and `ways(5)` is `8`. Recursion without memory reruns every branch, about `O(2^n)` calls. Memoization writes each index once, time `O(n)`, array `O(n)`, stack `O(n)`. Tabulation is the same `O(n)` time with `O(1)` extra stack and an array of `O(n)`. Two variables fold even the array into `O(1)` space, because only the two previous answers are required.
+
+The knapsack has two items, weights `2` and `3`, values `3` and `4`, capacity `5`, best `7`. There are `n * (W + 1)` states. The memo is time `O(nW)` and space `O(nW)` plus a stack of `O(n)`. Bottom-up uses one array of `O(W)` space, time `O(nW)`, right to left so an item is not added twice. When `W` is huge this does not feel polynomial. It is called pseudo-polynomial.
+
+Kadane on `-2, 1, -3, 4, -1, 2, 1, -5, 4` is `6`. Time is `O(n)` and space is `O(1)`. All-negative `-3, -1, -2` is `-1`. An empty array crashes. The naive every-subarray loop is `O(n^2)`.
+
+| Operation | Time | Space | Why |
+| --- | --- | --- | --- |
+| Stairs, plain recursion | `O(2^n)` | `O(n)` | The same small question, again and again. On `n = 4` it stays hidden. |
+| Stairs, memo top-down | `O(n)` | `O(n)` | Each index once. The stack is also `O(n)`. |
+| Stairs, table or two variables | `O(n)` | `O(n) or O(1)` | The table is `O(n)` space. Two variables are `O(1)` space. |
+| 0/1 knapsack memo | `O(nW)` | `O(nW)` | State `(item, capacity)`. `-1` is an empty slot. `0` is a valid value. |
+| 0/1 knapsack one array | `O(nW)` | `O(W)` | Right to left. Left to right takes the item twice. |
+| Kadane | `O(n)` | `O(1)` | One choice per index. All-negative keeps the least bad element. |
+
+## Interview practice
+
+The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
+
+1. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/). Two variables are `O(n)` time and `O(1)` space. `n = 1` and `n = 2` are the bases.
+2. [House Robber](https://leetcode.com/problems/house-robber/). The previous two houses are `O(n)` time and `O(1)` space. Neighbours cannot both be taken. An empty array is `0`.
+3. [Coin Change](https://leetcode.com/problems/coin-change/). Bottom-up is `O(amount * coins)`. Impossible returns `-1`. Amount `0` is `0` coins.
+4. [Partition Equal Subset Sum](https://leetcode.com/problems/partition-equal-subset-sum/). 0/1 knapsack is `O(n * sum/2)`. An odd total is false.
+5. [Longest Increasing Subsequence](https://leetcode.com/problems/longest-increasing-subsequence/). The DP is `O(n^2)`. The patience-tails version is `O(n log n)`.
+6. [Unique Paths](https://leetcode.com/problems/unique-paths/). Grid DP is `O(m * n)`. You can fold it to one row of `O(n)` space.
+7. [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/). Kadane is `O(n)` and `O(1)`. Cover all-negative and one element.
+8. [Edit Distance](https://leetcode.com/problems/edit-distance/). Two strings are `O(n * m)` time and space. An empty string costs the length of the other.
 ## Practice Questions
 
 1. What are the values of `ways(1)`, `ways(2)`, `ways(3)`, and `ways(4)`? Write the five paths for `ways(4)`.

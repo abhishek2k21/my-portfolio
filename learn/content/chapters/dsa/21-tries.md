@@ -254,6 +254,30 @@ public class PrefixCount {
 
 Do files ko saath yaad rakho. Pehli file `ca` ko search mein false aur starts mein true dikhati hai. Doosri file usi `ca` ke neeche do words ki ginti karti hai. Teeno sawal teen methods hain: `search`, `starts`, `withPrefix`. Insert sabka common pehla kadam hai.
 
+## Complexity
+
+`cat` aur `car` insert hote hain. Har letter ek edge hai. Word ki lambai `L` ho to insert, search, aur prefix walk `O(L)` hain. `cat` search true hai kyunki end mark hai. `ca` search false hai, start true hai, kyunki prefix ruka ja sakta hai aur end mark nahi maangta. `dog` start false hai, pehle letter pe hi null.
+
+Space nodes gunah alphabet size se. Chhote English letters pe har node `26` slots rakhti hai, chahe baccha ho ya null. Do words `cat` aur `car` shared prefix `ca` ek hi baar rakhte hain. Worst space saare letters alag hon to `O(total letters)` nodes. Prefix count pehle `O(L)` mein prefix tak jaata hai, phir neeche ke end marks ginata hai. Woh walk us prefix ke subtree jitni hai, worst `O(total letters)`. Khali string prefix sab words ka prefix hai. Khali trie pe search false hai.
+
+| Kaam | Time | Space | Kyun |
+| --- | --- | --- | --- |
+| Insert | `O(L)` | `O(L) new nodes` | Shared prefix naye nodes nahi banata. `L` word length hai. |
+| Search full word | `O(L)` | `O(1)` | End mark zaroori. Prefix ka true search ko true nahi banata. |
+| Starts with | `O(L)` | `O(1)` | End mark nahi chahiye. Pehle missing letter pe false. |
+| Count under a prefix | `O(L + subtree)` | `O(1) extra` | Prefix tak walk, phir end marks. Khali prefix sab words. |
+
+## Interview practice
+
+Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
+
+1. [Implement Trie](https://leetcode.com/problems/implement-trie-prefix-tree/). Insert, search, startsWith sab `O(L)`. Khali string ka rule likh ke rakho.
+2. [Search Suggestions System](https://leetcode.com/problems/search-suggestions-system/). Har prefix pe teen words. Trie ya sort plus two pointers.
+3. [Word Search II](https://leetcode.com/problems/word-search-ii/). Trie board DFS ke saath. Visited undo. Duplicate word ek baar.
+4. [Replace Words](https://leetcode.com/problems/replace-words/). Dictionary trie. Har word ka sabse chhota root `O(L)`.
+5. [Longest Word in Dictionary](https://leetcode.com/problems/longest-word-in-dictionary/). Har prefix bhi word hona chahiye. Tie pe lexicographic chhota.
+6. [Map Sum Pairs](https://leetcode.com/problems/map-sum-pairs/). Insert value `O(L)`. Prefix sum neeche ka walk, ya node pe running sum.
+7. [Design Add and Search Words](https://leetcode.com/problems/design-add-and-search-words-data-structure/). Dot koi letter ho sakta hai. Worst `O(26^L)` jaisi branch. Normal word `O(L)`.
 ## Practice Questions
 
 1. `cat` aur `car` trie mein kaun sa hissa share karte hain, aur kaun se nodes pe `end` true hota hai?

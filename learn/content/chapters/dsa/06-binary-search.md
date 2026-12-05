@@ -204,6 +204,32 @@ Pehli line target `2` ki pehli fit hai. Index `1` pe pehla `2` hai. Doosri line 
 
 Dono programs ko ek hi template mat bana lena. `hi` ki shuruaat alag hai. Loop ki condition alag hai. Barabar milne pe ek return karta hai, doosra `hi` ko `mid` pe laata hai. Farq chhota dikhta hai. Ek `mid - 1` poori pehli fit ko mita deta hai.
 
+## Complexity
+
+Seedhi scan har slot ko chhuti hai. `n` slots pe time `O(n)` hai, space `O(1)`. Binary search sirf sorted array pe sahi hai. Har step beech poochta hai aur aadha hissa phenk deta hai. `n, n/2, n/4` jab tak ek na bache. Steps `log2(n)` hain. Time `O(log n)`, extra space `O(1)` kyunki sirf `lo`, `mid`, `hi` hain.
+
+`8` ko `1, 3, 5, 7, 9` mein dhoondhna: beech `5`, phir right, beech `7` ya `9`. Teen se kam checks. Lower bound bhi wahi `O(log n)` hai. Woh pehla index deta hai jo target se chhota nahi. Target gayab ho tab bhi ek seat batata hai. Unsorted array pe yahi code galat hissa phenk deta hai. Wahan bill wapas `O(n)` scan hai.
+
+`mid = (lo + hi) / 2` chhote index pe theek hai. Bahut bade `lo + hi` pe `int` overflow ho sakta hai. Safer form `lo + (hi - lo) / 2` hai. Dono ka hisaab chhote numbers pe same hai. Khali array pe `hi` shuru se `lo` ke peeche hai, loop chalti hi nahi.
+
+| Kaam | Time | Space | Kyun |
+| --- | --- | --- | --- |
+| Linear scan | `O(n)` | `O(1)` | Har slot. Sorted hone ka faayda nahi uthata. |
+| Exact binary search | `O(log n)` | `O(1)` | Aadha phenko. Unsorted pe yeh galat hai. |
+| Lower bound | `O(log n)` | `O(1)` | Pehli seat jo target se chhoti nahi. Gayab target pe bhi rukti hai. |
+| Safer mid | `O(log n)` | `O(1)` | `lo + (hi - lo) / 2` overflow se bachta hai. Steps nahi badalte. |
+
+## Interview practice
+
+Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
+
+1. [Binary Search](https://leetcode.com/problems/binary-search/). Sorted hona zaroori hai. Na mile to `-1`. `lo` aur `hi` ko galat update karoge to loop atak sakti hai.
+2. [Search Insert Position](https://leetcode.com/problems/search-insert-position/). Lower bound `O(log n)`. Jawab `0` se `length` tak ho sakta hai.
+3. [First Bad Version](https://leetcode.com/problems/first-bad-version/). Pehla true `O(log n)`. Ek call mehngi ho to linear scan mat chalao.
+4. [Find Minimum in Rotated Sorted Array](https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/). Aadha hissa sorted hota hai. Duplicates hon to worst `O(n)` ho sakta hai.
+5. [Search in Rotated Sorted Array](https://leetcode.com/problems/search-in-rotated-sorted-array/). Pehle decide karo kaun sa hissa sorted hai. Time `O(log n)` bina duplicates.
+6. [Sqrt(x)](https://leetcode.com/problems/sqrtx/). Answer pe binary search `O(log x)`. `mid * mid` overflow karta hai, isliye divide se compare karo.
+7. [Koko Eating Bananas](https://leetcode.com/problems/koko-eating-bananas/). Speed pe binary search. Har check `O(n)` hai, total `O(n log m)`.
 ## Practice Questions
 
 1. Array unsorted ho to beech se left phenkna galat kyun ho sakta hai? Ek chhota counterexample socho.

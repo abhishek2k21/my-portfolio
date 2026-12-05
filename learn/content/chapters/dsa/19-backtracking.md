@@ -217,6 +217,30 @@ Dono programs ko ab saath rakh kar dekho. Subset har index pe do calls karta hai
 
 Practice mein inhi do files ke numbers se sawal hain. Nayi file likhne se pehle in traces ko bina code dekhe bol kar dekho. Agar `BA` ka undo atak jaye, to section 3.2 ka trace phir se do flags ke saath chalao.
 
+## Complexity
+
+Subsets take-or-skip hain. `n` elements pe `2^n` subsets hain. Har subset ko likhna `O(n)` tak kaam hai, isliye time `O(n * 2^n)` hai. Recursion depth `O(n)` hai. Output khud itna bada hai, isliye `O(2^n)` se behtar algorithm nahi jo saare subsets print kare.
+
+Permutations `n!` hain. Har ek ko likhna `O(n)` hai, time `O(n * n!)`. Used array `O(n)` space, stack `O(n)`. Undo ke bina used slot true reh jaata hai aur agle branch galat ho jaate hain. `n = 0` pe ek khali subset ya ek khali permutation hota hai. Duplicates input pe same permutation baar baar aayegi jab tak aap sorted skip na karo. Is file ke samples mein duplicate nahi hai.
+
+| Kaam | Time | Space | Kyun |
+| --- | --- | --- | --- |
+| Subsets | `O(n * 2^n)` | `O(n)` | Take ya skip. Output ka size yahi hai. |
+| Permutations | `O(n * n!)` | `O(n)` | Used flag. Undo zaroori. `n = 0` ek khali jawab. |
+| Choose k of n | `O(k * C(n, k))` | `O(k)` | Subsets ka hissa. `k` lambai ki combinations. |
+| No undo | `wrong` | `O(n)` | Branch ke baad state dirty rehti hai. Bill kam nahi hota, jawab galat hota hai. |
+
+## Interview practice
+
+Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
+
+1. [Subsets](https://leetcode.com/problems/subsets/). `O(n * 2^n)`. Khali input ek khali subset. Duplicates hon to Subsets II.
+2. [Permutations](https://leetcode.com/problems/permutations/). `O(n * n!)`. Swap wala in-place bhi chalta hai. Undo ya swap back zaroori.
+3. [Combination Sum](https://leetcode.com/problems/combination-sum/). Same number dobara allowed hai is problem mein. Unlimited branch ko sort aur start index se kaato.
+4. [Word Search](https://leetcode.com/problems/word-search/). Board `O(rows * cols * 4^L)`. Visited cell undo karo.
+5. [N-Queens](https://leetcode.com/problems/n-queens/). Row by row. Columns aur diagonals `O(n)` space. `n = 1` ek solution.
+6. [Palindrome Partitioning](https://leetcode.com/problems/palindrome-partitioning/). Cuts `O(n * 2^n)` ke aas-paas. Beech ka substring palindrome check `O(n)` ho sakta hai.
+7. [Generate Parentheses](https://leetcode.com/problems/generate-parentheses/). Catalan calls. Open count close se kam na ho. `n = 0` ek khali string.
 ## Practice Questions
 
 1. `{1, 2}` pe skip-first order mein chaar subsets kaun se hain, aur khali subset screen pe kaise dikhta hai?

@@ -192,6 +192,30 @@ Pehli line kitne coins lage. Doosri line kitna amount bach gaya. `10 + 5 + 1` ko
 
 Dono programs ko ek saath yaad rakho. Activities mein chhoti finish pehli choice hai. Coins mein bada coin pehli choice hai. Dono greedy hain kyunki dono ek local rule se aage badhti hain aur peeche nahi mudti. Rule ka direction same nahi hai. Problem batati hai direction.
 
+## Complexity
+
+Activities `(1,3)`, `(2,4)`, `(3,5)`, `(5,7)` pe rule hai: sabse pehle khatam hone wali lo, phir agli jo uske end ke baad shuru ho. Data pehle se end time pe sorted hai, isliye ek walk `O(n)` hai aur teen activities fit hoti hain. Sort alag se `O(n log n)` hota agar input sorted na ho. Space `O(1)` extra, sirf last end aur count. Galat rule, jaise sabse lambi activity pehle, count ghata sakta hai. Greedy tab hi sahi hai jab local choice baad ka best na tode.
+
+Coins `10, 5, 1` se amount `16`: ek `10`, ek `5`, ek `1`, teen coins, leftover `0`. Denominations sorted hon to har coin ek baar amount se divide hota hai. Time denominations ke count jitna, yahan `O(1)` kyunki teen fixed coins hain. Amount bada ho to `1` wale coins ki ginti amount jitni ho sakti hai, loop `O(amount)` na likho, division `O(1)` per coin likho. Yeh set canonical hai, isliye greedy optimal hai. Coins `1, 3, 4` pe amount `6` greedy `4+1+1` teen deta hai, jabki `3+3` do hai. Wahan greedy toot-ta hai. DP chahiye.
+
+| Kaam | Time | Space | Kyun |
+| --- | --- | --- | --- |
+| Activity walk, already sorted | `O(n)` | `O(1)` | End time ka order diya hai. Teen activities is sample mein. |
+| Activity sort plus walk | `O(n log n)` | `O(1) extra` | Sort bill alag hai. Walk uske baad `O(n)` hai. |
+| Coins 10, 5, 1 | `O(1) here` | `O(1)` | Teen fixed coins, division. Amount `16` teen coins. |
+| Greedy coins, non-canonical | `wrong answer` | `O(1)` | `1, 3, 4` amount `6` pe greedy optimal nahi. DP use karo. |
+
+## Interview practice
+
+Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
+
+1. [Jump Game](https://leetcode.com/problems/jump-game/). Ek max reach `O(n)`. Aakhri index reach ho ya na ho. `0` jump beech mein phansa sakta hai.
+2. [Jump Game II](https://leetcode.com/problems/jump-game-ii/). BFS layers jaise `O(n)` jumps. Current end aur farthest.
+3. [Gas Station](https://leetcode.com/problems/gas-station/). Ek walk `O(n)`. Total gas kam ho to `-1`. Start wahan se jahan tank zero se neeche gira.
+4. [Non-overlapping Intervals](https://leetcode.com/problems/non-overlapping-intervals/). End se sort `O(n log n)`, phir activity jaisa walk. Hatane ki ginti.
+5. [Partition Labels](https://leetcode.com/problems/partition-labels/). Last index of each letter `O(n)`. Cut jab window us last tak pahunch jaaye.
+6. [Hand of Straights](https://leetcode.com/problems/hand-of-straights/). Sort ya map. Group size `k`. Bachi hui card false.
+7. [Assign Cookies](https://leetcode.com/problems/assign-cookies/). Dono sort `O(n log n)`, phir do pointers. Sabse chhota bachcha jo satisfy ho.
 ## Practice Questions
 
 1. `(2,4)` skip kyun hoti hai jab `(3,5)` chun li jaati hai?

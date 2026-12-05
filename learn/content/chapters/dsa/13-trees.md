@@ -253,6 +253,30 @@ public class LevelOrder {
 
 Compile `javac LevelOrder.java` se hoga, run `java LevelOrder` se. Pehli file ka output do lines tha. Is file ka output ek line hai. Dono ko ek dusre ke upar mat rakh dena. `1 2 4 3` depth-first preorder hai. `1 2 3 4` level order hai. Farak sirf 4 aur 3 ki jagah ka hai, aur wahi farak is chapter ka sabak hai.
 
+## Complexity
+
+Chaar nodes wale tree pe preorder, inorder, aur level order har node ko ek baar likhte hain. Time `O(n)` hai. `n` nodes hain to `n` values chhupti nahi. Null child pe method turant return karti hai. Woh null calls nodes se zyada ho sakti hain, phir bhi `O(n)` hi rehti hain, kyunki har node ke do child links hain.
+
+Space walk pe depend karta hai. Preorder aur inorder recursion stack tree ki height `h` hai. Balanced tree pe `h` lagbhag `log n` hai. Ek lambi chain pe `h = n`, stack `O(n)`. Level order queue us level ki width rakhti hai. Poora level bhara ho to width `O(n)` ho sakti hai. Khali tree pe teeno walks khali line deti hain. Ek root pe teeno ek hi number likhte hain.
+
+| Kaam | Time | Space | Kyun |
+| --- | --- | --- | --- |
+| Preorder / inorder | `O(n)` | `O(h)` | Har node ek baar. Stack height jitni. Chain pe `O(n)`. |
+| Level order | `O(n)` | `O(w)` | Queue current level rakhti hai. `w` width hai, worst `O(n)`. |
+| Null checks | `O(n)` | `O(1)` | Do links per node. Alag se nahi ginte as a bigger class. |
+| Empty tree or one root | `O(1)` | `O(1)` | Khali line, ya ek number. Loop practically nahi chalti. |
+
+## Interview practice
+
+Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
+
+1. [Binary Tree Inorder Traversal](https://leetcode.com/problems/binary-tree-inorder-traversal/). Recursive `O(n)` time `O(h)` space. Khali tree khali list.
+2. [Maximum Depth of Binary Tree](https://leetcode.com/problems/maximum-depth-of-binary-tree/). DFS `O(n)`. Khali tree depth `0`. Ek node depth `1`.
+3. [Binary Tree Level Order Traversal](https://leetcode.com/problems/binary-tree-level-order-traversal/). BFS `O(n)` time `O(w)` space. Levels alag lists hon.
+4. [Same Tree](https://leetcode.com/problems/same-tree/). Dono ek saath `O(n)`. Null aur value dono match hone chahiye.
+5. [Invert Binary Tree](https://leetcode.com/problems/invert-binary-tree/). Har node ek baar `O(n)`. Khali tree null rehta hai.
+6. [Diameter of Binary Tree](https://leetcode.com/problems/diameter-of-binary-tree/). Har node pe height `O(n)` total, agar height dobara se na nikalo. Edge count node count se alag hai.
+7. [Path Sum](https://leetcode.com/problems/path-sum/). DFS `O(n)`. Leaf pe hi target check karo. Negative values ho sakti hain.
 ## Practice Questions
 
 1. Is tree ka root kaun hai, aur 4 ka parent kaun hai?

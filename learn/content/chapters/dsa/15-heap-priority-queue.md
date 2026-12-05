@@ -190,6 +190,31 @@ Top K ke ant mein bhi yahi baat hai. Seats pe `4` aur `7` hain. Pehla poll `4` h
 
 Do programs ko alag se chalao. `MinHeapDemo` ka output `1` phir `3` hai. `TopK` ka output `4` phir `7` hai. Pehla program teen numbers mein se chhote nikalta hai. Doosra program bade rakhta hai aur un bade mein se chhote ko pehle print karta hai. Dono mein poll ka matlab same hai. Rehne ka faisla alag hai.
 
+## Complexity
+
+Java `PriorityQueue` min-heap hai. `add` aur `poll` heap ki height tak chalte hain. `n` elements pe height `log n` hai, time `O(log n)`. `peek` sirf root dekhta hai, `O(1)`. Sample `5, 1, 3` ke baad poll order `1` phir `3` hai. `toString` `[1, 5, 3]` sorted line nahi hai. Use answer mat banana.
+
+Top `2` largest, array `4, 1, 7, 3`, ek size `2` ka min-heap rakhta hai. Har element ek `add` hai, aur size `2` se badi ho to `poll`. Time `O(n log k)` jahan `k = 2`. Poora sort `O(n log n)` hai. `k` chhota ho to heap sasta hai. `k = n` ho to heap bhi `O(n log n)` ke kareeb hai. Khali heap pe `poll` null deta hai, `int` mein auto-unbox crash hai. Ek element pe heap wahi element rakhti hai. Build-heap ka alag bill `O(n)` hai. Ek-ek `add` se banana `O(n log n)` hai. Yeh file ek-ek `add` karti hai.
+
+| Kaam | Time | Space | Kyun |
+| --- | --- | --- | --- |
+| add | `O(log n)` | `O(n)` | Height tak upar. Naya element ant se bubble up. |
+| poll | `O(log n)` | `O(1)` | Root hat-ta hai, aakhri element neeche baithta hai. |
+| peek | `O(1)` | `O(1)` | Sirf root. Khali pe null. |
+| Top k with a heap of size k | `O(n log k)` | `O(k)` | Chhota k sasta hai. `k = n` sort ke kareeb. |
+| Heapify from an array | `O(n)` | `O(1) extra` | Neeche se sift. Yeh file yeh raasta nahi dikhati, bill jaanne layak hai. |
+
+## Interview practice
+
+Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
+
+1. [Kth Largest Element in an Array](https://leetcode.com/problems/kth-largest-element-in-an-array/). Size `k` ka min-heap `O(n log k)`. `k` 1-based hai. Duplicates allowed.
+2. [Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/). Pehle counts `O(n)`, phir heap `O(n log k)`.
+3. [Find Median from Data Stream](https://leetcode.com/problems/find-median-from-data-stream/). Do heaps. Har add `O(log n)`. Median `O(1)`. Even count pe average.
+4. [K Closest Points to Origin](https://leetcode.com/problems/k-closest-points-to-origin/). Max-heap size `k` `O(n log k)`. Distance ka square kaafi hai, sqrt zaroori nahi.
+5. [Last Stone Weight](https://leetcode.com/problems/last-stone-weight/). Max-heap har smash `O(log n)`. Ant mein `0` ya `1` stone.
+6. [Task Scheduler](https://leetcode.com/problems/task-scheduler/). Frequencies ka max. Heap simulation ya formula. Idle count bhoolna galat hai.
+7. [Merge K Sorted Lists](https://leetcode.com/problems/merge-k-sorted-lists/). Heap size `k`, time `O(n log k)`. `k` 0 ho to null.
 ## Practice Questions
 
 1. `5, 1, 3` mein pehla poll 1 kyun hai, jab 5 pehle add hua tha?

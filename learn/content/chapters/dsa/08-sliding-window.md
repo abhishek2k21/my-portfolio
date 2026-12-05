@@ -200,6 +200,30 @@ Jo cheez update ho sake, use store karo. Sum update ho jaata hai, isliye fixed w
 
 > Yaad rakho: fixed window ki width nahi badalti. Naya number aata hai aur purana `a[i - k]` nikalta hai. Repeat wale letter wali window ki start aage kudti hai, end peeche nahi aata, aur answer length hai, substring ki poori copy nahi.
 
+## Complexity
+
+Fixed window `2, 1, 5, 1, 3` size `3` pe pehli teen ka sum `8` hai. Agla window purana sum mein se left ghatata hai aur naya right jodta hai. Har slide `O(1)` hai. Windows `n - k + 1` hain, total time `O(n)`. Har window ko shuru se jodna `O(nk)` hota. Extra space `O(1)` hai, sum aur best do numbers.
+
+`abca` ka longest unique `3` hai. Last index ki `26` slots fixed alphabet pe `O(1)` space hain. Har character ek baar aage badhta hai aur start sirf aage jaata hai, time `O(n)`. Count rakhoge to start ek-ek kadam khisak sakta hai, phir bhi total `O(n)` hai kyunki start `n` se zyada nahi badhta. Khali string best `0`. `k` zero ya `k > n` pe fixed window ka loop khali hai, jawab `0` rakhna chahiye na ki crash.
+
+| Kaam | Time | Space | Kyun |
+| --- | --- | --- | --- |
+| Fixed window sum | `O(n)` | `O(1)` | Pehli window `O(k)`, har agla slide `O(1)`. |
+| Recompute every window | `O(nk)` | `O(1)` | Sahi jawab, bekar kaam. Slide yahi kaam hatata hai. |
+| Longest unique substring | `O(n)` | `O(1)` | 26 last indexes. Start sirf aage. Open alphabet pe space `O(k)`. |
+| Window maximum, naive | `O(nk)` | `O(1)` | Har window ka max alag se. Deque isko `O(n)` banata hai, agle chapter mein. |
+
+## Interview practice
+
+Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
+
+1. [Maximum Average Subarray I](https://leetcode.com/problems/maximum-average-subarray-i/). Fixed window ka sum `O(n)`. Average ke liye sum ko `k` se baanto. `k` length se bada ho to input galat hai.
+2. [Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/). Last index `O(n)`. Khali string `0`. Poori unique string `n`.
+3. [Minimum Size Subarray Sum](https://leetcode.com/problems/minimum-size-subarray-sum/). Grow aur shrink `O(n)`. Na bane to `0`. Sab positive maana gaya hai.
+4. [Permutation in String](https://leetcode.com/problems/permutation-in-string/). Fixed window counts `O(n)`. Length `1` se chhoti ho to false.
+5. [Fruit Into Baskets](https://leetcode.com/problems/fruit-into-baskets/). Do types ki window `O(n)`. Teesri type aate hi start aage.
+6. [Longest Repeating Character Replacement](https://leetcode.com/problems/longest-repeating-character-replacement/). Window `O(n)`. `k` replacements. Max frequency window ke andar.
+7. [Sliding Window Maximum](https://leetcode.com/problems/sliding-window-maximum/). Naive `O(nk)`. Deque of indexes `O(n)`. `k` 1 ho to array khud hi answer hai.
 ## Practice Questions
 
 1. Array `2, 1, 5, 1, 3` aur `k = 3` pe teeno windows ka sum kya hai, aur `best` pehle `8` kyun banta hai?

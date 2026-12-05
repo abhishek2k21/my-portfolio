@@ -231,6 +231,30 @@ Directed aur undirected ko bhi mix mat karo. Pehli file har edge dono taraf likh
 
 Dono output ko saath rakh ke dekho. Unweighted `3` ki doori `2` hai, weighted `3` ka cost bhi `2` hai. Numbers milte hain, wajah alag hai. Unweighted mein `2` do edges ki ginti hai. Weighted mein `1 + 1` do weights ka jod hai. Node `2` pe milaan nahi hota. Hop `1` hota. Weight `4` hai. Wahi node aapko batata hai ki kaun si file kaun se sawal ka jawab hai.
 
+## Complexity
+
+Unweighted graph pe `0` se `3` do hop hai, `0` se `1` ek hop. BFS pehli baar jis node ko chhuta hai, wahi sabse kam hops hain, kyunki queue level by level chalti hai. Time `O(V + E)`, space `O(V)`. Doosri baar us node ko kam doori se nahi pahunch sakte jab har edge ek hop ho. Weight alag ho to yeh jhoot ho jaata hai. `0-2` weight `4` aur `0-1-3` cost `2` isi liye BFS ke hop count se nahi nikalta.
+
+Dijkstra har edge ko relax karta hai. Binary heap pe next smallest `O(log V)` hai. Har vertex ek baar nikalti hai aur har edge ek baar relax hoti hai, time `O((V + E) log V)`. Space `O(V)`. Sample mein `dist[3]` hai `2`, `dist[2]` hai `4`. Negative weight pe Dijkstra galat ho sakta hai, kyunki jo node nikal chuki use dobara kam nahi kiya jaata. Negative edges pe Bellman-Ford `O(V * E)` hai. Negative cycle pe koi shortest path nahi. Is file mein negative weight nahi hai.
+
+| Kaam | Time | Space | Kyun |
+| --- | --- | --- | --- |
+| BFS distance, unweighted | `O(V + E)` | `O(V)` | Pehli visit shortest hop hai. Weights alag hon to galat. |
+| Dijkstra, binary heap | `O((V + E) log V)` | `O(V)` | Relax. Non-negative weights. Sample `dist[3] = 2`. |
+| Bellman-Ford | `O(V * E)` | `O(V)` | Negative edges. `|V| - 1` rounds. Ek aur round cycle pakadti hai. |
+| Naive rescan of all pairs | `O(V^3) or worse` | `O(V)` | Floyd `O(V^3)` dense pe. Is chhote graph pe zaroori nahi. |
+
+## Interview practice
+
+Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
+
+1. [Shortest Path in Binary Matrix](https://leetcode.com/problems/shortest-path-in-binary-matrix/). 8 directions, BFS `O(n^2)`. Start ya end blocked ho to `-1`.
+2. [Network Delay Time](https://leetcode.com/problems/network-delay-time/). Dijkstra `O((V + E) log V)`. Koi node unreachable ho to `-1`.
+3. [Cheapest Flights Within K Stops](https://leetcode.com/problems/cheapest-flights-within-k-stops/). Stops ki limit Dijkstra ko badal deti hai. Bellman style `O(K * E)` seedha hai.
+4. [Path With Minimum Effort](https://leetcode.com/problems/path-with-minimum-effort/). Effort pe Dijkstra ya binary search plus BFS.
+5. [Swim in Rising Water](https://leetcode.com/problems/swim-in-rising-water/). Time pe Dijkstra `O(n^2 log n)` grid pe.
+6. [01 Matrix](https://leetcode.com/problems/01-matrix/). Multi-source BFS `O(rows * cols)`. Har 0 ek source hai.
+7. [Path with Maximum Probability](https://leetcode.com/problems/path-with-maximum-probability/). Max heap pe Dijkstra. Probabilities multiply hoti hain, add nahi.
 ## Practice Questions
 
 1. Unweighted graph mein `0` se `3` ke do raaste kaun se hain, aur dono ke hop kitne hain?

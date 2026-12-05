@@ -2,7 +2,7 @@
 title: Sorting
 slug: sorting
 section: dsa
-description: Bubble sort, merge sort, and Arrays.sort.
+description: Bubble sort, merge sort, quick sort, and Arrays.sort.
 tags: [sorting, bubble, merge]
 ---
 
@@ -149,7 +149,11 @@ write tmp back into a
 
 Why is `tmp` required? Both parts live inside `a`. If you write the smaller number directly into `a`, you can erase a value the other part still needs. Writing the merged line on a separate tray is clear. Then one loop copies it back. The extra space is `O(n)`, because `tmp` keeps one slot per element. An in-place merge is hard. This chapter does not have it. Learn the clear way first.
 
-The shape of the time is different from bubble. Each level copies about `n`. The levels are near `log n`, because you keep halving. On a large `n` this is smaller than `n^2`. On four elements the gap is hidden. Four is enough for a trace. For a cost decision, look at the shape, not at the clock of four.
+The shape of the time is different from bubble, and its name is `O(n log n)`. `n log n` is a product of two parts. The first part is `n`: on each level, about every element is copied once. The second part is `log n`: how many times you can cut the list in half until one element remains. `log2(4)` is `2`. `log2(8)` is `3`. `log2(1024)` is `10`.
+
+Count the sample `5, 1, 4, 2` with a finger. On the bottom level there are four single elements, about `4` copies. Above that, two pairs merge into `1, 5` and `2, 4`, about `4` copies again. On the top, one merge writes the whole line `1, 2, 4, 5`, another `4` copies. That is three passes of work near `n`, and the useful split has `2` levels because `n = 4`. On a large `n` the levels stay `log2(n)` and each level stays `n`. The product is `n * log2(n)`. At `n = 1024` that is about `1024 * 10`. Bubble there is near `1024 * 1024`. The gap is large. On four elements `16` and `8` sit close together, so do not trust the clock.
+
+This shape is the same for the best case, the average case, and the worst case. Merge always cuts in half, whether the data is sorted or reversed. The worst case of quick sort is different. The extra space of merge is `O(n)` because of `tmp`, and the recursion stack is `O(log n)` because the depth comes from the halving.
 
 ```java MergeSortDemo.java run
 public class MergeSortDemo {
@@ -254,6 +258,121 @@ Do not call bubble "wrong." Call it "the sort for learning." Call merge "the fas
 
 Close the trace of four numbers only when the hidden middle slots are also correct. The short output lines should not show you half a sort.
 
+## 4. Quick sort
+
+:::company
+name: Zomato
+hi: Ek system jaise Zomato delivery time ki list ko ek pivot ke around chhote aur bade hisson mein baant sakta hai. Yeh Zomato ka private sort code nahi hai.
+en: A system like Zomato could split a list of delivery times around one pivot into a smaller side and a larger side. This is not Zomato's private sort code.
+:::
+
+:::steps
+title: Pivot then two sides
+subtitle: Like Zomato splitting delivery times around one pivot
+nodes: 5,1,4,2,8 | Pivot 8 | 1,2,4,5,8
+captions: mixed | last element | sorted
+pill: ok | average n log n
+step: 1. Mixed row | 5, 1, 4, 2, 8 is not in order yet
+step: 2. Pivot | The last element 8 moves to its final place
+step: 3. Sorted | First is 1, middle is 4, last is 8
+:::
+
+Quick sort moves one element to its final place and splits the rest into two parts. Values that are smaller than or equal to the pivot go to the left. Values that are larger stay on the right. The same work then runs on both parts. Bubble keeps looking at neighbours. Quick sort settles one pivot on each round.
+
+### 4.1 Partition
+
+The pivot in this file is the last element of the range. The sample is `5, 1, 4, 2, 8`. The pivot of the first call is `8`. `i` walks from the left. `j` also walks from the left, up to the slot before the pivot. When `a[j]` is smaller than or equal to the pivot, swap it with the slot at `i` and move `i` forward. At the end, swap the pivot into `i`. Everything on the left of the pivot is now smaller or equal, and everything on the right is larger. `8` was already the largest, so it settles at the end. Then the left part `5, 1, 4, 2` is sorted.
+
+The program does not print the whole sorted array. It prints `a[0]`, `a[2]`, and `a[4]`. The sorted line is `1, 2, 4, 5, 8`, so the three lines are `1`, `4`, and `8`. Keep the hidden `2` and `5` in the trace. If those are wrong, the sort is incomplete even when the printed slots look right.
+
+Equal values go to the left, because the condition is `<=`. The old order of two equal keys can flip. Do not call this sort stable. Stable means equal keys keep their old order. Say that difference in an interview. `Arrays.sort` on objects has a separate promise. This hand-written quick sort does not make that promise.
+
+### 4.2 Average and the worst case
+
+The average case is when the pivot cuts the list near the middle. Each level does about `n` comparisons, because every element meets a pivot once. The levels are near `log n`, because the part keeps getting cut in half. The time is `O(n log n)`. That is the number the sorting card is asking for from quick sort. The promise is not for every input. It is the promise of a good pivot.
+
+The worst case is when the pivot is always the smallest or the largest value left. On the already sorted `1, 2, 3, 4`, the last element `4` is the pivot. The other three numbers are smaller, so three elements go left and the right side is empty. The next call on `1, 2, 3` does the same thing. The comparisons are `3 + 2 + 1`, which is `6`. The formula is `n * (n - 1) / 2`. That is `O(n^2)`, the same shape as bubble. On the mixed `3, 1, 4, 2` the program counts `4` comparisons. On a short list the gap is small. On a thousand sorted numbers, last-pivot quick sort feels as slow as bubble.
+
+The extra space is the recursion stack. With a good pivot the depth is `O(log n)`. In the worst case the depth is `O(n)`, because each call removes only one element. There is no `tmp` array. By that account quick sort asks for less extra memory than merge sort, until the stack hits the worst case. A random pivot, or shuffling the array first, makes the worst case rare on everyday input. This file does not shuffle, so you can see the worst-case count yourself.
+
+```java QuickSortDemo.java run
+public class QuickSortDemo {
+    static int compares;
+    static void sort(int[] a, int l, int r) {
+        if (l >= r) return;
+        int pivot = a[r];
+        int i = l;
+        for (int j = l; j < r; j++) {
+            compares++;
+            if (a[j] <= pivot) {
+                int t = a[i];
+                a[i] = a[j];
+                a[j] = t;
+                i++;
+            }
+        }
+        int t = a[i];
+        a[i] = a[r];
+        a[r] = t;
+        sort(a, l, i - 1);
+        sort(a, i + 1, r);
+    }
+    static int run(int[] src) {
+        compares = 0;
+        int[] a = src.clone();
+        sort(a, 0, a.length - 1);
+        return compares;
+    }
+    public static void main(String[] args) {
+        // last element is the pivot; count compares on two shapes
+        int[] mixed = {5, 1, 4, 2, 8};
+        sort(mixed, 0, mixed.length - 1);
+        System.out.println(mixed[0] + " " + mixed[2] + " " + mixed[4]);
+        System.out.println(run(new int[]{1, 2, 3, 4}));
+        System.out.println(run(new int[]{3, 1, 4, 2}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 4 8
+6
+4
+```
+
+The first line is three slots of the sorted sample. The second line is `6` comparisons on sorted input, the worst shape. The third line is `4` comparisons on mixed input. `run` works on a copy, so the first array's count does not leak into the third line. `compares` is static. `run` sets it to zero before each call. Without that zero, the second count would sit on top of the first.
+
+> Keep this: the average is `O(n log n)` when the pivot cuts in half. The worst is `O(n^2)` when the pivot settles at the edge every time, as with sorted input and a last pivot. The space is the stack depth, average `O(log n)`, worst `O(n)`.
+
+## Complexity
+
+Bubble moves the largest number to the end on each pass. There are two loops, time `O(n^2)`, space `O(1)`. On an already sorted input this code still does the full `n^2` comparisons, because an early stop is not in this file. An early stop can make the best case `O(n)`. The worst case is still `O(n^2)`.
+
+Merge sort always cuts in half. On `5, 1, 4, 2` the first level copies four elements and the second level copies four again. `log2(4)` is `2`. Each level does `n` work and there are `log n` levels, so the time is `O(n log n)`. That holds for the best, the average, and the worst, because the split does not depend on the data. The `tmp` space is `O(n)` and the stack is `O(log n)`.
+
+Quick sort is average `O(n log n)` when the pivot cuts in half. The worst is `O(n^2)` when the pivot stays at the edge, as with sorted `1, 2, 3, 4` and a last pivot, `6` comparisons. The stack is average `O(log n)` and worst `O(n)`. `Arrays.sort` is the library. Write that for an everyday `int` array.
+
+| Operation | Time | Space | Why |
+| --- | --- | --- | --- |
+| Bubble sort | `O(n^2)` | `O(1)` | Two loops. The tail gets smaller but the shape stays `n^2`. |
+| Merge sort | `O(n log n)` | `O(n)` | Each level copies `n`, across `log n` levels. The best case is the same. |
+| Quick sort average | `O(n log n)` | `O(log n)` | A good pivot cuts in half. The space is the stack, not a `tmp`. |
+| Quick sort worst | `O(n^2)` | `O(n)` | A last pivot and sorted input. Each call removes only one element. |
+| Arrays.sort on ints | `library` | `library` | Do not paste in your bubble. A sort of objects has a separate stable promise. |
+
+## Interview practice
+
+The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
+
+1. [Sort Colors](https://leetcode.com/problems/sort-colors/). Three pointers are `O(n)` time and `O(1)` space. Only `0, 1, 2`.
+2. [Merge Sorted Array](https://leetcode.com/problems/merge-sorted-array/). A merge from the back is `O(m + n)` time and `O(1)` extra. Writing from the front erases a value.
+3. [Kth Largest Element](https://leetcode.com/problems/kth-largest-element-in-an-array/). A full sort is `O(n log n)`. Quick-select is average `O(n)` and worst `O(n^2)`.
+4. [Largest Number](https://leetcode.com/problems/largest-number/). Sort with a custom order. Many copies of `0` should print as one `0`.
+5. [Meeting Rooms](https://leetcode.com/problems/meeting-rooms/). A sort by start time is `O(n log n)`, then one walk. Overlap is against the previous end.
+6. [Sort List](https://leetcode.com/problems/sort-list/). Merge sort on a linked list is `O(n log n)`. There is no random index.
+7. [Relative Sort Array](https://leetcode.com/problems/relative-sort-array/). A count sort when the range is small. Otherwise the library sort.
 ## Practice Questions
 
 1. What is the array after the first pass of `4, 1, 3, 2`? Why does `4` reach the last slot?

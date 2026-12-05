@@ -191,6 +191,32 @@ Nested loops also give the right answer, whether the array is sorted or not. The
 
 > Remember this: two pointers for a pair sum run correctly when the array is sorted. The left pointer grows when the sum is small, and the right pointer shrinks when the sum is large. On a palindrome the characters at both ends match, and one mismatch makes the whole string false.
 
+## Complexity
+
+On `1, 2, 4, 7` the pair-sum pointers only move inward. Each index can be dropped once from the left or once from the right. The loop body runs at most `n` times. The time is `O(n)` and the extra space is `O(1)`, two integers. Nested pairs would be `O(n^2)`. Target `6` is found on the third step. Target `10` is false when the pointers meet.
+
+On an empty array `j` is `-1`, `i < j` is false, and the method returns false in `O(1)`. One element is not a pair. When duplicates are sorted, `2, 2` with target `4` is true only because there are two slots. `i < j` stops one slot from pairing with itself.
+
+The palindrome `level` does about half as many comparisons, time `O(n)`, space `O(1)` if you read the characters in place. A reversed copy is `O(n)` space and is not required. On an unsorted pair this rule is wrong. Then a map is average `O(n)` time and `O(n)` space, or nested loops are `O(n^2)` time and `O(1)` space.
+
+| Operation | Time | Space | Why |
+| --- | --- | --- | --- |
+| Sorted pair sum | `O(n)` | `O(1)` | Both ends move inward. Each index travels once in one direction. |
+| Palindrome | `O(n)` | `O(1)` | Half the pairs. Building a reversed string makes the space `O(n)`. |
+| Unsorted fallback, map | `O(n)` | `O(n)` | Average hash. A worst chain can make one lookup `O(n)`. |
+| Unsorted fallback, loops | `O(n^2)` | `O(1)` | Every pair. Fine on a short list, slow on a long list. |
+
+## Interview practice
+
+The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
+
+1. [Two Sum II](https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/). It is sorted, so the ends can move. Return 1-based indexes. One element and an empty input give no pair.
+2. [Valid Palindrome](https://leetcode.com/problems/valid-palindrome/). Skip anything that is not a letter or a digit. An empty string is true. Fold the case.
+3. [Container With Most Water](https://leetcode.com/problems/container-with-most-water/). Drop the pointer at the shorter height. The time is `O(n)`. Every pair is `O(n^2)`.
+4. [3Sum](https://leetcode.com/problems/3sum/). Sort is `O(n log n)`, then a pair scan per index. Skip duplicates or the same triple returns again.
+5. [Remove Duplicates from Sorted Array](https://leetcode.com/problems/remove-duplicates-from-sorted-array/). One slow pointer is `O(n)` time and `O(1)` space. On unsorted input the sort is a separate bill.
+6. [Trapping Rain Water](https://leetcode.com/problems/trapping-rain-water/). Two pointers or two prefix maximums are `O(n)`. Every pair is `O(n^2)`.
+7. [Sort Colors](https://leetcode.com/problems/sort-colors/). Three pointers, one walk, `O(n)` and `O(1)`. Only three values.
 ## Practice Questions
 
 1. On the array `1, 2, 4, 7` and target `6`, which values meet, and how do the pointers reach them?

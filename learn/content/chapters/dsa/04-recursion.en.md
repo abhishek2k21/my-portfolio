@@ -216,6 +216,30 @@ public class DigitSum {
 
 The digits of `123` are `1 + 2 + 3`. The sum is `6`. The digit sum of `9` is `9`, because there is one digit and `sum(0)` adds zero. The middle calls are not printed. The output is only the two lines from `main`.
 
+## Complexity
+
+Factorial drops one call from `n` down to `1`. There are `n` calls, so the time is `O(n)`. Each call leaves a frame on the stack until the base returns, so the space is `O(n)`. The same work in one loop is `O(n)` time and `O(1)` space. Both can print the same number. The difference in the bill is the stack.
+
+Digit sum drops one digit per call. The digits are near `log10(n)`, so the time and the stack are `O(log n)`. The base case stops on one digit when `n < 10`. Remove the base case and the stack does not grow with `n`. It never ends. On `n = 0` the factorial base is `1`, and no further call runs. On a negative input this code does not stop if the base only checks zero. The caller should reject a negative first.
+
+| Operation | Time | Space | Why |
+| --- | --- | --- | --- |
+| Factorial recursion | `O(n)` | `O(n)` | One frame per call. The base returns `1` at `0` or `1`. |
+| Factorial loop | `O(n)` | `O(1)` | The same multiply, one frame. The stack does not grow. |
+| Digit sum | `O(log n)` | `O(log n)` | Each call does `n / 10`. The digits are the length. |
+| Missing base case | `unbounded` | `unbounded` | The input never gets smaller. It runs until the stack overflows. |
+
+## Interview practice
+
+The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
+
+1. [Fibonacci Number](https://leetcode.com/problems/fibonacci-number/). Plain recursion is `O(2^n)`. A memo or a loop is `O(n)`. `F(0)` and `F(1)` are the bases.
+2. [Power of Three](https://leetcode.com/problems/power-of-three/). Divide by 3 until you reach `1`. A negative and `0` are false.
+3. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/). Recursion without a memo is `O(2^n)`. Two variables are `O(n)` time and `O(1)` space.
+4. [Reverse Linked List recursion](https://leetcode.com/problems/reverse-linked-list/). The stack is `O(n)`. The loop reverse is `O(1)` extra space.
+5. [Pow(x, n)](https://leetcode.com/problems/powx-n/). Halving is `O(log n)`. When `n` is negative, watch `1 / x`, and the smallest int can overflow.
+6. [Generate Parentheses](https://leetcode.com/problems/generate-parentheses/). The calls follow a Catalan shape. The base is the open count and the close count.
+7. [Subsets](https://leetcode.com/problems/subsets/). Each element is take or skip. The time is `O(n * 2^n)` because every subset has to be written.
 ## Practice Questions
 
 1. If the `fact` base case returns `0`, what does `fact(5)` become? Why?

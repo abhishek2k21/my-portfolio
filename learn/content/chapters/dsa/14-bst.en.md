@@ -2,7 +2,7 @@
 title: BST
 slug: bst
 section: dsa
-description: Insert, search, inorder, and the minimum key in a binary search tree.
+description: Insert, search, inorder, the minimum, and delete in a binary search tree.
 tags: [bst, insert, search]
 ---
 
@@ -246,6 +246,154 @@ The first line is the leftmost key. The second line is the value of the root. Th
 
 Compile `BstDemo` with `javac BstDemo.java`, and compile `BstMin` separately. The two `main` methods are separate. The third line of the first file is the answer for a missing key, `false`. The first line of the second file is the answer for the smallest key that is present. Do not turn false and the minimum into one question.
 
+## 4. Delete
+
+:::company
+name: Zomato
+hi: Ek system jaise Zomato sorted price tree se ek band restaurant hata sakta hai, aur baaki prices ka order na toote. Yeh Zomato ka private tree nahi hai.
+en: A system like Zomato could remove one closed restaurant from a price-sorted tree and keep the remaining prices in order. This is not Zomato's private tree.
+:::
+
+:::steps
+title: Remove one key
+subtitle: Like Zomato removing one closed restaurant from a sorted tree
+nodes: Leaf 1 | Node 8 | Node 2 | Missing 4
+captions: no child | successor 9 | successor 3 | still there
+pill: ok | order holds
+step: 1. Leaf | 1 has no child, so its place becomes null
+step: 2. Two children | The smallest key on the right of 8, which is 9, takes its place
+step: 3. One child now | 3 takes the place of 2
+step: 4. Missing | 4 was never in the tree, so the line stays
+:::
+
+After insert and search, the third job is delete. The key has to leave, and the nodes that remain must still obey the BST rule: smaller goes left, and what is not smaller goes right. There are three shapes. A leaf, one child, and two children. The sample tree is built from the insert order `5, 2, 8, 1, 3, 7, 9`.
+
+```text
+      5
+   2     8
+ 1  3   7  9
+```
+
+The inorder line starts as `1 2 3 5 7 8 9`. After every delete the inorder line should still be sorted. That is the check that the rule did not break.
+
+### 4.1 A leaf, and one child
+
+A leaf has no child. `1` is a leaf. Removing it means setting the left of its parent `2` to `null`. No new node arrives. The inorder line becomes `2 3 5 7 8 9`. The program prints the full line first, then deletes `1` and prints the second line.
+
+On a node with one child, the remaining child moves up. In this drawing `7` has no child, so it is a leaf. Imagine `7` had `9` on the right and null on the left. Removing `7` would make the left of `8` point straight at `9`. The code does that: if the left is null, return the right; if the right is null, return the left. The parent stores that return in its link. The first delete in this sample is a leaf, so the line `2 3 5 7 8 9` is easy to see.
+
+The `min` walk is useful later, not in the leaf case. The leaf case only returns null. Delete on an empty tree returns null. If `main` stores that null as the root, the tree is gone. The root `5` in this file stays alive until the end, because `5` is never deleted.
+
+### 4.2 Two children, and a missing key
+
+When there are two children, the node cannot simply become null. Both the left and the right have to land somewhere. The rule is: the smallest key in the right subtree, the inorder successor, takes this node's value. Then remove that successor from the right subtree. The successor's left is always null, because it is the leftmost node. So its delete is the leaf case or the one-child case. The two-child case does not open again.
+
+`8` has two children, `7` and `9`. The minimum of the right is `9`. The value `8` becomes `9`, and the old `9` is removed as a leaf. `7` stays as the left of this new `9`. The inorder line is `2 3 5 7 9`. `8` is gone. That is the third line of the program.
+
+Then remove `2`. The child `1` is already gone, so the left is now null and the right is `3`. This is now a one-child case. The right `3` moves up. The inorder line is `3 5 7 9`. If `1` were still there, `2` would have two children, the successor would be `3`, the value `3` would replace `2`, and the node `3` would be removed. The line would still be the old `1 3 5 7 8 9` without `2`. The successor is always the next sorted key, so the inorder line does not get a hole.
+
+The last call deletes `4`. `4` is not in the tree. The walk goes left from `5` to `3`, falls off the right of `3` into null, and returns null. No value changes. The fourth and fifth lines are the same: `3 5 7 9`. A missing key is not an exception. As with search, not finding it is a normal answer.
+
+The time is the height of the tree, `O(h)`. On a balanced tree `h` is near `log n`. On a long chain `h` is `n`, as with the insert order `1, 2, 3, 4`. The recursion stack is also `O(h)`. This code does not balance the tree. A chain can appear after deletes. In an interview, say `O(log n)` only when there is a balance promise, such as a balanced tree. The promise of this file is only the BST order.
+
+```java BstDelete.java run
+class BNode {
+    int value;
+    BNode left, right;
+    BNode(int value) { this.value = value; }
+}
+public class BstDelete {
+    static BNode insert(BNode n, int v) {
+        if (n == null) return new BNode(v);
+        if (v < n.value) n.left = insert(n.left, v);
+        else n.right = insert(n.right, v);
+        return n;
+    }
+    static BNode minNode(BNode n) {
+        while (n.left != null) n = n.left;
+        return n;
+    }
+    static BNode delete(BNode n, int v) {
+        if (n == null) return null;
+        if (v < n.value) n.left = delete(n.left, v);
+        else if (v > n.value) n.right = delete(n.right, v);
+        else {
+            if (n.left == null) return n.right;
+            if (n.right == null) return n.left;
+            BNode next = minNode(n.right);
+            n.value = next.value;
+            n.right = delete(n.right, next.value);
+        }
+        return n;
+    }
+    static void inorder(BNode n, StringBuilder sb) {
+        if (n == null) return;
+        inorder(n.left, sb);
+        if (sb.length() > 0) sb.append(' ');
+        sb.append(n.value);
+        inorder(n.right, sb);
+    }
+    static String line(BNode n) {
+        StringBuilder sb = new StringBuilder();
+        inorder(n, sb);
+        return sb.toString();
+    }
+    public static void main(String[] args) {
+        // delete a leaf, a two-child node, a one-child node, then a missing key
+        BNode root = null;
+        for (int v : new int[]{5, 2, 8, 1, 3, 7, 9}) root = insert(root, v);
+        System.out.println(line(root));
+        root = delete(root, 1);
+        System.out.println(line(root));
+        root = delete(root, 8);
+        System.out.println(line(root));
+        root = delete(root, 2);
+        System.out.println(line(root));
+        root = delete(root, 4);
+        System.out.println(line(root));
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 2 3 5 7 8 9
+2 3 5 7 8 9
+2 3 5 7 9
+3 5 7 9
+3 5 7 9
+```
+
+An equal key goes right on insert, because `else` means "not smaller". Delete goes right when `v > n.value` and left when `v < n.value`. The equal case is the one that removes the node. This sample has no duplicate. If two keys were equal, this code would remove the first one it meets, which can sit on the right chain. When the successor is copied, the value changes. The node object does not always change. The parent's link changes when a leaf or a one-child node is returned.
+
+> Keep this: a leaf's place becomes null. One child moves up. With two children, copy the minimum value from the right, then delete that successor. A missing key does not change the line. The time is `O(h)`.
+
+## Complexity
+
+Search and insert choose left or right at every step. The number of steps is the height `h`. Time is `O(h)`. Recursive space is also `O(h)`. On a balanced tree `h` is near `log n`, so people say `O(log n)`. The insert order `1, 2, 3, 4` builds a right chain, `h = n`, time `O(n)`. This code does not balance. In an interview, say `O(log n)` only when a balance promise exists.
+
+Inorder writes each node once, time `O(n)`, space `O(h)`. The minimum walks to the leftmost node in `O(h)`. Delete is also `O(h)`: a leaf becomes null, one child moves up, two children copy the successor. The missing key `4` does not change the line, and the walk is still `O(h)`. Search on an empty tree is false. Min on an empty tree crashes, because you would read the value of null. A duplicate goes right in this code.
+
+| Operation | Time | Space | Why |
+| --- | --- | --- | --- |
+| Search | `O(h)` | `O(h)` | On a balanced tree `O(log n)`, on a chain `O(n)`. Missing ends at null and returns false. |
+| Insert | `O(h)` | `O(h)` | The same walk, then a new leaf. The first insert is the root. |
+| Minimum | `O(h)` | `O(1)` | The leftmost node. Do not run it on an empty tree. |
+| Inorder | `O(n)` | `O(h)` | A sorted line on a BST. Each node once. |
+| Delete | `O(h)` | `O(h)` | Three cases. The successor is the min of the right. A missing key is a no-op. |
+
+## Interview practice
+
+The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
+
+1. [Validate Binary Search Tree](https://leetcode.com/problems/validate-binary-search-tree/). Comparing only with the parent is not enough. You need a range. Equal keys are false in this problem.
+2. [Search in a Binary Search Tree](https://leetcode.com/problems/search-in-a-binary-search-tree/). `O(h)`. Return null when it is missing. An empty tree is null.
+3. [Insert into a Binary Search Tree](https://leetcode.com/problems/insert-into-a-binary-search-tree/). `O(h)`. Read the rule for a duplicate. Here it is usually the right side, or ignore.
+4. [Delete Node in a BST](https://leetcode.com/problems/delete-node-in-a-bst/). Three cases, `O(h)`. Either the successor or the predecessor works. A missing key leaves the root as it was.
+5. [Kth Smallest Element in a BST](https://leetcode.com/problems/kth-smallest-element-in-a-bst/). Inorder can stop in `O(h + k)`. A full walk is `O(n)`.
+6. [Lowest Common Ancestor of a BST](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/). The split point is `O(h)`. If both are on the left, go left. If one is on each side, this node is the answer.
+7. [Convert Sorted Array to Binary Search Tree](https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree/). Make the middle the root. Time is `O(n)` and the height is `O(log n)`.
 ## Practice Questions
 
 1. After inserting `5, 2, 8, 1`, which node's child is 8, and why?

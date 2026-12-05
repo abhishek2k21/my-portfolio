@@ -200,6 +200,30 @@ The first line is how many coins were used. The second line is how much amount r
 
 Keep both programs in mind together. In activities the small finish is the first choice. In coins the large coin is the first choice. Both are greedy because both move forward by one local rule and do not turn back. The direction of the rule is not the same. The problem tells you the direction.
 
+## Complexity
+
+On activities `(1,3)`, `(2,4)`, `(3,5)`, `(5,7)` the rule is: take the one that finishes first, then the next one that starts after that end. The data is already sorted by end time, so one walk is `O(n)` and three activities fit. A sort is a separate `O(n log n)` when the input is not sorted. Extra space is `O(1)`, only the last end and the count. A wrong rule, such as the longest activity first, can shrink the count. Greedy is correct only when the local choice does not break the later best.
+
+Coins `10, 5, 1` make amount `16`: one `10`, one `5`, one `1`, three coins, leftover `0`. When the denominations are sorted, each coin divides the amount once. The time is the number of denominations, here `O(1)` because the three coins are fixed. When the amount is large, a loop that subtracts `1` over and over would be `O(amount)`. Write a division, `O(1)` per coin. This set is canonical, so greedy is optimal. On coins `1, 3, 4` and amount `6`, greedy returns `4+1+1`, three coins, while `3+3` is two. Greedy breaks there. You want DP.
+
+| Operation | Time | Space | Why |
+| --- | --- | --- | --- |
+| Activity walk, already sorted | `O(n)` | `O(1)` | The end-time order is given. Three activities fit in this sample. |
+| Activity sort plus walk | `O(n log n)` | `O(1) extra` | The sort is a separate bill. The walk after it is `O(n)`. |
+| Coins 10, 5, 1 | `O(1) here` | `O(1)` | Three fixed coins, division. Amount `16` is three coins. |
+| Greedy coins, non-canonical | `wrong answer` | `O(1)` | On `1, 3, 4` and amount `6`, greedy is not optimal. Use DP. |
+
+## Interview practice
+
+The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
+
+1. [Jump Game](https://leetcode.com/problems/jump-game/). One max reach is `O(n)`. Either the last index is reachable or it is not. A `0` jump can trap you in the middle.
+2. [Jump Game II](https://leetcode.com/problems/jump-game-ii/). Like BFS layers, `O(n)` for the jumps. Keep the current end and the farthest.
+3. [Gas Station](https://leetcode.com/problems/gas-station/). One walk is `O(n)`. If the total gas is short, return `-1`. Start where the tank fell below zero.
+4. [Non-overlapping Intervals](https://leetcode.com/problems/non-overlapping-intervals/). Sort by end in `O(n log n)`, then a walk like the activity rule. Count the removals.
+5. [Partition Labels](https://leetcode.com/problems/partition-labels/). The last index of each letter is `O(n)`. Cut when the window reaches that last index.
+6. [Hand of Straights](https://leetcode.com/problems/hand-of-straights/). A sort or a map. Group size `k`. A leftover card is false.
+7. [Assign Cookies](https://leetcode.com/problems/assign-cookies/). Sort both in `O(n log n)`, then two pointers. The smallest child who is satisfied.
 ## Practice Questions
 
 1. Why is `(2,4)` skipped when `(3,5)` is chosen?

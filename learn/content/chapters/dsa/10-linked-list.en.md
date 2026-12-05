@@ -215,6 +215,31 @@ The list is `1-2-3-4-5`. The middle node is `3`. `slow` stops there when `fast` 
 
 > Remember this: before a reverse, save the next node in `nxt`, and the new head is `prev`, not the old head. For the middle, slow takes one step and fast takes two, and read `fast.next` only when `fast` is not null.
 
+## Complexity
+
+An array index opens a slot in `O(1)`. On a linked list, reaching index `k` follows `k` next pointers. When the length is `n`, the middle or the end is `O(n)`. Insert or delete at the head is `O(1)`, because only one link changes. Insert in the middle is also `O(1)` once you already hold the node. Finding that node is a separate `O(n)`.
+
+Reverse with three references is one walk. Each node is seen once. Time is `O(n)` and extra space is `O(1)`. The recursive reverse spends `O(n)` stack. Slow and fast for the middle is also one walk, time `O(n)`, space `O(1)`. Fast takes two steps, slow takes one. On an empty list both are null, so there is no middle. On one node that node is the middle. On two nodes slow stops on the first. If there is a cycle, fast can meet slow. The reverse in this chapter does not expect a cycle. On a cycle, reverse without a `seen` mark never ends.
+
+| Operation | Time | Space | Why |
+| --- | --- | --- | --- |
+| Read by index | `O(n)` | `O(1)` | It takes `k` steps from the head. There is no random slot. |
+| Insert or delete at head | `O(1)` | `O(1)` | One link changes. Doing it at the end is `O(n)` when you have no tail. |
+| Reverse, three references | `O(n)` | `O(1)` | Each node once. An empty list stays a null head. |
+| Recursive reverse | `O(n)` | `O(n)` | The same links, with up to `n` stack frames. |
+| Slow and fast middle | `O(n)` | `O(1)` | Fast takes two steps. On one node that node is the middle. |
+
+## Interview practice
+
+The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
+
+1. [Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/). Iterative is `O(n)` time and `O(1)` space. Empty and one node return the same head.
+2. [Middle of the Linked List](https://leetcode.com/problems/middle-of-the-linked-list/). Slow-fast is `O(n)`. When there are two middles, the problem wants the second one on an even length.
+3. [Linked List Cycle](https://leetcode.com/problems/linked-list-cycle/). Floyd is `O(n)` time and `O(1)` space. A set also works and spends `O(n)` space.
+4. [Merge Two Sorted Lists](https://leetcode.com/problems/merge-two-sorted-lists/). One walk is `O(n + m)` time and `O(1)` extra links. When one list is empty the other joins directly.
+5. [Remove Nth Node From End](https://leetcode.com/problems/remove-nth-node-from-end-of-list/). Two pointers are `O(n)` in one walk. When `n` equals the length, the head is removed.
+6. [Palindrome Linked List](https://leetcode.com/problems/palindrome-linked-list/). Find the middle, reverse the half, compare. An extra array is easier and uses `O(n)` space. In place is `O(1)` space.
+7. [Add Two Numbers](https://leetcode.com/problems/add-two-numbers/). Both lists together are `O(n)`. A final carry can build one new node.
 ## Practice Questions
 
 1. What stays in `value` and `next` of a node, and why is `next` of a new node null at the start?

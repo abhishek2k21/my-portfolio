@@ -215,6 +215,31 @@ List `1-2-3-4-5` hai. Beech ki node `3` hai. `slow` wahan rukta hai jab `fast` n
 
 > Yaad rakho: reverse se pehle agla node `nxt` mein bacha lo, aur naya head `prev` hai, purana head nahi. Middle pe slow ek kadam leta hai aur fast do, aur `fast.next` tabhi padho jab `fast` null na ho.
 
+## Complexity
+
+Array mein index seedha slot deta hai, time `O(1)`. Linked list mein index `k` tak pahunchne ko `k` next pointers chahiye. Lambai `n` ho to beech ya ant `O(n)` hai. Head pe insert ya delete `O(1)` hai, kyunki sirf ek link badalta hai. Beech mein insert bhi `O(1)` hai jab node ka reference pehle se ho. Reference dhoondhna alag se `O(n)` hai.
+
+Reverse teen references se ek walk hai. Har node ek baar. Time `O(n)`, extra space `O(1)`. Recursion wala reverse stack `O(n)` leta hai. Slow aur fast middle bhi ek walk hai, time `O(n)`, space `O(1)`. Fast do kadam, slow ek. Khali list pe dono null hain, middle nahi. Ek node pe wahi node middle hai. Do nodes pe slow pehle pe rukta hai. Cycle ho to fast slow se mil sakta hai. Is chapter ka reverse cycle nahi maanta. Cycle pe bina `seen` ke reverse kabhi khatam nahi hota.
+
+| Kaam | Time | Space | Kyun |
+| --- | --- | --- | --- |
+| Read by index | `O(n)` | `O(1)` | Head se `k` steps. Random slot nahi hota. |
+| Insert or delete at head | `O(1)` | `O(1)` | Ek link badalta hai. Ant pe karna `O(n)` hai jab tail na ho. |
+| Reverse, three references | `O(n)` | `O(1)` | Har node ek baar. Khali list null head rehti hai. |
+| Recursive reverse | `O(n)` | `O(n)` | Wahi links, stack frames `n` tak. |
+| Slow and fast middle | `O(n)` | `O(1)` | Fast do kadam. Ek node pe wahi middle hai. |
+
+## Interview practice
+
+Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
+
+1. [Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/). Iterative `O(n)` time `O(1)` space. Khali aur ek node same head dete hain.
+2. [Middle of the Linked List](https://leetcode.com/problems/middle-of-the-linked-list/). Slow-fast `O(n)`. Do beech hon to doosra middle, even length ka rule padhna.
+3. [Linked List Cycle](https://leetcode.com/problems/linked-list-cycle/). Floyd `O(n)` time `O(1)` space. Set `O(n)` space se bhi chalega.
+4. [Merge Two Sorted Lists](https://leetcode.com/problems/merge-two-sorted-lists/). Ek walk `O(n + m)` time `O(1)` extra links. Ek list khali ho to doosri seedha judti hai.
+5. [Remove Nth Node From End](https://leetcode.com/problems/remove-nth-node-from-end-of-list/). Do pointers `O(n)` ek hi walk. `n` length ke barabar ho to head hat-ta hai.
+6. [Palindrome Linked List](https://leetcode.com/problems/palindrome-linked-list/). Middle, reverse half, compare. Extra array `O(n)` space se aasaan hai. In place `O(1)` space hai.
+7. [Add Two Numbers](https://leetcode.com/problems/add-two-numbers/). Dono lists ek saath `O(n)`. Carry ant mein naya node bana sakta hai.
 ## Practice Questions
 
 1. Node ke `value` aur `next` mein kya rehta hai, aur nayi node ka `next` shuru mein null kyun hota hai?

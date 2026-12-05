@@ -254,6 +254,30 @@ public class PrefixCount {
 
 Keep both files together. The first file shows `ca` as false in search and true in starts. The second file counts the two words under that same `ca`. The three questions are three methods: `search`, `starts`, and `withPrefix`. Insert is the shared first step of all of them.
 
+## Complexity
+
+`cat` and `car` are inserted. Each letter is one edge. When the word length is `L`, insert, search, and a prefix walk are `O(L)`. Search of `cat` is true because the end mark is set. Search of `ca` is false and starts-with is true, because a prefix may stop early and does not ask for the end mark. Starts-with of `dog` is false. It dies on the first letter, at null.
+
+Space is the nodes times the alphabet size. For small English letters each node keeps `26` slots, child or null. The two words `cat` and `car` share the prefix `ca` once. The worst space, when no letters are shared, is `O(total letters)` nodes. A prefix count first walks `O(L)` to the prefix, then counts end marks below. That walk is the size of the subtree, worst `O(total letters)`. The empty string is a prefix of every word. Search on an empty trie is false.
+
+| Operation | Time | Space | Why |
+| --- | --- | --- | --- |
+| Insert | `O(L)` | `O(L) new nodes` | A shared prefix does not build new nodes. `L` is the word length. |
+| Search full word | `O(L)` | `O(1)` | The end mark is required. A true prefix does not make search true. |
+| Starts with | `O(L)` | `O(1)` | The end mark is not required. The first missing letter is false. |
+| Count under a prefix | `O(L + subtree)` | `O(1) extra` | Walk to the prefix, then the end marks. An empty prefix means every word. |
+
+## Interview practice
+
+The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
+
+1. [Implement Trie](https://leetcode.com/problems/implement-trie-prefix-tree/). Insert, search, and startsWith are all `O(L)`. Write down the rule for the empty string.
+2. [Search Suggestions System](https://leetcode.com/problems/search-suggestions-system/). Three words per prefix. A trie, or a sort plus two pointers.
+3. [Word Search II](https://leetcode.com/problems/word-search-ii/). A trie together with DFS on the board. Undo visited cells. Report a duplicate word once.
+4. [Replace Words](https://leetcode.com/problems/replace-words/). A dictionary trie. The shortest root of each word is `O(L)`.
+5. [Longest Word in Dictionary](https://leetcode.com/problems/longest-word-in-dictionary/). Every prefix must also be a word. On a tie, take the lexicographically smaller one.
+6. [Map Sum Pairs](https://leetcode.com/problems/map-sum-pairs/). Insert of a value is `O(L)`. The prefix sum is a walk below, or a running sum on the node.
+7. [Design Add and Search Words](https://leetcode.com/problems/design-add-and-search-words-data-structure/). A dot can be any letter. The worst branch looks like `O(26^L)`. A normal word is `O(L)`.
 ## Practice Questions
 
 1. Which part do `cat` and `car` share in the trie, and on which nodes is `end` true?

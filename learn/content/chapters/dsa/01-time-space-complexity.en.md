@@ -232,6 +232,33 @@ public class SpaceDemo {
 
 The first `3` is `copy.length`. The copy holds `{1, 2, 3}`, but the program does not print it. It only shows that the extra array was built. Then `a` is reversed. `a[0]` is now `3`. `a[2]` is now `1`. The whole array is `{3, 2, 1}`. The second and third lines of the output are those ends.
 
+## Complexity
+
+This section does not add a new algorithm. It writes, in one place, the bill the loops above already showed. `n` is the length of the input. Extra space means memory you build on top of the input array. Do not count the input a second time.
+
+One loop touches each element once. Four elements take four steps. A thousand takes a thousand. The time is `O(n)`, and the extra space is `O(1)` when you only keep a counter. A nested loop meets every element with every element. Four elements sit near sixteen steps. The time is `O(n^2)`. Write `2n` or `n + 10` as `O(n)`. The constant and the smaller term drop. That is not a mistake. It is the shape for a large `n`.
+
+A new array as long as the input is `O(n)` space. A reverse that swaps two indexes is `O(1)` extra space and still `O(n)` time. On an empty input both loops run zero times. On one element the inner loop is tiny, but the `n^2` shape shows up when `n` is large. Do not time the shape on the tiny sample.
+
+| Operation | Time | Space | Why |
+| --- | --- | --- | --- |
+| One loop | `O(n)` | `O(1)` | Each element once. Nothing is built besides a counter. |
+| Nested loops | `O(n^2)` | `O(1)` | Every pair once. About sixteen on four, a million on a thousand. |
+| Drop constants | `O(n)` | `O(1)` | `2n` and `n + 10` are both `O(n)`. A constant does not change the shape. |
+| Extra array | `O(n)` | `O(n)` | The new tray is as long as the input. The copy time is also `O(n)`. |
+| Reverse in place | `O(n)` | `O(1)` | Two pointers swap. A second full copy is not built. |
+
+## Interview practice
+
+The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
+
+1. [Two Sum](https://leetcode.com/problems/two-sum/). A nested loop is `O(n^2)`. A map makes the average `O(n)`. An empty array and one element have no pair.
+2. [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/). Neighbours after a sort are `O(n log n)`. A set is average `O(n)` time and `O(n)` space.
+3. [Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/). Matching every day with every earlier day is `O(n^2)`. Keeping one minimum is `O(n)`.
+4. [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/). Every start and end is `O(n^2)`. Kadane is one walk, `O(n)`. All negative keeps the least bad element.
+5. [Valid Anagram](https://leetcode.com/problems/valid-anagram/). A sort is `O(n log n)`. Twenty-six counts are `O(n)` time and `O(1)` space when the alphabet is fixed.
+6. [Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/). A loop per index is `O(n^2)`. A prefix and a suffix are `O(n)` time. The division path breaks on zero.
+7. [Move Zeroes](https://leetcode.com/problems/move-zeroes/). A new array is `O(n)` space. Two pointers in place are `O(n)` time and `O(1)` space.
 ## Practice Questions
 
 1. On `n = 4`, why does the single loop give `4`, and why does the nested loop not give `8`?

@@ -202,6 +202,32 @@ Agar aap `-1` ki jagah `0` likh do, to sample phir bhi alag dikhega, lekin `0` k
 
 > Yaad rakho: parentheses mein end pe khali stack success hai, aur close aate waqt khali stack failure hai. Next greater mein khali stack ka matlab `-1` hai. `2, 1, 3` ke jawab `3`, `3`, aur `-1` hain.
 
+## Complexity
+
+Push, pop, aur peek ek array ke ant pe `O(1)` hain jab capacity bachi ho. `ArrayDeque` bhi amortized `O(1)` deta hai. Poori copy tab hoti hai jab andar ki array grow kare, woh har call nahi.
+
+Parentheses ki string lambai `n` hai. Har character ek push ya ek pop. Time `O(n)`. Stack pe khule brackets baithte hain, worst space `O(n)` jab saare open hon, jaise `(((` . Khali stack pe close aaye to turant false, `O(1)` kaam us character pe. Ant mein khali stack true hai. Ek bacha hua open false hai.
+
+Next greater `2, 1, 3` pe har index ek baar push hota hai aur ek baar pop. Time `O(n)`, space `O(n)` worst jab sequence decreasing ho. Andar wala loop total `n` se zyada pop nahi karta, isliye woh `O(n^2)` nahi hai. Khali array pe koi answer nahi. Ek element ka next greater nahi hota, `-1`.
+
+| Kaam | Time | Space | Kyun |
+| --- | --- | --- | --- |
+| Push, pop, peek | `O(1) amortized` | `O(n)` | Ant pe kaam. Grow kabhi-kabhi `O(n)` copy karta hai. |
+| Valid parentheses | `O(n)` | `O(n)` | Har char ek baar. Khali stack pe close false hai. |
+| Next greater | `O(n)` | `O(n)` | Har index ek push, ek pop. Decreasing pe stack `n` tak bharti hai. |
+| Empty check | `O(1)` | `O(1)` | Wahi check do matlab rakhta hai: beech mein failure, ant mein success. |
+
+## Interview practice
+
+Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
+
+1. [Valid Parentheses](https://leetcode.com/problems/valid-parentheses/). Teen types of brackets. Galat order `([)]` false hai. Khali string true hai.
+2. [Min Stack](https://leetcode.com/problems/min-stack/). Get-min bhi `O(1)`. Doosri stack minimum rakhti hai. Khali pe pop illegal hai.
+3. [Daily Temperatures](https://leetcode.com/problems/daily-temperatures/). Next greater wahi `O(n)`. Koi garam din na ho to `0`.
+4. [Next Greater Element I](https://leetcode.com/problems/next-greater-element-i/). Pehle nums2 ka map `O(n)`, phir nums1 ke sawal `O(m)`.
+5. [Evaluate Reverse Polish Notation](https://leetcode.com/problems/evaluate-reverse-polish-notation/). Ek stack `O(n)`. Operator do pop maangta hai. Divide zero alag se.
+6. [Largest Rectangle in Histogram](https://leetcode.com/problems/largest-rectangle-in-histogram/). Monotonic stack `O(n)`. Sentinel `0` ant mein bache bars nikalta hai.
+7. [Decode String](https://leetcode.com/problems/decode-string/). Stack `O(n)`. Nested `3[a2[c]]` andar se bahar khulta hai.
 ## Practice Questions
 
 1. `(())` mein push aur pop kis order mein hote hain, aur end pe stack khali kyun hai?

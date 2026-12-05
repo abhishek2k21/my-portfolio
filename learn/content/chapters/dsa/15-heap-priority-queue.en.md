@@ -198,6 +198,31 @@ The same fact holds at the end of top K. The seats hold `4` and `7`. The first p
 
 Run the two programs separately. The output of `MinHeapDemo` is `1` then `3`. The output of `TopK` is `4` then `7`. The first program takes the smaller values out of three numbers. The second program keeps the larger values and prints the smaller of those larger values first. In both, poll means the same thing. The decision about who stays is different.
 
+## Complexity
+
+Java's `PriorityQueue` is a min-heap. `add` and `poll` walk the height of the heap. With `n` elements the height is `log n`, so the time is `O(log n)`. `peek` only reads the root, `O(1)`. After the sample `5, 1, 3`, poll order is `1` then `3`. The `toString` `[1, 5, 3]` is not a sorted line. Do not turn it into the answer.
+
+Top `2` largest on `4, 1, 7, 3` keeps a min-heap of size `2`. Each element is one `add`, and when the size passes `2` you `poll`. Time is `O(n log k)` where `k = 2`. A full sort is `O(n log n)`. When `k` is small the heap is cheaper. When `k = n` the heap is near `O(n log n)` as well. `poll` on an empty heap returns null, and unboxing that into `int` crashes. On one element the heap keeps that element. A separate build-heap bill is `O(n)`. Building by one `add` at a time is `O(n log n)`. This file adds one at a time.
+
+| Operation | Time | Space | Why |
+| --- | --- | --- | --- |
+| add | `O(log n)` | `O(n)` | Up the height. The new element bubbles up from the end. |
+| poll | `O(log n)` | `O(1)` | The root leaves, and the last element sifts down. |
+| peek | `O(1)` | `O(1)` | Only the root. Null when empty. |
+| Top k with a heap of size k | `O(n log k)` | `O(k)` | A small `k` is cheap. `k = n` is near a full sort. |
+| Heapify from an array | `O(n)` | `O(1) extra` | Sift from the bottom. This file does not show that path. The bill is worth knowing. |
+
+## Interview practice
+
+The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
+
+1. [Kth Largest Element in an Array](https://leetcode.com/problems/kth-largest-element-in-an-array/). A min-heap of size `k` is `O(n log k)`. `k` is 1-based. Duplicates are allowed.
+2. [Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/). Counts first in `O(n)`, then a heap in `O(n log k)`.
+3. [Find Median from Data Stream](https://leetcode.com/problems/find-median-from-data-stream/). Two heaps. Each add is `O(log n)`. The median is `O(1)`. An even count takes the average.
+4. [K Closest Points to Origin](https://leetcode.com/problems/k-closest-points-to-origin/). A max-heap of size `k` is `O(n log k)`. The square of the distance is enough. A square root is not required.
+5. [Last Stone Weight](https://leetcode.com/problems/last-stone-weight/). A max-heap, each smash `O(log n)`. At the end `0` or `1` stone remains.
+6. [Task Scheduler](https://leetcode.com/problems/task-scheduler/). The max of the frequencies. A heap simulation or a formula. Forgetting the idle count is wrong.
+7. [Merge K Sorted Lists](https://leetcode.com/problems/merge-k-sorted-lists/). A heap of size `k`, time `O(n log k)`. When `k` is 0 the answer is null.
 ## Practice Questions
 
 1. In `5, 1, 3`, why is the first poll 1, when 5 was added first?

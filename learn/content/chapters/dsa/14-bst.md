@@ -2,7 +2,7 @@
 title: BST
 slug: bst
 section: dsa
-description: Insert, search, inorder, and the minimum key in a binary search tree.
+description: Insert, search, inorder, minimum, aur delete in a binary search tree.
 tags: [bst, insert, search]
 ---
 
@@ -240,6 +240,154 @@ Pehli line leftmost key hai. Doosri line root ki value hai. Insert order `7, 3, 
 
 `BstDemo` ko `javac BstDemo.java` se compile karo, `BstMin` ko alag se. Dono `main` alag hain. Pehli file ki teesri line `false` missing key ka jawab hai. Doosri file ki pehli line maujood sabse chhote key ka jawab hai. False aur minimum ko ek sawal mat bana dena.
 
+## 4. Delete
+
+:::company
+name: Zomato
+hi: Ek system jaise Zomato sorted price tree se ek band restaurant hata sakta hai, aur baaki prices ka order na toote. Yeh Zomato ka private tree nahi hai.
+en: A system like Zomato could remove one closed restaurant from a price-sorted tree and keep the remaining prices in order. This is not Zomato's private tree.
+:::
+
+:::steps
+title: Remove one key
+subtitle: Jaise Zomato ek band restaurant ko sorted tree se hataye
+nodes: Leaf 1 | Node 8 | Node 2 | Missing 4
+captions: no child | successor 9 | successor 3 | still there
+pill: ok | order holds
+step: 1. Leaf | 1 ka koi child nahi, uski jagah null aa jaati hai
+step: 2. Two children | 8 ki jagah right ka sabse chhota, 9, aa jaata hai
+step: 3. One child | 2 ka left pehle hi hat chuka, isliye 3 upar aa jaata hai
+step: 4. Missing | 4 tree mein hai hi nahi, line wahi rehti hai
+:::
+
+Insert aur search ke baad teesra kaam delete hai. Key hatani hai, aur jo nodes bachte hain unpe BST ka rule zinda rehna chahiye: chhota left, jo chhota nahi woh right. Teen shapes hain. Leaf, ek child, aur do children. Sample tree insert order `5, 2, 8, 1, 3, 7, 9` se banta hai.
+
+```text
+      5
+   2     8
+ 1  3   7  9
+```
+
+Inorder shuru mein `1 2 3 5 7 8 9` hai. Delete ke baad bhi inorder sorted rehni chahiye. Wahi check hai ki rule toota nahi.
+
+### 4.1 A leaf, and one child
+
+Leaf ka koi child nahi hota. `1` leaf hai. Use hatane ka matlab uske parent `2` ka left `null` kar dena hai. Naya node nahi aata. Inorder `2 3 5 7 8 9` ho jaati hai. Program pehle poori line print karta hai, phir `1` delete karke doosri line.
+
+Ek child wale node pe bacha hua child upar aa jaata hai. Is drawing mein `7` ka koi child nahi, woh leaf hai. Socho `7` ke right mein `9` hota aur left null hota, to `7` hatane pe `8` ka left seedha `9` ho jaata. Code yahi karta hai: left null ho to right return karo, right null ho to left return karo. Parent us return ko apni link mein rakh leta hai. Is sample ka pehla delete leaf hai, taaki line `2 3 5 7 8 9` seedhi dikhe.
+
+`min` wali walk yahan kaam aati hai, lekin leaf case mein nahi. Leaf case sirf null return karta hai. Khaali tree pe delete null return karti hai. `main` us null ko root bana de to tree khatam. Is file ka root `5` ant tak zinda rehta hai, kyunki `5` delete nahi hota.
+
+### 4.2 Two children, and a missing key
+
+Do children hon to node ko seedha null nahi kar sakte. Left aur right dono ko kahin lagana padega. Rule yeh hai: right subtree ka sabse chhota key, yaani inorder successor, is node ki value ki jagah aa jaata hai. Phir us successor ko right subtree se hata do. Successor ka left hamesha null hota hai, kyunki woh leftmost hai. Isliye uski delete leaf wali ya ek-child wali hai. Do children wala case dobara nahi khulta.
+
+`8` ke do children hain, `7` aur `9`. Right ka minimum `9` hai. `8` ki value `9` ban jaati hai, aur purana `9` leaf ki tarah hat jaata hai. `7` ab is naye `9` ka left rehta hai. Inorder `2 3 5 7 9` hai. `8` gayab hai. Program teesri line yahi hai.
+
+Phir `2` hatao. `2` ke children `1` pehle hi hat chuka hai, isliye ab left null hai aur right `3` hai. Yeh ab ek-child case hai. Right `3` upar aa jaata hai. Inorder `3 5 7 9` hai. Agar `1` abhi hota, to `2` ke do children hote, successor `3` hota, `3` ki value `2` ki jagah aati, aur `3` ka node hat ta. Result ki line phir bhi `1 3 5 7 8 9` se `2` ke bina hoti. Successor hamesha agla sorted key hai, isliye inorder mein chhed nahi padta.
+
+Akhri call `4` delete karti hai. `4` tree mein hai hi nahi. Walk `5` se left `3` pe jaati hai, `3` se right null pe girti hai, aur null return karti hai. Koi value nahi badalti. Chauthi aur paanchvi line same hain: `3 5 7 9`. Missing key exception nahi hai. Search ki tarah, na milna normal jawab hai.
+
+Time tree ki height hai, `O(h)`. Balanced tree pe `h` lagbhag `log n` hai. Ek lambi chain pe `h` hai `n`, jaise insert order `1, 2, 3, 4`. Space recursion stack bhi `O(h)` hai. Yeh code tree ko balance nahi karta. Delete ke baad chain ban sakti hai. Interview mein `O(log n)` tabhi bolo jab balance ka wada ho, jaise ek balanced tree. Is file ka wada sirf BST order hai.
+
+```java BstDelete.java run
+class BNode {
+    int value;
+    BNode left, right;
+    BNode(int value) { this.value = value; }
+}
+public class BstDelete {
+    static BNode insert(BNode n, int v) {
+        if (n == null) return new BNode(v);
+        if (v < n.value) n.left = insert(n.left, v);
+        else n.right = insert(n.right, v);
+        return n;
+    }
+    static BNode minNode(BNode n) {
+        while (n.left != null) n = n.left;
+        return n;
+    }
+    static BNode delete(BNode n, int v) {
+        if (n == null) return null;
+        if (v < n.value) n.left = delete(n.left, v);
+        else if (v > n.value) n.right = delete(n.right, v);
+        else {
+            if (n.left == null) return n.right;
+            if (n.right == null) return n.left;
+            BNode next = minNode(n.right);
+            n.value = next.value;
+            n.right = delete(n.right, next.value);
+        }
+        return n;
+    }
+    static void inorder(BNode n, StringBuilder sb) {
+        if (n == null) return;
+        inorder(n.left, sb);
+        if (sb.length() > 0) sb.append(' ');
+        sb.append(n.value);
+        inorder(n.right, sb);
+    }
+    static String line(BNode n) {
+        StringBuilder sb = new StringBuilder();
+        inorder(n, sb);
+        return sb.toString();
+    }
+    public static void main(String[] args) {
+        // delete a leaf, a two-child node, a one-child node, then a missing key
+        BNode root = null;
+        for (int v : new int[]{5, 2, 8, 1, 3, 7, 9}) root = insert(root, v);
+        System.out.println(line(root));
+        root = delete(root, 1);
+        System.out.println(line(root));
+        root = delete(root, 8);
+        System.out.println(line(root));
+        root = delete(root, 2);
+        System.out.println(line(root));
+        root = delete(root, 4);
+        System.out.println(line(root));
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 2 3 5 7 8 9
+2 3 5 7 8 9
+2 3 5 7 9
+3 5 7 9
+3 5 7 9
+```
+
+Barabar key is insert mein right jaati hai, kyunki `else` "chhota nahi" hai. Delete `v > n.value` se right jaati hai aur `v < n.value` se left. Barabar case hi node ko hatata hai. Is sample mein duplicate hai hi nahi. Do same keys hon to yeh code pehli milne wali ko hatayega, jo right wali chain mein ho sakti hai. Successor copy karte waqt value badalti hai, node ka object hamesha nahi. Parent ki link tab badalti hai jab leaf ya ek child return hota hai.
+
+> Yaad rakho: leaf ki jagah null. Ek child upar aa jaata hai. Do children pe right ka minimum value copy hoti hai, phir woh successor delete hota hai. Missing key line nahi badalti. Time `O(h)`.
+
+## Complexity
+
+Search aur insert har step pe left ya right chunte hain. Steps height `h` hain. Time `O(h)`. Recursive space bhi `O(h)` hai. Balanced tree pe `h` lagbhag `log n` hai, isliye `O(log n)`. Insert order `1, 2, 3, 4` ek right chain banati hai, `h = n`, time `O(n)`. Yeh code balance nahi karta. Interview mein `O(log n)` tabhi bolo jab balance ka wada ho.
+
+Inorder har node ek baar likhta hai, time `O(n)`, space `O(h)`. Minimum leftmost tak `O(h)` hai. Delete bhi `O(h)` hai: leaf null, ek child upar, do children pe successor copy. Missing key `4` line nahi badalti, walk phir bhi `O(h)`. Khali tree pe search false hai. Min khali tree pe crash hai, kyunki null ki value padhte ho. Duplicate is code mein right jaata hai.
+
+| Kaam | Time | Space | Kyun |
+| --- | --- | --- | --- |
+| Search | `O(h)` | `O(h)` | Balanced pe `O(log n)`, chain pe `O(n)`. Missing pe null, false. |
+| Insert | `O(h)` | `O(h)` | Wahi walk, ant mein naya leaf. Pehla insert root hai. |
+| Minimum | `O(h)` | `O(1)` | Leftmost. Khali tree pe mat chalana. |
+| Inorder | `O(n)` | `O(h)` | Sorted line BST pe. Har node ek baar. |
+| Delete | `O(h)` | `O(h)` | Teen cases. Successor right ka min hai. Missing key no-op. |
+
+## Interview practice
+
+Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
+
+1. [Validate Binary Search Tree](https://leetcode.com/problems/validate-binary-search-tree/). Sirf parent se compare kam hai. Range chahiye. Equal keys is problem mein false hain.
+2. [Search in a Binary Search Tree](https://leetcode.com/problems/search-in-a-binary-search-tree/). `O(h)`. Na mile to null. Khali tree null.
+3. [Insert into a Binary Search Tree](https://leetcode.com/problems/insert-into-a-binary-search-tree/). `O(h)`. Duplicate ka rule problem padho. Yahan usually right ya ignore.
+4. [Delete Node in a BST](https://leetcode.com/problems/delete-node-in-a-bst/). Teen cases `O(h)`. Successor ya predecessor dono chalenge. Missing key root same rehta hai.
+5. [Kth Smallest Element in a BST](https://leetcode.com/problems/kth-smallest-element-in-a-bst/). Inorder `O(h + k)` ruk sakta hai. Poora walk `O(n)`.
+6. [Lowest Common Ancestor of a BST](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/). Split point `O(h)`. Dono left hon to left jao. Ek left ek right hon to yahi node.
+7. [Convert Sorted Array to Binary Search Tree](https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree/). Beech ko root banao. Time `O(n)`, height `O(log n)`.
 ## Practice Questions
 
 1. `5, 2, 8, 1` insert ke baad 8 kis node ka child hai, aur kyun?

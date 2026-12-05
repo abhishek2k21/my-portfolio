@@ -239,6 +239,30 @@ Look at both outputs together. The unweighted distance of `3` is `2`, and the we
 
 A system like Google Maps would not report a hop count as the answer when one road is much more costly than another. Ola routing meets the same public limit. Use hops when every segment costs the same. Add the costs when they differ. Do not feed a negative weight to this program.
 
+## Complexity
+
+On the unweighted graph, `0` to `3` is two hops and `0` to `1` is one hop. In BFS, the first time you touch a node is the fewest hops, because the queue walks level by level. Time is `O(V + E)` and space is `O(V)`. You cannot reach that node later with fewer hops when every edge is one hop. When weights differ, that story becomes false. The edge `0-2` of weight `4` and the path `0-1-3` of cost `2` are not what a hop count would say.
+
+Dijkstra relaxes every edge. With a binary heap the next smallest is `O(log V)`. Each vertex leaves once and each edge is relaxed once, so the time is `O((V + E) log V)`. Space is `O(V)`. In the sample `dist[3]` is `2` and `dist[2]` is `4`. With a negative weight Dijkstra can be wrong, because a node that already left is not decreased again. On negative edges Bellman-Ford is `O(V * E)`. A negative cycle means there is no shortest path. This file has no negative weight.
+
+| Operation | Time | Space | Why |
+| --- | --- | --- | --- |
+| BFS distance, unweighted | `O(V + E)` | `O(V)` | The first visit is the shortest hop. It is wrong when weights differ. |
+| Dijkstra, binary heap | `O((V + E) log V)` | `O(V)` | Relax. Non-negative weights. The sample has `dist[3] = 2`. |
+| Bellman-Ford | `O(V * E)` | `O(V)` | Negative edges. `|V| - 1` rounds. One more round detects a cycle. |
+| Naive rescan of all pairs | `O(V^3) or worse` | `O(V)` | Floyd is `O(V^3)` on a dense graph. It is not required on this small graph. |
+
+## Interview practice
+
+The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
+
+1. [Shortest Path in Binary Matrix](https://leetcode.com/problems/shortest-path-in-binary-matrix/). Eight directions, BFS `O(n^2)`. If the start or the end is blocked, return `-1`.
+2. [Network Delay Time](https://leetcode.com/problems/network-delay-time/). Dijkstra is `O((V + E) log V)`. If any node is unreachable, return `-1`.
+3. [Cheapest Flights Within K Stops](https://leetcode.com/problems/cheapest-flights-within-k-stops/). A stop limit changes Dijkstra. A Bellman-style pass is a direct `O(K * E)`.
+4. [Path With Minimum Effort](https://leetcode.com/problems/path-with-minimum-effort/). Dijkstra on the effort, or binary search plus BFS.
+5. [Swim in Rising Water](https://leetcode.com/problems/swim-in-rising-water/). Dijkstra on the time is `O(n^2 log n)` on the grid.
+6. [01 Matrix](https://leetcode.com/problems/01-matrix/). Multi-source BFS is `O(rows * cols)`. Every 0 is a source.
+7. [Path with Maximum Probability](https://leetcode.com/problems/path-with-maximum-probability/). Dijkstra with a max heap. Probabilities multiply. They do not add.
 ## Practice Questions
 
 1. In the unweighted graph, what are the two paths from `0` to `3`, and how many hops does each have?
