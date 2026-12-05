@@ -558,7 +558,7 @@ const COMPANIES = [
 const NODE_COLORS = ["green", "blue", "purple", "amber", "red"];
 
 function renderCompany(block) {
-  return `<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">${esc(block.name)}</p><p class="company__line"><span class="company__tag">Hinglish</span> ${esc(block.hi)}</p><p class="company__line"><span class="company__tag">English</span> ${esc(block.en)}</p></aside>`;
+  return `<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">${esc(block.name)}</p><p class="company__line lang-hi">${esc(block.hi)}</p><p class="company__line lang-en">${esc(block.en)}</p></aside>`;
 }
 
 function renderSteps(block, lang) {
@@ -624,6 +624,11 @@ function renderBlocks(blocks, options = {}) {
       return "";
     })
     .join("\n");
+}
+
+function headingsOf(blocks) {
+  if (!blocks) return "";
+  return blocks.filter((block) => block.type === "heading").map((block) => block.text).join("\n");
 }
 
 function plainText(blocks, options = {}) {
@@ -1082,7 +1087,7 @@ function loadPosts() {
   if (!fs.existsSync(dir)) return [];
   const posts = [];
   for (const name of fs.readdirSync(dir)) {
-    if (!name.endsWith(".md") || name.toLowerCase() === "readme.md") continue;
+    if (!name.endsWith(".md") || name.endsWith(".en.md") || name.toLowerCase() === "readme.md") continue;
     const full = path.join(dir, name);
     let parsed;
     try {
@@ -1099,14 +1104,31 @@ function loadPosts() {
     if (!parsed.data.description) throw new Error(`${name}: description is required`);
     const blocks = parseBlocks(parsed.body);
     assignIds(blocks);
+    let enTitle = "";
+    let enDescription = "";
+    let enBlocks = null;
+    let enWords = 0;
+    const enFull = full.replace(/\.md$/, ".en.md");
+    if (fs.existsSync(enFull)) {
+      const enParsed = parseFrontMatter(fs.readFileSync(enFull, "utf8"));
+      enBlocks = parseBlocks(enParsed.body);
+      assignIds(enBlocks, "en");
+      enTitle = String(enParsed.data.title || "");
+      enDescription = String(enParsed.data.description || "");
+      enWords = wordCount(plainText(enBlocks.filter((block) => block.type !== "code"), { skipCompanyHi: true }));
+    }
     posts.push({
       slug,
       date,
       title: String(parsed.data.title),
       description: String(parsed.data.description),
+      enTitle,
+      enDescription,
       tags: parsed.data.tags,
       blocks,
+      enBlocks,
       words: wordCount(plainText(blocks.filter((block) => block.type !== "code"))),
+      enWords,
       where: path.relative(ROOT, full),
     });
   }
@@ -1130,7 +1152,9 @@ function tagsHtml(tags, depth) {
     .join(" ");
 }
 
-function layout({ title, description, depth, active, main, extraHead = "" }) {
+function layout({ title, description, titleEn, descriptionEn, depth, active, main, extraHead = "" }) {
+  const enTitle = titleEn || title;
+  const enDescription = descriptionEn || description;
   const home = rel(depth, "");
   const portfolio = "../".repeat(depth + 1);
   const asset = (file) => `${"../".repeat(depth)}assets/${file}`;
@@ -1153,7 +1177,7 @@ function layout({ title, description, depth, active, main, extraHead = "" }) {
     })
     .join("");
   return `<!doctype html>
-<html lang="en">
+<html lang="hi" data-title-hi="${esc(title)}" data-title-en="${esc(enTitle)}" data-desc-hi="${esc(description)}" data-desc-en="${esc(enDescription)}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1167,11 +1191,23 @@ function layout({ title, description, depth, active, main, extraHead = "" }) {
       }
       var lang = null;
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
-      if (lang === "en") document.documentElement.setAttribute("data-lang", "en");
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
     })();
   </script>
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
   <link rel="icon" href="${esc(asset("favicon.svg"))}" type="image/svg+xml">
   <link rel="stylesheet" href="${esc(asset("site.css"))}">
   ${extraHead}
@@ -1214,7 +1250,7 @@ function layout({ title, description, depth, active, main, extraHead = "" }) {
     <div class="foot__inner">
       <div>
         <p>Abhishek Kumar · Learn</p>
-        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
       </div>
       <p><a href="${esc(portfolio)}">Portfolio</a> · <a href="${esc(rel(depth, "blog/feed.xml"))}">RSS</a></p>
     </div>
@@ -1270,21 +1306,21 @@ function renderHome(sections, posts) {
   const cards = `
     <div class="card-grid">
       <a class="card" href="blog/">
-        <p class="kicker">Roz</p>
+        <p class="kicker"><span class="lang-hi">Roz</span><span class="lang-en">Daily</span></p>
         <h2>Daily Blog</h2>
-        <p>Ek din, ek post. Jo aaj seekha, usko simple words mein likho.</p>
+        <p><span class="lang-hi">Ek din, ek post. Jo aaj seekha, usko simple words mein likho.</span><span class="lang-en">One day, one post. Write what you learned today in plain words.</span></p>
       </a>
       <a class="card" href="course/">
         <p class="kicker">Course</p>
-        <h2>Java backend notes</h2>
-        <p>Java Core se shuru. Har chapter mein code, practice, assignment, aur interview Q&amp;A.</p>
+        <h2><span class="lang-hi">Java backend notes</span><span class="lang-en">Java backend notes</span></h2>
+        <p><span class="lang-hi">Java Core se shuru. Har chapter mein code, practice, assignment, aur interview Q&amp;A.</span><span class="lang-en">Start with Java Core. Every chapter has code, practice, an assignment, and interview Q&amp;A.</span></p>
       </a>
     </div>`;
   const latest = posts[0]
     ? `<article class="block"><h2>Latest from the blog</h2>
         <ul class="post-list"><li><a href="blog/${esc(posts[0].slug)}/">
           <time datetime="${esc(posts[0].date)}">${esc(formatDate(posts[0].date))}</time>
-          <span><strong>${esc(posts[0].title)}</strong><span>${esc(posts[0].description)}</span></span>
+          <span><strong><span class="lang-hi">${esc(posts[0].title)}</span><span class="lang-en">${esc(posts[0].enTitle || posts[0].title)}</span></strong><span><span class="lang-hi">${esc(posts[0].description)}</span><span class="lang-en">${esc(posts[0].enDescription || posts[0].description)}</span></span></span>
         </a></li></ul></article>`
     : "";
   const grid = sections
@@ -1302,8 +1338,8 @@ function renderHome(sections, posts) {
     .join("");
   const main = `<section class="hero">
       <p class="kicker">Daily blog + course notes</p>
-      <h1>Seekho, likho, roz ek post.</h1>
-      <p class="lede">Yeh Abhishek Kumar ki learning site hai. Java backend seekh rahe ho, English abhi simple rakhni hai, isliye notes Hinglish mein hain. Technical words English mein hi rahenge: class, method, JVM, API.</p>
+      <h1><span class="lang-hi">Seekho, likho, roz ek post.</span><span class="lang-en">Learn it, write it, one post a day.</span></h1>
+      <p class="lede"><span class="lang-hi">Yeh Abhishek Kumar ki learning site hai. Java backend seekh rahe ho, English abhi simple rakhni hai, isliye notes Hinglish mein hain. Technical words English mein hi rahenge: class, method, JVM, API.</span><span class="lang-en">This is Abhishek Kumar's learning site. The notes explain a Java backend in plain words. Technical words stay in English: class, method, JVM, API.</span></p>
       <div class="actions">
         <a class="btn" href="blog/">Open the blog</a>
         <a class="btn btn--ghost" href="course/">Open the course</a>
@@ -1313,14 +1349,16 @@ function renderHome(sections, posts) {
     ${latest}
     <section class="block">
       <h2>Course</h2>
-      <p class="muted">Jis chapter ki file likhi ja chuki hai, us par Ready likha hai. Jis chapter ki file abhi nahi hai, us par Coming soon likha hai.</p>
+      <p class="muted"><span class="lang-hi">Jis chapter ki file likhi ja chuki hai, us par Ready likha hai. Jis chapter ki file abhi nahi hai, us par Coming soon likha hai.</span><span class="lang-en">A chapter whose file is written says Ready. A chapter that is not written yet says Coming soon.</span></p>
       <div class="section-grid">${grid}</div>
     </section>`;
   const sidebar = sectionLinks(sections, 0, "");
   return withSidebar(
     layout({
       title: "Learn — Abhishek Kumar",
-      description: "Daily blog and Java backend notes in simple Hinglish for Abhishek Kumar.",
+      description: "Roz ka blog aur Java backend notes, simple Hinglish mein, Abhishek Kumar ke liye.",
+      titleEn: "Learn — Abhishek Kumar",
+      descriptionEn: "Daily blog and Java backend notes in plain English for Abhishek Kumar.",
       depth: 0,
       active: "home",
       main,
@@ -1333,18 +1371,20 @@ function renderBlogIndex(posts) {
   const items = posts
     .map((post) => `<li><a href="${esc(post.slug)}/">
         <time datetime="${esc(post.date)}">${esc(formatDate(post.date))}</time>
-        <span><strong>${esc(post.title)}</strong><span>${esc(post.description)} · ${readingTime(post.words)} min</span></span>
+        <span><strong><span class="lang-hi">${esc(post.title)}</span><span class="lang-en">${esc(post.enTitle || post.title)}</span></strong><span><span class="lang-hi">${esc(post.description)}</span><span class="lang-en">${esc(post.enDescription || post.description)}</span> · ${readingTime(post.enWords || post.words)} min</span></span>
       </a></li>`)
     .join("");
   const main = `<header class="page-head">
       <p class="kicker">Blog</p>
-      <h1>Daily notes</h1>
-      <p class="lede">Newest post pehle. Har post ek markdown file hai. RSS feed bhi hai.</p>
+      <h1><span class="lang-hi">Roz ke notes</span><span class="lang-en">Daily notes</span></h1>
+      <p class="lede"><span class="lang-hi">Newest post pehle. Har post ek markdown file hai. RSS feed bhi hai.</span><span class="lang-en">Newest post first. Each post is one markdown file. There is an RSS feed too.</span></p>
     </header>
     <ul class="post-list">${items}</ul>`;
   return layout({
     title: "Blog — Learn",
-    description: "Daily learning posts by Abhishek Kumar.",
+    description: "Abhishek Kumar ke roz ke learning posts.",
+    titleEn: "Blog — Learn",
+    descriptionEn: "Daily learning posts by Abhishek Kumar.",
     depth: 1,
     active: "blog",
     main,
@@ -1358,14 +1398,16 @@ function renderPost(post, posts, index) {
   const toc = buildToc(post.blocks);
   const main = `<article class="doc">
       <p class="kicker">Blog</p>
-      <h1>${esc(post.title)}</h1>
+      <h1><span class="lang-hi">${esc(post.title)}</span><span class="lang-en">${esc(post.enTitle || post.title)}</span></h1>
       <ul class="meta">
         <li><time datetime="${esc(post.date)}">${esc(formatDate(post.date))}</time></li>
         <li>${readingTime(post.words)} min read</li>
         <li>${tagsHtml(post.tags, 2)}</li>
       </ul>
-      ${post.blocks.some((block) => block.type === "heading") ? renderToc(toc) : ""}
-      <div class="prose">${renderBlocks(post.blocks)}</div>
+      ${post.blocks.some((block) => block.type === "heading") ? `<div class="lang-hi">${renderToc(toc)}</div>` : ""}
+      ${post.enBlocks && post.enBlocks.some((block) => block.type === "heading") ? `<div class="lang-en">${renderToc(buildToc(post.enBlocks))}</div>` : ""}
+      <div class="prose lang-hi">${renderBlocks(post.blocks, { lang: "hi" })}</div>
+      ${post.enBlocks ? `<div class="prose lang-en">${renderBlocks(post.enBlocks, { lang: "en" })}</div>` : ""}
       ${pager(
         newer ? { href: `../${newer.slug}/`, label: "Newer", title: newer.title } : null,
         older ? { href: `../${older.slug}/`, label: "Older", title: older.title } : null,
@@ -1374,6 +1416,8 @@ function renderPost(post, posts, index) {
   return layout({
     title: `${post.title} — Blog`,
     description: post.description,
+    titleEn: `${post.enTitle || post.title} — Blog`,
+    descriptionEn: post.enDescription || post.description,
     depth: 2,
     active: "blog",
     main,
@@ -1477,7 +1521,6 @@ function chapterView(section, chapter, index, lang) {
   const titleOf = (item) => (lang === "en" ? item.enTitle || item.title : item.title);
   return `<div class="lang-${lang}">
       <p class="kicker"><a href="../">${esc(section.title)}</a> · Chapter ${index + 1} of ${section.chapters.length}</p>
-      <h1>${esc(title)}</h1>
       <p class="lede">${esc(description)}</p>
       <ul class="meta">
         <li>${readingTime(words)} min read</li>
@@ -1494,12 +1537,15 @@ function chapterView(section, chapter, index, lang) {
 
 function renderChapter(section, chapter, index) {
   const main = `<article class="doc">
+      <h1><span class="lang-hi">${esc(chapter.title)}</span><span class="lang-en">${esc(chapter.enTitle || chapter.title)}</span></h1>
       ${chapterView(section, chapter, index, "hi")}
       ${chapterView(section, chapter, index, "en")}
     </article>`;
   return layout({
     title: `${chapter.title} — ${section.title}`,
     description: chapter.description,
+    titleEn: `${chapter.enTitle || chapter.title} — ${section.title}`,
+    descriptionEn: chapter.enDescription || chapter.description,
     depth: 3,
     active: "course",
     main,
@@ -1509,8 +1555,8 @@ function renderChapter(section, chapter, index) {
 function renderSearch() {
   const main = `<header class="page-head">
       <p class="kicker">Search</p>
-      <h1>Find a note</h1>
-      <p class="lede">Chapter, blog post, ya tag. Example: <code>HashMap</code> or <code>tag:jvm</code>.</p>
+      <h1><span class="lang-hi">Note dhoondo</span><span class="lang-en">Find a note</span></h1>
+      <p class="lede"><span class="lang-hi">Chapter, blog post, ya tag. Example: <code>HashMap</code> ya <code>tag:jvm</code>.</span><span class="lang-en">Chapter, blog post, or tag. Example: <code>HashMap</code> or <code>tag:jvm</code>.</span></p>
     </header>
     <form class="search-form" data-search data-index="../search-index.json" data-root="../" role="search">
       <input name="q" type="search" placeholder="JVM, ArrayList, blog..." aria-label="Search notes">
@@ -1520,7 +1566,9 @@ function renderSearch() {
     <ul class="results" data-results></ul>`;
   return layout({
     title: "Search — Learn",
-    description: "Search Abhishek Kumar's Java notes and daily blog.",
+    description: "Abhishek Kumar ke Java notes aur roz ka blog dhoondo.",
+    titleEn: "Search — Learn",
+    descriptionEn: "Search Abhishek Kumar's Java notes and daily blog.",
     depth: 1,
     active: "search",
     main,
@@ -1718,18 +1766,28 @@ async function main() {
       section: "",
       tags: post.tags,
       summary: post.description,
+      summaryEn: post.enDescription || post.description,
+      titleEn: post.enTitle || post.title,
       text: plainText(post.blocks).slice(0, 30000),
+      textEn: plainText(post.enBlocks || post.blocks, { skipCompanyHi: true }).slice(0, 30000),
+      headings: headingsOf(post.blocks),
+      headingsEn: headingsOf(post.enBlocks || post.blocks),
     });
   }
   for (const section of sections) {
     searchIndex.push({
       title: section.title,
+      titleEn: section.title,
       url: `course/${section.id}/`,
       kind: "Section",
       section: section.title,
       tags: [],
       summary: section.blurb,
+      summaryEn: section.blurbEn || section.blurb,
       text: section.blurb,
+      textEn: section.blurbEn || section.blurb,
+      headings: "",
+      headingsEn: "",
     });
     for (const chapter of section.chapters) {
       if (!chapter.written) continue;
@@ -1740,7 +1798,12 @@ async function main() {
         section: section.title,
         tags: chapter.tags,
         summary: chapter.description,
+        summaryEn: chapter.enDescription || chapter.description,
+        titleEn: chapter.enTitle || chapter.title,
         text: plainText(chapter.blocks).slice(0, 30000),
+        textEn: plainText(chapter.enBlocks || chapter.blocks, { skipCompanyHi: true }).slice(0, 30000),
+        headings: headingsOf(chapter.blocks),
+        headingsEn: headingsOf(chapter.enBlocks || chapter.blocks),
       });
     }
   }

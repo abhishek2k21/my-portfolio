@@ -19,6 +19,12 @@
 
   function paintLang() {
     var english = root.getAttribute("data-lang") === "en";
+    root.lang = english ? "en" : "hi";
+    var title = root.getAttribute(english ? "data-title-en" : "data-title-hi");
+    if (title) document.title = title;
+    var desc = document.querySelector('meta[name="description"]');
+    var descText = root.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+    if (desc && descText) desc.setAttribute("content", descText);
     document.querySelectorAll("[data-lang-set]").forEach(function (button) {
       var on = button.getAttribute("data-lang-set") === (english ? "en" : "hi");
       button.setAttribute("aria-pressed", on ? "true" : "false");
@@ -37,6 +43,7 @@
         /* the toggle still applies for this page */
       }
       paintLang();
+      if (typeof window.__learnRerender === "function") window.__learnRerender();
     });
   });
 
@@ -188,7 +195,11 @@
       });
       if (tag && tags.indexOf(tag) === -1) return false;
       if (!words) return Boolean(tag);
-      var hay = (item.title + " " + item.text + " " + tags.join(" ") + " " + (item.section || "")).toLowerCase();
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = english ? item.titleEn || item.title : item.title;
+      var summary = english ? item.summaryEn || item.summary : item.summary;
+      var body = english ? item.textEn || item.text : item.text;
+      var hay = (title + " " + body + " " + tags.join(" ") + " " + (item.section || "")).toLowerCase();
       return words.split(/\s+/).every(function (word) {
         return word && hay.indexOf(word) !== -1;
       });
@@ -205,6 +216,9 @@
     results.innerHTML = matched
       .slice(0, 40)
       .map(function (item) {
+        var english = document.documentElement.getAttribute("data-lang") === "en";
+        var title = english ? item.titleEn || item.title : item.title;
+        var summary = english ? item.summaryEn || item.summary : item.summary;
         var kicker = item.kind + (item.section ? " · " + item.section : "");
         return (
           '<li><a href="' +
@@ -212,9 +226,9 @@
           '"><span class="kicker">' +
           esc(kicker) +
           "</span><strong>" +
-          esc(item.title) +
+          esc(title) +
           "</strong><span>" +
-          esc(item.summary || "") +
+          esc(summary || "") +
           "</span></a></li>"
         );
       })
@@ -238,6 +252,9 @@
       status.textContent = "Search index could not be loaded.";
     });
 
+  window.__learnRerender = function () {
+    render(input ? input.value : "");
+  };
   if (input) {
     input.addEventListener("input", function () {
       render(input.value);

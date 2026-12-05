@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi" data-title-hi="Java Core — Course" data-title-en="Java Core — Course" data-desc-hi="Java ka base: program kaise chalta hai, OOP, collections, threads, aur woh tools jo backend job mein roz use hote hain." data-desc-en="Java ka base: program kaise chalta hai, OOP, collections, threads, aur woh tools jo backend job mein roz use hote hain.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,11 +13,23 @@
       }
       var lang = null;
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
-      if (lang === "en") document.documentElement.setAttribute("data-lang", "en");
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
     })();
   </script>
   <title>Java Core — Course</title>
   <meta name="description" content="Java ka base: program kaise chalta hai, OOP, collections, threads, aur woh tools jo backend job mein roz use hote hain.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../assets/site.css">
   
@@ -65,7 +77,7 @@
     <div class="foot__inner">
       <div>
         <p>Abhishek Kumar · Learn</p>
-        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
       </div>
       <p><a href="../../../">Portfolio</a> · <a href="../../blog/feed.xml">RSS</a></p>
     </div>

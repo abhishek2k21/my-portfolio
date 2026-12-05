@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi" data-title-hi="Blog — Learn" data-title-en="Blog — Learn" data-desc-hi="Abhishek Kumar ke roz ke learning posts." data-desc-en="Daily learning posts by Abhishek Kumar.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,11 +13,23 @@
       }
       var lang = null;
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
-      if (lang === "en") document.documentElement.setAttribute("data-lang", "en");
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
     })();
   </script>
   <title>Blog — Learn</title>
-  <meta name="description" content="Daily learning posts by Abhishek Kumar.">
+  <meta name="description" content="Abhishek Kumar ke roz ke learning posts.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/site.css">
   <link rel="alternate" type="application/rss+xml" title="Abhishek Kumar — Daily Blog" href="feed.xml">
@@ -55,12 +67,12 @@
     <main id="main">
       <header class="page-head">
       <p class="kicker">Blog</p>
-      <h1>Daily notes</h1>
-      <p class="lede">Newest post pehle. Har post ek markdown file hai. RSS feed bhi hai.</p>
+      <h1><span class="lang-hi">Roz ke notes</span><span class="lang-en">Daily notes</span></h1>
+      <p class="lede"><span class="lang-hi">Newest post pehle. Har post ek markdown file hai. RSS feed bhi hai.</span><span class="lang-en">Newest post first. Each post is one markdown file. There is an RSS feed too.</span></p>
     </header>
     <ul class="post-list"><li><a href="2026-12-05-welcome/">
         <time datetime="2026-12-05">5 December 2026</time>
-        <span><strong>Welcome — roz ek post, seedha Hinglish mein</strong><span>Yeh daily blog kyun hai, aur notes ko kaise padhna hai. · 2 min</span></span>
+        <span><strong><span class="lang-hi">Welcome — roz ek post, seedha Hinglish mein</span><span class="lang-en">Welcome — one post a day, in plain English</span></strong><span><span class="lang-hi">Yeh daily blog kyun hai, aur notes ko kaise padhna hai.</span><span class="lang-en">Why this daily blog exists, and how to read the notes.</span> · 2 min</span></span>
       </a></li></ul>
     </main>
   </div>
@@ -68,7 +80,7 @@
     <div class="foot__inner">
       <div>
         <p>Abhishek Kumar · Learn</p>
-        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
       </div>
       <p><a href="../../">Portfolio</a> · <a href="../blog/feed.xml">RSS</a></p>
     </div>

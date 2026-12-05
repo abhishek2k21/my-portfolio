@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi" data-title-hi="Learn — Abhishek Kumar" data-title-en="Learn — Abhishek Kumar" data-desc-hi="Roz ka blog aur Java backend notes, simple Hinglish mein, Abhishek Kumar ke liye." data-desc-en="Daily blog and Java backend notes in plain English for Abhishek Kumar.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,11 +13,23 @@
       }
       var lang = null;
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
-      if (lang === "en") document.documentElement.setAttribute("data-lang", "en");
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
     })();
   </script>
   <title>Learn — Abhishek Kumar</title>
-  <meta name="description" content="Daily blog and Java backend notes in simple Hinglish for Abhishek Kumar.">
+  <meta name="description" content="Roz ka blog aur Java backend notes, simple Hinglish mein, Abhishek Kumar ke liye.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/site.css">
   
@@ -55,8 +67,8 @@
     <main id="main">
       <section class="hero">
       <p class="kicker">Daily blog + course notes</p>
-      <h1>Seekho, likho, roz ek post.</h1>
-      <p class="lede">Yeh Abhishek Kumar ki learning site hai. Java backend seekh rahe ho, English abhi simple rakhni hai, isliye notes Hinglish mein hain. Technical words English mein hi rahenge: class, method, JVM, API.</p>
+      <h1><span class="lang-hi">Seekho, likho, roz ek post.</span><span class="lang-en">Learn it, write it, one post a day.</span></h1>
+      <p class="lede"><span class="lang-hi">Yeh Abhishek Kumar ki learning site hai. Java backend seekh rahe ho, English abhi simple rakhni hai, isliye notes Hinglish mein hain. Technical words English mein hi rahenge: class, method, JVM, API.</span><span class="lang-en">This is Abhishek Kumar's learning site. The notes explain a Java backend in plain words. Technical words stay in English: class, method, JVM, API.</span></p>
       <div class="actions">
         <a class="btn" href="blog/">Open the blog</a>
         <a class="btn btn--ghost" href="course/">Open the course</a>
@@ -65,24 +77,24 @@
     
     <div class="card-grid">
       <a class="card" href="blog/">
-        <p class="kicker">Roz</p>
+        <p class="kicker"><span class="lang-hi">Roz</span><span class="lang-en">Daily</span></p>
         <h2>Daily Blog</h2>
-        <p>Ek din, ek post. Jo aaj seekha, usko simple words mein likho.</p>
+        <p><span class="lang-hi">Ek din, ek post. Jo aaj seekha, usko simple words mein likho.</span><span class="lang-en">One day, one post. Write what you learned today in plain words.</span></p>
       </a>
       <a class="card" href="course/">
         <p class="kicker">Course</p>
-        <h2>Java backend notes</h2>
-        <p>Java Core se shuru. Har chapter mein code, practice, assignment, aur interview Q&amp;A.</p>
+        <h2><span class="lang-hi">Java backend notes</span><span class="lang-en">Java backend notes</span></h2>
+        <p><span class="lang-hi">Java Core se shuru. Har chapter mein code, practice, assignment, aur interview Q&amp;A.</span><span class="lang-en">Start with Java Core. Every chapter has code, practice, an assignment, and interview Q&amp;A.</span></p>
       </a>
     </div>
     <article class="block"><h2>Latest from the blog</h2>
         <ul class="post-list"><li><a href="blog/2026-12-05-welcome/">
           <time datetime="2026-12-05">5 December 2026</time>
-          <span><strong>Welcome — roz ek post, seedha Hinglish mein</strong><span>Yeh daily blog kyun hai, aur notes ko kaise padhna hai.</span></span>
+          <span><strong><span class="lang-hi">Welcome — roz ek post, seedha Hinglish mein</span><span class="lang-en">Welcome — one post a day, in plain English</span></strong><span><span class="lang-hi">Yeh daily blog kyun hai, aur notes ko kaise padhna hai.</span><span class="lang-en">Why this daily blog exists, and how to read the notes.</span></span></span>
         </a></li></ul></article>
     <section class="block">
       <h2>Course</h2>
-      <p class="muted">Jis chapter ki file likhi ja chuki hai, us par Ready likha hai. Jis chapter ki file abhi nahi hai, us par Coming soon likha hai.</p>
+      <p class="muted"><span class="lang-hi">Jis chapter ki file likhi ja chuki hai, us par Ready likha hai. Jis chapter ki file abhi nahi hai, us par Coming soon likha hai.</span><span class="lang-en">A chapter whose file is written says Ready. A chapter that is not written yet says Coming soon.</span></p>
       <div class="section-grid"><a class="section-card" href="course/java-core/">
         <p class="kicker">27 / 27</p>
         <h2>Java Core</h2>
@@ -126,7 +138,7 @@
     <div class="foot__inner">
       <div>
         <p>Abhishek Kumar · Learn</p>
-        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
       </div>
       <p><a href="../">Portfolio</a> · <a href="./blog/feed.xml">RSS</a></p>
     </div>

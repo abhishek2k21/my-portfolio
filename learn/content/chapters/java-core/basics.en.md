@@ -82,7 +82,7 @@ The program below prints two lines. The first line is a greeting. The second lin
 ```java HelloJava.java run
 public class HelloJava {
     public static void main(String[] args) {
-        // Program yahin se start hota hai
+        // The program starts here
         System.out.println("Hello, Abhishek");
         System.out.println("Java program chal gaya");
     }
@@ -298,7 +298,7 @@ In the tea-order program, cups and price are separate variables. The total is bu
 ```java TeaOrder.java run
 public class TeaOrder {
     public static void main(String[] args) {
-        // 3 cup, har cup 20 rupaye
+        // 3 cups, 20 rupees each
         int cups = 3;
         int price = 20;
         int total = cups * price;
@@ -438,7 +438,7 @@ Below, every primitive and one String is printed. The output has no quotes aroun
 ```java DataTypesDemo.java run
 public class DataTypesDemo {
     public static void main(String[] args) {
-        // Har line ek alag type dikhati hai
+        // Each line shows a different type
         byte small = 12;
         short pages = 240;
         int orders = 1500;

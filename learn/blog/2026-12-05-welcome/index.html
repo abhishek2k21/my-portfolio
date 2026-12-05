@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi" data-title-hi="Welcome — roz ek post, seedha Hinglish mein — Blog" data-title-en="Welcome — one post a day, in plain English — Blog" data-desc-hi="Yeh daily blog kyun hai, aur notes ko kaise padhna hai." data-desc-en="Why this daily blog exists, and how to read the notes.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,11 +13,23 @@
       }
       var lang = null;
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
-      if (lang === "en") document.documentElement.setAttribute("data-lang", "en");
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
     })();
   </script>
   <title>Welcome — roz ek post, seedha Hinglish mein — Blog</title>
   <meta name="description" content="Yeh daily blog kyun hai, aur notes ko kaise padhna hai.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../assets/site.css">
   <link rel="alternate" type="application/rss+xml" title="Abhishek Kumar — Daily Blog" href="../feed.xml">
@@ -55,14 +67,15 @@
     <main id="main">
       <article class="doc">
       <p class="kicker">Blog</p>
-      <h1>Welcome — roz ek post, seedha Hinglish mein</h1>
+      <h1><span class="lang-hi">Welcome — roz ek post, seedha Hinglish mein</span><span class="lang-en">Welcome — one post a day, in plain English</span></h1>
       <ul class="meta">
         <li><time datetime="2026-12-05">5 December 2026</time></li>
         <li>2 min read</li>
         <li><a class="tag" href="../../search/?tag=welcome">welcome</a> <a class="tag" href="../../search/?tag=learning">learning</a> <a class="tag" href="../../search/?tag=hinglish">hinglish</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#do-hisse">Do hisse</a></li><li><a href="#ek-chapter-kaise-padhun">Ek chapter kaise padhun</a></li><li><a href="#aaj-ka-promise">Aaj ka promise</a></li></ol></nav>
-      <div class="prose"><p>Aaj se yeh mera learning blog hai. Main Java backend seekh raha hoon. Job ke words English mein aate hain: class, API, thread, database. Baaki explanation simple Hinglish mein rahegi, Roman script mein. Matlab Hindi ke words English letters mein, taaki padhne mein atak na ho.</p>
+      <div class="lang-hi"><nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#do-hisse">Do hisse</a></li><li><a href="#ek-chapter-kaise-padhun">Ek chapter kaise padhun</a></li><li><a href="#aaj-ka-promise">Aaj ka promise</a></li></ol></nav></div>
+      <div class="lang-en"><nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-two-parts">Two parts</a></li><li><a href="#en-how-to-read-a-chapter">How to read a chapter</a></li><li><a href="#en-todays-promise">Today's promise</a></li></ol></nav></div>
+      <div class="prose lang-hi"><p>Aaj se yeh mera learning blog hai. Main Java backend seekh raha hoon. Job ke words English mein aate hain: class, API, thread, database. Baaki explanation simple Hinglish mein rahegi, Roman script mein. Matlab Hindi ke words English letters mein, taaki padhne mein atak na ho.</p>
 <h2 id="do-hisse"><a href="#do-hisse">Do hisse</a></h2>
 <p>Is site pe do jagah hain.</p>
 <p><strong>Daily blog</strong> yeh page hai. Har din ek chhota post. Kya padha, kya galat hua, kya kal dubara try karna hai. Lambi theory yahan zaroori nahi. Ek sachchi baat kaafi hai.</p>
@@ -75,6 +88,19 @@
 <p>Roz ek post. Kabhi lamba, kabhi das line. Post tab useful hai jab usme ek concrete cheez ho: ek error, ek program, ya ek sawal jo kal phir se aayega.</p>
 <p>Kal se main ek chhota Java topic lunga aur usi ko yahan likhunga. Course wala chapter pehle se pada hai. Blog us din ki practice hai.</p>
 <blockquote><p>Yaad rakho: padhna kaafi nahi. Jo program note mein hai, woh run karo. Phir usme ek value badal kar dekho output kya hota hai.</p></blockquote></div>
+      <div class="prose lang-en"><p>From today this is my learning blog. I am learning a Java backend. The job words arrive in English: class, API, thread, database. The explanation around them stays in plain words.</p>
+<h2 id="en-two-parts"><a href="#en-two-parts">Two parts</a></h2>
+<p>This site has two places.</p>
+<p><strong>Daily blog</strong> is this page. One short post each day. What I read, what went wrong, and what to try again tomorrow. A long theory is not required here. One concrete fact is enough.</p>
+<p><strong>Course notes</strong> are separate. The chapters are there: Java Core first, then DSA, SQL, Spring Boot, system design, Git, and English. The Java Core chapters are written. The rest say Coming soon. When a chapter is ready, the link shows up in that same list.</p>
+<h2 id="en-how-to-read-a-chapter"><a href="#en-how-to-read-a-chapter">How to read a chapter</a></h2>
+<p>Do not skip ahead. Walk in this order:</p>
+<ol><li>Read the introduction. Only check this: which problem the topic solves.</li><li>Copy each code block and run it on your machine. Match the output with the output in the note.</li><li>Try the practice questions before you open an answer.</li><li>Write the assignment. A small program is fine, but type it yourself.</li><li>Open the Q&amp;A last. Those are interview-style questions. The answer stays closed until you think first.</li></ol>
+<p>If a line is hard because of an English word, read that line slowly. Do not skip the technical word. That is the word to remember, because the code and the interviews use that same word.</p>
+<h2 id="en-todays-promise"><a href="#en-todays-promise">Today's promise</a></h2>
+<p>One post a day. Sometimes long, sometimes ten lines. A post is useful when it holds one concrete thing: an error, a program, or a question that will come back tomorrow.</p>
+<p>From tomorrow I will take one small Java topic and write it here. The course chapter is already written. The blog is that day's practice.</p>
+<blockquote><p>Keep this: reading is not enough. Run the program in the note. Then change one value and see what the output becomes.</p></blockquote></div>
       <nav class="pager" aria-label="Adjacent pages"><span></span><span></span></nav>
     </article>
     </main>
@@ -83,7 +109,7 @@
     <div class="foot__inner">
       <div>
         <p>Abhishek Kumar · Learn</p>
-        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
       </div>
       <p><a href="../../../">Portfolio</a> · <a href="../../blog/feed.xml">RSS</a></p>
     </div>
