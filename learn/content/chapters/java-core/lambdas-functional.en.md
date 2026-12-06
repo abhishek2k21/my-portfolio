@@ -20,8 +20,8 @@ You will see this every day in backend code. The rule of a filter, the change in
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina.
-en: A system like Google Maps's could write a discount rule as a lambda, without a whole new class.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina.
+en: Google Maps writes a discount rule as a lambda, without a whole new class. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: 150 | rule | true
 pill: ok | one method
 step: 1. The rule is small | An expression stands in for a whole new class | focus: 0
 step: 2. One abstract method | The lambda is the body of that method | focus: 1
-step: 3. Answer | This node is Answer. Its role in the picture is true. | focus: 2
+step: 3. Answer | In "A small discount rule", Answer is the last stop, after Lambda. The note "true" is what you check on this stop: Answer means true at this moment. | focus: 2
 :::
 
 ### 1.1 A tiny behaviour
@@ -44,7 +44,7 @@ nodes: true | false | price -> price > 100 | price -> price - 10
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. true | A behaviour is one question or one change. | focus: 0
-step: 2. false | "Is this price large?" That is one question, and the answer is or . | focus: 1
+step: 2. false | "Is this price large?" That is one question, and the answer is true or false. | focus: 1
 step: 3. price -> price > 100 | "Take 10 off this price." That is one change, and the answer is a new number. | focus: 2
 step: 4. price -> price - 10 | "Say hello to this name." That is one change, and the answer is new text. | focus: 3
 :::
@@ -71,8 +71,8 @@ The old anonymous class wrote that same one method, `test` inside `new Predicate
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina.
-en: A system like Zomato's could write a discount rule as a lambda, without a whole new class.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina.
+en: Zomato writes a discount rule as a lambda, without a whole new class. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -83,7 +83,7 @@ captions: test | -> | apply
 pill: ok | typed
 step: 1. 150 is costly | test returns true | focus: 0
 step: 2. Take ten off 50 | apply returns 40 | focus: 1
-step: 3. Ten off | This node is Ten off. Its role in the picture is apply. | focus: 2
+step: 3. Ten off | In "Test, then take ten off", Ten off is the last stop, after Arrow. The note "apply" is what you check on this stop: Ten off means apply at this moment. | focus: 2
 :::
 
 ### 2.1 Parameters and arrow
@@ -96,7 +96,7 @@ captions: start | check | result | edge
 pill: ok | trace
 step: 1. -> | Parameters sit on its left. | focus: 0
 step: 2. price -> price > 100 | The work sits on its right. | focus: 1
-step: 3. () -> "Hello" | When there is one parameter and the compiler already knows the type, you can drop both the brackets and the type: . | focus: 2
+step: 3. () -> "Hello" | When there is one parameter and the compiler already knows the type, you can drop both the brackets and the type: price -> price > 100. | focus: 2
 step: 4. (name) -> "Hello " + name | Two parameters need brackets. | focus: 3
 :::
 
@@ -153,8 +153,8 @@ java DiscountRules
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina.
-en: A system like Swiggy's could write a discount rule as a lambda, without a whole new class.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina.
+en: Swiggy writes a discount rule as a lambda, without a whole new class. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -163,9 +163,9 @@ subtitle: Like Swiggy joining a greeting through the name of a method
 nodes: Name | Reference | Hello
 captions: Riya | ::hello | text
 pill: ok | same shape
-step: 1. The lambda writes the greeting | Hello and the name are joined | focus: 2
+step: 3. The lambda writes the greeting | Hello and the name are joined | focus: 2
 step: 2. The reference is that method | :: fits when the shapes match | focus: 1
-step: 3. Name | This node is Name. Its role in the picture is Riya. | focus: 0
+step: 1. Name | In "Greeting by method name", Name is the first stop, before Reference. The note "Riya" is what you check on this stop: Name means Riya at this moment. | focus: 0
 :::
 
 ### 3.1 Class::method
@@ -178,7 +178,7 @@ captions: start | check | result | edge
 pill: ok | trace
 step: 1. GreeterDemo::hello | Sometimes a lambda only calls an existing method, and it adds nothing else. | focus: 0
 step: 2. hello | Then a method reference is shorter. | focus: 1
-step: 3. GreeterDemo | means: use the static method of the class . | focus: 2
+step: 3. GreeterDemo | GreeterDemo::hello means: use the static method hello of the class GreeterDemo. | focus: 2
 step: 4. (name) -> GreeterDemo.hello( | The lambda does the same work. | focus: 3
 :::
 

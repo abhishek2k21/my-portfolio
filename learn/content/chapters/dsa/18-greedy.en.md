@@ -16,14 +16,14 @@ This chapter asks three questions. Why do we take the local choice now, and what
 
 There are two complete files. `ActivityPick` prints one number, the count `3`. `CoinGreedy` prints two numbers, the coins `3` and the leftover `0`. Neither file sorts. The data arrives in the order the rule needs. Write the choice on paper first, then match the output.
 
-A system like IRCTC's could pick the activity that ends first and keep that choice. A system like Paytm's could try the largest coin first when the coin set makes that rule safe, as `10`, `5`, and `1` do in this chapter. Those are public greedy ideas. They are not a private IRCTC timetable and not a private Paytm number.
+IRCTC picks the activity that ends first and keep that choice. Paytm tries the largest coin first when the coin set makes that rule safe, as `10`, `5`, and `1` do in this chapter. Those are public greedy ideas. They are not a private IRCTC timetable and not a private Paytm number.
 
 ## 1. A local rule
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps woh activity chun sakta hai jo sabse pehle khatam ho, aur us choice ko wapas na khole.
-en: A system like Google Maps's could pick the activity that ends first and keep that choice.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: woh activity chun hai jo sabse pehle khatam ho, aur us choice ko wapas na khole.
+en: Google Maps picks the activity that ends first and keep that choice. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -34,7 +34,7 @@ captions: what is left | ends first | do not undo
 pill: ok | greedy
 step: 1. Pick now | Take the choice the rule calls best at this moment | focus: 0
 step: 2. Do not undo | The next decision happens on the room that choice left behind | focus: 1
-step: 3. Keep | This node is Keep. Its role in the picture is do not undo. | focus: 2
+step: 3. Keep | In "One choice, then move on", Keep is the last stop, after Rule. The note "do not undo" is what you check on this stop: Keep means do not undo at this moment. | focus: 2
 :::
 
 ### 1.1 One choice now
@@ -56,7 +56,7 @@ This is different from BFS. BFS kept many nodes in the queue at once. Greedy kee
 
 Picture one meeting room and one cashier. The person with the room does not have to walk the whole calendar every minute. They need to know which of the meetings that remain will free the room soonest. The cashier needs to know how much the largest note covers. Both rules are small. Both give the right count on the data in this chapter. Neither becomes correct by itself on every new set of data.
 
-A system like IRCTC's could pick the activity that ends first, then look only at what can start after that end. It would not go back and swap the first choice. That is a public greedy idea for a shared slot. It is not a private train number.
+IRCTC picks the activity that ends first, then look only at what can start after that end. It would not go back and swap the first choice. That is a public greedy idea for a shared slot. It is not a private train number.
 
 ### 1.2 The rule must be safe
 
@@ -72,8 +72,8 @@ A small way to feel safety is this. In activities, if you choose some other firs
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato activities ko end time se dekh kar agli woh le jo pehli chuni hui ke end ke baad shuru ho.
-en: A system like Zomato's could order activities by end time and take the next one that starts after the chosen activity ends.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: activities ko end time se dekh kar agli woh le jo pehli chuni hui ke end ke baad shuru ho.
+en: Zomato orders activities by end time and takes the next one that starts after the chosen activity ends. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -84,7 +84,7 @@ captions: sort order | start >= end | taken
 pill: ok | activities
 step: 1. Earliest finish | The first activity is the one that ends first | focus: 0
 step: 2. Next start | Take it when the start is at the end or after the end | focus: 1
-step: 3. Count | This node is Count. Its role in the picture is taken. | focus: 2
+step: 3. Count | In "Pick the early finish", Count is the last stop, after Next start. The note "taken" is what you check on this stop: Count means taken at this moment. | focus: 2
 :::
 
 ### 2.1 Sort by end time
@@ -96,8 +96,8 @@ nodes: a[i][0] | a[i][1] | {1, 3} | {2, 4}
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. a[i][0] | An activity is a pair: start and end. | focus: 0
-step: 2. a[i][1] | The array in the file is , , , . | focus: 1
-step: 3. {1, 3} | The end times are , , , and . | focus: 2
+step: 2. a[i][1] | The array in the file is {1, 3}, {2, 4}, {3, 5}, {5, 7}. | focus: 1
+step: 3. {1, 3} | The end times are 3, 4, 5, and 7. | focus: 2
 step: 4. {2, 4} | They are already increasing. | focus: 3
 :::
 
@@ -109,7 +109,7 @@ The rule has two parts. The first part: sort by end time. The second part: walk 
 
 The first meeting `(1,3)` is chosen because, after the sort, it finishes earliest. `(2,4)` finishes later. If you pick it first, the room is not free until `4`, and `(3,5)` collides. The choice that finishes early leaves room for the other two.
 
-A system like IRCTC's could order slots by the time they free the resource, then take the next slot that starts at or after that free time. The pairs in this file are the chapter's sample. They are not a private timetable.
+IRCTC orders slots by the time they free the resource, then take the next slot that starts at or after that free time. The pairs in this file are the chapter's sample. They are not a private timetable.
 
 ### 2.2 Next start
 
@@ -155,8 +155,8 @@ The single line is the count. Names are not printed. Which three were chosen is 
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy amount banate waqt sabse bada coin pehle le sakta hai, jab yeh chapter wala set 10, 5, aur 1 ho.
-en: A system like Swiggy's could make an amount by taking the largest coin first when the set is 10, 5, and 1, as in this chapter.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: amount banate waqt sabse bada coin pehle leta hai, jab yeh chapter wala set 10, 5, aur 1 ho.
+en: Swiggy makes an amount by taking the largest coin first when the set is 10, 5, and 1, as in this chapter. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -167,7 +167,7 @@ captions: what remains | divide | next coin
 pill: ok | coins
 step: 1. How many fit | Divide the amount by the coin | focus: 0
 step: 2. Remainder | The leftover amount moves on to the next coin | focus: 1
-step: 3. Leftover | This node is Leftover. Its role in the picture is next coin. | focus: 2
+step: 3. Leftover | In "Largest coin that fits", Leftover is the last stop, after Largest. The note "next coin" is what you check on this stop: Leftover means next coin at this moment. | focus: 2
 :::
 
 ### 3.1 Largest coin first
@@ -178,7 +178,7 @@ subtitle: Like a worked trace of Largest coin first
 nodes: CoinGreedy | 16 | 10 | 5
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. CoinGreedy | makes the amount from the coins , , and . | focus: 0
+step: 1. CoinGreedy | CoinGreedy makes the amount 16 from the coins 10, 5, and 1. | focus: 0
 step: 2. 16 | The order of the array is the rule: largest first. | focus: 1
 step: 3. 10 | If you write first, the loop will fill the whole amount with first, sixteen coins, and will never get any work. | focus: 2
 step: 4. 5 | The order is written from large to small for that reason. | focus: 3
@@ -200,7 +200,7 @@ The print of `used` is `3`. The print of the remaining `amount` is `0`. The thre
 
 A coin in the middle can also be used zero times. Picture the amount `23`, with the same coins. Two `10` coins make `20`, leftover `3`. `3 / 5 = 0`, `used` does not grow, and the leftover stays `3`. Then three `1` coins. Five coins in total, leftover `0`. The `5` note did not fit in this amount. The loop does not ask for a separate `if` in order to skip it. A division result of `0` is the skip.
 
-A system like Paytm's could try the largest coin that fits, then the next coin on whatever amount remains. In this chapter that rule is safe for `10`, `5`, and `1`. Those values are the chapter's sample. They are not a private Paytm denomination list.
+Paytm tries the largest coin that fits, then the next coin on whatever amount remains. In this chapter that rule is safe for `10`, `5`, and `1`. Those values are the chapter's sample. They are not a private Paytm denomination list.
 
 ### 3.2 This coin set is safe
 
@@ -210,8 +210,8 @@ subtitle: Like a worked trace of This coin set is safe
 nodes: 10 | 5 | 1 | 0
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. 10 | On , , and , largest-first gives the best count. | focus: 0
-step: 2. 5 | is a multiple of , twice. | focus: 1
+step: 1. 10 | On 10, 5, and 1, largest-first gives the best count. | focus: 0
+step: 2. 5 | 10 is a multiple of 5, twice. | focus: 1
 step: 3. 1 | is a multiple of five coins. | focus: 2
 step: 4. 0 | If you break a larger coin into smaller coins, the coin count grows. | focus: 3
 :::

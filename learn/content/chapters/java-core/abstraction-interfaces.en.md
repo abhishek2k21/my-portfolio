@@ -20,8 +20,8 @@ Read each program as if you were writing it yourself. Guess the output. Then mat
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ka charge ka naam dikha sakta hai aur fee ka hisaab andar chhupa sakta hai.
-en: A system like Google Maps's could show the name charge and hide the fee formula inside.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: charge ka naam dikha hai aur fee ka hisaab andar chhupa hai.
+en: Google Maps shows the name charge and hide the fee formula inside. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -30,10 +30,10 @@ subtitle: Like Google Maps showing the caller only charge
 nodes: Caller | charge | Fee
 captions: outside | method name | hidden rule
 pill: ok | abstracted
-step: 1. The caller asks for charge | The side formula stays inside | focus: 1
+step: 2. The caller asks for charge | The side formula stays inside | focus: 1
 step: 2. The fee changes inside | Lines that call charge stay the same | focus: 1
-step: 3. Caller | This node is Caller. Its role in the picture is outside. | focus: 0
-step: 4. Fee | This node is Fee. Its role in the picture is hidden rule. | focus: 2
+step: 1. Caller | In "Hide the how", Caller is the first stop, before charge. The note "outside" is what you check on this stop: Caller means outside at this moment. | focus: 0
+step: 3. Fee | In "Hide the how", Fee is the last stop, after charge. The note "hidden rule" is what you check on this stop: Fee means hidden rule at this moment. | focus: 2
 :::
 
 ### 1.1 Hide the how
@@ -47,7 +47,7 @@ pill: ok | trace
 step: 1. side * side | Abstraction is a design decision. | focus: 0
 step: 2. Square | It is a thought first, and a keyword later. | focus: 1
 step: 3. area() | You decide which name the outside code will see, and which calculation will stay inside. | focus: 2
-step: 4. Card | The area of a square is . | focus: 3
+step: 4. Card | The area of a square is side * side. | focus: 3
 :::
 
 Abstraction is a design decision. It is a thought first, and a keyword later. You decide which name the outside code will see, and which calculation will stay inside. The area of a square is `side * side`. That calculation should stay inside `Square`. Outside code should only ask for `area()`. It does not need to remember the formula for the side.
@@ -118,8 +118,8 @@ An abstract class can also hold ordinary fields, a constructor, and ordinary met
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato ka UPI aur card ko ek Payment interface ke peeche rakh sakta hai.
-en: A system like Zomato's could keep UPI and card behind one Payment interface.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: uPI aur card ko ek Payment interface ke peeche rakhta hai.
+en: Zomato keeps UPI and card behind one Payment interface. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -130,7 +130,7 @@ captions: interface | implements | implements
 pill: ok | charged
 step: 1. Both write charge | The contract name stays the same | focus: 0
 step: 2. The object changes | UPI returns 200 and card returns 210 | focus: 1
-step: 3. Card | This node is Card. Its role in the picture is implements. | focus: 2
+step: 3. Card | In "One Payment contract", Card is the last stop, after UPI. The note "implements" is what you check on this stop: Card means implements at this moment. | focus: 2
 :::
 
 ### 2.1 Interface methods
@@ -231,8 +231,8 @@ Two parent classes can have methods of the same name and different fields. The l
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ka ek payment contract ko doosre contract ke upar chadha sakta hai.
-en: A system like Swiggy's could stack one payment contract on top of another contract.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: ek payment contract ko doosre contract ke upar chadha hai.
+en: Swiggy stacks one payment contract on top of another contract. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -241,9 +241,9 @@ subtitle: Like Swiggy joining a printable slip to a readable contract
 nodes: Readable | Printable | Note
 captions: parent interface | child interface | class
 pill: ok | both
-step: 1. Printable extends Readable | The read promise comes along | focus: 1
-step: 2. Note writes both methods | read and print both run | focus: 2
-step: 3. Readable | This node is Readable. Its role in the picture is parent interface. | focus: 0
+step: 2. Printable extends Readable | The read promise comes along | focus: 1
+step: 3. Note writes both methods | read and print both run | focus: 2
+step: 1. Readable | In "Contract on contract", Readable is the first stop, before Printable. The note "parent interface" is what you check on this stop: Readable means parent interface at this moment. | focus: 0
 :::
 
 ### 3.1 interface extends interface
@@ -255,9 +255,9 @@ nodes: extends | implements | Printable extends Readable | Printable
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. extends | An interface can extend another interface. | focus: 0
-step: 2. implements | Here the keyword is , not . | focus: 1
-step: 3. Printable extends Readable | means: whatever is is also . | focus: 2
-step: 4. Printable | The promise of arrives automatically with , and the new promise of is added. | focus: 3
+step: 2. implements | Here the keyword is extends, not implements. | focus: 1
+step: 3. Printable extends Readable | Printable extends Readable means: whatever is Printable is also Readable. | focus: 2
+step: 4. Printable | The promise of read arrives automatically with Printable, and the new promise of print is added. | focus: 3
 :::
 
 An interface can extend another interface. Here the keyword is `extends`, not `implements`. `implements` is the class's job. `Printable extends Readable` means: whatever is `Printable` is also `Readable`. The promise of `read` arrives automatically with `Printable`, and the new promise of `print` is added.
@@ -321,7 +321,7 @@ subtitle: Like a worked trace of Abstract class versus interface
 nodes: new | Square | Shape | extends
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. new | Neither makes a direct object with . | focus: 0
+step: 1. new | Neither makes a direct object with new. | focus: 0
 step: 2. Square | The difference is in their intention. | focus: 1
 step: 3. Shape | An abstract class is the parent of a family. | focus: 2
 step: 4. extends | An interface is the contract of a role. | focus: 3

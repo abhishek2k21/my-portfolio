@@ -20,8 +20,8 @@ Do poori files hain. `ActivityPick` ek number print karti hai, count `3`. `CoinG
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps woh activity chun sakta hai jo sabse pehle khatam ho, aur us choice ko wapas na khole.
-en: A system like Google Maps's could pick the activity that ends first and keep that choice.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: woh activity chun hai jo sabse pehle khatam ho, aur us choice ko wapas na khole.
+en: Google Maps picks the activity that ends first and keep that choice. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: what is left | ends first | do not undo
 pill: ok | greedy
 step: 1. Pick now | Jo rule abhi sabse achhi choice de, use lo | focus: 0
 step: 2. Do not undo | Agla faisla bachi hui jagah pe hota hai | focus: 1
-step: 3. Keep | Yeh node Keep hai. Picture mein iska kaam do not undo hai. | focus: 2
+step: 3. Keep | "One choice, then move on" mein Keep aakhri stop hai, Rule ke baad. Neeche likha "do not undo" batata hai ki is stop pe kya dekhna hai: Keep ka matlab yahan do not undo hai. | focus: 2
 :::
 
 ### 1.1 One choice now
@@ -68,8 +68,8 @@ Safe ko mehsoos karne ka chhota tareeka yeh hai. Activities mein agar aap koi au
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato activities ko end time se dekh kar agli woh le jo pehli chuni hui ke end ke baad shuru ho.
-en: A system like Zomato's could order activities by end time and take the next one that starts after the chosen activity ends.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: activities ko end time se dekh kar agli woh le jo pehli chuni hui ke end ke baad shuru ho.
+en: Zomato orders activities by end time and takes the next one that starts after the chosen activity ends. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -80,7 +80,7 @@ captions: sort order | start >= end | taken
 pill: ok | activities
 step: 1. Earliest finish | Pehli activity woh hai jo sabse pehle khatam ho | focus: 0
 step: 2. Next start | Start end ke barabar ya baad ho to use lo | focus: 1
-step: 3. Count | Yeh node Count hai. Picture mein iska kaam taken hai. | focus: 2
+step: 3. Count | "Pick the early finish" mein Count aakhri stop hai, Next start ke baad. Neeche likha "taken" batata hai ki is stop pe kya dekhna hai: Count ka matlab yahan taken hai. | focus: 2
 :::
 
 ### 2.1 Sort by end time
@@ -92,7 +92,7 @@ nodes: a[i][0] | a[i][1] | {1, 3} | {2, 4}
 captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. a[i][0] | Activity ek pair hai: start aur end. | focus: 0
-step: 2. a[i][1] | File ka array yeh hai: , , , . | focus: 1
+step: 2. a[i][1] | File ka array yeh hai: {1, 3}, {2, 4}, {3, 5}, {5, 7}. | focus: 1
 step: 3. {1, 3} | Yeh pehle se badhte hue hain. | focus: 2
 step: 4. {2, 4} | Agar aap pairs ko bigad kar daaloge, loop galat pehli meeting utha lega, kyunki woh index ko hi sabse pehle khatam hone wali maanti hai. | focus: 3
 :::
@@ -149,8 +149,8 @@ Ek hi line count hai. Naam print nahi hote. Kaun si teen chuni, woh aap trace se
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy amount banate waqt sabse bada coin pehle le sakta hai, jab yeh chapter wala set 10, 5, aur 1 ho.
-en: A system like Swiggy's could make an amount by taking the largest coin first when the set is 10, 5, and 1, as in this chapter.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: amount banate waqt sabse bada coin pehle leta hai, jab yeh chapter wala set 10, 5, aur 1 ho.
+en: Swiggy makes an amount by taking the largest coin first when the set is 10, 5, and 1, as in this chapter. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -161,7 +161,7 @@ captions: what remains | divide | next coin
 pill: ok | coins
 step: 1. How many fit | Amount ko coin se divide karo | focus: 0
 step: 2. Remainder | Bacha hua amount agle coin pe jaata hai | focus: 1
-step: 3. Leftover | Yeh node Leftover hai. Picture mein iska kaam next coin hai. | focus: 2
+step: 3. Leftover | "Largest coin that fits" mein Leftover aakhri stop hai, Largest ke baad. Neeche likha "next coin" batata hai ki is stop pe kya dekhna hai: Leftover ka matlab yahan next coin hai. | focus: 2
 :::
 
 ### 3.1 Largest coin first
@@ -172,7 +172,7 @@ subtitle: Jaise Largest coin first ko chhote example se trace karo
 nodes: CoinGreedy | 16 | 10 | 5
 captions: shuru | check | result | edge
 pill: ok | trace
-step: 1. CoinGreedy | amount ko coins , , se banata hai. | focus: 0
+step: 1. CoinGreedy | CoinGreedy amount 16 ko coins 10, 5, 1 se banata hai. | focus: 0
 step: 2. 16 | Array ka order hi rule hai: bada pehle. | focus: 1
 step: 3. 10 | ko pehle likh doge to loop pehle se poora amount bhar dega, solah coins, aur kabhi kaam nahi aayega. | focus: 2
 step: 4. 5 | Order bada-se-chhota isliye likha hai. | focus: 3
@@ -202,7 +202,7 @@ subtitle: Jaise This coin set is safe ko chhote example se trace karo
 nodes: 10 | 5 | 1 | 0
 captions: shuru | check | result | edge
 pill: ok | trace
-step: 1. 10 | , , aur pe largest-first best count deta hai. | focus: 0
+step: 1. 10 | 10, 5, aur 1 pe largest-first best count deta hai. | focus: 0
 step: 2. 5 | ek ka multiple hai, do guna. | focus: 1
 step: 3. 1 | Bada coin tod kar chhote coins se banoge to coin count badhega, ghatenga nahi. | focus: 2
 step: 4. 0 | Isliye jo bada coin abhi fit ho raha hai, use chhod kar chhote se shuru karna behtar nahi hota. | focus: 3

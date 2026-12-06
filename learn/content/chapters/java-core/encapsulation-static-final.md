@@ -20,8 +20,8 @@ Programs chhote hain. Pehle soch ke chalao, phir output match karo. Integer pe l
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ka PIN ko private rakh sakta hai aur bahar se sirf haan ya na de sakta hai.
-en: A system like IRCTC's could keep a PIN private and answer only yes or no from the outside.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: pIN ko private rakhta hai aur bahar se sirf haan ya na deta hai.
+en: IRCTC keeps a PIN private and answer only yes or no from the outside. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: private field | gate | outside
 pill: ok | hidden
 step: 1. PIN class ke andar hai | main field ko dot se nahi padh sakta | focus: 0
 step: 2. open try check kare | 1234 true deta hai aur 1111 false | focus: 1
-step: 3. Caller | Yeh node Caller hai. Picture mein iska kaam outside hai. | focus: 2
+step: 3. Caller | "Private PIN" mein Caller aakhri stop hai, open ke baad. Neeche likha "outside" batata hai ki is stop pe kya dekhna hai: Caller ka matlab yahan outside hai. | focus: 2
 :::
 
 ### 1.1 private fields
@@ -122,8 +122,8 @@ Agar `main` pin ko seedha padhna chahe, to woh nahi padh sakta. Gate `open` hai.
 
 :::company
 name: Uber
-hi: Ek system jaise Uber ka order count sab orders ke beech ek shared static number rakh sakta hai.
-en: A system like Uber's could keep one shared static order count across orders.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: order count sab orders ke beech ek shared static number rakhta hai.
+en: Uber keeps one shared static order count across orders. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -132,10 +132,10 @@ subtitle: Jaise Uber har naye order pe ek class count badhaye
 nodes: Order | count | Class
 captions: new object | static field | one number
 pill: ok | shared
-step: 1. Naya order banta hai | Static count ek se badhta hai | focus: 1
+step: 2. Naya order banta hai | Static count ek se badhta hai | focus: 1
 step: 2. Doosra order wahi number dekhe | Count kisi ek order ka pin nahi hai | focus: 1
-step: 3. Order | Yeh node Order hai. Picture mein iska kaam new object hai. | focus: 0
-step: 4. Class | Yeh node Class hai. Picture mein iska kaam one number hai. | focus: 2
+step: 1. Order | "Shared order count" mein Order pehla stop hai, count se pehle. Neeche likha "new object" batata hai ki is stop pe kya dekhna hai: Order ka matlab yahan new object hai. | focus: 0
+step: 3. Class | "Shared order count" mein Class aakhri stop hai, count ke baad. Neeche likha "one number" batata hai ki is stop pe kya dekhna hai: Class ka matlab yahan one number hai. | focus: 2
 :::
 
 ### 2.1 Class level not object level
@@ -176,8 +176,8 @@ Ek aur smell: static method jo andar hi andar kai objects banata hai aur unpe fa
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ka tax percent ko static final rakh sakta hai taaki beech request mein woh na badle.
-en: A system like Google Maps's could keep a tax percent static and final so a request cannot change it.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: tax percent ko static final rakhta hai taaki beech request mein woh na badle.
+en: Google Maps keeps a tax percent static and final so a request cannot change it. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -187,8 +187,8 @@ nodes: GST_PERCENT | 18 | withTax
 captions: constant name | final value | helper
 pill: ok | locked
 step: 1. Value ek baar set ho | Compiler doosri assignment rok deta hai | focus: 0
-step: 2. withTax wahi 18 use kare | 100 ka result 118 hota hai | focus: 2
-step: 3. 18 | Yeh node 18 hai. Picture mein iska kaam final value hai. | focus: 1
+step: 3. withTax wahi 18 use kare | 100 ka result 118 hota hai | focus: 2
+step: 2. 18 | "Final tax percent" mein 18 GST_PERCENT aur withTax ke beech hai. Neeche likha "final value" batata hai ki is stop pe kya dekhna hai: 18 ka matlab yahan final value hai. | focus: 1
 :::
 
 ### 3.1 final variable

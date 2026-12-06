@@ -18,8 +18,8 @@ Scripts SQLite pe chalti hain. Salary `900`, `700`, aur `400` lesson numbers hai
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC Delhi ke naam dikha sakta hai aur salary column chhupa sakta hai.
-en: A system like IRCTC could show Delhi names and hide the salary column.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: delhi ke naam dikha hai aur salary column chhupa hai.
+en: IRCTC shows Delhi names and hide the salary column. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -42,9 +42,9 @@ nodes: emp | 900 | 400 | 700
 captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. emp | Table mein teen rows hain. | focus: 0
-step: 2. 900 | Asha Delhi mein hai, salary . | focus: 1
-step: 3. 400 | Rahul Pune mein hai, salary . | focus: 2
-step: 4. 700 | Neha Delhi mein hai, salary . | focus: 3
+step: 2. 900 | Asha Delhi mein hai, salary 900. | focus: 1
+step: 3. 400 | Rahul Pune mein hai, salary 400. | focus: 2
+step: 4. 700 | Neha Delhi mein hai, salary 700. | focus: 3
 :::
 
 Table `emp` mein teen rows hain. Asha Delhi mein hai, salary `900`. Rahul Pune mein hai, salary `400`. Neha Delhi mein hai, salary `700`. View `delhi` un rows ko rakhti hai jinka `city` Delhi hai, aur select list mein sirf `id` aur `name` hain. Matlab salary is result mein aati hi nahi. Rahul isliye bahar hai kyunki uska city Pune hai.
@@ -82,8 +82,8 @@ Pune|400
 
 :::company
 name: Uber
-hi: Ek system jaise Uber har city ka kul pay ek saved query se dikha sakta hai.
-en: A system like Uber could show each city's total pay from one saved query.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: har city ka kul pay ek saved query se dikha hai.
+en: Uber shows each city's total pay from one saved query. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -167,8 +167,8 @@ Pune
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps base row badalne ke baad view mein naya naam dikha sakta hai.
-en: A system like Google Maps could show a new name from a view after the base row changes.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: base row badalne ke baad view mein naya naam dikha hai.
+en: Google Maps shows a new name from a view after the base row changes. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -177,10 +177,10 @@ subtitle: Jaise Google Maps base naam badle to view naya naam dikhaye
 nodes: emp update | delhi view | Asha K
 captions: base row | same SELECT | new name
 pill: ok | not a copy
-step: 1. Update emp | id 1 ka naam Asha K hota hai | focus: 2
+step: 3. Update emp | id 1 ka naam Asha K hota hai | focus: 2
 step: 2. Read view | SELECT dubara chalta hai | focus: 1
 step: 3. No copy | Purana naam view mein nahi rehta | focus: 2
-step: 4. emp update | Yeh node emp update hai. Picture mein iska kaam base row hai. | focus: 0
+step: 1. emp update | "The view follows the table" mein emp update pehla stop hai, delhi view se pehle. Neeche likha "base row" batata hai ki is stop pe kya dekhna hai: emp update ka matlab yahan base row hai. | focus: 0
 :::
 
 ### 3.1 Update emp, then read delhi
@@ -227,8 +227,8 @@ Neha
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato ek chhota hisaab database ke paas rakh sakta hai.
-en: A system like Zomato could keep a small calculation next to the data.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: ek chhota hisaab database ke paas rakhta hai.
+en: Zomato keeps a small calculation next to the data. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -304,8 +304,8 @@ public class AliasFun {
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy logic ko app ke saath ship kar sakta hai ya database mein rakh sakta hai.
-en: A system like Swiggy could ship logic with the app or keep it in the database.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: logic ko app ke saath ship karta hai ya database mein rakhta hai.
+en: Swiggy ships logic with the app or keep it in the database. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps

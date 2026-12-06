@@ -20,8 +20,8 @@ The map takes three clues to three tools. The tool for `sorted-pair` is two poin
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ka restaurant id se menu dhoondh sakta hai. Clue se tool ka naam bhi ek lookup hai.
-en: A system like IRCTC's can look up a restaurant by id. A clue-to-tool name is the same kind of lookup.
+hi: IRCTC ka restaurant id se menu dhoondh hai. Clue se tool ka naam bhi ek lookup hai. Yeh khule mein dikhta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai.
+en: IRCTC as system like IRCTC's can look up a restaurant by id. A clue-to-tool name is the same kind of lookup. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: key | lookup | name
 pill: ok | ready
 step: 1. The clue arrives | A sorted pair is the clue for two pointers | focus: 0
 step: 2. The name comes back | A prefix is the clue for a trie, and hops are the clue for bfs | focus: 1
-step: 3. Tool | This node is Tool. Its role in the picture is name. | focus: 2
+step: 3. Tool | In "Clue lookup", Tool is the last stop, after Map. The note "name" is what you check on this stop: Tool means name at this moment. | focus: 2
 :::
 
 ### 1.1 Clue then tool
@@ -73,8 +73,8 @@ That is why section 2 walks the numbers by hand first, and then the whole file a
 
 :::company
 name: Uber
-hi: Ek system jaise Uber ka order line purana order hata kar naya order jod sakta hai. Yeh queue jaisa slide hai.
-en: A system like Uber's could drop the order that leaves a short line and add the order that arrives.
+hi: Uber ka order line purana order hata kar naya order jod hai. Yeh queue jaisa slide hai. Yeh khule mein dikhta hai: rider trip maangta hai aur paas ka driver accept karta hai.
+en: Uber drops the order that leaves a short line and add the order that arrives. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -85,7 +85,7 @@ captions: old | window | new
 pill: ok | ready
 step: 1. First line | The sum of three orders is 8, in the window 2, 1, 5 | focus: 0
 step: 2. Slide | 2 leaves and 3 arrives, and the best sum becomes 9 | focus: 1
-step: 3. Arrive | This node is Arrive. Its role in the picture is new. | focus: 2
+step: 3. Arrive | In "Order line", Arrive is the last stop, after Line. The note "new" is what you check on this stop: Arrive means new at this moment. | focus: 2
 :::
 
 ### 2.1 Sorted pair
@@ -96,8 +96,8 @@ subtitle: Like a worked trace of Sorted pair
 nodes: 1, 2, 4, 7 | 6 | i | 0
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. 1, 2, 4, 7 | Two indexes are needed whose values add up to . | focus: 0
-step: 2. 6 | starts on the right at , which is . | focus: 1
+step: 1. 1, 2, 4, 7 | Two indexes are needed whose values add up to 6. | focus: 0
+step: 2. 6 | j starts on the right at a.length - 1, which is 3. | focus: 1
 step: 3. i | When a match is found, this string is built from the indexes. | focus: 2
 step: 4. 0 | is larger than the target. | focus: 3
 :::
@@ -128,7 +128,7 @@ At `t = 4` the new number is `b[4] = 3`. The number that leaves is `b[1] = 1`. `
 
 The sums of the three windows are `8`, `7`, and `9`. The largest is `9`. The print is `sliding-window 9`. Here `9` is a value, not an index. The line above printed indexes. The line below prints a sum. Do not treat them as one format. The first word of each line is the name of the tool. After that is the answer from that tool.
 
-A short line of orders behaves the same way. A system like Zomato's could drop the order that leaves and add the order that arrives. The oldest value falls out of the window and the newest value enters. That is a queue-style slide. It is an analogy, not a private queue.
+A short line of orders behaves the same way. Zomato drops the order that leaves and add the order that arrives. The oldest value falls out of the window and the newest value enters. That is a queue-style slide. It is an analogy, not a private queue.
 
 ```java PatternPick.java run
 public class PatternPick {
@@ -172,14 +172,14 @@ The part at the top of the file is the sorted pair. The part below is the window
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ka search box prefix se product suggest kar sakta hai.
-en: A system like Google Maps's could suggest products from a prefix.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: search box prefix se product suggest karta hai.
+en: Google Maps suggests products from a prefix. In public, a person searches a place and the map draws a route.
 :::
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato ka route har sadak ko ek hop maan kar kam se kam hops nikal sakta hai.
-en: A system like Zomato's could count each road as one hop and look for the fewest hops.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: route har sadak ko ek hop maan kar kam se kam hops nikal hai.
+en: Zomato counts each road as one hop and look for the fewest hops. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -190,7 +190,7 @@ captions: ca | words | roads
 pill: ok | ready
 step: 1. Prefix word | cat and car share ca inside a trie | focus: 0
 step: 2. Shortest hops | bfs gives the fewest edges when each road is one hop, the way a system like Ola's could count them | focus: 1
-step: 3. Hops | This node is Hops. Its role in the picture is roads. | focus: 2
+step: 3. Hops | In "Prefix and hops", Hops is the last stop, after Trie. The note "roads" is what you check on this stop: Hops means roads at this moment. | focus: 2
 :::
 
 ### 3.1 Four clues
@@ -213,9 +213,9 @@ The `tool` method of PatternMap knows four clues. On a fifth string it says "res
 
 `k-window`. The sum of `k` continuous numbers, or a fixed block like that. The tool is a sliding window. The lower part of PatternPick is this. The chapter is Sliding Window. `main` does not print this clue. The method returns it if you call `tool("k-window")`. The returned text will be `sliding window`.
 
-`prefix-word`. There are many words and the question is about their start. The tool is a trie. The chapter is Tries. The shared `ca` of `cat` and `car`, false from search, true from starts, and a prefix count of `2`. When the dictionary is large and a prefix is asked again and again, the trie is that tree. A system like Flipkart's could suggest products from a prefix. That is an analogy for this clue, not a private trie.
+`prefix-word`. There are many words and the question is about their start. The tool is a trie. The chapter is Tries. The shared `ca` of `cat` and `car`, false from search, true from starts, and a prefix count of `2`. When the dictionary is large and a prefix is asked again and again, the trie is that tree. Flipkart suggests products from a prefix. That is an analogy for this clue, not a private trie.
 
-`shortest-hops`. There is a graph, every edge is one hop, and the fewest hops are needed. The tool is bfs. The chapter is Graphs BFS/DFS, and the unweighted distance from Shortest Path. The queue first looks at neighbors at distance `1`, then at distance `2`. The node that is met for the first time is the fewest hops. A system like Ola's could count each road as one hop. That is an analogy for this clue, not a private graph.
+`shortest-hops`. There is a graph, every edge is one hop, and the fewest hops are needed. The tool is bfs. The chapter is Graphs BFS/DFS, and the unweighted distance from Shortest Path. The queue first looks at neighbors at distance `1`, then at distance `2`. The node that is met for the first time is the fewest hops. Ola counts each road as one hop. That is an analogy for this clue, not a private graph.
 
 `main` makes three calls: `sorted-pair`, `prefix-word`, and `shortest-hops`. The three lines are `two pointers`, `trie`, and `bfs`. `k-window` is in the code and not in the output. Read it. Do not search for it in the print.
 

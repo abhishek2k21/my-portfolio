@@ -20,8 +20,8 @@ In Java these files use `ArrayDeque` for a stack. The old `Stack` class is not h
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC last action pehle undo kare, aur nested offers ko parentheses ki tarah stack pe rakhe.
-en: A system like IRCTC could undo the last action first, the same way nested offers close the latest open offer before the outer one.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: last action pehle undo kare, aur nested offers ko parentheses ki tarah stack pe rakhe.
+en: IRCTC undoes the last action first, the same way nested offers close the latest open offer before the outer one. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: first open | latest open | close one
 pill: ok | empty at end
 step: 1. Two opens | Both ( characters of (()) sit on the stack, and the top one is the newer one | focus: 0
 step: 2. Two closes | Each ) removes the top (, the stack is empty at the end, and the result is true | focus: 1
-step: 3. pop | This node is pop. Its role in the picture is close one. | focus: 2
+step: 3. pop | In "Undo the latest nested offer", pop is the last stop, after push (. The note "close one" is what you check on this stop: pop means close one at this moment. | focus: 2
 :::
 
 The thing on top comes out first. Parentheses sit on this rule, because the open that came last should be the one that closes first.
@@ -47,7 +47,7 @@ captions: start | check | result | edge
 pill: ok | trace
 step: 1. Deque<Character> | holds characters in the parentheses program. | focus: 0
 step: 2. stack.push(c) | removes the top character and also returns it. | focus: 1
-step: 3. ( | The return value is not used in this file, because the sample has only one kind of close, . | focus: 2
+step: 3. ( | The return value is not used in this file, because the sample has only one kind of close, ). | focus: 2
 step: 4. stack.pop() | Pop means "the account of one open has been settled." is not in this program. | focus: 3
 :::
 
@@ -106,8 +106,8 @@ The first line is `(())`, `true`. The second line is `(()`, `false`. `(())` is v
 
 :::company
 name: Uber
-hi: Ek system jaise Uber amounts ko right se scan kare aur agla bada amount stack pe rakhe, chhota candidate hata de.
-en: A system like Uber could scan amounts from the right and keep the next greater amount on a stack while smaller candidates drop.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: amounts ko right se scan kare aur agla bada amount stack pe rakhe, chhota candidate hata de.
+en: Uber scans amounts from the right and keep the next greater amount on a stack while smaller candidates drop. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -117,9 +117,9 @@ nodes: 3 | 1 | 2
 captions: ans -1 | ans 3 | pop 1 keep 3
 pill: ok | right to left
 step: 1. Rightmost | Nothing sits to the right of 3, the answer is -1, then 3 is pushed | focus: 0
-step: 2. Smaller drops | When 2 arrives, the top 1 is popped, and 3 stays as the answer | focus: 0
-step: 3. 1 | This node is 1. Its role in the picture is ans 3. | focus: 1
-step: 4. 2 | This node is 2. Its role in the picture is pop 1 keep 3. | focus: 2
+step: 1. Smaller drops | When 2 arrives, the top 1 is popped, and 3 stays as the answer | focus: 0
+step: 2. 1 | In "Next greater amount", 1 sits between 3 and 2. The note "ans 3" is what you check on this stop: 1 means ans 3 at this moment. | focus: 1
+step: 3. 2 | In "Next greater amount", 2 is the last stop, after 1. The note "pop 1 keep 3" is what you check on this stop: 2 means pop 1 keep 3 at this moment. | focus: 2
 :::
 
 In the next question the stack holds numbers, not characters. For each index, the first strictly larger number on the right side is required. If none is found, `-1`.
@@ -132,9 +132,9 @@ subtitle: Like a worked trace of Scan from the right
 nodes: 2, 1, 3 | 2 | 3 | 1
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. 2, 1, 3 | Looking from the left, the next greater of is , even though sits in between, because is not larger than . | focus: 0
-step: 2. 2 | The next greater of is also . | focus: 1
-step: 3. 3 | There is no index to the right of , so . | focus: 2
+step: 1. 2, 1, 3 | Looking from the left, the next greater of 2 is 3, even though 1 sits in between, because 1 is not larger than 2. | focus: 0
+step: 2. 2 | The next greater of 1 is also 3. | focus: 1
+step: 3. 3 | There is no index to the right of 3, so -1. | focus: 2
 step: 4. 1 | These three answers are written into the array, then three calls show them in order. | focus: 3
 :::
 
@@ -191,8 +191,8 @@ The next greater of `2` is `3`. The next greater of `1` is `3`. `3` has no next 
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps khali undo stack ko end pe success maane, aur next greater mein use -1 samjhe.
-en: A system like Google Maps could treat an empty undo stack as success at the end of nested offers, and as -1 when no greater amount remains.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: khali undo stack ko end pe success maane, aur next greater mein use -1 samjhe.
+en: Google Maps treats an empty undo stack as success at the end of nested offers, and as -1 when no greater amount remains. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -202,9 +202,9 @@ nodes: empty | true | -1
 captions: no plate | offers done | no greater
 pill: warn | check before pop
 step: 1. Nested offers | If the string is over and the stack is empty, every open was closed, so the result is true | focus: 0
-step: 2. Amounts | If the stack is empty after smaller values drop, that index is answered with -1 | focus: 0
-step: 3. true | This node is true. Its role in the picture is offers done. | focus: 1
-step: 4. -1 | This node is -1. Its role in the picture is no greater. | focus: 2
+step: 1. Amounts | If the stack is empty after smaller values drop, that index is answered with -1 | focus: 0
+step: 2. true | In "Empty stack, two meanings", true sits between empty and -1. The note "offers done" is what you check on this stop: true means offers done at this moment. | focus: 1
+step: 3. -1 | In "Empty stack, two meanings", -1 is the last stop, after true. The note "no greater" is what you check on this stop: -1 means no greater at this moment. | focus: 2
 :::
 
 An empty stack appears in both programs. Do not join the meaning with the same word. First look at what the question is asking.
@@ -241,8 +241,8 @@ captions: start | check | result | edge
 pill: ok | trace
 step: 1. -1 | It means the next greater of this index does not exist. | focus: 0
 step: 2. 2 | Do not read it as a value of the array. | focus: 1
-step: 3. 1 | If the array itself held , the sentinel and the value could get mixed up. | focus: 2
-step: 4. 3 | The values in this sample are , , and . | focus: 3
+step: 3. 1 | If the array itself held -1, the sentinel and the value could get mixed up. | focus: 2
+step: 4. 3 | The values in this sample are 2, 1, and 3. | focus: 3
 :::
 
 `-1` is a sentinel. It means the next greater of this index does not exist. Do not read it as a value of the array. If the array itself held `-1`, the sentinel and the value could get mixed up. The values in this sample are `2`, `1`, and `3`. `-1` is none of them. It arrives only in `ans`, and only at the index whose right side never found a larger number. Here that index is `2`.

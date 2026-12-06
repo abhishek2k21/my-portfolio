@@ -20,8 +20,8 @@ Backend mein har request kisi na kisi object pe aati hai. User, order, payment. 
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ka wallet class ek blueprint ho sakta hai, aur har user ka new alag wallet object.
-en: A system like Swiggy's could treat a wallet class as a blueprint and build a separate wallet object for each user.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: wallet class ek blueprint ho hai, aur har user ka new alag wallet object.
+en: Swiggy treats a wallet class as a blueprint and build a separate wallet object for each user. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: blueprint | balance 100 | balance 50
 pill: ok | balances apart
 step: 1. Pehla new | Abhishek ka wallet 100 se shuru hota hai | focus: 0
 step: 2. Doosra new | Riya ka wallet 50 pe alag rehta hai | focus: 1
-step: 3. Second new | Yeh node Second new hai. Picture mein iska kaam balance 50 hai. | focus: 2
+step: 3. Second new | "Blueprint aur do wallets" mein Second new aakhri stop hai, First new ke baad. Neeche likha "balance 50" batata hai ki is stop pe kya dekhna hai: Second new ka matlab yahan balance 50 hai. | focus: 2
 :::
 
 Class ek form ka design hai. Usme likha hai kaun se fields honge aur kaun se methods honge. Object ek bhara hua form hai. Design ek baar likhte ho. Form jitne log hon utne banate ho.
@@ -77,8 +77,8 @@ Doosra accident `static` field hai. `static int balance` class pe ek hi box hota
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix ka wallet owner aur balance state rakhe, aur deposit usi object ka balance badle.
-en: A system like Netflix's could keep owner and balance as state, and let deposit change only that wallet.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: wallet owner aur balance state rakhe, aur deposit usi object ka balance badle.
+en: Netflix keeps owner and balance as state, and let deposit change only that wallet. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -89,7 +89,7 @@ captions: owner, balance | behaviour | one wallet
 pill: ok | state changed
 step: 1. State | Naam aur balance usi wallet ke andar rehte hain | focus: 0
 step: 2. Behaviour | deposit usi wallet ka balance badalta hai | focus: 1
-step: 3. Updated balance | Yeh node Updated balance hai. Picture mein iska kaam one wallet hai. | focus: 2
+step: 3. Updated balance | "State aur behaviour" mein Updated balance aakhri stop hai, deposit ke baad. Neeche likha "one wallet" batata hai ki is stop pe kya dekhna hai: Updated balance ka matlab yahan one wallet hai. | focus: 2
 :::
 
 Object do cheezein lekar chalta hai. Jo woh yaad rakhta hai, woh state hai. Jo woh kar sakta hai, woh behaviour hai. Dono class mein likhe hote hain. Values object mein hoti hain.
@@ -102,8 +102,8 @@ subtitle: Jaise State ko chhote example se trace karo
 nodes: owner | balance | "Abhishek" | 100
 captions: shuru | check | result | edge
 pill: ok | trace
-step: 1. owner | Abhishek ke object mein owner hai aur balance pehle , deposit ke baad . | focus: 0
-step: 2. balance | Riya ke object mein owner hai aur balance . | focus: 1
+step: 1. owner | Abhishek ke object mein owner "Abhishek" hai aur balance pehle 100, deposit ke baad 140. | focus: 0
+step: 2. balance | Riya ke object mein owner "Riya" hai aur balance 50. | focus: 1
 step: 3. "Abhishek" | Same field names, alag values. | focus: 2
 step: 4. 100 | Value object se aati hai. | focus: 3
 :::
@@ -128,8 +128,8 @@ Behaviour ke andar field ka naam seedha likh sakte ho. `balance = balance + amou
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ka constructor naya wallet owner aur opening balance se bhare, this se field pakad kar.
-en: A system like IRCTC's could fill a new wallet from an owner and an opening balance, using this to mean the wallet being built.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: constructor naya wallet owner aur opening balance se bhare, this se field pakad kar.
+en: IRCTC fills a new wallet from an owner and an opening balance, using this to mean the wallet being built. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -138,10 +138,10 @@ subtitle: Jaise IRCTC this se wallet ki field bhare
 nodes: new wallet | this.owner | this.balance
 captions: constructor | field | field
 pill: ok | wallet ready
-step: 1. this.owner | Field parameter se alag hai, owner set hota hai | focus: 1
+step: 2. this.owner | Field parameter se alag hai, owner set hota hai | focus: 1
 step: 2. Deposit pe this | Jo wallet dot ke left mein hai, wahi this hai | focus: 1
-step: 3. new wallet | Yeh node new wallet hai. Picture mein iska kaam constructor hai. | focus: 0
-step: 4. this.balance | Yeh node this.balance hai. Picture mein iska kaam field hai. | focus: 2
+step: 1. new wallet | "Naya wallet bharo" mein new wallet pehla stop hai, this.owner se pehle. Neeche likha "constructor" batata hai ki is stop pe kya dekhna hai: new wallet ka matlab yahan constructor hai. | focus: 0
+step: 3. this.balance | "Naya wallet bharo" mein this.balance aakhri stop hai, this.owner ke baad. Neeche likha "field" batata hai ki is stop pe kya dekhna hai: this.balance ka matlab yahan field hai. | focus: 2
 :::
 
 Object ko adhoora nahi chhodna. Constructor woh method jaisa block hai jo `new` ke waqt chalta hai aur fields ko shuru ki value deta hai. `this` us object ko kehta hai jo abhi ban raha hai, ya jispe method chal rahi hai.
@@ -157,7 +157,7 @@ pill: ok | trace
 step: 1. BankAccount(String owner, in | Constructor ka naam class ke naam jaisa hota hai. | focus: 0
 step: 2. void BankAccount(...) | Uske aage return type nahi hota. | focus: 1
 step: 3. void | lagte hi woh ordinary method ban jaata hai. | focus: 2
-step: 4. new | Fields default pe reh jayengi: owner , balance . | focus: 3
+step: 4. new | Fields default pe reh jayengi: owner null, balance 0. | focus: 3
 :::
 
 Constructor ka naam class ke naam jaisa hota hai. Uske aage return type nahi hota. `BankAccount(String owner, int balance)` constructor hai. `void BankAccount(...)` constructor nahi hai. `void` lagte hi woh ordinary method ban jaata hai. `new` use nahi bulayega. Fields default pe reh jayengi: owner `null`, balance `0`. Program chal bhi sakta hai, aur pehli line `null` print karega. Yeh shant bug hai. Return type ki jagah khali chhodna yaad rakho.

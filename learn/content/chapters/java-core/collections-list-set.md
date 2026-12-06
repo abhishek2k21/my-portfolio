@@ -20,8 +20,8 @@ Programs `java.util` se aate hain, isliye import likha hai. `java.lang` ki tarah
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ka cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de.
-en: A system like Google Maps's could keep a cart as a list and unique style tags as a set.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de.
+en: Google Maps keeps a cart as a list and unique style tags as a set. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -31,8 +31,8 @@ nodes: Cart | Shirt | Tag
 captions: List | order | Set
 pill: ok | choose
 step: 1. Cart list hai | Wahi shirt do baar reh sakti hai | focus: 0
-step: 2. Tag set hai | Doosri copy chip nahi banti | focus: 2
-step: 3. Shirt | Yeh node Shirt hai. Picture mein iska kaam order hai. | focus: 1
+step: 3. Tag set hai | Doosri copy chip nahi banti | focus: 2
+step: 2. Shirt | "Cart list, tag set" mein Shirt Cart aur Tag ke beech hai. Neeche likha "order" batata hai ki is stop pe kya dekhna hai: Shirt ka matlab yahan order hai. | focus: 1
 :::
 
 ### 1.1 List keeps order and duplicates
@@ -71,8 +71,8 @@ Set tab chuno jab doosri copy ka koi matlab na ho. Tags, unique user ids, ek baa
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato ka cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de.
-en: A system like Zomato's could keep a cart as a list and unique style tags as a set.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de.
+en: Zomato keeps a cart as a list and unique style tags as a set. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -83,7 +83,7 @@ captions: remove 0 | get | left
 pill: ok | ArrayList
 step: 1. Teen items add | Order aur duplicate dono rehte hain | focus: 0
 step: 2. Index 0 hatao | Baaki items ek jagah aage aa jaate hain | focus: 1
-step: 3. Shift | Yeh node Shift hai. Picture mein iska kaam left hai. | focus: 2
+step: 3. Shift | "Cart index" mein Shift aakhri stop hai, Middle ke baad. Neeche likha "left" batata hai ki is stop pe kya dekhna hai: Shift ka matlab yahan left hai. | focus: 2
 :::
 
 ### 2.1 ArrayList add get remove
@@ -151,8 +151,8 @@ Playlist, API ki rows, order ki items, saved UPI aur Card methods: in sab mein a
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ka cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de.
-en: A system like Swiggy's could keep a cart as a list and unique style tags as a set.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de.
+en: Swiggy keeps a cart as a list and unique style tags as a set. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -163,7 +163,7 @@ captions: java | hashCode | once
 pill: ok | unique
 step: 1. java do baar aata hai | Set size nahi badhti | focus: 0
 step: 2. Pehli add ka order | LinkedHashSet chip ka silsila rakhti hai | focus: 1
-step: 3. Chip | Yeh node Chip hai. Picture mein iska kaam once hai. | focus: 2
+step: 3. Chip | "Unique style tags" mein Chip aakhri stop hai, Equals ke baad. Neeche likha "once" batata hai ki is stop pe kya dekhna hai: Chip ka matlab yahan once hai. | focus: 2
 :::
 
 ### 3.1 HashSet

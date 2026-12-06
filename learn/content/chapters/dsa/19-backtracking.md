@@ -20,8 +20,8 @@ Interview mein yeh sawal aksar "saare answers lao" ke roop mein aata hai. Ek ans
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ka outfit box ek kapda choose karke aage dekh sakta hai, phir use hata kar agla try kar sakta hai.
-en: A system like Swiggy's could choose one clothing item, look ahead, then undo that choice.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: outfit box ek kapda choose karke aage dekhta hai, phir use hata kar agla try karta hai.
+en: Swiggy chooses one clothing item, look ahead, then undo that choice. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: shirt | look | back
 pill: ok | ready
 step: 1. Kapda lo | Ek shirt is outfit path mein aa gayi | focus: 0
 step: 2. Wapas rakho | Agli choice saaf state se shuru hoti hai | focus: 1
-step: 3. Undo | Yeh node Undo hai. Picture mein iska kaam back hai. | focus: 2
+step: 3. Undo | "Outfit choice" mein Undo aakhri stop hai, Explore ke baad. Neeche likha "back" batata hai ki is stop pe kya dekhna hai: Undo ka matlab yahan back hai. | focus: 2
 :::
 
 ### 1.1 Three steps
@@ -75,8 +75,8 @@ Subset wale program mein bhi wahi teen steps hain, bas skip aur take do calls ha
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix ka outfit box kuch kapde chhod kar kuch rakh sakta hai. Khali choice bhi ek subset hai.
-en: A system like Netflix's could skip some clothes and keep others. An empty choice is still a subset.
+hi: Netflix ka outfit box kuch kapde chhod kar kuch rakhta hai. Khali choice bhi ek subset hai. Yeh khule mein dikhta hai: viewer play dabata hai aur woh title stream hona shuru hota hai.
+en: Netflix skips some clothes and keep others. An empty choice is still a subset. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -87,7 +87,7 @@ captions: drop | keep | group
 pill: ok | ready
 step: 1. Pehle skip | Is kapde ko is outfit se bahar rakho | focus: 0
 step: 2. Phir take | Wahi kapda agli branch mein andar aata hai | focus: 1
-step: 3. Set | Yeh node Set hai. Picture mein iska kaam group hai. | focus: 2
+step: 3. Set | "Skip or take" mein Set aakhri stop hai, Take ke baad. Neeche likha "group" batata hai ki is stop pe kya dekhna hai: Set ka matlab yahan group hai. | focus: 2
 :::
 
 ### 2.1 Skip then take
@@ -101,7 +101,7 @@ pill: ok | trace
 step: 1. 1 | Subset ka matlab hai array ke kuch numbers ka group. | focus: 0
 step: 2. 2 | Order group ke andar matter nahi karta. | focus: 1
 step: 3. n | Khali group bhi ek subset hai. | focus: 2
-step: 4. n = 2 | Do numbers aur ke chaar subsets hain: kuch nahi, sirf , sirf , aur dono. | focus: 3
+step: 4. n = 2 | Do numbers 1 aur 2 ke chaar subsets hain: kuch nahi, sirf 2, sirf 1, aur dono. | focus: 3
 :::
 
 Subset ka matlab hai array ke kuch numbers ka group. Order group ke andar matter nahi karta. Khali group bhi ek subset hai. Do numbers `1` aur `2` ke chaar subsets hain: kuch nahi, sirf `2`, sirf `1`, aur dono. `2` ki power `n` yahi count hai. `n = 2` pe `4`.
@@ -167,8 +167,8 @@ Ek naya number aane pe subsets ki ginti double hoti hai. `{1}` ke do subsets hot
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ka outfit box kapdon ka order badal kar dekh sakta hai, aur pehna hua kapda dubara na le.
-en: A system like IRCTC's could try clothing in different orders and mark a piece already used.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: outfit box kapdon ka order badal kar dekhta hai, aur pehna hua kapda dubara na le.
+en: IRCTC tries clothing in different orders and mark a piece already used. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -179,7 +179,7 @@ captions: flag | path | undo
 pill: ok | ready
 step: 1. Flag on | Yeh kapda is order mein le liya gaya | focus: 0
 step: 2. Flag off | Return ke baad wahi kapda agli order ke liye free hai | focus: 1
-step: 3. Free | Yeh node Free hai. Picture mein iska kaam undo hai. | focus: 2
+step: 3. Free | "Order and undo" mein Free aakhri stop hai, Order ke baad. Neeche likha "undo" batata hai ki is stop pe kya dekhna hai: Free ka matlab yahan undo hai. | focus: 2
 :::
 
 ### 3.1 A used slot
@@ -193,7 +193,7 @@ pill: ok | trace
 step: 1. A | Permutation ka matlab hai saare letters use hue, aur order alag ho sakta hai. | focus: 0
 step: 2. B | Subset mein kuch chhod sakte ho. | focus: 1
 step: 3. AB | Permutation mein chhodna allowed nahi. | focus: 2
-step: 4. BA | aur ke do permutations hain: aur . | focus: 3
+step: 4. BA | A aur B ke do permutations hain: AB aur BA. | focus: 3
 :::
 
 Permutation ka matlab hai saare letters use hue, aur order alag ho sakta hai. Subset mein kuch chhod sakte ho. Permutation mein chhodna allowed nahi. `A` aur `B` ke do permutations hain: `AB` aur `BA`. Teen letters hon to `3 * 2 * 1`, yaani chhe. Ginti factorial se badhti hai. Do letters pe sirf do line ke tukde hain, isliye trace poora dikhta hai.

@@ -20,8 +20,8 @@ Naam dynamic programming lamba hai. Kaam lamba nahi hai. Chhota jawab likho, use
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ka search chhota jawab ek baar nikal kar rakh sakta hai, taaki wahi hisaab dobara na chale.
-en: A system like IRCTC's could store a smaller answer and reuse it instead of computing it again.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: search chhota jawab ek baar nikal kar rakhta hai, taaki wahi hisaab dobara na chale.
+en: IRCTC stores a smaller answer and reuse it instead of computing it again. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: overlap | save | reuse
 pill: ok | ready
 step: 1. Same sawal | Chhota jawab kai branches mein wapas aata hai | focus: 0
 step: 2. Padh lo | Ek baar likha hua number agli baar compute nahi hota | focus: 1
-step: 3. Read | Yeh node Read hai. Picture mein iska kaam reuse hai. | focus: 2
+step: 3. Read | "Reuse the answer" mein Read aakhri stop hai, Store ke baad. Neeche likha "reuse" batata hai ki is stop pe kya dekhna hai: Read ka matlab yahan reuse hai. | focus: 2
 :::
 
 ### 1.1 Overlap
@@ -71,8 +71,8 @@ Store karte waqt yeh sawal zaroori hai: main jo padh raha hoon, woh kis round ka
 
 :::company
 name: Uber
-hi: Ek system jaise Uber ka chhota planner seedhiyon ke do pichle jawab jod kar agla count nikaal sakta hai.
-en: A system like Uber's could add the two previous stair counts to get the next one.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: chhota planner seedhiyon ke do pichle jawab jod kar agla count nikalta hai.
+en: Uber adds the two previous stair counts to get the next one. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -83,7 +83,7 @@ captions: earlier | previous | sum
 pill: ok | ready
 step: 1. Do purane | ways(1) ki value 1 hai aur ways(2) ki value 2 hai | focus: 0
 step: 2. Jod | ways(4) un do pichle counts ka sum hai, value 5 | focus: 1
-step: 3. Next | Yeh node Next hai. Picture mein iska kaam sum hai. | focus: 2
+step: 3. Next | "Stair counts" mein Next aakhri stop hai, Two ke baad. Neeche likha "sum" batata hai ki is stop pe kya dekhna hai: Next ka matlab yahan sum hai. | focus: 2
 :::
 
 ### 2.1 One step or two
@@ -167,8 +167,8 @@ Agar `n = 5` poochho, to ek aur chakkar chalega. `a = 3`, `b = 5` se `c = 8`, au
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ka cart budget ke andar items ka best value rakh sakta hai. Item poora lo ya chhodo.
-en: A system like Google Maps's could fill a cart up to a budget and keep the best value. Take a whole item or leave it.
+hi: Google Maps ka cart budget ke andar items ka best value rakhta hai. Item poora lo ya chhodo. Yeh khule mein dikhta hai: koi jagah search karta hai aur map route dikhata hai.
+en: Google Maps fills a cart up to a budget and keep the best value. Take a whole item or leave it. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -179,7 +179,7 @@ captions: once | capacity | best
 pill: ok | ready
 step: 1. Dono items | Weight 2 aur 3 capacity 5 mein samaate hain | focus: 0
 step: 2. Best value | Values 3 aur 4 milkar dp ke last slot ko 7 banate hain | focus: 1
-step: 3. Value | Yeh node Value hai. Picture mein iska kaam best hai. | focus: 2
+step: 3. Value | "Cart and budget" mein Value aakhri stop hai, Budget ke baad. Neeche likha "best" batata hai ki is stop pe kya dekhna hai: Value ka matlab yahan best hai. | focus: 2
 :::
 
 ### 3.1 Weight and value
@@ -285,8 +285,8 @@ Agar capacity `4` hoti, to best `4` hota, sirf doosra item. Dono nahi samaate. C
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato ek chhota jawab pehli baar nikal kar rakh sakta hai, taaki wahi sawal agli branch mein dobara na chale.
-en: A system like Zomato could compute a small answer once and keep it, so the same question does not run again on the next branch.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: ek chhota jawab pehli baar nikal kar rakhta hai, taaki wahi sawal agli branch mein dobara na chale.
+en: Zomato computes a small answer once and keep it, so the same question does not run again on the next branch. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -405,8 +405,8 @@ Ek edge case: capacity `0` turant `0` return karti hai. Item bacha ho tab bhi ba
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy roz ke profit ki line se sabse bada lagatar hissa nikal sakta hai. Yeh ek chhota DP hai jo sirf do numbers rakhta hai.
-en: A system like Swiggy could keep the best consecutive stretch of daily profit. That is a small DP that stores only two numbers.
+hi: Swiggy roz ke profit ki line se sabse bada lagatar hissa nikal hai. Yeh ek chhota DP hai jo sirf do numbers rakhta hai. Yeh khule mein dikhta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai.
+en: Swiggy keeps the best consecutive stretch of daily profit. That is a small DP that stores only two numbers. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -448,7 +448,7 @@ nodes: dp[i] | cur | best | O(n)
 captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. dp[i] | Poori table rakhne ki zaroorat nahi, kyunki agle index ko sirf pichla chahiye. | focus: 0
-step: 2. cur | Do variables, aur , kaafi hain. | focus: 1
+step: 2. cur | Do variables, cur aur best, kaafi hain. | focus: 1
 step: 3. best | Stairs ke do variables jaisa hi sikodna hai. | focus: 2
 step: 4. O(n) | Farq yeh hai ki Kadane max rakhta hai, stairs jod rakhti hai. | focus: 3
 :::

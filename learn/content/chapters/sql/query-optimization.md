@@ -18,8 +18,8 @@ Scripts SQLite pe chalti hain. Scores aur salaries lesson numbers hain. [Filteri
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps slow query ka plan padh kar scan aur search alag kar sakta hai.
-en: A system like Google Maps could read a slow query plan and separate a scan from a search.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: slow query ka plan padh kar scan aur search alag karta hai.
+en: Google Maps reads a slow query plan and separate a scan from a search. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -85,8 +85,8 @@ SEARCH t USING COVERING INDEX idx_city_id (city=?)
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato screen ke liye sirf naam maange, poori salary row nahi.
-en: A system like Zomato could ask only for the name the screen needs, not every salary column.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: screen ke liye sirf naam maange, poori salary row nahi.
+en: Zomato asks only for the name the screen needs, not every salary column. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -95,11 +95,11 @@ subtitle: Jaise Zomato sirf naam maange, salary nahi
 nodes: SELECT * | name | ordinal
 captions: extra columns | screen | position
 pill: warn | salary rides along
-step: 1. Star | id, name, aur salary teeno aate hain | focus: 1
+step: 2. Star | id, name, aur salary teeno aate hain | focus: 1
 step: 2. Need | Screen ko sirf name chahiye | focus: 1
-step: 3. Ordinal | Column 2 tab tak name hai jab list na badle | focus: 1
-step: 4. SELECT * | Yeh node SELECT * hai. Picture mein iska kaam extra columns hai. | focus: 0
-step: 5. ordinal | Yeh node ordinal hai. Picture mein iska kaam position hai. | focus: 2
+step: 2. name | Column 2 tab tak name hai jab list na badle | focus: 1
+step: 1. SELECT * | "Ask for the columns you show" mein SELECT * pehla stop hai, name se pehle. Neeche likha "extra columns" batata hai ki is stop pe kya dekhna hai: SELECT * ka matlab yahan extra columns hai. | focus: 0
+step: 3. ordinal | "Ask for the columns you show" mein ordinal aakhri stop hai, name ke baad. Neeche likha "position" batata hai ki is stop pe kya dekhna hai: ordinal ka matlab yahan position hai. | focus: 2
 :::
 
 ### 2.1 Extra columns travel with the row
@@ -111,7 +111,7 @@ nodes: SELECT * | id | name | salary
 captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. SELECT * | table ke saare columns laata hai. | focus: 0
-step: 2. id | Is sample mein , , aur hain. | focus: 1
+step: 2. id | Is sample mein id, name, aur salary hain. | focus: 1
 step: 3. name | Screen agar sirf naam dikhati hai, to salary phir bhi result mein aati hai. | focus: 2
 step: 4. salary | Woh network pe, memory mein, aur log mein extra hain. | focus: 3
 :::
@@ -149,8 +149,8 @@ Rahul
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy teen orders ke users ek join se laa sakta hai.
-en: A system like Swiggy could load the users for three orders with one join.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: teen orders ke users ek join se laa hai.
+en: Swiggy loads the users for three orders with one join. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -268,8 +268,8 @@ id|name
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix city column ko function mein lapet kar index chhod sakta hai.
-en: A system like Netflix could wrap a city column in a function and miss the index.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: city column ko function mein lapet kar index chhod hai.
+en: Netflix wraps a city column in a function and miss the index. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -366,8 +366,8 @@ id|name
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC agli page ek id ke baad se shuru kar sakta hai.
-en: A system like IRCTC could start the next page after an id.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: agli page ek id ke baad se shuru karta hai.
+en: IRCTC starts the next page after an id. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -377,9 +377,9 @@ nodes: OFFSET | skip | id >
 captions: walk | thrown away | keyset
 pill: ok | ids 3 and 4
 step: 1. Offset | Pehli do rows padhi jaati hain, phir phenk di jaati hain | focus: 0
-step: 2. Keyset | id > 2 seedha agle id pe jaata hai | focus: 2
+step: 3. Keyset | id > 2 seedha agle id pe jaata hai | focus: 2
 step: 3. Page | Neha aur Kabir, id 3 phir 4 | focus: 2
-step: 4. skip | Yeh node skip hai. Picture mein iska kaam thrown away hai. | focus: 1
+step: 2. skip | "Start after the last id" mein skip OFFSET aur id > ke beech hai. Neeche likha "thrown away" batata hai ki is stop pe kya dekhna hai: skip ka matlab yahan thrown away hai. | focus: 1
 :::
 
 ### 5.1 OFFSET still walks the skipped rows

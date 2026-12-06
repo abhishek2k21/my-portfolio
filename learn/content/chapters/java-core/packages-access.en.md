@@ -20,8 +20,8 @@ The programs below are complete files. Do not remove the `package` line from `Or
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ka orders ko com.flipkart.orders jaisa package folder de sakta hai.
-en: A system like IRCTC's could give orders a package folder such as com.flipkart.orders.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: orders ko com.flipkart.orders jaisa package folder deta hai.
+en: IRCTC gives orders a package folder such as com.flipkart.orders. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -30,10 +30,10 @@ subtitle: Like IRCTC keeping orders in a com.flipkart.orders folder
 nodes: com.flipkart | orders | OrderId
 captions: company root | package | class file
 pill: ok | named
-step: 1. The package name is the folder | com.flipkart.orders means an orders folder | focus: 1
+step: 2. The package name is the folder | com.flipkart.orders means an orders folder | focus: 1
 step: 2. The class file sits in that folder | OrderId.java lives on that path | focus: 1
-step: 3. com.flipkart | This node is com.flipkart. Its role in the picture is company root. | focus: 0
-step: 4. OrderId | This node is OrderId. Its role in the picture is class file. | focus: 2
+step: 1. com.flipkart | In "Package is a folder", com.flipkart is the first stop, before orders. The note "company root" is what you check on this stop: com.flipkart means company root at this moment. | focus: 0
+step: 3. OrderId | In "Package is a folder", OrderId is the last stop, after orders. The note "class file" is what you check on this stop: OrderId means class file at this moment. | focus: 2
 :::
 
 ### 1.1 Why packages
@@ -45,9 +45,9 @@ nodes: AccessDemo | List | java.util.List | shop.orders
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. AccessDemo | Without a package, every class falls into one unnamed default package. | focus: 0
-step: 2. List | A small file, such as , can stay there for learning. | focus: 1
+step: 2. List | A small file, such as AccessDemo, can stay there for learning. | focus: 1
 step: 3. java.util.List | In real shop code this breaks quickly. | focus: 2
-step: 4. shop.orders | Two libraries can both bring a class named . | focus: 3
+step: 4. shop.orders | Two libraries can both bring a class named List. | focus: 3
 :::
 
 Without a package, every class falls into one unnamed default package. A small file, such as `AccessDemo`, can stay there for learning. In real shop code this breaks quickly. Two libraries can both bring a class named `List`. The package makes their full names different. `java.util.List` and some other family's `List` can live together.
@@ -88,14 +88,14 @@ The class file must sit in the package folder, or the `java` command will not fi
 
 If you omit `-d`, the compiler writes `OrderId.class` in the current folder. The package line still says `shop.orders`. The JVM looks for `shop/orders/OrderId.class` and does not find it. The error will look like a missing class, even if the `.class` file is sitting in front of you. It is sitting in the wrong place. `-d` creates that place. Keeping the source file in `shop/orders/` as well is a good habit, so a person and the compiler share one map.
 
-Keep a package name in lowercase letters. A dot between words. `shop.orders` is right. `Shop.Orders` may run, but it gets confused with a class name while reading, because a class is PascalCase. A long company name looks like `com.shop.orders`. This course's short name `shop.orders` is enough. A system like Flipkart's could use a name such as `com.flipkart.orders` for the same idea. That name is an analogy, not a claim about Flipkart's private tree.
+Keep a package name in lowercase letters. A dot between words. `shop.orders` is right. `Shop.Orders` may run, but it gets confused with a class name while reading, because a class is PascalCase. A long company name looks like `com.shop.orders`. This course's short name `shop.orders` is enough. Flipkart uses a name such as `com.flipkart.orders` for the same idea. That name is an analogy, not a claim about Flipkart's private tree.
 
 ## 2. API built-in packages
 
 :::company
 name: Uber
-hi: Ek system jaise Uber ka String ko java.lang se le sakta hai aur list ko java.util se.
-en: A system like Uber's could take String from java.lang and a list from java.util.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: string ko java.lang se leta hai aur list ko java.util se.
+en: Uber takes String from java.lang and a list from java.util. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -106,7 +106,7 @@ captions: automatic | needs import | streams
 pill: ok | found
 step: 1. String is already visible | java.lang is assumed in every file | focus: 0
 step: 2. ArrayList needs an import | java.util does not arrive on its own | focus: 1
-step: 3. java.io | This node is java.io. Its role in the picture is streams. | focus: 2
+step: 3. java.io | In "Built-in packages", java.io is the last stop, after java.util. The note "streams" is what you check on this stop: java.io means streams at this moment. | focus: 2
 :::
 
 ### 2.1 java.lang
@@ -118,9 +118,9 @@ nodes: java.lang | String | System | Integer
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. java.lang | is Java's foundation library. | focus: 0
-step: 2. String | , , , , , and a large share of exceptions live here. | focus: 1
+step: 2. String | String, System, Integer, Math, Object, and a large share of exceptions live here. | focus: 1
 step: 3. System | The compiler treats this package as imported in every file of yours. | focus: 2
-step: 4. Integer | That is why does not write . | focus: 3
+step: 4. Integer | That is why OrderId does not write import java.lang.String. | focus: 3
 :::
 
 `java.lang` is Java's foundation library. `String`, `System`, `Integer`, `Math`, `Object`, and a large share of exceptions live here. The compiler treats this package as imported in every file of yours. That is why `OrderId` does not write `import java.lang.String`. `System.out.println` comes from this package too.
@@ -145,8 +145,8 @@ Another built-in family is `java.time`, for dates. Keep it separate from `java.u
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ka orders aur payments ko alag package naam de sakta hai.
-en: A system like Google Maps's could give orders and payments two different package names.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: orders aur payments ko alag package naam deta hai.
+en: Google Maps gives orders and payments two different package names. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -157,7 +157,7 @@ captions: order types | short name | payment types
 pill: ok | linked
 step: 1. Name the package after the work | Order id and fee live in different folders | focus: 0
 step: 2. Import the other package | The same package is visible without an import | focus: 1
-step: 3. shop.payments | This node is shop.payments. Its role in the picture is payment types. | focus: 2
+step: 3. shop.payments | In "Separate packages", shop.payments is the last stop, after import. The note "payment types" is what you check on this stop: shop.payments means payment types at this moment. | focus: 2
 :::
 
 ### 3.1 A name like shop.orders
@@ -198,8 +198,8 @@ An import does not copy code at runtime. It is only a name for the compiler. An 
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato ka order id ko public rakh sakta hai aur fee field ko private.
-en: A system like Zomato's could keep an order id public and a fee field private.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: order id ko public rakhta hai aur fee field ko private.
+en: Zomato keeps an order id public and a fee field private. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -209,9 +209,9 @@ nodes: private | default | protected | public
 captions: class | package | subclass | everywhere
 pill: ok | guarded
 step: 1. private stays in the class | secret.code is not visible outside | focus: 0
-step: 2. public is the outside contract | OrderId can be used from another package | focus: 3
-step: 3. default | This node is default. Its role in the picture is package. | focus: 1
-step: 4. protected | This node is protected. Its role in the picture is subclass. | focus: 2
+step: 4. public is the outside contract | OrderId can be used from another package | focus: 3
+step: 2. default | In "Four doors", default sits between private and protected. The note "package" is what you check on this stop: default means package at this moment. | focus: 1
+step: 3. protected | In "Four doors", protected sits between default and public. The note "subclass" is what you check on this stop: protected means subclass at this moment. | focus: 2
 :::
 
 ### 4.1 private

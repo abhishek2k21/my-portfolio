@@ -16,14 +16,14 @@ This chapter asks three questions. Why does BFS write distance on an unweighted 
 
 There are two complete files. `BfsDistance` prints two numbers: `dist[3]` then `dist[1]`. `DijkstraDemo` prints two numbers: `dist[3]` then `dist[2]`. Write the paths on paper first, then match the output. The heap chapter is useful here, because Dijkstra's priority queue takes out the smallest distance first.
 
-A system like Google Maps could count each road segment as one hop when every segment has the same cost, and it could add the costs when the roads differ. Ola routing could use the same public idea. The weights in this chapter are the sample in the file. They are not a private Google number and not a private Ola number.
+Google Maps counts each road segment as one hop when every segment has the same cost, and it could add the costs when the roads differ. Ola routing could use the same public idea. The weights in this chapter are the sample in the file. They are not a private Google number and not a private Ola number.
 
 ## 1. Unweighted hops
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC Maps har road segment ko ek hop maan kar doori likh sakta hai jab har segment ka cost same ho. Ola routing bhi yahi public idea use kar sakti hai.
-en: A system like IRCTC Maps could count each road segment as one hop when every segment has the same cost. Ola routing could use the same public idea.
+hi: IRCTC Maps har road segment ko ek hop maan kar doori likhta hai jab har segment ka cost same ho. Ola routing bhi yahi public idea use karta hai. Yeh khule mein dikhta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai.
+en: IRCTC counts each road segment as one hop when every segment has the same cost. Ola routing uses the same public idea. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -34,7 +34,7 @@ captions: distance 0 | a neighbour | node 3
 pill: ok | hops
 step: 1. First visit | Write the distance the first time a node is seen | focus: 0
 step: 2. Plus one | Add one segment to the parent's hop count | focus: 1
-step: 3. Two hops | This node is Two hops. Its role in the picture is node 3. | focus: 2
+step: 3. Two hops | In "Count the road segments", Two hops is the last stop, after One hop. The note "node 3" is what you check on this stop: Two hops means node 3 at this moment. | focus: 2
 :::
 
 ### 1.1 BFS distance
@@ -45,10 +45,10 @@ subtitle: Like a worked trace of BFS distance
 nodes: 1 | 0 | dist[0] = 0 | dist[1] = 1
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. 1 | When every edge has cost , distance is a hop count. | focus: 0
+step: 1. 1 | When every edge has cost 1, distance is a hop count. | focus: 0
 step: 2. 0 | How many edges did you have to cross? | focus: 1
-step: 3. dist[0] = 0 | From to there are zero edges, so . | focus: 2
-step: 4. dist[1] = 1 | From to there is one edge, so . | focus: 3
+step: 3. dist[0] = 0 | From 0 to 0 there are zero edges, so dist[0] = 0. | focus: 2
+step: 4. dist[1] = 1 | From 0 to 1 there is one edge, so dist[1] = 1. | focus: 3
 :::
 
 When every edge has cost `1`, distance is a hop count. How many edges did you have to cross? From `0` to `0` there are zero edges, so `dist[0] = 0`. From `0` to `1` there is one edge, so `dist[1] = 1`. From `0` to `2` there is also one edge, so `dist[2] = 1`. There is no direct edge from `0` to `3`. There are two paths: `0-1-3` and `0-2-3`. Both have two edges, so `dist[3] = 2`.
@@ -59,7 +59,7 @@ When every edge has cost `1`, distance is a hop count. How many edges did you ha
 
 The trace is short. The queue starts with `0`, distance `0`. From `0`, both `1` and `2` are `-1`, and both get distance `1`. Then `1` is taken out. The distance of `0` is already `0`, so leave it. `3` is still `-1`, and its distance becomes `1 + 1 = 2`. Then `2` is taken out. The distance of `3` is no longer `-1`, so the second path `0-2-3` does not write it again. Then `3` is taken out, and its neighbours are already written. The print of `dist[3]` is `2`, then `dist[1]` is `1`.
 
-A system like Google Maps could count road segments this way when every segment has the same cost. One segment is one hop. Two segments are two hops. Ola routing could use the same public idea on roads that all cost the same. The hop numbers in this file are the chapter's sample, not a private travel time.
+Google Maps counts road segments this way when every segment has the same cost. One segment is one hop. Two segments are two hops. Ola routing could use the same public idea on roads that all cost the same. The hop numbers in this file are the chapter's sample, not a private travel time.
 
 ### 1.2 First visit is the shortest
 
@@ -118,8 +118,8 @@ The first line is the hops from `0` to `3`. The second line is the hops from `0`
 
 :::company
 name: Uber
-hi: Ek system jaise Uber Maps alag road costs ka sabse sasta raasta nikal sakta hai. Ola routing bhi yahi public idea use kar sakti hai.
-en: A system like Uber Maps could find the cheapest path when road costs differ. Ola routing could use the same public idea.
+hi: Uber Maps alag road costs ka sabse sasta raasta nikal hai. Ola routing bhi yahi public idea use karta hai. Yeh khule mein dikhta hai: rider trip maangta hai aur paas ka driver accept karta hai.
+en: Uber finds the cheapest path when road costs differ. Ola routing uses the same public idea. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -129,8 +129,8 @@ nodes: Cost | Next | Relax
 captions: smallest first | priority queue | better total
 pill: ok | weights
 step: 1. Smallest cost first | The queue takes out the smallest distance | focus: 0
-step: 2. Relax | Change the distance only when the new total is smaller | focus: 2
-step: 3. Next | This node is Next. Its role in the picture is priority queue. | focus: 1
+step: 3. Relax | Change the distance only when the new total is smaller | focus: 2
+step: 2. Next | In "Cheapest path", Next sits between Cost and Relax. The note "priority queue" is what you check on this stop: Next means priority queue at this moment. | focus: 1
 :::
 
 ### 2.1 Dijkstra
@@ -141,9 +141,9 @@ subtitle: Like a worked trace of Dijkstra
 nodes: 1 | 0 | 2 | 4
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. 1 | Now the cost of an edge is not . | focus: 0
-step: 2. 0 | From to there is a single hop, but the weight is . | focus: 1
-step: 3. 2 | From to there are two hops, weights and , total . | focus: 2
+step: 1. 1 | Now the cost of an edge is not 1. | focus: 0
+step: 2. 0 | From 0 to 2 there is a single hop, but the weight is 4. | focus: 1
+step: 3. 2 | From 0 to 3 there are two hops, weights 1 and 1, total 2. | focus: 2
 step: 4. 4 | A hop count does not tell the truth here. | focus: 3
 :::
 
@@ -160,7 +160,7 @@ The graph is directed. The loop puts `{e[1], e[2]}` only into `g.get(e[0])`. `e[
 
 The priority queue holds pairs: `{distance, node}`. The comparator compares `a[0]` with `b[0]`, smaller distance first. This is the min-heap from the previous chapter, on `int[]` instead of `Integer`. At the start the queue holds `{0, 0}`: distance `0`, node `0`.
 
-A system like Google Maps could add a cost to each road and look for the cheapest total, not the fewest segments. Ola routing could use the same public idea. The weights `1` and `4` are the sample drawn in this chapter. They are not a private road toll.
+Google Maps adds a cost to each road and look for the cheapest total, not the fewest segments. Ola routing could use the same public idea. The weights `1` and `4` are the sample drawn in this chapter. They are not a private road toll.
 
 ### 2.2 Relax an edge
 
@@ -229,8 +229,8 @@ The first line is the best cost of node `3`. The second line is the best cost of
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps Maps alag costs pe sirf hop count se doori na likhe, aur negative weight is tarah ke code ka case nahi hai. Ola routing bhi yahi public seema maanti hai.
-en: A system like Google Maps Maps would not trust a hop count when road costs differ, and this code is not for negative weights. Ola routing meets the same public limit.
+hi: Google Maps Maps alag costs pe sirf hop count se doori na likhe, aur negative weight is tarah ke code ka case nahi hai. Ola routing bhi yahi public seema maanti hai. Yeh khule mein dikhta hai: koi jagah search karta hai aur map route dikhata hai.
+en: Google Maps as system like Google Maps Maps would not trust a hop count when road costs differ, and this code is not for negative weights. Ola routing meets the same public limit. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -241,7 +241,7 @@ captions: BFS hops | Dijkstra | not this code
 pill: warn | limit
 step: 1. Same cost | The first BFS visit stays the shortest | focus: 0
 step: 2. Different cost | Add the weights, and do not only count hops | focus: 1
-step: 3. Negative | This node is Negative. Its role in the picture is not this code. | focus: 2
+step: 3. Negative | In "When the shortcut fails", Negative is the last stop, after Different cost. The note "not this code" is what you check on this stop: Negative means not this code at this moment. | focus: 2
 :::
 
 ### 3.1 No negative weights here
@@ -252,9 +252,9 @@ subtitle: Like a worked trace of No negative weights here
 nodes: 1 | 4 | d | dist[u]
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. 1 | The weights in this graph are and . | focus: 0
+step: 1. 1 | The weights in this graph are 1 and 4. | focus: 0
 step: 2. 4 | Both are greater than zero. | focus: 1
-step: 3. d | The first-pop thinking of this Dijkstra stands on exactly that: when you take the smallest out of the queue and it matches , you treat that node's distance as final. | focus: 2
+step: 3. d | The first-pop thinking of this Dijkstra stands on exactly that: when you take the smallest d out of the queue and it matches dist[u], you treat that node's distance as final. | focus: 2
 step: 4. dist[u] | A negative edge can later make some far path cheaper, even after that node was "final." Then this guard is not enough. | focus: 3
 :::
 

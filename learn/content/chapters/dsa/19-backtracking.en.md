@@ -20,8 +20,8 @@ In an interview this question often arrives as "bring every answer." Finding one
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ka outfit box ek kapda choose karke aage dekh sakta hai, phir use hata kar agla try kar sakta hai.
-en: A system like Swiggy's could choose one clothing item, look ahead, then undo that choice.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: outfit box ek kapda choose karke aage dekhta hai, phir use hata kar agla try karta hai.
+en: Swiggy chooses one clothing item, look ahead, then undo that choice. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: shirt | look | back
 pill: ok | ready
 step: 1. Take the piece | One shirt enters this outfit path | focus: 0
 step: 2. Put it back | The next choice starts from a clean state | focus: 1
-step: 3. Undo | This node is Undo. Its role in the picture is back. | focus: 2
+step: 3. Undo | In "Outfit choice", Undo is the last stop, after Explore. The note "back" is what you check on this stop: Undo means back at this moment. | focus: 2
 :::
 
 ### 1.1 Three steps
@@ -75,8 +75,8 @@ The subset program has the same three steps. There are two calls, skip and take,
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix ka outfit box kuch kapde chhod kar kuch rakh sakta hai. Khali choice bhi ek subset hai.
-en: A system like Netflix's could skip some clothes and keep others. An empty choice is still a subset.
+hi: Netflix ka outfit box kuch kapde chhod kar kuch rakhta hai. Khali choice bhi ek subset hai. Yeh khule mein dikhta hai: viewer play dabata hai aur woh title stream hona shuru hota hai.
+en: Netflix skips some clothes and keep others. An empty choice is still a subset. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -87,7 +87,7 @@ captions: drop | keep | group
 pill: ok | ready
 step: 1. Skip first | Leave this piece out of this outfit | focus: 0
 step: 2. Take next | The same piece enters on the next branch | focus: 1
-step: 3. Set | This node is Set. Its role in the picture is group. | focus: 2
+step: 3. Set | In "Skip or take", Set is the last stop, after Take. The note "group" is what you check on this stop: Set means group at this moment. | focus: 2
 :::
 
 ### 2.1 Skip then take
@@ -101,7 +101,7 @@ pill: ok | trace
 step: 1. 1 | A subset is a group of some numbers from the array. | focus: 0
 step: 2. 2 | Order inside the group does not matter. | focus: 1
 step: 3. n | The empty group is also a subset. | focus: 2
-step: 4. n = 2 | The two numbers and have four subsets: nothing, only , only , and both. | focus: 3
+step: 4. n = 2 | The two numbers 1 and 2 have four subsets: nothing, only 2, only 1, and both. | focus: 3
 :::
 
 A subset is a group of some numbers from the array. Order inside the group does not matter. The empty group is also a subset. The two numbers `1` and `2` have four subsets: nothing, only `2`, only `1`, and both. That count is `2` to the power `n`. At `n = 2` the count is `4`.
@@ -167,8 +167,8 @@ When a new number arrives, the subset count doubles. `{1}` has two subsets: `-` 
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ka outfit box kapdon ka order badal kar dekh sakta hai, aur pehna hua kapda dubara na le.
-en: A system like IRCTC's could try clothing in different orders and mark a piece already used.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: outfit box kapdon ka order badal kar dekhta hai, aur pehna hua kapda dubara na le.
+en: IRCTC tries clothing in different orders and mark a piece already used. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -179,7 +179,7 @@ captions: flag | path | undo
 pill: ok | ready
 step: 1. Flag on | This piece is already in this order | focus: 0
 step: 2. Flag off | After the return, that piece is free for the next order | focus: 1
-step: 3. Free | This node is Free. Its role in the picture is undo. | focus: 2
+step: 3. Free | In "Order and undo", Free is the last stop, after Order. The note "undo" is what you check on this stop: Free means undo at this moment. | focus: 2
 :::
 
 ### 3.1 A used slot
@@ -193,7 +193,7 @@ pill: ok | trace
 step: 1. A | A permutation means every letter is used, and the order can differ. | focus: 0
 step: 2. B | In a subset you may leave something out. | focus: 1
 step: 3. AB | In a permutation leaving a letter out is not allowed. | focus: 2
-step: 4. BA | and have two permutations: and . | focus: 3
+step: 4. BA | A and B have two permutations: AB and BA. | focus: 3
 :::
 
 A permutation means every letter is used, and the order can differ. In a subset you may leave something out. In a permutation leaving a letter out is not allowed. `A` and `B` have two permutations: `AB` and `BA`. With three letters the count is `3 * 2 * 1`, which is six. The count grows by factorial. With two letters there are only two pieces of the line, so the whole trace is visible.

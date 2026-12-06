@@ -20,8 +20,8 @@ This chapter answers five questions. What do document, collection, field, databa
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ek order ko ek document maan sakta hai, items usi document mein embed karke.
-en: A system like IRCTC could keep one order as one document, with the items embedded inside it.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: ek order ko ek document maanta hai, items usi document mein embed karke.
+en: IRCTC keeps one order as one document, with the items embedded inside it. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -31,9 +31,9 @@ nodes: database | collection | document | field
 captions: group | orders | _id 1 | Dosa 80
 pill: ok | embedded
 step: 1. Database | A named group of collections | focus: 0
-step: 2. Document | Asha, Dosa 80, and Chai 20 | focus: 1
+step: 2. collection | collection: Asha, Dosa 80, and Chai 20 | focus: 1
 step: 3. _id | We set 1 so the key is visible | focus: 2
-step: 4. field | This node is field. Its role in the picture is Dosa 80. | focus: 3
+step: 4. field | In "One order, one document", field is the last stop, after document. The note "Dosa 80" is what you check on this stop: field means Dosa 80 at this moment. | focus: 3
 :::
 
 ### 1.1 The words
@@ -45,7 +45,7 @@ nodes: _id | user | city | status
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. _id | A document is the object for one order. | focus: 0
-step: 2. user | In this lesson the fields are , , , , , and . | focus: 1
+step: 2. user | In this lesson the fields are _id, user, city, status, amount, and items. | focus: 1
 step: 3. city | The first item is Dosa with amount 80. | focus: 2
 step: 4. status | The second is Chai with amount 20. | focus: 3
 :::
@@ -66,8 +66,8 @@ Edge case: a second `insertOne` with `_id` 1 fails with a duplicate key error. T
 
 :::company
 name: Uber
-hi: Ek system jaise Uber user ka phone user document par rakhe aur har order par sirf userId rakhe.
-en: A system like Uber could keep the phone on the user document and store only a userId on each order.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: user ka phone user document par rakhe aur har order par sirf userId rakhe.
+en: Uber keeps the phone on the user document and store only a userId on each order. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -150,8 +150,8 @@ The first line is one embedded order. The second line is the reference. The thir
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ek order insert kare, use city se dhoondhe, aur status ko paid set kare.
-en: A system like Google Maps could insert an order, find it by city, and set the status to paid.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: ek order insert kare, use city se dhoondhe, aur status ko paid set kare.
+en: Google Maps inserts an order, find it by city, and set the status to paid. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -163,7 +163,7 @@ pill: ok | CRUD
 step: 1. insertOne | Order 1 is Asha, Dosa and Chai | focus: 0
 step: 2. find | city Delhi returns that order | focus: 1
 step: 3. $set | status becomes paid, other fields stay | focus: 2
-step: 4. deleteOne | This node is deleteOne. Its role in the picture is one. | focus: 3
+step: 4. deleteOne | In "Create, read, update, delete", deleteOne is the last stop, after $set. The note "one" is what you check on this stop: deleteOne means one at this moment. | focus: 3
 :::
 
 ### 3.1 Four verbs
@@ -176,7 +176,7 @@ captions: start | check | result | edge
 pill: ok | trace
 step: 1. insertOne | CRUD means create, read, update, and delete. | focus: 0
 step: 2. open | We insert order 1 and order 2. | focus: 1
-step: 3. find | Order 1 has user Asha, city Delhi, a starting status of , amount 100, and items Dosa 80 and Chai 20. | focus: 2
+step: 3. find | Order 1 has user Asha, city Delhi, a starting status of open, amount 100, and items Dosa 80 and Chai 20. | focus: 2
 step: 4. updateOne | Order 2 has user Neel, city Pune, amount 40, and item Idli 40. | focus: 3
 :::
 
@@ -204,8 +204,8 @@ Edge case: a missing amount does not satisfy `$gt`. The document is skipped. Do 
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato city ke hisaab se amount ka sum ek pipeline se nikaale.
-en: A system like Zomato could sum order amounts by city with a match, group, and sort pipeline.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: city ke hisaab se amount ka sum ek pipeline se nikaale.
+en: Zomato sums order amounts by city with a match, group, and sort pipeline. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -330,8 +330,8 @@ The first data line is Asha's order after the Delhi find and after status became
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy userId par index banaye taaki lookup poori collection na padhe.
-en: A system like Swiggy could index userId so a lookup does not scan the whole collection.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: userId par index banaye taaki lookup poori collection na padhe.
+en: Swiggy indexes userId so a lookup does not scan the whole collection. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -340,10 +340,10 @@ subtitle: Like Swiggy finding an order from userId without a full scan
 nodes: scan | userId | city only
 captions: every doc | jump | no prefix
 pill: warn | leftmost
-step: 1. No index | find by userId reads the collection | focus: 1
+step: 2. No index | find by userId reads the collection | focus: 1
 step: 2. createIndex | userId is the leading field | focus: 1
 step: 3. city only | This compound index does not serve it | focus: 2
-step: 4. scan | This node is scan. Its role in the picture is every doc. | focus: 0
+step: 1. scan | In "Leading field", scan is the first stop, before userId. The note "every doc" is what you check on this stop: scan means every doc at this moment. | focus: 0
 :::
 
 ### 5.1 createIndex and the leading field

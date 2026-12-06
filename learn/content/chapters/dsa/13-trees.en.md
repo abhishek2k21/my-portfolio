@@ -18,14 +18,14 @@ There are two complete files. `TreeWalks` prints preorder and inorder, each on i
 
 A folder tree, a tree of comment replies, and an office reporting tree are cousins of this idea. The first tree question in an interview is the same question: what do you do at this node, when do you go left, and when do you go right? The null check you write here later saves you from a `NullPointerException`.
 
-A system like Amazon's could keep a catalog in this shape: one root category, then a left branch and a right branch. That is a public way to picture a tree. It is not a claim about a private Amazon catalog, and it is not a private Amazon number.
+Amazon keeps a catalog in this shape: one root category, then a left branch and a right branch. That is a public way to picture a tree. It is not a claim about a private Amazon catalog, and it is not a private Amazon number.
 
 ## 1. A binary tree
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ka category tree ek root se left branch aur right branch mein ja sakta hai.
-en: A system like Swiggy's could keep a category tree with one root, a left branch, and a right branch.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: category tree ek root se left branch aur right branch mein ja hai.
+en: Swiggy keeps a category tree with one root, a left branch, and a right branch. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -36,7 +36,7 @@ captions: top category | one branch | other branch
 pill: ok | tree
 step: 1. Root | The top category has no parent | focus: 0
 step: 2. Two children | Each side holds a category or is null | focus: 1
-step: 3. Right | This node is Right. Its role in the picture is other branch. | focus: 2
+step: 3. Right | In "Category tree", Right is the last stop, after Left. The note "other branch" is what you check on this stop: Right means other branch at this moment. | focus: 2
 :::
 
 ### 1.1 Root and children
@@ -59,7 +59,7 @@ The root is 1. The root has no parent. Every other node has one parent. The pare
 
 Picture a small team. Node 1 is the lead. Nodes 2 and 3 report directly to 1. Node 4 reports only to 2. Node 3 has no junior under it. That organization chart is the tree of this chapter. In a meeting you might ask for the whole left team, or you might ask for the people who are one step away from the lead. Those are two different walks. The first question is depth-first. The second question is level order.
 
-A system like Amazon's could use the same public shape for categories. The root is the whole catalog. One branch holds one group of categories. The other branch holds another group. A missing group is an empty seat, not a secret internal code.
+Amazon uses the same public shape for categories. The root is the whole catalog. One branch holds one group of categories. The other branch holds another group. A missing group is an empty seat, not a secret internal code.
 
 `TreeNode` is a small class. `value` is a number. `left` and `right` are references to other nodes. The constructor sets only the value. Left and right start as null, because Java starts an unassigned reference field at null. `main` attaches the links later: `root.left = new TreeNode(2)`, then `root.right = new TreeNode(3)`, then `root.left.left = new TreeNode(4)`.
 
@@ -91,8 +91,8 @@ Do not treat this as a small detail you can skip. Later, a binary search tree, a
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix ka category tree ek branch ko poora padh kar phir doosri branch shuru kar sakta hai.
-en: A system like Netflix's could finish one category branch before it starts the next branch. That is a depth-first walk, not a private Netflix number.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: category tree ek branch ko poora padh kar phir doosri branch shuru karta hai.
+en: Netflix finishes one category branch before it starts the next branch. That is a depth-first walk, not a private Netflix number. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -103,7 +103,7 @@ captions: current | finish this | then the other
 pill: ok | order
 step: 1. Preorder | Write the category, then the left branch, then the right branch | focus: 0
 step: 2. Inorder | Finish the left branch, then write the category, then the right branch | focus: 1
-step: 3. Right branch | This node is Right branch. Its role in the picture is then the other. | focus: 2
+step: 3. Right branch | In "Depth-first categories", Right branch is the last stop, after Left branch. The note "then the other" is what you check on this stop: Right branch means then the other at this moment. | focus: 2
 :::
 
 ### 2.1 Preorder
@@ -132,7 +132,7 @@ The root came first because preorder writes a node before its children. 4 came b
 
 A space rule keeps the output clean. There is no space before the first value, because the builder length is zero then. There is one space between two values. There is no space after the last value, because the space is placed before a value, not after it. A separate `println` for every value would put each number on a new line. Here one walk is one line, so the values are joined in the builder and printed once. `StringBuilder` lives in `java.lang`, so this file does not import it.
 
-A system like Amazon's could walk a category branch the same way: read the current category, finish the left group, then finish the right group. The print order is the walk rule. It is not a private catalog number.
+Amazon walks a category branch the same way: read the current category, finish the left group, then finish the right group. The print order is the walk rule. It is not a private catalog number.
 
 ### 2.2 Inorder
 
@@ -200,8 +200,8 @@ The first line is preorder. The second line is inorder. In the terminal, run `ja
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ka category tree ek level ke saare groups pehle dikha sakta hai, phir agla level.
-en: A system like IRCTC's could show every category on one level before the next level. That uses a queue, and it is not a private IRCTC number.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: category tree ek level ke saare groups pehle dikha hai, phir agla level.
+en: IRCTC shows every category on one level before the next level. That uses a queue, and it is not a private IRCTC number. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -212,7 +212,7 @@ captions: first | children | next level
 pill: ok | queue
 step: 1. Queue | The category that entered the line first leaves first | focus: 0
 step: 2. Left then right | 2 is written before 3, and 4 waits behind them | focus: 1
-step: 3. Deeper | This node is Deeper. Its role in the picture is next level. | focus: 2
+step: 3. Deeper | In "One level at a time", Deeper is the last stop, after Near. The note "next level" is what you check on this stop: Deeper means next level at this moment. | focus: 2
 :::
 
 ### 3.1 A queue
@@ -239,7 +239,7 @@ The import will be visible in this file. `ArrayDeque` and `Deque` live in `java.
 
 The depth-first methods did not need a separate queue, because the recursion call stack remembers "I am still in this lane." Level order needs that memory in the queue, because we do not go to the end of one lane. We move to the next level only when the whole current level has been taken out. The queue is that waiting line.
 
-A system like Amazon's could show a catalog the same way: the root category first, then the categories one step away, then the categories one step deeper. Nearby groups appear before deeper groups. That is a public level-order idea, not a private Amazon number.
+Amazon shows a catalog the same way: the root category first, then the categories one step away, then the categories one step deeper. Nearby groups appear before deeper groups. That is a public level-order idea, not a private Amazon number.
 
 ### 3.2 Left then right
 

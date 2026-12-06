@@ -20,8 +20,8 @@ Main list ko train ke coaches ki tarah padhunga. Har coach pe number likha hai. 
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy recently viewed items ki chain rakhe, har item sirf agle item ko yaad rakhe.
-en: A system like Swiggy could keep recently viewed items as a chain where each item only knows the next item.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: recently viewed items ki chain rakhe, har item sirf agle item ko yaad rakhe.
+en: Swiggy keeps recently viewed items as a chain where each item only knows the next item. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -31,8 +31,8 @@ nodes: 1 | 2 | 3
 captions: head | next | next is null
 pill: ok | no index
 step: 1. Pehli node | value 1 hai, next shuru mein null hai | focus: 0
-step: 2. Chain judti hai | 1 ka next 2 hai, 2 ka next 3 hai, 3 ka next null hai | focus: 2
-step: 3. 2 | Yeh node 2 hai. Picture mein iska kaam next hai. | focus: 1
+step: 3. Chain judti hai | 1 ka next 2 hai, 2 ka next 3 hai, 3 ka next null hai | focus: 2
+step: 2. 2 | "Recently viewed chain" mein 2 1 aur 3 ke beech hai. Neeche likha "next" batata hai ki is stop pe kya dekhna hai: 2 ka matlab yahan next hai. | focus: 1
 :::
 
 Node ek chhota object hai. Array ki tarah uske slots ka number pehle se fixed nahi hota. Nayi node `new` se banti hai, aur purani node ke `next` mein uska reference daal diya jaata hai.
@@ -73,8 +73,8 @@ Length na hone ka ek aur asar hai. Aap "beech" nikaalne ke liye pehle poori list
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix recently viewed chain ke links palat de, naya head purana aakhri item ho.
-en: A system like Netflix could reverse the links in a recently viewed chain so the old last item becomes the new head.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: recently viewed chain ke links palat de, naya head purana aakhri item ho.
+en: Netflix reverses the links in a recently viewed chain so the old last item becomes the new head. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -85,7 +85,7 @@ captions: save next | turned link | returned
 pill: ok | 3 then 2 then 1
 step: 1. Agla bacha lo | cur 1 hai to nxt 2 hai, phir 1 ka next null ho jaata hai | focus: 0
 step: 2. Naya head | teesre chakkar ke baad prev node 3 hai, purana head tail hai | focus: 1
-step: 3. head 3 | Yeh node head 3 hai. Picture mein iska kaam returned hai. | focus: 2
+step: 3. head 3 | "Reverse the viewed chain" mein head 3 aakhri stop hai, prev ke baad. Neeche likha "returned" batata hai ki is stop pe kya dekhna hai: head 3 ka matlab yahan returned hai. | focus: 2
 :::
 
 Reverse ka matlab values ko naye array mein ulta likhna nahi hai. Matlab har node ka `next` pichhli node ki taraf mod dena hai. Purani aage wali kadi todne se pehle use yaad rakhna padta hai, warna baaki train kho jaati hai.
@@ -100,7 +100,7 @@ captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. prev | Method teen local variables rakhta hai. | focus: 0
 step: 2. null | Yeh woh hissa hai jo palat chuka hai. | focus: 1
-step: 3. cur | Shuru mein palta hua hissa khali hai, isliye . | focus: 2
+step: 3. cur | Shuru mein palta hua hissa khali hai, isliye null. | focus: 2
 step: 4. head | shuru mein hai, yaani jo node abhi palatni hai. | focus: 3
 :::
 
@@ -169,8 +169,8 @@ List `1-2-3` reverse hokar `3`, phir `2`, phir `1` hoti hai. Teen lines teen nod
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC viewed chain pe slow ek kadam aur fast do kadam chala kar beech ka item dhoondhe.
-en: A system like IRCTC could find the middle of a viewed chain with one slow step and two fast steps.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: viewed chain pe slow ek kadam aur fast do kadam chala kar beech ka item dhoondhe.
+en: IRCTC finds the middle of a viewed chain with one slow step and two fast steps. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -180,8 +180,8 @@ nodes: slow 2 | fast 3 | slow 3
 captions: lap 1 | fast at 3 | lap 2 middle
 pill: ok | value 3
 step: 1. Pehla lap | slow 1 se 2, fast 1 se 3, dono head se saath chale | focus: 0
-step: 2. Doosra lap | slow 3 pe, fast 5 pe, fast.next null hai, print 3 | focus: 2
-step: 3. fast 3 | Yeh node fast 3 hai. Picture mein iska kaam fast at 3 hai. | focus: 1
+step: 3. Doosra lap | slow 3 pe, fast 5 pe, fast.next null hai, print 3 | focus: 2
+step: 2. fast 3 | "Middle of the viewed chain" mein fast 3 slow 2 aur slow 3 ke beech hai. Neeche likha "fast at 3" batata hai ki is stop pe kya dekhna hai: fast 3 ka matlab yahan fast at 3 hai. | focus: 1
 :::
 
 Beech nikalne ke liye do pointers hain. Dono ek hi node se chalte hain. Ek dheema hai, ek tez. Tez wala do kadam leta hai. Jab tez wala aage nahi badh sakta, dheema wala beech mein hota hai.
@@ -219,7 +219,7 @@ pill: ok | trace
 step: 1. fast = fast.next.next | Doosra uske baad wala node hai. | focus: 0
 step: 2. next | Yeh tabhi safe hai jab na ho aur bhi na ho. | focus: 1
 step: 3. fast | Warna doosra ek pe method call hai, aur program crash karta hai. | focus: 2
-step: 4. null | Loop ki condition yahi do checks hai: . | focus: 3
+step: 4. null | Loop ki condition yahi do checks hai: fast != null && fast.next != null. | focus: 3
 :::
 
 Do kadam ki line `fast = fast.next.next` hai. Pehla `next` agla node hai. Doosra `next` uske baad wala node hai. Yeh tabhi safe hai jab `fast` `null` na ho aur `fast.next` bhi `null` na ho. Warna doosra `next` ek `null` pe method call hai, aur program crash karta hai. Loop ki condition yahi do checks hai: `fast != null && fast.next != null`.

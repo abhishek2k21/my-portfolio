@@ -20,8 +20,8 @@ Loop se bhi factorial aur digit sum ho sakte hain. Yeh chapter loop ko haraane n
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ek request ko tab rokta hai jab sabse chhota case mil jaaye, aur uske baad aur request na khole.
-en: A system like Swiggy could stop a request when the smallest case is reached, and not open another request after that.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: ek request ko tab rokta hai jab sabse chhota case mil jaaye, aur uske baad aur request na khole.
+en: Swiggy stops a request when the smallest case is reached, and not open another request after that. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -104,8 +104,8 @@ public class FactorialDemo {
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix har khula box stack pe yaad rakhe jab tak andar wala box apna jawab na de de.
-en: A system like Netflix could remember every open box on a stack until the inner box returns an answer.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: har khula box stack pe yaad rakhe jab tak andar wala box apna jawab na de de.
+en: Netflix remembers every open box on a stack until the inner box returns an answer. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -165,8 +165,8 @@ Upar se neeche call jaati hai. Neeche se upar number aata hai. In dono dishaon k
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC parcel id ka aakhri digit alag kare aur bachi hui chhoti id andar ke folder ko de.
-en: A system like IRCTC could peel the last digit of a parcel id and hand the smaller id to an inner folder.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: parcel id ka aakhri digit alag kare aur bachi hui chhoti id andar ke folder ko de.
+en: IRCTC peels the last digit of a parcel id and hand the smaller id to an inner folder. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps

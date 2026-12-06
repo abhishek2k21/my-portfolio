@@ -18,8 +18,8 @@ The scripts run on SQLite. The names and items belong to the lesson. They are no
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC sirf un users ko rakhe jinka order match kare.
-en: A system like IRCTC could keep only the users whose orders match.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: sirf un users ko rakhe jinka order match kare.
+en: IRCTC keeps only the users whose orders match. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -42,7 +42,7 @@ nodes: INNER JOIN | ON u.id = o.uid | uid | ord
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. INNER JOIN | Inner means both sides exist. | focus: 0
-step: 2. ON u.id = o.uid | means the user's id equals the order's . | focus: 1
+step: 2. ON u.id = o.uid | ON u.id = o.uid means the user's id equals the order's uid. | focus: 1
 step: 3. uid | When they are not equal, the row is absent from the result. | focus: 2
 step: 4. ord | The lesson users are id 1 Asha, id 2 Rahul, and id 3 Neha. | focus: 3
 :::
@@ -120,8 +120,8 @@ Asha
 
 :::company
 name: Uber
-hi: Ek system jaise Uber har user ko rakhe, chahe order na ho, aur WHERE se us NULL ko na kaate.
-en: A system like Uber could keep every user even with no order, and avoid cutting that NULL with WHERE.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: har user ko rakhe, chahe order na ho, aur WHERE se us NULL ko na kaate.
+en: Uber keeps every user even with no order, and avoid cutting that NULL with WHERE. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -144,7 +144,7 @@ nodes: LEFT JOIN | FROM usr u LEFT JOIN ord o | usr | ORDER BY u.name, o.id
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. LEFT JOIN | keeps every row of the left table. | focus: 0
-step: 2. FROM usr u LEFT JOIN ord o | The left table is the one written before . | focus: 1
+step: 2. FROM usr u LEFT JOIN ord o | The left table is the one written before LEFT JOIN. | focus: 1
 step: 3. usr | A user with no order gets NULL in the order columns. | focus: 2
 step: 4. ORDER BY u.name, o.id | That NULL is called a pad. | focus: 3
 :::
@@ -245,8 +245,8 @@ Rahul|NULL
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps unmatched user aur unmatched order dono ko result mein rakhe.
-en: A system like Google Maps could keep both an unmatched user and an unmatched order in the result.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: unmatched user aur unmatched order dono ko result mein rakhe.
+en: Google Maps keeps both an unmatched user and an unmatched order in the result. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -269,7 +269,7 @@ nodes: RIGHT JOIN | FROM ord o RIGHT JOIN usr u | usr | LEFT JOIN
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. RIGHT JOIN | keeps every row of the right table. | focus: 0
-step: 2. FROM ord o RIGHT JOIN usr u | The right table is , because it is written after . | focus: 1
+step: 2. FROM ord o RIGHT JOIN usr u | The right table is usr, because it is written after RIGHT JOIN. | focus: 1
 step: 3. usr | The unmatched order drops. | focus: 2
 step: 4. LEFT JOIN | In this sample the result matches the left join: Asha 10, Asha 11, Neha NULL, Rahul NULL. | focus: 3
 :::
@@ -337,8 +337,8 @@ pairs
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato ek employee table ko usi table se jod kar boss ka naam nikaale.
-en: A system like Zomato could join an employee table to itself to read a boss name.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: ek employee table ko usi table se jod kar boss ka naam nikaale.
+en: Zomato joins an employee table to itself to read a boss name. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -422,8 +422,8 @@ Write a cross join only when every combination is the question, such as every ci
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ek sku ko kai sizes se jod kar teen rows bana de.
-en: A system like Swiggy could join one sku to many sizes and turn one row into three.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: ek sku ko kai sizes se jod kar teen rows bana de.
+en: Swiggy joins one sku to many sizes and turn one row into three. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -432,10 +432,10 @@ subtitle: Like Swiggy multiplying one sku by three sizes
 nodes: id 1 | id 2 | count 3
 captions: three children | no match | not 1
 pill: warn | fan-out
-step: 1. Inner | id 2 is absent, because it has no child | focus: 1
+step: 2. Inner | id 2 is absent, because it has no child | focus: 1
 step: 2. COUNT star | Three child rows, not a count of one parent | focus: 1
 step: 3. LEFT count | The pad shows 1, and COUNT of the child id shows 0 | focus: 2
-step: 4. id 1 | This node is id 1. Its role in the picture is three children. | focus: 0
+step: 1. id 1 | In "One parent, many children", id 1 is the first stop, before id 2. The note "three children" is what you check on this stop: id 1 means three children at this moment. | focus: 0
 :::
 
 ### 5.1 The inner count is 3

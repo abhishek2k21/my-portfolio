@@ -20,8 +20,8 @@ Programs do hain. Pehla dabba do types ke saath. Doosra ek method jo compare kar
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath.
-en: A system like IRCTC's could keep a typed box of items.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: ek box mein kabhi String aur kabhi Integer rakhta hai, type ke saath.
+en: IRCTC keeps a typed box of items. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -31,9 +31,9 @@ nodes: Box | Book | Count
 captions: T | String | Integer
 pill: ok | type safe
 step: 1. Box of books | Galat cheez andar nahi jaati | focus: 0
-step: 2. Box of counts | Integer alag box hai | focus: 0
-step: 3. Book | Yeh node Book hai. Picture mein iska kaam String hai. | focus: 1
-step: 4. Count | Yeh node Count hai. Picture mein iska kaam Integer hai. | focus: 2
+step: 1. Box of counts | Integer alag box hai | focus: 0
+step: 2. Book | "A typed box" mein Book Box aur Count ke beech hai. Neeche likha "String" batata hai ki is stop pe kya dekhna hai: Book ka matlab yahan String hai. | focus: 1
+step: 3. Count | "A typed box" mein Count aakhri stop hai, Book ke baad. Neeche likha "Integer" batata hai ki is stop pe kya dekhna hai: Count ka matlab yahan Integer hai. | focus: 2
 :::
 
 ### 1.1 Raw types lose the type
@@ -80,8 +80,8 @@ Warning ko ignore karke raw aur generic milaoge to compiler "unchecked" bolega. 
 
 :::company
 name: Uber
-hi: Ek system jaise Uber ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath.
-en: A system like Uber's could keep a typed box of items.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: ek box mein kabhi String aur kabhi Integer rakhta hai, type ke saath.
+en: Uber keeps a typed box of items. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -92,7 +92,7 @@ captions: value | T | final
 pill: ok | stored
 step: 1. Caller value deta hai | String aur Integer pehle se bane hain | focus: 0
 step: 2. Box reference rakhta hai | new T() compile nahi hota | focus: 1
-step: 3. Field | Yeh node Field hai. Picture mein iska kaam final hai. | focus: 2
+step: 3. Field | "Store, do not construct" mein Field aakhri stop hai, Box ke baad. Neeche likha "final" batata hai ki is stop pe kya dekhna hai: Field ka matlab yahan final hai. | focus: 2
 :::
 
 ### 2.1 Box of T
@@ -104,7 +104,7 @@ nodes: T | <T> | Box | String
 captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. T | Class ke naam ke baad likhte hi class ke andar ek type ki tarah chalta hai. | focus: 0
-step: 2. <T> | use store karti hai, return karti hai, aur yeh nahi jaanti ki hai ya . | focus: 1
+step: 2. <T> | Box use store karti hai, return karti hai, aur yeh nahi jaanti ki T String hai ya Integer. | focus: 1
 step: 3. Box | Constructor ko milta hai. | focus: 2
 step: 4. String | pehle autobox hoke banta hai, phir dabbe mein jaata hai. | focus: 3
 :::
@@ -170,8 +170,8 @@ Array bhi `new T[10]` se nahi banta. Erasure ko array ka runtime component type 
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath.
-en: A system like Google Maps's could keep a typed box of items.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: ek box mein kabhi String aur kabhi Integer rakhta hai, type ke saath.
+en: Google Maps keeps a typed box of items. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -180,10 +180,10 @@ subtitle: Jaise Google Maps do prices mein se badi chune, bound ke saath
 nodes: Left | Bound | Right
 captions: compare | extends | winner
 pill: ok | bounded
-step: 1. Bound compare kholta hai | Comparable type hi method mein aata hai | focus: 1
+step: 2. Bound compare kholta hai | Comparable type hi method mein aata hai | focus: 1
 step: 2. Bada result lautata hai | 8 aur jdk jeet te hain | focus: 1
-step: 3. Left | Yeh node Left hai. Picture mein iska kaam compare hai. | focus: 0
-step: 4. Right | Yeh node Right hai. Picture mein iska kaam winner hai. | focus: 2
+step: 1. Left | "The bigger value" mein Left pehla stop hai, Bound se pehle. Neeche likha "compare" batata hai ki is stop pe kya dekhna hai: Left ka matlab yahan compare hai. | focus: 0
+step: 3. Right | "The bigger value" mein Right aakhri stop hai, Bound ke baad. Neeche likha "winner" batata hai ki is stop pe kya dekhna hai: Right ka matlab yahan winner hai. | focus: 2
 :::
 
 ### 3.1 extends Comparable

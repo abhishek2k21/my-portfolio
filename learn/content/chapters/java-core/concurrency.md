@@ -20,8 +20,8 @@ Backend job mein yahi teen cheezein baar baar aati hain. Web server ek pool rakh
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps packers ka pool rakhe, har order pe naya insaan hire kiye bina.
-en: A system like Google Maps could keep a pool of packers and reuse them instead of hiring a new one for every order.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: packers ka pool rakhe, har order pe naya insaan hire kiye bina.
+en: Google Maps keeps a pool of packers and reuse them instead of hiring a new one for every order. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -31,8 +31,8 @@ nodes: Order | Pool | Packer
 captions: task | queue | reused worker
 pill: ok | reused
 step: 1. Order aata hai | Task pool ko submit hoti hai | focus: 0
-step: 2. Packer karta hai | Worker khatam karke line pe laut aata hai | focus: 2
-step: 3. Pool | Yeh node Pool hai. Picture mein iska kaam queue hai. | focus: 1
+step: 3. Packer karta hai | Worker khatam karke line pe laut aata hai | focus: 2
+step: 2. Pool | "Packer pool" mein Pool Order aur Packer ke beech hai. Neeche likha "queue" batata hai ki is stop pe kya dekhna hai: Pool ka matlab yahan queue hai. | focus: 1
 :::
 
 ### 1.1 ExecutorService
@@ -99,8 +99,8 @@ Ek baat aur. `get` block karta hai. Agar task kabhi return na kare, to `main` bh
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato packed orders ka shared counter AtomicInteger se badhaye.
-en: A system like Zomato could raise a shared packed-order counter with AtomicInteger so two packers do not lose an update.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: packed orders ka shared counter AtomicInteger se badhaye.
+en: Zomato raises a shared packed-order counter with AtomicInteger so two packers do not lose an update. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -111,7 +111,7 @@ captions: two workers | increment | exact sum
 pill: ok | no lost add
 step: 1. Dono badhate hain | incrementAndGet ek step mein likhta hai | focus: 0
 step: 2. Join ke baad | Print tab hota hai jab dono loops khatam hon | focus: 1
-step: 3. Total | Yeh node Total hai. Picture mein iska kaam exact sum hai. | focus: 2
+step: 3. Total | "Atomic counter" mein Total aakhri stop hai, Atomic ke baad. Neeche likha "exact sum" batata hai ki is stop pe kya dekhna hai: Total ka matlab yahan exact sum hai. | focus: 2
 :::
 
 ### 2.1 incrementAndGet
@@ -180,8 +180,8 @@ Har run pe `1000` aana chahiye. `incrementAndGet` race ko rokta hai, aur `join` 
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy do locks ko ek hi order mein le, taaki packers ek doosre ka wait na karte rahein.
-en: A system like Swiggy could take two locks in one shared order so packers do not wait on each other forever.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: do locks ko ek hi order mein le, taaki packers ek doosre ka wait na karte rahein.
+en: Swiggy takes two locks in one shared order so packers do not wait on each other forever. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -192,7 +192,7 @@ captions: first lock | second lock | no circle
 pill: warn | opposite order waits
 step: 1. Order likho | Dono pehle blue lock maangen | focus: 0
 step: 2. Phir red | Doosra lock tab lo jab pehla mil jaaye | focus: 1
-step: 3. Done | Yeh node Done hai. Picture mein iska kaam no circle hai. | focus: 2
+step: 3. Done | "One lock order" mein Done aakhri stop hai, Red ke baad. Neeche likha "no circle" batata hai ki is stop pe kya dekhna hai: Done ka matlab yahan no circle hai. | focus: 2
 :::
 
 ### 3.1 Two locks in opposite order

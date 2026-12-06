@@ -7,7 +7,8 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # ubuntu-latest is 26.04, and Playwright 1.57 has no Chromium build for it.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,7 +22,17 @@ jobs:
         run: |
           mkdir -p learn/tools
           curl -fsSL -o learn/tools/h2-2.3.232.jar https://repo1.maven.org/maven2/com/h2database/h2/2.3.232/h2-2.3.232.jar
+      - name: Install browser checks
+        working-directory: learn
+        run: npm ci
+      - name: Install Chromium
+        working-directory: learn
+        run: npx playwright install --with-deps chromium
       - name: Rebuild pages and fail if they are stale
         run: |
           node learn/build.mjs
           git diff --exit-code
+      - name: Browser smoke
+        run: node learn/smoke.mjs
+      - name: External links
+        run: node learn/check-external.mjs

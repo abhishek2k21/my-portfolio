@@ -18,8 +18,8 @@ The scripts run on SQLite. The amounts are lesson numbers. They are not a compan
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ek din ki payments gin sake aur NULL amount ko total se bahar rakhe.
-en: A system like Google Maps could count a day's payments and leave a NULL amount out of the total.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: ek din ki payments gin sake aur NULL amount ko total se bahar rakhe.
+en: Google Maps counts a day's payments and leave a NULL amount out of the total. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -171,8 +171,8 @@ total
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato har city ka alag total nikaal sake, ek hi lambi list ke bajay.
-en: A system like Zomato could total each city on its own instead of one long list.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: har city ka alag total nikaal sake, ek hi lambi list ke bajay.
+en: Zomato totals each city on its own instead of one long list. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -183,8 +183,8 @@ captions: 100 | 100 | groups
 pill: ok | two groups
 step: 1. Delhi | Two rows, paid 1, sum 100 | focus: 0
 step: 2. Pune | Two rows, paid 2, sum 100 | focus: 1
-step: 3. ORDER BY | Delhi first, then Pune | focus: 0
-step: 4. two sums | This node is two sums. Its role in the picture is groups. | focus: 2
+step: 1. ORDER BY | Delhi first, then Pune | focus: 0
+step: 3. two sums | In "One bucket per city", two sums is the last stop, after Pune. The note "groups" is what you check on this stop: two sums means groups at this moment. | focus: 2
 :::
 
 ### 2.1 Buckets
@@ -198,7 +198,7 @@ pill: ok | trace
 step: 1. GROUP BY | A group is a bucket of rows that share a key. | focus: 0
 step: 2. GROUP BY city | means one bucket for each distinct city value. | focus: 1
 step: 3. COUNT(*) | The aggregate then runs inside each bucket. | focus: 2
-step: 4. COUNT(amount) | Without , the whole table is one bucket. | focus: 3
+step: 4. COUNT(amount) | Without GROUP BY, the whole table is one bucket. | focus: 3
 :::
 
 `GROUP BY` splits rows into groups. A group is a bucket of rows that share a key. `GROUP BY city` means one bucket for each distinct city value. The aggregate then runs inside each bucket. Without `GROUP BY`, the whole table is one bucket. Section 1 was that single bucket.
@@ -225,8 +225,8 @@ The first result set in the next section is those two lines: Delhi 2, 1, 100 and
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy pehle chhoti payments hata sake, phir city total par HAVING laga sake.
-en: A system like Swiggy could drop small payments first and then keep city totals with HAVING.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: hle chhoti payments hata sake, phir city total par HAVING laga sake.
+en: Swiggy drops small payments first and then keep city totals with HAVING. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -248,8 +248,8 @@ subtitle: Like a worked trace of WHERE drops rows before buckets exist
 nodes: WHERE | GROUP BY | SUM | WHERE amount >= 50
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. WHERE | A row that drops here never enters a bucket, and its amount never enters a . | focus: 0
-step: 2. GROUP BY | The second query is , then , then . | focus: 1
+step: 1. WHERE | A row that drops here never enters a bucket, and its amount never enters a SUM. | focus: 0
+step: 2. GROUP BY | The second query is WHERE amount >= 50, then GROUP BY city, then COUNT(*). | focus: 1
 step: 3. SUM | Row 1 is Asha, Delhi, 100. | focus: 2
 step: 4. WHERE amount >= 50 | Row 2 is Rahul, Delhi, NULL. | focus: 3
 :::
@@ -362,8 +362,8 @@ delhi_paid
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix har city ki line par sirf city aur uske totals dikha sake, koi random naam nahi.
-en: A system like Netflix could show only the city and its totals on each city line, not a random name.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: har city ki line par sirf city aur uske totals dikha sake, koi random naam nahi.
+en: Netflix shows only the city and its totals on each city line, not a random name. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -385,7 +385,7 @@ subtitle: Like a worked trace of Grouped columns or aggregates
 nodes: SELECT | GROUP BY | SELECT city, COUNT(*), SUM(a | city
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. SELECT | When is present, the list may hold only columns that appear in , or aggregates. | focus: 0
+step: 1. SELECT | When GROUP BY is present, the list may hold only columns that appear in GROUP BY, or aggregates. | focus: 0
 step: 2. GROUP BY | The other items are functions. | focus: 1
 step: 3. SELECT city, COUNT(*), SUM(a | breaks the standard rule. | focus: 2
 step: 4. city | is not grouped, and it is not an aggregate. | focus: 3
@@ -413,8 +413,8 @@ An empty group is not emitted. If `WHERE` cuts both Delhi rows, Delhi is absent 
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC pehle rows kaate, phir groups banaye, phir group filter kare.
-en: A system like IRCTC could cut rows first, build groups second, and filter groups third.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: hle rows kaate, phir groups banaye, phir group filter kare.
+en: IRCTC cuts rows first, build groups second, and filter groups third. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -423,11 +423,11 @@ subtitle: Like IRCTC running WHERE before GROUP BY
 nodes: FROM | WHERE | GROUP | HAVING | SELECT
 captions: rows | keep | buckets | groups | headings
 pill: ok | logical
-step: 1. FROM and WHERE | Rows are chosen. SUM does not exist yet | focus: 1
-step: 2. GROUP BY then HAVING | The bucket comes first, then the group filter | focus: 3
-step: 3. SELECT, ORDER BY, LIMIT | Headings, then the sort, then the cut | focus: 4
-step: 4. FROM | This node is FROM. Its role in the picture is rows. | focus: 0
-step: 5. GROUP | This node is GROUP. Its role in the picture is buckets. | focus: 2
+step: 2. FROM and WHERE | Rows are chosen. SUM does not exist yet | focus: 1
+step: 4. GROUP BY then HAVING | The bucket comes first, then the group filter | focus: 3
+step: 5. SELECT, ORDER BY, LIMIT | Headings, then the sort, then the cut | focus: 4
+step: 1. FROM | In "Written order is not run order", FROM is the first stop, before WHERE. The note "rows" is what you check on this stop: FROM means rows at this moment. | focus: 0
+step: 3. GROUP | In "Written order is not run order", GROUP sits between WHERE and HAVING. The note "buckets" is what you check on this stop: GROUP means buckets at this moment. | focus: 2
 :::
 
 ### 5.1 The sequence
@@ -438,8 +438,8 @@ subtitle: Like a worked trace of The sequence
 nodes: FROM | WHERE | GROUP BY | HAVING
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. FROM | The logical order is , , , , , , , . | focus: 0
-step: 2. WHERE | You write the query starting at . | focus: 1
+step: 1. FROM | The logical order is FROM, WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT. | focus: 0
+step: 2. WHERE | You write the query starting at SELECT. | focus: 1
 step: 3. GROUP BY | That is why inside is a misuse. | focus: 2
 step: 4. HAVING | The group does not exist yet. | focus: 3
 :::

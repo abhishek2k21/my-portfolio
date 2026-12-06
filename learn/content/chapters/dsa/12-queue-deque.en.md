@@ -20,8 +20,8 @@ Both programs use `ArrayDeque`. The previous chapter turned it into a stack with
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps order queue mein pehle aaye order ko pehle nikaale aur naya order peeche jode.
-en: A system like Google Maps could run an order queue where the first order in is the first order served, and a new order joins at the back.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: order queue mein pehle aaye order ko pehle nikaale aur naya order peeche jode.
+en: Google Maps runs an order queue where the first order in is the first order served, and a new order joins at the back. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -31,8 +31,8 @@ nodes: 10 | 20 | 30
 captions: removeFirst | still waiting | addLast
 pill: ok | 10 then 20 then 30
 step: 1. First out | 10 and 20 join, and removeFirst returns 10 | focus: 0
-step: 2. 30 at the back | 30 joins with addLast, then 20 leaves, and 30 leaves last | focus: 2
-step: 3. 20 | This node is 20. Its role in the picture is still waiting. | focus: 1
+step: 3. 30 at the back | 30 joins with addLast, then 20 leaves, and 30 leaves last | focus: 2
+step: 2. 20 | In "First order out", 20 sits between 10 and 30. The note "still waiting" is what you check on this stop: 20 means still waiting at this moment. | focus: 1
 :::
 
 The front of a queue is the one who arrived first and has not left yet. The back is where a new number joins.
@@ -46,9 +46,9 @@ nodes: QueueDemo | Deque<Integer> | addLast(10) | 10
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. QueueDemo | At the start it is empty. | focus: 0
-step: 2. Deque<Integer> | Now the queue holds only , and that is both the front and the back. | focus: 1
+step: 2. Deque<Integer> | Now the queue holds only 10, and that is both the front and the back. | focus: 1
 step: 3. addLast(10) | removes the front and returns it. | focus: 2
-step: 4. 10 | The front is and the back is . | focus: 3
+step: 4. 10 | The front is 20 and the back is 30. | focus: 3
 :::
 
 `QueueDemo` builds a `Deque<Integer>`. At the start it is empty. `addLast(10)` puts `10` at the back. Now the queue holds only `10`, and that is both the front and the back. `addLast(20)` puts `20` behind `10`. The front is still `10`. The back is `20`. `removeFirst` removes the front and returns it. The first `println` writes `10`. `20` remains in the queue.
@@ -100,8 +100,8 @@ The first line is `10`, which arrived first. The second line is `20`. The third 
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato hot dishes ki window mein indexes rakhe, bahar wala index front se hataaye aur chhoti value peeche se.
-en: A system like Zomato could keep indexes for a window of hot dishes, drop an index that left the window, and drop a smaller value at the back.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: hot dishes ki window mein indexes rakhe, bahar wala index front se hataaye aur chhoti value peeche se.
+en: Zomato keeps indexes for a window of hot dishes, drop an index that left the window, and drop a smaller value at the back. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -112,7 +112,7 @@ captions: value 1 dropped | value 3 front | value 5
 pill: ok | values fall to the back
 step: 1. Smaller at the back | At i = 1 the value is 3, so the value 1 at index 0 leaves | focus: 0
 step: 2. New larger | At i = 3 the value is 5, so both 2 and 3 leave from the back | focus: 1
-step: 3. idx 3 | This node is idx 3. Its role in the picture is value 5. | focus: 2
+step: 3. idx 3 | In "Indexes of hot dishes", idx 3 is the last stop, after idx 1. The note "value 5" is what you check on this stop: idx 3 means value 5 at this moment. | focus: 2
 :::
 
 In a window maximum, the largest number of every contiguous window of size `k` is required. The deque keeps indexes, not values. The front holds the index of the largest number in that window.
@@ -125,9 +125,9 @@ subtitle: Like a worked trace of Drop what left the window
 nodes: 1, 3, 2, 5, 4 | k | 3 | 0
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. 1, 3, 2, 5, 4 | The first window is indexes , , , values , , . | focus: 0
-step: 2. k | The second window is indexes , , , values , , . | focus: 1
-step: 3. 3 | The third window is indexes , , , values , , . | focus: 2
+step: 1. 1, 3, 2, 5, 4 | The first window is indexes 0, 1, 2, values 1, 3, 2. | focus: 0
+step: 2. k | The second window is indexes 1, 2, 3, values 3, 2, 5. | focus: 1
+step: 3. 3 | The third window is indexes 2, 3, 4, values 2, 5, 4. | focus: 2
 step: 4. 0 | Index is not in the second window. | focus: 3
 :::
 
@@ -153,8 +153,8 @@ At `i = 4`, the value is `4`. The front `3` is inside, because `3 <= 4 - 3` is f
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy har hot-dish window ka max front se padhe aur ek line mein 3 5 5 likhe.
-en: A system like Swiggy could read each hot-dish window maximum from the front of the deque and print those maximums on one line.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: har hot-dish window ka max front se padhe aur ek line mein 3 5 5 likhe.
+en: Swiggy reads each hot-dish window maximum from the front of the deque and print those maximums on one line. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -164,8 +164,8 @@ nodes: 3 | 5 | 5
 captions: window 1,3,2 | window 3,2,5 | window 2,5,4
 pill: ok | 3 5 5
 step: 1. First full window | At i = 2 the front value 3 is printed with no leading space | focus: 0
-step: 2. Two windows | The value 5 at index 3 stays at the front, and the line becomes 3 5 5 | focus: 2
-step: 3. 5 | This node is 5. Its role in the picture is window 3,2,5. | focus: 1
+step: 3. Two windows | The value 5 at index 3 stays at the front, and the line becomes 3 5 5 | focus: 2
+step: 2. 5 | In "Hottest dish in each window", 5 sits between 3 and 5. The note "window 3,2,5" is what you check on this stop: 5 means window 3,2,5 at this moment. | focus: 1
 :::
 
 When the window is full, the value at the front is the maximum of that window. Print it. Do not remove it from the front until it leaves the window.
@@ -181,7 +181,7 @@ pill: ok | trace
 step: 1. i >= k - 1 | At indexes and the window is not three yet. | focus: 0
 step: 2. k | The deque is filling, and nothing is printed. | focus: 1
 step: 3. 3 | At the first print happens. | focus: 2
-step: 4. i >= 2 | The front index is , and is . | focus: 3
+step: 4. i >= 2 | The front index is 1, and a[1] is 3. | focus: 3
 :::
 
 The print happens when `i >= k - 1`. `k` is `3`, so `i >= 2`. At indexes `0` and `1` the window is not three yet. The deque is filling, and nothing is printed. At `i = 2` the first print happens. The front index is `1`, and `a[1]` is `3`. That is the max of the first window. At `i = 3` the front index is `3`, value `5`. At `i = 4` the front is still index `3`, value `5`. Index `4` sits at the back and is smaller, so the front did not change.
@@ -201,7 +201,7 @@ nodes: StringBuilder | 3 5 5 | println | 3
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. StringBuilder | The program does not write each max on a separate line. | focus: 0
-step: 2. 3 5 5 | It builds one line in a . | focus: 1
+step: 2. 3 5 5 | It builds one line in a StringBuilder. | focus: 1
 step: 3. println | The first number joins directly. | focus: 2
 step: 4. 3 | After that, if the builder is not empty, a space joins first, then the number. | focus: 3
 :::

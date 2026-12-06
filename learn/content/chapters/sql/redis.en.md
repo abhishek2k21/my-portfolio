@@ -20,8 +20,8 @@ This chapter answers five questions. Why does a cache live in RAM, and why can i
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy dish ka naam ek chhoti key par memory mein rakhe.
-en: A system like Swiggy could store a dish name under a short key in memory.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: dish ka naam ek chhoti key par memory mein rakhe.
+en: Swiggy stores a dish name under a short key in memory. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -65,8 +65,8 @@ Edge case: Redis restarts with persistence turned off, and RAM can be empty. Eve
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix views ko INCR se badhaye aur key par EXPIRE laga de.
-en: A system like Netflix could raise a view count with INCR and put an EXPIRE on the key.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: views ko INCR se badhaye aur key par EXPIRE laga de.
+en: Netflix raises a view count with INCR and put an EXPIRE on the key. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -172,8 +172,8 @@ Edge case: a hash key can exist while a field is missing. `HGET` on that field c
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC memory bharne par ek eviction policy se keys hata sakta hai.
-en: A system like IRCTC could drop keys with an eviction policy when memory is full.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: mory bharne par ek eviction policy se keys hata hai.
+en: IRCTC drops keys with an eviction policy when memory is full. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -234,8 +234,8 @@ Edge case: after `EXPIRE` the key dies, `GET` is empty, and `TTL` is `-2`, even 
 
 :::company
 name: Uber
-hi: Ek system jaise Uber cache ka snapshot ya write log rakhe, aur database ko source of truth maane.
-en: A system like Uber could keep a cache snapshot or a write log, and still treat the database as the source of truth.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: cache ka snapshot ya write log rakhe, aur database ko source of truth maane.
+en: Uber keeps a cache snapshot or a write log, and still treat the database as the source of truth. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -281,8 +281,8 @@ Edge case: write-behind, which the next section only names, may not have reached
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps pehle cache padhe aur miss par database se city laaye.
-en: A system like Google Maps could read the cache first and load the city from the database on a miss.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: hle cache padhe aur miss par database se city laaye.
+en: Google Maps reads the cache first and load the city from the database on a miss. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps

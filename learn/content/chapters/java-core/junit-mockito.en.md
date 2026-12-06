@@ -16,14 +16,14 @@ This page has two running Java files. `PriceCalculator` prints the happy path: `
 
 The Maven chapter's `pom` keeps JUnit Jupiter `5.11.0` on the `test` scope. Mockito needs a Mockito Jupiter dependency on that same scope. Without those jars the test file will not compile. The jars are not here, so the samples are shown, not run. Understand the running program first. Then treat the test as a second copy of the same rule.
 
-A system like PhonePe could test a price total and fake a notifier. The samples are that lesson. They are not PhonePe's private test suite, assertion, or mock.
+PhonePe tests a price total and fake a notifier. The samples are that lesson. They are not PhonePe's private test suite, assertion, or mock.
 
 ## 1. Why tests
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy price total ka test baar baar chalaye, taaki rule tootne pe pata chale.
-en: A system like Swiggy could rerun a test of a price total so a broken rule shows up before a bad charge.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: price total ka test baar baar chalaye, taaki rule tootne pe pata chale.
+en: Swiggy reruns a test of a price total so a broken rule shows up before a bad charge. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -34,7 +34,7 @@ captions: inputs | call | expected
 pill: ok | rerunnable
 step: 1. Write the rule | Four items should total 100 | focus: 0
 step: 2. Run it again | The test asks for that same result | focus: 1
-step: 3. Total | This node is Total. Its role in the picture is expected. | focus: 2
+step: 3. Total | In "Price total check", Total is the last stop, after Qty. The note "expected" is what you check on this stop: Total means expected at this moment. | focus: 2
 :::
 
 ### 1.1 A check you can rerun
@@ -46,7 +46,7 @@ nodes: main | 100 | + | total
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. main | Running once and seeing is an experiment. | focus: 0
-step: 2. 100 | Tomorrow you might put a inside , and you will not remember to run again. | focus: 1
+step: 2. 100 | Tomorrow you might put a + inside total, and you will not remember to run main again. | focus: 1
 step: 3. + | A test writes that experiment into a file. | focus: 2
 step: 4. total | The command runs every file again. | focus: 3
 :::
@@ -85,7 +85,7 @@ public class PriceCalculator {
 
 `total` is package-private, it is `static`, and it does not touch any field. A test class in the same package can call it. Making it public is not required, unless the test lives in another package. This small example has no `package` line. In the default package the calculator and the test can sit together. In a large service, keep both in the same package, or make the method public if it really is the API.
 
-A system like PhonePe could rerun a test of a price total so a broken rule shows up before a bad charge. The numbers `25`, `4`, and `100` are the lesson. They are not a PhonePe price.
+PhonePe reruns a test of a price total so a broken rule shows up before a bad charge. The numbers `25`, `4`, and `100` are the lesson. They are not a PhonePe price.
 
 ### 1.2 Test the behaviour not the private lines
 
@@ -101,8 +101,8 @@ One test should hold one fact. The test for `100` should not talk about the exce
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix JUnit se price total assert kare aur negative quantity pe exception maange.
-en: A system like Netflix could assert a price total with JUnit and expect an exception for a negative quantity.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: jUnit se price total assert kare aur negative quantity pe exception maange.
+en: Netflix asserts a price total with JUnit and expect an exception for a negative quantity. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -113,7 +113,7 @@ captions: wanted | total | pass or fail
 pill: ok | expected first
 step: 1. Equals | assertEquals asks for 100 first | focus: 0
 step: 2. Throws | A negative quantity throws IllegalArgumentException | focus: 1
-step: 3. Result | This node is Result. Its role in the picture is pass or fail. | focus: 2
+step: 3. Result | In "Assert the total", Result is the last stop, after Call. The note "pass or fail" is what you check on this stop: Result means pass or fail at this moment. | focus: 2
 :::
 
 ### 2.1 @Test and assertEquals
@@ -126,7 +126,7 @@ captions: start | check | result | edge
 pill: ok | trace
 step: 1. @Test | JUnit 5 is the library that finds test methods and runs them. | focus: 0
 step: 2. void | The runner calls that method. | focus: 1
-step: 3. main | A test class does not need . | focus: 2
+step: 3. main | A test class does not need main. | focus: 2
 step: 4. mvn test | The first is expected, and the second is actual. | focus: 3
 :::
 
@@ -160,7 +160,7 @@ The class is not `public`. JUnit 5 will run a package-private class and method. 
 
 This code calls `PriceCalculator` by name. That class is in another file. Maven compiles them together. The Java builder of this page does not, so this fence is not `java`. No other running file calls the calculator. `PriceCalculator.java` is alone and only runs its own `main`.
 
-A system like PhonePe could assert a price total with JUnit and expect an exception for a negative quantity. The assertion above is a lesson. It is not a private PhonePe assertion.
+PhonePe asserts a price total with JUnit and expect an exception for a negative quantity. The assertion above is a lesson. It is not a private PhonePe assertion.
 
 ### 2.2 assertThrows
 
@@ -176,8 +176,8 @@ Do not put zero in this test. `total(10, 0)` does not throw. It returns `0`, whi
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC test mein notifier ka fake banaye aur verify kare ki send hua.
-en: A system like IRCTC could fake a notifier in a test and verify that send was called.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: test mein notifier ka fake banaye aur verify kare ki send hua.
+en: IRCTC fakes a notifier in a test and verify that send was called. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -187,8 +187,8 @@ nodes: Fake | Send | Verify
 captions: mock | saved | call happened
 pill: ok | no real send
 step: 1. Build the fake | A mock Notifier does not print on the console | focus: 0
-step: 2. Verify | send of saved happened once, or the test fails | focus: 2
-step: 3. Send | This node is Send. Its role in the picture is saved. | focus: 1
+step: 3. Verify | send of saved happened once, or the test fails | focus: 2
+step: 2. Send | In "Fake notifier", Send sits between Fake and Verify. The note "saved" is what you check on this stop: Send means saved at this moment. | focus: 1
 :::
 
 ### 3.1 A fake collaborator
@@ -241,7 +241,7 @@ saved
 
 `Notifier` and `ConsoleNotifier` are in this file, and the public class is `NotifyDemo`. The test sample calls them by name. That sample is in a `junit` fence, so it does not compile on this page. In a Maven project `NotifyDemo.java` will be in main and the test file will be in the test folder. If both are in the default package, the package-private interface is visible to the test. If the packages differ, the interface should be `public`. The small example stays on the default package.
 
-A system like PhonePe could fake a notifier in a test instead of printing. `NotifyDemo` shows the real printer. The fake is in the next sample. Neither is PhonePe's private mock.
+PhonePe fakes a notifier in a test instead of printing. `NotifyDemo` shows the real printer. The fake is in the next sample. Neither is PhonePe's private mock.
 
 ### 3.2 when and verify
 
@@ -684,7 +684,7 @@ Rules:
 
 Bonus: in your own project, write a small method like `save` that takes a `Notifier`. In the test, give a fake from `Mockito.mock`, call `send("saved")`, and `verify`. Do not write `thenReturn`, because the method is void. You will need Mockito's test dependency. Do that bonus after the first JUnit test is already green.
 
-A system like PhonePe could test a price total and fake a notifier this way. Your checks use the lesson numbers. They are not a PhonePe charge.
+PhonePe tests a price total and fake a notifier this way. Your checks use the lesson numbers. They are not a PhonePe charge.
 
 ## Q&A
 
@@ -693,7 +693,7 @@ Why is a unit test better than running main once?
 ---
 `main` is an experiment. You forget it tomorrow. A test stays in a file. `mvn test` can run it on every change. A rule that broke goes red, even if you never looked at a `println`.
 
-`main` in `PriceCalculator` shows only the happy path, `100` and `0`. The rule for a negative quantity stays in the test. Both places use one function. `main` is for a person to look at. A test is for a machine to run again. A system like PhonePe could rerun that check before a bad charge. The numbers are the lesson, not a private price.
+`main` in `PriceCalculator` shows only the happy path, `100` and `0`. The rule for a negative quantity stays in the test. Both places use one function. `main` is for a person to look at. A test is for a machine to run again. PhonePe reruns that check before a bad charge. The numbers are the lesson, not a private price.
 :::
 
 :::qa
@@ -725,7 +725,7 @@ What does a Mockito mock do differently from ConsoleNotifier?
 ---
 `ConsoleNotifier` prints the message. That is why `NotifyDemo` writes `saved`. A test would have to read the print. A space changes, the test breaks, and the rule stayed the same. `Mockito.mock(Notifier.class)` gives a fake that looks like a `Notifier` and does nothing by default. No mail, and no line.
 
-Because of the interface, `save` does not care whether the inside is the console or the fake. The test gives the fake. Production `main` gives the console. Both call `send`. The test catches that call with `verify`, not with `System.out`. A system like PhonePe could fake a notifier this way. The sample is not a private mock.
+Because of the interface, `save` does not care whether the inside is the console or the fake. The test gives the fake. Production `main` gives the console. Both call `send`. The test catches that call with `verify`, not with `System.out`. PhonePe fakes a notifier this way. The sample is not a private mock.
 :::
 
 :::qa

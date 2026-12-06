@@ -20,8 +20,8 @@ Backend mein repository aksar kehti hai: is id ki row nahi mili. Wahan `Optional
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy station code se sheher dhoondhe aur missing code pe khaali Optional de.
-en: A system like Swiggy could look up a city from a station code and return an empty Optional when the code is missing.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: station code se sheher dhoondhe aur missing code pe khaali Optional de.
+en: Swiggy looks up a city from a station code and return an empty Optional when the code is missing. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: BLR or XXX | box | name or unknown
 pill: ok | found or unknown
 step: 1. Code aata hai | BLR box mein Bengaluru rakhta hai | focus: 0
 step: 2. Missing code | XXX khaali box pe unknown deta hai | focus: 1
-step: 3. City | Yeh node City hai. Picture mein iska kaam name or unknown hai. | focus: 2
+step: 3. City | "Station code lookup" mein City aakhri stop hai, Optional ke baad. Neeche likha "name or unknown" batata hai ki is stop pe kya dekhna hai: City ka matlab yahan name or unknown hai. | focus: 2
 :::
 
 ### 1.1 The null problem
@@ -104,8 +104,8 @@ java OptionalDemo
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix Optional ko sirf method ke return pe rakhe, ticket ke field pe nahi.
-en: A system like Netflix could keep Optional on a method return and keep a ticket field as a plain value.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: optional ko sirf method ke return pe rakhe, ticket ke field pe nahi.
+en: Netflix keeps Optional on a method return and keep a ticket field as a plain value. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -114,9 +114,9 @@ subtitle: Jaise Netflix missing city sirf result mein dikhaye
 nodes: Call | Return | Field
 captions: city code | Optional | plain text
 pill: warn | field pe box nahi
-step: 1. Return pe box | Caller ko pata chale sheher mila ya nahi | focus: 1
-step: 2. Field seedha | Ticket ka sheher Optional mein mat daalo | focus: 2
-step: 3. Call | Yeh node Call hai. Picture mein iska kaam city code hai. | focus: 0
+step: 2. Return pe box | Caller ko pata chale sheher mila ya nahi | focus: 1
+step: 3. Field seedha | Ticket ka sheher Optional mein mat daalo | focus: 2
+step: 1. Call | "Box on the result" mein Call pehla stop hai, Return se pehle. Neeche likha "city code" batata hai ki is stop pe kya dekhna hai: Call ka matlab yahan city code hai. | focus: 0
 :::
 
 ### 2.1 Not for fields
@@ -155,8 +155,8 @@ Dono methods box ko kholte hain. Dono ke baad `String` milta hai, optional nahi.
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC journey date ko LocalDate pe rakhe aur do dinon ka gap Period se nikale.
-en: A system like IRCTC could store a journey date as a LocalDate and measure the gap with Period.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: journey date ko LocalDate pe rakhe aur do dinon ka gap Period se nikale.
+en: IRCTC stores a journey date as a LocalDate and measure the gap with Period. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -167,7 +167,7 @@ captions: fixed day | one month | later day
 pill: ok | dates fixed
 step: 1. Din bandho | Dono dates LocalDate.of se fixed hain | focus: 0
 step: 2. Gap niklo | Mahine ka tukda 1 hai aur extra din 0 hain | focus: 1
-step: 3. Next | Yeh node Next hai. Picture mein iska kaam later day hai. | focus: 2
+step: 3. Next | "Journey date gap" mein Next aakhri stop hai, Period ke baad. Neeche likha "later day" batata hai ki is stop pe kya dekhna hai: Next ka matlab yahan later day hai. | focus: 2
 :::
 
 ### 3.1 LocalDate

@@ -20,8 +20,8 @@ Backend mein pattern tab kaam aata hai jab team same word use karti hai. Pattern
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy discount rule aur pizza order ke liye shared pattern naam use kare.
-en: A system like Swiggy could use a shared pattern name for a discount rule and for a pizza order.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: discount rule aur pizza order ke liye shared pattern naam use kare.
+en: Swiggy uses a shared pattern name for a discount rule and for a pizza order. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: Strategy | interface | same picture
 pill: ok | name only
 step: 1. Naam bolo | Dono log ek hi shape dekhte hain | focus: 0
 step: 2. Force mat karo | Ek hi rule pe extra classes shor hain | focus: 1
-step: 3. Team | Yeh node Team hai. Picture mein iska kaam same picture hai. | focus: 2
+step: 3. Team | "A shared name" mein Team aakhri stop hai, Shape ke baad. Neeche likha "same picture" batata hai ki is stop pe kya dekhna hai: Team ka matlab yahan same picture hai. | focus: 2
 :::
 
 ### 1.1 A shared name
@@ -71,8 +71,8 @@ Factory aur Observer bhi isi test se guzarte hain. Ek hi class `new` ho rahi hai
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix discount ke liye Strategy rakhe, taaki rule badle aur bill wala call same rahe.
-en: A system like Netflix could use Strategy for discounts so the rule changes while the billing call stays the same.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: discount ke liye Strategy rakhe, taaki rule badle aur bill wala call same rahe.
+en: Netflix uses Strategy for discounts so the rule changes while the billing call stays the same. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -83,7 +83,7 @@ captions: amount | rule object | result
 pill: ok | rule swapped
 step: 1. Flat rule | Sample price se 15 hatt kar 85 banta hai | focus: 0
 step: 2. No discount | Wahi sample price 100 rehti hai | focus: 1
-step: 3. Bill | Yeh node Bill hai. Picture mein iska kaam result hai. | focus: 2
+step: 3. Bill | "Discount strategy" mein Bill aakhri stop hai, Strategy ke baad. Neeche likha "result" batata hai ki is stop pe kya dekhna hai: Bill ka matlab yahan result hai. | focus: 2
 :::
 
 ### 2.1 Swap the rule
@@ -97,7 +97,7 @@ pill: ok | trace
 step: 1. 100 | Kabhi usme se hatana hai. | focus: 0
 step: 2. 15 | Rule badalta hai, price wala method nahi badalta. | focus: 1
 step: 3. discount | Yahi Strategy ka mauka hai. | focus: 2
-step: 4. FlatDiscount | Aap variable mein kabhi rakhte ho, kabhi . | focus: 3
+step: 4. FlatDiscount | Aap discount variable mein kabhi FlatDiscount rakhte ho, kabhi NoDiscount. | focus: 3
 :::
 
 Price `100` hai. Kabhi usme se `15` hatana hai. Kabhi kuch nahi hatana. Rule badalta hai, price wala method nahi badalta. Yahi Strategy ka mauka hai. Aap `discount` variable mein kabhi `FlatDiscount` rakhte ho, kabhi `NoDiscount`. Call hamesha `discount.apply(100)` rehti hai. Jo object andar hai, wahi rule chalta hai.
@@ -159,8 +159,8 @@ Interface file ke bahar public class nahi hai. `Discount`, `NoDiscount`, aur `Fl
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC pizza order ke liye Builder use kare, size aur cheese naam wale steps se.
-en: A system like IRCTC could use a Builder for a pizza order, with named steps for size and cheese.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: pizza order ke liye Builder use kare, size aur cheese naam wale steps se.
+en: IRCTC uses a Builder for a pizza order, with named steps for size and cheese. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -170,8 +170,8 @@ nodes: Size | Cheese | Build
 captions: named step | named step | Pizza
 pill: ok | one object
 step: 1. Steps bolo | size aur cheese naam ke saath set hote hain | focus: 0
-step: 2. Build | Asli Pizza tab milta hai jab build chale | focus: 2
-step: 3. Cheese | Yeh node Cheese hai. Picture mein iska kaam named step hai. | focus: 1
+step: 3. Build | Asli Pizza tab milta hai jab build chale | focus: 2
+step: 2. Cheese | "Pizza builder" mein Cheese Size aur Build ke beech hai. Neeche likha "named step" batata hai ki is stop pe kya dekhna hai: Cheese ka matlab yahan named step hai. | focus: 1
 :::
 
 ### 3.1 Builder for many fields

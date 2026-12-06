@@ -20,8 +20,8 @@ There are two programs. The first prints the count of one loop and the count of 
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ka passenger list badi ho to har naam ko har train se milana bahut dheema ho sakta hai.
-en: A system like Swiggy could slow down when a growing passenger list is checked against every train.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: passenger list badi ho to har naam ko har train se milana bahut dheema ho hai.
+en: Swiggy slows down when a growing passenger list is checked against every train. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -119,8 +119,8 @@ The value of `n` is `4`. The single loop increments `4` times, so the first line
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix pe ek ticket dekhna list ke saath nahi badalta, aur poori passenger list padhna size ke saath badhta hai.
-en: A system like Netflix could treat one ticket lookup as flat work and a full passenger-list scan as work that grows with the list.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: ek ticket dekhna list ke saath nahi badalta, aur poori passenger list padhna size ke saath badhta hai.
+en: Netflix treats one ticket lookup as flat work and a full passenger-list scan as work that grows with the list. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -145,9 +145,9 @@ nodes: O(1) | n | a[0] | O(n)
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. O(1) | does not mean there is only one line. | focus: 0
-step: 2. n | It means the work does not grow with . | focus: 1
-step: 3. a[0] | Reading the first slot of an array, , is one slot whether the array holds four numbers or four hundred thousand. | focus: 2
-step: 4. O(n) | Creating three variables is also . | focus: 3
+step: 2. n | It means the work does not grow with n. | focus: 1
+step: 3. a[0] | Reading the first slot of an array, a[0], is one slot whether the array holds four numbers or four hundred thousand. | focus: 2
+step: 4. O(n) | Creating three variables is also O(1). | focus: 3
 :::
 
 `O(1)` does not mean there is only one line. It means the work does not grow with `n`. Reading the first slot of an array, `a[0]`, is one slot whether the array holds four numbers or four hundred thousand. Creating three variables is also `O(1)`. Their count is fixed. A longer input still leaves those three.
@@ -176,8 +176,8 @@ Dropping a constant does not mean you should never learn the constant. In produc
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC waiting list ki extra copy rakh sakta hai, ya usi list ke do kone badal sakta hai bina doosri list ke.
-en: A system like IRCTC could keep an extra copy of a waiting list, or swap the two ends of that same list without a second copy.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: waiting list ki extra copy rakhta hai, ya usi list ke do kone badal hai bina doosri list ke.
+en: IRCTC keeps an extra copy of a waiting list, or swap the two ends of that same list without a second copy. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -215,7 +215,7 @@ Printing `copy.length` shows that the new tray exists. The value is `3` because 
 
 The slots of a copy start as `0`. The loop puts `a[i]` into them. Without the loop, the copy would show empty zeros, not the original numbers. `new` gives the size. You fill the values. That difference adds time along with the space. Getting the size does not finish the work.
 
-A system like IRCTC could keep a second copy of a waiting list so the original order stays available for another desk. The second list has one slot per passenger. Longer list, longer copy. That is the extra array. It is not a statement about IRCTC storage.
+IRCTC keeps a second copy of a waiting list so the original order stays available for another desk. The second list has one slot per passenger. Longer list, longer copy. That is the extra array. It is not a statement about IRCTC storage.
 
 ### 3.2 Reverse in place
 
@@ -227,8 +227,8 @@ captions: start | check | result | edge
 pill: ok | trace
 step: 1. left | In place means no new tray. | focus: 0
 step: 2. right | The same array, reversed order. | focus: 1
-step: 3. t | There are two indexes, and . | focus: 2
-step: 4. O(1) | There is one temporary , because a swap has to hold one value for a moment. | focus: 3
+step: 3. t | There are two indexes, left and right. | focus: 2
+step: 4. O(1) | There is one temporary t, because a swap has to hold one value for a moment. | focus: 3
 :::
 
 In place means no new tray. The same array, reversed order. There are two indexes, `left` and `right`. There is one temporary `t`, because a swap has to hold one value for a moment. Three variables. Even if the array holds a hundred thousand values, these three stay three. The extra space is `O(1)`.

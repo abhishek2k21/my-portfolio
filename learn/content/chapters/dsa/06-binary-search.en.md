@@ -16,14 +16,14 @@ There are two programs. The array is `1, 3, 5, 7, 9`. The target `7` is at index
 
 It is the same idea as opening a dictionary in the middle. If the middle word comes before your word, keep the later part. If it comes after, keep the earlier part. This will not run on a random list. Sort first, then this search. Or the list is already sorted.
 
-A system like Flipkart could do this on a sorted list of prices: find an exact price, or find the first price that is not smaller than a budget. The arrays below are the chapter samples, not a live catalogue.
+Flipkart does this on a sorted list of prices: find an exact price, or find the first price that is not smaller than a budget. The arrays below are the chapter samples, not a live catalogue.
 
 ## 1. Half the array
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps sorted price list ke beech wale price se poochhe aur aadha hissa hata de.
-en: A system like Google Maps could check the middle price of a sorted list and drop the half that cannot hold the target.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: sorted price list ke beech wale price se poochhe aur aadha hissa hata de.
+en: Google Maps checks the middle price of a sorted list and drop the half that cannot hold the target. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -61,7 +61,7 @@ So the first step is to ask: is there a promise of order? If the problem writes 
 
 Duplicates are allowed in the lower-bound program. `2` appears twice. It is still sorted, because the left `2` is not larger than the right one. Non-decreasing order is enough. A strict "each next one is larger" is not required. An exact search on duplicates can return any matching index. A lower bound always returns the first one. That gap is in the third section.
 
-The nodes `Low | Mid | High` are the window. A system like Flipkart could keep a sorted price list and drop the half that cannot hold the target price. The drop is legal only because the list is sorted. This is not Flipkart's search code.
+The nodes `Low | Mid | High` are the window. Flipkart keeps a sorted price list and drop the half that cannot hold the target price. The drop is legal only because the list is sorted. This is not Flipkart's search code.
 
 ### 1.2 lo mid hi
 
@@ -81,8 +81,8 @@ How many steps? `n`, then about `n/2`, then `n/4`, until one remains. That is `l
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato exact price ka index lautaye, aur woh price list mein na ho to -1 de.
-en: A system like Zomato could return the index of an exact price, and -1 when that price is not in the list.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: exact price ka index lautaye, aur woh price list mein na ho to -1 de.
+en: Zomato returns the index of an exact price, and -1 when that price is not in the list. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -91,12 +91,12 @@ subtitle: Like Zomato finding the index of an exact price in a sorted list
 nodes: 1 | 3 | 5 | 7 | 9
 captions: drop | drop | mid | hit | keep
 pill: ok | index or -1
-step: 1. Mid is 5 | Target 7 is larger, so lo moves forward | focus: 2
-step: 2. Mid is 7 | They match, so return index 3 | focus: 3
+step: 3. Mid is 5 | Target 7 is larger, so lo moves forward | focus: 2
+step: 4. Mid is 7 | They match, so return index 3 | focus: 3
 step: 3. Missing 4 | The window ends, so return -1 | focus: 2
-step: 4. 1 | This node is 1. Its role in the picture is drop. | focus: 0
-step: 5. 3 | This node is 3. Its role in the picture is drop. | focus: 1
-step: 6. 9 | This node is 9. Its role in the picture is keep. | focus: 4
+step: 1. 1 | In "Exact price", 1 is the first stop, before 3. The note "drop" is what you check on this stop: 1 means drop at this moment. | focus: 0
+step: 2. 3 | In "Exact price", 3 sits between 1 and 5. The note "drop" is what you check on this stop: 3 means drop at this moment. | focus: 1
+step: 5. 9 | In "Exact price", 9 is the last stop, after 7. The note "keep" is what you check on this stop: 9 means keep at this moment. | focus: 4
 :::
 
 The job of an exact search is: at which index is this value? If it is nowhere, give a number that cannot be an index.
@@ -110,7 +110,7 @@ nodes: a[mid] == target | mid | 3 | 7
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. a[mid] == target | The caller sent the value. | focus: 0
-step: 2. mid | If you return , the caller can treat it as an index. | focus: 1
+step: 2. mid | If you return 7, the caller can treat it as an index. | focus: 1
 step: 3. 3 | is also past the length of this array. | focus: 2
 step: 4. 7 | That is not the address of the search. | focus: 3
 :::
@@ -121,7 +121,7 @@ The trace of `7` is short. `lo = 0`, `hi = 4`, `mid = 2`, value `5`. `5 < 7`, so
 
 `mid + 1` and `mid - 1` leave `mid` behind for that reason. That slot has been checked. It was not the target. The remaining window is only on one side of it. Because the array is sorted, the target cannot be on the other side. That throw is the whole algorithm. The rest of the loop only keeps the window in variables.
 
-The nodes `1 | 3 | 5 | 7 | 9` are the sorted price row. A system like Flipkart could walk that row from the middle and return the index of an exact price. On this sample, `7` is a hit at index `3`.
+The nodes `1 | 3 | 5 | 7 | 9` are the sorted price row. Flipkart walks that row from the middle and return the index of an exact price. On this sample, `7` is a hit at index `3`.
 
 ### 2.2 Missing
 
@@ -165,8 +165,8 @@ The first line is the index of target `7`. In the array `1, 3, 5, 7, 9`, `7` is 
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy pehli price dhundhe jo maangi hui price se chhoti na ho, chahe exact price list mein ho ya na ho.
-en: A system like Swiggy could find the first price that is not smaller than a target, even when that exact price is missing.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: hli price dhundhe jo maangi hui price se chhoti na ho, chahe exact price list mein ho ya na ho.
+en: Swiggy finds the first price that is not smaller than a target, even when that exact price is missing. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -177,8 +177,8 @@ captions: too small | first fit | later | next fit
 pill: ok | lower bound
 step: 1. Smaller price | lo = mid + 1, this one is not a fit | focus: 0
 step: 2. Equal or larger | hi = mid, do not throw this slot away | focus: 1
-step: 3. Target 3 | The first fit is index 3, and the value is 4 | focus: 3
-step: 4. 2 | This node is 2. Its role in the picture is later. | focus: 2
+step: 4. Target 3 | The first fit is index 3, and the value is 4 | focus: 3
+step: 3. 2 | In "First fitting price", 2 sits between 1 and 2. The note "later" is what you check on this stop: 2 means later at this moment. | focus: 2
 :::
 
 A lower bound does not ask for any index of the exact value. It asks for the first index whose value is not smaller than the target. Not smaller means `>=`. Equal is fine. Larger is also fine, if equal is nowhere.
@@ -191,9 +191,9 @@ subtitle: Like a worked trace of First fit
 nodes: 1, 2, 2, 4 | 2 | 0 | 1
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. 1, 2, 2, 4 | Index is also , but it is not the first. | focus: 0
+step: 1. 1, 2, 2, 4 | Index 2 is also 2, but it is not the first. | focus: 0
 step: 2. 2 | When there are duplicates, choose the first one. | focus: 1
-step: 3. 0 | An exact search could also stop on the middle , depending on . | focus: 2
+step: 3. 0 | An exact search could also stop on the middle 2, depending on mid. | focus: 2
 step: 4. 1 | A lower bound has only one correct index. | focus: 3
 :::
 
@@ -205,7 +205,7 @@ This is also the index of "insert here." If you put a new value at this place in
 
 If `a[mid] < target`, then `mid` is too small. The fit is after it. `lo = mid + 1`. If `a[mid] >= target`, then `mid` itself can be the fit. Throwing it away is forbidden. Keep `hi = mid`, not `hi = mid - 1`. `mid - 1` will push the correct place out of the window. Then you will walk to the other duplicate, or to the next value. The promise of the first fit will break.
 
-The nodes `1 | 2 | 2 | 4` are that sorted row, duplicates included. A system like Flipkart could use it as a price filter: the first price that is not smaller than the target. For target `2` the first fit is the first `2`. For target `3` the first fit is `4`, because `3` itself is missing.
+The nodes `1 | 2 | 2 | 4` are that sorted row, duplicates included. Flipkart uses it as a price filter: the first price that is not smaller than the target. For target `2` the first fit is the first `2`. For target `3` the first fit is `4`, because `3` itself is missing.
 
 ### 3.2 hi starts at length
 
@@ -215,9 +215,9 @@ subtitle: Like a worked trace of hi starts at length
 nodes: hi | length - 1 | -1 | a.length
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. hi | In the exact search, was , because the answer is either some index inside or . | focus: 0
+step: 1. hi | In the exact search, hi was length - 1, because the answer is either some index inside or -1. | focus: 0
 step: 2. length - 1 | In a lower bound the answer can also be the index after the array. | focus: 1
-step: 3. -1 | If the target is larger than the largest value, the first fit is "after the end." That index is . | focus: 2
+step: 3. -1 | If the target is larger than the largest value, the first fit is "after the end." That index is a.length. | focus: 2
 step: 4. a.length | An insert there would be a new end. | focus: 3
 :::
 

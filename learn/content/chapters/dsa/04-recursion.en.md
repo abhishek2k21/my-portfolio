@@ -22,8 +22,8 @@ A system like Amazon can make the picture concrete: a smaller box inside a box, 
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ek request ko tab rokta hai jab sabse chhota case mil jaaye, aur uske baad aur request na khole.
-en: A system like Swiggy could stop a request when the smallest case is reached, and not open another request after that.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: ek request ko tab rokta hai jab sabse chhota case mil jaaye, aur uske baad aur request na khole.
+en: Swiggy stops a request when the smallest case is reached, and not open another request after that. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -49,7 +49,7 @@ captions: start | check | result | edge
 pill: ok | trace
 step: 1. fact | It is like telling a smaller cousin, "work out this slightly smaller sum and hand it back." That cousin says the same thing to an even smaller cousin. | focus: 0
 step: 2. if (n <= 1) return 1 | Someone has to say, "there is nothing smaller now, here is the answer." That cousin is the base case. | focus: 1
-step: 3. n | When is one or smaller, the method returns . | focus: 2
+step: 3. n | When n is one or smaller, the method returns 1. | focus: 2
 step: 4. 1 | Stopping is the job of this line. | focus: 3
 :::
 
@@ -108,8 +108,8 @@ public class FactorialDemo {
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix har khula box stack pe yaad rakhe jab tak andar wala box apna jawab na de de.
-en: A system like Netflix could remember every open box on a stack until the inner box returns an answer.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: har khula box stack pe yaad rakhe jab tak andar wala box apna jawab na de de.
+en: Netflix remembers every open box on a stack until the inner box returns an answer. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -136,7 +136,7 @@ pill: ok | trace
 step: 1. fact(5) | cannot multiply until comes back. | focus: 0
 step: 2. fact(4) | This wait does not end until gives directly. | focus: 1
 step: 3. fact(1) | At that moment five frames are alive. | focus: 2
-step: 4. 1 | The top one, which was built first, still remembers . | focus: 3
+step: 4. 1 | The top one, which was built first, still remembers 5. | focus: 3
 :::
 
 `fact(5)` cannot multiply until `fact(4)` comes back. It waits. `fact(4)` waits too. This wait does not end until `fact(1)` gives `1` directly. At that moment five frames are alive. The top one, which was built first, still remembers `5`. The bottom one is the base.
@@ -147,7 +147,7 @@ This is memory. Each frame has a cost. On `fact(5)` the cost is small. On `fact(
 
 A loop does not build this pile. One frame keeps reducing `n`. The time of both can be `O(n)`. The space is `O(n)` frames in recursion, and `O(1)` in a loop. That is the language of the previous complexity chapter. Here it shows that a wait is not free. The stack is that bill.
 
-A system like Amazon could leave every open box on a stack while it waits for the box inside. Frame 5 waits, frame 3 waits, frame 1 returns. The nodes are those frames. The company is the picture of the wait, not a real call stack inside Amazon.
+Amazon leaves every open box on a stack while it waits for the box inside. Frame 5 waits, frame 3 waits, frame 1 returns. The nodes are those frames. The company is the picture of the wait, not a real call stack inside Amazon.
 
 ### 2.2 A smaller problem
 
@@ -171,8 +171,8 @@ The call goes from the top downward. The number comes from the bottom upward. Do
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC parcel id ka aakhri digit alag kare aur bachi hui chhoti id andar ke folder ko de.
-en: A system like IRCTC could peel the last digit of a parcel id and hand the smaller id to an inner folder.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: parcel id ka aakhri digit alag kare aur bachi hui chhoti id andar ke folder ko de.
+en: IRCTC peels the last digit of a parcel id and hand the smaller id to an inner folder. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -196,8 +196,8 @@ subtitle: Like a worked trace of Last digit
 nodes: n % 10 | 123 % 10 | 3 | 9 % 10
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. n % 10 | In a decimal number the last digit is . | focus: 0
-step: 2. 123 % 10 | The remaining number is , integer division. | focus: 1
+step: 1. n % 10 | In a decimal number the last digit is n % 10. | focus: 0
+step: 2. 123 % 10 | The remaining number is n / 10, integer division. | focus: 1
 step: 3. 3 | Java cuts off the fraction. | focus: 2
 step: 4. 9 % 10 | That is what we want here. | focus: 3
 :::
@@ -208,7 +208,7 @@ In a decimal number the last digit is `n % 10`. `123 % 10` is `3`. `9 % 10` is `
 
 `sum(0)` is `0`. There are no more digits. Their sum is zero. `return 0` is different from the `1` of multiply. The empty element of addition is `0`. The empty element of multiplication is `1`. The base case changes with the operation. Do not copy it and paste it on.
 
-The nodes `123 | 12 | 0` are that peel. A system like Amazon could treat a parcel id the same way: take the last digit, and hand the smaller id to an inner folder. The folder does not redo the digit you already saved.
+The nodes `123 | 12 | 0` are that peel. Amazon treats a parcel id the same way: take the last digit, and hand the smaller id to an inner folder. The folder does not redo the digit you already saved.
 
 ### 3.2 Trust the rest
 
@@ -220,8 +220,8 @@ captions: start | check | result | edge
 pill: ok | trace
 step: 1. sum(123) | sees only in its own frame. | focus: 0
 step: 2. 3 | It trusts that will bring their sum back. | focus: 1
-step: 3. 1 | sees only and takes from . | focus: 2
-step: 4. 2 | On the way back: , then , then . | focus: 3
+step: 3. 1 | sum(1) sees only 1 and takes 0 from sum(0). | focus: 2
+step: 4. 2 | On the way back: 1 + 0 = 1, then 2 + 1 = 3, then 3 + 3 = 6. | focus: 3
 :::
 
 `sum(123)` sees only `3` in its own frame. It leaves `1` and `2` to `sum(12)`. It trusts that `sum(12)` will bring their sum back. `sum(12)` sees only `2` and trusts `sum(1)`. `sum(1)` sees only `1` and takes `0` from `sum(0)`. On the way back: `1 + 0 = 1`, then `2 + 1 = 3`, then `3 + 3 = 6`. The first line of the program is `6`.

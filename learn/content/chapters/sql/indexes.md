@@ -18,8 +18,8 @@ Scripts SQLite pe chalti hain. `EXPLAIN QUERY PLAN` ka detail runner `plan` head
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps station ke naam ko sorted board pe dhoondh sakta hai, poori list padhe bina.
-en: A system like Google Maps could look up a station name on a sorted board without reading every line.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: station ke naam ko sorted board pe dhoondh hai, poori list padhe bina.
+en: Google Maps looks up a station name on a sorted board without reading every line. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -61,8 +61,8 @@ B-tree (balanced tree) ka naam darawna lagta hai. Is chapter mein iska matlab ek
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato city aur score dono se ek row dhoondh sakta hai, jab index left se city se shuru ho.
-en: A system like Zomato could look up a row by city and score when the index starts with city on the left.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: city aur score dono se ek row dhoondh hai, jab index left se city se shuru ho.
+en: Zomato looks up a row by city and score when the index starts with city on the left. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -188,8 +188,8 @@ scan
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy naam ke prefix se sku dhoondh sakta hai, lekin beech ka pattern poori list maangta hai.
-en: A system like Swiggy could look up a sku by a name prefix, while a pattern in the middle asks for the whole list.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: naam ke prefix se sku dhoondh hai, lekin beech ka pattern poori list maangta hai.
+en: Swiggy looks up a sku by a name prefix, while a pattern in the middle asks for the whole list. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -295,8 +295,8 @@ scan
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix ek status column pe index bana sakta hai, lekin jab lagbhag har row match kare to planner index chhod sakta hai.
-en: A system like Netflix could index a status column, and the planner may skip that index when almost every row matches.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: ek status column pe index bana hai, lekin jab lagbhag har row match kare to planner index chhod hai.
+en: Netflix indexes a status column, and the planner may skip that index when almost every row matches. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -338,8 +338,8 @@ Isliye har column pe index mat banao. Jo query left prefix se search karti hai, 
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC har order ke liye alag query bhej sakta hai. Index ek lookup mein madad karta hai, par queries ki ginti alag sawal hai.
-en: A system like IRCTC could send a separate query for every order. An index helps one lookup, and the count of queries is a different question.
+hi: IRCTC har order ke liye alag query bhej hai. Index ek lookup mein madad karta hai, par queries ki ginti alag sawal hai. Yeh khule mein dikhta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai.
+en: IRCTC sends a separate query for every order. An index helps one lookup, and the count of queries is a different question. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps

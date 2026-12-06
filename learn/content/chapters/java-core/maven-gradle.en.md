@@ -16,14 +16,14 @@ This page has two small Java files. They also run without Maven, because the sit
 
 The first day of a backend job is often this: open the repo, run `mvn test` or `gradle test`, and see whether it is green or red. You do not have to memorize the whole inner space of the tool. You need to know where a dependency is written, what the command does, and that version `1.0.0` and `1.0.0-SNAPSHOT` are not the same.
 
-A system like Razorpay could use a build tool that pulls libraries and builds the classpath. The samples are that lesson. They are not Razorpay's private build file, pom, or Gradle script.
+Razorpay uses a build tool that pulls libraries and builds the classpath. The samples are that lesson. They are not Razorpay's private build file, pom, or Gradle script.
 
 ## 1. Why build tools
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ka build tool libraries ko coordinate se kheench kar classpath bana de.
-en: A system like Swiggy could use a build tool that pulls libraries by coordinate and builds the classpath.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: build tool libraries ko coordinate se kheench kar classpath bana de.
+en: Swiggy uses a build tool that pulls libraries by coordinate and builds the classpath. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -34,7 +34,7 @@ captions: group artifact version | jar | ready to compile
 pill: ok | tool fetches
 step: 1. Write the address | group, artifact, and version choose one library | focus: 0
 step: 2. The tool fetches it | The jar lands on the classpath without a hand-written path | focus: 1
-step: 3. Classpath | This node is Classpath. Its role in the picture is ready to compile. | focus: 2
+step: 3. Classpath | In "Pull a library", Classpath is the last stop, after Cache. The note "ready to compile" is what you check on this stop: Classpath means ready to compile at this moment. | focus: 2
 :::
 
 ### 1.1 Classpath pain
@@ -59,7 +59,7 @@ A test library should not go into the program's final jar. A customer does not n
 
 This site's builder is separate. It runs `javac` on a lesson `.java` file alone, so the chapter's example shows up without a bag. In a real repo you do not run that lone `javac` every day. You run one command that does compile, test, and package in one order. That command is Maven or Gradle.
 
-A system like Razorpay could let a build tool pull libraries and build the classpath, so a laptop path is not part of the source. That is the lesson. It is not Razorpay's private build file.
+Razorpay lets a build tool pull libraries and build the classpath, so a laptop path is not part of the source. That is the lesson. It is not Razorpay's private build file.
 
 ### 1.2 Coordinates
 
@@ -103,8 +103,8 @@ Do not slice a version number as if it were a plain number. Comparing `1.10` and
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix Maven se src/main/java compile kare aur test scope ki library ko final jar se bahar rakhe.
-en: A system like Netflix could compile src/main/java with Maven and keep a test-scoped library out of the final jar.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: maven se src/main/java compile kare aur test scope ki library ko final jar se bahar rakhe.
+en: Netflix compiles src/main/java with Maven and keep a test-scoped library out of the final jar. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -114,8 +114,8 @@ nodes: Compile | Test | Package
 captions: classes | tests | jar
 pill: ok | one lifecycle
 step: 1. Compile | Class files are built from the main source | focus: 0
-step: 2. Package | A jar is built, and the test library does not go inside | focus: 2
-step: 3. Test | This node is Test. Its role in the picture is tests. | focus: 1
+step: 3. Package | A jar is built, and the test library does not go inside | focus: 2
+step: 2. Test | In "Maven commands", Test sits between Compile and Package. The note "tests" is what you check on this stop: Test means tests at this moment. | focus: 1
 :::
 
 ### 2.1 Folders src/main/java
@@ -191,7 +191,7 @@ The `pom` below is in plain tags. `modelVersion` `4.0.0` is the number of Maven'
 
 The first time you run `mvn test`, Maven may download plugins and this jar. That needs a network. There is no property inside the `pom` that fetches its own text from the network. The tool downloads when the command runs. The cache lands in `~/.m2/repository`. The second time, the same jars are found there.
 
-A system like Razorpay could compile `src/main/java` with Maven and keep a test-scoped library out of the final jar. The `pom` above is a lesson file. It is not Razorpay's private pom.
+Razorpay compiles `src/main/java` with Maven and keep a test-scoped library out of the final jar. The `pom` above is a lesson file. It is not Razorpay's private pom.
 
 ### 2.2 Commands compile test package
 
@@ -223,8 +223,8 @@ If `mvn` is not found in the terminal, Maven is not installed or it is not on th
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC Gradle se wahi libraries kheenche, syntax alag ho par folders same hon.
-en: A system like IRCTC could pull the same libraries with Gradle, with different syntax and the same source folders.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: gradle se wahi libraries kheenche, syntax alag ho par folders same hon.
+en: IRCTC pulls the same libraries with Gradle, with different syntax and the same source folders. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -235,7 +235,7 @@ captions: build.gradle | test | artifact
 pill: ok | same folders
 step: 1. Write the coordinate | testImplementation keeps the same three parts | focus: 0
 step: 2. Run the task | compileJava, test, and jar match Maven's names | focus: 1
-step: 3. Jar | This node is Jar. Its role in the picture is artifact. | focus: 2
+step: 3. Jar | In "Same idea, other syntax", Jar is the last stop, after Task. The note "artifact" is what you check on this stop: Jar means artifact at this moment. | focus: 2
 :::
 
 ### 3.1 build file
@@ -246,8 +246,8 @@ subtitle: Like a worked trace of build file
 nodes: build.gradle | pom.xml | plugins | group
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. build.gradle | Gradle also has a build file, often . | focus: 0
-step: 2. pom.xml | Like , it keeps the project's address and its dependencies. | focus: 1
+step: 1. build.gradle | Gradle also has a build file, often build.gradle. | focus: 0
+step: 2. pom.xml | Like pom.xml, it keeps the project's address and its dependencies. | focus: 1
 step: 3. plugins | says Java support is wanted. | focus: 2
 step: 4. group | The artifact's name is not written as a separate tag in this small file. | focus: 3
 :::
@@ -283,7 +283,7 @@ This file does not run on this page either. It is here to be seen. It has no rem
 
 The folder convention is close to Maven's: `src/main/java` and `src/test/java`. That is why `App.java` can stay in the same place in both tools. The change is the build file, not the source tree. That is why you learn the folders once, and then you do not forget where the class sits when the tool changes.
 
-A system like Razorpay could pull the same libraries with Gradle, with different syntax and the same source folders. The script above is a lesson. It is not Razorpay's private Gradle script.
+Razorpay pulls the same libraries with Gradle, with different syntax and the same source folders. The script above is a lesson. It is not Razorpay's private Gradle script.
 
 ### 3.2 Same idea different syntax
 
@@ -293,9 +293,9 @@ subtitle: Like a worked trace of Same idea different syntax
 nodes: compile | test | package | compileJava
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. compile | Maven's lifecycle names are fixed: , , . | focus: 0
+step: 1. compile | Maven's lifecycle names are fixed: compile, test, package. | focus: 0
 step: 2. test | builds a jar the way package does. | focus: 1
-step: 3. package | Inside, Gradle sees that compile should happen before , so it builds that order itself. | focus: 2
+step: 3. package | Inside, Gradle sees that compile should happen before jar, so it builds that order itself. | focus: 2
 step: 4. compileJava | You do not have to chain all three by hand every time. | focus: 3
 :::
 
@@ -546,7 +546,7 @@ Rules:
 
 Bonus: beside it, write a five-idea `build.gradle` with `group`, `version`, and the same JUnit `testImplementation`. Do not forget `useJUnitPlatform()`. If Gradle is not installed, writing the file is enough.
 
-A system like Razorpay could pull JUnit with a build tool the way this `pom` does. Your tree is a lesson project named `notes`. It is not a Razorpay repository.
+Razorpay pulls JUnit with a build tool the way this `pom` does. Your tree is a lesson project named `notes`. It is not a Razorpay repository.
 
 ## Q&A
 
@@ -555,7 +555,7 @@ Why do you need a build tool when javac already exists?
 ---
 `javac` turns one file into a class. The library jar, its jars, a separate classpath for tests, and the final package: if you write all of that in the command every time, one path will be wrong. The other laptop will not even have that path. A build tool reads a coordinate, fetches the jars, and builds the classpath itself.
 
-It runs compile, test, and package in one order. You remember the name of the command, not the path of every jar. The small examples on this site run without a tool because they need no third library. In a real repo the tool is the default. A system like Razorpay could pull libraries this way. The lesson is not a private build file.
+It runs compile, test, and package in one order. You remember the name of the command, not the path of every jar. The small examples on this site run without a tool because they need no third library. In a real repo the tool is the default. Razorpay pulls libraries this way. The lesson is not a private build file.
 :::
 
 :::qa
@@ -595,5 +595,5 @@ How does Gradle do the same work while looking different from Maven?
 ---
 Both fetch a jar from a coordinate, read `src/main/java`, and keep the test library separate. Maven says this in XML and a fixed lifecycle: `compile`, `test`, `package`. Gradle says it in `build.gradle` and tasks: `compileJava`, `test`, `jar`.
 
-For JUnit 5, do not forget to write `useJUnitPlatform()` in Gradle. Without it, tests can stay hidden. On the job you will often see `./gradlew test`, so the Gradle version is the one in the repo. Learn one tool deeply. Read the other file and recognize the coordinate. A system like Razorpay could use either syntax to pull the same library. Neither sample is a private script.
+For JUnit 5, do not forget to write `useJUnitPlatform()` in Gradle. Without it, tests can stay hidden. On the job you will often see `./gradlew test`, so the Gradle version is the one in the repo. Learn one tool deeply. Read the other file and recognize the coordinate. Razorpay uses either syntax to pull the same library. Neither sample is a private script.
 :::

@@ -20,8 +20,8 @@ I will read the list as coaches of a train. Each coach has a number written on i
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy recently viewed items ki chain rakhe, har item sirf agle item ko yaad rakhe.
-en: A system like Swiggy could keep recently viewed items as a chain where each item only knows the next item.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: recently viewed items ki chain rakhe, har item sirf agle item ko yaad rakhe.
+en: Swiggy keeps recently viewed items as a chain where each item only knows the next item. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -31,8 +31,8 @@ nodes: 1 | 2 | 3
 captions: head | next | next is null
 pill: ok | no index
 step: 1. First node | The value is 1, and next starts as null | focus: 0
-step: 2. Chain links | 1 points at 2, 2 points at 3, and 3 points at null | focus: 2
-step: 3. 2 | This node is 2. Its role in the picture is next. | focus: 1
+step: 3. Chain links | 1 points at 2, 2 points at 3, and 3 points at null | focus: 2
+step: 2. 2 | In "Recently viewed chain", 2 sits between 1 and 3. The note "next" is what you check on this stop: 2 means next at this moment. | focus: 1
 :::
 
 A node is a small object. Unlike an array, the number of its slots is not fixed in advance. A new node is built with `new`, and its reference is placed in the `next` of an old node.
@@ -45,9 +45,9 @@ subtitle: Like a worked trace of value and next
 nodes: ReverseList | Node | value | int
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. ReverseList | is an , and that is the number on the coach. | focus: 0
-step: 2. Node | is a , and that is the reference to the next coach. | focus: 1
-step: 3. value | The constructor sets only . | focus: 2
+step: 1. ReverseList | value is an int, and that is the number on the coach. | focus: 0
+step: 2. Node | next is a Node, and that is the reference to the next coach. | focus: 1
+step: 3. value | The constructor sets only value. | focus: 2
 step: 4. int | stays at that moment, because you did not give it a value. | focus: 3
 :::
 
@@ -73,8 +73,8 @@ Having no length has one more effect. You do not count the whole list first and 
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix recently viewed chain ke links palat de, naya head purana aakhri item ho.
-en: A system like Netflix could reverse the links in a recently viewed chain so the old last item becomes the new head.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: recently viewed chain ke links palat de, naya head purana aakhri item ho.
+en: Netflix reverses the links in a recently viewed chain so the old last item becomes the new head. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -85,7 +85,7 @@ captions: save next | turned link | returned
 pill: ok | 3 then 2 then 1
 step: 1. Save the next | When cur is 1, nxt is 2, then the next of 1 becomes null | focus: 0
 step: 2. New head | After the third lap prev is node 3, and the old head is the tail | focus: 1
-step: 3. head 3 | This node is head 3. Its role in the picture is returned. | focus: 2
+step: 3. head 3 | In "Reverse the viewed chain", head 3 is the last stop, after prev. The note "returned" is what you check on this stop: head 3 means returned at this moment. | focus: 2
 :::
 
 Reverse does not mean writing the values backward into a new array. It means turning the `next` of every node toward the previous node. Before you break the old forward link, you have to remember it, or the rest of the train is lost.
@@ -100,8 +100,8 @@ captions: start | check | result | edge
 pill: ok | trace
 step: 1. prev | The method keeps three local variables. | focus: 0
 step: 2. null | That is the part that has already been turned. | focus: 1
-step: 3. cur | At the start the turned part is empty, so it is . | focus: 2
-step: 4. head | starts as , which is the node that has to be turned now. | focus: 3
+step: 3. cur | At the start the turned part is empty, so it is null. | focus: 2
+step: 4. head | cur starts as head, which is the node that has to be turned now. | focus: 3
 :::
 
 The method keeps three local variables. `prev` starts as `null`. That is the part that has already been turned. At the start the turned part is empty, so it is `null`. `cur` starts as `head`, which is the node that has to be turned now. `nxt` is created inside the loop. It is the next node, which must be saved before `cur.next` changes.
@@ -169,8 +169,8 @@ The list `1-2-3` reverses into `3`, then `2`, then `1`. Three lines are three no
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC viewed chain pe slow ek kadam aur fast do kadam chala kar beech ka item dhoondhe.
-en: A system like IRCTC could find the middle of a viewed chain with one slow step and two fast steps.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: viewed chain pe slow ek kadam aur fast do kadam chala kar beech ka item dhoondhe.
+en: IRCTC finds the middle of a viewed chain with one slow step and two fast steps. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -181,7 +181,7 @@ captions: lap 1 | fast at 3 | lap 2 middle
 pill: ok | value 3
 step: 1. First lap | slow moves from 1 to 2 and fast moves from 1 to 3, both leaving the head together | focus: 0
 step: 2. Second lap | slow is on 3 and fast is on 5, fast.next is null, and the print is 3 | focus: 1
-step: 3. slow 3 | This node is slow 3. Its role in the picture is lap 2 middle. | focus: 2
+step: 3. slow 3 | In "Middle of the viewed chain", slow 3 is the last stop, after fast 3. The note "lap 2 middle" is what you check on this stop: slow 3 means lap 2 middle at this moment. | focus: 2
 :::
 
 Finding the middle uses two pointers. Both start from the same node. One is slow, one is fast. The fast one takes two steps. When the fast one cannot move forward, the slow one is in the middle.
@@ -194,10 +194,10 @@ subtitle: Like a worked trace of Middle
 nodes: 1-2-3-4-5 | slow | fast | head
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. 1-2-3-4-5 | and both start on , which is node . | focus: 0
-step: 2. slow | On the first lap takes one step and goes to . | focus: 1
-step: 3. fast | takes two steps and goes to . | focus: 2
-step: 4. head | On the second lap goes to . | focus: 3
+step: 1. 1-2-3-4-5 | slow and fast both start on head, which is node 1. | focus: 0
+step: 2. slow | On the first lap slow takes one step and goes to 2. | focus: 1
+step: 3. fast | fast takes two steps and goes to 3. | focus: 2
+step: 4. head | On the second lap slow goes to 3. | focus: 3
 :::
 
 The list is `1-2-3-4-5`. `slow` and `fast` both start on `head`, which is node `1`. On the first lap `slow` takes one step and goes to `2`. `fast` takes two steps and goes to `3`. On the second lap `slow` goes to `3`. `fast` takes two steps and goes to `5`. Now `fast.next` is `null`. The loop stops. `slow.value` is `3`. That is what gets printed.
@@ -216,7 +216,7 @@ subtitle: Like a worked trace of Fast takes two steps
 nodes: fast = fast.next.next | next | fast | null
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. fast = fast.next.next | The line for two steps is . | focus: 0
+step: 1. fast = fast.next.next | The line for two steps is fast = fast.next.next. | focus: 0
 step: 2. next | The first is the next node. | focus: 1
 step: 3. fast | The second is the node after that. | focus: 2
 step: 4. null | This is safe only when is not and is not either. | focus: 3

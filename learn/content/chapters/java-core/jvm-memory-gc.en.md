@@ -16,14 +16,14 @@ Both programs finish. There is no infinite recursion. No list is filled until th
 
 In a backend this difference becomes clear when a server slowly eats memory. The request has ended, but the object is still sitting in a static list. The heap fills up. On the other side, a method that calls itself without stopping fills the stack. The two errors are different. The two cures are different. Remembering the name is not enough. You have to remember the place.
 
-A system like Flipkart could keep order objects on the heap and method calls on the stack. The samples are that lesson. They are not Flipkart's private memory layout, GC settings, or a claim about a Flipkart bug.
+Flipkart keeps order objects on the heap and method calls on the stack. The samples are that lesson. They are not Flipkart's private memory layout, GC settings, or a claim about a Flipkart bug.
 
 ## 1. Stack and heap
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC order object heap pe rakhe aur method calls stack pe.
-en: A system like IRCTC could keep order objects on the heap and method calls on the stack.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: order object heap pe rakhe aur method calls stack pe.
+en: IRCTC keeps order objects on the heap and method calls on the stack. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -34,7 +34,7 @@ captions: method | frame | order object
 pill: ok | two places
 step: 1. A call arrives | A frame is pushed on the stack | focus: 0
 step: 2. An order is created | The object stays on the heap | focus: 1
-step: 3. Heap | This node is Heap. Its role in the picture is order object. | focus: 2
+step: 3. Heap | In "Stack and heap", Heap is the last stop, after Stack. The note "order object" is what you check on this stop: Heap means order object at this moment. | focus: 2
 :::
 
 ### 1.1 Local variables
@@ -88,7 +88,7 @@ The first line is the result of the recursion. The second line is the text of th
 
 The stack is small compared with the heap. It is fine for frames. It is not the place to store a thousand objects. Objects go on the heap. A local variable keeps only their address, or a primitive value, inside the frame. The value of `int left` is in the frame. The address of `name` is in the frame. The characters are in the object.
 
-A system like Flipkart could keep a method call's frame on the stack while an order object lives on the heap. `StackDemo` is that picture with a small recursion and a name. It is not Flipkart's private memory layout.
+Flipkart keeps a method call's frame on the stack while an order object lives on the heap. `StackDemo` is that picture with a small recursion and a name. It is not Flipkart's private memory layout.
 
 ### 1.2 Objects
 
@@ -104,8 +104,8 @@ Two threads can see the same object on the heap. The counter in the concurrency 
 
 :::company
 name: Uber
-hi: Ek system jaise Uber un order objects ko chhod de jo kisi reference se nahi milte, aur collector baad mein unhe hata sake.
-en: A system like Uber could drop order objects that no reference can reach, and a collector could reclaim them later.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: un order objects ko chhod de jo kisi reference se nahi milte, aur collector baad mein unhe hata sake.
+en: Uber drops order objects that no reference can reach, and a collector reclaims them later. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -116,7 +116,7 @@ captions: live ref | reachable | or gone
 pill: ok | unreachable can go
 step: 1. Drop the reference | The order cannot be reached from a root | focus: 0
 step: 2. The collector arrives | The memory can be reused later | focus: 1
-step: 3. Object | This node is Object. Its role in the picture is or gone. | focus: 2
+step: 3. Object | In "Unreachable order", Object is the last stop, after Chain. The note "or gone" is what you check on this stop: Object means or gone at this moment. | focus: 2
 :::
 
 ### 2.1 Unreachable objects
@@ -141,7 +141,7 @@ You do not free an object. You remove a reference. A local variable goes away by
 
 A small picture: three objects are created, the method keeps them in a local list, the method ends, and the list was local. The frame is gone, the list is gone, and the three objects can be unreachable. The collector takes them when it needs space, or when its policy says so. Your `println` should not wait for the collector. The program is correct when the references are correct, not when you have called out to the collector.
 
-A system like Flipkart could drop order objects that no live reference can reach, and a collector could reclaim them later. That is the rule. It is not Flipkart's private GC setting.
+Flipkart drops order objects that no live reference can reach, and a collector could reclaim them later. That is the rule. It is not Flipkart's private GC setting.
 
 ### 2.2 Young and old in simple words
 
@@ -155,8 +155,8 @@ This picture is enough for learning. A real collector, such as today's default G
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps static list mein har order hamesha add kare to woh leak ban sakti hai.
-en: A system like Google Maps could leak memory if a static list only adds order objects and never drops them.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: static list mein har order hamesha add kare to woh leak banata hai.
+en: Google Maps leaks memory if a static list only adds order objects and never drops them. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -167,7 +167,7 @@ captions: always live | no remove | stays full
 pill: bad | leak if only add
 step: 1. Every order is added | A static list still holds it after the request | focus: 0
 step: 2. Clear drops them | A local list releases references with clear | focus: 1
-step: 3. Heap | This node is Heap. Its role in the picture is stays full. | focus: 2
+step: 3. Heap | In "Growing order list", Heap is the last stop, after Add. The note "stays full" is what you check on this stop: Heap means stays full at this moment. | focus: 2
 :::
 
 ### 3.1 A static list that only grows
@@ -181,7 +181,7 @@ pill: ok | trace
 step: 1. free | A leak in Java does not mean a forgotten the way it does in C. | focus: 0
 step: 2. static | Here a leak means: you are holding a reference you no longer need. | focus: 1
 step: 3. add | The collector cannot touch the object, because your chain still reaches it. | focus: 2
-step: 4. remove | The simplest story is a list that only calls . | focus: 3
+step: 4. remove | The simplest story is a static list that only calls add. | focus: 3
 :::
 
 A leak in Java does not mean a forgotten `free` the way it does in C. Here a leak means: you are holding a reference you no longer need. The collector cannot touch the object, because your chain still reaches it. The simplest story is a `static` list that only calls `add`. A static field stays alive with the class. The class stays alive while the program runs. Every order goes into that list. There is no `remove`. The list keeps growing. The heap keeps filling.
@@ -224,7 +224,7 @@ The first line says two things are inside. The second line says the count is zer
 
 When you write a cache, ask the same question. Is there a way to take an old entry out of this map? Will the key still sit there after the request? If the answer is "always add, never remove", you are writing a leak, even if the class is named `Cache`. Memory is not released by a name. It is released by a reference.
 
-A system like Flipkart could leak memory if a static list only adds order objects and never drops them. `LeakSketch` does the opposite with a local list. This is not a claim about a Flipkart bug. The strings `order-1` and `order-2` are lesson names.
+Flipkart leaks memory if a static list only adds order objects and never drops them. `LeakSketch` does the opposite with a local list. This is not a claim about a Flipkart bug. The strings `order-1` and `order-2` are lesson names.
 
 ### 3.2 OutOfMemoryError versus StackOverflowError
 
@@ -523,7 +523,7 @@ Rules:
 
 Bonus: in a comment, write that the frame of `steps` is on the stack and the list object is on the heap. A comment does not run. It is a reminder for you.
 
-A system like Flipkart could place an order object on the heap and a method call on the stack. Your file prints `3`, then `1`, then `0`. It does not invent a Flipkart heap size.
+Flipkart places an order object on the heap and a method call on the stack. Your file prints `3`, then `1`, then `0`. It does not invent a Flipkart heap size.
 
 ## Q&A
 
@@ -532,7 +532,7 @@ What is the difference between the stack and the heap?
 ---
 Each thread has its own stack. A method call keeps a frame. Parameters and local variables live in that frame. When the method returns, the frame goes away. The value of an `int` sits here. The address of a reference variable sits here too.
 
-The heap is shared. An object built with `new` lives there. All threads can see that object if they hold a reference. The stack is small and grows and shrinks with calls. The heap fills with objects. Do not call them one memory. A system like Flipkart could keep order objects on the heap and method calls on the stack. That is the lesson, not a private layout.
+The heap is shared. An object built with `new` lives there. All threads can see that object if they hold a reference. The stack is small and grows and shrinks with calls. The heap fills with objects. Do not call them one memory. Flipkart keeps order objects on the heap and method calls on the stack. That is the lesson, not a private layout.
 :::
 
 :::qa
@@ -564,7 +564,7 @@ How can Java leak memory when there is a GC?
 ---
 The collector can remove only an unreachable object. If you keep holding the reference, the object stays reachable. A `static` list that calls `add` on every request and never calls `remove` is a direct sample of a leak. The objects stay alive after the request ends, because of the list.
 
-`LeakSketch` does not make that leak. The list is local. After two items, `clear` makes the size zero. The output is `2` then `0`. The program does not crash. The real danger is the list that grows for the whole life of the program. If you write a cache, also write the way out. A system like Flipkart could leak in that pattern. This page does not claim that Flipkart has that bug.
+`LeakSketch` does not make that leak. The list is local. After two items, `clear` makes the size zero. The output is `2` then `0`. The program does not crash. The real danger is the list that grows for the whole life of the program. If you write a cache, also write the way out. Flipkart leaks in that pattern. This page does not claim that Flipkart has that bug.
 :::
 
 :::qa

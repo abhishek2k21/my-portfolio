@@ -18,8 +18,8 @@ Programs H2 memory database pe chalte hain. Balances `100` aur `40`, aur pool si
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy Java se database URL khol kar connection le sakta hai.
-en: A system like Swiggy could open a database URL from Java and take a connection.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: java se database URL khol kar connection leta hai.
+en: Swiggy opens a database URL from Java and takes a connection. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -41,7 +41,7 @@ subtitle: Jaise The URL names the engine ko chhote example se trace karo
 nodes: DriverManager.getConnection | jdbc:h2:mem:inj | inj | try
 captions: shuru | check | result | edge
 pill: ok | trace
-step: 1. DriverManager.getConnection | ka matlab hai: JDBC, engine H2, database memory mein, naam . | focus: 0
+step: 1. DriverManager.getConnection | jdbc:h2:mem:inj ka matlab hai: JDBC, engine H2, database memory mein, naam inj. | focus: 0
 step: 2. jdbc:h2:mem:inj | Memory database last connection band hote hi gayab ho jaati hai. | focus: 1
 step: 3. inj | Isliye har program apni table usi ke andar banata hai. | focus: 2
 step: 4. try | Lesson file nahi chhodta, isliye hai. | focus: 3
@@ -61,8 +61,8 @@ Try-with-resources yahi band karta hai. Jo resource `try (` ke andar declare hot
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix naam ko parameter bheje, SQL text mein jod kar nahi.
-en: A system like Netflix could send a name as a parameter instead of gluing it into the SQL text.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: naam ko parameter bheje, SQL text mein jod kar nahi.
+en: Netflix sends a name as a parameter instead of gluing it into the SQL text. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -86,7 +86,7 @@ captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. Statement | SQL ko text ki tarah bhejta hai. | focus: 0
 step: 2. badName | Program naam ko quotes ke beech jodta hai. | focus: 1
-step: 3. x' OR '1'='1 | Jodne ke baad text yeh ban jaata hai: name equals , phir . | focus: 2
+step: 3. x' OR '1'='1 | Jodne ke baad text yeh ban jaata hai: name equals x, phir OR '1'='1'. | focus: 2
 step: 4. x | Doosra hissa hamesha true hai. | focus: 3
 :::
 
@@ -145,8 +145,8 @@ safe
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC do balance updates ek saath commit kare ya dono rollback kare.
-en: A system like IRCTC could commit two balance updates together, or roll both back.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: do balance updates ek saath commit kare ya dono rollback kare.
+en: IRCTC commits two balance updates together, or roll both back. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -168,7 +168,7 @@ subtitle: Jaise next, getInt, and wasNull ko chhote example se trace karo
 nodes: ResultSet.next() | true | false | getString(1)
 captions: shuru | check | result | edge
 pill: ok | trace
-step: 1. ResultSet.next() | Row ho to , khatam ho to . | focus: 0
+step: 1. ResultSet.next() | Row ho to true, khatam ho to false. | focus: 0
 step: 2. true | Dono ek jaise dikhte hain. | focus: 1
 step: 3. false | turant us ke baad bataata hai ki value NULL thi ya nahi. | focus: 2
 step: 4. getString(1) | Is lesson ne H2 pe do rows check ki, program alag se chapter mein nahi hai. | focus: 3
@@ -223,8 +223,8 @@ public class JdbcTx {
 
 :::company
 name: Uber
-hi: Ek system jaise Uber kai dish rows ek batch mein bhej sakta hai.
-en: A system like Uber could send many dish rows in one batch.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: i dish rows ek batch mein bhej hai.
+en: Uber sends many dish rows in one batch. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -294,8 +294,8 @@ public class BatchDemo {
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps connections pool se reuse kare aur users ek join se laaye.
-en: A system like Google Maps could reuse connections from a pool and load users with one join.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: connections pool se reuse kare aur users ek join se laaye.
+en: Google Maps reuses connections from a pool and load users with one join. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps

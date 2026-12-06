@@ -20,8 +20,8 @@ Backend job mein yahi table roz aata hai. User id se profile, item code se price
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai.
-en: A system like Swiggy's could look up a kitchen from a restaurant id. That is the same idea as a map.
+hi: Swiggy restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai. Yeh khule mein dikhta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai.
+en: Swiggy looks up a kitchen from a restaurant id. That is the same idea as a map. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -31,8 +31,8 @@ nodes: Id | Map | Kitchen
 captions: key | lookup | value
 pill: ok | one pair
 step: 1. Id key hai | Customer restaurant choose karta hai | focus: 0
-step: 2. Kitchen value hai | Ek id ek kitchen rakhti hai | focus: 2
-step: 3. Map | Yeh node Map hai. Picture mein iska kaam lookup hai. | focus: 1
+step: 3. Kitchen value hai | Ek id ek kitchen rakhti hai | focus: 2
+step: 2. Map | "Id to kitchen" mein Map Id aur Kitchen ke beech hai. Neeche likha "lookup" batata hai ki is stop pe kya dekhna hai: Map ka matlab yahan lookup hai. | focus: 1
 :::
 
 ### 1.1 Not a list
@@ -77,8 +77,8 @@ Ek aur aadat: key ko map mein daalne ke baad mat badlo. String badalta nahi, woh
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai.
-en: A system like Netflix's could look up a kitchen from a restaurant id. That is the same idea as a map.
+hi: Netflix restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai. Yeh khule mein dikhta hai: viewer play dabata hai aur woh title stream hona shuru hota hai.
+en: Netflix looks up a kitchen from a restaurant id. That is the same idea as a map. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -89,7 +89,7 @@ captions: key | overwrite | last
 pill: ok | replace
 step: 1. Pehli put note karti hai | Id ke saath purana kitchen | focus: 0
 step: 2. Doosri put badal deti hai | Size nahi badhta, value nayi hai | focus: 1
-step: 3. Kitchen | Yeh node Kitchen hai. Picture mein iska kaam last hai. | focus: 2
+step: 3. Kitchen | "Same id, new note" mein Kitchen aakhri stop hai, Put ke baad. Neeche likha "last" batata hai ki is stop pe kya dekhna hai: Kitchen ka matlab yahan last hai. | focus: 2
 :::
 
 ### 2.1 Same key overwrites
@@ -192,8 +192,8 @@ Pehli baar `java`: default 0, put 1. Phir `sql`: default 0, put 1. Phir `java` d
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai.
-en: A system like IRCTC's could look up a kitchen from a restaurant id. That is the same idea as a map.
+hi: IRCTC restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai. Yeh khule mein dikhta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai.
+en: IRCTC looks up a kitchen from a restaurant id. That is the same idea as a map. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -204,7 +204,7 @@ captions: entrySet | key | value
 pill: ok | walk
 step: 1. Entry pair hai | Id aur kitchen ek saath milte hain | focus: 0
 step: 2. Sorted alag choice hai | TreeMap tab jab key order chahiye | focus: 1
-step: 3. Kitchen | Yeh node Kitchen hai. Picture mein iska kaam value hai. | focus: 2
+step: 3. Kitchen | "Walk every pair" mein Kitchen aakhri stop hai, Id ke baad. Neeche likha "value" batata hai ki is stop pe kya dekhna hai: Kitchen ka matlab yahan value hai. | focus: 2
 :::
 
 ### 3.1 entrySet
