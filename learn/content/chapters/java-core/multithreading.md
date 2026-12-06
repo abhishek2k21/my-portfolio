@@ -20,8 +20,8 @@ Backend mein do requests ek saath counter badal sakti hain. Agle chapter mein po
 
 :::company
 name: Google Maps
-hi: Big Billion Days Google Maps ka public sale naam hai. Thread wali tasveer sirf analogy hai. Ek system jaise Google Maps kai workers se kaam baant sakta hai.
-en: Big Billion Days is a public sale name. The threading picture is an analogy. A system like Google Maps could give work to many workers during that sale.
+hi: Big Billion Days Google Maps ka public sale naam hai. Thread wali tasveer sirf analogy hai. Google Maps kai workers se kaam baant hai. Yeh khule mein dikhta hai: koi jagah search karta hai aur map route dikhata hai.
+en: Big Billion Days is a public sale name. The threading picture is an analogy. Google Maps gives work to many workers during that sale. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: public name | thread | Runnable
 pill: ok | analogy
 step: 1. Sale ka naam | Big Billion Days public naam hai | focus: 0
 step: 2. Worker alag | start naya thread maangta hai, run nahi | focus: 1
-step: 3. Task | Yeh node Task hai. Picture mein iska kaam Runnable hai. | focus: 2
+step: 3. Task | "Many workers" mein Task aakhri stop hai, Worker ke baad. Neeche likha "Runnable" batata hai ki is stop pe kya dekhna hai: Task ka matlab yahan Runnable hai. | focus: 2
 :::
 
 ### 1.1 A thread is not a process
@@ -81,8 +81,8 @@ Ek `Thread` object pe `start` ek baar hota hai. Doosri baar `IllegalThreadStateE
 
 :::company
 name: Zomato
-hi: Big Billion Days Zomato ka public sale naam hai. Join wali tasveer analogy hai. Ek system jaise Zomato main ko tab tak rok sake jab tak worker khatam na ho.
-en: Big Billion Days is a public sale name. The join picture is an analogy. A system like Zomato could wait until a worker finishes before the main flow continues.
+hi: Big Billion Days Zomato ka public sale naam hai. Join wali tasveer analogy hai. Zomato main ko tab tak rok sake jab tak worker khatam na ho. Yeh khule mein dikhta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai.
+en: Big Billion Days is a public sale name. The join picture is an analogy. Zomato waits until a worker finishes before the main flow continues. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -93,7 +93,7 @@ captions: worker | wait | then print
 pill: ok | order held
 step: 1. Worker chalu | start ke baad worker apna word likhta hai | focus: 0
 step: 2. Join rukta hai | main tab print hota hai jab worker khatam ho | focus: 1
-step: 3. Main | Yeh node Main hai. Picture mein iska kaam then print hai. | focus: 2
+step: 3. Main | "Wait for the worker" mein Main aakhri stop hai, Join ke baad. Neeche likha "then print" batata hai ki is stop pe kya dekhna hai: Main ka matlab yahan then print hai. | focus: 2
 :::
 
 ### 2.1 Wait until work finishes
@@ -107,7 +107,7 @@ pill: ok | trace
 step: 1. worker.join() | bolta hai: is line pe tiko jab tak worker terminated na ho. | focus: 0
 step: 2. worker | Worker ka lambda print karta hai, phir method khatam, phir thread terminated. | focus: 1
 step: 3. join | Uske baad print karta hai. | focus: 2
-step: 4. main | Isliye output ki pehli line hai aur doosri . | focus: 3
+step: 4. main | Isliye output ki pehli line worker hai aur doosri main. | focus: 3
 :::
 
 `worker.join()` bolta hai: is line pe tiko jab tak worker terminated na ho. Worker ka lambda `worker` print karta hai, phir method khatam, phir thread terminated. Tab `join` return hota hai. Uske baad `main` `main` print karta hai. Isliye output ki pehli line `worker` hai aur doosri `main`. Yeh order `join` ka wada hai, luck nahi.
@@ -160,8 +160,8 @@ Is chapter ke sample mein `sleep` hai hi nahi. Na `JoinDemo` mein, na `SafeCount
 
 :::company
 name: Swiggy
-hi: Big Billion Days Swiggy ka public sale naam hai. Shared count ki tasveer analogy hai. Ek system jaise Swiggy ek counter ko synchronized se exact rakhe.
-en: Big Billion Days is a public sale name. The shared-count picture is an analogy. A system like Swiggy could keep one counter exact with synchronized.
+hi: Big Billion Days Swiggy ka public sale naam hai. Shared count ki tasveer analogy hai. Swiggy ek counter ko synchronized se exact rakhe. Yeh khule mein dikhta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai.
+en: Big Billion Days is a public sale name. The shared-count picture is an analogy. Swiggy keeps one counter exact with synchronized. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -172,7 +172,7 @@ captions: two threads | synchronized | exact total
 pill: ok | no lost update
 step: 1. Dono jodte hain | Har add ek lock ke andar chalti hai | focus: 0
 step: 2. Join ke baad | Print tab hota hai jab dono loops khatam hon | focus: 1
-step: 3. Count | Yeh node Count hai. Picture mein iska kaam exact total hai. | focus: 2
+step: 3. Count | "One exact count" mein Count aakhri stop hai, Lock ke baad. Neeche likha "exact total" batata hai ki is stop pe kya dekhna hai: Count ka matlab yahan exact total hai. | focus: 2
 :::
 
 ### 3.1 A race in words

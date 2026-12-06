@@ -16,8 +16,8 @@ Scripts SQLite pe chalti hain. Naam lesson ke hain. Yeh kisi company ka private 
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps client id ko primary key aur unique client code ko alternate key rakh sakta hai.
-en: A system like Google Maps could use client id as the primary key and a unique client code as the alternate key.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: client id ko primary key aur unique client code ko alternate key rakhta hai.
+en: Google Maps uses client id as the primary key and a unique client code as the alternate key. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -59,8 +59,8 @@ Standard kehta hai primary key NULL nahi ho sakti, aur duplicate bhi nahi. SQLit
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato qty ko zero se bada CHECK aur missing qty par DEFAULT 1 rakh sakta hai.
-en: A system like Zomato could CHECK that qty is above zero and DEFAULT a missing qty to 1.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: qty ko zero se bada CHECK aur missing qty par DEFAULT 1 rakhta hai.
+en: Zomato checks that qty is above zero and DEFAULT a missing qty to 1. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -120,8 +120,8 @@ id|qty
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy parent booking delete hone par child seat rows CASCADE se hata sakta hai.
-en: A system like Swiggy could CASCADE child seat rows when the parent booking row is deleted.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: parent booking delete hone par child seat rows CASCADE se hata hai.
+en: Swiggy cascades child seat rows when the parent booking row is deleted. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -237,8 +237,8 @@ public class CascadeLeft {
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix driver row delete hone par trip row ko SET NULL se rakh sakta hai.
-en: A system like Netflix could SET NULL on a trip row when the driver row is deleted.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: driver row delete hone par trip row ko SET NULL se rakhta hai.
+en: Netflix sets NULL on a trip row when the driver row is deleted. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -247,10 +247,10 @@ subtitle: Jaise Netflix driver delete pe trip row rakhe
 nodes: delete parent | SET NULL | child stays
 captions: Asha gone | pid NULL | id 10
 pill: warn | delete blocked
-step: 1. SET NULL | Child 10 rehta hai, pid NULL ho jaata hai | focus: 1
+step: 2. SET NULL | Child 10 rehta hai, pid NULL ho jaata hai | focus: 1
 step: 2. Nullable | pid NOT NULL ho to SET NULL fail hota hai | focus: 1
 step: 3. RESTRICT | Child bacha ho to parent delete nahi hota | focus: 2
-step: 4. delete parent | Yeh node delete parent hai. Picture mein iska kaam Asha gone hai. | focus: 0
+step: 1. delete parent | "Keep the child, clear the link" mein delete parent pehla stop hai, SET NULL se pehle. Neeche likha "Asha gone" batata hai ki is stop pe kya dekhna hai: delete parent ka matlab yahan Asha gone hai. | focus: 0
 :::
 
 ### 4.1 SET NULL keeps the row
@@ -348,8 +348,8 @@ Farq tab hai jab constraint deferred ho. `RESTRICT` turant rokta hai, chahe chec
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC order id aur line number ko milakar composite primary key bana sakta hai.
-en: A system like IRCTC could make a composite primary key from order id and line number.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: order id aur line number ko milakar composite primary key bana hai.
+en: IRCTC makes a composite primary key from order id and line number. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -358,7 +358,7 @@ subtitle: Jaise IRCTC order aur line ko ek key banaye
 nodes: student | course | pair
 captions: may repeat | may repeat | unique
 pill: warn | statement fails
-step: 1. Pair | Asha SQL ek baar hai, Asha Java alag hai | focus: 0
+step: 1. student | student: Asha SQL ek baar hai, Asha Java alag hai | focus: 0
 step: 2. Super | Pair plus mark bhi unique hai, par minimal nahi | focus: 1
 step: 3. Fail | Duplicate pair ya CHECK ya foreign key statement rokta hai | focus: 2
 :::

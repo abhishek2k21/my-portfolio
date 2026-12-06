@@ -20,8 +20,8 @@ Abhishek, payment code mein yeh trap seedha nuksaan karta hai. Do `Integer` obje
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ka form age ko Integer object bana sakta hai jab list object maange.
-en: A system like IRCTC's could turn a form age into an Integer object when a list needs an object.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: form age ko Integer object bana hai jab list object maange.
+en: IRCTC turns a form age into an Integer object when a list needs an object. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -31,8 +31,8 @@ nodes: int | Integer | List
 captions: primitive | object | tickets
 pill: ok | boxed
 step: 1. int null nahi ho sakta | Khali age ke liye Integer null rakh sakta hai | focus: 0
-step: 2. List int nahi leti | Form ki age Integer ban kar baithti hai | focus: 2
-step: 3. Integer | Yeh node Integer hai. Picture mein iska kaam object hai. | focus: 1
+step: 3. List int nahi leti | Form ki age Integer ban kar baithti hai | focus: 2
+step: 2. Integer | "Why a wrapper" mein Integer int aur List ke beech hai. Neeche likha "object" batata hai ki is stop pe kya dekhna hai: Integer ka matlab yahan object hai. | focus: 1
 :::
 
 ### 1.1 Object form of a primitive
@@ -73,8 +73,8 @@ Map ki key bhi object hoti hai. `int` ko key banana ho to woh `Integer` ban kar 
 
 :::company
 name: Uber
-hi: Ek system jaise Uber ka typed age ko box karke baad mein wapas int mein khol sakta hai.
-en: A system like Uber's could box a typed age and later unbox it back into an int.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: typed age ko box karke baad mein wapas int mein khol hai.
+en: Uber boxes a typed age and later unbox it back into an int. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -84,8 +84,8 @@ nodes: age | boxed | null
 captions: int 24 | Integer | crash
 pill: warn | unbox
 step: 1. Autobox valueOf lagaye | int again unbox se 24 ban jaata hai | focus: 0
-step: 2. null ko int mein daalo | intValue NullPointerException deta hai | focus: 2
-step: 3. boxed | Yeh node boxed hai. Picture mein iska kaam Integer hai. | focus: 1
+step: 3. null ko int mein daalo | intValue NullPointerException deta hai | focus: 2
+step: 2. boxed | "Box and unbox" mein boxed age aur null ke beech hai. Neeche likha "Integer" batata hai ki is stop pe kya dekhna hai: boxed ka matlab yahan Integer hai. | focus: 1
 :::
 
 ### 2.1 Autobox and unbox
@@ -176,8 +176,8 @@ List mein `null` add ho sakta hai jab type `Integer` ho. Baad mein loop `int x =
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ka form text "24" ko parseInt se int bana sakta hai.
-en: A system like Google Maps's could parse form text such as "24" into an int.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: form text "24" ko parseInt se int bana hai.
+en: Google Maps parses form text such as "24" into an int. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -186,9 +186,9 @@ subtitle: Jaise Google Maps form text "24" ko int mein parse kare
 nodes: "24" | parseInt | equals
 captions: form text | int 24 | safe compare
 pill: ok | parsed
-step: 1. parseInt "24" ko 24 de | valueOf object de aur cache chhue | focus: 1
-step: 2. 200 cache ke bahar hai | == false ho sakta hai, equals true rahe | focus: 2
-step: 3. "24" | Yeh node "24" hai. Picture mein iska kaam form text hai. | focus: 0
+step: 2. parseInt "24" ko 24 de | valueOf object de aur cache chhue | focus: 1
+step: 3. 200 cache ke bahar hai | == false ho sakta hai, equals true rahe | focus: 2
+step: 1. "24" | "Parse the form text" mein "24" pehla stop hai, parseInt se pehle. Neeche likha "form text" batata hai ki is stop pe kya dekhna hai: "24" ka matlab yahan form text hai. | focus: 0
 :::
 
 ### 3.1 parseInt and valueOf

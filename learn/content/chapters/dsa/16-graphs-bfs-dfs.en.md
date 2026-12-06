@@ -22,14 +22,14 @@ There are two complete files. Both build the same graph. The line of `DfsDemo` i
 
 The recursion and the queue from the tree come back here. The new part is the cycle. Without `seen`, DFS would keep spinning around the same square. BFS can put one node into the line twice, because both `1` and `2` know `3`. A graph is different from a tree for this reason. A loop is allowed in the shape.
 
-A system like Ola's could store city roads this way: places are nodes, and a road that runs both ways is an edge in both lists. Following one road to its end is DFS. Looking at nearby junctions before farther ones is BFS. That is a public graph idea, not a private Ola number.
+Ola stores city roads this way: places are nodes, and a road that runs both ways is an edge in both lists. Following one road to its end is DFS. Looking at nearby junctions before farther ones is BFS. That is a public graph idea, not a private Ola number.
 
 ## 1. Adjacency list
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy shehar ki sadkon ko jagah aur unke connections ki list mein rakh sakta hai.
-en: A system like Swiggy's could store city roads as places and the list of roads that join each place.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: shehar ki sadkon ko jagah aur unke connections ki list mein rakhta hai.
+en: Swiggy stores city roads as places and the list of roads that join each place. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -40,7 +40,7 @@ captions: node number | neighbours | undirected
 pill: ok | list
 step: 1. Two lists | One road is written in the list of both places | focus: 0
 step: 2. Sort | The smaller number comes first, so the walk stays the same | focus: 1
-step: 3. Both ways | This node is Both ways. Its role in the picture is undirected. | focus: 2
+step: 3. Both ways | In "City roads as lists", Both ways is the last stop, after Roads. The note "undirected" is what you check on this stop: Both ways means undirected at this moment. | focus: 2
 :::
 
 ### 1.1 Nodes and edges
@@ -52,7 +52,7 @@ nodes: 0 | 3 | 0-1 | 1
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. 0 | A node here is not an object. | focus: 0
-step: 2. 3 | A node is a number, from to . | focus: 1
+step: 2. 3 | A node is a number, from 0 to 3. | focus: 1
 step: 3. 0-1 | An edge is a pair of two numbers. | focus: 2
 step: 4. 1 | An undirected edge is written in both directions. | focus: 3
 :::
@@ -72,7 +72,7 @@ These lists are built from the edge array `{{0, 1}, {0, 2}, {1, 3}, {2, 3}}`. On
 
 A graph has no parent field. The neighbour of `1` is `0`, and it is also `3`. In a tree a child was only below. Here a link means "joined," not above or below. That is why the walk has to remember which node has already arrived. Otherwise it goes from `0` to `1`, from `1` to `0`, and back again, and it keeps spinning.
 
-A system like Ola's could keep each place and the roads that leave it in a list like this. A road that can be driven both ways would be stored from both ends. That is a public way to store a city graph. It is not a private map number.
+Ola keeps each place and the roads that leave it in a list like this. A road that can be driven both ways would be stored from both ends. That is a public way to store a city graph. It is not a private map number.
 
 ### 1.2 Sort the neighbours
 
@@ -90,8 +90,8 @@ Do not mix the index and the value. `g.get(2)` means the list of node `2`. Insid
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix ek sadak pe gehra chal kar us path ko khatam kar sakta hai, phir agli sadak.
-en: A system like Netflix's could follow one city road until that path ends, and only then try the next road. That is DFS, not a private Netflix number.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: ek sadak pe gehra chal kar us path ko khatam karta hai, phir agli sadak.
+en: Netflix follows one city road until that path ends, and only then try the next road. That is DFS, not a private Netflix number. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -102,7 +102,7 @@ captions: place 0 | next road | stop the loop
 pill: ok | dfs
 step: 1. Go deep | Finish the whole lane of the first unseen neighbour | focus: 0
 step: 2. Mark seen | Do not call again around a cycle | focus: 1
-step: 3. Seen | This node is Seen. Its role in the picture is stop the loop. | focus: 2
+step: 3. Seen | In "One road, all the way", Seen is the last stop, after Deep. The note "stop the loop" is what you check on this stop: Seen means stop the loop at this moment. | focus: 2
 :::
 
 ### 2.1 Go deep
@@ -134,7 +134,7 @@ The line is `0 1 3 2`. `2` arrives at the end because, before a direct step from
 
 This recursion is small. There are never more than four frames at once. Stopping, even with a cycle, is because of `seen`, not because of null. A graph does not end with "the child is null." The end is when every neighbour is seen.
 
-A system like Ola's could follow one city road this way: stay on the first new road until that path has nowhere new to go, then try the next road out of the start. That is DFS. It is a public walk, not a private routing number.
+Ola follows one city road this way: stay on the first new road until that path has nowhere new to go, then try the next road out of the start. That is DFS. It is a public walk, not a private routing number.
 
 ### 2.2 Mark seen
 
@@ -185,8 +185,8 @@ There is one line. The start node is `0`, and that is the call to `dfs` in `main
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC pehle paas ke junctions ko dekh sakta hai, phir door ke junctions ko.
-en: A system like IRCTC's could look at nearby junctions before farther junctions. That is BFS, not a private IRCTC number.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: hle paas ke junctions ko dekhta hai, phir door ke junctions ko.
+en: IRCTC looks at nearby junctions before farther junctions. That is BFS, not a private IRCTC number. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -197,7 +197,7 @@ captions: queue | one road away | two roads away
 pill: ok | bfs
 step: 1. Queue | Whoever entered first leaves first | focus: 0
 step: 2. Mark on entry | A junction enters the line only once | focus: 1
-step: 3. Far | This node is Far. Its role in the picture is two roads away. | focus: 2
+step: 3. Far | In "Nearby junctions first", Far is the last stop, after Near. The note "two roads away" is what you check on this stop: Far means two roads away at this moment. | focus: 2
 :::
 
 ### 3.1 A queue
@@ -211,7 +211,7 @@ pill: ok | trace
 step: 1. ArrayDeque | BFS goes from near to far. | focus: 0
 step: 2. add | The queue does what it did in level order. | focus: 1
 step: 3. addLast | Whoever entered the line first leaves first. | focus: 2
-step: 4. removeFirst | At the start the queue holds , and is already true, before the loop. | focus: 3
+step: 4. removeFirst | At the start the queue holds 0, and seen[0] is already true, before the loop. | focus: 3
 :::
 
 BFS goes from near to far. The queue does what it did in level order. Whoever entered the line first leaves first. The queue is an `ArrayDeque`. `add` and `addLast` attach at the back. `removeFirst` takes from the front.
@@ -237,9 +237,9 @@ subtitle: Like a worked trace of Visit near nodes first
 nodes: 1 | 2 | 0 | 3
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. 1 | Both and are one edge away from . | focus: 0
-step: 2. 2 | Both are printed before . | focus: 1
-step: 3. 0 | is two edges away, whether the path is or . | focus: 2
+step: 1. 1 | Both 1 and 2 are one edge away from 0. | focus: 0
+step: 2. 2 | Both are printed before 3. | focus: 1
+step: 3. 0 | 3 is two edges away, whether the path is 0-1-3 or 0-2-3. | focus: 2
 step: 4. 3 | BFS finishes the one-edge nodes first, then the two-edge nodes. | focus: 3
 :::
 
@@ -249,7 +249,7 @@ The mark happens at insertion so that `3` enters the queue only once. `1` insert
 
 The level order of a tree is a cousin of this queue. The difference is `seen`, and the difference is that the neighbour list is not a pair of left and right fields. In place of left and right there is `for (int v : g.get(u))`. The sort has made the "left first" promise from the order of the numbers. The smaller neighbour joins the line first.
 
-A system like Ola's could look at junctions one road away before junctions two roads away. The queue keeps that order, because a new neighbour always joins at the back. That is BFS. It is a public idea, not a private Ola number.
+Ola looks at junctions one road away before junctions two roads away. The queue keeps that order, because a new neighbour always joins at the back. That is BFS. It is a public idea, not a private Ola number.
 
 ```java BfsDemo.java run
 import java.util.ArrayDeque;

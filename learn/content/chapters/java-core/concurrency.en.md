@@ -16,14 +16,14 @@ The programs are small, and both of them finish. The output is written below. I 
 
 The same three things show up again and again in a backend job. A web server keeps a pool. An order count is a shared number. If the order of locks on two database rows is wrong, a request sticks and a health check can be late too. This chapter is not only a list of definitions. The mistake here becomes a quiet hang in production.
 
-A system like Amazon could keep a pool of packers and an atomic counter for packed work. The samples are that lesson. They are not a private Amazon pool size, order count, or lock protocol.
+Amazon keeps a pool of packers and an atomic counter for packed work. The samples are that lesson. They are not a private Amazon pool size, order count, or lock protocol.
 
 ## 1. A pool of threads
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps packers ka pool rakhe, har order pe naya insaan hire kiye bina.
-en: A system like Google Maps could keep a pool of packers and reuse them instead of hiring a new one for every order.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: packers ka pool rakhe, har order pe naya insaan hire kiye bina.
+en: Google Maps keeps a pool of packers and reuse them instead of hiring a new one for every order. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -34,7 +34,7 @@ captions: task | queue | reused worker
 pill: ok | reused
 step: 1. An order arrives | The task is submitted to the pool | focus: 0
 step: 2. A packer does it | The worker returns to the line when the task ends | focus: 1
-step: 3. Packer | This node is Packer. Its role in the picture is reused worker. | focus: 2
+step: 3. Packer | In "Packer pool", Packer is the last stop, after Pool. The note "reused worker" is what you check on this stop: Packer means reused worker at this moment. | focus: 2
 :::
 
 ### 1.1 ExecutorService
@@ -61,7 +61,7 @@ Picture a tea shop. Hiring a new cook for every customer is expensive, and the c
 
 The task below is a lambda that returns `21`. Lambdas were a topic in an earlier chapter. Here you only need to see this: that small function does not run on your `main` thread. It runs on the pool's worker. `main` only hands over the task and asks for the result.
 
-A system like Amazon could keep a pool of packers this way, reusing workers instead of hiring a new one for every order. The sample uses one worker so the lesson stays easy to read. That one is not a private Amazon pool size.
+Amazon keeps a pool of packers this way, reusing workers instead of hiring a new one for every order. The sample uses one worker so the lesson stays easy to read. That one is not a private Amazon pool size.
 
 ### 1.2 Future and shutdown
 
@@ -103,8 +103,8 @@ One more point. `get` blocks. If the task never returns, `main` stays on that sa
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato packed orders ka shared counter AtomicInteger se badhaye.
-en: A system like Zomato could raise a shared packed-order counter with AtomicInteger so two packers do not lose an update.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: packed orders ka shared counter AtomicInteger se badhaye.
+en: Zomato raises a shared packed-order counter with AtomicInteger so two packers do not lose an update. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -115,7 +115,7 @@ captions: two workers | increment | exact sum
 pill: ok | no lost add
 step: 1. Both increase it | incrementAndGet writes in one step | focus: 0
 step: 2. After join | The print happens when both loops have finished | focus: 1
-step: 3. Total | This node is Total. Its role in the picture is exact sum. | focus: 2
+step: 3. Total | In "Atomic counter", Total is the last stop, after Atomic. The note "exact sum" is what you check on this stop: Total means exact sum at this moment. | focus: 2
 :::
 
 ### 2.1 incrementAndGet
@@ -176,7 +176,7 @@ Every run should print `1000`. `incrementAndGet` stops the race, and `join` hold
 
 `new AtomicInteger()` starts at zero. `get` reads the current value. A loop of `500` is small, so the program ends quickly. If an interview asks whether atomic is slow, the direct answer is this: for one counter it is the right tool. A whole list or a whole map does not become safe because of one atomic integer. Different structures come in there. One number is enough for now.
 
-A system like Amazon could raise a shared packed-order counter with `AtomicInteger` so two packers do not lose an update. The sample's `1000` is 500 plus 500 in the lesson. It is not a private Amazon order count.
+Amazon raises a shared packed-order counter with `AtomicInteger` so two packers do not lose an update. The sample's `1000` is 500 plus 500 in the lesson. It is not a private Amazon order count.
 
 ### 2.2 volatile
 
@@ -186,8 +186,8 @@ A system like Amazon could raise a shared packed-order counter with `AtomicInteg
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy do locks ko ek hi order mein le, taaki packers ek doosre ka wait na karte rahein.
-en: A system like Swiggy could take two locks in one shared order so packers do not wait on each other forever.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: do locks ko ek hi order mein le, taaki packers ek doosre ka wait na karte rahein.
+en: Swiggy takes two locks in one shared order so packers do not wait on each other forever. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -198,7 +198,7 @@ captions: first lock | second lock | no circle
 pill: warn | opposite order waits
 step: 1. Write the order | Both ask for the blue lock first | focus: 0
 step: 2. Then red | Take the second lock only after the first is held | focus: 1
-step: 3. Done | This node is Done. Its role in the picture is no circle. | focus: 2
+step: 3. Done | In "One lock order", Done is the last stop, after Red. The note "no circle" is what you check on this stop: Done means no circle at this moment. | focus: 2
 :::
 
 ### 3.1 Two locks in opposite order
@@ -230,7 +230,7 @@ second friend: lock(red)  then lock(blue)
 
 Each line looks correct on its own. Each friend thinks: pick up the pen that is near you first. Together these two lines are a circle. The one with blue waits for red, and the one with red waits for blue. Nobody moves forward. The fear in a deadlock is a fear about order, not about the pen.
 
-A system like Amazon could hit the same circle if two packers take two locks in opposite order. The pens are a teaching story. They are not Amazon's private lock protocol.
+Amazon hits the same circle if two packers take two locks in opposite order. The pens are a teaching story. They are not Amazon's private lock protocol.
 
 ### 3.2 One shared order
 
@@ -502,7 +502,7 @@ Rules:
 
 Bonus: at the top of the file, write the lock order in a comment, blue then red. A comment does not run, so there is no wait. You are only keeping the rule in front of your eyes.
 
-A system like Amazon could count packed work with an atomic counter and could keep one lock order for two resources. Your file prints `3` from one thread. It does not invent an Amazon warehouse number.
+Amazon counts packed work with an atomic counter and could keep one lock order for two resources. Your file prints `3` from one thread. It does not invent an Amazon warehouse number.
 
 ## Q&A
 
@@ -511,7 +511,7 @@ What is the difference between ExecutorService and a manual new Thread?
 ---
 `new Thread` asks for a new thread for every task. Creation has a cost, and too many threads tire the machine. `ExecutorService` keeps some workers already and keeps a queue of tasks. A worker finishes a task and comes back to the line.
 
-The pool in this chapter has one worker, so the order stays simple. A real server has more workers, but your code still only calls `submit`. The thread policy stays in one place. `new Thread` is not hidden inside every method. A system like Amazon could reuse a pool of packers the same way. The sample's one worker is not a private pool size.
+The pool in this chapter has one worker, so the order stays simple. A real server has more workers, but your code still only calls `submit`. The thread policy stays in one place. `new Thread` is not hidden inside every method. Amazon reuses a pool of packers the same way. The sample's one worker is not a private pool size.
 :::
 
 :::qa
@@ -543,7 +543,7 @@ What is a deadlock, told through the two-pen story?
 ---
 There are two friends and two pens, blue and red. Both need both pens. The first picks up blue and waits for red. The second picks up red and waits for blue. Both hands stop. Neither pen goes back. That circle of waits is a deadlock.
 
-In threads, blue and red are two locks. The opposite order builds the circle. That program does not run on this page, because it does not finish. Remember the story, and remember that the running files here print and then stop. A system like Amazon could avoid that circle by sharing one lock order. The pens are a teaching story, not a private protocol.
+In threads, blue and red are two locks. The opposite order builds the circle. That program does not run on this page, because it does not finish. Remember the story, and remember that the running files here print and then stop. Amazon avoids that circle by sharing one lock order. The pens are a teaching story, not a private protocol.
 :::
 
 :::qa

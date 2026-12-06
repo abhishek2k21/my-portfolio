@@ -16,14 +16,14 @@ There are three programs. Bubble turns `4, 1, 3, 2` into `1, 2, 3, 4`, and print
 
 On a short list all three sorts will feel equally fast. The gap shows on a large `n`. Bubble is nested loops. Merge cuts the list in half again and again. The library is that fast path when you do not need to learn, you need the work finished.
 
-A system like Myntra could sort a row of product prices. Neighbor swaps are bubble sort. Splitting the price list and joining sorted halves is merge sort. A library call is what everyday code would use. The numbers in the programs are the chapter samples, not a live catalogue.
+Myntra sorts a row of product prices. Neighbor swaps are bubble sort. Splitting the price list and joining sorted halves is merge sort. A library call is what everyday code would use. The numbers in the programs are the chapter samples, not a live catalogue.
 
 ## 1. Bubble sort
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC padosi prices ko swap karke badi price ko row ke end tak pahuncha sakta hai.
-en: A system like IRCTC could swap neighbouring prices until the larger price sits at the end of the row.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: padosi prices ko swap karke badi price ko row ke end tak pahuncha hai.
+en: IRCTC swaps neighbouring prices until the larger price sits at the end of the row. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -35,7 +35,7 @@ pill: warn | n squared
 step: 1. Two neighbours | Swap when the left price is larger | focus: 0
 step: 2. One pass | The largest price arrives at the end | focus: 1
 step: 3. Leave the tail | The next pass does not touch the sorted end | focus: 2
-step: 4. 2 | This node is 2. Its role in the picture is price. | focus: 3
+step: 4. 2 | In "Neighbour prices", 2 is the last stop, after 3. The note "price" is what you check on this stop: 2 means price at this moment. | focus: 3
 :::
 
 The rule of bubble is small. Look at two neighbors. If the left one is larger, swap them. This `if` does not worry about the rest of the list. The loops run this rule again and again.
@@ -49,7 +49,7 @@ nodes: 4, 1, 3, 2 | j | j = 0 | 4 > 1
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. 4, 1, 3, 2 | In the first pass, walks the pairs whose slots have not yet fallen into the tail. | focus: 0
-step: 2. j | The largest number, , has reached the last slot. | focus: 1
+step: 2. j | The largest number, 4, has reached the last slot. | focus: 1
 step: 3. j = 0 | It moved forward one neighbor at a time. | focus: 2
 step: 4. 4 > 1 | It did not take one long jump. | focus: 3
 :::
@@ -68,7 +68,7 @@ Why only neighbors? Because the rule is local. This inner `if` does not need to 
 
 If the left one is smaller or equal, there is no swap. After the first pass, `1` and `3` meet and stay where they are. We do not touch equal numbers. They are the same. Their order does not change the answer, on integers.
 
-The nodes `4 | 1 | 3 | 2` are that price row before the passes. A system like Myntra could bubble a row of product prices the same way: compare neighbors, and walk the larger price to the end. The prices here are the sample, not a shop listing.
+The nodes `4 | 1 | 3 | 2` are that price row before the passes. Myntra bubbles a row of product prices the same way: compare neighbors, and walk the larger price to the end. The prices here are the sample, not a shop listing.
 
 ### 1.2 The sorted tail
 
@@ -115,8 +115,8 @@ The start was `4, 1, 3, 2`. The end is `1, 2, 3, 4`. The program prints `a[0]`, 
 
 :::company
 name: Uber
-hi: Ek system jaise Uber price list ko aadha kare, dono hisse sort kare, phir unhe ek sorted row mein jod de.
-en: A system like Uber could split a price list in half, sort both parts, and join them into one sorted row.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: price list ko aadha kare, dono hisse sort kare, phir unhe ek sorted row mein jod de.
+en: Uber splits a price list in half, sort both parts, and join them into one sorted row. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -140,7 +140,7 @@ subtitle: Like a worked trace of Split
 nodes: sort | l | r | l >= r
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. sort | The method takes a range, from to . | focus: 0
+step: 1. sort | The sort method takes a range, from l to r. | focus: 0
 step: 2. l | One index, or an empty range, is not worth breaking. | focus: 1
 step: 3. r | The stop from the recursion chapter is right here. | focus: 2
 step: 4. l >= r | Without this line you would keep halving and the stack would fall. | focus: 3
@@ -156,7 +156,7 @@ In this sample the array is `5, 1, 4, 2`. The indexes are `0` through `3`. The m
 
 The depth here is not `n`. Each call cuts the range about in half. The pile of frames is near `log n`. `fact` reduced by only one on each call, so the depth was `n`. The recursion stack of merge is smaller than that. This is still recursion. The size of the shrink is different.
 
-A system like Myntra could split a price list this way. The nodes `1,5 | 2,4 | 1,2,4,5` are the two sorted halves and the joined row for this sample. They are not a catalogue dump.
+Myntra splits a price list this way. The nodes `1,5 | 2,4 | 1,2,4,5` are the two sorted halves and the joined row for this sample. They are not a catalogue dump.
 
 ### 2.2 Merge two halves
 
@@ -222,8 +222,8 @@ After `5, 1, 4, 2` is sorted, it is `1, 2, 4, 5`. The first line is the first sl
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps roz ki price row ke liye library sort call kare, aur bubble ko seekhne ke sample tak rakhe.
-en: A system like Google Maps could call a library sort for an everyday price row and keep bubble sort for a learning sample.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: roz ki price row ke liye library sort call kare, aur bubble ko seekhne ke sample tak rakhe.
+en: Google Maps calls a library sort for an everyday price row and keep bubble sort for a learning sample. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -234,8 +234,8 @@ captions: raw | raw | raw
 pill: ok | one call
 step: 1. Import | It does not compile without java.util.Arrays | focus: 0
 step: 2. One call | Arrays.sort changes that same array | focus: 1
-step: 3. Order | First 2, middle 7, last 9 | focus: 0
-step: 4. 7 | This node is 7. Its role in the picture is raw. | focus: 2
+step: 1. Order | First 2, middle 7, last 9 | focus: 0
+step: 3. 7 | In "Library sort", 7 is the last stop, after 2. The note "raw" is what you check on this stop: 7 means raw at this moment. | focus: 2
 :::
 
 Your own sort is for understanding. Everyday code calls the library. Java has `Arrays.sort`.
@@ -248,7 +248,7 @@ subtitle: Like a worked trace of Arrays.sort
 nodes: Arrays | java.util | System | String
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. Arrays | and come from , so you do not write their import. | focus: 0
+step: 1. Arrays | System and String come from java.lang, so you do not write their import. | focus: 0
 step: 2. java.util | That line is the first line of the file. | focus: 1
 step: 3. System | Remove it and the class will not compile. | focus: 2
 step: 4. String | There is no blank line in this file. | focus: 3
@@ -260,7 +260,7 @@ step: 4. String | There is no blank line in this file. | focus: 3
 
 Which algorithm is inside is a detail of the JDK version. On an `int` array this is a fast library sort. On an object array Java uses a different path. Remembering the name is not the target of this chapter. The target is this: one call, the whole array, increasing order. You do not write nested loops. You do not build `tmp`. The library handles that.
 
-The nodes `9 | 2 | 7` are the raw row before that call. A system like Myntra could hand an everyday price row to a library sort and get `2, 7, 9` back in the same array. That is the call, not a claim about Myntra's Java stack.
+The nodes `9 | 2 | 7` are the raw row before that call. Myntra hands an everyday price row to a library sort and get `2, 7, 9` back in the same array. That is the call, not a claim about Myntra's Java stack.
 
 ```java BuiltInSort.java run
 import java.util.Arrays;
@@ -300,8 +300,8 @@ Close the trace of four numbers only when the hidden middle slots are also corre
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato delivery time ki list ko ek pivot ke around chhote aur bade hisson mein baant sakta hai.
-en: A system like Zomato could split a list of delivery times around one pivot into a smaller side and a larger side.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: delivery time ki list ko ek pivot ke around chhote aur bade hisson mein baant hai.
+en: Zomato splits a list of delivery times around one pivot into a smaller side and a larger side. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -326,7 +326,7 @@ nodes: 5, 1, 4, 2, 8 | 8 | i | j
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. 5, 1, 4, 2, 8 | The pivot in this file is the last element of the range. | focus: 0
-step: 2. 8 | The pivot of the first call is . | focus: 1
+step: 2. 8 | The pivot of the first call is 8. | focus: 1
 step: 3. i | also walks from the left, up to the slot before the pivot. | focus: 2
 step: 4. j | When is smaller than or equal to the pivot, swap it with the slot at and move forward. | focus: 3
 :::
@@ -347,7 +347,7 @@ captions: start | check | result | edge
 pill: ok | trace
 step: 1. n | The average case is when the pivot cuts the list near the middle. | focus: 0
 step: 2. log n | Each level does about comparisons, because every element meets a pivot once. | focus: 1
-step: 3. O(n log n) | The levels are near , because the part keeps getting cut in half. | focus: 2
+step: 3. O(n log n) | The levels are near log n, because the part keeps getting cut in half. | focus: 2
 step: 4. 1, 2, 3, 4 | That is the number the sorting card is asking for from quick sort. | focus: 3
 :::
 

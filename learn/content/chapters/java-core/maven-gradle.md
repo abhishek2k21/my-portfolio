@@ -20,8 +20,8 @@ Backend job ka pehla din aksar yahi hota hai: repo kholo, `mvn test` ya `gradle 
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ka build tool libraries ko coordinate se kheench kar classpath bana de.
-en: A system like Swiggy could use a build tool that pulls libraries by coordinate and builds the classpath.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: build tool libraries ko coordinate se kheench kar classpath bana de.
+en: Swiggy uses a build tool that pulls libraries by coordinate and builds the classpath. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: group artifact version | jar | ready to compile
 pill: ok | tool fetches
 step: 1. Pata likho | group, artifact, aur version ek library chunte hain | focus: 0
 step: 2. Tool lata hai | Jar classpath pe aata hai, haath se path nahi | focus: 1
-step: 3. Classpath | Yeh node Classpath hai. Picture mein iska kaam ready to compile hai. | focus: 2
+step: 3. Classpath | "Pull a library" mein Classpath aakhri stop hai, Cache ke baad. Neeche likha "ready to compile" batata hai ki is stop pe kya dekhna hai: Classpath ka matlab yahan ready to compile hai. | focus: 2
 :::
 
 ### 1.1 Classpath pain
@@ -99,8 +99,8 @@ Version number ko string samajh ke mat kaato. `1.10` aur `1.9` ko number ki tara
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix Maven se src/main/java compile kare aur test scope ki library ko final jar se bahar rakhe.
-en: A system like Netflix could compile src/main/java with Maven and keep a test-scoped library out of the final jar.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: maven se src/main/java compile kare aur test scope ki library ko final jar se bahar rakhe.
+en: Netflix compiles src/main/java with Maven and keep a test-scoped library out of the final jar. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -110,8 +110,8 @@ nodes: Compile | Test | Package
 captions: classes | tests | jar
 pill: ok | one lifecycle
 step: 1. Compile | Main source se class files bante hain | focus: 0
-step: 2. Package | Jar banta hai, test library usme nahi jaati | focus: 2
-step: 3. Test | Yeh node Test hai. Picture mein iska kaam tests hai. | focus: 1
+step: 3. Package | Jar banta hai, test library usme nahi jaati | focus: 2
+step: 2. Test | "Maven commands" mein Test Compile aur Package ke beech hai. Neeche likha "tests" batata hai ki is stop pe kya dekhna hai: Test ka matlab yahan tests hai. | focus: 1
 :::
 
 ### 2.1 Folders src/main/java
@@ -217,8 +217,8 @@ Agar `mvn` terminal mein nahi milta, to Maven install nahi hai ya PATH mein nahi
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC Gradle se wahi libraries kheenche, syntax alag ho par folders same hon.
-en: A system like IRCTC could pull the same libraries with Gradle, with different syntax and the same source folders.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: gradle se wahi libraries kheenche, syntax alag ho par folders same hon.
+en: IRCTC pulls the same libraries with Gradle, with different syntax and the same source folders. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -229,7 +229,7 @@ captions: build.gradle | test | artifact
 pill: ok | same folders
 step: 1. Coordinate likho | testImplementation wahi teen hisse rakhta hai | focus: 0
 step: 2. Task chalao | compileJava, test, aur jar Maven ke naam se milte hain | focus: 1
-step: 3. Jar | Yeh node Jar hai. Picture mein iska kaam artifact hai. | focus: 2
+step: 3. Jar | "Same idea, other syntax" mein Jar aakhri stop hai, Task ke baad. Neeche likha "artifact" batata hai ki is stop pe kya dekhna hai: Jar ka matlab yahan artifact hai. | focus: 2
 :::
 
 ### 3.1 build file
@@ -240,7 +240,7 @@ subtitle: Jaise build file ko chhote example se trace karo
 nodes: build.gradle | pom.xml | plugins | group
 captions: shuru | check | result | edge
 pill: ok | trace
-step: 1. build.gradle | Gradle mein bhi ek build file hoti hai, aksar . | focus: 0
+step: 1. build.gradle | Gradle mein bhi ek build file hoti hai, aksar build.gradle. | focus: 0
 step: 2. pom.xml | Woh ki tarah project ka pata aur dependencies rakhti hai. | focus: 1
 step: 3. plugins | Yeh ek chhota script hai. | focus: 2
 step: 4. group | batata hai ki Java ka support chahiye. | focus: 3
@@ -285,7 +285,7 @@ subtitle: Jaise Same idea different syntax ko chhote example se trace karo
 nodes: compile | test | package | compileJava
 captions: shuru | check | result | edge
 pill: ok | trace
-step: 1. compile | Maven lifecycle ke naam fixed hain: , , . | focus: 0
+step: 1. compile | Maven lifecycle ke naam fixed hain: compile, test, package. | focus: 0
 step: 2. test | Gradle tasks ke naam rakhta hai. | focus: 1
 step: 3. package | main code compile karta hai. | focus: 2
 step: 4. compileJava | package jaisa jar banata hai. | focus: 3

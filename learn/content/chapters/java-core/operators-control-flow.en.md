@@ -20,8 +20,8 @@ Backend code meets these lines every day. A discount calculation, an age check, 
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ka bill price aur quantity se total nikal sakta hai, phir discount kaat sakta hai.
-en: A system like Google Maps's could multiply price and quantity into a total, then cut a discount.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: bill price aur quantity se total nikal hai, phir discount kaat hai.
+en: Google Maps multiplies price and quantity into a total, then cut a discount. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: 120 x 3 | divide by 10 | minus discount
 pill: ok | 324 payable
 step: 1. Build the total | Three items multiply to 360 | focus: 0
 step: 2. Drop the fraction | Integer division leaves the payable amount | focus: 1
-step: 3. Payable | This node is Payable. Its role in the picture is minus discount. | focus: 2
+step: 3. Payable | In "Bill then discount", Payable is the last stop, after Total. The note "minus discount" is what you check on this stop: Payable means minus discount at this moment. | focus: 2
 :::
 
 The operators that work on numbers start here. On an `int`, their result stays an `int` as well, until you yourself build a `double`.
@@ -46,7 +46,7 @@ nodes: + | - | * | String
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. + | Both sides should be numbers. | focus: 0
-step: 2. - | When one side is a , joins text instead of adding numbers. | focus: 1
+step: 2. - | When one side is a String, + joins text instead of adding numbers. | focus: 1
 step: 3. * | That string form of belongs to the next chapter. | focus: 2
 step: 4. String | For now keep an on both sides, so the operator does maths. | focus: 3
 :::
@@ -108,7 +108,7 @@ public class Bill {
 
 The trace is short. `price * qty` gives `360`. `total / 10` gives `36`. `total - discount` gives `324`. Three `println` calls give three lines. `price` and `qty` are still `120` and `3` at the end.
 
-A system like Swiggy's could build an order total from price and quantity, then take ten percent off with integer division. The picture is the same three boxes: the product, the discount, and the payable amount. The company box is only that picture. It is a way to see the operators.
+Swiggy builds an order total from price and quantity, then take ten percent off with integer division. The picture is the same three boxes: the product, the discount, and the payable amount. The company box is only that picture. It is a way to see the operators.
 
 > Remember this: divide an `int` by an `int` and the fraction stays out of the result. `5 / 2` gives `2`.
 
@@ -116,8 +116,8 @@ A system like Swiggy's could build an order total from price and quantity, then 
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato ka order age aur din ke hisaab se alag raasta chun sakta hai.
-en: A system like Zomato's could choose a different path from the customer's age and the day of the order.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: order age aur din ke hisaab se alag raasta chun hai.
+en: Zomato chooses a different path from the customer's age and the day of the order. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -128,7 +128,7 @@ captions: if else | switch | printed line
 pill: ok | path chosen
 step: 1. If and else | Age 17 takes the not-allowed path | focus: 0
 step: 2. Switch | Day 3 lands on the name Wednesday | focus: 1
-step: 3. Message | This node is Message. Its role in the picture is printed line. | focus: 2
+step: 3. Message | In "Choose a path", Message is the last stop, after Day cases. The note "printed line" is what you check on this stop: Message means printed line at this moment. | focus: 2
 :::
 
 Arithmetic builds a new number. A decision sends the program to a different line. The condition has to be a `boolean`: `true` or `false`.
@@ -144,7 +144,7 @@ pill: ok | trace
 step: 1. if | When the condition is true, its block runs. | focus: 0
 step: 2. else | When the condition is false, the block runs, if an is written. | focus: 1
 step: 3. age | The two blocks do not run together. | focus: 2
-step: 4. 17 | In the gate program, is . | focus: 3
+step: 4. 17 | In the gate program, age is 17. | focus: 3
 :::
 
 `if` checks a condition. When the condition is true, its block runs. When the condition is false, the `else` block runs, if an `else` is written. The two blocks do not run together. In the gate program, `age` is `17`. `17 >= 18` is false, so `else` runs and `not allowed` is printed.
@@ -214,14 +214,14 @@ Wednesday
 
 Set `age` to `18` and run again. The first line becomes `allowed`. Set `day` to `9` and look. The second line becomes `other`. The two changes are separate. One decision leaves the other alone.
 
-A system like Swiggy's could check an age before letting an order through, then pick a day name from a small set of exact cases. The `if` handles the range. The switch handles the exact day. Both paths print a message, and only one branch of each decision runs.
+Swiggy checks an age before letting an order through, then pick a day name from a small set of exact cases. The `if` handles the range. The switch handles the exact day. Both paths print a message, and only one branch of each decision runs.
 
 ## 3. Loops
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ka orders ki line pe loop chala kar sum ya bache hue orders ka count nikal sakta hai.
-en: A system like Swiggy's could loop over orders to add a sum or count how many are still left.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: orders ki line pe loop chala kar sum ya bache hue orders ka count nikal hai.
+en: Swiggy loops over orders to add a sum or count how many are still left. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -232,7 +232,7 @@ captions: add | keep going | stop
 pill: ok | sum ready
 step: 1. For a known range | Orders 1 through 5 add into the sum | focus: 0
 step: 2. While some remain | The count grows until no orders are left | focus: 1
-step: 3. Total | This node is Total. Its role in the picture is stop. | focus: 2
+step: 3. Total | In "Repeat across orders", Total is the last stop, after Later orders. The note "stop" is what you check on this stop: Total means stop at this moment. | focus: 2
 :::
 
 A loop repeats the same work while a condition is true. Skip the fifteen copied lines. Write one loop, and let the condition be the boss.
@@ -245,10 +245,10 @@ subtitle: Like a worked trace of for
 nodes: for | i | 1 | i <= 5
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. for | is clear when you know the start, the stop, and the step of each pass. | focus: 0
+step: 1. for | for is clear when you know the start, the stop, and the step of each pass. | focus: 0
 step: 2. i | There are three parts, separated by semicolons. | focus: 1
-step: 3. 1 | The first part runs once: starts at . | focus: 2
-step: 4. i <= 5 | The second part is checked before every pass: . | focus: 3
+step: 3. 1 | The first part runs once: i starts at 1. | focus: 2
+step: 4. i <= 5 | The second part is checked before every pass: i <= 5. | focus: 3
 :::
 
 `for` is clear when you know the start, the stop, and the step of each pass. There are three parts, separated by semicolons.
@@ -277,8 +277,8 @@ captions: start | check | result | edge
 pill: ok | trace
 step: 1. while | While the condition is true, the body runs. | focus: 0
 step: 2. n | You write the step yourself, inside the body. | focus: 1
-step: 3. n > 0 | While , grows by one and shrinks by one. | focus: 2
-step: 4. count | Trace: , count is , and is now . | focus: 3
+step: 3. n > 0 | While n > 0, count grows by one and n shrinks by one. | focus: 2
+step: 4. count | Trace: n = 3, count is 1, and n is now 2. | focus: 3
 :::
 
 `while` keeps only a condition. While the condition is true, the body runs. You write the step yourself, inside the body. Here `n` starts at three. While `n > 0`, `count` grows by one and `n` shrinks by one.
@@ -320,7 +320,7 @@ public class LoopSum {
 
 The first line belongs to `for`. The second line belongs to `while`. `sum` and `count` are separate boxes. After the loop ends, those boxes are still alive, because both were declared in `main`, and neither was declared in the loop header.
 
-A system like Swiggy's could walk a line of orders with `for` when the count is known, and count remaining orders with `while` until none are left. The loop stops because the condition becomes false. A missing update is how a delivery counter would spin forever.
+Swiggy walks a line of orders with `for` when the count is known, and count remaining orders with `while` until none are left. The loop stops because the condition becomes false. A missing update is how a delivery counter would spin forever.
 
 ## Summary
 

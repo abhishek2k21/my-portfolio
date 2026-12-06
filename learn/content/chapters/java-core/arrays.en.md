@@ -20,8 +20,8 @@ In backend work, an array shows up when the count is known ahead of time: seven 
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ka cart fixed slots mein items rakh sakta hai, aur pehla slot index 0 hota hai.
-en: A system like Swiggy's could keep cart items in fixed slots, with the first slot at index 0.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: cart fixed slots mein items rakhta hai, aur pehla slot index 0 hota hai.
+en: Swiggy keeps cart items in fixed slots, with the first slot at index 0. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: first item | next item | length - 1
 pill: ok | size fixed
 step: 1. Size is fixed | The number of slots is chosen when the cart is created | focus: 0
 step: 2. Index 0 | The first item sits at offset zero | focus: 1
-step: 3. Last slot | This node is Last slot. Its role in the picture is length - 1. | focus: 2
+step: 3. Last slot | In "Cart slots", Last slot is the last stop, after Slot 1. The note "length - 1" is what you check on this stop: Last slot means length - 1 at this moment. | focus: 2
 :::
 
 An array is an object. The variable holds a reference to that object. Inside, the slots sit in a line, and their count is decided when the array is created.
@@ -45,7 +45,7 @@ subtitle: Like a worked trace of Fixed size
 nodes: 7 | new int[7] | int | 0
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. 7 | When you write , Java builds an array of seven slots and fills in the values. | focus: 0
+step: 1. 7 | When you write int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};, Java builds an array of seven slots and fills in the values. | focus: 0
 step: 2. new int[7] | The size is part of that object. | focus: 1
 step: 3. int | An eighth day arrives and you still cannot open an eighth slot in the same array. | focus: 2
 step: 4. 0 | You have to build a new array and copy the old values. | focus: 3
@@ -63,7 +63,7 @@ The type stays one type. You cannot put a `String` into a slot of an `int[]`. Th
 
 A list that can change its size comes later. For now, remember this: the length is tied to the object. A loop should run only up to that length. An index past the length is simply absent from the object.
 
-A system like Flipkart's could give a cart a fixed row of slots and refuse to grow that row in place. A new cart, plus a copy, is how an extra item would get a home. The picture is slots in a line, with the count decided at the start.
+Flipkart gives a cart a fixed row of slots and refuse to grow that row in place. A new cart, plus a copy, is how an extra item would get a home. The picture is slots in a line, with the count decided at the start.
 
 ### 1.2 The index starts at zero
 
@@ -81,8 +81,8 @@ When you write a loop, keep the condition `i < steps.length`. `i <= steps.length
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix ka cart ek slot bracket se padh sakta hai, ya har item par loop chala sakta hai.
-en: A system like Netflix's could read one cart slot with brackets, or walk every item in a loop.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: cart ek slot bracket se padh hai, ya har item par loop chalata hai.
+en: Netflix reads one cart slot with brackets, or walk every item in a loop. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -91,10 +91,10 @@ subtitle: Like Netflix reading one slot or the whole cart
 nodes: Cart | One slot | Running total
 captions: items | brackets | for-each
 pill: ok | total ready
-step: 1. One slot | Brackets pull out the first item | focus: 1
+step: 2. One slot | Brackets pull out the first item | focus: 1
 step: 2. Whole cart | for-each adds every value into the total | focus: 1
-step: 3. Cart | This node is Cart. Its role in the picture is items. | focus: 0
-step: 4. Running total | This node is Running total. Its role in the picture is for-each. | focus: 2
+step: 1. Cart | In "Read the cart", Cart is the first stop, before One slot. The note "items" is what you check on this stop: Cart means items at this moment. | focus: 0
+step: 3. Running total | In "Read the cart", Running total is the last stop, after One slot. The note "for-each" is what you check on this stop: Running total means for-each at this moment. | focus: 2
 :::
 
 Reading a slot uses brackets. Reading every slot uses a loop. They are two different tools. One day needs brackets. A whole week needs a loop.
@@ -109,7 +109,7 @@ captions: start | check | result | edge
 pill: ok | trace
 step: 1. steps[0] | It gives the value in that slot. | focus: 0
 step: 2. int | You can print it, store it in a variable, or add it into a sum. | focus: 1
-step: 3. i + 1 | Any expression can sit inside the brackets: a number, a variable, or . | focus: 2
+step: 3. i + 1 | Any int expression can sit inside the brackets: a number, a variable, or i + 1. | focus: 2
 step: 4. length | The result has to be an index that lives inside the array. | focus: 3
 :::
 
@@ -169,14 +169,14 @@ public class WeeklySteps {
 
 The first line is the length, the count of slots. The second line is index `0`, the value people would call day number 1. The third line is the sum from the loop. `steps[7]` appears nowhere in this file. The output arrives only when the program runs all the way to the end.
 
-A system like Flipkart's could read the first cart slot with brackets and add every item with for-each. Brackets answer "what is in this slot". The loop answers "what is the whole cart worth". Use the tool that matches the question.
+Flipkart reads the first cart slot with brackets and add every item with for-each. Brackets answer "what is in this slot". The loop answers "what is the whole cart worth". Use the tool that matches the question.
 
 ## 3. Two dimensions
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ka stock table rows aur columns mein numbers rakh sakta hai.
-en: A system like IRCTC's could store stock in rows and columns, where each row is its own line of cells.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: stock table rows aur columns mein numbers rakhta hai.
+en: IRCTC stores stock in rows and columns, where each row is its own line of cells. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -187,7 +187,7 @@ captions: outer length | row length | value
 pill: ok | cell found
 step: 1. Outer length | How many rows exist, which is separate from the cell count | focus: 0
 step: 2. Inner index | Choose the row, then choose the column inside that row | focus: 1
-step: 3. Cell | This node is Cell. Its role in the picture is value. | focus: 2
+step: 3. Cell | In "Row then cell", Cell is the last stop, after Chosen row. The note "value" is what you check on this stop: Cell means value at this moment. | focus: 2
 :::
 
 A table makes people think of two indexes: a row and a column. In Java a 2D array is an array whose slots are themselves arrays. The outer array holds the rows. The inner array holds the numbers of that row.
@@ -203,7 +203,7 @@ pill: ok | trace
 step: 1. {70, 80} | The marks program has two rows. | focus: 0
 step: 2. {90, 85} | is a reference to the first row. | focus: 1
 step: 3. marks[0] | is a reference to the second row. | focus: 2
-step: 4. marks[1] | means: first take row , then take index of that row. | focus: 3
+step: 4. marks[1] | marks[1][0] means: first take row 1, then take index 0 of that row. | focus: 3
 :::
 
 The marks program has two rows. The first row is `{70, 80}`. The second row is `{90, 85}`. `marks[0]` is a reference to the first row. `marks[1]` is a reference to the second row. `marks[1][0]` means: first take row `1`, then take index `0` of that row. That value is `90`.
@@ -231,7 +231,7 @@ captions: start | check | result | edge
 pill: ok | trace
 step: 1. marks.length | is a field of the outer array. | focus: 0
 step: 2. marks[0].length | is a field of the inner array. | focus: 1
-step: 3. length | Both are , both are fields, and neither is a method call. | focus: 2
+step: 3. length | Both are length, both are fields, and neither is a method call. | focus: 2
 step: 4. marks[0] | Leave the parentheses off. | focus: 3
 :::
 
@@ -268,7 +268,7 @@ public class MarksTable {
 
 The first `2` is the number of rows. The second `2` is the number of subjects in the first row. `90` is one cell. The three questions are different questions. In an interview, when you hear "the length of a 2D array", ask this: do you want the outer length, or the length of one row?
 
-A system like Flipkart's could store stock as rows of cells, ask the outer list how many rows exist, and ask one row how many cells it holds. The two lengths answer two questions. A cell such as `marks[1][0]` is one number at the crossing of a row and a column.
+Flipkart stores stock as rows of cells, ask the outer list how many rows exist, and ask one row how many cells it holds. The two lengths answer two questions. A cell such as `marks[1][0]` is one number at the crossing of a row and a column.
 
 ## Summary
 

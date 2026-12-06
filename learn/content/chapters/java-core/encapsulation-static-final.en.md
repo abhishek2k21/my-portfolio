@@ -20,8 +20,8 @@ The programs are small. Think first, then run them, then match the output. Do no
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ka PIN ko private rakh sakta hai aur bahar se sirf haan ya na de sakta hai.
-en: A system like IRCTC's could keep a PIN private and answer only yes or no from the outside.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: pIN ko private rakhta hai aur bahar se sirf haan ya na deta hai.
+en: IRCTC keeps a PIN private and answer only yes or no from the outside. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: private field | gate | outside
 pill: ok | hidden
 step: 1. The PIN stays inside the class | main cannot read the field with a dot | focus: 0
 step: 2. open checks the try | 1234 returns true and 1111 returns false | focus: 1
-step: 3. Caller | This node is Caller. Its role in the picture is outside. | focus: 2
+step: 3. Caller | In "Private PIN", Caller is the last stop, after open. The note "outside" is what you check on this stop: Caller means outside at this moment. | focus: 2
 :::
 
 ### 1.1 private fields
@@ -122,8 +122,8 @@ If `main` wants to read the PIN directly, it cannot. The gate is `open`. For the
 
 :::company
 name: Uber
-hi: Ek system jaise Uber ka order count sab orders ke beech ek shared static number rakh sakta hai.
-en: A system like Uber's could keep one shared static order count across orders.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: order count sab orders ke beech ek shared static number rakhta hai.
+en: Uber keeps one shared static order count across orders. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -132,10 +132,10 @@ subtitle: Like Uber raising one class count for every new order
 nodes: Order | count | Class
 captions: new object | static field | one number
 pill: ok | shared
-step: 1. A new order is created | The static count grows by one | focus: 1
+step: 2. A new order is created | The static count grows by one | focus: 1
 step: 2. The next order sees the same number | The count is not one order's PIN | focus: 1
-step: 3. Order | This node is Order. Its role in the picture is new object. | focus: 0
-step: 4. Class | This node is Class. Its role in the picture is one number. | focus: 2
+step: 1. Order | In "Shared order count", Order is the first stop, before count. The note "new object" is what you check on this stop: Order means new object at this moment. | focus: 0
+step: 3. Class | In "Shared order count", Class is the last stop, after count. The note "one number" is what you check on this stop: Class means one number at this moment. | focus: 2
 :::
 
 ### 2.1 Class level not object level
@@ -176,8 +176,8 @@ Another smell: a static method that quietly creates many objects inside itself a
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ka tax percent ko static final rakh sakta hai taaki beech request mein woh na badle.
-en: A system like Google Maps's could keep a tax percent static and final so a request cannot change it.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: tax percent ko static final rakhta hai taaki beech request mein woh na badle.
+en: Google Maps keeps a tax percent static and final so a request cannot change it. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -187,8 +187,8 @@ nodes: GST_PERCENT | 18 | withTax
 captions: constant name | final value | helper
 pill: ok | locked
 step: 1. The value is set once | The compiler blocks a second assignment | focus: 0
-step: 2. withTax uses that 18 | 100 becomes 118 | focus: 2
-step: 3. 18 | This node is 18. Its role in the picture is final value. | focus: 1
+step: 3. withTax uses that 18 | 100 becomes 118 | focus: 2
+step: 2. 18 | In "Final tax percent", 18 sits between GST_PERCENT and withTax. The note "final value" is what you check on this stop: 18 means final value at this moment. | focus: 1
 :::
 
 ### 3.1 final variable

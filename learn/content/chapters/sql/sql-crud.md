@@ -18,8 +18,8 @@ Scripts SQLite pe chalti hain. Output boxes wahi hain jo build milata hai. `Dosa
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ek nayi dish ko ek INSERT se menu table mein daal sakta hai.
-en: A system like IRCTC could add a new dish with one INSERT into a menu table.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: ek nayi dish ko ek INSERT se menu table mein daal hai.
+en: IRCTC adds a new dish with one INSERT into a menu table. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -44,7 +44,7 @@ pill: ok | trace
 step: 1. CREATE TABLE | columns, types, aur rules likhta hai. | focus: 0
 step: 2. id INT PRIMARY KEY | har id ko alag aur zaroori banata hai. | focus: 1
 step: 3. name TEXT NOT NULL | city ko optional chhodta hai, isliye NULL ja sakta hai. | focus: 2
-step: 4. price INT NOT NULL | String literal single quote mein hota hai: . | focus: 3
+step: 4. price INT NOT NULL | String literal single quote mein hota hai: 'Dosa'. | focus: 3
 :::
 
 `CREATE TABLE` columns, types, aur rules likhta hai. `id INT PRIMARY KEY` har id ko alag aur zaroori banata hai. `name TEXT NOT NULL` khaali naam rokta hai. `price INT NOT NULL` price maangta hai. `city TEXT` city ko optional chhodta hai, isliye NULL ja sakta hai.
@@ -158,8 +158,8 @@ id|name|price|city
 
 :::company
 name: Uber
-hi: Ek system jaise Uber price ko rupees naam se dikha sakta hai, table ka column badle bina.
-en: A system like Uber could show price under the name rupees without changing the table column.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: price ko rupees naam se dikha hai, table ka column badle bina.
+en: Uber shows price under the name rupees without changing the table column. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -170,8 +170,8 @@ captions: column | alias | heading
 pill: ok | same 80
 step: 1. Column | price ki value 80 hai | focus: 0
 step: 2. AS | Heading rupees ban jaati hai | focus: 1
-step: 3. Table | Disk pe column ab bhi price hai | focus: 0
-step: 4. rupees | Yeh node rupees hai. Picture mein iska kaam heading hai. | focus: 2
+step: 1. Table | Disk pe column ab bhi price hai | focus: 0
+step: 3. rupees | "Rename the heading" mein rupees aakhri stop hai, AS ke baad. Neeche likha "heading" batata hai ki is stop pe kya dekhna hai: rupees ka matlab yahan heading hai. | focus: 2
 :::
 
 ### 2.1 A list, not a star
@@ -224,8 +224,8 @@ Dosa|80|90
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ek payment ki amount sirf uski id pe badle, saari rows pe nahi.
-en: A system like Google Maps could change one payment amount by its id, not every row.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: ek payment ki amount sirf uski id pe badle, saari rows pe nahi.
+en: Google Maps changes one payment amount by its id, not every row. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -234,10 +234,10 @@ subtitle: Jaise Google Maps sirf ek payment id ka amount badle
 nodes: WHERE id=1 | price 90 | other rows
 captions: filter | new value | untouched
 pill: warn | no WHERE
-step: 1. With WHERE | Sirf id 1 ki price 90 | focus: 1
+step: 2. With WHERE | Sirf id 1 ki price 90 | focus: 1
 step: 2. No match | id 99 kuch nahi badalta | focus: 1
 step: 3. No WHERE | Har price 10 ho jaati hai | focus: 2
-step: 4. WHERE id=1 | Yeh node WHERE id=1 hai. Picture mein iska kaam filter hai. | focus: 0
+step: 1. WHERE id=1 | "One row, or every row" mein WHERE id=1 pehla stop hai, price 90 se pehle. Neeche likha "filter" batata hai ki is stop pe kya dekhna hai: WHERE id=1 ka matlab yahan filter hai. | focus: 0
 :::
 
 ### 3.1 A precise update
@@ -317,8 +317,8 @@ id|price
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato ek band dish ki row hata sakta hai aur menu table ko zinda rakh sakta hai.
-en: A system like Zomato could remove one closed dish and leave the menu table in place.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: ek band dish ki row hata hai aur menu table ko zinda rakhta hai.
+en: Zomato removes one closed dish and leave the menu table in place. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -328,9 +328,9 @@ nodes: DELETE | empty | DROP
 captions: one row | zero rows | no table
 pill: bad | shape gone
 step: 1. DELETE WHERE | Sirf id 3 jaati hai | focus: 0
-step: 2. DELETE all | Rows 0, table rehti hai | focus: 0
+step: 1. DELETE all | Rows 0, table rehti hai | focus: 0
 step: 3. DROP | Catalog mein table nahi bachti | focus: 2
-step: 4. empty | Yeh node empty hai. Picture mein iska kaam zero rows hai. | focus: 1
+step: 2. empty | "Row gone, shape stays" mein empty DELETE aur DROP ke beech hai. Neeche likha "zero rows" batata hai ki is stop pe kya dekhna hai: empty ka matlab yahan zero rows hai. | focus: 1
 :::
 
 ### 4.1 Delete is a row filter
@@ -459,8 +459,8 @@ left
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ek sku banaye, price badle, aur band size ki row hataye.
-en: A system like Swiggy could create a sku, change its price, and remove a closed size.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: ek sku banaye, price badle, aur band size ki row hataye.
+en: Swiggy creates a sku, change its price, and remove a closed size. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -500,7 +500,7 @@ subtitle: Jaise What this chapter did not do ko chhote example se trace karo
 nodes: WHERE | = | AND | LIKE
 captions: shuru | check | result | edge
 pill: ok | trace
-step: 1. WHERE | , , aur agle chapter mein hain. | focus: 0
+step: 1. WHERE | AND, LIKE, aur IS NULL agle chapter mein hain. | focus: 0
 step: 2. = | do tables ko baad mein jodta hai. | focus: 1
 step: 3. AND | Ek do tables ko SQLite mein seedha nahi jodta us tarah jaise kuch engines dete hain. | focus: 2
 step: 4. LIKE | Jab do tables badalni hon, pehle select se ids nikaalo, phir update karo, aur transaction mein rakho. | focus: 3

@@ -18,8 +18,8 @@ The SQL boxes run on SQLite. SQLite does not show a dirty read under its default
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy paise ek account se kaat ke doosre mein jod sakta hai, aur ROLLBACK dono ko wapas kar sakta hai.
-en: A system like Swiggy could subtract money from one account and add it to another, and ROLLBACK can put both back.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: paise ek account se kaat ke doosre mein jod hai, aur ROLLBACK dono ko wapas karta hai.
+en: Swiggy subtracts money from one account and add it to another, and ROLLBACK can put both back. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -30,8 +30,8 @@ captions: start | inside | restored
 pill: ok | atomic
 step: 1. Autocommit | Before BEGIN, 100 and 40 are already kept | focus: 0
 step: 2. Inside | 30 moves from id 1 to id 2. The dry run is 70 and 70 | focus: 1
-step: 3. ROLLBACK | Both updates disappear. 100 and 40 return | focus: 0
-step: 4. rollback | This node is rollback. Its role in the picture is restored. | focus: 2
+step: 1. 100 and 40 | Both updates disappear. 100 and 40 return | focus: 0
+step: 3. rollback | In "Both sides or neither side", rollback is the last stop, after 70 and 70. The note "restored" is what you check on this stop: rollback means restored at this moment. | focus: 2
 :::
 
 ### 1.1 Autocommit until BEGIN
@@ -42,7 +42,7 @@ subtitle: Like a worked trace of Autocommit until BEGIN
 nodes: BEGIN | INSERT | UPDATE | COMMIT
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. BEGIN | Until you write , each statement stands alone. | focus: 0
+step: 1. BEGIN | Until you write BEGIN, each statement stands alone. | focus: 0
 step: 2. INSERT | As soon as it succeeds, it is committed. | focus: 1
 step: 3. UPDATE | That mode is called autocommit. | focus: 2
 step: 4. COMMIT | The SQLite runner in this chapter uses that mode. | focus: 3
@@ -82,8 +82,8 @@ id|bal
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix ek payment ke beech mein savepoint rakh sakta hai, taaki aakhri galat step undo ho aur pehla rahe.
-en: A system like Netflix could keep a savepoint in the middle of a payment so the last bad step undoes and the earlier step stays.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: ek payment ke beech mein savepoint rakhta hai, taaki aakhri galat step undo ho aur pehla rahe.
+en: Netflix keeps a savepoint in the middle of a payment so the last bad step undoes and the earlier step stays. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -92,11 +92,11 @@ subtitle: Like Netflix keeping 70 and undoing 10 from a savepoint
 nodes: 100 | 70 | 10 then back
 captions: start | kept | undone
 pill: ok | 70
-step: 1. Set 70 | This step sits before the savepoint | focus: 1
+step: 2. Set 70 | This step sits before the savepoint | focus: 1
 step: 2. SAVEPOINT sp | The bookmark is here. The group is still open | focus: 1
-step: 3. Back from 10 | ROLLBACK TO sp, then COMMIT keeps 70 | focus: 1
-step: 4. 100 | This node is 100. Its role in the picture is start. | focus: 0
-step: 5. 10 then back | This node is 10 then back. Its role in the picture is undone. | focus: 2
+step: 2. Back from 10 | ROLLBACK TO sp, then COMMIT keeps 70 | focus: 1
+step: 1. 100 | In "Undo the step, keep the group", 100 is the first stop, before 70. The note "start" is what you check on this stop: 100 means start at this moment. | focus: 0
+step: 3. 10 then back | In "Undo the step, keep the group", 10 then back is the last stop, after 70. The note "undone" is what you check on this stop: 10 then back means undone at this moment. | focus: 2
 :::
 
 ### 2.1 A bookmark is not a second transaction
@@ -148,8 +148,8 @@ If this were `ROLLBACK` without `TO`, 70 would disappear too and the `SELECT` wo
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC commit ke baad balance ko tikaya hua maan sakta hai, aur negative balance ko rule se rok sakta hai.
-en: A system like IRCTC could treat a balance as kept after commit, and a rule can refuse a negative balance.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: commit ke baad balance ko tikaya hua maanta hai, aur negative balance ko rule se rok hai.
+en: IRCTC treats a balance as kept after commit, and a rule can refuse a negative balance. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -161,7 +161,7 @@ pill: ok | ACID
 step: 1. Atomicity | The transfer is both sides or neither side | focus: 0
 step: 2. Consistency | Balance is not NULL, and the rule still holds | focus: 1
 step: 3. Durability | After COMMIT a crash should still show the row. No demo | focus: 2
-step: 4. D | This node is D. Its role in the picture is kept. | focus: 3
+step: 4. D | In "Four promises, plain words", D is the last stop, after I. The note "kept" is what you check on this stop: D means kept at this moment. | focus: 3
 :::
 
 ### 3.1 Atomicity and consistency
@@ -192,8 +192,8 @@ Durability means that after `COMMIT`, a crash should still show the row. That is
 
 :::company
 name: Uber
-hi: Ek system jaise Uber do sessions ko ek hi row dikha sakta hai, aur level yeh tay karta hai ki adhi update dikhe ya nahi.
-en: A system like Uber could show the same row to two sessions, and the level decides whether a half-finished update is visible.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: do sessions ko ek hi row dikha hai, aur level yeh tay karta hai ki adhi update dikhe ya nahi.
+en: Uber shows the same row to two sessions, and the level decides whether a half-finished update is visible. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -204,8 +204,8 @@ captions: 40 then 100 | 100 then 70 | 100 to 90
 pill: warn | H2
 step: 1. SQLite | The default lock does not show a dirty read | focus: 0
 step: 2. H2 uncommitted | B sees 40, then 100 after rollback | focus: 1
-step: 3. H2 committed | 100 then 70, count 1 then 2, final 90 | focus: 1
-step: 4. lost | This node is lost. Its role in the picture is 100 to 90. | focus: 2
+step: 2. H2 committed | 100 then 70, count 1 then 2, final 90 | focus: 1
+step: 3. lost | In "Two engines, two stories", lost is the last stop, after committed. The note "100 to 90" is what you check on this stop: lost means 100 to 90 at this moment. | focus: 2
 :::
 
 ### 4.1 Four levels, named plainly
@@ -324,8 +324,8 @@ lost
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps do bookings ko ek doosre ki row ka wait karwa sakta hai, jab tak engine ek ko victim na bana de.
-en: A system like Google Maps could leave two bookings each waiting on the other's row until the engine picks a victim.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: do bookings ko ek doosre ki row ka wait karwa hai, jab tak engine ek ko victim na bana de.
+en: Google Maps leaves two bookings each waiting on the other's row until the engine picks a victim. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -334,10 +334,10 @@ subtitle: Like Google Maps holding row 1 and row 2 in opposite hands
 nodes: shared | exclusive | wait
 captions: readers | writer | circle
 pill: bad | deadlock
-step: 1. A lock | Row 1 is exclusive, and row 2 is wanted | focus: 1
+step: 2. A lock | Row 1 is exclusive, and row 2 is wanted | focus: 1
 step: 2. B lock | Row 2 is exclusive, and row 1 is wanted | focus: 1
 step: 3. Victim | Both wait. The engine aborts one, or a timeout fires | focus: 2
-step: 4. shared | This node is shared. Its role in the picture is readers. | focus: 0
+step: 1. shared | In "Two waits, one circle", shared is the first stop, before exclusive. The note "readers" is what you check on this stop: shared means readers at this moment. | focus: 0
 :::
 
 ### 5.1 Shared lock and exclusive lock

@@ -26,8 +26,8 @@ Tree wali recursion aur queue yahan wapas aati hain. Naya hissa cycle hai. Bina 
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy shehar ki sadkon ko jagah aur unke connections ki list mein rakh sakta hai.
-en: A system like Swiggy's could store city roads as places and the list of roads that join each place.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: shehar ki sadkon ko jagah aur unke connections ki list mein rakhta hai.
+en: Swiggy stores city roads as places and the list of roads that join each place. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -38,7 +38,7 @@ captions: node number | neighbours | undirected
 pill: ok | list
 step: 1. Two lists | Ek road dono jagah ki list mein likhi jaati hai | focus: 0
 step: 2. Sort | Chhota number pehle aata hai, taaki walk same rahe | focus: 1
-step: 3. Both ways | Yeh node Both ways hai. Picture mein iska kaam undirected hai. | focus: 2
+step: 3. Both ways | "City roads as lists" mein Both ways aakhri stop hai, Roads ke baad. Neeche likha "undirected" batata hai ki is stop pe kya dekhna hai: Both ways ka matlab yahan undirected hai. | focus: 2
 :::
 
 ### 1.1 Nodes and edges
@@ -86,8 +86,8 @@ Index aur value ko mix mat karna. `g.get(2)` ka matlab node `2` ki list hai. Us 
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix ek sadak pe gehra chal kar us path ko khatam kar sakta hai, phir agli sadak.
-en: A system like Netflix's could follow one city road until that path ends, and only then try the next road. That is DFS, not a private Netflix number.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: ek sadak pe gehra chal kar us path ko khatam karta hai, phir agli sadak.
+en: Netflix follows one city road until that path ends, and only then try the next road. That is DFS, not a private Netflix number. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -98,7 +98,7 @@ captions: place 0 | next road | stop the loop
 pill: ok | dfs
 step: 1. Go deep | Pehle unseen neighbour ki poori gali | focus: 0
 step: 2. Mark seen | Cycle pe wapas call mat karo | focus: 1
-step: 3. Seen | Yeh node Seen hai. Picture mein iska kaam stop the loop hai. | focus: 2
+step: 3. Seen | "One road, all the way" mein Seen aakhri stop hai, Deep ke baad. Neeche likha "stop the loop" batata hai ki is stop pe kya dekhna hai: Seen ka matlab yahan stop the loop hai. | focus: 2
 :::
 
 ### 2.1 Go deep
@@ -179,8 +179,8 @@ Ek hi line hai. Start node `0` hai, `dfs` ki call `main` mein yahi hai. Agar sta
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC pehle paas ke junctions ko dekh sakta hai, phir door ke junctions ko.
-en: A system like IRCTC's could look at nearby junctions before farther junctions. That is BFS, not a private IRCTC number.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: hle paas ke junctions ko dekhta hai, phir door ke junctions ko.
+en: IRCTC looks at nearby junctions before farther junctions. That is BFS, not a private IRCTC number. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -191,7 +191,7 @@ captions: queue | one road away | two roads away
 pill: ok | bfs
 step: 1. Queue | Jo pehle aaya, woh pehle nikalta hai | focus: 0
 step: 2. Mark on entry | Ek junction ek hi baar line mein aaye | focus: 1
-step: 3. Far | Yeh node Far hai. Picture mein iska kaam two roads away hai. | focus: 2
+step: 3. Far | "Nearby junctions first" mein Far aakhri stop hai, Near ke baad. Neeche likha "two roads away" batata hai ki is stop pe kya dekhna hai: Far ka matlab yahan two roads away hai. | focus: 2
 :::
 
 ### 3.1 A queue
@@ -233,7 +233,7 @@ captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. 1 | aur dono se ek edge door hain. | focus: 0
 step: 2. 2 | Dono se pehle print hote hain. | focus: 1
-step: 3. 0 | do edges door hai, chahe raasta ho ya . | focus: 2
+step: 3. 0 | 3 do edges door hai, chahe raasta 0-1-3 ho ya 0-2-3. | focus: 2
 step: 4. 3 | BFS pehle ek-edge wale nodes khatam karti hai, phir do-edge wale. | focus: 3
 :::
 

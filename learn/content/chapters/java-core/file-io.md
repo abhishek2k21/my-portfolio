@@ -20,8 +20,8 @@ Backend mein export, log, aur config file yahi se aate hain. Chhoti file seedhi 
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy trade note ka path alag rakhe aur bytes tab likhe jab save sach mein ho.
-en: A system like Swiggy could keep a trade-note path separate from the bytes and write those bytes only when the save succeeds.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: trade note ka path alag rakhe aur bytes tab likhe jab save sach mein ho.
+en: Swiggy keeps a trade-note path separate from the bytes and write those bytes only when the save succeeds. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -31,8 +31,8 @@ nodes: Path | Write | Bytes
 captions: note.txt | save | text on disk
 pill: ok | path is not the file
 step: 1. Naam banao | Path.of file khud nahi banata | focus: 0
-step: 2. Bytes likho | Write ke baad hi note disk pe hota hai | focus: 2
-step: 3. Write | Yeh node Write hai. Picture mein iska kaam save hai. | focus: 1
+step: 3. Bytes likho | Write ke baad hi note disk pe hota hai | focus: 2
+step: 2. Write | "Path then bytes" mein Write Path aur Bytes ke beech hai. Neeche likha "save" batata hai ki is stop pe kya dekhna hai: Write ka matlab yahan save hai. | focus: 1
 :::
 
 ### 1.1 Modern NIO.2
@@ -71,8 +71,8 @@ Text ka encoding `writeString` aur `readString` mein UTF-8 hai, jab tak aap alag
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix chhota trade note writeString se likhe aur wahi text readString se wapas padhe.
-en: A system like Netflix could write a short trade note with writeString and read the same text back with readString.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: chhota trade note writeString se likhe aur wahi text readString se wapas padhe.
+en: Netflix writes a short trade note with writeString and read the same text back with readString. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -83,7 +83,7 @@ captions: two lines | note.txt | same text
 pill: ok | written
 step: 1. Note likho | java aur sql disk pe chale jaate hain | focus: 0
 step: 2. Wapas padho | Screen wahi text dikhati hai aur exists true hai | focus: 1
-step: 3. Read | Yeh node Read hai. Picture mein iska kaam same text hai. | focus: 2
+step: 3. Read | "Save a trade note" mein Read aakhri stop hai, File ke baad. Neeche likha "same text" batata hai ki is stop pe kya dekhna hai: Read ka matlab yahan same text hai. | focus: 2
 :::
 
 ### 2.1 writeString and readString
@@ -161,8 +161,8 @@ try (BufferedReader reader = Files.newBufferedReader(path)) {
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC missing trade note pe exists se false dekhe aur IOException ko chhupaye nahi.
-en: A system like IRCTC could treat a missing trade note as exists false and still surface an IOException instead of hiding it.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: missing trade note pe exists se false dekhe aur IOException ko chhupaye nahi.
+en: IRCTC treats a missing trade note as exists false and still surface an IOException instead of hiding it. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -173,7 +173,7 @@ captions: never written | check | false
 pill: warn | file missing
 step: 1. Naam poochho | Path ban sakta hai bina file ke | focus: 0
 step: 2. Jawab false | exists exception nahi deta | focus: 1
-step: 3. Result | Yeh node Result hai. Picture mein iska kaam false hai. | focus: 2
+step: 3. Result | "Missing note" mein Result aakhri stop hai, Exists ke baad. Neeche likha "false" batata hai ki is stop pe kya dekhna hai: Result ka matlab yahan false hai. | focus: 2
 :::
 
 ### 3.1 exists

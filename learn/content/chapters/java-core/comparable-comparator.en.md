@@ -20,8 +20,8 @@ A backend job sorts on every list. Products by price, users by name, tickets by 
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC pehle price se sort kare, phir wahi items naam se.
-en: A system like IRCTC's could sort items by price, then by name.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: hle price se sort kare, phir wahi items naam se.
+en: IRCTC sorts items by price, then by name. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -31,9 +31,9 @@ nodes: Book | Pen | Apple
 captions: 10 | 20 | 30
 pill: ok | compareTo
 step: 1. Natural order is price | The smaller price comes first | focus: 0
-step: 2. Book sits at index zero | 10 is the smallest price | focus: 0
-step: 3. Pen | This node is Pen. Its role in the picture is 20. | focus: 1
-step: 4. Apple | This node is Apple. Its role in the picture is 30. | focus: 2
+step: 1. Book sits at index zero | 10 is the smallest price | focus: 0
+step: 2. Pen | In "Cheapest first", Pen sits between Book and Apple. The note "20" is what you check on this stop: Pen means 20 at this moment. | focus: 1
+step: 3. Apple | In "Cheapest first", Apple is the last stop, after Pen. The note "30" is what you check on this stop: Apple means 30 at this moment. | focus: 2
 :::
 
 ### 1.1 compareTo contract
@@ -44,8 +44,8 @@ subtitle: Like a worked trace of compareTo contract
 nodes: Comparable<Product> | compareTo | Product | int
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. Comparable<Product> | means: this class has one natural order, and that order is written in . | focus: 0
-step: 2. compareTo | The method takes another and returns an . | focus: 1
+step: 1. Comparable<Product> | Comparable<Product> means: this class has one natural order, and that order is written in compareTo. | focus: 0
+step: 2. compareTo | The method takes another Product and returns an int. | focus: 1
 step: 3. Product | The sign of the number tells the order. | focus: 2
 step: 4. int | - A negative number: this one comes first, and the other comes later. | focus: 3
 :::
@@ -80,8 +80,8 @@ The class is not `public`, and the public type of the file is `SortProducts`. `P
 
 :::company
 name: Uber
-hi: Ek system jaise Uber pehle price se sort kare, phir wahi items naam se.
-en: A system like Uber's could sort items by price, then by name.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: hle price se sort kare, phir wahi items naam se.
+en: Uber sorts items by price, then by name. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -91,9 +91,9 @@ nodes: Apple | Book | Pen
 captions: name | a | order
 pill: ok | comparator
 step: 1. The class stays as it is | compareTo still looks at price | focus: 0
-step: 2. The outside rule is the name | Apple comes first | focus: 0
-step: 3. Book | This node is Book. Its role in the picture is a. | focus: 1
-step: 4. Pen | This node is Pen. Its role in the picture is order. | focus: 2
+step: 1. The outside rule is the name | Apple comes first | focus: 0
+step: 2. Book | In "Then by name", Book sits between Apple and Pen. The note "a" is what you check on this stop: Book means a at this moment. | focus: 1
+step: 3. Pen | In "Then by name", Pen is the last stop, after Book. The note "order" is what you check on this stop: Pen means order at this moment. | focus: 2
 :::
 
 ### 2.1 Another order without changing the class
@@ -180,8 +180,8 @@ If you change the apple's price to 5, the first line can become apple. Compile a
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps pehle price se sort kare, phir wahi items naam se.
-en: A system like Google Maps's could sort items by price, then by name.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: hle price se sort kare, phir wahi items naam se.
+en: Google Maps sorts items by price, then by name. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -192,7 +192,7 @@ captions: 40 | zero | once
 pill: ok | TreeSet
 step: 1. Zero means a duplicate | The second same value stays out of the set | focus: 0
 step: 2. First and last | The small value is first and the large value is last | focus: 1
-step: 3. Shelf | This node is Shelf. Its role in the picture is once. | focus: 2
+step: 3. Shelf | In "One copy when equal", Shelf is the last stop, after Compare. The note "once" is what you check on this stop: Shelf means once at this moment. | focus: 2
 :::
 
 ### 3.1 TreeSet

@@ -20,8 +20,8 @@ Map ki key aur map ki value alag shabd hain array ki value se. Two sum mein map 
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps restaurant id ko HashMap mein rakh kar partner id seedha poochh sakta hai.
-en: A system like Google Maps could store a restaurant id in a HashMap and ask whether the partner id was already seen.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: restaurant id ko HashMap mein rakh kar partner id seedha poochh hai.
+en: Google Maps stores a restaurant id in a HashMap and ask whether the partner id was already seen. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -30,10 +30,10 @@ subtitle: Jaise Google Maps restaurant id HashMap se dhoondhe
 nodes: put 2 at 0 | need 7 | return 0,1
 captions: key 2 | lookup | indexes
 pill: ok | found
-step: 1. Pehla number | 2 index 0 pe store hota hai, need 7 map mein nahi | focus: 1
+step: 2. Pehla number | 2 index 0 pe store hota hai, need 7 map mein nahi | focus: 1
 step: 2. Partner milta hai | 7 ka need 2 hai, map purana index 0 de deta hai | focus: 1
-step: 3. put 2 at 0 | Yeh node put 2 at 0 hai. Picture mein iska kaam key 2 hai. | focus: 0
-step: 4. return 0,1 | Yeh node return 0,1 hai. Picture mein iska kaam indexes hai. | focus: 2
+step: 1. put 2 at 0 | "Restaurant id already seen" mein put 2 at 0 pehla stop hai, need 7 se pehle. Neeche likha "key 2" batata hai ki is stop pe kya dekhna hai: put 2 at 0 ka matlab yahan key 2 hai. | focus: 0
+step: 3. return 0,1 | "Restaurant id already seen" mein return 0,1 aakhri stop hai, need 7 ke baad. Neeche likha "indexes" batata hai ki is stop pe kya dekhna hai: return 0,1 ka matlab yahan indexes hai. | focus: 2
 :::
 
 Two sum ka sawal yeh hai: do alag indexes dhoondo jinpe numbers ka sum target ho. Array sorted hai, yeh wada nahi hai. Isliye dono ends wale pointers yahan seedha nahi chalenge. Map original order mein yaad rakhta hai.
@@ -104,8 +104,8 @@ Pehli line indexes hain. `2` aur `7` index `0` aur `1` pe hain, aur unka sum `9`
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato pehle har restaurant id ki ginti HashMap mein kare, phir pehli id chune jo ek baar aayi.
-en: A system like Zomato could count each restaurant id in a HashMap, then scan in order for the first id that appears once.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: hle har restaurant id ki ginti HashMap mein kare, phir pehli id chune jo ek baar aayi.
+en: Zomato counts each restaurant id in a HashMap, then scan in order for the first id that appears once. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -116,7 +116,7 @@ captions: skip | skip | first unique
 pill: ok | answer c
 step: 1. Poori ginti | a do baar, b do baar, c ek baar, pehli scan answer nahi chunti | focus: 0
 step: 2. String ka order | left se a aur b chhodo, pehla count 1 wala letter c hai | focus: 1
-step: 3. c x1 | Yeh node c x1 hai. Picture mein iska kaam first unique hai. | focus: 2
+step: 3. c x1 | "First id that appears once" mein c x1 aakhri stop hai, b x2 ke baad. Neeche likha "first unique" batata hai ki is stop pe kya dekhna hai: c x1 ka matlab yahan first unique hai. | focus: 2
 :::
 
 Unique character ka sawal two sum se alag hai. Yahan partner nahi dhoondh rahe. Yahan ginna hai ki har letter kitni baar aaya, phir left se woh pehla letter chunna hai jo sirf ek baar aaya.
@@ -187,8 +187,8 @@ Ek character hai, quotes ke bina. String `aabbc` mein `a` do baar hai, `b` do ba
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy HashMap se tez restaurant-id lookup le aur uske badle extra memory de.
-en: A system like Swiggy could trade extra memory for a fast restaurant-id lookup in a HashMap.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: hashMap se tez restaurant-id lookup le aur uske badle extra memory de.
+en: Swiggy trades extra memory for a fast restaurant-id lookup in a HashMap. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -199,7 +199,7 @@ captions: partner id | stored ids | no rescan
 pill: ok | trade
 step: 1. Key poocho | need map mein hai ya nahi, array dubara scan nahi | focus: 0
 step: 2. Extra jagah | jitne ids dekh chuke ho, unki entries map mein baith sakti hain | focus: 1
-step: 3. Hit | Yeh node Hit hai. Picture mein iska kaam no rescan hai. | focus: 2
+step: 3. Hit | "Fast lookup, extra memory" mein Hit aakhri stop hai, HashMap ke baad. Neeche likha "no rescan" batata hai ki is stop pe kya dekhna hai: Hit ka matlab yahan no rescan hai. | focus: 2
 :::
 
 Map tez isliye lagta hai kyunki aap poori list dubara nahi chalte. Us tez ke badle jagah lagti hai. Jagah aur order dono ki seema jaan lo, tab hash choose karo.
@@ -238,8 +238,8 @@ Map ko `System.out.println` mat dena. Order stable nahi hai. Test us line pe fai
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix ek PNR ko chhote bucket number mein badal sakta hai, aur do PNR ek hi bucket mein ja sakte hain.
-en: A system like Netflix could turn a PNR into a small bucket number, and two PNRs can land in the same bucket.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: ek PNR ko chhote bucket number mein badal hai, aur do PNR ek hi bucket mein ja hain.
+en: Netflix turns a PNR into a small bucket number, and two PNRs can land in the same bucket. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -265,7 +265,7 @@ nodes: 4 | key % 4 | 1 | 5
 captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. 4 | Chhote table ki length rakho. | focus: 0
-step: 2. key % 4 | Keys , , aur sab dete hain, kyunki , , aur teeno hain. | focus: 1
+step: 2. key % 4 | Keys 1, 5, aur 9 sab 1 dete hain, kyunki 1 % 4, 5 % 4, aur 9 % 4 teeno 1 hain. | focus: 1
 step: 3. 1 | Teen alag keys, ek bucket. | focus: 2
 step: 4. 5 | Chaining mein bucket ek list hai, ek akela slot nahi. | focus: 3
 :::
@@ -289,7 +289,7 @@ nodes: 3 | 4 | 3 / 4 | 0.75
 captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. 3 | Load factor bhare hue slots aur table ki length ka ratio hai. | focus: 0
-step: 2. 4 | keys aur length ka load hai, yaani . | focus: 1
+step: 2. 4 | 3 keys aur length 4 ka load 3 / 4 hai, yaani 0.75. | focus: 1
 step: 3. 3 / 4 | Java ka default load factor bhi hai. | focus: 2
 step: 4. 0.75 | Yeh number HashMap ke public javadoc (https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html) mein likha hai. | focus: 3
 :::

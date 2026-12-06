@@ -20,8 +20,8 @@ Neeche ke programs poori files hain. `OrderId` ki `package` line hataani nahi ha
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ka orders ko com.flipkart.orders jaisa package folder de sakta hai.
-en: A system like IRCTC's could give orders a package folder such as com.flipkart.orders.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: orders ko com.flipkart.orders jaisa package folder deta hai.
+en: IRCTC gives orders a package folder such as com.flipkart.orders. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -30,10 +30,10 @@ subtitle: Jaise IRCTC orders ko com.flipkart.orders mein rakhe
 nodes: com.flipkart | orders | OrderId
 captions: company root | package | class file
 pill: ok | named
-step: 1. package line folder hai | com.flipkart.orders ka matlab orders folder hai | focus: 1
+step: 2. package line folder hai | com.flipkart.orders ka matlab orders folder hai | focus: 1
 step: 2. Class file us folder mein | OrderId.java wahi pe rehti hai | focus: 1
-step: 3. com.flipkart | Yeh node com.flipkart hai. Picture mein iska kaam company root hai. | focus: 0
-step: 4. OrderId | Yeh node OrderId hai. Picture mein iska kaam class file hai. | focus: 2
+step: 1. com.flipkart | "Package is a folder" mein com.flipkart pehla stop hai, orders se pehle. Neeche likha "company root" batata hai ki is stop pe kya dekhna hai: com.flipkart ka matlab yahan company root hai. | focus: 0
+step: 3. OrderId | "Package is a folder" mein OrderId aakhri stop hai, orders ke baad. Neeche likha "class file" batata hai ki is stop pe kya dekhna hai: OrderId ka matlab yahan class file hai. | focus: 2
 :::
 
 ### 1.1 Why packages
@@ -45,7 +45,7 @@ nodes: AccessDemo | List | java.util.List | shop.orders
 captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. AccessDemo | Bina package ke saari classes ek hi unnamed default package mein padti hain. | focus: 0
-step: 2. List | Chhoti file, jaise , seekhne ke liye wahan reh sakti hai. | focus: 1
+step: 2. List | Chhoti file, jaise AccessDemo, seekhne ke liye wahan reh sakti hai. | focus: 1
 step: 3. java.util.List | Asli shop ke code mein yeh jaldi toot jaata hai. | focus: 2
 step: 4. shop.orders | Do libraries dono naam ki class laa sakti hain. | focus: 3
 :::
@@ -94,8 +94,8 @@ Package ka naam chhote letters mein rakho. Words ke beech dot. `shop.orders` the
 
 :::company
 name: Uber
-hi: Ek system jaise Uber ka String ko java.lang se le sakta hai aur list ko java.util se.
-en: A system like Uber's could take String from java.lang and a list from java.util.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: string ko java.lang se leta hai aur list ko java.util se.
+en: Uber takes String from java.lang and a list from java.util. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -106,7 +106,7 @@ captions: automatic | needs import | streams
 pill: ok | found
 step: 1. String apne aap milta hai | java.lang har file mein maan liya jaata hai | focus: 0
 step: 2. ArrayList import maange | java.util chup chap nahi aata | focus: 1
-step: 3. java.io | Yeh node java.io hai. Picture mein iska kaam streams hai. | focus: 2
+step: 3. java.io | "Built-in packages" mein java.io aakhri stop hai, java.util ke baad. Neeche likha "streams" batata hai ki is stop pe kya dekhna hai: java.io ka matlab yahan streams hai. | focus: 2
 :::
 
 ### 2.1 java.lang
@@ -118,7 +118,7 @@ nodes: java.lang | String | System | Integer
 captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. java.lang | Java ki buniyaadi library hai. | focus: 0
-step: 2. String | , , , , , aur exceptions ka bada hissa yahin rehta hai. | focus: 1
+step: 2. String | String, System, Integer, Math, Object, aur exceptions ka bada hissa yahin rehta hai. | focus: 1
 step: 3. System | Compiler is package ko aapke har file mein khud import maan leta hai. | focus: 2
 step: 4. Integer | bhi isi package se aata hai. | focus: 3
 :::
@@ -145,8 +145,8 @@ Ek aur built-in parivar `java.time` hai, dates ke liye. Use `java.util.Date` se 
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ka orders aur payments ko alag package naam de sakta hai.
-en: A system like Google Maps's could give orders and payments two different package names.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: orders aur payments ko alag package naam deta hai.
+en: Google Maps gives orders and payments two different package names. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -157,7 +157,7 @@ captions: order types | short name | payment types
 pill: ok | linked
 step: 1. Kaam se naam rakho | Order id aur fee alag folders mein hain | focus: 0
 step: 2. Doosre package ko import | Same package bina import dikhta hai | focus: 1
-step: 3. shop.payments | Yeh node shop.payments hai. Picture mein iska kaam payment types hai. | focus: 2
+step: 3. shop.payments | "Separate packages" mein shop.payments aakhri stop hai, import ke baad. Neeche likha "payment types" batata hai ki is stop pe kya dekhna hai: shop.payments ka matlab yahan payment types hai. | focus: 2
 :::
 
 ### 3.1 A name like shop.orders
@@ -198,8 +198,8 @@ Import runtime pe code copy nahi karta. Woh sirf compiler ke liye naam hai. Unus
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato ka order id ko public rakh sakta hai aur fee field ko private.
-en: A system like Zomato's could keep an order id public and a fee field private.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: order id ko public rakhta hai aur fee field ko private.
+en: Zomato keeps an order id public and a fee field private. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -209,9 +209,9 @@ nodes: private | default | protected | public
 captions: class | package | subclass | everywhere
 pill: ok | guarded
 step: 1. private sirf class mein | secret.code bahar nahi dikhta | focus: 0
-step: 2. public contract bahar | OrderId doosre package tak ja sakti hai | focus: 3
-step: 3. default | Yeh node default hai. Picture mein iska kaam package hai. | focus: 1
-step: 4. protected | Yeh node protected hai. Picture mein iska kaam subclass hai. | focus: 2
+step: 4. public contract bahar | OrderId doosre package tak ja sakti hai | focus: 3
+step: 2. default | "Four doors" mein default private aur protected ke beech hai. Neeche likha "package" batata hai ki is stop pe kya dekhna hai: default ka matlab yahan package hai. | focus: 1
+step: 3. protected | "Four doors" mein protected default aur public ke beech hai. Neeche likha "subclass" batata hai ki is stop pe kya dekhna hai: protected ka matlab yahan subclass hai. | focus: 2
 :::
 
 ### 4.1 private

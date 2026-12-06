@@ -90,6 +90,8 @@
     });
   }
 
+  var motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
   document.querySelectorAll("[data-steps]").forEach(function (figure) {
     var dataNode = figure.querySelector(".steps-data");
     if (!dataNode) return;
@@ -106,22 +108,54 @@
     var title = figure.querySelector(".diagram__step");
     var line = figure.querySelector(".diagram__line");
     var play = figure.querySelector("[data-step='play']");
+    var playLabel = play ? play.getAttribute("data-play-label") || play.textContent : "Play";
+    var pauseLabel = play ? play.getAttribute("data-pause-label") || "Pause" : "Pause";
+    var delay = 1400;
 
-    function show(next) {
-      index = (next + steps.length) % steps.length;
+    function show(next, wrap) {
+      if (wrap) index = (next + steps.length) % steps.length;
+      else index = Math.max(0, Math.min(steps.length - 1, next));
       var focus = steps[index].focus;
       var on = typeof focus === "number" ? focus : index;
       nodes.forEach(function (node) {
-        node.classList.toggle("is-on", Number(node.getAttribute("data-node")) === on);
+        var active = Number(node.getAttribute("data-node")) === on;
+        node.classList.toggle("is-on", active);
+        if (active) node.setAttribute("aria-current", "step");
+        else node.removeAttribute("aria-current");
       });
       if (title) title.textContent = steps[index].title || "";
       if (line) line.textContent = steps[index].line || "";
     }
 
+    function setPlaying(on) {
+      if (!play) return;
+      play.setAttribute("aria-pressed", on ? "true" : "false");
+      play.textContent = on ? pauseLabel : playLabel;
+    }
+
     function stop() {
       if (timer) window.clearInterval(timer);
       timer = null;
-      if (play) play.setAttribute("aria-pressed", "false");
+      setPlaying(false);
+    }
+
+    function tick() {
+      if (index >= steps.length - 1) {
+        stop();
+        return;
+      }
+      show(index + 1, false);
+      if (index >= steps.length - 1) stop();
+    }
+
+    function start() {
+      if (timer) {
+        stop();
+        return;
+      }
+      if (index >= steps.length - 1) show(0, false);
+      setPlaying(true);
+      timer = window.setInterval(tick, delay);
     }
 
     figure.querySelectorAll("[data-step]").forEach(function (button) {
@@ -129,21 +163,30 @@
         var action = button.getAttribute("data-step");
         if (action === "prev") {
           stop();
-          show(index - 1);
+          show(index - 1, true);
         } else if (action === "next") {
           stop();
-          show(index + 1);
-        } else if (timer) {
-          stop();
+          show(index + 1, true);
         } else {
-          if (play) play.setAttribute("aria-pressed", "true");
-          timer = window.setInterval(function () {
-            show(index + 1);
-          }, 1800);
+          start();
         }
       });
     });
-    show(0);
+
+    figure.addEventListener("keydown", function (event) {
+      var key = event.key;
+      if (key !== "ArrowRight" && key !== "ArrowLeft") return;
+      if (!event.target.closest("[data-step]")) return;
+      event.preventDefault();
+      stop();
+      show(index + (key === "ArrowRight" ? 1 : -1), true);
+    });
+
+    motionQuery.addEventListener("change", function () {
+      figure.classList.toggle("diagram--still", motionQuery.matches);
+    });
+    figure.classList.toggle("diagram--still", motionQuery.matches);
+    show(0, false);
   });
 
   document.querySelectorAll("[data-copy]").forEach(function (button) {

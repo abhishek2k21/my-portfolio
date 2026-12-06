@@ -18,8 +18,8 @@ The scripts run on SQLite. Ratings and prices are lesson numbers. [SQL CRUD](../
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC sirf Delhi ke veg kitchens dikha sakta hai.
-en: A system like IRCTC could show only the veg kitchens in Delhi.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: sirf Delhi ke veg kitchens dikha hai.
+en: IRCTC shows only the veg kitchens in Delhi. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -28,11 +28,11 @@ subtitle: Like IRCTC asking for both Delhi and veg to be true
 nodes: 4 rows | AND | id 1
 captions: start | both true | kept
 pill: ok | one row
-step: 1. City | Delhi is true on id 1 and id 2 | focus: 2
-step: 2. Veg | Only id 1 is also veg 1 | focus: 2
+step: 3. City | Delhi is true on id 1 and id 2 | focus: 2
+step: 3. Veg | Only id 1 is also veg 1 | focus: 2
 step: 3. Result | Spice drops out | focus: 2
-step: 4. 4 rows | This node is 4 rows. Its role in the picture is start. | focus: 0
-step: 5. AND | This node is AND. Its role in the picture is both true. | focus: 1
+step: 1. 4 rows | In "Keep the true rows", 4 rows is the first stop, before AND. The note "start" is what you check on this stop: 4 rows means start at this moment. | focus: 0
+step: 2. AND | In "Keep the true rows", AND sits between 4 rows and id 1. The note "both true" is what you check on this stop: AND means both true at this moment. | focus: 1
 :::
 
 ### 1.1 Operators
@@ -43,7 +43,7 @@ subtitle: Like a worked trace of Operators
 nodes: = | <> | != | <
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. = | Order on text is alphabetical, so do not store numbers as text or can look larger than . | focus: 0
+step: 1. = | Order on text is alphabetical, so do not store numbers as text or '9' can look larger than '10'. | focus: 0
 step: 2. <> | False and unknown both fall away. | focus: 1
 step: 3. != | The sample table holds Anand in Delhi with rating 5 and veg 1, Spice in Delhi with rating 3 and veg 0, Coast in Pune with rating NULL and veg 1, and Anand in Pune with rating 4 and veg 1. | focus: 2
 step: 4. < | Spice is in Delhi but veg is 0. | focus: 3
@@ -149,8 +149,8 @@ id
 
 :::company
 name: Uber
-hi: Ek system jaise Uber ek kitchen ko tab chune jab veg true ho aur band ka flag false ho.
-en: A system like Uber could keep a kitchen only when veg is true and the closed flag is false.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: ek kitchen ko tab chune jab veg true ho aur band ka flag false ho.
+en: Uber keeps a kitchen only when veg is true and the closed flag is false. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -160,9 +160,9 @@ nodes: true | unknown | false
 captions: keep | drop | drop
 pill: warn | 3 values
 step: 1. AND | Both must be true. Unknown drops the line | focus: 0
-step: 2. OR | One true is enough. Unknown depends on the other side | focus: 0
-step: 3. NOT | NOT unknown is still unknown | focus: 1
-step: 4. false | This node is false. Its role in the picture is drop. | focus: 2
+step: 1. OR | One true is enough. Unknown depends on the other side | focus: 0
+step: 2. NOT | NOT unknown is still unknown | focus: 1
+step: 3. false | In "Unknown is not false", false is the last stop, after unknown. The note "drop" is what you check on this stop: false means drop at this moment. | focus: 2
 :::
 
 ### 2.1 Precedence
@@ -173,7 +173,7 @@ subtitle: Like a worked trace of Precedence
 nodes: AND | OR | means | NOT
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. AND | binds before , the way multiplication binds before addition. | focus: 0
+step: 1. AND | AND binds before OR, the way multiplication binds before addition. | focus: 0
 step: 2. OR | Without brackets, the reading in your head is often the other one. | focus: 1
 step: 3. means | keeps rows where veg is not 1. | focus: 2
 step: 4. NOT | In this sample that is only id 2. | focus: 3
@@ -222,8 +222,8 @@ In the second query `rating = NULL` is never true. The rows that remain came onl
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ek size range aur ek naam ke prefix se sku chun sakta hai.
-en: A system like Google Maps could pick a sku by a size range and a name prefix.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: ek size range aur ek naam ke prefix se sku chun hai.
+en: Google Maps picks a sku by a size range and a name prefix. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -232,10 +232,10 @@ subtitle: Like Google Maps keeping a range, a list, a prefix, and unknown apart
 nodes: IN | BETWEEN | LIKE | IS NULL
 captions: list | range | pattern | unknown
 pill: ok | named tests
-step: 1. IN and BETWEEN | A list and a closed range. NULL is outside both | focus: 1
-step: 2. LIKE | A% is a prefix. %a% matches in the middle | focus: 2
-step: 3. IS NULL | Only unknown, not an equality test | focus: 3
-step: 4. IN | This node is IN. Its role in the picture is list. | focus: 0
+step: 2. IN and BETWEEN | A list and a closed range. NULL is outside both | focus: 1
+step: 3. LIKE | A% is a prefix. %a% matches in the middle | focus: 2
+step: 4. IS NULL | Only unknown, not an equality test | focus: 3
+step: 1. IN | In "Four filters", IN is the first stop, before BETWEEN. The note "list" is what you check on this stop: IN means list at this moment. | focus: 0
 :::
 
 ### 3.1 Lists and ranges
@@ -311,8 +311,8 @@ id
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato cities ki unique list banaye aur sabse unche fare wale do trip dikhaye.
-en: A system like Zomato could build a unique city list and show the two highest fares.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: cities ki unique list banaye aur sabse unche fare wale do trip dikhaye.
+en: Zomato builds a unique city list and show the two highest fares. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -432,8 +432,8 @@ id
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy pehle filter kare, phir heading banaye, phir sort kare.
-en: A system like Swiggy could filter first, build the heading second, and sort third.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: hle filter kare, phir heading banaye, phir sort kare.
+en: Swiggy filters first, build the heading second, and sort third. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -442,11 +442,11 @@ subtitle: Like Swiggy running WHERE before SELECT
 nodes: FROM | WHERE | SELECT | ORDER | LIMIT
 captions: rows | keep | headings | sort | cut
 pill: ok | logical
-step: 1. FROM and WHERE | Rows are chosen. The alias does not exist yet | focus: 1
-step: 2. SELECT | Headings and expressions | focus: 2
-step: 3. ORDER BY then LIMIT | The cut is last | focus: 4
-step: 4. FROM | This node is FROM. Its role in the picture is rows. | focus: 0
-step: 5. ORDER | This node is ORDER. Its role in the picture is sort. | focus: 3
+step: 2. FROM and WHERE | Rows are chosen. The alias does not exist yet | focus: 1
+step: 3. SELECT | Headings and expressions | focus: 2
+step: 5. ORDER BY then LIMIT | The cut is last | focus: 4
+step: 1. FROM | In "Written order is not run order", FROM is the first stop, before WHERE. The note "rows" is what you check on this stop: FROM means rows at this moment. | focus: 0
+step: 4. ORDER | In "Written order is not run order", ORDER sits between SELECT and LIMIT. The note "sort" is what you check on this stop: ORDER means sort at this moment. | focus: 3
 :::
 
 ### 5.1 The sequence
@@ -457,10 +457,10 @@ subtitle: Like a worked trace of The sequence
 nodes: FROM | WHERE | GROUP BY | HAVING
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. FROM | The logical order is , , , , , , , . | focus: 0
+step: 1. FROM | The logical order is FROM, WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT. | focus: 0
 step: 2. WHERE | This chapter has no group, but the order is the same. | focus: 1
-step: 3. GROUP BY | You write the query starting at . | focus: 2
-step: 4. HAVING | That is why a alias is often invisible in . | focus: 3
+step: 3. GROUP BY | You write the query starting at SELECT. | focus: 2
+step: 4. HAVING | That is why a SELECT alias is often invisible in WHERE. | focus: 3
 :::
 
 The logical order is `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `DISTINCT`, `ORDER BY`, `LIMIT`. This chapter has no group, but the order is the same. You write the query starting at `SELECT`. The engine starts at `FROM`. That is why a `SELECT` alias is often invisible in `WHERE`. `ORDER BY` can see the alias, because it comes after `SELECT`. SQLite accepts an alias in `ORDER BY`. `WHERE rupees > 3` can fail when `rupees` is only an `AS` name. Write the real column name in `WHERE`.
@@ -477,7 +477,7 @@ captions: start | check | result | edge
 pill: ok | trace
 step: 1. WHERE | Logical order is what the result means. | focus: 0
 step: 2. LIMIT | The engine may use an index and do less work inside, as long as the result stays the same. | focus: 1
-step: 3. EXPLAIN | You understand as happening before . | focus: 2
+step: 3. EXPLAIN | You understand WHERE as happening before LIMIT. | focus: 2
 step: 4. = NULL | The planner may search instead of scan. | focus: 3
 :::
 

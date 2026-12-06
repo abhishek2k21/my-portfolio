@@ -20,8 +20,8 @@ In a backend service, a method is a small piece of the service. A name such as `
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ka bill split ek method mein rakh sakta hai, taaki wahi hisaab dobara chale.
-en: A system like IRCTC's could keep a bill split inside one method so the same math can run again.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: bill split ek method mein rakhta hai, taaki wahi hisaab dobara chale.
+en: IRCTC keeps a bill split inside one method so the same math can run again. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: three people | returns 300 | add 20
 pill: ok | 320
 step: 1. share returns | 900 split across three people gives 300 | focus: 0
 step: 2. addTip returns | The new number is 320, and the old each stays 300 | focus: 1
-step: 3. Each plus tip | This node is Each plus tip. Its role in the picture is add 20. | focus: 2
+step: 3. Each plus tip | In "Split the bill in a method", Each plus tip is the last stop, after share(). The note "add 20" is what you check on this stop: Each plus tip means add 20 at this moment. | focus: 2
 :::
 
 A method is a named block inside a class. For now these methods are `static`, because `main` is `static` too and the next chapter will build objects. Here `static` means this much: you can call the method without building an object. Writing `share(900, 3)` is enough. `BillSplit.share(900, 3)` also works. Inside the same class, the short name is fine.
@@ -93,14 +93,14 @@ public class BillSplit {
 
 `900 / 3` gives `300`. Adding a tip of `20` to that `300` gives `320`. The first line is the share. The second line is the amount after the tip. `each` stays `300`, because `addTip` returns a new number. It leaves `each` alone.
 
-A system like PhonePe's could put a bill split in a method named `share` and a tip in a method named `addTip`. The caller prints. The methods return numbers. Call the name again and the same contract runs again.
+PhonePe puts a bill split in a method named `share` and a tip in a method named `addTip`. The caller prints. The methods return numbers. Call the name again and the same contract runs again.
 
 ## 2. Overloading
 
 :::company
 name: Uber
-hi: Ek system jaise Uber ka ek hi naam area ek side se ya lambai aur chaudai se chal sakta hai.
-en: A system like Uber's could offer one name, area, that takes one side or takes length and width.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: ek hi naam area ek side se ya lambai aur chaudai se chalta hai.
+en: Uber offers one name, area, that takes one side or takes length and width. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -111,7 +111,7 @@ captions: one int | picks a body | two ints
 pill: ok | 16 and 20
 step: 1. One argument | The square method returns 16 | focus: 0
 step: 2. Two arguments | The rectangle method returns 20 | focus: 1
-step: 3. area(length, width) | This node is area(length, width). Its role in the picture is two ints. | focus: 2
+step: 3. area(length, width) | In "One name, two lists", area(length, width) is the last stop, after Compiler. The note "two ints" is what you check on this stop: area(length, width) means two ints at this moment. | focus: 2
 :::
 
 Sometimes one English name sits on two related jobs. A square's area is built from one side. A rectangle's area is built from length and width. Both deserve the name `area`. Java allows that when the parameter lists differ.
@@ -171,14 +171,14 @@ public class OverloadDemo {
 
 `16` is the square. `20` is the rectangle. Both lines come from the same name. The difference is the count inside the parentheses.
 
-A system like PhonePe's could offer one name for a one-number cost and a two-number cost, and the compiler would pick from the argument list. The picture is the same idea as `area`. One argument, one body. Two arguments, the other body.
+PhonePe offers one name for a one-number cost and a two-number cost, and the compiler would pick from the argument list. The picture is the same idea as `area`. One argument, one body. Two arguments, the other body.
 
 ## 3. Pass by value
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ka method amount ki copy le sakta hai, bahar wala number khud na badle.
-en: A system like Google Maps's could pass a copy of an amount into a method so the caller's number stays as it was.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: method amount ki copy leta hai, bahar wala number khud na badle.
+en: Google Maps passes a copy of an amount into a method so the caller's number stays as it was. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -189,7 +189,7 @@ captions: score | copy becomes 11 | outside same
 pill: ok | outside unchanged
 step: 1. A copy goes in | Inside the method the number can become 11 | focus: 0
 step: 2. The outside box stays | score stays 10 until a return is assigned back | focus: 1
-step: 3. Caller box 10 | This node is Caller box 10. Its role in the picture is outside same. | focus: 2
+step: 3. Caller box 10 | In "A copy goes in", Caller box 10 is the first stop, before Copy inside. The note "outside same" is what you check on this stop: Caller box 10 means outside same at this moment. | focus: 2
 :::
 
 When Java passes an argument, it gives a copy of the value. The method receives its own variable. That variable is a fresh box. The caller's variable keeps a separate box. The rule is easy to see on an `int`. On an object the rule is the same rule, and the value happens to be a reference. That second part lives in the prose.
@@ -202,10 +202,10 @@ subtitle: Like a worked trace of An int stays the same outside
 nodes: score | 10 | main | bump(score)
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. score | puts a copy of that into . | focus: 0
-step: 2. 10 | Inside , makes that copy . | focus: 1
+step: 1. score | bump(score) puts a copy of that 10 into n. | focus: 0
+step: 2. 10 | Inside bump, n = n + 1 makes that copy 11. | focus: 1
 step: 3. main | When the method ends, ends. | focus: 2
-step: 4. bump(score) | People expect the method to touch the caller's variable, because they passed . | focus: 3
+step: 4. bump(score) | People expect the method to touch the caller's variable, because they passed score. | focus: 3
 :::
 
 `score` is `10` in `main`. `bump(score)` puts a copy of that `10` into `n`. Inside `bump`, `n = n + 1` makes that copy `11`. The box for `score` stays in `main`. Nobody assigned to it. When the method ends, `n` ends. The `11` leaves with it. The print is `10`.
@@ -271,7 +271,7 @@ static void replace(BankAccount account) {
 
 That is why the next chapter's two accounts stay apart when `new` happens twice. A copied reference is a copy of the address. `new` builds another object. Assignment copies the reference. Keep those two lines apart and the difference stays clear: "the method changed my object" is one event, and "the method changed my variable" is another.
 
-A system like PhonePe's could pass an amount by copying the number, so the caller's box stays at `10` after a local bump. On a wallet object, a copied reference would still see the same wallet, and a field change would show up for the caller. Reassigning the parameter would leave the caller's variable on the original wallet.
+PhonePe passes an amount by copying the number, so the caller's box stays at `10` after a local bump. On a wallet object, a copied reference would still see the same wallet, and a field change would show up for the caller. Reassigning the parameter would leave the caller's variable on the original wallet.
 
 ## Summary
 

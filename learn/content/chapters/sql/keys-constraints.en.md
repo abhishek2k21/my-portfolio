@@ -16,8 +16,8 @@ The scripts run on SQLite. The names are lesson names. They are not a private co
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps client id ko primary key aur unique client code ko alternate key rakh sakta hai.
-en: A system like Google Maps could use client id as the primary key and a unique client code as the alternate key.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: client id ko primary key aur unique client code ko alternate key rakhta hai.
+en: Google Maps uses client id as the primary key and a unique client code as the alternate key. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -40,7 +40,7 @@ nodes: parent | id | (id) | (id, code)
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. parent | A super key is any set of columns that makes a row unique. | focus: 0
-step: 2. id | In , is unique, so is a super key. | focus: 1
+step: 2. id | In parent, id is unique, so (id) is a super key. | focus: 1
 step: 3. (id) | is a super key too, because was already unique. | focus: 2
 step: 4. (id, code) | An extra column does not break uniqueness. | focus: 3
 :::
@@ -59,8 +59,8 @@ The standard says a primary key cannot be NULL and cannot be duplicated. In SQLi
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato qty ko zero se bada CHECK aur missing qty par DEFAULT 1 rakh sakta hai.
-en: A system like Zomato could CHECK that qty is above zero and DEFAULT a missing qty to 1.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: qty ko zero se bada CHECK aur missing qty par DEFAULT 1 rakhta hai.
+en: Zomato checks that qty is above zero and DEFAULT a missing qty to 1. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -120,8 +120,8 @@ id|qty
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy parent booking delete hone par child seat rows CASCADE se hata sakta hai.
-en: A system like Swiggy could CASCADE child seat rows when the parent booking row is deleted.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: parent booking delete hone par child seat rows CASCADE se hata hai.
+en: Swiggy cascades child seat rows when the parent booking row is deleted. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -237,8 +237,8 @@ public class CascadeLeft {
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix driver row delete hone par trip row ko SET NULL se rakh sakta hai.
-en: A system like Netflix could SET NULL on a trip row when the driver row is deleted.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: driver row delete hone par trip row ko SET NULL se rakhta hai.
+en: Netflix sets NULL on a trip row when the driver row is deleted. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -247,10 +247,10 @@ subtitle: Like Netflix keeping the trip row when the driver is deleted
 nodes: delete parent | SET NULL | child stays
 captions: Asha gone | pid NULL | id 10
 pill: warn | delete blocked
-step: 1. SET NULL | Child 10 stays, and pid becomes NULL | focus: 1
+step: 2. SET NULL | Child 10 stays, and pid becomes NULL | focus: 1
 step: 2. Nullable | If pid is NOT NULL, SET NULL fails | focus: 1
 step: 3. RESTRICT | While a child remains, the parent delete does not happen | focus: 2
-step: 4. delete parent | This node is delete parent. Its role in the picture is Asha gone. | focus: 0
+step: 1. delete parent | In "Keep the child, clear the link", delete parent is the first stop, before SET NULL. The note "Asha gone" is what you check on this stop: delete parent means Asha gone at this moment. | focus: 0
 :::
 
 ### 4.1 SET NULL keeps the row
@@ -348,8 +348,8 @@ The difference shows up when the constraint is deferred. `RESTRICT` blocks immed
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC order id aur line number ko milakar composite primary key bana sakta hai.
-en: A system like IRCTC could make a composite primary key from order id and line number.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: order id aur line number ko milakar composite primary key bana hai.
+en: IRCTC makes a composite primary key from order id and line number. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -358,10 +358,10 @@ subtitle: Like IRCTC making one key from an order and a line
 nodes: student | course | pair
 captions: may repeat | may repeat | unique
 pill: warn | statement fails
-step: 1. Pair | Asha plus SQL is once, and Asha plus Java is different | focus: 0
-step: 2. Super | The pair plus mark is unique too, but it is not minimal | focus: 2
+step: 1. student | student: Asha plus SQL is once, and Asha plus Java is different | focus: 0
+step: 3. Super | The pair plus mark is unique too, but it is not minimal | focus: 2
 step: 3. Fail | A duplicate pair, a CHECK, or a foreign key stops the statement | focus: 2
-step: 4. course | This node is course. Its role in the picture is may repeat. | focus: 1
+step: 2. course | In "Two columns, one key", course sits between student and pair. The note "may repeat" is what you check on this stop: course means may repeat at this moment. | focus: 1
 :::
 
 ### 5.1 A key made of two columns
@@ -413,7 +413,7 @@ pill: ok | trace
 step: 1. UNIQUE constraint failed | A violation means the statement breaks a rule, and the engine rejects it. | focus: 0
 step: 2. CHECK | The bad row is not stored. | focus: 1
 step: 3. CHECK constraint failed | What was already valid stays. | focus: 2
-step: 4. pid | A duplicate primary key reports . | focus: 3
+step: 4. pid | A duplicate primary key reports UNIQUE constraint failed. | focus: 3
 :::
 
 A violation means the statement breaks a rule, and the engine rejects it. The bad row is not stored. What was already valid stays. A duplicate primary key reports `UNIQUE constraint failed`. `CHECK` reports `CHECK constraint failed`. A foreign key, whether the `pid` is missing or `ON DELETE RESTRICT` tries to remove a parent that still has a child, reports `FOREIGN KEY constraint failed`. All three contain the words "constraint failed". The `UNIQUE` line starts differently.

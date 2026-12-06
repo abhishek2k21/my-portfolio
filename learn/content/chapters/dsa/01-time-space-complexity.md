@@ -20,8 +20,8 @@ Do programs hain. Pehla ek loop aur ek nested loop ka count print karta hai. Doo
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ka passenger list badi ho to har naam ko har train se milana bahut dheema ho sakta hai.
-en: A system like Swiggy could slow down when a growing passenger list is checked against every train.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: passenger list badi ho to har naam ko har train se milana bahut dheema ho hai.
+en: Swiggy slows down when a growing passenger list is checked against every train. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -113,8 +113,8 @@ public class OpCount {
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix pe ek ticket dekhna list ke saath nahi badalta, aur poori passenger list padhna size ke saath badhta hai.
-en: A system like Netflix could treat one ticket lookup as flat work and a full passenger-list scan as work that grows with the list.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: ek ticket dekhna list ke saath nahi badalta, aur poori passenger list padhna size ke saath badhta hai.
+en: Netflix treats one ticket lookup as flat work and a full passenger-list scan as work that grows with the list. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -168,8 +168,8 @@ Constant drop karne ka matlab yeh nahi ki constant jaan na lo. Production mein `
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC waiting list ki extra copy rakh sakta hai, ya usi list ke do kone badal sakta hai bina doosri list ke.
-en: A system like IRCTC could keep an extra copy of a waiting list, or swap the two ends of that same list without a second copy.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: waiting list ki extra copy rakhta hai, ya usi list ke do kone badal hai bina doosri list ke.
+en: IRCTC keeps an extra copy of a waiting list, or swap the two ends of that same list without a second copy. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps

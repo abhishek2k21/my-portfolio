@@ -20,8 +20,8 @@ In backend work, a name, an email, and a city arrive as a `String` on every requ
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ka dish name trim karke naya text bana sakta hai, purana naam chhedhe bina.
-en: A system like Swiggy's could trim a dish name into new text and leave the old name as it was.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: dish name trim karke naya text bana hai, purana naam chhedhe bina.
+en: Swiggy trims a dish name into new text and leave the old name as it was. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: extra spaces | new object | letters only
 pill: ok | name clean
 step: 1. Old object | The name with spaces stays as it was | focus: 0
 step: 2. New object | trim returns a new String | focus: 1
-step: 3. Clean name | This node is Clean name. Its role in the picture is letters only. | focus: 2
+step: 3. Clean name | In "Clean a dish name", Clean name is the last stop, after trim. The note "letters only" is what you check on this stop: Clean name means letters only at this moment. | focus: 2
 :::
 
 When the type is a class, the value does not sit directly in the box. The box holds a reference. The reference says where the object is. Two variables can point at one object. Two variables can also point at two separate objects that hold the same letters. That difference will matter later for `==`.
@@ -46,7 +46,7 @@ nodes: trim | toLowerCase | substring | String
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. trim | Immutable means this: after the object is built, the letters inside it stay as they are. | focus: 0
-step: 2. toLowerCase | , , and leave the old unedited. | focus: 1
+step: 2. toLowerCase | trim, toLowerCase, and substring leave the old String unedited. | focus: 1
 step: 3. substring | You keep the new reference. | focus: 2
 step: 4. String | The old reference still points at the old object. | focus: 3
 :::
@@ -96,14 +96,14 @@ Abh
 
 The first line is the trimmed text, with the quotes left off the output. The second line is the method `length()`. The third line is a new lowercase string. The fourth line is three characters, with the end index left out. `raw` was never printed. Print it and the spaces on the edges would show.
 
-A system like Zomato's could trim a dish name and keep the raw text for a log. The clean name is a new object. The raw name still has its spaces. Store the return value, or the cleanup disappears.
+Zomato trims a dish name and keep the raw text for a log. The clean name is a new object. The raw name still has its spaces. Store the return value, or the cleanup disappears.
 
 ## 2. Comparing text
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix ka do dish names ko letters se compare kar sakta hai, yeh dekhe bina ki dono ek hi object hain.
-en: A system like Netflix's could compare two dish names by their letters, not by whether both boxes point at one object.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: do dish names ko letters se compare karta hai, yeh dekhe bina ki dono ek hi object hain.
+en: Netflix compares two dish names by their letters, not by whether both boxes point at one object. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -114,7 +114,7 @@ captions: new object | new object | equals
 pill: ok | same letters
 step: 1. == asks one question | Do both boxes point at one object | focus: 0
 step: 2. equals asks another | Same letters give true | focus: 1
-step: 3. Letter match | This node is Letter match. Its role in the picture is equals. | focus: 2
+step: 3. Letter match | In "Letters or the same object", Letter match is the last stop, after Dish two. The note "equals" is what you check on this stop: Letter match means equals at this moment. | focus: 2
 :::
 
 Two names can look the same. The question is whether you are comparing letters, or whether both variables point at one object. In Java those are two different tools.
@@ -128,9 +128,9 @@ nodes: equals | String | true | false
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. equals | uses it to compare letters. | focus: 0
-step: 2. String | Same characters, same order, and same length give . | focus: 1
-step: 3. true | One different letter gives . | focus: 2
-step: 4. false | When you want to ignore case, take a new string from first, then call . | focus: 3
+step: 2. String | Same characters, same order, and same length give true. | focus: 1
+step: 3. true | One different letter gives false. | focus: 2
+step: 4. false | When you want to ignore case, take a new string from toLowerCase() first, then call equals. | focus: 3
 :::
 
 `equals` is a method. `String` uses it to compare letters. Same characters, same order, and same length give `true`. One different letter gives `false`. Case matters too. `"Java".equals("java")` is false. When you want to ignore case, take a new string from `toLowerCase()` first, then call `equals`.
@@ -156,14 +156,14 @@ boolean sameLetters = a.equals(b);
 
 > Remember this: when you compare text, use `equals`. `==` asks whether the reference points at the same object.
 
-A system like Zomato's could compare a typed dish name with a stored dish name by letters. Two boxes can hold `"java"` and still be two objects. `equals` answers the letter question. `==` answers the "one object" question. A menu check wants the letters.
+Zomato compares a typed dish name with a stored dish name by letters. Two boxes can hold `"java"` and still be two objects. `equals` answers the letter question. `==` answers the "one object" question. A menu check wants the letters.
 
 ## 3. Building text
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ka kitchen line dish ke tukde ek StringBuilder buffer mein jod sakta hai.
-en: A system like IRCTC's could join pieces of a dish line in one StringBuilder buffer.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: kitchen line dish ke tukde ek StringBuilder buffer mein jod hai.
+en: IRCTC joins pieces of a dish line in one StringBuilder buffer. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -174,7 +174,7 @@ captions: Ben | buffer grows | Bengaluru
 pill: ok | line built
 step: 1. Plus in a loop | Each join copies into a new String | focus: 0
 step: 2. Builder | append keeps the letters in the same buffer | focus: 1
-step: 3. Full line | This node is Full line. Its role in the picture is Bengaluru. | focus: 2
+step: 3. Full line | In "Join the dish line", Full line is the last stop, after append. The note "Bengaluru" is what you check on this stop: Full line means Bengaluru at this moment. | focus: 2
 :::
 
 Joining a name, joining a path, and joining a log line are everyday work. In a small place, `+` is fine. Inside a loop, that same `+` lines up a series of new objects.
@@ -215,8 +215,8 @@ nodes: StringBuilder | append | String | "Ben"
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. StringBuilder | joins letters into that same builder. | focus: 0
-step: 2. append | Each join skips the full copy of the old text into a new . | focus: 1
-step: 3. String | In the city program the builder starts as . | focus: 2
+step: 2. append | Each join skips the full copy of the old text into a new String. | focus: 1
+step: 3. String | In the city program the builder starts as "Ben". | focus: 2
 step: 4. "Ben" | puts the remaining letters into that same buffer. | focus: 3
 :::
 
@@ -253,7 +253,7 @@ Bengaluru
 
 `false` is the reference's answer. `true` is the letters' answer. `Bengaluru` is the builder's buffer. Three lines are three questions. Keep them as three results.
 
-A system like Zomato's could grow a dish line in one buffer: a short start, then `append` for the rest. A loop that uses `+` would copy the whole line on every pass. The builder changes one buffer. Call `toString()` once when a real `String` is required.
+Zomato grows a dish line in one buffer: a short start, then `append` for the rest. A loop that uses `+` would copy the whole line on every pass. The builder changes one buffer. Call `toString()` once when a real `String` is required.
 
 ## Summary
 

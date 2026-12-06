@@ -18,14 +18,14 @@ There are two complete files. `BstDemo` shows insert, inorder, and two searches.
 
 The same idea is a cousin of an index in a backend. A smaller id sits in the left partition, and a larger id sits in the right partition. The first binary-search-tree question in an interview is the same question: what shape did insert build, and which path did search leave behind? In this chapter the `else` line sends an equal key to the right. The numbers in the samples are all different, and you still have to read that line.
 
-A system like Zerodha's could store prices so that a smaller price sits to the left and a price that is not smaller sits to the right. An inorder walk would then read those prices from small to large. That is a public way to picture a binary search tree. It is not a private Zerodha number.
+Zerodha stores prices so that a smaller price sits to the left and a price that is not smaller sits to the right. An inorder walk would then read those prices from small to large. That is a public way to picture a binary search tree. It is not a private Zerodha number.
 
 ## 1. The order rule
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC prices is tarah rakh sakta hai ki chhoti price left mein ho aur jo chhoti nahi woh right mein.
-en: A system like IRCTC's could store prices so a smaller price sits to the left and a price that is not smaller sits to the right.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: prices is tarah rakhta hai ki chhoti price left mein ho aur jo chhoti nahi woh right mein.
+en: IRCTC stores prices so a smaller price sits to the left and a price that is not smaller sits to the right. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -36,7 +36,7 @@ captions: left tree | this node | right tree
 pill: ok | rule
 step: 1. Compare | Ask whether the new price is smaller than the current price | focus: 0
 step: 2. Place | A smaller price goes left, and a price that is not smaller goes right | focus: 1
-step: 3. Larger | This node is Larger. Its role in the picture is right tree. | focus: 2
+step: 3. Larger | In "Price on the correct side", Larger is the last stop, after Price. The note "right tree" is what you check on this stop: Larger means right tree at this moment. | focus: 2
 :::
 
 ### 1.1 Smaller goes left
@@ -68,7 +68,7 @@ The first number in the first file is 5. It becomes the root, because the tree w
 
 Picture a reception desk. The desk is labeled 5. A token smaller than 5 is sent down the left corridor. There can be another desk inside the corridor. The desk labeled 2 sends 1 farther left. At every desk you make only one comparison. You do not read a list of the whole building.
 
-A system like Zerodha's could keep a price the same way. A smaller price would be sent left of the price you are looking at. A price that is not smaller would be sent right. You compare once at the current price. You do not scan every stored price. That is a public search-tree idea, not a private Zerodha quote.
+Zerodha keeps a price the same way. A smaller price would be sent left of the price you are looking at. A price that is not smaller would be sent right. You compare once at the current price. You do not scan every stored price. That is a public search-tree idea, not a private Zerodha quote.
 
 ### 1.2 Bigger goes right
 
@@ -94,8 +94,8 @@ This rule is not the heap rule. The heap arrives in the next chapter. There a pa
 
 :::company
 name: Uber
-hi: Ek system jaise Uber ek price dhoondhte waqt poori list na ghum kar left ya right raasta chun sakta hai.
-en: A system like Uber's could search for a price by choosing the left path or the right path instead of scanning every stored price. That is a public search idea, not a private Uber number.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: ek price dhoondhte waqt poori list na ghum kar left ya right raasta chun hai.
+en: Uber searches for a price by choosing the left path or the right path instead of scanning every stored price. That is a public search idea, not a private Uber number. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -106,7 +106,7 @@ captions: compare | smaller | not smaller
 pill: ok | search
 step: 1. Insert | A null seat becomes the new price node | focus: 0
 step: 2. Search | True when the price is found, false when the path ends | focus: 1
-step: 3. Right | This node is Right. Its role in the picture is not smaller. | focus: 2
+step: 3. Right | In "Find one price", Right is the last stop, after Left. The note "not smaller" is what you check on this stop: Right means not smaller at this moment. | focus: 2
 :::
 
 ### 2.1 Walk down
@@ -118,9 +118,9 @@ nodes: insert | n | return new BstNode(v) | n.left = insert(n.left, v)
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. insert | Insert is a walk that goes until null, and it builds a new node in place of that null. | focus: 0
-step: 2. n | The first line of is: if is null, . | focus: 1
+step: 2. n | The first line of insert is: if n is null, return new BstNode(v). | focus: 1
 step: 3. return new BstNode(v) | That is the home of the new key. | focus: 2
-step: 4. n.left = insert(n.left, v) | If the node exists and the value is smaller, then . | focus: 3
+step: 4. n.left = insert(n.left, v) | If the node exists and the value is smaller, then n.left = insert(n.left, v). | focus: 3
 :::
 
 Insert is a walk that goes until null, and it builds a new node in place of that null. The first line of `insert` is: if `n` is null, `return new BstNode(v)`. That is the home of the new key. If the node exists and the value is smaller, then `n.left = insert(n.left, v)`. If it is larger or equal, then `n.right = insert(n.right, v)`. At the end the method returns `n`, the same node the call arrived on.
@@ -195,8 +195,8 @@ The first line is inorder. The second line is the search for 8. The third line i
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps inorder walk se prices ko chhote se bade order mein padh sakta hai. Sabse chhoti price leftmost node pe milti hai.
-en: A system like Google Maps's could read stored prices from small to large with an inorder walk, and the smallest price would be the leftmost node.
+hi: Google Maps inorder walk se prices ko chhote se bade order mein padh hai. Sabse chhoti price leftmost node pe milti hai. Yeh khule mein dikhta hai: koi jagah search karta hai aur map route dikhata hai.
+en: Google Maps reads stored prices from small to large with an inorder walk, and the smallest price would be the leftmost node. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -205,10 +205,10 @@ subtitle: Like Google Maps, inorder shows the prices in sorted order
 nodes: Leftmost | Inorder | Root
 captions: minimum | small to large | first insert
 pill: ok | sorted
-step: 1. Inorder | Left first, then the price, then the right | focus: 1
+step: 2. Inorder | Left first, then the price, then the right | focus: 1
 step: 2. Minimum | Keep moving left until no left child remains | focus: 1
-step: 3. Leftmost | This node is Leftmost. Its role in the picture is minimum. | focus: 0
-step: 4. Root | This node is Root. Its role in the picture is first insert. | focus: 2
+step: 1. Leftmost | In "Sorted prices", Leftmost is the first stop, before Inorder. The note "minimum" is what you check on this stop: Leftmost means minimum at this moment. | focus: 0
+step: 3. Root | In "Sorted prices", Root is the last stop, after Inorder. The note "first insert" is what you check on this stop: Root means first insert at this moment. | focus: 2
 :::
 
 ### 3.1 Inorder is sorted
@@ -235,7 +235,7 @@ The space rule of `StringBuilder` is the same. There is no space before the firs
 
 Change the shape and these same keys still give this same line. Insert order `1, 2, 5, 8` makes the tree one right chain: the right of 1 is 2, the right of 2 is 5, and the right of 5 is 8. Inorder is still left (null), then the node, then the right, so it is `1 2 5 8`. Search also stays correct, but every search walks down a long chain. Being a binary search tree is the promise of a sorted walk. "Every search will be short" is a different promise, and it is strong only when the tree has not become a chain on one side. The sample in this chapter looks a little balanced with root 5. That is an accident of the insert order. The code does not balance the tree.
 
-A system like Zerodha's could read prices with this walk and show them from small to large. The sorted line comes from the placement rule, not from a separate sort call. That is a public idea, not a private Zerodha number.
+Zerodha reads prices with this walk and show them from small to large. The sorted line comes from the placement rule, not from a separate sort call. That is a public idea, not a private Zerodha number.
 
 ### 3.2 Leftmost node
 
@@ -289,8 +289,8 @@ Compile `BstDemo` with `javac BstDemo.java`, and compile `BstMin` separately. Th
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato sorted price tree se ek band restaurant hata sakta hai, aur baaki prices ka order na toote.
-en: A system like Zomato could remove one closed restaurant from a price-sorted tree and keep the remaining prices in order.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: sorted price tree se ek band restaurant hata hai, aur baaki prices ka order na toote.
+en: Zomato removes one closed restaurant from a price-sorted tree and keep the remaining prices in order. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -323,8 +323,8 @@ subtitle: Like a worked trace of A leaf, and one child
 nodes: 1 | 2 | null | 2 3 5 7 8 9
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. 1 | Removing it means setting the left of its parent to . | focus: 0
-step: 2. 2 | The inorder line becomes . | focus: 1
+step: 1. 1 | Removing it means setting the left of its parent 2 to null. | focus: 0
+step: 2. 2 | The inorder line becomes 2 3 5 7 8 9. | focus: 1
 step: 3. null | The program prints the full line first, then deletes and prints the second line. | focus: 2
 step: 4. 2 3 5 7 8 9 | On a node with one child, the remaining child moves up. | focus: 3
 :::

@@ -18,8 +18,8 @@ Scripts SQLite pe chalti hain. Rating aur price lesson numbers hain. [SQL CRUD](
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC sirf Delhi ke veg kitchens dikha sakta hai.
-en: A system like IRCTC could show only the veg kitchens in Delhi.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: sirf Delhi ke veg kitchens dikha hai.
+en: IRCTC shows only the veg kitchens in Delhi. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -28,11 +28,11 @@ subtitle: Jaise IRCTC Delhi aur veg dono true maange
 nodes: 4 rows | AND | id 1
 captions: start | both true | kept
 pill: ok | one row
-step: 1. City | Delhi true hai id 1 aur 2 pe | focus: 2
-step: 2. Veg | Sirf id 1 pe veg bhi 1 hai | focus: 2
+step: 3. City | Delhi true hai id 1 aur 2 pe | focus: 2
+step: 3. Veg | Sirf id 1 pe veg bhi 1 hai | focus: 2
 step: 3. Result | Spice gir jaati hai | focus: 2
-step: 4. 4 rows | Yeh node 4 rows hai. Picture mein iska kaam start hai. | focus: 0
-step: 5. AND | Yeh node AND hai. Picture mein iska kaam both true hai. | focus: 1
+step: 1. 4 rows | "Keep the true rows" mein 4 rows pehla stop hai, AND se pehle. Neeche likha "start" batata hai ki is stop pe kya dekhna hai: 4 rows ka matlab yahan start hai. | focus: 0
+step: 2. AND | "Keep the true rows" mein AND 4 rows aur id 1 ke beech hai. Neeche likha "both true" batata hai ki is stop pe kya dekhna hai: AND ka matlab yahan both true hai. | focus: 1
 :::
 
 ### 1.1 Operators
@@ -149,8 +149,8 @@ id
 
 :::company
 name: Uber
-hi: Ek system jaise Uber ek kitchen ko tab chune jab veg true ho aur band ka flag false ho.
-en: A system like Uber could keep a kitchen only when veg is true and the closed flag is false.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: ek kitchen ko tab chune jab veg true ho aur band ka flag false ho.
+en: Uber keeps a kitchen only when veg is true and the closed flag is false. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -159,11 +159,11 @@ subtitle: Jaise Uber unknown rating ko true na maane
 nodes: true | unknown | false
 captions: keep | drop | drop
 pill: warn | 3 values
-step: 1. AND | Dono true chahiye, unknown poori line gira deta hai | focus: 1
+step: 2. AND | Dono true chahiye, unknown poori line gira deta hai | focus: 1
 step: 2. OR | Ek true kaafi hai, unknown doosre pe depend karta hai | focus: 1
-step: 3. NOT | NOT unknown bhi unknown hai | focus: 1
-step: 4. true | Yeh node true hai. Picture mein iska kaam keep hai. | focus: 0
-step: 5. false | Yeh node false hai. Picture mein iska kaam drop hai. | focus: 2
+step: 2. NOT | NOT unknown bhi unknown hai | focus: 1
+step: 1. true | "Unknown is not false" mein true pehla stop hai, unknown se pehle. Neeche likha "keep" batata hai ki is stop pe kya dekhna hai: true ka matlab yahan keep hai. | focus: 0
+step: 3. false | "Unknown is not false" mein false aakhri stop hai, unknown ke baad. Neeche likha "drop" batata hai ki is stop pe kya dekhna hai: false ka matlab yahan drop hai. | focus: 2
 :::
 
 ### 2.1 Precedence
@@ -223,8 +223,8 @@ Doosri query mein `rating = NULL` kabhi true nahi hota. Jo rows bachi hain woh s
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ek size range aur ek naam ke prefix se sku chun sakta hai.
-en: A system like Google Maps could pick a sku by a size range and a name prefix.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: ek size range aur ek naam ke prefix se sku chun hai.
+en: Google Maps picks a sku by a size range and a name prefix. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -233,10 +233,10 @@ subtitle: Jaise Google Maps range, list, prefix, aur unknown alag rakhe
 nodes: IN | BETWEEN | LIKE | IS NULL
 captions: list | range | pattern | unknown
 pill: ok | named tests
-step: 1. IN aur BETWEEN | List aur band range, NULL dono se bahar | focus: 1
-step: 2. LIKE | A% prefix hai, %a% beech mein hai | focus: 2
-step: 3. IS NULL | Sirf unknown, barabar wala test nahi | focus: 3
-step: 4. IN | Yeh node IN hai. Picture mein iska kaam list hai. | focus: 0
+step: 2. IN aur BETWEEN | List aur band range, NULL dono se bahar | focus: 1
+step: 3. LIKE | A% prefix hai, %a% beech mein hai | focus: 2
+step: 4. IS NULL | Sirf unknown, barabar wala test nahi | focus: 3
+step: 1. IN | "Four filters" mein IN pehla stop hai, BETWEEN se pehle. Neeche likha "list" batata hai ki is stop pe kya dekhna hai: IN ka matlab yahan list hai. | focus: 0
 :::
 
 ### 3.1 Lists and ranges
@@ -312,8 +312,8 @@ id
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato cities ki unique list banaye aur sabse unche fare wale do trip dikhaye.
-en: A system like Zomato could build a unique city list and show the two highest fares.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: cities ki unique list banaye aur sabse unche fare wale do trip dikhaye.
+en: Zomato builds a unique city list and show the two highest fares. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -433,8 +433,8 @@ id
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy pehle filter kare, phir heading banaye, phir sort kare.
-en: A system like Swiggy could filter first, build the heading second, and sort third.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: hle filter kare, phir heading banaye, phir sort kare.
+en: Swiggy filters first, build the heading second, and sort third. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -443,11 +443,11 @@ subtitle: Jaise Swiggy WHERE ko SELECT se pehle chalaye
 nodes: FROM | WHERE | SELECT | ORDER | LIMIT
 captions: rows | keep | headings | sort | cut
 pill: ok | logical
-step: 1. FROM aur WHERE | Rows chunti hain, alias abhi nahi | focus: 1
-step: 2. SELECT | Heading aur expression | focus: 2
-step: 3. ORDER BY phir LIMIT | Ant mein kaatna | focus: 4
-step: 4. FROM | Yeh node FROM hai. Picture mein iska kaam rows hai. | focus: 0
-step: 5. ORDER | Yeh node ORDER hai. Picture mein iska kaam sort hai. | focus: 3
+step: 2. FROM aur WHERE | Rows chunti hain, alias abhi nahi | focus: 1
+step: 3. SELECT | Heading aur expression | focus: 2
+step: 5. ORDER BY phir LIMIT | Ant mein kaatna | focus: 4
+step: 1. FROM | "Written order is not run order" mein FROM pehla stop hai, WHERE se pehle. Neeche likha "rows" batata hai ki is stop pe kya dekhna hai: FROM ka matlab yahan rows hai. | focus: 0
+step: 4. ORDER | "Written order is not run order" mein ORDER SELECT aur LIMIT ke beech hai. Neeche likha "sort" batata hai ki is stop pe kya dekhna hai: ORDER ka matlab yahan sort hai. | focus: 3
 :::
 
 ### 5.1 The sequence
@@ -458,7 +458,7 @@ subtitle: Jaise The sequence ko chhote example se trace karo
 nodes: FROM | WHERE | GROUP BY | HAVING
 captions: shuru | check | result | edge
 pill: ok | trace
-step: 1. FROM | Logical order yeh hai: , , , , , , , . | focus: 0
+step: 1. FROM | Logical order yeh hai: FROM, WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT. | focus: 0
 step: 2. WHERE | Is chapter mein group nahi hai, lekin order wahi hai. | focus: 1
 step: 3. GROUP BY | Engine se shuru karti hai. | focus: 2
 step: 4. HAVING | Isliye mein ka alias aksar nahi dikhta. | focus: 3

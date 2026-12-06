@@ -20,8 +20,8 @@ Backend job mein yahi base baar baar aata hai. API ka code bhi class mein hota h
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ka har passenger ke liye ek ticket program chala sakta hai.
-en: A system like IRCTC's could run one ticket flow per passenger.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: har passenger ke liye ek ticket program chalata hai.
+en: IRCTC runs one ticket flow per passenger. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -31,8 +31,8 @@ nodes: Source | Bytecode | JVM
 captions: .java | .class | run
 pill: ok | ticket printed
 step: 1. File likhi | Passenger ka data source file mein hai | focus: 0
-step: 2. JVM chalaati hai | Bytecode se ticket print hoti hai | focus: 2
-step: 3. Bytecode | Yeh node Bytecode hai. Picture mein iska kaam .class hai. | focus: 1
+step: 2. Bytecode | javac aapki .java file ko bytecode mein compile karta hai. Woh .class file hai, aur koi bhi JVM use chala sakti hai. | focus: 1
+step: 3. JVM chalaati hai | Bytecode se ticket print hoti hai | focus: 2
 :::
 
 ### 1.1 Aap ek .java file likhte ho
@@ -109,8 +109,8 @@ Agar `javac` nahi milta, to JDK install nahi hai, ya PATH mein nahi hai. Agle se
 
 :::company
 name: Uber
-hi: Ek system jaise Uber ka ek baar compile kiya hua program kai machines pe chal sakta hai, har machine apni runtime laati hai.
-en: A system like Uber's could compile a program once and run it on many machines, each with its own runtime.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: ek baar compile kiya hua program kai machines pe chalta hai, har machine apni runtime laati hai.
+en: Uber compiles a program once and run it on many machines, each with its own runtime. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -121,7 +121,7 @@ captions: JDK compile | same .class | har JVM
 pill: ok | same program
 step: 1. JDK compile karti hai | Source se ek bytecode banti hai | focus: 0
 step: 2. Har machine ki JVM | Alag OS, wahi .class file chalti hai | focus: 1
-step: 3. Kai machines | Yeh node Kai machines hai. Picture mein iska kaam har JVM hai. | focus: 2
+step: 3. Kai machines | Har machine apni JVM laati hai. Wahi .class file un sab pe chalti hai. | focus: 2
 :::
 
 ### 2.1 JVM kya karti hai
@@ -152,7 +152,7 @@ captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. java.lang | JRE ka matlab Java Runtime Environment. | focus: 0
 step: 2. java.util | Iske andar JVM hoti hai, aur libraries hoti hain jinpe aapka program depend karta hai. | focus: 1
-step: 3. JRE | , jaise packages isi runtime ke saath aate hain. | focus: 2
+step: 3. JRE | java.lang, java.util jaise packages isi runtime ke saath aate hain. | focus: 2
 step: 4. kya | JRE se aap program chala sakte ho. | focus: 3
 :::
 
@@ -186,8 +186,8 @@ Java 21 LTS ek accha target hai. Is site ke examples Java 21 pe check hue hain. 
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ka ticket screen ek public class se shuru ho sakta hai, jisme main pehli line chalaaye.
-en: A system like Google Maps's could start a ticket screen from one public class whose main method prints the first line.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: ticket screen ek public class se shuru ho hai, jisme main pehli line chalaaye.
+en: Google Maps starts a ticket screen from one public class whose main method prints the first line. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -198,7 +198,7 @@ captions: file name | entry | output
 pill: ok | line printed
 step: 1. Naam milta hai | File aur public class ka naam same hota hai | focus: 0
 step: 2. JVM main se aati hai | Pehli ticket line usi method se print hoti hai | focus: 1
-step: 3. Printed line | Yeh node Printed line hai. Picture mein iska kaam output hai. | focus: 2
+step: 3. Printed line | "Class aur main" mein Printed line aakhri stop hai, main ke baad. Neeche likha "output" batata hai ki is stop pe kya dekhna hai: Printed line ka matlab yahan output hai. | focus: 2
 :::
 
 ### 3.1 Class yahan kya hai
@@ -252,8 +252,8 @@ Jab program chal jaye, tab ek value badal kar phir se compile karo. Yeh habit aa
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato ka ticket seats aur fare ko alag named boxes mein rakh sakta hai.
-en: A system like Zomato's could keep seats and fare in separate named boxes on one ticket.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: ticket seats aur fare ko alag named boxes mein rakhta hai.
+en: Zomato keeps seats and fare in separate named boxes on one ticket. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -264,7 +264,7 @@ captions: int box | int box | product
 pill: ok | total stored
 step: 1. Declare | Har box ka type aur naam pehle likha jaata hai | focus: 0
 step: 2. Assign | Nayi value usi box mein purani value ki jagah aati hai | focus: 1
-step: 3. Total | Yeh node Total hai. Picture mein iska kaam product hai. | focus: 2
+step: 3. Total | "Ticket ke named boxes" mein Total aakhri stop hai, Fare ke baad. Neeche likha "product" batata hai ki is stop pe kya dekhna hai: Total ka matlab yahan product hai. | focus: 2
 :::
 
 ### 4.1 Declare aur assign
@@ -323,10 +323,10 @@ subtitle: Jaise Naam rakhne ke rules ko chhote example se trace karo
 nodes: _ | $ | 2ndOrder | order2
 captions: shuru | check | result | edge
 pill: ok | trace
-step: 1. _ | Naam letter, , ya se shuru ho sakta hai. | focus: 0
+step: 1. _ | Naam letter, _, ya $ se shuru ho sakta hai. | focus: 0
 step: 2. $ | Number se shuru nahi ho sakta. | focus: 1
 step: 3. 2ndOrder | Java mein aam taur pe camelCase use hota hai: pehla word chhota, baad ke words ka pehla letter bada. | focus: 2
-step: 4. order2 | Class ka naam PascalCase mein hota hai: . | focus: 3
+step: 4. order2 | Class ka naam PascalCase mein hota hai: TeaOrder. | focus: 3
 :::
 
 Naam letter, `_`, ya `$` se shuru ho sakta hai. Number se shuru nahi ho sakta. `2ndOrder` galat hai. `order2` sahi hai. Beech mein space nahi. `order total` galat hai. `orderTotal` sahi hai.
@@ -347,8 +347,8 @@ Local variable method ke andar hota hai. Usse method ke bahar nahi padh sakte. `
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ka ticket count, naam, aur paid flag alag types mein rakh sakta hai.
-en: A system like Swiggy's could store a seat count, a passenger name, and a paid flag in different types.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: ticket count, naam, aur paid flag alag types mein rakhta hai.
+en: Swiggy stores a seat count, a passenger name, and a paid flag in different types. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -359,7 +359,7 @@ captions: int | String | boolean
 pill: ok | types fit
 step: 1. Poora number | Seat count int box mein rehta hai | focus: 0
 step: 2. Text aur flag | Naam String hai, paid true ya false hai | focus: 1
-step: 3. Paid flag | Yeh node Paid flag hai. Picture mein iska kaam boolean hai. | focus: 2
+step: 3. Paid flag | "Ticket pe alag types" mein Paid flag aakhri stop hai, Name ke baad. Neeche likha "boolean" batata hai ki is stop pe kya dekhna hai: Paid flag ka matlab yahan boolean hai. | focus: 2
 :::
 
 ### 5.1 Eight primitive types
@@ -372,7 +372,7 @@ captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. int | Primitive type seedha value rakhta hai, object ka address nahi. | focus: 0
 step: 2. double | Java mein aath primitive types hain. | focus: 1
-step: 3. boolean | Roz ke code mein , , , aur kabhi bahut aate hain. | focus: 2
+step: 3. boolean | Roz ke code mein int, double, boolean, aur kabhi long bahut aate hain. | focus: 2
 step: 4. long | Baaki ko pehchaan lo, taaki error padh sako. | focus: 3
 :::
 
@@ -402,7 +402,7 @@ nodes: String | "Abhishek" | char | 'A'
 captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. String | Isliye text object hota hai. | focus: 0
-step: 2. "Abhishek" | Double quotes use hote hain: . | focus: 1
+step: 2. "Abhishek" | Double quotes use hote hain: "Abhishek". | focus: 1
 step: 3. char | Single quotes sirf ke liye hain. | focus: 2
 step: 4. 'A' | ka matlab hai: variable hai, lekin woh kisi object ko point nahi karta. | focus: 3
 :::

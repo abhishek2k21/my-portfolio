@@ -20,8 +20,8 @@ The same table shows up every day in a backend job. A user id to a profile, an i
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai.
-en: A system like Swiggy's could look up a kitchen from a restaurant id. That is the same idea as a map.
+hi: Swiggy restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai. Yeh khule mein dikhta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai.
+en: Swiggy looks up a kitchen from a restaurant id. That is the same idea as a map. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: key | lookup | value
 pill: ok | one pair
 step: 1. The id is the key | The customer chooses a restaurant | focus: 0
 step: 2. The kitchen is the value | One id keeps one kitchen | focus: 1
-step: 3. Kitchen | This node is Kitchen. Its role in the picture is value. | focus: 2
+step: 3. Kitchen | In "Id to kitchen", Kitchen is the last stop, after Map. The note "value" is what you check on this stop: Kitchen means value at this moment. | focus: 2
 :::
 
 ### 1.1 Not a list
@@ -44,7 +44,7 @@ nodes: get(0) | "Abhishek" | "91111" | "rice"
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. get(0) | The place has a number: 0, then 1, then 2. | focus: 0
-step: 2. "Abhishek" | When you say , you receive the first item. | focus: 1
+step: 2. "Abhishek" | When you say get(0), you receive the first item. | focus: 1
 step: 3. "91111" | If Riya's number sits somewhere in that line and you forgot the index, you have to look at every item. | focus: 2
 step: 4. "rice" | The same value does not stay twice in a set, and "what is Riya's number" is not its question. | focus: 3
 :::
@@ -77,8 +77,8 @@ One more habit: do not change a key after it is in the map. A string does not ch
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai.
-en: A system like Netflix's could look up a kitchen from a restaurant id. That is the same idea as a map.
+hi: Netflix restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai. Yeh khule mein dikhta hai: viewer play dabata hai aur woh title stream hona shuru hota hai.
+en: Netflix looks up a kitchen from a restaurant id. That is the same idea as a map. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -89,7 +89,7 @@ captions: key | overwrite | last
 pill: ok | replace
 step: 1. The first put stores a note | The id sits with the old kitchen | focus: 0
 step: 2. The second put replaces it | The size stays put and the value is new | focus: 1
-step: 3. Kitchen | This node is Kitchen. Its role in the picture is last. | focus: 2
+step: 3. Kitchen | In "Same id, new note", Kitchen is the last stop, after Put. The note "last" is what you check on this stop: Kitchen means last at this moment. | focus: 2
 :::
 
 ### 2.1 Same key overwrites
@@ -192,8 +192,8 @@ Read and write a `HashMap` from one thread, as far as this chapter goes. If two 
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai.
-en: A system like IRCTC's could look up a kitchen from a restaurant id. That is the same idea as a map.
+hi: IRCTC restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai. Yeh khule mein dikhta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai.
+en: IRCTC looks up a kitchen from a restaurant id. That is the same idea as a map. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -204,7 +204,7 @@ captions: entrySet | key | value
 pill: ok | walk
 step: 1. An entry is a pair | The id and the kitchen arrive together | focus: 0
 step: 2. A sorted walk is another map | Choose TreeMap when key order matters | focus: 1
-step: 3. Kitchen | This node is Kitchen. Its role in the picture is value. | focus: 2
+step: 3. Kitchen | In "Walk every pair", Kitchen is the last stop, after Id. The note "value" is what you check on this stop: Kitchen means value at this moment. | focus: 2
 :::
 
 ### 3.1 entrySet

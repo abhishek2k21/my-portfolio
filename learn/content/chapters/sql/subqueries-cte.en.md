@@ -16,8 +16,8 @@ The scripts run on SQLite. Amounts are lesson numbers. They are not a private co
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps sirf un users ko rakh sakta hai jinka order id list mein hai.
-en: A system like Google Maps could keep only the users whose id sits in the order list.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: sirf un users ko rakhta hai jinka order id list mein hai.
+en: Google Maps keeps only the users whose id sits in the order list. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -40,7 +40,7 @@ nodes: SUM | WHERE | IN | id IN (SELECT uid FROM ord)
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. SUM | A scalar subquery is an inner query used as one value. | focus: 0
-step: 2. WHERE | Two columns make SQLite raise . | focus: 1
+step: 2. WHERE | Two columns make SQLite raise sub-select returns 2 columns - expected 1. | focus: 1
 step: 3. IN | More than one row does not raise in SQLite. | focus: 2
 step: 4. id IN (SELECT uid FROM ord) | The engine picks one row and does not promise which row. | focus: 3
 :::
@@ -139,8 +139,8 @@ grand
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato har user ke liye pooch sakta hai ki koi payment 50 se badi hai.
-en: A system like Zomato could ask, for each user, whether any payment is above 50.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: har user ke liye pooch hai ki koi payment 50 se badi hai.
+en: Zomato asks, for each user, whether any payment is above 50. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -149,10 +149,10 @@ subtitle: Like Zomato checking a payment for each user
 nodes: outer row | inner probe | stop
 captions: user | match | first hit
 pill: ok | EXISTS
-step: 1. Asha | 100 > 50 is true, so stop at the first match | focus: 2
+step: 3. Asha | 100 > 50 is true, so stop at the first match | focus: 2
 step: 2. Rahul | NULL > 50 is unknown, so there is no row | focus: 1
 step: 3. Neha | There is no order, so EXISTS is false | focus: 2
-step: 4. outer row | This node is outer row. Its role in the picture is user. | focus: 0
+step: 1. outer row | In "Once per outer row", outer row is the first stop, before inner probe. The note "user" is what you check on this stop: outer row means user at this moment. | focus: 0
 :::
 
 ### 2.1 The inner query sees the outer row
@@ -164,7 +164,7 @@ nodes: EXISTS | o.uid = u.id | u | u.id
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. EXISTS | A correlated subquery uses a column from the outer row. | focus: 0
-step: 2. o.uid = u.id | In the query, points at the outer alias . | focus: 1
+step: 2. o.uid = u.id | In the EXISTS query, o.uid = u.id points at the outer alias u. | focus: 1
 step: 3. u | That inner query cannot run alone, because is known only when an outer row is in hand. | focus: 2
 step: 4. u.id | There are three users, so the inner query runs once per outer row. | focus: 3
 :::
@@ -200,8 +200,8 @@ Asha
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy pehle per-user total bana kar us table ko bahar se padh sakta hai.
-en: A system like Swiggy could build a per-user total first and then read that result as a table.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: hle per-user total bana kar us table ko bahar se padh hai.
+en: Swiggy builds a per-user total first and then read that result as a table. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -260,8 +260,8 @@ The second query in the next section is this same CTE. The rows are `(1, 100)` a
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix boss se report tak ki chain depth ke saath bana sakta hai.
-en: A system like Netflix could walk a boss-to-report chain and keep a depth on each person.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: boss se report tak ki chain depth ke saath bana hai.
+en: Netflix walks a boss-to-report chain and keep a depth on each person. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -332,8 +332,8 @@ total
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC har city ke andar rank de sakta hai aur city ka total har row pe rakh sakta hai.
-en: A system like IRCTC could rank rows inside each city and keep the city total on every row.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: har city ke andar rank deta hai aur city ka total har row pe rakhta hai.
+en: IRCTC ranks rows inside each city and keep the city total on every row. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps

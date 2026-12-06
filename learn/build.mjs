@@ -581,6 +581,7 @@ function renderSteps(block, lang) {
   const prev = lang === "en" ? "Prev" : "Pichla";
   const next = lang === "en" ? "Next" : "Aage";
   const play = lang === "en" ? "Play" : "Chalao";
+  const pause = lang === "en" ? "Pause" : "Ruko";
   const nodes = block.nodes
     .map((label, index) => {
       const caption = block.captions[index] || "";
@@ -590,7 +591,7 @@ function renderSteps(block, lang) {
     .join("");
   const pillClass = block.pillKind === "bad" ? "bad" : block.pillKind === "warn" ? "warn" : "ok";
   const payload = JSON.stringify(block.steps).replaceAll("<", "\\u003c");
-  return `<figure class="diagram" data-steps><p class="diagram__title">${esc(block.title)}</p><p class="diagram__sub">${esc(block.subtitle)}</p>${block.pill ? `<p class="diagram__pill diagram__pill--${pillClass}">${esc(block.pill)}</p>` : ""}<div class="diagram__nodes">${nodes}</div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">${prev}</button><button type="button" data-step="play">${play}</button><button type="button" data-step="next">${next}</button></div><script type="application/json" class="steps-data">${payload}</script></figure>`;
+  return `<figure class="diagram" data-steps aria-label="${esc(block.title)}"><p class="diagram__title">${esc(block.title)}</p><p class="diagram__sub">${esc(block.subtitle)}</p>${block.pill ? `<p class="diagram__pill diagram__pill--${pillClass}">${esc(block.pill)}</p>` : ""}<div class="diagram__nodes">${nodes}</div><div class="diagram__card" aria-live="polite"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls" role="group" aria-label="${esc(block.title)}"><button type="button" data-step="prev">${prev}</button><button type="button" data-step="play" data-play-label="${esc(play)}" data-pause-label="${esc(pause)}" aria-pressed="false">${play}</button><button type="button" data-step="next">${next}</button></div><script type="application/json" class="steps-data">${payload}</script></figure>`;
 }
 
 function renderBlocks(blocks, options = {}) {
@@ -773,6 +774,9 @@ function validateVisuals(blocks) {
       if (!current.companyHi.toLowerCase().includes(current.companyName.toLowerCase()) || !current.companyEn.toLowerCase().includes(current.companyName.toLowerCase())) {
         errors.push(`"${current.text}" company text must mention ${current.companyName}`);
       }
+      if (/^A system like /i.test(current.companyEn) || /^Ek system jaise /i.test(current.companyHi)) {
+        errors.push(`"${current.text}" company example is still a vague "could" line`);
+      }
     }
     if (!current.steps) errors.push(`"${current.text}" needs a :::steps visual`);
     else if (!current.subtitle.toLowerCase().includes((current.companyName || "").toLowerCase())) {
@@ -816,6 +820,48 @@ function validateVisuals(blocks) {
     }
   }
   finish();
+  return errors;
+}
+
+const FILLER_CAPTION = /This node is .+\. Its role in the picture is .+\.|Yeh node .+ hai\. Picture mein iska kaam .+ hai\./;
+
+function captionLooksBroken(line) {
+  if (/\s{2,}/.test(line) || /(^|\s),/.test(line)) return true;
+  return /\s\.(?!\w)/.test(line);
+}
+
+function validateStepAgreement(blocks) {
+  const errors = [];
+  for (const block of blocks) {
+    if (block.type !== "steps") continue;
+    const label = block.title || "diagram";
+    block.steps.forEach((step, index) => {
+      const line = step.line || "";
+      if (FILLER_CAPTION.test(line)) {
+        errors.push(`"${label}" step ${index + 1} uses a filler caption`);
+      }
+      if (captionLooksBroken(line)) {
+        errors.push(`"${label}" step ${index + 1} caption looks broken: ${line.slice(0, 90)}`);
+      }
+      const num = String(step.title || "").match(/^(\d+)\.\s+\S/);
+      if (!num) {
+        errors.push(`"${label}" step ${index + 1} title must start with the focused node's number`);
+        return;
+      }
+      if (Number(num[1]) !== step.focus + 1) {
+        const node = block.nodes[step.focus] || "?";
+        errors.push(`"${label}" step "${step.title}" is numbered ${num[1]} but focuses node ${step.focus + 1} (${node})`);
+      }
+      const rest = String(step.title || "").replace(/^\d+\.\s+/, "").trim().toLowerCase();
+      const focused = (block.nodes[step.focus] || "").trim().toLowerCase();
+      if (rest !== focused) {
+        const named = block.nodes.findIndex((node) => node.trim().toLowerCase() === rest);
+        if (named !== -1 && named !== step.focus) {
+          errors.push(`"${label}" step "${step.title}" names "${block.nodes[named]}" but focuses "${block.nodes[step.focus]}"`);
+        }
+      }
+    });
+  }
   return errors;
 }
 
@@ -883,6 +929,7 @@ function validateChapter(file, blocks, exercises, lang = "hi") {
   if (wordCount(prose) < 700) errors.push(`chapter is too short (${wordCount(prose)} words, need 700)`);
   errors.push(...validateVisuals(blocks));
   errors.push(...validateDiagramFocus(blocks));
+  errors.push(...validateStepAgreement(blocks));
 
   blocks.forEach((block, index) => {
     if (block.type !== "code" || block.lang !== "sql") return;
@@ -1135,16 +1182,21 @@ function localLinkErrors() {
     const html = fs.readFileSync(file, "utf8");
     for (const match of html.matchAll(attr)) {
       const raw = match[1].trim();
-      if (!raw || raw.startsWith("#") || /^[a-z][a-z0-9+.-]*:/i.test(raw)) continue;
+      if (!raw || /^[a-z][a-z0-9+.-]*:/i.test(raw)) continue;
+      const hash = raw.includes("#") ? decodeURIComponent(raw.split("#").slice(1).join("#")) : "";
       const pathOnly = raw.split("#")[0].split("?")[0];
-      if (!pathOnly) continue;
-      const target = path.normalize(path.resolve(path.dirname(file), pathOnly));
+      if (!pathOnly && !hash) continue;
+      const target = pathOnly ? path.normalize(path.resolve(path.dirname(file), pathOnly)) : file;
       const rel = path.relative(ROOT, target);
       if (rel.startsWith("..") || path.isAbsolute(rel)) continue;
-      const asDir = pathOnly.endsWith("/") || (fs.existsSync(target) && fs.statSync(target).isDirectory());
+      const asDir = pathOnly.endsWith("/") || (pathOnly && fs.existsSync(target) && fs.statSync(target).isDirectory());
       const check = asDir ? path.join(target, "index.html") : target;
-      if (!fs.existsSync(check)) {
+      if (pathOnly && !fs.existsSync(check)) {
         errors.push(`${path.relative(ROOT, file)}: broken link ${raw}`);
+        continue;
+      }
+      if (hash && fs.existsSync(check) && !fs.readFileSync(check, "utf8").includes(`id="${hash}"`)) {
+        errors.push(`${path.relative(ROOT, file)}: missing #${hash}`);
       }
     }
   }
@@ -1250,9 +1302,11 @@ function tagsHtml(tags, depth) {
     .join(" ");
 }
 
-function layout({ title, description, titleEn, descriptionEn, depth, active, main, extraHead = "" }) {
+function layout({ title, description, titleEn, descriptionEn, depth, active, main, extraHead = "", pathname = "" }) {
   const enTitle = titleEn || title;
   const enDescription = descriptionEn || description;
+  const canonical = `${SITE_URL}${pathname.replace(/^\//, "")}`;
+  const image = "https://abhishek2k21.github.io/my-portfolio/og-image.png";
   const home = rel(depth, "");
   const portfolio = "../".repeat(depth + 1);
   const asset = (file) => `${"../".repeat(depth)}assets/${file}`;
@@ -1296,6 +1350,16 @@ function layout({ title, description, titleEn, descriptionEn, depth, active, mai
   </script>
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
+  <link rel="canonical" href="${esc(canonical)}">
+  <meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Abhishek Kumar — Learn">
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="${esc(description)}">
+  <meta property="og:url" content="${esc(canonical)}">
+  <meta property="og:image" content="${esc(image)}">
+  <meta name="twitter:card" content="summary_large_image">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -1307,6 +1371,8 @@ function layout({ title, description, titleEn, descriptionEn, depth, active, mai
     })();
   </script>
   <link rel="icon" href="${esc(asset("favicon.svg"))}" type="image/svg+xml">
+  <link rel="preload" href="${esc(asset("fonts/plus-jakarta-sans-latin-400.woff2"))}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="${esc(asset("fonts/plus-jakarta-sans-latin-700.woff2"))}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="${esc(asset("site.css"))}">
   ${extraHead}
 </head>
@@ -1459,6 +1525,7 @@ function renderHome(sections, posts) {
       descriptionEn: "Daily blog and Java backend notes in plain English for Abhishek Kumar.",
       depth: 0,
       active: "home",
+      pathname: "",
       main,
     }),
     sidebar,
@@ -1485,6 +1552,7 @@ function renderBlogIndex(posts) {
     descriptionEn: "Daily learning posts by Abhishek Kumar.",
     depth: 1,
     active: "blog",
+    pathname: "blog/",
     main,
     extraHead: '<link rel="alternate" type="application/rss+xml" title="Abhishek Kumar — Daily Blog" href="feed.xml">',
   });
@@ -1518,6 +1586,7 @@ function renderPost(post, posts, index) {
     descriptionEn: post.enDescription || post.description,
     depth: 2,
     active: "blog",
+    pathname: `blog/${post.slug}/`,
     main,
     extraHead: '<link rel="alternate" type="application/rss+xml" title="Abhishek Kumar — Daily Blog" href="../feed.xml">',
   });
@@ -1574,6 +1643,7 @@ function renderCourseIndex(sections) {
     description: "Java backend course notes: Java Core, DSA, SQL, Spring Boot, system design, DevOps, and English.",
     depth: 1,
     active: "course",
+    pathname: "course/",
     main,
   });
 }
@@ -1600,6 +1670,7 @@ function renderSection(section, depth = 2) {
     description: section.blurb,
     depth,
     active: "course",
+    pathname: `course/${section.id}/`,
     main,
   });
 }
@@ -1647,8 +1718,48 @@ function renderChapter(section, chapter, index) {
     descriptionEn: chapter.enDescription || chapter.description,
     depth: 3,
     active: "course",
+    pathname: `course/${section.id}/${chapter.slug}/`,
     main,
   });
+}
+
+function renderNotFound() {
+  const main = `<header class="page-head">
+      <p class="kicker">404</p>
+      <h1><span class="lang-hi">Yeh page nahi mila</span><span class="lang-en">This page was not found</span></h1>
+      <p class="lede"><span class="lang-hi">Link purana ho sakta hai. Home, course, ya search se aage badho.</span><span class="lang-en">The link may be old. Continue from the home page, the course, or search.</span></p>
+      <div class="actions">
+        <a class="btn" href="./">Home</a>
+        <a class="btn btn--ghost" href="course/">Course</a>
+        <a class="btn btn--ghost" href="search/">Search</a>
+      </div>
+    </header>`;
+  return layout({
+    title: "Page not found — Learn",
+    description: "Yeh Learn page maujood nahi hai.",
+    titleEn: "Page not found — Learn",
+    descriptionEn: "This Learn page does not exist.",
+    depth: 0,
+    active: "home",
+    pathname: "404.html",
+    main,
+  });
+}
+
+function writeDiscoverability(sections, posts) {
+  const urls = ["", "blog/", "course/", "search/", "404.html"];
+  for (const post of posts) urls.push(`blog/${post.slug}/`);
+  for (const section of sections) {
+    urls.push(`course/${section.id}/`);
+    for (const chapter of section.chapters) {
+      if (chapter.written) urls.push(chapter.url);
+    }
+  }
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+    .map((url) => `  <url><loc>${SITE_URL}${url}</loc></url>`)
+    .join("\n")}\n</urlset>\n`;
+  fs.writeFileSync(path.join(ROOT, "sitemap.xml"), xml);
+  fs.writeFileSync(path.join(ROOT, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}sitemap.xml\n`);
 }
 
 function renderSearch() {
@@ -1670,6 +1781,7 @@ function renderSearch() {
     descriptionEn: "Search Abhishek Kumar's Java notes and daily blog.",
     depth: 1,
     active: "search",
+    pathname: "search/",
     main,
   });
 }
@@ -1836,6 +1948,8 @@ async function main() {
   fs.cpSync(SRC, path.join(ROOT, "assets"), { recursive: true });
 
   writePage("index.html", renderHome(sections, posts));
+  writePage("404.html", withSidebar(renderNotFound(), sectionLinks(sections, 0, "")));
+  writeDiscoverability(sections, posts);
   writePage("blog/index.html", withSidebar(renderBlogIndex(posts), sectionLinks(sections, 1, "")));
   posts.forEach((post, index) => {
     writePage(`blog/${post.slug}/index.html`, withSidebar(renderPost(post, posts, index), sectionLinks(sections, 2, "")));

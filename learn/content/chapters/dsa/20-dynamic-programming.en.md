@@ -20,8 +20,8 @@ The name dynamic programming is long. The work is not long. Write the smaller an
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ka search chhota jawab ek baar nikal kar rakh sakta hai, taaki wahi hisaab dobara na chale.
-en: A system like IRCTC's could store a smaller answer and reuse it instead of computing it again.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: search chhota jawab ek baar nikal kar rakhta hai, taaki wahi hisaab dobara na chale.
+en: IRCTC stores a smaller answer and reuse it instead of computing it again. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -31,8 +31,8 @@ nodes: Ask | Store | Read
 captions: overlap | save | reuse
 pill: ok | ready
 step: 1. Same question | The smaller answer comes back in several branches | focus: 0
-step: 2. Read it | A number written once is not computed again next time | focus: 2
-step: 3. Store | This node is Store. Its role in the picture is save. | focus: 1
+step: 3. Read it | A number written once is not computed again next time | focus: 2
+step: 2. Store | In "Reuse the answer", Store sits between Ask and Read. The note "save" is what you check on this stop: Store means save at this moment. | focus: 1
 :::
 
 ### 1.1 Overlap
@@ -45,8 +45,8 @@ captions: start | check | result | edge
 pill: ok | trace
 step: 1. n | Overlap means the same smaller question comes back in many branches. | focus: 0
 step: 2. n - 1 | The last step that reaches stairs is either one stair or two stairs. | focus: 1
-step: 3. n - 2 | Before a one-stair step you were at . | focus: 2
-step: 4. ways(4) | Before a two-stair step you were at . | focus: 3
+step: 3. n - 2 | Before a one-stair step you were at n - 1. | focus: 2
+step: 4. ways(4) | Before a two-stair step you were at n - 2. | focus: 3
 :::
 
 Overlap means the same smaller question comes back in many branches. Think about the stairs. The last step that reaches `n` stairs is either one stair or two stairs. Before a one-stair step you were at `n - 1`. Before a two-stair step you were at `n - 2`. The two groups are different, because the last step is different. That is why their counts are added.
@@ -71,8 +71,8 @@ While you store, this question matters: the number I am reading, which round doe
 
 :::company
 name: Uber
-hi: Ek system jaise Uber ka chhota planner seedhiyon ke do pichle jawab jod kar agla count nikaal sakta hai.
-en: A system like Uber's could add the two previous stair counts to get the next one.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: chhota planner seedhiyon ke do pichle jawab jod kar agla count nikalta hai.
+en: Uber adds the two previous stair counts to get the next one. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -81,10 +81,10 @@ subtitle: Like Uber adding the two previous stair counts
 nodes: One | Two | Next
 captions: earlier | previous | sum
 pill: ok | ready
-step: 1. Two older counts | The value of ways(1) is 1 and the value of ways(2) is 2 | focus: 1
+step: 2. Two older counts | The value of ways(1) is 1 and the value of ways(2) is 2 | focus: 1
 step: 2. Add them | ways(4) is the sum of those two previous counts, and the value is 5 | focus: 1
-step: 3. One | This node is One. Its role in the picture is earlier. | focus: 0
-step: 4. Next | This node is Next. Its role in the picture is sum. | focus: 2
+step: 1. One | In "Stair counts", One is the first stop, before Two. The note "earlier" is what you check on this stop: One means earlier at this moment. | focus: 0
+step: 3. Next | In "Stair counts", Next is the last stop, after Two. The note "sum" is what you check on this stop: Next means sum at this moment. | focus: 2
 :::
 
 ### 2.1 One step or two
@@ -168,8 +168,8 @@ If someone asks for `n = 5`, one more turn runs. From `a = 3` and `b = 5`, `c = 
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ka cart budget ke andar items ka best value rakh sakta hai. Item poora lo ya chhodo.
-en: A system like Google Maps's could fill a cart up to a budget and keep the best value. Take a whole item or leave it.
+hi: Google Maps ka cart budget ke andar items ka best value rakhta hai. Item poora lo ya chhodo. Yeh khule mein dikhta hai: koi jagah search karta hai aur map route dikhata hai.
+en: Google Maps fills a cart up to a budget and keep the best value. Take a whole item or leave it. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -180,7 +180,7 @@ captions: once | capacity | best
 pill: ok | ready
 step: 1. Both items | Weights 2 and 3 fit inside capacity 5 | focus: 0
 step: 2. Best value | Values 3 and 4 together make the last slot 7 | focus: 1
-step: 3. Value | This node is Value. Its role in the picture is best. | focus: 2
+step: 3. Value | In "Cart and budget", Value is the last stop, after Budget. The note "best" is what you check on this stop: Value means best at this moment. | focus: 2
 :::
 
 ### 3.1 Weight and value
@@ -193,8 +193,8 @@ captions: start | check | result | edge
 pill: ok | trace
 step: 1. 5 | The weight of an item takes space in the bag. | focus: 0
 step: 2. 2 | The value of an item is the benefit you want to keep. | focus: 1
-step: 3. 3 | In this demo the capacity of the bag is . | focus: 2
-step: 4. 4 | The first has weight and value . | focus: 3
+step: 3. 3 | In this demo the capacity of the bag is 5. | focus: 2
+step: 4. 4 | The first has weight 2 and value 3. | focus: 3
 :::
 
 A knapsack is a bag. The weight of an item takes space in the bag. The value of an item is the benefit you want to keep. In this demo the capacity of the bag is `5`. There are two items. The first has weight `2` and value `3`. The second has weight `3` and value `4`. A fraction of an item is not allowed. Take the whole item, or leave it. This is called 0/1 knapsack. `0` means leave it. `1` means take it once. The same item does not go in twice.
@@ -286,8 +286,8 @@ If the capacity were `4`, the best would be `4`, only the second item. Both do n
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato ek chhota jawab pehli baar nikal kar rakh sakta hai, taaki wahi sawal agli branch mein dobara na chale.
-en: A system like Zomato could compute a small answer once and keep it, so the same question does not run again on the next branch.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: ek chhota jawab pehli baar nikal kar rakhta hai, taaki wahi sawal agli branch mein dobara na chale.
+en: Zomato computes a small answer once and keep it, so the same question does not run again on the next branch. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -406,8 +406,8 @@ One edge case: a capacity of `0` returns `0` at once. Even if items remain, the 
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy roz ke profit ki line se sabse bada lagatar hissa nikal sakta hai. Yeh ek chhota DP hai jo sirf do numbers rakhta hai.
-en: A system like Swiggy could keep the best consecutive stretch of daily profit. That is a small DP that stores only two numbers.
+hi: Swiggy roz ke profit ki line se sabse bada lagatar hissa nikal hai. Yeh ek chhota DP hai jo sirf do numbers rakhta hai. Yeh khule mein dikhta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai.
+en: Swiggy keeps the best consecutive stretch of daily profit. That is a small DP that stores only two numbers. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -448,8 +448,8 @@ subtitle: Like a worked trace of Why the space is O(1)
 nodes: dp[i] | cur | best | O(n)
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. dp[i] | There is no need to keep a full table , because the next index only needs the previous . | focus: 0
-step: 2. cur | Two variables, and , are enough. | focus: 1
+step: 1. dp[i] | There is no need to keep a full table dp[i], because the next index only needs the previous cur. | focus: 0
+step: 2. cur | Two variables, cur and best, are enough. | focus: 1
 step: 3. best | It is the same fold as the two stair variables. | focus: 2
 step: 4. O(n) | The difference is that Kadane keeps a max, and the stairs keep a sum. | focus: 3
 :::

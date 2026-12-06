@@ -20,8 +20,8 @@ Maven chapter ka `pom` JUnit Jupiter `5.11.0` ko `test` scope pe rakhta hai. Moc
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy price total ka test baar baar chalaye, taaki rule tootne pe pata chale.
-en: A system like Swiggy could rerun a test of a price total so a broken rule shows up before a bad charge.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: price total ka test baar baar chalaye, taaki rule tootne pe pata chale.
+en: Swiggy reruns a test of a price total so a broken rule shows up before a bad charge. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: inputs | call | expected
 pill: ok | rerunnable
 step: 1. Rule likho | Chaar items ka total 100 rehna chahiye | focus: 0
 step: 2. Dobara chalao | Test wahi result maangta hai | focus: 1
-step: 3. Total | Yeh node Total hai. Picture mein iska kaam expected hai. | focus: 2
+step: 3. Total | "Price total check" mein Total aakhri stop hai, Qty ke baad. Neeche likha "expected" batata hai ki is stop pe kya dekhna hai: Total ka matlab yahan expected hai. | focus: 2
 :::
 
 ### 1.1 A check you can rerun
@@ -97,8 +97,8 @@ Ek test ek baat pakde. `100` wala test exception ki baat mat kare. Exception wal
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix JUnit se price total assert kare aur negative quantity pe exception maange.
-en: A system like Netflix could assert a price total with JUnit and expect an exception for a negative quantity.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: jUnit se price total assert kare aur negative quantity pe exception maange.
+en: Netflix asserts a price total with JUnit and expect an exception for a negative quantity. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -109,7 +109,7 @@ captions: wanted | total | pass or fail
 pill: ok | expected first
 step: 1. Equals | assertEquals pehle 100 maangta hai | focus: 0
 step: 2. Throws | Negative quantity IllegalArgumentException deti hai | focus: 1
-step: 3. Result | Yeh node Result hai. Picture mein iska kaam pass or fail hai. | focus: 2
+step: 3. Result | "Assert the total" mein Result aakhri stop hai, Call ke baad. Neeche likha "pass or fail" batata hai ki is stop pe kya dekhna hai: Result ka matlab yahan pass or fail hai. | focus: 2
 :::
 
 ### 2.1 @Test and assertEquals
@@ -170,8 +170,8 @@ Zero ko is test mein mat daalna. `total(10, 0)` exception nahi deta. Woh `0` det
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC test mein notifier ka fake banaye aur verify kare ki send hua.
-en: A system like IRCTC could fake a notifier in a test and verify that send was called.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: test mein notifier ka fake banaye aur verify kare ki send hua.
+en: IRCTC fakes a notifier in a test and verify that send was called. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -181,8 +181,8 @@ nodes: Fake | Send | Verify
 captions: mock | saved | call happened
 pill: ok | no real send
 step: 1. Fake banao | mock Notifier console pe print nahi karta | focus: 0
-step: 2. Verify | send saved ek baar hua ya test fail | focus: 2
-step: 3. Send | Yeh node Send hai. Picture mein iska kaam saved hai. | focus: 1
+step: 3. Verify | send saved ek baar hua ya test fail | focus: 2
+step: 2. Send | "Fake notifier" mein Send Fake aur Verify ke beech hai. Neeche likha "saved" batata hai ki is stop pe kya dekhna hai: Send ka matlab yahan saved hai. | focus: 1
 :::
 
 ### 3.1 A fake collaborator

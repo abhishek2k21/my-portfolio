@@ -20,8 +20,8 @@ There are two programs. The first is a box with two types. The second is a metho
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath.
-en: A system like IRCTC's could keep a typed box of items.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: ek box mein kabhi String aur kabhi Integer rakhta hai, type ke saath.
+en: IRCTC keeps a typed box of items. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -31,9 +31,9 @@ nodes: Box | Book | Count
 captions: T | String | Integer
 pill: ok | type safe
 step: 1. Box of books | The wrong kind of item stays out | focus: 0
-step: 2. Box of counts | An integer lives in a different box | focus: 0
-step: 3. Book | This node is Book. Its role in the picture is String. | focus: 1
-step: 4. Count | This node is Count. Its role in the picture is Integer. | focus: 2
+step: 1. Box of counts | An integer lives in a different box | focus: 0
+step: 2. Book | In "A typed box", Book sits between Box and Count. The note "String" is what you check on this stop: Book means String at this moment. | focus: 1
+step: 3. Count | In "A typed box", Count is the last stop, after Book. The note "Integer" is what you check on this stop: Count means Integer at this moment. | focus: 2
 :::
 
 ### 1.1 Raw types lose the type
@@ -44,7 +44,7 @@ subtitle: Like a worked trace of Raw types lose the type
 nodes: Object | String | ClassCastException | Box
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. Object | Before generics, collections held . | focus: 0
+step: 1. Object | Before generics, collections held Object. | focus: 0
 step: 2. String | You put a in, took an out, and cast it yourself. | focus: 1
 step: 3. ClassCastException | A wrong cast throws at runtime. | focus: 2
 step: 4. Box | The program had already compiled. | focus: 3
@@ -80,8 +80,8 @@ Ignore the warning and mix a raw type with a generic, and the compiler says "unc
 
 :::company
 name: Uber
-hi: Ek system jaise Uber ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath.
-en: A system like Uber's could keep a typed box of items.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: ek box mein kabhi String aur kabhi Integer rakhta hai, type ke saath.
+en: Uber keeps a typed box of items. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -92,7 +92,7 @@ captions: value | T | final
 pill: ok | stored
 step: 1. The caller supplies the value | The string and the integer already exist | focus: 0
 step: 2. The box keeps a reference | new T() does not compile | focus: 1
-step: 3. Field | This node is Field. Its role in the picture is final. | focus: 2
+step: 3. Field | In "Store, do not construct", Field is the last stop, after Box. The note "final" is what you check on this stop: Field means final at this moment. | focus: 2
 :::
 
 ### 2.1 Box of T
@@ -104,9 +104,9 @@ nodes: T | <T> | Box | String
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. T | Write after the class name and, inside the class, behaves as a type. | focus: 0
-step: 2. <T> | stores it, returns it, and does not know whether is or . | focus: 1
+step: 2. <T> | Box stores it, returns it, and does not know whether T is String or Integer. | focus: 1
 step: 3. Box | Whoever writes will say which one. | focus: 2
-step: 4. String | The constructor receives . | focus: 3
+step: 4. String | The constructor receives the value, for example a String. | focus: 3
 :::
 
 `T` is a type parameter. Write `<T>` after the class name and, inside the class, `T` behaves as a type. `Box` stores it, returns it, and does not know whether `T` is `String` or `Integer`. Whoever writes `new` will say which one.
@@ -170,8 +170,8 @@ An array also cannot be built with `new T[10]`. Erasure needs the array's runtim
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath.
-en: A system like Google Maps's could keep a typed box of items.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: ek box mein kabhi String aur kabhi Integer rakhta hai, type ke saath.
+en: Google Maps keeps a typed box of items. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -182,7 +182,7 @@ captions: compare | extends | winner
 pill: ok | bounded
 step: 1. The bound opens compare | Only a Comparable type can enter | focus: 0
 step: 2. The larger result comes back | 8 and jdk are the winners | focus: 1
-step: 3. Right | This node is Right. Its role in the picture is winner. | focus: 2
+step: 3. Right | In "The bigger value", Right is the last stop, after Bound. The note "winner" is what you check on this stop: Right means winner at this moment. | focus: 2
 :::
 
 ### 3.1 extends Comparable
@@ -195,7 +195,7 @@ captions: start | check | result | edge
 pill: ok | trace
 step: 1. <T extends Comparable<T>> | A bound puts a limit on the type parameter. | focus: 0
 step: 2. T | means: is a type that can be compared with its own kind. | focus: 1
-step: 3. Comparable | In a generic bound you still write , and you do not write . | focus: 2
+step: 3. Comparable | In a generic bound you still write extends, and you do not write implements. | focus: 2
 step: 4. extends | returns a negative number when the left side is smaller, zero when the two are equal, and a positive number when the left side is larger. | focus: 3
 :::
 
@@ -246,7 +246,7 @@ pill: ok | trace
 step: 1. ? | The wildcard means "some type, and I am not naming it." is a list whose item type is unknown. | focus: 0
 step: 2. List<?> | You can ask for the size. | focus: 1
 step: 3. String | You cannot put a in, because the compiler does not know whether is legal in that place. | focus: 2
-step: 4. ? extends Number | means the list is of some subtype of , such as or . | focus: 3
+step: 4. ? extends Number | extends Number means the list is of some subtype of Number, such as Integer or Double. | focus: 3
 :::
 
 The wildcard `?` means "some type, and I am not naming it." `List<?>` is a list whose item type is unknown. You can ask for the size. You cannot put a `String` in, because the compiler does not know whether `String` is legal in that place.

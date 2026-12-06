@@ -20,8 +20,8 @@ Backend mein naam, email, aur city har request pe `String` hain. `==` se email c
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ka dish name trim karke naya text bana sakta hai, purana naam chhedhe bina.
-en: A system like Swiggy's could trim a dish name into new text and leave the old name as it was.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: dish name trim karke naya text bana hai, purana naam chhedhe bina.
+en: Swiggy trims a dish name into new text and leave the old name as it was. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: extra spaces | new object | letters only
 pill: ok | name clean
 step: 1. Purana object | Spaces wala naam wahi ka wahi rehta hai | focus: 0
 step: 2. Naya object | trim naya String return karta hai | focus: 1
-step: 3. Clean name | Yeh node Clean name hai. Picture mein iska kaam letters only hai. | focus: 2
+step: 3. Clean name | "Dish name saaf karo" mein Clean name aakhri stop hai, trim ke baad. Neeche likha "letters only" batata hai ki is stop pe kya dekhna hai: Clean name ka matlab yahan letters only hai. | focus: 2
 :::
 
 Jab type class ho, value seedha box mein nahi baithti. Box mein reference hota hai. Reference batata hai object kahan hai. Do variables ek hi object ko point kar sakte hain. Do variables same letters ke do alag objects ko bhi point kar sakte hain. Yeh farak aage `==` mein kaam aayega.
@@ -46,7 +46,7 @@ nodes: trim | toLowerCase | substring | String
 captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. trim | Immutable ka matlab hai: object banne ke baad uske andar ke letters badalte nahi. | focus: 0
-step: 2. toLowerCase | , , aur purane ko edit nahi karte. | focus: 1
+step: 2. toLowerCase | trim, toLowerCase, aur substring purane String ko edit nahi karte. | focus: 1
 step: 3. substring | Woh naya return karte hain. | focus: 2
 step: 4. String | Aap naya reference pakad ke rakhte ho. | focus: 3
 :::
@@ -100,8 +100,8 @@ Pehli line trimmed text hai, quotes ke bina. Doosri line method `length()` hai. 
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix ka do dish names ko letters se compare kar sakta hai, yeh dekhe bina ki dono ek hi object hain.
-en: A system like Netflix's could compare two dish names by their letters, not by whether both boxes point at one object.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: do dish names ko letters se compare karta hai, yeh dekhe bina ki dono ek hi object hain.
+en: Netflix compares two dish names by their letters, not by whether both boxes point at one object. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -112,7 +112,7 @@ captions: new object | new object | equals
 pill: ok | same letters
 step: 1. == poochta hai | Dono boxes ek hi object pe hain ya nahi | focus: 0
 step: 2. equals poochta hai | Letters same hon to true milta hai | focus: 1
-step: 3. Letter match | Yeh node Letter match hai. Picture mein iska kaam equals hai. | focus: 2
+step: 3. Letter match | "Letters ya same object" mein Letter match aakhri stop hai, Dish two ke baad. Neeche likha "equals" batata hai ki is stop pe kya dekhna hai: Letter match ka matlab yahan equals hai. | focus: 2
 :::
 
 Do naam same dikhte hain. Sawal yeh hai ki aap letters compare kar rahe ho, ya yeh ki dono variables ek hi object ko point kar rahe hain. Java mein yeh do alag operators aur methods hain.
@@ -158,8 +158,8 @@ boolean sameLetters = a.equals(b);
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ka kitchen line dish ke tukde ek StringBuilder buffer mein jod sakta hai.
-en: A system like IRCTC's could join pieces of a dish line in one StringBuilder buffer.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: kitchen line dish ke tukde ek StringBuilder buffer mein jod hai.
+en: IRCTC joins pieces of a dish line in one StringBuilder buffer. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -170,7 +170,7 @@ captions: Ben | buffer grows | Bengaluru
 pill: ok | line built
 step: 1. Loop mein plus | Har jod naya String copy karta hai | focus: 0
 step: 2. Builder | append usi buffer mein letters rakhta hai | focus: 1
-step: 3. Full line | Yeh node Full line hai. Picture mein iska kaam Bengaluru hai. | focus: 2
+step: 3. Full line | "Dish line jodo" mein Full line aakhri stop hai, append ke baad. Neeche likha "Bengaluru" batata hai ki is stop pe kya dekhna hai: Full line ka matlab yahan Bengaluru hai. | focus: 2
 :::
 
 Naam jodna, path jodna, aur log line jodna roz ka kaam hai. Chhoti jagah `+` theek hai. Loop mein wahi `+` naye objects ki line laga deta hai.

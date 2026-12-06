@@ -20,8 +20,8 @@ Jaise dictionary ka beech kholte ho, waisa hi yeh idea hai. Beech wala shabd aap
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps sorted price list ke beech wale price se poochhe aur aadha hissa hata de.
-en: A system like Google Maps could check the middle price of a sorted list and drop the half that cannot hold the target.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: sorted price list ke beech wale price se poochhe aur aadha hissa hata de.
+en: Google Maps checks the middle price of a sorted list and drop the half that cannot hold the target. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -77,8 +77,8 @@ Kitne steps? `n`, phir lagbhag `n/2`, phir `n/4`, jab tak ek na bache. Yeh `log 
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato exact price ka index lautaye, aur woh price list mein na ho to -1 de.
-en: A system like Zomato could return the index of an exact price, and -1 when that price is not in the list.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: exact price ka index lautaye, aur woh price list mein na ho to -1 de.
+en: Zomato returns the index of an exact price, and -1 when that price is not in the list. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -87,12 +87,12 @@ subtitle: Jaise Zomato sorted list mein exact price ka index dhundhe
 nodes: 1 | 3 | 5 | 7 | 9
 captions: drop | drop | mid | hit | keep
 pill: ok | index or -1
-step: 1. Mid 5 | Target 7 bada hai, lo aage badhta hai | focus: 2
-step: 2. Mid 7 | Barabar mila, return index 3 | focus: 3
+step: 3. Mid 5 | Target 7 bada hai, lo aage badhta hai | focus: 2
+step: 4. Mid 7 | Barabar mila, return index 3 | focus: 3
 step: 3. Missing 4 | Window khatam, return -1 | focus: 2
-step: 4. 1 | Yeh node 1 hai. Picture mein iska kaam drop hai. | focus: 0
-step: 5. 3 | Yeh node 3 hai. Picture mein iska kaam drop hai. | focus: 1
-step: 6. 9 | Yeh node 9 hai. Picture mein iska kaam keep hai. | focus: 4
+step: 1. 1 | "Exact price" mein 1 pehla stop hai, 3 se pehle. Neeche likha "drop" batata hai ki is stop pe kya dekhna hai: 1 ka matlab yahan drop hai. | focus: 0
+step: 2. 3 | "Exact price" mein 3 1 aur 5 ke beech hai. Neeche likha "drop" batata hai ki is stop pe kya dekhna hai: 3 ka matlab yahan drop hai. | focus: 1
+step: 5. 9 | "Exact price" mein 9 aakhri stop hai, 7 ke baad. Neeche likha "keep" batata hai ki is stop pe kya dekhna hai: 9 ka matlab yahan keep hai. | focus: 4
 :::
 
 Exact search ka kaam hai: yeh value kis index pe hai? Kahin nahi hai to aisa number do jo index ho hi na sake.
@@ -159,8 +159,8 @@ Pehli line target `7` ka index hai. Array `1, 3, 5, 7, 9` mein `7` chaarwa slot 
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy pehli price dhundhe jo maangi hui price se chhoti na ho, chahe exact price list mein ho ya na ho.
-en: A system like Swiggy could find the first price that is not smaller than a target, even when that exact price is missing.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: hli price dhundhe jo maangi hui price se chhoti na ho, chahe exact price list mein ho ya na ho.
+en: Swiggy finds the first price that is not smaller than a target, even when that exact price is missing. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -171,8 +171,8 @@ captions: too small | first fit | later | next fit
 pill: ok | lower bound
 step: 1. Chhoti price | lo = mid + 1, yeh fit nahi | focus: 0
 step: 2. Barabar ya badi | hi = mid, is slot ko mat phenko | focus: 1
-step: 3. Target 3 | Pehli fit index 3 hai, value 4 | focus: 3
-step: 4. 2 | Yeh node 2 hai. Picture mein iska kaam later hai. | focus: 2
+step: 4. Target 3 | Pehli fit index 3 hai, value 4 | focus: 3
+step: 3. 2 | "First fitting price" mein 2 1 aur 2 ke beech hai. Neeche likha "later" batata hai ki is stop pe kya dekhna hai: 2 ka matlab yahan later hai. | focus: 2
 :::
 
 Lower bound exact value ka koi bhi index nahi maangta. Woh pehla index maangta hai jiski value target se chhoti na ho. Chhoti nahi, matlab `>=`. Barabar bhi chalega. Bada bhi chalega, agar barabar kahin na ho.
@@ -207,7 +207,7 @@ subtitle: Jaise hi starts at length ko chhote example se trace karo
 nodes: hi | length - 1 | -1 | a.length
 captions: shuru | check | result | edge
 pill: ok | trace
-step: 1. hi | Exact search mein tha, kyunki jawab ya to andar koi index hai ya . | focus: 0
+step: 1. hi | Exact search mein hi length - 1 tha, kyunki jawab ya to andar koi index hai ya -1. | focus: 0
 step: 2. length - 1 | Lower bound mein jawab array ke baad wala index bhi ho sakta hai. | focus: 1
 step: 3. -1 | Target sabse bade se bhi bada ho to pehli fit "ant ke baad" hai. | focus: 2
 step: 4. a.length | Wahan insert hota to naya ant hota. | focus: 3

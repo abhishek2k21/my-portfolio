@@ -20,8 +20,8 @@ I think of the window as a bus window. Sometimes the width is fixed, such as alw
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC pichhle teen orders ka sum rakhe, naya order jode aur sabse purana order hata de.
-en: A system like IRCTC could keep the sum of the last three orders by adding the newest order and removing the oldest.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: pichhle teen orders ka sum rakhe, naya order jode aur sabse purana order hata de.
+en: IRCTC keeps the sum of the last three orders by adding the newest order and removing the oldest. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -45,10 +45,10 @@ subtitle: Like a worked trace of First window
 nodes: 0 | 1 | 2 | 5
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. 0 | The first window is at indexes , , and . | focus: 0
+step: 1. 0 | The first window is at indexes 0, 1, and 2. | focus: 0
 step: 2. 1 | That sum is built once by adding directly. | focus: 1
-step: 3. 2 | starts at zero, then the loop runs from while . | focus: 2
-step: 4. 5 | First is added, and the sum is . | focus: 3
+step: 3. 2 | sum starts at zero, then the loop runs from i = 0 while i < k. | focus: 2
+step: 4. 5 | First 2 is added, and the sum is 2. | focus: 3
 :::
 
 The first window is at indexes `0`, `1`, and `2`. The values are `2`, `1`, and `5`. Their sum is `8`. That sum is built once by adding directly. `sum` starts at zero, then the loop runs from `i = 0` while `i < k`. First `2` is added, and the sum is `2`. Then `1` is added, and the sum is `3`. Then `5` is added, and the sum is `8`. This loop does not touch more than three slots, because `k` itself is three.
@@ -101,8 +101,8 @@ There is one line, because the question asks for the largest sum, not a list of 
 
 :::company
 name: Uber
-hi: Ek system jaise Uber ek order note ki window tab tak badhaye jab tak koi letter do baar na aaye.
-en: A system like Uber could grow an order-note window until a letter appears twice, then jump the start past the older copy.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: ek order note ki window tab tak badhaye jab tak koi letter do baar na aaye.
+en: Uber grows an order-note window until a letter appears twice, then jump the start past the older copy. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -112,9 +112,9 @@ nodes: a | b | c | a
 captions: start 0 | length 2 | length 3 | start jumps
 pill: ok | length 3
 step: 1. Window grows | Through abc no letter appears twice, the length is 3, and best is 3 | focus: 0
-step: 2. Start jumps | The second a was at index 0, so start moves to 1 and bca still has length 3 | focus: 3
-step: 3. b | This node is b. Its role in the picture is length 2. | focus: 1
-step: 4. c | This node is c. Its role in the picture is length 3. | focus: 2
+step: 4. Start jumps | The second a was at index 0, so start moves to 1 and bca still has length 3 | focus: 3
+step: 2. b | In "Window until a letter repeats", b sits between a and c. The note "length 2" is what you check on this stop: b means length 2 at this moment. | focus: 1
+step: 3. c | In "Window until a letter repeats", c sits between b and a. The note "length 3" is what you check on this stop: c means length 3 at this moment. | focus: 2
 :::
 
 Nobody hands the next window a width `k`. The rule is this: no letter may appear twice inside the substring. The end grows by one at every step. The start stays where it is while the rule holds, and it jumps forward when some letter shows up a second time inside the window.
@@ -128,7 +128,7 @@ nodes: longest | abca | 3 | abc
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. longest | The method returns a length, not the substring itself. | focus: 0
-step: 2. abca | You can say or you can say . | focus: 1
+step: 2. abca | You can say abc or you can say bca. | focus: 1
 step: 3. 3 | The program does not print letters, only that length. | focus: 2
 step: 4. abc | Two characters cannot stay in one window, so the longest safe window is one character. | focus: 3
 :::
@@ -190,8 +190,8 @@ The first line is `abca`. The length of the longest unique window is `3`. The se
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps kabhi fixed teen orders ka sum rakhe aur kabhi repeat tak badhti window ka start.
-en: A system like Google Maps could store a fixed sum of three orders, or a moving start when the window grows until a repeat.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: bhi fixed teen orders ka sum rakhe aur kabhi repeat tak badhti window ka start.
+en: Google Maps stores a fixed sum of three orders, or a moving start when the window grows until a repeat. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -202,7 +202,7 @@ captions: width stays | jumps forward | longest kept
 pill: ok | one pass
 step: 1. Fixed slide | The new order is added and the old a[i - k] leaves the sum | focus: 0
 step: 2. Start jump | On a repeat, start moves to the index just after the older copy | focus: 1
-step: 3. best | This node is best. Its role in the picture is longest kept. | focus: 2
+step: 3. best | In "Fixed width or a moving start", best is the last stop, after start. The note "longest kept" is what you check on this stop: best means longest kept at this moment. | focus: 2
 :::
 
 Both programs walk one line. In both, the right edge moves forward. The difference is the width, and the thing you keep in the extra variables.
@@ -238,7 +238,7 @@ nodes: WindowSum | int | sum | best
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. WindowSum | does not keep a copy of the whole window. | focus: 0
-step: 2. int | It keeps two values: the current , and the so far. | focus: 1
+step: 2. int | It keeps two int values: the current sum, and the best so far. | focus: 1
 step: 3. sum | The meaning of the window comes out of the indexes. | focus: 2
 step: 4. best | is known, is known, so which three numbers are inside does not need a separate list. | focus: 3
 :::

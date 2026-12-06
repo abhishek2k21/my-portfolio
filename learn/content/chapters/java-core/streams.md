@@ -20,8 +20,8 @@ Backend mein yahi pipeline report banati hai. Paid orders, unka amount, unki san
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps orders ko ek rupee amount se upar filter kare aur unka total nikale.
-en: A system like Google Maps's could filter orders over a rupee amount and total what remains.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: orders ko ek rupee amount se upar filter kare aur unka total nikale.
+en: Google Maps filters orders over a rupee amount and total what remains. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: source | pipeline | terminal
 pill: ok | not a copy
 step: 1. Source list rehti hai | stream() naya store nahi hai | focus: 0
 step: 2. Ant wala step chalaata hai | Beech ka step result nahi deta | focus: 1
-step: 3. Result | Yeh node Result hai. Picture mein iska kaam terminal hai. | focus: 2
+step: 3. Result | "A line of work" mein Result aakhri stop hai, Stream ke baad. Neeche likha "terminal" batata hai ki is stop pe kya dekhna hai: Result ka matlab yahan terminal hai. | focus: 2
 :::
 
 ### 1.1 Source
@@ -71,8 +71,8 @@ Ek stream ek baar terminal ke baad khatam hai. Doosri baar `count` chahiye to so
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato orders ko ek rupee amount se upar filter kare aur unka total nikale.
-en: A system like Zomato's could filter orders over a rupee amount and total what remains.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: orders ko ek rupee amount se upar filter kare aur unka total nikale.
+en: Zomato filters orders over a rupee amount and total what remains. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -81,10 +81,10 @@ subtitle: Jaise Zomato 100 rupaye ya usse upar ke orders rakhe
 nodes: Bill | Filter | Total
 captions: 120 | >= 100 | 320
 pill: ok | kept
-step: 1. 50 aur 80 bahar | Filter list se item nahi hataata | focus: 1
+step: 2. 50 aur 80 bahar | Filter list se item nahi hataata | focus: 1
 step: 2. 120 aur 200 judte hain | Count 2 hai aur total 320 hai | focus: 1
-step: 3. Bill | Yeh node Bill hai. Picture mein iska kaam 120 hai. | focus: 0
-step: 4. Total | Yeh node Total hai. Picture mein iska kaam 320 hai. | focus: 2
+step: 1. Bill | "Orders over the line" mein Bill pehla stop hai, Filter se pehle. Neeche likha "120" batata hai ki is stop pe kya dekhna hai: Bill ka matlab yahan 120 hai. | focus: 0
+step: 3. Total | "Orders over the line" mein Total aakhri stop hai, Filter ke baad. Neeche likha "320" batata hai ki is stop pe kya dekhna hai: Total ka matlab yahan 320 hai. | focus: 2
 :::
 
 ### 2.1 filter
@@ -153,8 +153,8 @@ List ko baad mein print karo to chaar numbers wahi rahenge. Filter ne list nahi 
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy orders ko ek rupee amount se upar filter kare aur unka total nikale.
-en: A system like Swiggy's could filter orders over a rupee amount and total what remains.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: orders ko ek rupee amount se upar filter kare aur unka total nikale.
+en: Swiggy filters orders over a rupee amount and total what remains. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -165,7 +165,7 @@ captions: A B, C | flatMap | A-B-C
 pill: ok | one pass
 step: 1. Andar ki list khulti hai | A, phir B, phir C | focus: 0
 step: 2. Spent stream band hai | Doosra count nayi stream maangta hai | focus: 1
-step: 3. Joined | Yeh node Joined hai. Picture mein iska kaam A-B-C hai. | focus: 2
+step: 3. Joined | "Open each group" mein Joined aakhri stop hai, Flat ke baad. Neeche likha "A-B-C" batata hai ki is stop pe kya dekhna hai: Joined ka matlab yahan A-B-C hai. | focus: 2
 :::
 
 ### 3.1 flatMap
@@ -179,7 +179,7 @@ pill: ok | trace
 step: 1. map | ek item ko ek item banata hai. | focus: 0
 step: 2. map(List::stream) | Jab ek item khud ek list ho, to ek stream of streams bana dega. | focus: 1
 step: 3. A | Bahar wali stream ke andar aur streams. | focus: 2
-step: 4. B | Aap unhe ek lambi stream chahte ho: pehle , phir , phir . | focus: 3
+step: 4. B | Aap unhe ek lambi stream chahte ho: pehle A, phir B, phir C. | focus: 3
 :::
 
 `map` ek item ko ek item banata hai. Jab ek item khud ek list ho, to `map(List::stream)` ek stream of streams bana dega. Bahar wali stream ke andar aur streams. Aap unhe ek lambi stream chahte ho: pehle `A`, phir `B`, phir `C`. Woh `flatMap` karta hai. Woh andar ki stream ko khol kar bahar ki stream mein bichha deta hai.

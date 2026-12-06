@@ -20,8 +20,8 @@ Pehle har program ko aise padho jaise aap khud likh rahe ho. Output soch lo. Phi
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ka charge ka naam dikha sakta hai aur fee ka hisaab andar chhupa sakta hai.
-en: A system like Google Maps's could show the name charge and hide the fee formula inside.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: charge ka naam dikha hai aur fee ka hisaab andar chhupa hai.
+en: Google Maps shows the name charge and hide the fee formula inside. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -30,9 +30,9 @@ subtitle: Jaise Google Maps caller ko sirf charge dikhaye
 nodes: Caller | charge | Fee
 captions: outside | method name | hidden rule
 pill: ok | abstracted
-step: 1. Caller charge maange | Side ka formula bahar nahi aata | focus: 1
-step: 2. Fee andar badle | Jo lines charge call karti hain woh nahi badalti | focus: 2
-step: 3. Caller | Yeh node Caller hai. Picture mein iska kaam outside hai. | focus: 0
+step: 2. Caller charge maange | Side ka formula bahar nahi aata | focus: 1
+step: 3. Fee andar badle | Jo lines charge call karti hain woh nahi badalti | focus: 2
+step: 1. Caller | "Hide the how" mein Caller pehla stop hai, charge se pehle. Neeche likha "outside" batata hai ki is stop pe kya dekhna hai: Caller ka matlab yahan outside hai. | focus: 0
 :::
 
 ### 1.1 Hide the how
@@ -117,8 +117,8 @@ Abstract class ke andar ordinary fields, constructor, aur ordinary methods bhi h
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato ka UPI aur card ko ek Payment interface ke peeche rakh sakta hai.
-en: A system like Zomato's could keep UPI and card behind one Payment interface.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: uPI aur card ko ek Payment interface ke peeche rakhta hai.
+en: Zomato keeps UPI and card behind one Payment interface. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -129,7 +129,7 @@ captions: interface | implements | implements
 pill: ok | charged
 step: 1. Dono charge likhte hain | Contract ka naam same hai | focus: 0
 step: 2. Object badalta hai | UPI 200 deta hai aur card 210 | focus: 1
-step: 3. Card | Yeh node Card hai. Picture mein iska kaam implements hai. | focus: 2
+step: 3. Card | "One Payment contract" mein Card aakhri stop hai, UPI ke baad. Neeche likha "implements" batata hai ki is stop pe kya dekhna hai: Card ka matlab yahan implements hai. | focus: 2
 :::
 
 ### 2.1 Interface methods
@@ -230,8 +230,8 @@ Do parent classes mein same naam ke methods aur alag fields ho sakte hain. Langu
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ka ek payment contract ko doosre contract ke upar chadha sakta hai.
-en: A system like Swiggy's could stack one payment contract on top of another contract.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: ek payment contract ko doosre contract ke upar chadha hai.
+en: Swiggy stacks one payment contract on top of another contract. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -240,9 +240,9 @@ subtitle: Jaise Swiggy printable slip ko readable contract se jode
 nodes: Readable | Printable | Note
 captions: parent interface | child interface | class
 pill: ok | both
-step: 1. Printable Readable extend kare | read ka wada saath aa jaata hai | focus: 1
-step: 2. Note dono methods likhe | read aur print dono print hote hain | focus: 2
-step: 3. Readable | Yeh node Readable hai. Picture mein iska kaam parent interface hai. | focus: 0
+step: 2. Printable Readable extend kare | read ka wada saath aa jaata hai | focus: 1
+step: 3. Note dono methods likhe | read aur print dono print hote hain | focus: 2
+step: 1. Readable | "Contract on contract" mein Readable pehla stop hai, Printable se pehle. Neeche likha "parent interface" batata hai ki is stop pe kya dekhna hai: Readable ka matlab yahan parent interface hai. | focus: 0
 :::
 
 ### 3.1 interface extends interface

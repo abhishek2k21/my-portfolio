@@ -22,8 +22,8 @@ Backend mein yahi idea index ka cousin hai. Chhota id left partition mein, bada 
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC prices is tarah rakh sakta hai ki chhoti price left mein ho aur jo chhoti nahi woh right mein.
-en: A system like IRCTC's could store prices so a smaller price sits to the left and a price that is not smaller sits to the right.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: prices is tarah rakhta hai ki chhoti price left mein ho aur jo chhoti nahi woh right mein.
+en: IRCTC stores prices so a smaller price sits to the left and a price that is not smaller sits to the right. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -34,7 +34,7 @@ captions: left tree | this node | right tree
 pill: ok | rule
 step: 1. Compare | Nayi price current price se chhoti hai ya nahi | focus: 0
 step: 2. Place | Chhoti left jaati hai, jo chhoti nahi woh right | focus: 1
-step: 3. Larger | Yeh node Larger hai. Picture mein iska kaam right tree hai. | focus: 2
+step: 3. Larger | "Price on the correct side" mein Larger aakhri stop hai, Price ke baad. Neeche likha "right tree" batata hai ki is stop pe kya dekhna hai: Larger ka matlab yahan right tree hai. | focus: 2
 :::
 
 ### 1.1 Smaller goes left
@@ -90,8 +90,8 @@ Yeh rule heap ka rule nahi hai. Heap agle chapter mein aayega. Wahan parent chil
 
 :::company
 name: Uber
-hi: Ek system jaise Uber ek price dhoondhte waqt poori list na ghum kar left ya right raasta chun sakta hai.
-en: A system like Uber's could search for a price by choosing the left path or the right path instead of scanning every stored price. That is a public search idea, not a private Uber number.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: ek price dhoondhte waqt poori list na ghum kar left ya right raasta chun hai.
+en: Uber searches for a price by choosing the left path or the right path instead of scanning every stored price. That is a public search idea, not a private Uber number. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -101,9 +101,9 @@ nodes: Price | Left | Right
 captions: compare | smaller | not smaller
 pill: ok | search
 step: 1. Insert | Null mile to wahan naya price node banta hai | focus: 0
-step: 2. Search | Price mil jaaye to true, raasta khatam ho to false | focus: 0
-step: 3. Left | Yeh node Left hai. Picture mein iska kaam smaller hai. | focus: 1
-step: 4. Right | Yeh node Right hai. Picture mein iska kaam not smaller hai. | focus: 2
+step: 1. Search | Price mil jaaye to true, raasta khatam ho to false | focus: 0
+step: 2. Left | "Find one price" mein Left Price aur Right ke beech hai. Neeche likha "smaller" batata hai ki is stop pe kya dekhna hai: Left ka matlab yahan smaller hai. | focus: 1
+step: 3. Right | "Find one price" mein Right aakhri stop hai, Left ke baad. Neeche likha "not smaller" batata hai ki is stop pe kya dekhna hai: Right ka matlab yahan not smaller hai. | focus: 2
 :::
 
 ### 2.1 Walk down
@@ -115,9 +115,9 @@ nodes: insert | n | return new BstNode(v) | n.left = insert(n.left, v)
 captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. insert | Insert ek walk hai jo null tak jaati hai, aur null ki jagah naya node bana deti hai. | focus: 0
-step: 2. n | pehli line: agar null hai to . | focus: 1
+step: 2. n | insert pehli line: agar n null hai to return new BstNode(v). | focus: 1
 step: 3. return new BstNode(v) | Yahi naya key ka ghar hai. | focus: 2
-step: 4. n.left = insert(n.left, v) | Agar node maujood hai aur value chhoti hai, to . | focus: 3
+step: 4. n.left = insert(n.left, v) | Agar node maujood hai aur value chhoti hai, to n.left = insert(n.left, v). | focus: 3
 :::
 
 Insert ek walk hai jo null tak jaati hai, aur null ki jagah naya node bana deti hai. `insert` pehli line: agar `n` null hai to `return new BstNode(v)`. Yahi naya key ka ghar hai. Agar node maujood hai aur value chhoti hai, to `n.left = insert(n.left, v)`. Badi ya barabar ho to `n.right = insert(n.right, v)`. Ant mein method `n` return karti hai, wahi node jis pe woh call aayi thi.
@@ -192,8 +192,8 @@ Pehli line inorder hai. Doosri line search 8 hai. Teesri line search 3 hai. `tru
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps inorder walk se prices ko chhote se bade order mein padh sakta hai. Sabse chhoti price leftmost node pe milti hai.
-en: A system like Google Maps's could read stored prices from small to large with an inorder walk, and the smallest price would be the leftmost node.
+hi: Google Maps inorder walk se prices ko chhote se bade order mein padh hai. Sabse chhoti price leftmost node pe milti hai. Yeh khule mein dikhta hai: koi jagah search karta hai aur map route dikhata hai.
+en: Google Maps reads stored prices from small to large with an inorder walk, and the smallest price would be the leftmost node. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -202,10 +202,10 @@ subtitle: Jaise Google Maps inorder se sorted prices dikhaye
 nodes: Leftmost | Inorder | Root
 captions: minimum | small to large | first insert
 pill: ok | sorted
-step: 1. Inorder | Pehle left, phir price, phir right | focus: 1
+step: 2. Inorder | Pehle left, phir price, phir right | focus: 1
 step: 2. Minimum | Left chalte raho jab tak aur left na bache | focus: 1
-step: 3. Leftmost | Yeh node Leftmost hai. Picture mein iska kaam minimum hai. | focus: 0
-step: 4. Root | Yeh node Root hai. Picture mein iska kaam first insert hai. | focus: 2
+step: 1. Leftmost | "Sorted prices" mein Leftmost pehla stop hai, Inorder se pehle. Neeche likha "minimum" batata hai ki is stop pe kya dekhna hai: Leftmost ka matlab yahan minimum hai. | focus: 0
+step: 3. Root | "Sorted prices" mein Root aakhri stop hai, Inorder ke baad. Neeche likha "first insert" batata hai ki is stop pe kya dekhna hai: Root ka matlab yahan first insert hai. | focus: 2
 :::
 
 ### 3.1 Inorder is sorted
@@ -284,8 +284,8 @@ Pehli line leftmost key hai. Doosri line root ki value hai. Insert order `7, 3, 
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato sorted price tree se ek band restaurant hata sakta hai, aur baaki prices ka order na toote.
-en: A system like Zomato could remove one closed restaurant from a price-sorted tree and keep the remaining prices in order.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: sorted price tree se ek band restaurant hata hai, aur baaki prices ka order na toote.
+en: Zomato removes one closed restaurant from a price-sorted tree and keep the remaining prices in order. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps

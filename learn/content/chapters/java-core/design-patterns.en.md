@@ -16,14 +16,14 @@ Both programs finish. The first program applies two rules to one price. The seco
 
 A pattern helps in a backend when the team uses the same word. A pattern hurts when four classes are piled on top of one simple method. That is the stop in this chapter. Learn the name. Look at the shape. If the shape is used in one place and will stay in one place, write the direct code.
 
-A system like Swiggy could use Strategy for discounts and a Builder for a pizza order. The samples are that lesson. They are not Swiggy's private discount code, menu builder, or design document.
+Swiggy uses Strategy for discounts and a Builder for a pizza order. The samples are that lesson. They are not Swiggy's private discount code, menu builder, or design document.
 
 ## 1. Why patterns
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy discount rule aur pizza order ke liye shared pattern naam use kare.
-en: A system like Swiggy could use a shared pattern name for a discount rule and for a pizza order.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: discount rule aur pizza order ke liye shared pattern naam use kare.
+en: Swiggy uses a shared pattern name for a discount rule and for a pizza order. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -34,7 +34,7 @@ captions: Strategy | interface | same picture
 pill: ok | name only
 step: 1. Say the name | Both people see the same shape | focus: 0
 step: 2. Do not force it | Extra classes for one rule are noise | focus: 1
-step: 3. Team | This node is Team. Its role in the picture is same picture. | focus: 2
+step: 3. Team | In "A shared name", Team is the last stop, after Shape. The note "same picture" is what you check on this stop: Team means same picture at this moment. | focus: 2
 :::
 
 ### 1.1 A shared name
@@ -59,7 +59,7 @@ A pattern is not a class you `import` from the JDK. The Gang of Four book made s
 
 In an interview, say a pattern's name when you can build a small version of its code. Remembering the name alone looks weak. "Strategy means an interface, and the main method calls that interface" is a complete line. "Strategy is very important" is an empty line. The programs in this chapter show that complete line.
 
-A system like Swiggy could use the shared name Strategy for a discount rule and Builder for a pizza order. The names help a team talk. They are not Swiggy's private design document.
+Swiggy uses the shared name Strategy for a discount rule and Builder for a pizza order. The names help a team talk. They are not Swiggy's private design document.
 
 ### 1.2 Do not force them
 
@@ -75,8 +75,8 @@ Factory and Observer pass the same test. If only one class is being `new`ed, a f
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix discount ke liye Strategy rakhe, taaki rule badle aur bill wala call same rahe.
-en: A system like Netflix could use Strategy for discounts so the rule changes while the billing call stays the same.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: discount ke liye Strategy rakhe, taaki rule badle aur bill wala call same rahe.
+en: Netflix uses Strategy for discounts so the rule changes while the billing call stays the same. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -87,7 +87,7 @@ captions: amount | rule object | result
 pill: ok | rule swapped
 step: 1. A flat rule | The sample price minus 15 becomes 85 | focus: 0
 step: 2. No discount | That same sample price stays 100 | focus: 1
-step: 3. Bill | This node is Bill. Its role in the picture is result. | focus: 2
+step: 3. Bill | In "Discount strategy", Bill is the last stop, after Strategy. The note "result" is what you check on this stop: Bill means result at this moment. | focus: 2
 :::
 
 ### 2.1 Swap the rule
@@ -112,7 +112,7 @@ Picture the tea shop. The person who makes the bill does not rub the stamp. That
 
 Do not turn a rule into data until it really is data. You can make `15` a field, so the flat amount can change. In this small file `15` is written inside the method, because the question is not the amount. The question is that a whole rule can change like an object. Changing an amount is changing a number. Changing two different algorithms is Strategy.
 
-A system like Swiggy could use Strategy for discounts so the billing call stays the same while the rule object changes. The sample's 15, 85, and 100 are lesson arithmetic. They are not Swiggy's private discount code.
+Swiggy uses Strategy for discounts so the billing call stays the same while the rule object changes. The sample's 15, 85, and 100 are lesson arithmetic. They are not Swiggy's private discount code.
 
 ### 2.2 An interface is the strategy
 
@@ -165,8 +165,8 @@ The interface is not a public class outside the file. `Discount`, `NoDiscount`, 
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC pizza order ke liye Builder use kare, size aur cheese naam wale steps se.
-en: A system like IRCTC could use a Builder for a pizza order, with named steps for size and cheese.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: pizza order ke liye Builder use kare, size aur cheese naam wale steps se.
+en: IRCTC uses a Builder for a pizza order, with named steps for size and cheese. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -176,8 +176,8 @@ nodes: Size | Cheese | Build
 captions: named step | named step | Pizza
 pill: ok | one object
 step: 1. Name the steps | size and cheese are set by name | focus: 0
-step: 2. Build | The real Pizza appears when build runs | focus: 2
-step: 3. Cheese | This node is Cheese. Its role in the picture is named step. | focus: 1
+step: 3. Build | The real Pizza appears when build runs | focus: 2
+step: 2. Cheese | In "Pizza builder", Cheese sits between Size and Build. The note "named step" is what you check on this stop: Cheese means named step at this moment. | focus: 1
 :::
 
 ### 3.1 Builder for many fields
@@ -253,7 +253,7 @@ true
 
 If you run only `new Pizza.Builder().build()`, the size stays `small` and the cheese stays `false`, because those are the defaults. Understand it from the defaults: a step you skip stays on the builder's field initializer. So choose the default with care. A wrong default quietly builds the wrong order.
 
-A system like Swiggy could use a Builder for a pizza order, with named steps for size and cheese. The sample's `large` and `true` are lesson values. They are not Swiggy's private menu builder.
+Swiggy uses a Builder for a pizza order, with named steps for size and cheese. The sample's `large` and `true` are lesson values. They are not Swiggy's private menu builder.
 
 ### 3.2 Eager singleton and its cost
 
@@ -657,7 +657,7 @@ Rules:
 
 Bonus: in a comment, write that if the student fare never changes, one method would have been enough without the interface. You are still writing the interface so the swap is in your hands. Let that decision show in the comment.
 
-A system like Swiggy could swap a discount with Strategy the way this fare swaps. Your file prints `40` and `50`. It is not a Swiggy menu price.
+Swiggy swaps a discount with Strategy the way this fare swaps. Your file prints `40` and `50`. It is not a Swiggy menu price.
 
 ## Q&A
 
@@ -666,7 +666,7 @@ Is a design pattern a class or a name?
 ---
 A pattern is a name for a shape. There is nothing like `import java.util.Strategy` in the JDK. You write the shape with an ordinary interface and ordinary classes. The name exists so two programmers can call the same picture by one word.
 
-In an interview, say the shape with the name. "Strategy is an interface, a rule class implements it, and the caller calls `apply`." That is enough. Memorizing a list of names does not build code. The two programs in this chapter show that shape in a small form. A system like Swiggy could share those names for a discount and a pizza order. That is not a private design document.
+In an interview, say the shape with the name. "Strategy is an interface, a rule class implements it, and the caller calls `apply`." That is enough. Memorizing a list of names does not build code. The two programs in this chapter show that shape in a small form. Swiggy shares those names for a discount and a pizza order. That is not a private design document.
 :::
 
 :::qa
@@ -682,7 +682,7 @@ When is a Builder better than a constructor?
 ---
 When there are many fields and `true, false, true` at the call site has lost its meaning. A builder names every step: `size`, `cheese`, then `build`. Defaults live in the builder's fields. A step you skip stays at the default. The real object arrives after `build`.
 
-A two-field `Pizza` was also clear from a constructor. The file shows a builder so the chain and `return this` are in your hands. Do not pile a builder onto every small class. Named steps help when a long list of arguments has gone blind. A system like Swiggy could build a pizza order this way. The sample is not a private menu builder.
+A two-field `Pizza` was also clear from a constructor. The file shows a builder so the chain and `return this` are in your hands. Do not pile a builder onto every small class. Named steps help when a long list of arguments has gone blind. Swiggy builds a pizza order this way. The sample is not a private menu builder.
 :::
 
 :::qa

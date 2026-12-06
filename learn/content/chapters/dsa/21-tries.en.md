@@ -20,8 +20,8 @@ The code expects lowercase letters. The index is `word.charAt(i) - 'a'`. The ind
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ka search box prefix se product suggest kar sakta hai.
-en: A system like Google Maps's could suggest products from a prefix.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: search box prefix se product suggest karta hai.
+en: Google Maps suggests products from a prefix. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -30,9 +30,9 @@ subtitle: Like Google Maps sharing the start of a search
 nodes: c | a | Split
 captions: shared | shared | t or r
 pill: ok | ready
-step: 1. Walk together | cat and car share one path from c through a | focus: 1
-step: 2. Split | t is one product and r is another product | focus: 2
-step: 3. c | This node is c. Its role in the picture is shared. | focus: 0
+step: 2. Walk together | cat and car share one path from c through a | focus: 1
+step: 3. Split | t is one product and r is another product | focus: 2
+step: 1. c | In "Shared prefix", c is the first stop, before a. The note "shared" is what you check on this stop: c means shared at this moment. | focus: 0
 :::
 
 ### 1.1 One child per letter
@@ -43,7 +43,7 @@ subtitle: Like a worked trace of One child per letter
 nodes: TrieNode | TrieNode[] next = new TrieNo | boolean end | null
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. TrieNode | Every slot of the array starts as . | focus: 0
+step: 1. TrieNode | Every slot of the array starts as null. | focus: 0
 step: 2. TrieNode[] next = new TrieNo | means the child for that letter has not been built yet. | focus: 1
 step: 3. boolean end | The first time that letter arrives, the code builds and stores it in that slot. | focus: 2
 step: 4. null | The root itself is not the node of any letter. | focus: 3
@@ -77,8 +77,8 @@ If a word `ca` is inserted later, that same node for `a` becomes true. `cat` and
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato ka search box prefix se product suggest kar sakta hai.
-en: A system like Zomato's could suggest products from a prefix.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: search box prefix se product suggest karta hai.
+en: Zomato suggests products from a prefix. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -89,7 +89,7 @@ captions: letters | mark | prefix
 pill: ok | ready
 step: 1. Full word | The end mark on cat is true, so search is true | focus: 0
 step: 2. Prefix only | The path for ca exists but the end mark is false, and starts is still true | focus: 1
-step: 3. Suggest | This node is Suggest. Its role in the picture is prefix. | focus: 2
+step: 3. Suggest | In "Word or prefix", Suggest is the last stop, after End. The note "prefix" is what you check on this stop: Suggest means prefix at this moment. | focus: 2
 :::
 
 ### 2.1 The word must end
@@ -103,7 +103,7 @@ pill: ok | trace
 step: 1. search | The walk is like insert, with this difference: a missing child does not build a new node. | focus: 0
 step: 2. cur.next[c] | If is null, the method returns at once. | focus: 1
 step: 3. false | That letter of the word is not in the tree. | focus: 2
-step: 4. cur.end | If every letter is found, the loop ends and the method returns . | focus: 3
+step: 4. cur.end | If every letter is found, the loop ends and the method returns cur.end. | focus: 3
 :::
 
 `search` asks for a whole word. The walk is like insert, with this difference: a missing child does not build a new node. If `cur.next[c]` is null, the method returns `false` at once. That letter of the word is not in the tree.
@@ -187,8 +187,8 @@ Insert runs twice, first `cat`, then `car`. Search and starts run on that same r
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ka search box prefix se product suggest kar sakta hai.
-en: A system like Swiggy's could suggest products from a prefix.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: search box prefix se product suggest karta hai.
+en: Swiggy suggests products from a prefix. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -198,8 +198,8 @@ nodes: ca | d | z
 captions: two | one | none
 pill: ok | ready
 step: 1. Under ca | cat and car are found, and the count is 2 | focus: 0
-step: 2. Missing letter | z has no product, and the count is 0 | focus: 2
-step: 3. d | This node is d. Its role in the picture is one. | focus: 1
+step: 3. Missing letter | z has no product, and the count is 0 | focus: 2
+step: 2. d | In "Suggestions under a prefix", d sits between ca and z. The note "one" is what you check on this stop: d means one at this moment. | focus: 1
 :::
 
 ### 3.1 Walk to the prefix
@@ -210,9 +210,9 @@ subtitle: Like a worked trace of Walk to the prefix
 nodes: cat | car | dog | c
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. cat | The second file inserts three words: , , and . | focus: 0
+step: 1. cat | The second file inserts three words: cat, car, and dog. | focus: 0
 step: 2. car | The tree now has two branches. | focus: 1
-step: 3. dog | The root has two children, at index and at index . | focus: 2
+step: 3. dog | The root has two children, c at index 2 and d at index 3. | focus: 2
 step: 4. c | first walks the letters of the prefix, before any count. | focus: 3
 :::
 
@@ -234,10 +234,10 @@ subtitle: Like a worked trace of Count end marks below
 nodes: countEnds | 0 | n.end | 1
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. countEnds | If the argument is null, it returns . | focus: 0
-step: 2. 0 | Otherwise it starts from . | focus: 1
-step: 3. n.end | If end is true, that is . | focus: 2
-step: 4. 1 | If end is false, that is . | focus: 3
+step: 1. countEnds | If the argument is null, it returns 0. | focus: 0
+step: 2. 0 | Otherwise it starts from n.end. | focus: 1
+step: 3. n.end | If end is true, that is 1. | focus: 2
+step: 4. 1 | If end is false, that is 0. | focus: 3
 :::
 
 `countEnds` is recursion. If the argument is null, it returns `0`. Otherwise it starts from `n.end`. If end is true, that is `1`. If end is false, that is `0`. Then `countEnds` is added for every child. `for (TNode2 child : n.next)` looks at all `26` slots. A null child returns `0` and comes back. Real nodes add their own end and their own children.

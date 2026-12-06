@@ -16,14 +16,14 @@ This chapter asks three questions. Why does the smallest value come out of a min
 
 Both files use `java.util.PriorityQueue`. You are not writing the code that shifts nodes up and down yourself. Inside, Java keeps the nodes so that the smallest stays at the root. You want the behaviour: who comes out, and why the size trick for the top 2 works. Calling the smallest token first at a hospital counter is not an ordinary queue. In an ordinary queue, whoever arrived first leaves first. Here the priority is the number, not the arrival time.
 
-A system like Ola's could treat the nearest driver as the smallest distance and take that driver first. Uber could use the same public idea. This chapter uses that picture for a min-heap. It is not a private Ola number, and it is not a private Uber number.
+Ola treats the nearest driver as the smallest distance and take that driver first. Uber could use the same public idea. This chapter uses that picture for a min-heap. It is not a private Ola number, and it is not a private Uber number.
 
 ## 1. Min-heap
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps nearest driver ko sabse chhoti distance maan kar pehle nikal sakta hai. Uber bhi yahi public idea use kar sakta hai.
-en: A system like Google Maps's could treat the nearest driver as the smallest distance and take that driver out first. Uber could use the same public idea.
+hi: Google Maps nearest driver ko sabse chhoti distance maan kar pehle nikal hai. Uber bhi yahi public idea use karta hai. Yeh khule mein dikhta hai: koi jagah search karta hai aur map route dikhata hai.
+en: Google Maps treats the nearest driver as the smallest distance and takes that driver out first. Uber uses the same public idea. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -34,7 +34,7 @@ captions: add | root | poll
 pill: ok | nearest
 step: 1. Add | A new distance goes into the heap | focus: 0
 step: 2. Poll | The smallest distance comes out first | focus: 1
-step: 3. Next | This node is Next. Its role in the picture is poll. | focus: 2
+step: 3. Next | In "Nearest driver", Next is the last stop, after Smallest. The note "poll" is what you check on this stop: Next means poll at this moment. | focus: 2
 :::
 
 ### 1.1 Smallest comes out first
@@ -59,7 +59,7 @@ Picture a counter where the smallest token number is called first. 5 can arrive 
 
 The result of this behavior is direct. If you poll again and again, the numbers come out from small to large. A new `add` can happen in the middle. The next poll gives the smallest value at that moment, not according to the old list. A heap does not sit there as a fully sorted copy. It only promises that the next value to come out is the smallest.
 
-A system like Ola's could keep driver distances in this shape. The nearest driver is the smallest distance, so that distance would sit at the root and come out first. Uber could use the same public idea. A later, nearer driver can pass an earlier, farther one. Arrival time is not the priority. This is not a claim about a private dispatch number.
+Ola keeps driver distances in this shape. The nearest driver is the smallest distance, so that distance would sit at the root and come out first. Uber could use the same public idea. A later, nearer driver can pass an earlier, farther one. Arrival time is not the priority. This is not a claim about a private dispatch number.
 
 ### 1.2 add and poll
 
@@ -99,8 +99,8 @@ The first line is the first poll. The second line is the second poll. 5 stays in
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato har driver ki lambi list ki jagah kuch hi seats rakh sakta hai. Nearest driver phir bhi sabse chhoti distance hai. Uber bhi yahi public idea use kar sakta hai.
-en: A system like Zomato's could keep a short list of drivers instead of sorting every driver. The nearest driver is still the smallest distance. Uber could use the same public idea.
+hi: Zomato har driver ki lambi list ki jagah kuch hi seats rakhta hai. Nearest driver phir bhi sabse chhoti distance hai. Uber bhi yahi public idea use karta hai. Yeh khule mein dikhta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai.
+en: Zomato keeps a short list of drivers instead of sorting every driver. The nearest driver is still the smallest distance. Uber uses the same public idea. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -111,7 +111,7 @@ captions: new number | limit K | current smallest
 pill: ok | short list
 step: 1. Add the number | The new number goes into the heap | focus: 0
 step: 2. Past K | When the size grows past K, poll removes the current smallest | focus: 1
-step: 3. Drop | This node is Drop. Its role in the picture is current smallest. | focus: 2
+step: 3. Drop | In "Only K seats", Drop is the last stop, after Size. The note "current smallest" is what you check on this stop: Drop means current smallest at this moment. | focus: 2
 :::
 
 ### 2.1 Keep only K
@@ -124,7 +124,7 @@ captions: start | check | result | edge
 pill: ok | trace
 step: 1. 2 | Sometimes you do not want the whole sorted list. | focus: 0
 step: 2. 4, 1, 7, 3 | You want only the K largest values. | focus: 1
-step: 3. poll | In this file K is , and the list is . | focus: 2
+step: 3. poll | In this file K is 2, and the list is 4, 1, 7, 3. | focus: 2
 step: 4. heap.add(v) | The idea is that the heap should not hold more than K numbers. | focus: 3
 :::
 
@@ -136,7 +136,7 @@ The loop does two jobs on every value. First `heap.add(v)`. Then, if `heap.size(
 
 Picture a coach who has only two chairs, for the best times. When a third runner arrives, the weakest time among the three gives up the chair. The coach does not sort the whole city's list every time. The coach has two chairs and one question: who is the weakest among them?
 
-A system like Ola's could keep a short list of drivers instead of sorting every driver in the city. The nearest driver is still the smallest distance, which is the min-heap from the previous section. This section's program uses the same kind of size limit for a different question: it keeps the largest numbers by dropping the current smallest. Uber could use the same public idea of a short list. The size `2` in the file is the chapter's sample, not a private fleet number.
+Ola keeps a short list of drivers instead of sorting every driver in the city. The nearest driver is still the smallest distance, which is the min-heap from the previous section. This section's program uses the same kind of size limit for a different question: it keeps the largest numbers by dropping the current smallest. Uber could use the same public idea of a short list. The size `2` in the file is the chapter's sample, not a private fleet number.
 
 ### 2.2 Throw away the current smallest
 
@@ -186,8 +186,8 @@ The first line is the smaller of the top 2. The second line is the larger one. `
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy agla nearest driver poori city ko sort kiye bina nikal sakta hai, kyunki nearest sabse chhoti distance hai. Uber bhi yahi public idea use kar sakta hai.
-en: A system like Swiggy's could take the next nearest driver without sorting every driver in the city, because the nearest driver is the smallest distance. Uber could use the same public idea.
+hi: Swiggy agla nearest driver poori city ko sort kiye bina nikal hai, kyunki nearest sabse chhoti distance hai. Uber bhi yahi public idea use karta hai. Yeh khule mein dikhta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai.
+en: Swiggy takes the next nearest driver without sorting every driver in the city, because the nearest driver is the smallest distance. Uber uses the same public idea. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -198,7 +198,7 @@ captions: next driver | smallest distance | poll
 pill: ok | few
 step: 1. Need one driver | The smallest distance is enough | focus: 0
 step: 2. Skip the full sort | A fully sorted line is for the moment when you need every number in order | focus: 1
-step: 3. Answer | This node is Answer. Its role in the picture is poll. | focus: 2
+step: 3. Answer | In "Next nearest, not a full sort", Answer is the last stop, after Heap. The note "poll" is what you check on this stop: Answer means poll at this moment. | focus: 2
 :::
 
 ### 3.1 You need a few values
@@ -209,7 +209,7 @@ subtitle: Like a worked trace of You need a few values
 nodes: 4, 1, 7, 3 | 1, 3, 4, 7 | MinHeapDemo | 2
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. 4, 1, 7, 3 | If you sort all of , you get . | focus: 0
+step: 1. 4, 1, 7, 3 | If you sort all of 4, 1, 7, 3, you get 1, 3, 4, 7. | focus: 0
 step: 2. 1, 3, 4, 7 | The last two numbers are the top 2, except their order looks reversed when the sort runs from small to large. | focus: 1
 step: 3. MinHeapDemo | On four numbers the difference is small. | focus: 2
 step: 4. 2 | The difference shows when the list has a huge number of values and you want the 2 largest, or the 10 largest. | focus: 3
@@ -223,7 +223,7 @@ The top-K file hard-codes K as `2`. `size() > 2` is that place. If K has to chan
 
 Remember this line in an interview. "I want the K largest, the heap is a min-heap, the size is K, because poll removes the weakest." If you say it backwards, the code goes backwards too. A max-heap of size K is the tool for taking the K smallest, because poll there removes the largest. The question in this chapter is the largest, so the heap is a min-heap.
 
-A system like Ola's could ask for the next nearest driver without sorting every driver in the city. The nearest driver is the smallest distance, so one poll on a min-heap is enough for that question. If the question is a short list of the largest scores instead, the size limit from the previous section keeps those seats and drops the current smallest. Uber could use the same public idea. Neither picture is a private fleet size.
+Ola asks for the next nearest driver without sorting every driver in the city. The nearest driver is the smallest distance, so one poll on a min-heap is enough for that question. If the question is a short list of the largest scores instead, the size limit from the previous section keeps those seats and drops the current smallest. Uber could use the same public idea. Neither picture is a private fleet size.
 
 ### 3.2 The heap is not a sorted print
 
