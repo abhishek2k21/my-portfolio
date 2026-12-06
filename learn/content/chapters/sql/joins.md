@@ -522,43 +522,278 @@ id|star_n|child_n
 1. Inner result mein Asha do baar kyun hai? Rahul, Neha, aur order 12 kyun gayab hain?
 
 :::answer
-Sawal ke sample se shuru karo. `INNER JOIN` Rahul, Neha, aur order 12 ko kyun giraata hai, aur Asha do baar kyun aati hai? `LEFT JOIN` unmatched user ko NULL order id ke saath kyun rakhta hai, aur `WHERE` us NULL ko kaat kar use inner join kyun bana deta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Inner result mein Asha do baar hai, order `10` aur `11` ke saath. Rahul aur Neha gayab hain kyunki unka koi order nahi. Order `12` gayab hai kyunki uid `4` kisi user se nahi milta.
+
+1. Inner join sirf un pairs ko rakhta hai jahan `u.id = o.uid` true ho. Join ka matlab hai do tables ki rows ko condition pe jodna.
+2. Asha ki id `1` hai. Order `10` Dosa aur order `11` Chai dono uid `1` pe hain. Ek user, do orders, isliye Asha ki do lines hain.
+3. Rahul id `2` aur Neha id `3` ke liye koi order nahi. Unke paas pair nahi banta, isliye inner join unhe chhod deta hai.
+4. Order `12` ki uid `4` hai. User table mein id `4` nahi. Bina user ke pair nahi, isliye Idli is result mein nahi.
+
+```sql
+CREATE TABLE usr (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, item TEXT NOT NULL);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 'Dosa'), (11, 1, 'Chai'), (12, 4, 'Idli');
+SELECT u.name, o.id, o.item
+FROM usr u
+INNER JOIN ord o ON u.id = o.uid
+ORDER BY o.id;
+```
+
+**Expected output**
+
+```output
+name|id|item
+Asha|10|Dosa
+Asha|11|Chai
+```
+
+**Edges:** Khali `ord` pe inner join sirf header deta hai, chahe users hon. Dono tables khali hon to bhi sirf header. NULL uid kisi id se true match nahi karta, kyunki `NULL = 1` unknown hai. Do orders ek hi user pe hon to user do baar aata hai. Yeh duplicate key nahi, do alag order rows hain. Primary key `id` hai. Primary key woh column hai jo row ko pehchanta hai.
 :::
 
 2. Left join Rahul aur Neha ko kis value ke saath rakhta hai? Order 12 us result mein kyun nahi hai?
 
 :::answer
-Sawal ke sample se shuru karo. `INNER JOIN` Rahul, Neha, aur order 12 ko kyun giraata hai, aur Asha do baar kyun aati hai? `LEFT JOIN` unmatched user ko NULL order id ke saath kyun rakhta hai, aur `WHERE` us NULL ko kaat kar use inner join kyun bana deta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Left join Rahul aur Neha ko order id NULL ke saath rakhta hai. Order `12` is result mein nahi hai, kyunki left join daayein table ki beqayda row ko chhod deta hai.
+
+1. Left join baayein table ki har row rakhta hai. Join ka matlab hai rows ko condition pe jodna. Match na ho to daayein side NULL se bharti hai. NULL ka matlab hai wahan koi order nahi.
+2. Asha ke do match hain, `10` aur `11`. Rahul aur Neha ka match nahi, isliye unki lines `Rahul|NULL` aur `Neha|NULL` hain.
+3. Order `12` user `4` maangta hai. User table mein `4` nahi. Left side `usr` hai, isliye beqayda order result mein nahi aata.
+4. `ORDER BY u.name, o.id` naam se lagata hai. NULL id Asha ki real ids ke saath nahi judti, kyunki Asha ki lines alag hain.
+
+```sql
+CREATE TABLE usr (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, item TEXT NOT NULL);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 'Dosa'), (11, 1, 'Chai'), (12, 4, 'Idli');
+SELECT u.name, o.id
+FROM usr u
+LEFT JOIN ord o ON u.id = o.uid
+ORDER BY u.name, o.id;
+```
+
+**Expected output**
+
+```output
+name|id
+Asha|10
+Asha|11
+Neha|NULL
+Rahul|NULL
+```
+
+**Edges:** Khali user table sirf header deti hai. Khali order table har user ko NULL order ke saath rakhti hai. Inner join in NULL lines ko hata deta hai. Right side ki extra row tab aati hai jab join ki direction order se user ki taraf ho, left ki taraf nahi.
 :::
 
 3. `WHERE o.id IS NOT NULL` left join ke baad kya mita deta hai? `ON` mein `item = 'Dosa'` Neha ko kyun rakhta hai?
 
 :::answer
-`WHERE o.id IS NOT NULL`, `ON`, `item = 'Dosa'` se shuru karo. `INNER JOIN` Rahul, Neha, aur order 12 ko kyun giraata hai, aur Asha do baar kyun aati hai? `LEFT JOIN` unmatched user ko NULL order id ke saath kyun rakhta hai, aur `WHERE` us NULL ko kaat kar use inner join kyun bana deta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `WHERE o.id IS NOT NULL` left join ke baad Rahul aur Neha ki NULL lines mita deta hai. Sirf Asha ke order `10` aur `11` rehte hain. `ON` mein `item = 'Dosa'` Neha ko rakhta hai, kyunki filter match chunta hai, user ko nahi giraata.
+
+1. Pehli query left join ke baad `WHERE o.id IS NOT NULL` lagati hai. NULL ka matlab hai match nahi mila. `IS NOT NULL` un bhari hui lines ko hata deta hai. Bacha hua result inner join jaisa hai.
+2. Asha ki dono orders ki id maujood hai, isliye `10` aur `11` rehte hain. Rahul aur Neha ki id NULL thi, isliye woh gayab hain.
+3. Doosri query ki condition `ON` mein hai: user match kare aur item Dosa ho. Neha ka koi Dosa nahi, lekin left join us user ko chhodta nahi. Line `Neha|NULL` rehti hai.
+4. `ON` yeh batata hai kaun sa order judna chahiye. `WHERE` judne ke baad poori line ko test karta hai. `WHERE o.item = 'Dosa'` NULL item ko unknown maanta hai aur Neha ko gira deta.
+
+```sql
+CREATE TABLE usr (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, item TEXT NOT NULL);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 'Dosa'), (11, 1, 'Chai'), (12, 4, 'Idli');
+SELECT u.name, o.id
+FROM usr u
+LEFT JOIN ord o ON u.id = o.uid
+WHERE o.id IS NOT NULL
+ORDER BY u.name, o.id;
+SELECT u.name, o.id
+FROM usr u
+LEFT JOIN ord o ON u.id = o.uid AND o.item = 'Dosa'
+ORDER BY u.name, o.id;
+```
+
+**Expected output**
+
+```output
+name|id
+Asha|10
+Asha|11
+
+name|id
+Asha|10
+Neha|NULL
+Rahul|NULL
+```
+
+**Edges:** Khali order table pe pehli query sirf header deti hai, kyunki har id NULL hogi. Doosri query har user ko NULL ke saath rakhti hai. Asha ki Chai `ON` wale Dosa filter mein nahi aati, Dosa wali line rehti hai. Order `12` dono results se bahar hai, kyunki uid `4` kisi user se nahi milta.
 :::
 
 4. Is sample mein right join left join jaisa kyun hai? Full outer ki pehli line `NULL|12` kyun hai?
 
 :::answer
-`NULL|12` se shuru karo. `INNER JOIN` Rahul, Neha, aur order 12 ko kyun giraata hai, aur Asha do baar kyun aati hai? `LEFT JOIN` unmatched user ko NULL order id ke saath kyun rakhta hai, aur `WHERE` us NULL ko kaat kar use inner join kyun bana deta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Is sample mein right join left join jaisa hai, kyunki `ord RIGHT JOIN usr` har user ko rakhta hai aur beqayda order ko nahi. Full outer ki pehli data line `NULL|12` hai, kyunki order `12` ka koi user nahi aur NULL naam sort mein pehle aata hai.
+
+1. Right join daayein table ki har row rakhta hai. Yahan daayein table `usr` hai. Yeh wahi users hain jo `usr LEFT JOIN ord` rakhta. Is data pe lines same hain: Asha `10`, Asha `11`, Neha NULL, Rahul NULL.
+2. Order `12` right join mein bhi nahi hai. Daayein side users hai, beqayda order us side pe nahi.
+3. Full outer join dono taraf ki beqayda rows rakhta hai. Order `12` ka naam NULL hai. NULL ka matlab hai user nahi mila.
+4. `ORDER BY u.name` SQLite mein NULL ko chhota maanta hai, isliye `NULL|12` pehli data line hai. Uske baad Asha, Neha, aur Rahul.
+
+```sql
+CREATE TABLE usr (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, item TEXT NOT NULL);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 'Dosa'), (11, 1, 'Chai'), (12, 4, 'Idli');
+SELECT u.name, o.id
+FROM usr u
+LEFT JOIN ord o ON u.id = o.uid
+ORDER BY u.name, o.id;
+SELECT u.name, o.id
+FROM ord o
+RIGHT JOIN usr u ON u.id = o.uid
+ORDER BY u.name, o.id;
+SELECT u.name, o.id
+FROM usr u
+FULL OUTER JOIN ord o ON u.id = o.uid
+ORDER BY u.name, o.id;
+```
+
+**Expected output**
+
+```output
+name|id
+Asha|10
+Asha|11
+Neha|NULL
+Rahul|NULL
+
+name|id
+Asha|10
+Asha|11
+Neha|NULL
+Rahul|NULL
+
+name|id
+NULL|12
+Asha|10
+Asha|11
+Neha|NULL
+Rahul|NULL
+```
+
+**Edges:** Khali user table pe full outer sirf order `12` jaisi rows rakhta, naam NULL ke saath. Dono tables khali hon to sirf header. Right aur left tab alag dikhte hain jab daayein table mein aisi row ho jo baayein se match na kare. Is sample mein aisi user row nahi, aisi order row hai, isliye direction matter karti hai.
 :::
 
 5. Self join mein Asha ka boss NULL kyun hai? Kabir ka boss Rahul kyun hai?
 
 :::answer
-Sawal ke sample se shuru karo. `INNER JOIN` Rahul, Neha, aur order 12 ko kyun giraata hai, aur Asha do baar kyun aati hai? `LEFT JOIN` unmatched user ko NULL order id ke saath kyun rakhta hai, aur `WHERE` us NULL ko kaat kar use inner join kyun bana deta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Asha ka boss NULL hai, kyunki `boss_id` NULL hai. Kabir ka boss Rahul hai, kyunki Kabir ka `boss_id` `2` hai aur id `2` Rahul hai.
+
+1. Self join ka matlab hai table ka apne aap se join. Join rows ko condition pe jodata hai. Yahan `e` employee hai aur `b` boss hai, dono `emp` hi hain.
+2. Left join har employee rakhta hai. Asha ki `boss_id` NULL hai. NULL kisi id se true match nahi karta, isliye boss ka naam NULL hai.
+3. Rahul aur Neha ka `boss_id` `1` hai. Id `1` Asha hai, isliye unka boss Asha hai.
+4. Kabir ka `boss_id` `2` hai. Id `2` Rahul hai, isliye boss Rahul hai. Chain Asha, phir Rahul, phir Kabir hai.
+
+```sql
+CREATE TABLE emp (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  boss_id INT
+);
+INSERT INTO emp VALUES (1, 'Asha', NULL), (2, 'Rahul', 1), (3, 'Neha', 1), (4, 'Kabir', 2);
+SELECT e.name AS emp, b.name AS boss
+FROM emp e
+LEFT JOIN emp b ON e.boss_id = b.id
+ORDER BY e.id;
+```
+
+**Expected output**
+
+```output
+emp|boss
+Asha|NULL
+Rahul|Asha
+Neha|Asha
+Kabir|Rahul
+```
+
+**Edges:** Khali table sirf header deti hai. `boss_id` `9` ho aur id `9` na ho to boss NULL dikhta hai, jaise koi boss hi na ho. Inner join Asha ko gira deta hai, kyunki NULL match nahi. Aapka boss aap hi ho to naam dono columns mein wahi aata hai. Cycle, Asha ka boss Kabir aur Kabir ka boss Asha, is query ko loop mein nahi daalti. Yeh sirf seedhi lines hain.
 :::
 
 6. `CROSS JOIN` 9 kyun hai? Comma `FROM usr, ord` bina `WHERE` ke wahi 9 kyun hai?
 
 :::answer
-`CROSS JOIN`, `FROM usr, ord`, `WHERE` se shuru karo. `FROM usr, ord` bina `WHERE` ke cross join hai. `WHERE u.id = o.uid` jod do to woh inner jaisa ho jaata hai: sirf Asha ki do rows, order 12 bahar. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `CROSS JOIN` `9` hai, kyunki `3` users aur `3` orders ki har jodi banti hai. Comma `FROM usr, ord` bina `WHERE` ke wahi `9` hai, kyunki woh bhi cartesian product hai.
+
+1. Cross join har baayein row ko har daayein row se jodta hai. Join yahan condition nahi maangta. `3 * 3 = 9`.
+2. Purana comma syntax `FROM usr, ord` bhi har row ko har row se jodta hai, jab tak `WHERE` na kahe. Doosri ginnti bhi `9` hai.
+3. Teesri query `WHERE u.id = o.uid` lagati hai. Ab sirf asli pairs rehte hain: Asha `10` aur Asha `11`. Rahul, Neha, aur order `12` girte hain.
+4. Bina `WHERE` ka comma aksar bhool hoti hai. Cross join wahi hisaab khul kar likhta hai.
+
+```sql
+CREATE TABLE usr (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, item TEXT NOT NULL);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 'Dosa'), (11, 1, 'Chai'), (12, 4, 'Idli');
+SELECT COUNT(*) AS cross_n FROM usr CROSS JOIN ord;
+SELECT COUNT(*) AS comma_n FROM usr, ord;
+SELECT u.name, o.id FROM usr u, ord o WHERE u.id = o.uid ORDER BY o.id;
+```
+
+**Expected output**
+
+```output
+cross_n
+9
+
+comma_n
+9
+
+name|id
+Asha|10
+Asha|11
+```
+
+**Edges:** Ek table khali ho to product `0` hai. Ek hi row ho to product doosri table ki ginnti ke barabar hai. `WHERE` jo kisi row pe true na ho, comma join ko sirf header tak le aata hai. Do columns same naam ke hon to `id` ambiguous error deta hai, isliye `u.id` aur `o.id` likhe gaye.
 :::
 
 7. Inner count mein id 2 kyun gayab hai aur id 1 ka `n` 3 kyun hai? Left pe `COUNT(*)` id 2 ko 1 kyun dikhata hai jab `COUNT(b.id)` 0 hai?
 
 :::answer
-`n`, `COUNT(*)`, `COUNT(b.id)` se shuru karo. [Aggregation & GROUP BY](../aggregation-groupby/) yaad dilati hai: `COUNT(*)` rows ginnta hai, `COUNT(column)` NULL chhodta hai. Join ke baad wahi farak pad aur asli child mein hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Inner count mein id `2` gayab hai aur id `1` ka `n` `3` hai. Left pe id `2` ka `COUNT(*)` `1` hai, kyunki NULL-padded row ginnti mein aa jaati hai, jabki `COUNT(b.id)` `0` hai.
+
+1. Table `a` mein id `1` aur `2` hain. Table `b` ki teen rows aid `1` pe hain. Id `2` ka koi child nahi.
+2. Inner join sirf match rakhta hai. Id `2` ka pair nahi, isliye woh group hi nahi banta. Id `1` ki teen children hain, isliye `n` `3` hai.
+3. Left join id `2` ko rakhta hai aur `b` ki side NULL se bharta hai. `COUNT(*)` us padded row ko ek row maanta hai, isliye `star_n` `1` hai.
+4. `COUNT(b.id)` NULL ko chhodta hai. NULL ka matlab hai child nahi. Id `2` ka `child_n` `0` hai. Id `1` pe teen real ids hain, isliye `child_n` `3` hai. Bachche ginne hon to `COUNT(*)` left join pe jhooth bol sakta hai.
+
+```sql
+CREATE TABLE a (id INT PRIMARY KEY);
+CREATE TABLE b (id INT PRIMARY KEY, aid INT);
+INSERT INTO a VALUES (1), (2);
+INSERT INTO b VALUES (10, 1), (11, 1), (12, 1);
+SELECT a.id, COUNT(*) AS n
+FROM a
+JOIN b ON a.id = b.aid
+GROUP BY a.id
+ORDER BY a.id;
+SELECT a.id, COUNT(*) AS star_n, COUNT(b.id) AS child_n
+FROM a
+LEFT JOIN b ON a.id = b.aid
+GROUP BY a.id
+ORDER BY a.id;
+```
+
+**Expected output**
+
+```output
+id|n
+1|3
+
+id|star_n|child_n
+1|3|3
+2|1|0
+```
+
+**Edges:** Khali `b` pe inner query sirf header deti hai. Left query har parent ko `star_n` `1` aur `child_n` `0` deti hai. Khali `a` dono queries pe sirf header deti hai. `b.id` NULL na ho aur koi row na ho, to left pad phir bhi ek NULL row banata hai. `COUNT(b.aid)` bhi `0` hota agar aid NULL ho.
 :::
 
 ## Assignment

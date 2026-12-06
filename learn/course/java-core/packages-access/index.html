@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 10 of 27</p>
       <p class="lede">Packages, imports, built-in API packages, aur access modifiers.</p>
       <ul class="meta">
-        <li>22 min read</li>
+        <li>29 min read</li>
         <li><a class="tag" href="../../../search/?tag=packages">packages</a> <a class="tag" href="../../../search/?tag=import">import</a> <a class="tag" href="../../../search/?tag=access">access</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-packages-in-java">1. Packages in Java</a><ol><li><a href="#hi-11-why-packages">1.1 Why packages</a></li><li><a href="#hi-12-package-and-folder">1.2 package and folder</a></li></ol></li><li><a href="#hi-2-api-built-in-packages">2. API built-in packages</a><ol><li><a href="#hi-21-javalang">2.1 java.lang</a></li><li><a href="#hi-22-javautil-and-javaio">2.2 java.util and java.io</a></li></ol></li><li><a href="#hi-3-organizing-your-packages">3. Organizing your packages</a><ol><li><a href="#hi-31-a-name-like-shoporders">3.1 A name like shop.orders</a></li><li><a href="#hi-32-import">3.2 import</a></li></ol></li><li><a href="#hi-4-access-modifiers">4. Access modifiers</a><ol><li><a href="#hi-41-private">4.1 private</a></li><li><a href="#hi-42-default-protected-public">4.2 default protected public</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -197,19 +197,167 @@ true</code></pre></figure>
 <ul><li><strong>1. Packages in Java.</strong> Bina package ke saari classes ek hi unnamed default package mein padti hain.</li><li><strong>2. API built-in packages.</strong> <code>java.lang</code> Java ki buniyaadi library hai.</li><li><strong>3. Organizing your packages.</strong> Apna package ka naam kaam se rakho, company ke slogan se nahi.</li><li><strong>4. Access modifiers.</strong> Member sirf usi class ke andar dikhta hai.</li><li>package ka naam folder hai, class ka naam file hai. private class tak, default package tak, protected package aur subclass tak, public har us jagah tak jahan class khud dikhti ho.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li><code>package shop.orders;</code> ke baad class file kis folder mein honi chahiye, aur <code>java</code> command pe poora naam kya likhoge?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>package shop.orders;</code>, <code>java</code> se shuru karo. Class file ko package ke folder mein hona chahiye, tabhi <code>java</code> command use dhoondhti hai. OrderId.java<code> compiler se kehta hai: </code>.class` ko is directory ke neeche package wale folder mein likho. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Class file <code>shop/orders/</code> folder mein honi chahiye, aur <code>java</code> command pe poora naam <code>java shop.orders.OrderId</code> likhna hai.</p>
+<p><code>package shop.orders;</code> class ka parivar batati hai. Har dot ek folder ki deewar hai. Dry run seedha isi naam pe hai.</p>
+<ol><li>Pehla hissa <code>shop</code> hai, matlab pehla folder <code>shop</code>.</li><li>Doosra hissa <code>orders</code> hai, matlab <code>shop</code> ke andar <code>orders</code>.</li><li>Public class <code>OrderId</code> hai, isliye source file <code>OrderId.java</code> hai aur compiler ki class file <code>shop/orders/OrderId.class</code> hai.</li><li><code>java</code> launcher ko chhota naam nahi chahiye. Woh <code>shop.orders.OrderId</code> dhoondhta hai: package, dot, class. <code>java OrderId</code> is parivar ko chhod deta hai.</li><li>Neeche wala program khud <code>shop.orders</code> mein hai. <code>getName()</code> wahi poora naam lautata hai jo launcher use karta hai.</li></ol>
+<figure class="code"><figcaption><span>PackageFolderAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> shop.orders;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PackageFolderAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the class file follows the package folders</span>
+        System.out.println(<span class="tok-s">&quot;shop/orders&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;java shop.orders.OrderId&quot;</span>);
+        System.out.println(PackageFolderAnswer.<span class="tok-k">class</span>.getName());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>shop/orders
+java shop.orders.OrderId
+shop.orders.PackageFolderAnswer</code></pre></figure>
+<p><strong>Edges:</strong> Package line hata do to class unnamed default package mein chali jaati hai. Tab <code>shop/orders</code> folder banta hi nahi, aur command sirf <code>java ClassName</code> rehti hai. Ek hi class ho tab bhi package line apna folder maangti hai. Khali naam, jaise sirf <code>shop</code> bina doosre hisse ke, <code>shop.orders</code> wala rasta nahi banata.</p></div></details>
 <ol start="2"><li><code>javac -d . OrderId.java</code> <code>-d</code> ke bina wali compile se alag kya karta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>javac -d . OrderId.java</code>, <code>-d</code> se shuru karo. Bina package ke saari classes ek hi unnamed default package mein padti hain. Chhoti file, jaise <code>AccessDemo</code>, seekhne ke liye wahan reh sakti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>javac -d . OrderId.java</code> <code>.class</code> ko current directory ke neeche package wale folder mein likhta hai: <code>shop/orders/OrderId.class</code>. <code>-d</code> na ho to compiler <code>OrderId.class</code> ko seedha current folder mein chhod deta hai, jabki package line JVM se <code>shop/orders/</code> ke andar ki file maangti hai.</p>
+<p><code>-d</code> compiler ka output root hai. Dot ka matlab woh folder hai jahan command chali. Dry run <code>OrderId</code> pe hai.</p>
+<ol><li>Source ki pehli statement <code>package shop.orders;</code> hai.</li><li><code>-d .</code> root ko current directory banata hai.</li><li>Compiler us root ke andar <code>shop</code> banata hai, uske andar <code>orders</code>, uske andar <code>OrderId.class</code>.</li><li>Chalane ki command <code>java shop.orders.OrderId</code> usi path ko dhoondhti hai. Extension <code>.class</code> command pe nahi likhte.</li><li>Bina <code>-d</code> ke class file root pe seedhi padti hai. JVM phir bhi <code>shop/orders/OrderId.class</code> dekhti hai, file saamne hone ke baad bhi use nahi milti.</li></ol>
+<p>Program package ka naam aur woh path print karta hai jo <code>-d .</code> banata hai.</p>
+<figure class="code"><figcaption><span>JavacOutputRootAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> shop.orders;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> JavacOutputRootAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// -d . writes the class file under the package folders</span>
+        System.out.println(<span class="tok-s">&quot;shop/orders/OrderId.class&quot;</span>);
+        System.out.println(JavacOutputRootAnswer.<span class="tok-k">class</span>.getPackageName());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>shop/orders/OrderId.class
+shop.orders</code></pre></figure>
+<p><strong>Edges:</strong> <code>-d out</code> likhoge to file <code>out/shop/orders/OrderId.class</code> banegi, aur classpath pe <code>out</code> chahiye. Default package ki akeli class pe <code>-d .</code> koi extra folder nahi banata. Package line galat folder se alag ho to class file galat jagah padti hai aur launch miss ho jata hai.</p></div></details>
 <ol start="3"><li><code>OrderId</code> <code>String</code> use karta hai, phir bhi <code>import</code> kyun nahi hai? <code>ArrayList</code> pe import kyun hoga?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>OrderId</code>, <code>String</code>, <code>import</code>, <code>ArrayList</code> se shuru karo. <code>&quot;ORD-17&quot;</code> print hota hai, phir <code>startsWith(&quot;ORD&quot;)</code> true deta hai, kyunki text usi prefix se shuru hota hai. <code>String</code> yahan bina import ke milta hai, kyunki woh <code>java.lang</code> mein hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>OrderId</code> <code>String</code> bina import ke use karta hai kyunki <code>String</code> <code>java.lang</code> mein rehti hai, aur compiler har file mein <code>java.lang</code> maan leta hai. <code>ArrayList</code> <code>java.util</code> mein hai. Woh package automatic nahi hai, isliye <code>import java.util.ArrayList;</code> chahiye, warna poora naam <code>java.util.ArrayList</code> likhna padega.</p>
+<p><code>OrderId</code> ke numbers pe dry run:</p>
+<ol><li><code>String id = &quot;ORD-17&quot;</code> text banata hai. <code>String</code> class hai, <code>string</code> chhote s se alag naam hai.</li><li>Pehli print seedha woh text hai: <code>ORD-17</code>.</li><li><code>startsWith(&quot;ORD&quot;)</code> shuru ke teen characters <code>O</code>, <code>R</code>, <code>D</code> se milata hai. Teeno mile, isliye <code>true</code>.</li><li>Wahi text <code>&quot;ord&quot;</code> se milao to <code>false</code> aata, kyunki yeh check case-sensitive hai.</li><li><code>ArrayList</code> bina import ke &quot;cannot find symbol&quot; deta hai. Symbol woh naam hai jo compiler ke saamne nahi hai. Import us naam ko <code>java.util</code> se saamne lata hai.</li></ol>
+<p>Program ek id list mein daalta hai. Size <code>1</code> isliye hai kyunki ek hi <code>add</code> hua.</p>
+<figure class="code"><figcaption><span>LangImportAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> LangImportAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// String is in java.lang; ArrayList needs its own import</span>
+        String id = <span class="tok-s">&quot;ORD-17&quot;</span>;
+        List&lt;String&gt; ids = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        ids.add(id);
+        System.out.println(id);
+        System.out.println(id.startsWith(<span class="tok-s">&quot;ORD&quot;</span>));
+        System.out.println(ids.size());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>ORD-17
+true
+1</code></pre></figure>
+<p><strong>Edges:</strong> Khali string <code>&quot;&quot;</code> pe <code>startsWith(&quot;ORD&quot;)</code> false hai. Ek character <code>&quot;O&quot;</code> bhi false hai, kyunki baaki do characters hain hi nahi. <code>java.lang</code> ka subpackage, jaise reflection wala, automatic import mein nahi aata. <code>import java.lang.String</code> likhna galat nahi, sirf bekaar hai.</p></div></details>
 <ol start="4"><li><code>import java.util.*</code> <code>java.util.concurrent</code> ki class kyun nahi laata?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>import java.util.*</code>, <code>java.util.concurrent</code> se shuru karo. <code>import java.util.*;</code> us package ki saari types laata hai, subpackages nahi. Star import se naam ki takkar ho sakti hai jab do packages mein same class naam ho. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>import java.util.*</code> sirf <code>java.util</code> ki seedhi types laata hai. <code>java.util.concurrent</code> alag package hai. Star uske andar nahi ghusta. <code>ConcurrentHashMap</code> ke liye alag import chahiye, ya har jagah poora naam.</p>
+<ol><li><code>*</code> ka matlab usi ek package ki classes aur interfaces hai.</li><li><code>concurrent</code> dot ke baad naya package naam hai, <code>java.util</code> ki class nahi.</li><li><code>List</code> aur <code>ArrayList</code> star se mil jaati hain. Program pehli line <code>list</code> print karta hai.</li><li><code>ConcurrentHashMap</code> star se nahi milti. Is file ne poora naam likha, <code>put(&quot;pool&quot;, 1)</code> kiya, aur doosri line <code>1</code> hai.</li><li>Do packages mein same chhota naam ho to star takraar chhupa sakta hai. Tab ek type ko poora naam dena saaf rehta hai.</li></ol>
+<p>Subpackage ka rule yahi hai: folder ke andar ka folder apne aap import nahi hota.</p>
+<figure class="code"><figcaption><span>StarImportLimitAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.*;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> StarImportLimitAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// java.util.* does not open the concurrent subpackage</span>
+        List&lt;String&gt; row = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        row.add(<span class="tok-s">&quot;list&quot;</span>);
+        java.util.concurrent.ConcurrentHashMap&lt;String, Integer&gt; jobs =
+                <span class="tok-k">new</span> java.util.concurrent.ConcurrentHashMap&lt;&gt;();
+        jobs.put(<span class="tok-s">&quot;pool&quot;</span>, <span class="tok-n">1</span>);
+        System.out.println(row.get(<span class="tok-n">0</span>));
+        System.out.println(jobs.get(<span class="tok-s">&quot;pool&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>list
+1</code></pre></figure>
+<p><strong>Edges:</strong> <code>import java.util.ArrayList;</code> bhi <code>concurrent</code> ko nahi laata. Khali list pe <code>get(0)</code> girta hai, is program ne ek item daala hai. <code>java.util.concurrent.atomic</code> aur bhi andar ka package hai. <code>java.util.*</code> use bhi nahi kholta. Ek hi class chahiye ho to star ki jagah usi class ka import likho.</p></div></details>
 <ol start="5"><li><code>AccessDemo</code> <code>secret.code</code> kyun nahi padh sakta, aur <code>secret.open()</code> 7 kyun de sakta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>AccessDemo</code>, <code>secret.code</code>, <code>secret.open()</code> se shuru karo. Member sirf usi class ke andar dikhta hai. Doosri class same package mein ho tab bhi <code>private</code> field nahi dikhti. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>AccessDemo</code> <code>secret.code</code> nahi padh sakta kyunki <code>code</code> private hai. Private ka matlab sirf usi class ka andar hai. Same package ki doosri class bhi kaafi nahi. <code>secret.open()</code> 7 isliye deta hai kyunki <code>open</code> <code>Secret</code> ke andar likha hai aur wahi se <code>code</code> padhta hai.</p>
+<p>Chapter wale object pe dry run. Field ki shuruaat 7 hai.</p>
+<ol><li><code>new Secret()</code> object banata hai. <code>code</code> ke andar 7 pada hai.</li><li><code>AccessDemo.main</code> doosri class hai. <code>secret.code</code> likhte hi compiler rokta hai.</li><li><code>open</code> ka body <code>return code;</code> hai. Yeh call <code>Secret</code> ke method ke andar chalti hai, isliye private field dikhti hai.</li><li>Return value 7 hai. <code>main</code> wahi print karta hai.</li><li><code>open</code> pe koi modifier nahi. Yeh default access hai: same package ki class call kar sakti hai. Private usse chhota darwaza hai.</li></ol>
+<p>Program wahi 7 <code>Vault.open</code> se nikalta hai. Class ka naam alag hai taaki file akeli compile ho. Rule wahi hai.</p>
+<figure class="code"><figcaption><span>PrivateFieldAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> Vault {
+    <span class="tok-k">private</span> <span class="tok-k">int</span> code = <span class="tok-n">7</span>;
+
+    <span class="tok-k">int</span> open() {
+        <span class="tok-k">return</span> code;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PrivateFieldAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the private field stays inside Vault; open reads it</span>
+        Vault secret = <span class="tok-k">new</span> Vault();
+        System.out.println(secret.open());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>7</code></pre></figure>
+<p><strong>Edges:</strong> Doosre package se default wala <code>open</code> bhi gayab ho jata hai. Private to same package mein bhi nahi khulta. Local variable pe <code>private</code> lagta hi nahi. Modifier field, method, aur constructor pe lagta hai. Ek hi object ho aur <code>code</code> 7 ho, tab bhi bahar se dot se padhna band hai.</p></div></details>
 <ol start="6"><li>Default access aur <code>protected</code> mein farak kya hai jab subclass doosre package mein ho?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>protected</code> se shuru karo. <code>Gift</code> ke paas apna <code>size</code> field likha nahi hai. Yeh file ek hi default package mein hai, isliye subclass wala rasta saaf dikhta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Default access same package tak hai. Subclass doosre package mein ho to default member use nahi milta. <code>protected</code> same package ko milta hai, aur doosre package ki subclass ko inherited member ke taur pe bhi milta hai.</p>
+<p><code>Gift</code> aur <code>Box</code> pe dry run. <code>size</code> ki shuruaat 4 hai.</p>
+<ol><li><code>Box</code> ke paas <code>protected int size = 4</code> hai.</li><li><code>Gift extends Box</code>. <code>Gift</code> ne apna <code>size</code> field nahi likha. Woh <code>Box</code> se aata hai.</li><li><code>read()</code> <code>return size;</code> karta hai. Call beta class ke andar hai, isliye inherited field 4 return hoti hai.</li><li><code>main</code> <code>gift.read()</code> print karta hai. Pehli line 4 hai.</li><li>Same package ki unrelated class bhi protected field padh sakti hai. Program ki doosri line wahi 4 hai, <code>Neighbor</code> se.</li><li>Ab <code>Gift</code> ko doosre package mein socho. <code>protected size</code> <code>read()</code> ke zariye milta rahega. <code>size</code> agar default hota to us doosre package ki subclass use nahi chhu paati.</li></ol>
+<p>Protected ka extra rasta tab khulta hai jab subclass package boundary cross kare.</p>
+<figure class="code"><figcaption><span>ProtectedReadAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> Parcel {
+    <span class="tok-k">protected</span> <span class="tok-k">int</span> size = <span class="tok-n">4</span>;
+}
+
+<span class="tok-k">class</span> Wrap <span class="tok-k">extends</span> Parcel {
+    <span class="tok-k">int</span> read() {
+        <span class="tok-k">return</span> size;
+    }
+}
+
+<span class="tok-k">class</span> Neighbor {
+    <span class="tok-k">int</span> peek(Parcel parcel) {
+        <span class="tok-k">return</span> parcel.size;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> ProtectedReadAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a child reads the inherited field; a same-package neighbor can too</span>
+        Wrap wrap = <span class="tok-k">new</span> Wrap();
+        System.out.println(wrap.read());
+        System.out.println(<span class="tok-k">new</span> Neighbor().peek(wrap));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
+4</code></pre></figure>
+<p><strong>Edges:</strong> Doosre package ki unrelated class <code>size</code> nahi padh sakti, protected hone ke baad bhi. Woh rasta sirf subclass ke inherited use ke liye hai. Field ki shuruaat 4 hai, isliye naya object bhi khali nahi hota. Subclass agar apna <code>size</code> likh de to <code>read</code> us naye field ko dekhegi, parent wala 4 chhup jayega. Ek hi package mein default aur protected dono <code>Neighbor</code> ko dikhte hain. Farak doosre package pe nikalta hai.</p></div></details>
 <ol start="7"><li>Ek file mein public class kaun si hai, <code>Secret</code> ya <code>AccessDemo</code>, aur file ka naam usse kaise judta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>Secret</code>, <code>AccessDemo</code> se shuru karo. Local variable <code>code</code> jaisa access modifier nahi leta. Modifier fields, methods, aur constructors pe lagta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> File ki public class <code>AccessDemo</code> hai, <code>Secret</code> nahi. <code>Secret</code> pe koi modifier nahi, woh package-private class hai. Jis file mein ek public class ho, us file ka naam usi class se match karta hai: <code>AccessDemo.java</code>.</p>
+<ol><li>Top-level class <code>private</code> nahi ho sakti. <code>Secret</code> bina keyword ke same package tak dikhti hai.</li><li><code>AccessDemo</code> pe <code>public</code> likha hai. Compiler file ka naam <code>AccessDemo.java</code> maangta hai.</li><li>Ek source file mein public class ek hi hoti hai. Doosri class <code>Secret</code> usi file mein reh sakti hai, bina public ke.</li><li><code>main</code> <code>Secret</code> banata hai aur <code>open()</code> se 7 nikalta hai. <code>code</code> private hai, seedha dot se nahi aata.</li><li>Program ne yahi rule apne public naam pe dikhaya. Pehli line file ke public type ka naam hai. Doosri line 7 hai.</li></ol>
+<p><code>Secret.java</code> naam rakhoge jab public class <code>AccessDemo</code> ho, to compile rukega.</p>
+<figure class="code"><figcaption><span>PublicFileNameAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> HiddenCode {
+    <span class="tok-k">private</span> <span class="tok-k">int</span> code = <span class="tok-n">7</span>;
+
+    <span class="tok-k">int</span> open() {
+        <span class="tok-k">return</span> code;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PublicFileNameAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the public class name is the file name</span>
+        System.out.println(PublicFileNameAnswer.<span class="tok-k">class</span>.getSimpleName());
+        System.out.println(<span class="tok-k">new</span> HiddenCode().open());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>PublicFileNameAnswer
+7</code></pre></figure>
+<p><strong>Edges:</strong> Dono classes package-private hon to file ka naam kisi ek se match karna zaroori nahi rehta. Public class aate hi naam usi se judta hai. Ek hi class ho aur woh public ho to file ka naam wahi hota hai. <code>HiddenCode</code> jaisa helper public mat banao jab tak doosra package use sach mein na maange.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>shop.payments</code> package mein <code>Fee.java</code> likho. Public class ka naam <code>Fee</code> rakho, taaki file ka naam match kare. Ek private int field rakho jisme Card ki flat fee ho, jaise 10. Constructor us fee ko set kare. Ek public method <code>card(int amount)</code> amount mein fee jod ke return kare. Ek public method <code>upi(int amount)</code> amount ko waise ka waisa return kare, kyunki UPI pe yeh fee nahi lagti.</p>
 <p>Package line file ki pehli statement rakho. Source ko <code>shop/payments/Fee.java</code> mein rakho. Compile <code>javac -d . shop/payments/Fee.java</code> se karo, taaki class file <code>shop/payments/Fee.class</code> bane. Run <code>java shop.payments.Fee</code> se karo. <code>main</code> 200 pe dono methods print kare. UPI wali line 200 honi chahiye. Card wali line 210, agar fee 10 hai.</p>
@@ -235,7 +383,7 @@ true</code></pre></figure>
       <p class="kicker"><a href="../">Java Core</a> · Chapter 10 of 27</p>
       <p class="lede">Packages, imports, built-in API packages, and access modifiers.</p>
       <ul class="meta">
-        <li>23 min read</li>
+        <li>29 min read</li>
         <li><a class="tag" href="../../../search/?tag=packages">packages</a> <a class="tag" href="../../../search/?tag=import">import</a> <a class="tag" href="../../../search/?tag=access">access</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-packages-in-java">1. Packages in Java</a><ol><li><a href="#en-11-why-packages">1.1 Why packages</a></li><li><a href="#en-12-package-and-folder">1.2 package and folder</a></li></ol></li><li><a href="#en-2-api-built-in-packages">2. API built-in packages</a><ol><li><a href="#en-21-javalang">2.1 java.lang</a></li><li><a href="#en-22-javautil-and-javaio">2.2 java.util and java.io</a></li></ol></li><li><a href="#en-3-organizing-your-packages">3. Organizing your packages</a><ol><li><a href="#en-31-a-name-like-shoporders">3.1 A name like shop.orders</a></li><li><a href="#en-32-import">3.2 import</a></li></ol></li><li><a href="#en-4-access-modifiers">4. Access modifiers</a><ol><li><a href="#en-41-private">4.1 private</a></li><li><a href="#en-42-default-protected-public">4.2 default protected public</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -361,19 +509,167 @@ true</code></pre></figure>
 <ul><li><strong>1. Packages in Java.</strong> Without a package, every class falls into one unnamed default package.</li><li><strong>2. API built-in packages.</strong> <code>java.lang</code> is Java's foundation library.</li><li><strong>3. Organizing your packages.</strong> Name your package after the work, not after a company slogan.</li><li><strong>4. Access modifiers.</strong> The member is visible only inside that class.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>After <code>package shop.orders;</code>, which folder should hold the class file, and what full name will you write on the <code>java</code> command?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>package shop.orders;</code>, <code>java</code>. The class file must sit in the package folder, or the <code>java</code> command will not find it. OrderId.java<code> tells the compiler: write the </code>.class` under this directory, in the package folder. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The class file belongs in the folder <code>shop/orders/</code>, and the full name on the <code>java</code> command is <code>java shop.orders.OrderId</code>.</p>
+<p><code>package shop.orders;</code> names the class family. Each dot is a folder boundary. The dry run stays on that name.</p>
+<ol><li>The first piece, <code>shop</code>, is the outer folder.</li><li>The second piece, <code>orders</code>, is the folder inside <code>shop</code>.</li><li>The public class is <code>OrderId</code>, so the source file is <code>OrderId.java</code> and the class file is <code>shop/orders/OrderId.class</code>.</li><li>The launcher wants the full name <code>shop.orders.OrderId</code>: package, a dot, then the class. <code>java OrderId</code> leaves this family out.</li><li>The program below lives in <code>shop.orders</code> too. <code>getName()</code> returns the same full name the launcher uses.</li></ol>
+<figure class="code"><figcaption><span>PackageFolderAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> shop.orders;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PackageFolderAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the class file follows the package folders</span>
+        System.out.println(<span class="tok-s">&quot;shop/orders&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;java shop.orders.OrderId&quot;</span>);
+        System.out.println(PackageFolderAnswer.<span class="tok-k">class</span>.getName());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>shop/orders
+java shop.orders.OrderId
+shop.orders.PackageFolderAnswer</code></pre></figure>
+<p><strong>Edges:</strong> Remove the package line and the class falls into the unnamed default package. No <code>shop/orders</code> folder is created, and the command is only <code>java ClassName</code>. One class still follows the package line when that line is present. A single piece such as <code>shop</code>, with no second piece, does not build the <code>shop.orders</code> path.</p></div></details>
 <ol start="2"><li>What does <code>javac -d . OrderId.java</code> do that a compile without <code>-d</code> does not?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>javac -d . OrderId.java</code>, <code>-d</code>. <code>&quot;ORD-17&quot;</code> is printed, then <code>startsWith(&quot;ORD&quot;)</code> returns true, because the text starts with that prefix. <code>String</code> is available here without an import, because it lives in <code>java.lang</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>javac -d . OrderId.java</code> writes the <code>.class</code> under the current directory, inside the package folders: <code>shop/orders/OrderId.class</code>. A compile with no <code>-d</code> drops <code>OrderId.class</code> straight into the current folder, while the package line still makes the JVM look inside <code>shop/orders/</code>.</p>
+<p><code>-d</code> is the compiler's output root. The dot means the folder where the command runs. The dry run uses <code>OrderId</code>.</p>
+<ol><li>The first statement of the source is <code>package shop.orders;</code>.</li><li><code>-d .</code> sets the root to the current directory.</li><li>The compiler creates <code>shop</code> under that root, <code>orders</code> inside it, and <code>OrderId.class</code> inside that.</li><li>The run command <code>java shop.orders.OrderId</code> looks up that same path. The <code>.class</code> extension stays off the command.</li><li>With no <code>-d</code>, the class file sits directly in the root. The JVM still looks for <code>shop/orders/OrderId.class</code> and misses the file that is sitting in front of you.</li></ol>
+<p>The program prints the package name and the path that <code>-d .</code> creates.</p>
+<figure class="code"><figcaption><span>JavacOutputRootAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> shop.orders;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> JavacOutputRootAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// -d . writes the class file under the package folders</span>
+        System.out.println(<span class="tok-s">&quot;shop/orders/OrderId.class&quot;</span>);
+        System.out.println(JavacOutputRootAnswer.<span class="tok-k">class</span>.getPackageName());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>shop/orders/OrderId.class
+shop.orders</code></pre></figure>
+<p><strong>Edges:</strong> With <code>-d out</code>, the file becomes <code>out/shop/orders/OrderId.class</code>, and <code>out</code> has to sit on the classpath. On a lone class in the default package, <code>-d .</code> creates no extra folder. When the package line and the folder disagree, the class file lands in the wrong place and the launch misses it.</p></div></details>
 <ol start="3"><li><code>OrderId</code> uses <code>String</code>, so why is there no <code>import</code>? Why would <code>ArrayList</code> need an import?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>OrderId</code>, <code>String</code>, <code>import</code>, <code>ArrayList</code>. <code>&quot;ORD-17&quot;</code> is printed, then <code>startsWith(&quot;ORD&quot;)</code> returns true, because the text starts with that prefix. <code>String</code> is available here without an import, because it lives in <code>java.lang</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>OrderId</code> uses <code>String</code> with no import because <code>String</code> lives in <code>java.lang</code>, and the compiler treats <code>java.lang</code> as present in every file. <code>ArrayList</code> lives in <code>java.util</code>. That package is not automatic, so the file needs <code>import java.util.ArrayList;</code>, or the full name <code>java.util.ArrayList</code> at every use.</p>
+<p>Dry run on the <code>OrderId</code> text:</p>
+<ol><li><code>String id = &quot;ORD-17&quot;</code> builds the text. <code>String</code> is the class; <code>string</code> with a small s is a different name.</li><li>The first print is that text: <code>ORD-17</code>.</li><li><code>startsWith(&quot;ORD&quot;)</code> matches the first three characters, <code>O</code>, <code>R</code>, and <code>D</code>. All three match, so the result is <code>true</code>.</li><li>The same text matched against <code>&quot;ord&quot;</code> would be <code>false</code>, because this check is case-sensitive.</li><li><code>ArrayList</code> with no import produces &quot;cannot find symbol&quot;. The symbol is a name the compiler cannot see. The import brings that name in from <code>java.util</code>.</li></ol>
+<p>The program puts one id into a list. The size is <code>1</code> because there was one <code>add</code>.</p>
+<figure class="code"><figcaption><span>LangImportAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> LangImportAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// String is in java.lang; ArrayList needs its own import</span>
+        String id = <span class="tok-s">&quot;ORD-17&quot;</span>;
+        List&lt;String&gt; ids = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        ids.add(id);
+        System.out.println(id);
+        System.out.println(id.startsWith(<span class="tok-s">&quot;ORD&quot;</span>));
+        System.out.println(ids.size());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>ORD-17
+true
+1</code></pre></figure>
+<p><strong>Edges:</strong> On an empty string <code>&quot;&quot;</code>, <code>startsWith(&quot;ORD&quot;)</code> is false. A one-character <code>&quot;O&quot;</code> is false too, because the other two characters are absent. A subpackage of <code>java.lang</code>, such as the reflection package, stays outside the automatic import. Writing <code>import java.lang.String</code> is useless noise on top of a file that already sees <code>String</code>.</p></div></details>
 <ol start="4"><li>Why does <code>import java.util.*</code> not bring a class from <code>java.util.concurrent</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>import java.util.*</code>, <code>java.util.concurrent</code>. <code>java.util</code> is the package of useful collections and helpers. <code>List</code>, <code>ArrayList</code>, <code>Set</code>, <code>Map</code>, <code>Objects</code>, and the older date types come from here. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>import java.util.*</code> brings the types that sit directly in <code>java.util</code>. <code>java.util.concurrent</code> is a separate package. The star does not open it. <code>ConcurrentHashMap</code> needs its own import, or the full name at each use.</p>
+<ol><li><code>*</code> means the classes and interfaces of that one package.</li><li><code>concurrent</code> after the dot is a new package name, not a class inside <code>java.util</code>.</li><li><code>List</code> and <code>ArrayList</code> arrive through the star. The first line of the program is <code>list</code>.</li><li><code>ConcurrentHashMap</code> does not arrive through the star. This file writes the full name, does <code>put(&quot;pool&quot;, 1)</code>, and the second line is <code>1</code>.</li><li>When two packages share a short name, a star import can hide a clash. Giving one type its full name keeps the file clear.</li></ol>
+<p>The subpackage rule is the whole point: a folder inside a folder is not imported on its own.</p>
+<figure class="code"><figcaption><span>StarImportLimitAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.*;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> StarImportLimitAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// java.util.* does not open the concurrent subpackage</span>
+        List&lt;String&gt; row = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        row.add(<span class="tok-s">&quot;list&quot;</span>);
+        java.util.concurrent.ConcurrentHashMap&lt;String, Integer&gt; jobs =
+                <span class="tok-k">new</span> java.util.concurrent.ConcurrentHashMap&lt;&gt;();
+        jobs.put(<span class="tok-s">&quot;pool&quot;</span>, <span class="tok-n">1</span>);
+        System.out.println(row.get(<span class="tok-n">0</span>));
+        System.out.println(jobs.get(<span class="tok-s">&quot;pool&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>list
+1</code></pre></figure>
+<p><strong>Edges:</strong> <code>import java.util.ArrayList;</code> also leaves <code>concurrent</code> out. <code>get(0)</code> on an empty list throws; this program added one item first. <code>java.util.concurrent.atomic</code> is a package further in, and <code>java.util.*</code> leaves that closed too. When the file needs one class, import that class by name.</p></div></details>
 <ol start="5"><li>Why can <code>AccessDemo</code> not read <code>secret.code</code>, and why can <code>secret.open()</code> return 7?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>AccessDemo</code>, <code>secret.code</code>, <code>secret.open()</code>. The member is visible only inside that class. Even if another class is in the same package, a <code>private</code> field is not visible. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>AccessDemo</code> cannot read <code>secret.code</code> because <code>code</code> is private. Private means the member is visible only inside its own class. A second class in the same package is still outside that door. <code>secret.open()</code> returns 7 because <code>open</code> is written inside <code>Secret</code> and reads <code>code</code> from there.</p>
+<p>Dry run on the chapter's object. The field starts at 7.</p>
+<ol><li><code>new Secret()</code> builds the object. <code>code</code> holds 7.</li><li><code>AccessDemo.main</code> is a different class. Writing <code>secret.code</code> is rejected by the compiler.</li><li>The body of <code>open</code> is <code>return code;</code>. That call runs inside a method of <code>Secret</code>, so the private field is visible there.</li><li>The return value is 7. <code>main</code> prints that value.</li><li><code>open</code> has no modifier. That is default access: a class in the same package may call it. Private is the smaller door.</li></ol>
+<p>The program pulls the same 7 out through <code>Vault.open</code>. The class name is different so this file compiles alone. The rule is the same.</p>
+<figure class="code"><figcaption><span>PrivateFieldAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> Vault {
+    <span class="tok-k">private</span> <span class="tok-k">int</span> code = <span class="tok-n">7</span>;
+
+    <span class="tok-k">int</span> open() {
+        <span class="tok-k">return</span> code;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PrivateFieldAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the private field stays inside Vault; open reads it</span>
+        Vault secret = <span class="tok-k">new</span> Vault();
+        System.out.println(secret.open());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>7</code></pre></figure>
+<p><strong>Edges:</strong> From another package, a default <code>open</code> disappears as well. Private stays closed even in the same package. A local variable cannot take <code>private</code>. Modifiers sit on fields, methods, and constructors. One object with <code>code</code> equal to 7 is still unreadable from the outside through a dot.</p></div></details>
 <ol start="6"><li>What is the difference between default access and <code>protected</code> when the subclass is in another package?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>protected</code>. <code>Gift</code> does not declare its own <code>size</code> field. This file is in one default package, so the subclass path is easy to see. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Default access stops at the package. A subclass in another package does not receive a default member. <code>protected</code> is visible in the same package, and a subclass in another package can still use the member it inherited.</p>
+<p>Dry run on <code>Gift</code> and <code>Box</code>. <code>size</code> starts at 4.</p>
+<ol><li><code>Box</code> has <code>protected int size = 4</code>.</li><li><code>Gift extends Box</code>. <code>Gift</code> declares no <code>size</code> field of its own. The field comes from <code>Box</code>.</li><li><code>read()</code> does <code>return size;</code>. The call runs inside the child class, so the inherited field returns 4.</li><li><code>main</code> prints <code>gift.read()</code>. The first line is 4.</li><li>An unrelated class in the same package can read a protected field too. The second line is that same 4, read by <code>Neighbor</code>.</li><li>Move <code>Gift</code> into another package. <code>protected size</code> remains available through <code>read()</code>. If <code>size</code> were default, that subclass in the other package could not touch it.</li></ol>
+<p>The extra path of protected opens when the subclass crosses the package boundary.</p>
+<figure class="code"><figcaption><span>ProtectedReadAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> Parcel {
+    <span class="tok-k">protected</span> <span class="tok-k">int</span> size = <span class="tok-n">4</span>;
+}
+
+<span class="tok-k">class</span> Wrap <span class="tok-k">extends</span> Parcel {
+    <span class="tok-k">int</span> read() {
+        <span class="tok-k">return</span> size;
+    }
+}
+
+<span class="tok-k">class</span> Neighbor {
+    <span class="tok-k">int</span> peek(Parcel parcel) {
+        <span class="tok-k">return</span> parcel.size;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> ProtectedReadAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a child reads the inherited field; a same-package neighbor can too</span>
+        Wrap wrap = <span class="tok-k">new</span> Wrap();
+        System.out.println(wrap.read());
+        System.out.println(<span class="tok-k">new</span> Neighbor().peek(wrap));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
+4</code></pre></figure>
+<p><strong>Edges:</strong> An unrelated class in another package still cannot read <code>size</code> after it is protected. That path is for a subclass using the inherited member. The field starts at 4, so a new object is not empty. If the subclass declares its own <code>size</code>, <code>read</code> sees that new field and the parent's 4 is hidden. Inside one package, both default and protected are visible to <code>Neighbor</code>. The split shows up in the other package.</p></div></details>
 <ol start="7"><li>Which class in the file is public, <code>Secret</code> or <code>AccessDemo</code>, and how does the file name follow from that?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>Secret</code>, <code>AccessDemo</code>. A local variable does not take an access modifier the way <code>code</code> the field does. Modifiers apply to fields, methods, and constructors. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The public class in the file is <code>AccessDemo</code>. <code>Secret</code> has no modifier, so it is a package-private class. When a file has one public class, the file name matches that class: <code>AccessDemo.java</code>.</p>
+<ol><li>A top-level class cannot be <code>private</code>. With no keyword, <code>Secret</code> is visible inside its package.</li><li><code>AccessDemo</code> is marked <code>public</code>. The compiler wants the file name <code>AccessDemo.java</code>.</li><li>One source file holds one public class. The other class, <code>Secret</code>, can share that file without <code>public</code>.</li><li><code>main</code> builds a <code>Secret</code> and takes 7 out through <code>open()</code>. <code>code</code> is private, so a direct dot read is rejected.</li><li>The program shows the same rule on its own public name. The first line is the public type. The second line is 7.</li></ol>
+<p>Naming the file <code>Secret.java</code> while the public class is <code>AccessDemo</code> stops the compile.</p>
+<figure class="code"><figcaption><span>PublicFileNameAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> HiddenCode {
+    <span class="tok-k">private</span> <span class="tok-k">int</span> code = <span class="tok-n">7</span>;
+
+    <span class="tok-k">int</span> open() {
+        <span class="tok-k">return</span> code;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PublicFileNameAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the public class name is the file name</span>
+        System.out.println(PublicFileNameAnswer.<span class="tok-k">class</span>.getSimpleName());
+        System.out.println(<span class="tok-k">new</span> HiddenCode().open());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>PublicFileNameAnswer
+7</code></pre></figure>
+<p><strong>Edges:</strong> When both classes are package-private, the file name does not have to match either one. The moment one class is public, the file name follows that class. A file with a single public class uses that class as its name. Leave a helper such as <code>HiddenCode</code> without <code>public</code> until another package truly needs it.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>Fee.java</code> in the package <code>shop.payments</code>. Keep the public class name as <code>Fee</code>, so the file name matches. Keep a private int field that holds the card's flat fee, such as 10. The constructor should set that fee. A public method <code>card(int amount)</code> should add the fee to the amount and return it. A public method <code>upi(int amount)</code> should return the amount as it is, because this fee does not apply on UPI.</p>
 <p>Keep the package line as the first statement of the file. Keep the source in <code>shop/payments/Fee.java</code>. Compile with <code>javac -d . shop/payments/Fee.java</code>, so the class file becomes <code>shop/payments/Fee.class</code>. Run with <code>java shop.payments.Fee</code>. <code>main</code> should print both methods on 200. The UPI line should be 200. The card line should be 210, if the fee is 10.</p>

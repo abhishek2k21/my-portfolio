@@ -484,37 +484,217 @@ depth
 1. `IN` query Asha aur Rahul kyun deti hai, aur Neha kyun girti hai? Uski NULL city is wajah mein hai ya nahi?
 
 :::answer
-`IN` se shuru karo. Neeche users hain: 1 Asha Delhi, 2 Rahul Pune, 3 Neha aur uski city NULL. Orders hain: 10 uid 1 amount 100, 11 uid 1 amount 40, 12 uid 2 amount NULL. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `IN` query Asha aur Rahul deti hai. Neha girti hai kyunki id `3` order ki uid list mein nahi. Uski NULL city is wajah mein nahi hai.
+
+1. Users: Asha id `1` Delhi, Rahul id `2` Pune, Neha id `3` aur city NULL. NULL ka matlab hai city unknown hai. Orders uid `1`, `1`, aur `2` pe hain.
+2. `IN` list se match karta hai. Inner list `1` aur `2` hai. Asha aur Rahul us list mein hain. `ORDER BY name` Asha ko Rahul se pehle rakhta hai.
+3. Neha ki id `3` list mein nahi, isliye woh girti hai. Doosri query dikhati hai ki city NULL hai, lekin pehli query city padhti hi nahi. Woh id aur uid ka mel hai.
+4. Order `12` ki amount NULL hai. `IN` amount nahi dekhta, sirf uid. Rahul isliye rehta hai.
+
+```sql
+CREATE TABLE usr (id INT PRIMARY KEY, name TEXT, city TEXT);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, amount INT);
+INSERT INTO usr VALUES (1, 'Asha', 'Delhi'), (2, 'Rahul', 'Pune'), (3, 'Neha', NULL);
+INSERT INTO ord VALUES (10, 1, 100), (11, 1, 40), (12, 2, NULL);
+SELECT name FROM usr WHERE id IN (SELECT uid FROM ord) ORDER BY name;
+SELECT name, city FROM usr WHERE name = 'Neha';
+```
+
+**Expected output**
+
+```output
+name
+Asha
+Rahul
+
+name|city
+Neha|NULL
+```
+
+**Edges:** Khali `ord` pe `IN` sirf header deta hai, teeno users girte hain. NULL uid list mein ho to `IN` us NULL se match nahi karta. Neha ki city Delhi kar do to bhi `IN` use nahi rakhta, jab tak koi order uid `3` na ho. Do orders ek hi user pe hon to naam ek baar aata hai.
 :::
 
 2. `EXISTS` with `amount > 50` sirf Asha kyun rakhta hai? Rahul ki NULL amount unknown kyun hai?
 
 :::answer
-`EXISTS`, `amount > 50` se shuru karo. Inner query koi row nahi deti, isliye `EXISTS` false hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `EXISTS` sirf Asha rakhta hai, kyunki uski amount `100` hai aur `100 > 50` true hai. Rahul ki NULL amount `50` se badi nahi maani jaati, kyunki comparison unknown hai.
+
+1. `EXISTS` tab true hota hai jab andar ki query kam se kam ek row de. Yahan andar ki condition `uid` match kare aur `amount > 50` ho.
+2. Asha ke do orders hain, `100` aur `40`. `100 > 50` true hai, isliye Asha rehti hai.
+3. Rahul ka ek order amount NULL hai. NULL unknown hai, zero nahi. `NULL > 50` unknown hai, true nahi. Andar koi true row nahi, isliye Rahul girta hai.
+4. Neha ka koi order nahi. Andar ki query khali hai, `EXISTS` false hai.
+
+```sql
+CREATE TABLE usr (id INT PRIMARY KEY, name TEXT);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, amount INT);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 100), (11, 1, 40), (12, 2, NULL);
+SELECT name
+FROM usr u
+WHERE EXISTS (
+  SELECT 1 FROM ord o WHERE o.uid = u.id AND o.amount > 50
+)
+ORDER BY name;
+```
+
+**Expected output**
+
+```output
+name
+Asha
+```
+
+**Edges:** Khali `ord` pe koi naam nahi aata. Amount `50` ho to `> 50` use nahi rakhta. Amount `0` bhi nahi. Rahul ki doosri amount `80` ho to woh bhi result mein aa jaata hai, NULL wali row ke bawajood. `NOT EXISTS` ulta hai: Neha aur, is sample mein, Rahul reh jaate.
 :::
 
 3. `city NOT IN (SELECT city FROM usr)` mein data row kyun nahi hai? Header kyun phir bhi aata hai?
 
 :::answer
-`city NOT IN (SELECT city FROM usr)` se shuru karo. `city NOT IN (SELECT city FROM usr)` ka matlab hai city list ki har value se alag ho. Agar list mein kahin bhi NULL hai, to poora `NOT IN` har row ke liye unknown ya false ho jaata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `city NOT IN (SELECT city FROM usr)` koi data row nahi deta. Header `name` isliye aata hai kyunki query chali aur zero rows ka result bhi column ka naam chhapta hai. NULL list mein ho to `NOT IN` true hota hi nahi. Mumbai bhi tab tak nahi aata.
+
+1. Inner list Delhi, Pune, aur NULL hai. NULL unknown hai. `x <> NULL` true nahi hota.
+2. `NOT IN` tabhi true hai jab list ki har value se farq true ho. Ek bhi unknown poore test ko true nahi rehne deta. `WHERE` sirf true rakhta hai, isliye pehli query sirf header `name` hai.
+3. Is table mein Delhi aur Pune khud list mein hain, isliye woh rows NULL ke bina bhi girti. Asli zeher agle test mein dikhta hai. `want` mein Mumbai list ke known cities mein nahi hai, phir bhi doosri query use nahi deti, kyunki NULL ab bhi inner list mein hai.
+4. Teesri query NULL ko inner list se hatati hai. Ab Mumbai bachta hai. Header isliye chhapta hai kyunki SQLite result set ka column naam zero rows pe bhi likhta hai. Yeh error nahi hai.
+
+```sql
+CREATE TABLE usr (id INT PRIMARY KEY, name TEXT, city TEXT);
+INSERT INTO usr VALUES (1, 'Asha', 'Delhi'), (2, 'Rahul', 'Pune'), (3, 'Neha', NULL);
+SELECT name FROM usr WHERE city NOT IN (SELECT city FROM usr);
+CREATE TABLE want (city TEXT NOT NULL);
+INSERT INTO want VALUES ('Delhi'), ('Mumbai');
+SELECT city FROM want WHERE city NOT IN (SELECT city FROM usr);
+SELECT city FROM want
+WHERE city NOT IN (SELECT city FROM usr WHERE city IS NOT NULL);
+```
+
+**Expected output**
+
+```output
+name
+
+city
+
+city
+Mumbai
+```
+
+**Edges:** Khali `usr` pe `NOT IN` khali list se compare karta hai aur `want` ki dono cities aa sakti hain. Inner list mein sirf NULL ho to bhi koi city true nahi banti. `IN` NULL se itna nahi bigadta jitna `NOT IN`, kyunki `IN` ek true match dhundhta hai. Header tab bhi aata hai jab table khali ho.
 :::
 
 4. Correlated subquery outer row ke hisaab se kitni baar chalti hai? `EXISTS` pehli true row pe kya kar sakta hai?
 
 :::answer
-`EXISTS` se shuru karo. Subquery ka matlab hai ek `SELECT` doosri SQL line ke andar. Jo query bahar hai, use outer kehte hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Correlated subquery har outer row pe ek baar shuru hoti hai. Teen users hain, isliye teen baar. `EXISTS` pehli true inner row pe ruk sakta hai. Result sirf Asha hai.
+
+1. Correlated ka matlab hai andar ki query bahar ki row ka column use karti hai. Yahan `o.uid = u.id` hai. Asha ke liye uid `1`, Rahul ke liye `2`, Neha ke liye `3`.
+2. Outer rows teen hain, isliye engine inner query teen baar shuru karta hai. Yeh ek hi client trip ho sakti hai, lekin kaam outer row ke hisaab se dohrata hai.
+3. Asha ki pehli amount `100` hai. `100 > 50` true hai. `EXISTS` aur rows dhoondhna band kar sakta hai, isliye `40` wali row us user ke liye zaroori nahi.
+4. Rahul ki amount NULL hai, comparison true nahi. Neha ke paas row nahi. Dono fail. Result `Asha` hai.
+
+```sql
+CREATE TABLE usr (id INT PRIMARY KEY, name TEXT);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, amount INT);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 100), (11, 1, 40), (12, 2, NULL);
+SELECT name
+FROM usr u
+WHERE EXISTS (
+  SELECT 1 FROM ord o WHERE o.uid = u.id AND o.amount > 50
+)
+ORDER BY name;
+```
+
+**Expected output**
+
+```output
+name
+Asha
+```
+
+**Edges:** Zero users pe inner query zero baar shuru hoti hai. Ek user ki sau orders hon to `EXISTS` pehli true pe ruk sakta hai, sau tak nahi jaata. Bina correlation ke inner query ek baar chal kar list bana sakti hai. `NOT EXISTS` pehli true pe nahi rukta, use poori inner list false chahiye.
 :::
 
 5. Recursive chain mein depth 0, 1, 2 kaun hai? Walk rukti kyun hai, aur cycle pe kya ho sakta hai?
 
 :::answer
-Sawal ke sample se shuru karo. Subquery ka matlab hai ek `SELECT` doosri SQL line ke andar. Jo query bahar hai, use outer kehte hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Depth `0` Asha hai, `1` Rahul hai, `2` Neha hai. Walk rukti hai kyunki Neha ke baad koi employee uski id ko `boss_id` nahi maanta. Cycle seed ko dubara insert karke walk ko ghuma sakti hai, jab tak depth ki limit na ho.
+
+1. Recursive CTE (common table expression) ek naam wali query hai jo apne result se agle rows banati hai. Anchor woh pehli select hai jo table se seedha aati hai.
+2. Anchor `boss_id IS NULL` se Asha ko depth `0` deta hai. NULL ka matlab hai is row ka koi boss nahi.
+3. Agle hisse mein join hai. Join do rows ko condition pe jodata hai. Jis employee ka `boss_id` chain ki id ho, uski depth ek badh jaati hai. Rahul ka boss Asha hai, depth `1`. Neha ka boss Rahul hai, depth `2`.
+4. Neha ki id `3` ko koi `boss_id` point nahi karta. Naya row nahi banta, walk ruk jaati hai. Agar Asha ka boss Neha ho aur Neha ka boss Asha, to wahi log dubara aate hain. SQLite ki recursion limit tab walk ko kaat-ti hai, warna ghoomti rehti hai.
+
+```sql
+CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, boss_id INT);
+INSERT INTO emp VALUES (1, 'Asha', NULL), (2, 'Rahul', 1), (3, 'Neha', 2);
+WITH RECURSIVE chain(id, name, depth) AS (
+  SELECT id, name, 0 FROM emp WHERE boss_id IS NULL
+  UNION ALL
+  SELECT e.id, e.name, c.depth + 1
+  FROM emp e
+  JOIN chain c ON e.boss_id = c.id
+)
+SELECT id, name, depth FROM chain ORDER BY depth, id;
+```
+
+**Expected output**
+
+```output
+id|name|depth
+1|Asha|0
+2|Rahul|1
+3|Neha|2
+```
+
+**Edges:** Do log bina boss ke hon to depth `0` ki do rows hoti hain. Khali table sirf header deti hai. `boss_id` `9` ho aur id `9` na ho to woh employee chain mein aata hi nahi. `UNION` duplicate row hataata hai, `UNION ALL` nahi. Cycle mein `ALL` same log ko depth badha kar dohrata hai.
 :::
 
 6. Delhi ka `city_total` 180 aur Pune ka 80 kyun hai? Tie ho to `RANK` aur `DENSE_RANK` kya karte hain?
 
 :::answer
-`city_total`, `RANK`, `DENSE_RANK` se shuru karo. Subquery ka matlab hai ek `SELECT` doosri SQL line ke andar. Jo query bahar hai, use outer kehte hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Delhi ka `city_total` `180` hai, kyunki `100 + 80`. Pune ka `80` hai, kyunki Neha `80` hai aur Kabir ki NULL amount jod mein nahi aati. Tie pe `RANK` agla number chhodta hai, `DENSE_RANK` nahi. Do `80` pe rank `1` aur `1` hain, agla `RANK` `3` hai aur `DENSE_RANK` `2`.
+
+1. Window function rows ko ek line mein nahi jodta. Har row rehti hai, aur uske saath group ka hisaab chhapta hai. `SUM(amount) OVER (PARTITION BY city)` city ka total har row pe rakhta hai.
+2. Delhi: Asha `100` aur Rahul `80`. `180`. Pune: Neha `80` aur Kabir NULL. NULL unknown hai, zero nahi. Sum `80` hai. Kabir ki line bhi `80` dikhati hai.
+3. Tie wale chhote table mein Asha aur Rahul dono `80` hain. `RANK` dono ko `1` deta hai aur agla number `2` chhod kar Neha ko `3` deta hai. `DENSE_RANK` agla number nahi chhodta, Neha `2` hai.
+4. `ROW_NUMBER` tie pe bhi `1` aur `2` alag de deta hai. Rank barabar rehta hai. Order `score DESC` hai, badi score pehle.
+
+```sql
+CREATE TABLE pay (name TEXT, city TEXT, amount INT);
+INSERT INTO pay VALUES
+  ('Asha', 'Delhi', 100),
+  ('Rahul', 'Delhi', 80),
+  ('Neha', 'Pune', 80),
+  ('Kabir', 'Pune', NULL);
+SELECT name, SUM(amount) OVER (PARTITION BY city) AS city_total
+FROM pay
+ORDER BY name;
+CREATE TABLE tie (name TEXT, score INT);
+INSERT INTO tie VALUES ('Asha', 80), ('Rahul', 80), ('Neha', 40);
+SELECT name, score,
+       RANK() OVER (ORDER BY score DESC) AS rnk,
+       DENSE_RANK() OVER (ORDER BY score DESC) AS dr
+FROM tie
+ORDER BY rnk, name;
+```
+
+**Expected output**
+
+```output
+name|city_total
+Asha|180
+Kabir|80
+Neha|80
+Rahul|180
+
+name|score|rnk|dr
+Asha|80|1|1
+Rahul|80|1|1
+Neha|40|3|2
+```
+
+**Edges:** Khali `pay` sirf header deti hai, total `0` ki line nahi. Sirf NULL amounts pe `city_total` NULL hota hai. Teen log ek score pe hon to `RANK` agla `4` hota hai aur `DENSE_RANK` agla `2`. NULL score `DESC` mein aakhri taraf jaata hai, tie ke beech mein nahi. Partition ki ek hi row pe total wahi amount hai.
 :::
 
 ## Assignment

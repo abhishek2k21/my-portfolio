@@ -377,13 +377,318 @@ Kadane `-2, 1, -3, 4, -1, 2, 1, -5, 4` pe ek walk mein `6` deta hai. Time `O(n)`
 Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
 
 1. [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/). Kadane `O(n)`. All-negative aur ek element alag se trace karo.
+
+:::answer
+**Jawab:** mixed row pe `6`, sab negative pe `-1`.
+
+`{4, -1, 2, 1}` pe piece `4` se shuru. `-1` judne se `3` banta hai, akela `-1` chhota hai, piece `3` rehta hai, best abhi `4`. `2` judta hai, piece `5`. `1` judta hai, piece `6`. Best `6`.
+
+`{-5, -1, -3}` pe khaali piece allowed nahi. `-1` akela `-5` se kam nuksaan hai. `-3` usse chhota hai. Best `-1` pe tikta hai. Har shuru aur ant ki jodi square hoti. Yahan har index ek choice hai: purane piece mein jodo, ya yahin se naya piece.
+
+```java Dsa02I1.java run
+public class Dsa02I1 {
+    static int maxSum(int[] a) {
+        int best = a[0];
+        int cur = a[0];
+        for (int i = 1; i < a.length; i++) {
+            int joined = cur + a[i];
+            cur = a[i] > joined ? a[i] : joined;
+            if (cur > best) best = cur;
+        }
+        return best;
+    }
+    public static void main(String[] args) {
+        // mixed stretch, then a row where every value is negative
+        System.out.println(maxSum(new int[]{4, -1, 2, 1}));
+        System.out.println(maxSum(new int[]{-5, -1, -3}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+6
+-1
+```
+
+**Time and space:** Ek walk `O(n)` time aur `O(1)` space hai.
+
+**Edges:** Khali array pe `a[0]` mat padho. Ek element khud jawab hai, negative ho to bhi. Sab negative pe zero mat lautana.
+:::
+
 2. [Range Sum Query - Immutable](https://leetcode.com/problems/range-sum-query-immutable/). Build `O(n)`, har query `O(1)`. Bina prefix ke har query `O(n)` hai.
+
+:::answer
+**Jawab:** indexes `1` se `3` ka sum `8` hai.
+
+Leading zero wala prefix `0, 2, 3, 6, 10` hai. Range `left = 1`, `right = 3` ke liye `pre[4] - pre[1] = 10 - 2 = 8`, yaani `1 + 3 + 4`. Build ek baar hoti hai. Har agli query ek subtraction hai. Bina prefix ke har query apna loop chalaati hai.
+
+```java Dsa02I2.java run
+public class Dsa02I2 {
+    public static void main(String[] args) {
+        // prefix with a leading zero, then one subtraction
+        int[] a = {2, 1, 3, 4};
+        int[] pre = new int[a.length + 1];
+        for (int i = 0; i < a.length; i++) pre[i + 1] = pre[i] + a[i];
+        int left = 1;
+        int right = 3;
+        System.out.println(pre[right + 1] - pre[left]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+8
+```
+
+**Time and space:** Build `O(n)` time aur `O(n)` space hai, har query `O(1)` time hai.
+
+**Edges:** Left `0` pe ghataane wala prefix `0` hai, leading zero isi liye rakha. Right last index ho to `pre[n]` poora total hai. Khali array pe query invalid hai.
+:::
+
 3. [Rotate Array](https://leetcode.com/problems/rotate-array/). `k` bada ho to `k % n` lo. Extra array `O(n)` space hai. Reverse teen baar `O(1)` space hai.
+
+:::answer
+**Jawab:** `k = 2` pe line `4, 5, 1, 2, 3` hai.
+
+`{1, 2, 3, 4, 5}` ko pehle poora ulta karo: `5, 4, 3, 2, 1`. Phir pehle `k` slots ulta: `4, 5, 3, 2, 1`. Phir bacha hua hissa ulta: `4, 5, 1, 2, 3`. Teen reverses extra row nahi maangte. `k` length se bada ho to pehle `k % n` lo, warna extra poore chakkar bekaar hain. Nayi array mein `(i + k) % n` likhna seedha hai, space `n` lagti hai.
+
+```java Dsa02I3.java run
+public class Dsa02I3 {
+    static void reverse(int[] a, int lo, int hi) {
+        while (lo < hi) {
+            int t = a[lo];
+            a[lo] = a[hi];
+            a[hi] = t;
+            lo++;
+            hi--;
+        }
+    }
+    public static void main(String[] args) {
+        // three reverses move every value k steps to the right
+        int[] a = {1, 2, 3, 4, 5};
+        int k = 2 % a.length;
+        reverse(a, 0, a.length - 1);
+        reverse(a, 0, k - 1);
+        reverse(a, k, a.length - 1);
+        for (int x : a) System.out.println(x);
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+5
+1
+2
+3
+```
+
+**Time and space:** Teen reverses `O(n)` time aur `O(1)` extra space hain.
+
+**Edges:** `k` ka multiple of `n` line ko wapas wahi order de deta hai. Ek element pe rotate kuch nahi badalta. Khali array pe reverse mat chalao.
+:::
+
 4. [Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/). Ek min aur ek best `O(n)` time `O(1)` space. Har jodi `O(n^2)` hai.
+
+:::answer
+**Jawab:** profit `5` hai.
+
+Prices `7, 1, 5, 3, 6, 4`. Sabse chhoti ab-tak price `7` se `1` ho jaati hai. Uske baad `5 - 1 = 4`, phir `6 - 1 = 5`. `4` bechne se sirf `3` milta. Har din ko har pichhle din se compare karna `O(n^2)` hai. Ek minimum aur ek best ek walk hai.
+
+```java Dsa02I4.java run
+public class Dsa02I4 {
+    public static void main(String[] args) {
+        // one lowest price, one best gap after it
+        int[] price = {7, 1, 5, 3, 6, 4};
+        int low = price[0];
+        int best = 0;
+        for (int i = 1; i < price.length; i++) {
+            if (price[i] < low) low = price[i];
+            else if (price[i] - low > best) best = price[i] - low;
+        }
+        System.out.println(best);
+    }
+}
+```
+
+**Expected output**
+
+```output
+5
+```
+
+**Time and space:** Walk `O(n)` time aur `O(1)` space hai.
+
+**Edges:** Ek price pe jawab `0`. Girti hui line pe bhi `0`, sell buy se pehle nahi. Duplicate prices gap `0` dete hain.
+:::
+
 5. [Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/). Do prefix walks `O(n)`. Zero ko division se mat kaato.
+
+:::answer
+**Jawab:** `0, 0, 9, 0, 0`.
+
+Row `-1, 1, 0, -3, 3`. Left products: `1, -1, -1, 0, 0`. Right se guna: index `2` pe `-1` guna right product `-9` se `9` banta hai, baaki indexes zero ke kaaran `0` reh jaate hain. Division yahan `0` ko kaat nahi sakti, isliye do prefix walks hain. Zero wale index ka jawab baaki numbers ka product hai.
+
+```java Dsa02I5.java run
+public class Dsa02I5 {
+    public static void main(String[] args) {
+        // left product then right product, including a zero
+        int[] a = {-1, 1, 0, -3, 3};
+        int[] out = new int[a.length];
+        int left = 1;
+        for (int i = 0; i < a.length; i++) {
+            out[i] = left;
+            left *= a[i];
+        }
+        int right = 1;
+        for (int i = a.length - 1; i >= 0; i--) {
+            out[i] *= right;
+            right *= a[i];
+        }
+        for (int x : out) System.out.println(x);
+    }
+}
+```
+
+**Expected output**
+
+```output
+0
+0
+9
+0
+0
+```
+
+**Time and space:** Do walks `O(n)` time hain, output `O(n)` space hai.
+
+**Edges:** Ek element ka jawab `1`. Do zeros hon to har index `0` hai. Khali input khali output deta hai.
+:::
+
 6. [Move Zeroes](https://leetcode.com/problems/move-zeroes/). In place `O(n)` time `O(1)` space. Order of non-zero values mat todo.
+
+:::answer
+**Jawab:** `1, 3, 12, 0, 0`.
+
+`{0, 1, 0, 3, 12}` mein non-zero values ko left ki taraf pack karo, milte order mein. Pehla likha `1`, phir `3`, phir `12`. Bachi do jagah `0`. Non-zero ka order nahi toota. Extra array yahi result de sakti hai, space `O(n)` hogi. Yahan sirf ek write pointer hai.
+
+```java Dsa02I6.java run
+public class Dsa02I6 {
+    public static void main(String[] args) {
+        // stable pack of non-zeros, zeros fill the tail
+        int[] a = {0, 1, 0, 3, 12};
+        int w = 0;
+        for (int x : a) {
+            if (x != 0) a[w++] = x;
+        }
+        while (w < a.length) a[w++] = 0;
+        for (int x : a) System.out.println(x);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+3
+12
+0
+0
+```
+
+**Time and space:** In-place `O(n)` time aur `O(1)` extra space hai.
+
+**Edges:** Khali input pe loop khali hai. Sab zero pe array waisa hi rehta hai. Koi zero na ho to tail fill nahi chalti.
+:::
+
 7. [Plus One](https://leetcode.com/problems/plus-one/). Aakhri se pehla walk `O(n)`. `999` nayi length maangta hai.
+
+:::answer
+**Jawab:** `1, 0, 0`.
+
+`{9, 9}` ke ant se chalo. Dono digits `9` hain, dono `0` ho jaate hain, aur index `-1` tak pahunch jaate ho. Purani length mein carry rakhne ki jagah nahi. Nayi row length `3` hai, pehla slot `1`, baaki `0`. `{1, 2, 9}` hota to sirf aakhri digit `0` hoti aur usse pehle wali `3`, length nahi badalti.
+
+```java Dsa02I7.java run
+public class Dsa02I7 {
+    public static void main(String[] args) {
+        // 99 grows into a longer row
+        int[] a = {9, 9};
+        int i = a.length - 1;
+        while (i >= 0 && a[i] == 9) {
+            a[i] = 0;
+            i--;
+        }
+        if (i < 0) {
+            int[] bigger = new int[a.length + 1];
+            bigger[0] = 1;
+            a = bigger;
+        } else {
+            a[i]++;
+        }
+        for (int x : a) System.out.println(x);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+0
+0
+```
+
+**Time and space:** End se walk `O(n)` time hai. Nayi length wale case mein space `O(n)` hai, warna `O(1)` extra.
+
+**Edges:** Ek digit `9` bhi nayi length `1, 0` maangti hai. `0` akela `1` ban jaata hai. Leading zero digits is sawal mein number ka hissa hain, unhe hataana nahi.
+:::
+
 8. [Find Pivot Index](https://leetcode.com/problems/find-pivot-index/). Total ek baar `O(n)`, phir left sum `O(n)`. Na mile to `-1`.
+
+:::answer
+**Jawab:** pivot index `3` hai.
+
+Total `1+7+3+6+5+6 = 28`. Index `0` pe left `0`, right `27`. Index `1` pe left `1`, right `20`. Index `2` pe left `8`, right `17`. Index `3` pe value `6`, left `11`, right `28 - 11 - 6 = 11`. Barabar. Wahi pivot. Aage dekhne ki zaroorat nahi agar pehla pivot chahiye. Na mile to `-1`.
+
+```java Dsa02I8.java run
+public class Dsa02I8 {
+    public static void main(String[] args) {
+        // left sum equals the total minus left minus this slot
+        int[] a = {1, 7, 3, 6, 5, 6};
+        int total = 0;
+        for (int x : a) total += x;
+        int left = 0;
+        int pivot = -1;
+        for (int i = 0; i < a.length; i++) {
+            int right = total - left - a[i];
+            if (left == right) {
+                pivot = i;
+                break;
+            }
+            left += a[i];
+        }
+        System.out.println(pivot);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+```
+
+**Time and space:** Total aur left sum milke `O(n)` time aur `O(1)` extra space hain.
+
+**Edges:** Ek element pe left aur right dono `0` hain, pivot `0` hai. Khali array pe `-1`. Koi balance na ho to `-1`, zero values is hisaab ko nahi todte.
+:::
 ## Summary
 
 - **1. Prefix sums.** Har baar range ko shuru se jodna mehnga ho jaata hai.
@@ -397,37 +702,216 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 1. Array `2, 1, 3, 4` pe `pre[2]` kitna hai, aur woh kaun se indexes ka sum hai?
 
 :::answer
-`2, 1, 3, 4`, `pre[2]` se shuru karo. Examples chhote hain, taaki aap ungli pe gino. Right by one ke baad woh `4, 1, 2, 3` banega. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `pre[2]` `6` hai. Woh indexes `0`, `1`, aur `2` ka sum hai: `2 + 1 + 3`.
+
+`a = {2, 1, 3, 4}`. `pre[0]` seedha `2` hai. `pre[1] = 2 + 1 = 3`. `pre[2] = 3 + 3 = 6`. Index `3` ki value `4` is slot mein nahi aati. `pre[i]` hamesha `0` se `i` tak ka total hai, `i` samet.
+
+```java Dsa02Q1.java run
+public class Dsa02Q1 {
+    public static void main(String[] args) {
+        // prefix at index 2 covers slots 0, 1, and 2
+        int[] a = {2, 1, 3, 4};
+        int[] pre = new int[a.length];
+        pre[0] = a[0];
+        for (int i = 1; i < a.length; i++) pre[i] = pre[i - 1] + a[i];
+        System.out.println(pre[2]);
+        System.out.println(a[0] + a[1] + a[2]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+6
+6
+```
+
+**Time and space:** Prefix banana `O(n)` time aur `O(n)` space hai.
+
+**Edges:** Khali array pe `pre[0]` mat likho. Ek element pe `pre[0]` wahi element hai. Duplicates sum mein do baar judte hain, slot ek hi rehta hai.
 :::
 
 2. Indexes `1` se `3` ka sum `pre[3] - pre[0]` kyun hai? `pre[3] - pre[1]` galat kyun hai?
 
 :::answer
-`1`, `3`, `pre[3] - pre[0]`, `pre[3] - pre[1]` se shuru karo. Prefix sum ek baar jod ke baad range ko subtraction kyun bana deta hai? Right rotate mein last value pehle kyun bachani padti hai, aur index kis disha mein chalna chahiye? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `8` sahi hai. `pre[3] - pre[1]` `7` deta hai, woh galat hai.
+
+Prefix: `2, 3, 6, 10`. Range indexes `1` se `3` values `1, 3, 4` hain, seedha jod `8`. `pre[3]` poori line `10` hai. Usme se range se pehle ka hissa hatana hai, aur range se pehle sirf index `0` ki `2` hai. `10 - 2 = 8`.
+
+`pre[1]` khud `3` hai, usme index `1` ki `1` pehle se judi hai. `10 - 3 = 7` us `1` ko bhi hata deta hai. Bachte hain `3 + 4`. Ghataane wala index start nahi, start se ek pehle hai.
+
+```java Dsa02Q2.java run
+public class Dsa02Q2 {
+    public static void main(String[] args) {
+        // subtract the slot before the range, not the range start
+        int[] a = {2, 1, 3, 4};
+        int[] pre = new int[a.length];
+        pre[0] = a[0];
+        for (int i = 1; i < a.length; i++) pre[i] = pre[i - 1] + a[i];
+        System.out.println(pre[3] - pre[0]);
+        System.out.println(pre[3] - pre[1]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+8
+7
+```
+
+**Time and space:** Build `O(n)` time aur `O(n)` space hai, ek range uske baad `O(1)` time aur `O(1)` extra space hai.
+
+**Edges:** Agar left index `0` ho to pehle koi slot nahi, jawab seedha `pre[right]` hai. Ek element ki range `pre[i] - pre[i - 1]` usi element ke barabar hoti hai.
 :::
 
 3. Prefix ka loop `i = 0` se kyun nahi chalna chahiye?
 
 :::answer
-`i = 0` se shuru karo. Prefix sum ek baar jod ke baad range ko subtraction kyun bana deta hai? Right rotate mein last value pehle kyun bachani padti hai, aur index kis disha mein chalna chahiye? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `i = 0` se loop `pre[-1]` maangta hai, woh slot hai hi nahi.
+
+Sahi shuruaat: `pre[0] = a[0] = 2`, phir `i` `1` se. `pre[1] = 2 + 1 = 3`, `pre[2] = 3 + 3 = 6`, `pre[3] = 6 + 4 = 10`. Formula `pre[i] = pre[i - 1] + a[i]` tab hi chalega jab `i - 1` zero ya usse bada ho. `i = 0` pe `i - 1` negative hai. Pehla slot haath se bharo, loop uske baad se chalao.
+
+```java Dsa02Q3.java run
+public class Dsa02Q3 {
+    public static void main(String[] args) {
+        // seed index 0 by hand, then add from index 1
+        int[] a = {2, 1, 3, 4};
+        int[] pre = new int[a.length];
+        pre[0] = a[0];
+        for (int i = 1; i < a.length; i++) pre[i] = pre[i - 1] + a[i];
+        System.out.println(pre[0]);
+        System.out.println(pre[1]);
+        System.out.println(pre[2]);
+        System.out.println(pre[3]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+3
+6
+10
+```
+
+**Time and space:** Build `O(n)` time aur `O(n)` space hai.
+
+**Edges:** Khali array pe seed line bhi `a[0]` padhti hai, pehle length check karo. Ek element pe loop chalta hi nahi, `pre[0]` us element ke barabar rehta hai.
 :::
 
 4. `1, 2, 3, 4` ko right by one karo to poori line kya banegi? Output mein `2` kyun nahi dikhta?
 
 :::answer
-`1, 2, 3, 4`, `2` se shuru karo. Slot, index, aur `length` jaan liye hain. "Is range ka sum kya hai?" aur "poori line ko ek kadam right khiska do." Dono sawal naye array rules nahi maangte. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** poori line `4, 1, 2, 3` hai. `2` index `2` pe baitha hai. Chapter ka print indexes `0`, `1`, aur `3` dikhata hai, isliye `2` us output mein nahi aata.
+
+`last` pehle `4` hai. End se shift: index `3` ko `3` milta hai, line `1, 2, 3, 3`. Index `2` ko `2` milta hai, line `1, 2, 2, 3`. Index `1` ko `1` milta hai, line `1, 1, 2, 3`. Phir index `0` pe saved `4`. Ant `4, 1, 2, 3`. Beech ka `2` gayab nahi hua. Woh print ki teen lines mein choose hi nahi hua.
+
+```java Dsa02Q4.java run
+public class Dsa02Q4 {
+    public static void main(String[] args) {
+        // save the tail, then shift from the end
+        int[] a = {1, 2, 3, 4};
+        int last = a[a.length - 1];
+        for (int i = a.length - 1; i > 0; i--) a[i] = a[i - 1];
+        a[0] = last;
+        System.out.println(a[0]);
+        System.out.println(a[1]);
+        System.out.println(a[2]);
+        System.out.println(a[3]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+1
+2
+3
+```
+
+**Time and space:** Right by one `O(n)` time aur `O(1)` extra space hai, `last` ek variable hai.
+
+**Edges:** Ek element pe `last` wahi number hai aur shift loop nahi chalta. Khali array pe `last` padhna crash hai. Do same numbers hon to woh order mein ek kadam right khisak jaate hain.
 :::
 
 5. Rotate ka loop left se right chale to kaun si value pehle mit-ti hai?
 
 :::answer
-Sawal ke sample se shuru karo. Har slot apne left neighbor ko apne andar le leta hai. Left slot abhi purana pada hai, jab tak loop us tak na pahunche. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** pehli mitne wali value `2` hai, jo index `1` pe thi.
+
+Left se right chalne pe pehli likhai `a[1] = a[0]` hai. `a[0]` `1` hai, isliye index `1` ka original `2` usi pal overwrite ho jaata hai. Line `1, 1, 3, 4` ban jaati hai. Index `2` ko baad mein original `2` chahiye tha. Woh number ab kahin nahi pada. Aage ka shift isi galat `1` ko phenkta rahega. End se chaloge to jo slot overwrite hota hai, uski purani value pehle hi right mein copy ho chuki hoti hai.
+
+```java Dsa02Q5.java run
+public class Dsa02Q5 {
+    public static void main(String[] args) {
+        // the first left-to-right write wipes index 1
+        int[] a = {1, 2, 3, 4};
+        int erased = a[1];
+        a[1] = a[0];
+        System.out.println(erased);
+        System.out.println(a[0]);
+        System.out.println(a[1]);
+        System.out.println(a[2]);
+        System.out.println(a[3]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+1
+1
+3
+4
+```
+
+**Time and space:** Galat disha bhi `O(n)` time aur `O(1)` space hai, lekin result kharab ho jaata hai.
+
+**Edges:** Ek element pe left-neighbour hai hi nahi, loop chalna nahi chahiye. Do elements pe pehli hi likhai right wala number mita deti hai.
 :::
 
 6. Length `4` wale array pe last valid index kya hai? `a[4]` kya karta hai?
 
 :::answer
-`4`, `a[4]` se shuru karo. | Kaam | Time | Space | Kyun | | --- | --- | --- | --- | | Build the prefix | `O(n)` | `O(n)` | Ek loop, naya array. `pre[0]` pehle element ke barabar shuru hota hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** last valid index `3` hai. `a[4]` crash karta hai.
+
+Length `4` ka matlab chaar slots: `0, 1, 2, 3`. `4` length ke barabar hai, index nahi. Java us read pe `ArrayIndexOutOfBoundsException` deti hai. Rotate paanchva slot nahi kholta. Naya number chahiye to naya array bolo, purani length ko mat badhao.
+
+```java Dsa02Q6.java run
+public class Dsa02Q6 {
+    public static void main(String[] args) {
+        // length 4 allows indexes 0 through 3 only
+        int[] a = {1, 2, 3, 4};
+        System.out.println(a.length - 1);
+        try {
+            int ignored = a[4];
+            System.out.println(ignored);
+        } catch (ArrayIndexOutOfBoundsException ex) {
+            System.out.println("crash");
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+crash
+```
+
+**Time and space:** Bounds check `O(1)` time aur `O(1)` space hai. Galat index pe crash `O(1)` mein hi hota hai.
+
+**Edges:** Length `0` pe koi valid index nahi. Length `1` pe sirf index `0` valid hai, `a[1]` crash hai. Duplicates index ki validity nahi badalte.
 :::
 
 ## Assignment

@@ -435,37 +435,203 @@ When `ON DELETE RESTRICT` fails, the parent row stays. `SET NULL` on a column th
 1. Why is `(id)` a candidate, and why is `(id, code)` a super key but not a candidate?
 
 :::answer
-Start from `(id)`, `(id, code)`. A key is a set of columns that picks one row out from the others. A constraint is a rule the engine stores, before application code runs. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `(id)` is a candidate key, because id alone identifies every row. `(id, code)` is a super key and not a candidate, because id still identifies the row after `code` is removed. In this sample the code `A` sits on two rows.
+
+1. A super key is any set of columns that identifies a row. A candidate key is the smallest super key. Remove any one of its columns and the identity breaks.
+2. `id` is the primary key. A primary key is the candidate the table chose. Id `1` and id `2` are different rows, even though both codes are `A`.
+3. `(id, code)` is unique only because `id` is unique. The extra column `code` is not required for identity. That makes it a super key and not a candidate.
+4. `code` alone is not a candidate, because `A` appears twice. Two rows can share one code.
+
+```sql
+CREATE TABLE parent (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE,
+  code TEXT
+);
+INSERT INTO parent (id, name, code) VALUES (1, 'Asha', 'A'), (2, 'Rahul', 'A');
+SELECT id, name, code FROM parent ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|name|code
+1|Asha|A
+2|Rahul|A
+```
+
+**Edges:** An empty table has no row, and `id` is still a candidate. Inserting a second row with id `1` raises `UNIQUE constraint failed: parent.id`. NULL `code` is allowed on more than one row, so code cannot become a candidate. `name` is a separate candidate here, because it is both `UNIQUE` and `NOT NULL`.
 :::
 
 2. Why is `name` an alternate key? Why is `UNIQUE` alone not enough for a candidate?
 
 :::answer
-Start from `name`, `UNIQUE`. A primary key is the candidate you chose as the identity of the table. `name` is `UNIQUE NOT NULL`, so `name` is a candidate too. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `name` is an alternate key because it is a candidate and it is not the primary key. `UNIQUE` alone is not enough for a candidate, because two NULL names are saved and those rows are not identified by the name.
+
+1. In this table the primary key is `id`. A primary key is the candidate that was chosen. An alternate key is another candidate that was not chosen as primary.
+2. The chapter's `name` column is `NOT NULL` and `UNIQUE`. Every row has a name, and a repeated name is rejected. That column can identify a row, so it is an alternate key.
+3. `badge.name` below is only `UNIQUE`. NULL means unknown. SQLite does not treat one NULL as equal to another NULL inside a UNIQUE check, so id `1` and id `2` both keep a NULL name.
+4. Rows whose name is NULL cannot be found by that name. A candidate key has to identify every row. `UNIQUE` alone does not make that promise. `NOT NULL` has to sit beside it.
+
+```sql
+CREATE TABLE badge (
+  id INT PRIMARY KEY,
+  name TEXT UNIQUE
+);
+INSERT INTO badge (id, name) VALUES (1, NULL), (2, NULL);
+SELECT id, name FROM badge ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|name
+1|NULL
+2|NULL
+```
+
+**Edges:** A third NULL name inserts as well. Writing the name `Asha` on two rows raises `UNIQUE constraint failed: badge.name`. An empty table has no name. A NULL insert into `NOT NULL UNIQUE` stops with `NOT NULL constraint failed`. A primary key itself cannot be NULL.
 :::
 
 3. Which value is stored when qty is omitted? Which message appears for qty 0?
 
 :::answer
-Start from the sample in the question. A duplicate primary key and a duplicate `UNIQUE` value both say `UNIQUE constraint failed`. `CHECK` and a foreign key use a different line, covered below. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** When qty is omitted, the saved value is `1`. On qty `0`, the message is `CHECK constraint failed: qty > 0`, and that row is not saved.
+
+1. `DEFAULT 1` runs when `INSERT` leaves the column out. The line for id `1` gives no qty, so the engine stores `1`.
+2. Id `2` was given qty `3`. The default does not run when a value is present. The result is `3`.
+3. `CHECK (qty > 0)` has to be true at write time. `0` fails that test. `0 > 0` is false. The engine rejects the row.
+4. Rows that were already valid stay in place. A bad insert does not remove them. That failing insert is not in the script, because the runner stops on the error.
+
+```sql
+CREATE TABLE item (
+  id INT PRIMARY KEY,
+  qty INT NOT NULL DEFAULT 1 CHECK (qty > 0)
+);
+INSERT INTO item (id) VALUES (1);
+INSERT INTO item VALUES (2, 3);
+SELECT id, qty FROM item ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|qty
+1|1
+2|3
+```
+
+**Edges:** An empty table has no qty. A negative qty raises the same CHECK message. `UPDATE` does not replace an old qty with the default. The default is only for a missing insert. A repeated primary key raises `UNIQUE constraint failed: item.id`. A primary key is the column that identifies a row.
 :::
 
 4. Which children point at Asha before CASCADE, and which row remains after the delete?
 
 :::answer
-Start from the sample in the question. Before the delete there are three children. Child 10 has pid 1 and qty 2, which is Asha. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Before CASCADE, Asha (id `1`) has children `10` and `11`. After the delete, only child `12` remains, with pid `2`.
+
+1. The foreign key `pid` points at the parent's `id`. A foreign key is a column that must match a parent row, or the write is rejected. `ON DELETE CASCADE` means deleting the parent also deletes those children.
+2. The first list shows Asha's two children: qty `2` and qty `1`. Rahul's child `12` is outside this filter, because its pid is not `1`.
+3. `DELETE FROM parent WHERE id = 1` removes Asha. The engine also removes children `10` and `11`.
+4. The last list is only `12|2|3`. Rahul and that child are untouched by this delete.
+
+```sql
+PRAGMA foreign_keys = ON;
+CREATE TABLE parent (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE
+);
+CREATE TABLE child (
+  id INT PRIMARY KEY,
+  pid INT,
+  qty INT NOT NULL DEFAULT 1 CHECK (qty > 0),
+  FOREIGN KEY (pid) REFERENCES parent(id) ON DELETE CASCADE
+);
+INSERT INTO parent (id, name) VALUES (1, 'Asha'), (2, 'Rahul');
+INSERT INTO child (id, pid, qty) VALUES (10, 1, 2), (11, 1, 1), (12, 2, 3);
+SELECT id, pid, qty FROM child WHERE pid = 1 ORDER BY id;
+DELETE FROM parent WHERE id = 1;
+SELECT id, pid, qty FROM child ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|pid|qty
+10|1|2
+11|1|1
+
+id|pid|qty
+12|2|3
+```
+
+**Edges:** If Asha has no child, the delete removes only the parent. A bad pid, such as `9`, raises `FOREIGN KEY constraint failed` on insert. An empty child table gives CASCADE nothing to remove. With `PRAGMA foreign_keys` off, this rule is asleep. In this runner the pragma is on.
 :::
 
 5. What is pid after `SET NULL`? Why does the delete fail if `pid` is `NOT NULL`?
 
 :::answer
-Start from `SET NULL`, `pid`, `NOT NULL`. A key is a set of columns that picks one row out from the others. A constraint is a rule the engine stores, before application code runs. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** After `SET NULL`, pid is NULL. Child row `10` remains. If `pid` is `NOT NULL`, the delete fails with `NOT NULL constraint failed: child.pid`, and the parent stays.
+
+1. `ON DELETE SET NULL` does not remove the child when the parent is deleted. It writes NULL into the matching column. NULL means the row no longer points at a parent.
+2. Before the delete, pid is `1`. After Asha is removed, the query returns `10|NULL`. The row is alive. The link is not.
+3. A foreign key allows NULL when the column may be NULL. A foreign key is a column that matches a parent or is NULL.
+4. A `NOT NULL` pid cannot accept NULL. The engine stops the parent delete with `NOT NULL constraint failed: child.pid`. The parent row stays in that failing case. That statement is not in the script.
+
+```sql
+PRAGMA foreign_keys = ON;
+CREATE TABLE parent (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE child (
+  id INT PRIMARY KEY,
+  pid INT REFERENCES parent(id) ON DELETE SET NULL
+);
+INSERT INTO parent VALUES (1, 'Asha');
+INSERT INTO child VALUES (10, 1);
+DELETE FROM parent WHERE id = 1;
+SELECT id, pid FROM child;
+```
+
+**Expected output**
+
+```output
+id|pid
+10|NULL
+```
+
+**Edges:** A child that already has a NULL pid is left as it is when the parent is deleted. An empty child table means the delete only removes the parent. Two children both get a NULL pid. A bad action name is a SQLite syntax error. The rule is not skipped in silence.
 :::
 
 6. Why do `RESTRICT` and `NO ACTION` reject a parent delete in ordinary SQLite? Does the parent row stay?
 
 :::answer
-Start from `RESTRICT`, `NO ACTION`. `ON DELETE RESTRICT` and `ON DELETE NO ACTION` do not allow a parent delete while a child still points at that parent. With `PRAGMA foreign_keys = ON`, both reject the delete. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** In ordinary SQLite, `RESTRICT` and `NO ACTION` both reject the parent delete while child `10` still points at pid `1`. The message is `FOREIGN KEY constraint failed`. The parent row stays.
+
+1. The query below shows child `10` pointing at parent `1`. While that link exists, removing the parent breaks the rule.
+2. `ON DELETE RESTRICT` stops immediately. `ON DELETE NO ACTION` stops at check time. Ordinary SQLite does not defer a foreign key, so both end the same way: the delete fails and the parent remains.
+3. The default action of a foreign key is `NO ACTION`. The same rejection appears when no action is written. A foreign key is a column that must match a parent row.
+4. CASCADE removes the children. SET NULL writes NULL into pid. RESTRICT and NO ACTION do neither. They refuse the write.
+
+```sql
+PRAGMA foreign_keys = ON;
+CREATE TABLE parent (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE child (
+  id INT PRIMARY KEY,
+  pid INT REFERENCES parent(id) ON DELETE RESTRICT
+);
+INSERT INTO parent VALUES (1, 'Asha');
+INSERT INTO child VALUES (10, 1);
+SELECT p.id AS parent_id, c.id AS child_id
+FROM parent p
+JOIN child c ON c.pid = p.id;
+```
+
+**Expected output**
+
+```output
+parent_id|child_id
+1|10
+```
+
+**Edges:** Once the child is deleted first, the parent delete can succeed. An empty child table gives RESTRICT nothing to block. A join pairs rows from two tables when a condition is true. The join here is only for display. The failing delete is not in the script, because the runner stops on `FOREIGN KEY constraint failed`. With a deferred `NO ACTION`, removing the child earlier in the same transaction can let the parent delete through. `RESTRICT` still stops at once, even when checks are deferred.
 :::
 
 ## Assignment

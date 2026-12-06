@@ -408,37 +408,249 @@ phone
 1. Which two output rows hold Meera's phone, and how does changing one copy become an update anomaly?
 
 :::answer
-Start from the sample in the question. Update anomaly: Meera's phone is one fact, stored as two copies. The two SQL rows will disagree about Meera. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Meera's phone `9999` sits on two rows: Asha/SQL and Rahul/SQL. After only Asha's copy becomes `1111`, Rahul still shows `9999`. That is the update anomaly.
+
+1. The primary key of `reg` is `(student, course)`. A primary key is the column set that identifies one row. The phone is not part of that key. It was copied beside the instructor.
+2. In the first list, both of Meera's rows show phone `9999`. One fact is stored in two places.
+3. The update changes the phone only where `student = 'Asha'` and `course = 'SQL'`. In the second list Asha is `1111` and Rahul is `9999`. Meera's two students now show two phones.
+4. The anomaly appears because the engine does not know those two cells are one fact. One cell changed. The other stayed old.
+
+```sql
+CREATE TABLE reg (
+  student TEXT NOT NULL,
+  course TEXT NOT NULL,
+  instructor TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  PRIMARY KEY (student, course)
+);
+INSERT INTO reg VALUES
+  ('Asha', 'SQL', 'Meera', '9999'),
+  ('Rahul', 'SQL', 'Meera', '9999'),
+  ('Asha', 'Java', 'Kabir', '8888');
+SELECT student, phone FROM reg WHERE instructor = 'Meera' ORDER BY student;
+UPDATE reg SET phone = '1111' WHERE student = 'Asha' AND course = 'SQL';
+SELECT student, phone FROM reg WHERE instructor = 'Meera' ORDER BY student;
+```
+
+**Expected output**
+
+```output
+student|phone
+Asha|9999
+Rahul|9999
+
+student|phone
+Asha|1111
+Rahul|9999
+```
+
+**Edges:** Updating both Meera rows together hides the anomaly this once, and the next write can still forget one copy. On an empty table the update touches `0` rows and no phone changes. Kabir's `8888` is absent from this query because the filter is Meera. A duplicate primary key insert raises `UNIQUE constraint failed` and leaves the old rows in place.
 :::
 
 2. Why can Kabir not be inserted before a student, and why does deleting Asha's Java row remove the phone?
 
 :::answer
-Start from the sample in the question. The phone is stored once, in `instructor`. The `JOIN` shows it again on the three rows. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Kabir cannot be inserted before a student, because `student` is part of the primary key and NULL is not allowed. Deleting Asha's Java row removes Kabir's phone from the result.
+
+1. The primary key is `(student, course)`. A primary key is the set that identifies a row, and its columns cannot be empty. An instructor row cannot exist until some student is enrolled in that course.
+2. Before the delete, three rows are stored. The Java row is the only place that stores Kabir and phone `8888`.
+3. `DELETE` removes only Asha/Java. The remaining list is the two SQL rows, both Meera. Kabir's name and phone are gone.
+4. That is the deletion anomaly. The student's enrollment left, and the instructor's fact left with it, even if Kabir still teaches Java.
+
+```sql
+CREATE TABLE reg (
+  student TEXT NOT NULL,
+  course TEXT NOT NULL,
+  instructor TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  PRIMARY KEY (student, course)
+);
+INSERT INTO reg VALUES
+  ('Asha', 'SQL', 'Meera', '9999'),
+  ('Rahul', 'SQL', 'Meera', '9999'),
+  ('Asha', 'Java', 'Kabir', '8888');
+SELECT student, course, instructor, phone FROM reg ORDER BY course, student;
+DELETE FROM reg WHERE student = 'Asha' AND course = 'Java';
+SELECT student, course, instructor, phone FROM reg ORDER BY course, student;
+```
+
+**Expected output**
+
+```output
+student|course|instructor|phone
+Asha|Java|Kabir|8888
+Asha|SQL|Meera|9999
+Rahul|SQL|Meera|9999
+
+student|course|instructor|phone
+Asha|SQL|Meera|9999
+Rahul|SQL|Meera|9999
+```
+
+**Edges:** Deleting Rahul's SQL row leaves Meera's other copy on Asha. Deleting the last SQL row removes Meera as well. On an empty table the delete stays quiet. An insert that leaves `student` empty is rejected with `NOT NULL constraint failed`. That failing insert is not in the checked script.
 :::
 
 3. Why does `Rahul, Neha` break 1NF, while the `reg` script is already in 1NF?
 
 :::answer
-Start from `Rahul, Neha`, `reg`. Each cell is one student, one course, one instructor, or one phone. The 1NF break is a separate example, told in words. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `Rahul, Neha` puts two students in one cell, so 1NF is broken. `students = 'Rahul'` returns no row. In `reg`, Rahul has his own row, so that script is in 1NF.
+
+1. 1NF (first normal form) means each cell holds one value. A comma-joined list is two facts in one cell.
+2. Table `bad` stores that list as text. An equality test wants the whole text. `Rahul` alone does not match, so the first query prints only the header `id`.
+3. Each `reg` row holds one student and one course. `WHERE student = 'Rahul'` returns `Rahul|SQL`. The engine did not have to cut a list apart.
+4. The primary key `(student, course)` stops a repeated pair. A primary key is the set that identifies a row. It is not the definition of 1NF, and together with atomic cells this shape is in 1NF.
+
+```sql
+CREATE TABLE bad (
+  id INT PRIMARY KEY,
+  students TEXT NOT NULL
+);
+INSERT INTO bad VALUES (1, 'Rahul, Neha');
+SELECT id FROM bad WHERE students = 'Rahul';
+CREATE TABLE reg (
+  student TEXT NOT NULL,
+  course TEXT NOT NULL,
+  PRIMARY KEY (student, course)
+);
+INSERT INTO reg VALUES ('Asha', 'SQL'), ('Rahul', 'SQL'), ('Asha', 'Java');
+SELECT student, course FROM reg WHERE student = 'Rahul';
+```
+
+**Expected output**
+
+```output
+id
+
+student|course
+Rahul|SQL
+```
+
+**Edges:** An empty `bad` table also prints only a header, for a different reason: there is no row. `LIKE '%Rahul%'` can touch the list, and the cell is still not atomic. Two students may each have a row for the same course. Inserting the same student and the same course again is rejected by the primary key.
 :::
 
 4. Instructor depends on course, not on student. How does that partial dependency break 2NF?
 
 :::answer
-Start from the sample in the question. 2NF is a question only when the primary key is composite, meaning two or more columns. A partial dependency means a non-key column depends on only part of the key, not on the whole key. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The SQL course always has instructor Meera, whichever student is enrolled. Instructor depends on `course` alone, not on the whole key `(student, course)`. That partial dependency breaks 2NF.
+
+1. 2NF (second normal form) is the question when the primary key has two or more columns. A primary key is the set that identifies a row. Here it is `(student, course)`.
+2. The query groups course with instructor. SQL appears only with Meera, and the student count is `2`. Java appears only with Kabir.
+3. Changing the student does not change the instructor. Asha and Rahul both keep Meera on SQL. The non-key column `instructor` is fixed by one piece of the key, `course`.
+4. A partial dependency means a non-key column depends on part of the key, not on the whole key. 2NF forbids that dependency. The fix is to store the instructor on the course's own table, apart from the enrollment.
+
+```sql
+CREATE TABLE reg (
+  student TEXT NOT NULL,
+  course TEXT NOT NULL,
+  instructor TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  PRIMARY KEY (student, course)
+);
+INSERT INTO reg VALUES
+  ('Asha', 'SQL', 'Meera', '9999'),
+  ('Rahul', 'SQL', 'Meera', '9999'),
+  ('Asha', 'Java', 'Kabir', '8888');
+SELECT course, instructor, COUNT(*) AS students
+FROM reg
+GROUP BY course, instructor
+ORDER BY course;
+```
+
+**Expected output**
+
+```output
+course|instructor|students
+Java|Kabir|1
+SQL|Meera|2
+```
+
+**Edges:** A single student still leaves the instructor fixed by the course. The dependency does not disappear. An empty table returns no group row. If the key is only `course` and is not composite, this partial-dependency question does not arise. Two instructors for one course can arrive as separate rows and the group will show two lines. That data breaks the rule this table was using.
 :::
 
 5. Why is the phone transitive, and where does the BCNF teacher-subject story differ from 3NF?
 
 :::answer
-Start from the sample in the question. How does the registration table show the anomalies? Why does 1NF (first normal form) want an atomic cell, and why must `Rahul, Neha` become two rows? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The phone depends on the instructor, and the instructor depends on the key. The phone does not depend on the key directly, so the dependency is transitive and 3NF breaks. BCNF is separate because a teacher can fix the subject while the teacher is not a candidate key, and 3NF still excuses that subject.
+
+1. The first query shows one phone for each instructor: Kabir `8888`, Meera `9999`. The phone follows the instructor, not the student.
+2. A transitive dependency means A determines B and B determines C, so A determines C as well. Here `(student, course)` determines the instructor, and the instructor determines the phone. 3NF (third normal form) says a non-key column should depend on the key alone. The phone depends on the instructor in the middle, so 3NF breaks.
+3. In the second table Meera teaches SQL to two students. Teacher `Meera` fixes subject `SQL`. The teacher alone does not identify a row, because two rows exist. A candidate key is the smallest set that identifies a row. The teacher is not a candidate key.
+4. BCNF (Boyce-Codd normal form) wants every determinant to be a candidate key. A determinant is a column that fixes another column. 3NF can excuse the subject, because the subject is part of a candidate key `(student, subject)`. BCNF does not give that excuse.
+
+```sql
+CREATE TABLE reg (
+  student TEXT NOT NULL,
+  course TEXT NOT NULL,
+  instructor TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  PRIMARY KEY (student, course)
+);
+INSERT INTO reg VALUES
+  ('Asha', 'SQL', 'Meera', '9999'),
+  ('Rahul', 'SQL', 'Meera', '9999'),
+  ('Asha', 'Java', 'Kabir', '8888');
+SELECT DISTINCT instructor, phone FROM reg ORDER BY instructor;
+CREATE TABLE class (
+  student TEXT NOT NULL,
+  subject TEXT NOT NULL,
+  teacher TEXT NOT NULL,
+  PRIMARY KEY (student, subject)
+);
+INSERT INTO class VALUES ('Asha', 'SQL', 'Meera'), ('Rahul', 'SQL', 'Meera');
+SELECT teacher, subject, COUNT(*) AS students
+FROM class
+GROUP BY teacher, subject;
+```
+
+**Expected output**
+
+```output
+instructor|phone
+Kabir|8888
+Meera|9999
+
+teacher|subject|students
+Meera|SQL|2
+```
+
+**Edges:** One update on an `instructor` table is enough to change a phone, once the phone is stored there a single time. On an empty `reg`, `DISTINCT` prints only a header. If the teacher is already a candidate key, one row per teacher, this BCNF break does not apply. Two subjects for one teacher mean the story "one teacher, one subject" was false data to begin with.
 :::
 
 6. Which of a summary table and a view is a stored copy, and why does a refresh matter?
 
 :::answer
-Start from the sample in the question. When you read it, the engine runs the join. [Views & Stored Procedures](../views-stored-procedures/) opens the view. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The summary table is a stored copy, so it still shows `9999` after the phone changes. The view is not a stored copy. It is a saved query, so it shows `1111`. The summary needs a refresh.
+
+1. `summary` received phone `9999` as its own row. That row is a copy of the instructor's phone.
+2. View `fresh` is only `SELECT phone FROM instructor`. A view is a saved query. It does not keep a second copy of the rows on disk.
+3. The instructor's phone becomes `1111`. The summary row was not touched, so the first query still returns the old `9999`.
+4. Reading the view makes the engine read the instructor's current row. The second query returns `1111`. A refresh means writing the summary copy again. Without that refresh, a report keeps showing the old phone.
+
+```sql
+CREATE TABLE instructor (
+  name TEXT PRIMARY KEY,
+  phone TEXT NOT NULL
+);
+INSERT INTO instructor VALUES ('Meera', '9999');
+CREATE TABLE summary (phone TEXT NOT NULL);
+INSERT INTO summary VALUES ('9999');
+CREATE VIEW fresh AS SELECT phone FROM instructor;
+UPDATE instructor SET phone = '1111' WHERE name = 'Meera';
+SELECT phone AS summary_phone FROM summary;
+SELECT phone AS view_phone FROM fresh;
+```
+
+**Expected output**
+
+```output
+summary_phone
+9999
+
+view_phone
+1111
+```
+
+**Edges:** On an empty instructor table the view prints only a header. The summary can still hold an old row. An `UPDATE` that sets the summary to `1111` makes that copy fresh until the next change. A direct `UPDATE` on the view fails in SQLite with `cannot modify fresh because it is a view`. That failing statement is not in this script.
 :::
 
 ## Assignment

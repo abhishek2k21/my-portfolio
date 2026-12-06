@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 6 of 15</p>
       <p class="lede">Scalar subquery, IN, NOT IN, EXISTS, CTE, aur window functions ka dry run.</p>
       <ul class="meta">
-        <li>20 min read</li>
+        <li>27 min read</li>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=subquery">subquery</a> <a class="tag" href="../../../search/?tag=exists">exists</a> <a class="tag" href="../../../search/?tag=cte">cte</a> <a class="tag" href="../../../search/?tag=window">window</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-scalar-subquery-in-and-the-not-in-trap">1. Scalar subquery, IN, and the NOT IN trap</a><ol><li><a href="#hi-11-one-value-or-a-list">1.1 One value, or a list</a></li><li><a href="#hi-12-unknown-poisons-not-in">1.2 Unknown poisons NOT IN</a></li></ol></li><li><a href="#hi-2-correlated-subqueries-and-exists">2. Correlated subqueries and EXISTS</a><ol><li><a href="#hi-21-the-inner-query-sees-the-outer-row">2.1 The inner query sees the outer row</a></li><li><a href="#hi-22-exists-is-not-the-same-test-as-in">2.2 EXISTS is not the same test as IN</a></li></ol></li><li><a href="#hi-3-subquery-in-from-and-a-cte">3. Subquery in FROM and a CTE</a><ol><li><a href="#hi-31-the-inner-query-becomes-a-table">3.1 The inner query becomes a table</a></li><li><a href="#hi-32-with-names-that-result">3.2 WITH names that result</a></li></ol></li><li><a href="#hi-4-recursive-cte">4. Recursive CTE</a><ol><li><a href="#hi-41-walk-the-chain">4.1 Walk the chain</a></li><li><a href="#hi-42-the-join-is-the-stop">4.2 The JOIN is the stop</a></li></ol></li><li><a href="#hi-5-window-functions">5. Window functions</a><ol><li><a href="#hi-51-rownumber-rank-and-denserank">5.1 ROW_NUMBER, RANK, and DENSE_RANK</a></li><li><a href="#hi-52-sum-over-keeps-every-row">5.2 SUM OVER keeps every row</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -313,17 +313,125 @@ depth
 <ul><li><strong>1. Scalar subquery, IN, and the NOT IN trap.</strong> Scalar subquery ka matlab hai inner query se ek value.</li><li><strong>2. Correlated subqueries and EXISTS.</strong> Correlated subquery ka matlab hai inner query outer row ka column use karti hai.</li><li><strong>3. Subquery in FROM and a CTE.</strong> <code>FROM</code> ke andar subquery ko derived table kehte hain.</li><li><strong>4. Recursive CTE.</strong> Anchor pehla hissa hai, jo seedha table se aata hai.</li><li><strong>5. Window functions.</strong> Window function ka matlab hai hisaab jo rows ke group pe chale, lekin rows ko ek mein na jode.</li><li><code>NOT IN</code> ki list mein NULL ho to result khali ho sakta hai. <code>EXISTS</code> pehli match pe ruk sakta hai. Correlated subquery har outer row pe chalti hai. Window <code>GROUP BY</code> ki tarah rows nahi jodta.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li><code>IN</code> query Asha aur Rahul kyun deti hai, aur Neha kyun girti hai? Uski NULL city is wajah mein hai ya nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>IN</code> se shuru karo. Neeche users hain: 1 Asha Delhi, 2 Rahul Pune, 3 Neha aur uski city NULL. Orders hain: 10 uid 1 amount 100, 11 uid 1 amount 40, 12 uid 2 amount NULL. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>IN</code> query Asha aur Rahul deti hai. Neha girti hai kyunki id <code>3</code> order ki uid list mein nahi. Uski NULL city is wajah mein nahi hai.</p>
+<ol><li>Users: Asha id <code>1</code> Delhi, Rahul id <code>2</code> Pune, Neha id <code>3</code> aur city NULL. NULL ka matlab hai city unknown hai. Orders uid <code>1</code>, <code>1</code>, aur <code>2</code> pe hain.</li><li><code>IN</code> list se match karta hai. Inner list <code>1</code> aur <code>2</code> hai. Asha aur Rahul us list mein hain. <code>ORDER BY name</code> Asha ko Rahul se pehle rakhta hai.</li><li>Neha ki id <code>3</code> list mein nahi, isliye woh girti hai. Doosri query dikhati hai ki city NULL hai, lekin pehli query city padhti hi nahi. Woh id aur uid ka mel hai.</li><li>Order <code>12</code> ki amount NULL hai. <code>IN</code> amount nahi dekhta, sirf uid. Rahul isliye rehta hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE usr (id INT PRIMARY KEY, name TEXT, city TEXT);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, amount INT);
+INSERT INTO usr VALUES (1, 'Asha', 'Delhi'), (2, 'Rahul', 'Pune'), (3, 'Neha', NULL);
+INSERT INTO ord VALUES (10, 1, 100), (11, 1, 40), (12, 2, NULL);
+SELECT name FROM usr WHERE id IN (SELECT uid FROM ord) ORDER BY name;
+SELECT name, city FROM usr WHERE name = 'Neha';</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name
+Asha
+Rahul
+
+name|city
+Neha|NULL</code></pre></figure>
+<p><strong>Edges:</strong> Khali <code>ord</code> pe <code>IN</code> sirf header deta hai, teeno users girte hain. NULL uid list mein ho to <code>IN</code> us NULL se match nahi karta. Neha ki city Delhi kar do to bhi <code>IN</code> use nahi rakhta, jab tak koi order uid <code>3</code> na ho. Do orders ek hi user pe hon to naam ek baar aata hai.</p></div></details>
 <ol start="2"><li><code>EXISTS</code> with <code>amount &gt; 50</code> sirf Asha kyun rakhta hai? Rahul ki NULL amount unknown kyun hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>EXISTS</code>, <code>amount &gt; 50</code> se shuru karo. Inner query koi row nahi deti, isliye <code>EXISTS</code> false hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>EXISTS</code> sirf Asha rakhta hai, kyunki uski amount <code>100</code> hai aur <code>100 &gt; 50</code> true hai. Rahul ki NULL amount <code>50</code> se badi nahi maani jaati, kyunki comparison unknown hai.</p>
+<ol><li><code>EXISTS</code> tab true hota hai jab andar ki query kam se kam ek row de. Yahan andar ki condition <code>uid</code> match kare aur <code>amount &gt; 50</code> ho.</li><li>Asha ke do orders hain, <code>100</code> aur <code>40</code>. <code>100 &gt; 50</code> true hai, isliye Asha rehti hai.</li><li>Rahul ka ek order amount NULL hai. NULL unknown hai, zero nahi. <code>NULL &gt; 50</code> unknown hai, true nahi. Andar koi true row nahi, isliye Rahul girta hai.</li><li>Neha ka koi order nahi. Andar ki query khali hai, <code>EXISTS</code> false hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE usr (id INT PRIMARY KEY, name TEXT);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, amount INT);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 100), (11, 1, 40), (12, 2, NULL);
+SELECT name
+FROM usr u
+WHERE EXISTS (
+  SELECT 1 FROM ord o WHERE o.uid = u.id AND o.amount &gt; 50
+)
+ORDER BY name;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name
+Asha</code></pre></figure>
+<p><strong>Edges:</strong> Khali <code>ord</code> pe koi naam nahi aata. Amount <code>50</code> ho to <code>&gt; 50</code> use nahi rakhta. Amount <code>0</code> bhi nahi. Rahul ki doosri amount <code>80</code> ho to woh bhi result mein aa jaata hai, NULL wali row ke bawajood. <code>NOT EXISTS</code> ulta hai: Neha aur, is sample mein, Rahul reh jaate.</p></div></details>
 <ol start="3"><li><code>city NOT IN (SELECT city FROM usr)</code> mein data row kyun nahi hai? Header kyun phir bhi aata hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>city NOT IN (SELECT city FROM usr)</code> se shuru karo. <code>city NOT IN (SELECT city FROM usr)</code> ka matlab hai city list ki har value se alag ho. Agar list mein kahin bhi NULL hai, to poora <code>NOT IN</code> har row ke liye unknown ya false ho jaata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>city NOT IN (SELECT city FROM usr)</code> koi data row nahi deta. Header <code>name</code> isliye aata hai kyunki query chali aur zero rows ka result bhi column ka naam chhapta hai. NULL list mein ho to <code>NOT IN</code> true hota hi nahi. Mumbai bhi tab tak nahi aata.</p>
+<ol><li>Inner list Delhi, Pune, aur NULL hai. NULL unknown hai. <code>x &lt;&gt; NULL</code> true nahi hota.</li><li><code>NOT IN</code> tabhi true hai jab list ki har value se farq true ho. Ek bhi unknown poore test ko true nahi rehne deta. <code>WHERE</code> sirf true rakhta hai, isliye pehli query sirf header <code>name</code> hai.</li><li>Is table mein Delhi aur Pune khud list mein hain, isliye woh rows NULL ke bina bhi girti. Asli zeher agle test mein dikhta hai. <code>want</code> mein Mumbai list ke known cities mein nahi hai, phir bhi doosri query use nahi deti, kyunki NULL ab bhi inner list mein hai.</li><li>Teesri query NULL ko inner list se hatati hai. Ab Mumbai bachta hai. Header isliye chhapta hai kyunki SQLite result set ka column naam zero rows pe bhi likhta hai. Yeh error nahi hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE usr (id INT PRIMARY KEY, name TEXT, city TEXT);
+INSERT INTO usr VALUES (1, 'Asha', 'Delhi'), (2, 'Rahul', 'Pune'), (3, 'Neha', NULL);
+SELECT name FROM usr WHERE city NOT IN (SELECT city FROM usr);
+CREATE TABLE want (city TEXT NOT NULL);
+INSERT INTO want VALUES ('Delhi'), ('Mumbai');
+SELECT city FROM want WHERE city NOT IN (SELECT city FROM usr);
+SELECT city FROM want
+WHERE city NOT IN (SELECT city FROM usr WHERE city IS NOT NULL);</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name
+
+city
+
+city
+Mumbai</code></pre></figure>
+<p><strong>Edges:</strong> Khali <code>usr</code> pe <code>NOT IN</code> khali list se compare karta hai aur <code>want</code> ki dono cities aa sakti hain. Inner list mein sirf NULL ho to bhi koi city true nahi banti. <code>IN</code> NULL se itna nahi bigadta jitna <code>NOT IN</code>, kyunki <code>IN</code> ek true match dhundhta hai. Header tab bhi aata hai jab table khali ho.</p></div></details>
 <ol start="4"><li>Correlated subquery outer row ke hisaab se kitni baar chalti hai? <code>EXISTS</code> pehli true row pe kya kar sakta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>EXISTS</code> se shuru karo. Subquery ka matlab hai ek <code>SELECT</code> doosri SQL line ke andar. Jo query bahar hai, use outer kehte hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Correlated subquery har outer row pe ek baar shuru hoti hai. Teen users hain, isliye teen baar. <code>EXISTS</code> pehli true inner row pe ruk sakta hai. Result sirf Asha hai.</p>
+<ol><li>Correlated ka matlab hai andar ki query bahar ki row ka column use karti hai. Yahan <code>o.uid = u.id</code> hai. Asha ke liye uid <code>1</code>, Rahul ke liye <code>2</code>, Neha ke liye <code>3</code>.</li><li>Outer rows teen hain, isliye engine inner query teen baar shuru karta hai. Yeh ek hi client trip ho sakti hai, lekin kaam outer row ke hisaab se dohrata hai.</li><li>Asha ki pehli amount <code>100</code> hai. <code>100 &gt; 50</code> true hai. <code>EXISTS</code> aur rows dhoondhna band kar sakta hai, isliye <code>40</code> wali row us user ke liye zaroori nahi.</li><li>Rahul ki amount NULL hai, comparison true nahi. Neha ke paas row nahi. Dono fail. Result <code>Asha</code> hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE usr (id INT PRIMARY KEY, name TEXT);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, amount INT);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 100), (11, 1, 40), (12, 2, NULL);
+SELECT name
+FROM usr u
+WHERE EXISTS (
+  SELECT 1 FROM ord o WHERE o.uid = u.id AND o.amount &gt; 50
+)
+ORDER BY name;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name
+Asha</code></pre></figure>
+<p><strong>Edges:</strong> Zero users pe inner query zero baar shuru hoti hai. Ek user ki sau orders hon to <code>EXISTS</code> pehli true pe ruk sakta hai, sau tak nahi jaata. Bina correlation ke inner query ek baar chal kar list bana sakti hai. <code>NOT EXISTS</code> pehli true pe nahi rukta, use poori inner list false chahiye.</p></div></details>
 <ol start="5"><li>Recursive chain mein depth 0, 1, 2 kaun hai? Walk rukti kyun hai, aur cycle pe kya ho sakta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. Subquery ka matlab hai ek <code>SELECT</code> doosri SQL line ke andar. Jo query bahar hai, use outer kehte hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Depth <code>0</code> Asha hai, <code>1</code> Rahul hai, <code>2</code> Neha hai. Walk rukti hai kyunki Neha ke baad koi employee uski id ko <code>boss_id</code> nahi maanta. Cycle seed ko dubara insert karke walk ko ghuma sakti hai, jab tak depth ki limit na ho.</p>
+<ol><li>Recursive CTE (common table expression) ek naam wali query hai jo apne result se agle rows banati hai. Anchor woh pehli select hai jo table se seedha aati hai.</li><li>Anchor <code>boss_id IS NULL</code> se Asha ko depth <code>0</code> deta hai. NULL ka matlab hai is row ka koi boss nahi.</li><li>Agle hisse mein join hai. Join do rows ko condition pe jodata hai. Jis employee ka <code>boss_id</code> chain ki id ho, uski depth ek badh jaati hai. Rahul ka boss Asha hai, depth <code>1</code>. Neha ka boss Rahul hai, depth <code>2</code>.</li><li>Neha ki id <code>3</code> ko koi <code>boss_id</code> point nahi karta. Naya row nahi banta, walk ruk jaati hai. Agar Asha ka boss Neha ho aur Neha ka boss Asha, to wahi log dubara aate hain. SQLite ki recursion limit tab walk ko kaat-ti hai, warna ghoomti rehti hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, boss_id INT);
+INSERT INTO emp VALUES (1, 'Asha', NULL), (2, 'Rahul', 1), (3, 'Neha', 2);
+WITH RECURSIVE chain(id, name, depth) AS (
+  SELECT id, name, 0 FROM emp WHERE boss_id IS NULL
+  UNION ALL
+  SELECT e.id, e.name, c.depth + 1
+  FROM emp e
+  JOIN chain c ON e.boss_id = c.id
+)
+SELECT id, name, depth FROM chain ORDER BY depth, id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|depth
+1|Asha|0
+2|Rahul|1
+3|Neha|2</code></pre></figure>
+<p><strong>Edges:</strong> Do log bina boss ke hon to depth <code>0</code> ki do rows hoti hain. Khali table sirf header deti hai. <code>boss_id</code> <code>9</code> ho aur id <code>9</code> na ho to woh employee chain mein aata hi nahi. <code>UNION</code> duplicate row hataata hai, <code>UNION ALL</code> nahi. Cycle mein <code>ALL</code> same log ko depth badha kar dohrata hai.</p></div></details>
 <ol start="6"><li>Delhi ka <code>city_total</code> 180 aur Pune ka 80 kyun hai? Tie ho to <code>RANK</code> aur <code>DENSE_RANK</code> kya karte hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>city_total</code>, <code>RANK</code>, <code>DENSE_RANK</code> se shuru karo. Subquery ka matlab hai ek <code>SELECT</code> doosri SQL line ke andar. Jo query bahar hai, use outer kehte hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Delhi ka <code>city_total</code> <code>180</code> hai, kyunki <code>100 + 80</code>. Pune ka <code>80</code> hai, kyunki Neha <code>80</code> hai aur Kabir ki NULL amount jod mein nahi aati. Tie pe <code>RANK</code> agla number chhodta hai, <code>DENSE_RANK</code> nahi. Do <code>80</code> pe rank <code>1</code> aur <code>1</code> hain, agla <code>RANK</code> <code>3</code> hai aur <code>DENSE_RANK</code> <code>2</code>.</p>
+<ol><li>Window function rows ko ek line mein nahi jodta. Har row rehti hai, aur uske saath group ka hisaab chhapta hai. <code>SUM(amount) OVER (PARTITION BY city)</code> city ka total har row pe rakhta hai.</li><li>Delhi: Asha <code>100</code> aur Rahul <code>80</code>. <code>180</code>. Pune: Neha <code>80</code> aur Kabir NULL. NULL unknown hai, zero nahi. Sum <code>80</code> hai. Kabir ki line bhi <code>80</code> dikhati hai.</li><li>Tie wale chhote table mein Asha aur Rahul dono <code>80</code> hain. <code>RANK</code> dono ko <code>1</code> deta hai aur agla number <code>2</code> chhod kar Neha ko <code>3</code> deta hai. <code>DENSE_RANK</code> agla number nahi chhodta, Neha <code>2</code> hai.</li><li><code>ROW_NUMBER</code> tie pe bhi <code>1</code> aur <code>2</code> alag de deta hai. Rank barabar rehta hai. Order <code>score DESC</code> hai, badi score pehle.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE pay (name TEXT, city TEXT, amount INT);
+INSERT INTO pay VALUES
+  ('Asha', 'Delhi', 100),
+  ('Rahul', 'Delhi', 80),
+  ('Neha', 'Pune', 80),
+  ('Kabir', 'Pune', NULL);
+SELECT name, SUM(amount) OVER (PARTITION BY city) AS city_total
+FROM pay
+ORDER BY name;
+CREATE TABLE tie (name TEXT, score INT);
+INSERT INTO tie VALUES ('Asha', 80), ('Rahul', 80), ('Neha', 40);
+SELECT name, score,
+       RANK() OVER (ORDER BY score DESC) AS rnk,
+       DENSE_RANK() OVER (ORDER BY score DESC) AS dr
+FROM tie
+ORDER BY rnk, name;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name|city_total
+Asha|180
+Kabir|80
+Neha|80
+Rahul|180
+
+name|score|rnk|dr
+Asha|80|1|1
+Rahul|80|1|1
+Neha|40|3|2</code></pre></figure>
+<p><strong>Edges:</strong> Khali <code>pay</code> sirf header deti hai, total <code>0</code> ki line nahi. Sirf NULL amounts pe <code>city_total</code> NULL hota hai. Teen log ek score pe hon to <code>RANK</code> agla <code>4</code> hota hai aur <code>DENSE_RANK</code> agla <code>2</code>. NULL score <code>DESC</code> mein aakhri taraf jaata hai, tie ke beech mein nahi. Partition ki ek hi row pe total wahi amount hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>CityTotal.java</code> likho. Pehli line <code>city_total</code> ho. Doosri line Delhi ka total ho, 100+80. Teesri line Pune ka total ho, jahan NULL skip hota hai, matlab 80. Public class aur file ka naam same rakho. <code>System.in</code> mat use karo. Window wali SQL khud chala ke in numbers se milao.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>city_total
@@ -348,7 +456,7 @@ depth
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 6 of 15</p>
       <p class="lede">A dry run of scalar subqueries, IN, NOT IN, EXISTS, CTEs, and window functions.</p>
       <ul class="meta">
-        <li>20 min read</li>
+        <li>27 min read</li>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=subquery">subquery</a> <a class="tag" href="../../../search/?tag=exists">exists</a> <a class="tag" href="../../../search/?tag=cte">cte</a> <a class="tag" href="../../../search/?tag=window">window</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-scalar-subquery-in-and-the-not-in-trap">1. Scalar subquery, IN, and the NOT IN trap</a><ol><li><a href="#en-11-one-value-or-a-list">1.1 One value, or a list</a></li><li><a href="#en-12-unknown-poisons-not-in">1.2 Unknown poisons NOT IN</a></li></ol></li><li><a href="#en-2-correlated-subqueries-and-exists">2. Correlated subqueries and EXISTS</a><ol><li><a href="#en-21-the-inner-query-sees-the-outer-row">2.1 The inner query sees the outer row</a></li><li><a href="#en-22-exists-is-not-the-same-test-as-in">2.2 EXISTS is not the same test as IN</a></li></ol></li><li><a href="#en-3-subquery-in-from-and-a-cte">3. Subquery in FROM and a CTE</a><ol><li><a href="#en-31-the-inner-query-becomes-a-table">3.1 The inner query becomes a table</a></li><li><a href="#en-32-with-names-that-result">3.2 WITH names that result</a></li></ol></li><li><a href="#en-4-recursive-cte">4. Recursive CTE</a><ol><li><a href="#en-41-walk-the-chain">4.1 Walk the chain</a></li><li><a href="#en-42-the-join-is-the-stop">4.2 The JOIN is the stop</a></li></ol></li><li><a href="#en-5-window-functions">5. Window functions</a><ol><li><a href="#en-51-rownumber-rank-and-denserank">5.1 ROW_NUMBER, RANK, and DENSE_RANK</a></li><li><a href="#en-52-sum-over-keeps-every-row">5.2 SUM OVER keeps every row</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -590,17 +698,125 @@ depth
 <ul><li><strong>1. Scalar subquery, IN, and the NOT IN trap.</strong> A scalar subquery is an inner query used as one value.</li><li><strong>2. Correlated subqueries and EXISTS.</strong> A correlated subquery uses a column from the outer row.</li><li><strong>3. Subquery in FROM and a CTE.</strong> It runs first, and the outer query reads it as a table.</li><li><strong>4. Recursive CTE.</strong> The anchor is the first part, read straight from the table.</li><li><strong>5. Window functions.</strong> A window function is a calculation over a set of rows that does not fold those rows into one.</li><li>if the <code>NOT IN</code> list contains NULL, the result can be empty. <code>EXISTS</code> stops at the first match. A correlated subquery runs once per outer row. A window does not fold rows the way <code>GROUP BY</code> does.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>Why does the <code>IN</code> query return Asha and Rahul, and why does Neha drop? Is her NULL city the reason?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>IN</code>. The users are 1 Asha in Delhi, 2 Rahul in Pune, and 3 Neha with a NULL city. The orders are 10 for uid 1 with amount 100, 11 for uid 1 with amount 40, and 12 for uid 2 with amount NULL. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The <code>IN</code> query returns Asha and Rahul. Neha drops because id <code>3</code> is not in the order uid list. Her NULL city is not the reason.</p>
+<ol><li>The users are Asha id <code>1</code> Delhi, Rahul id <code>2</code> Pune, and Neha id <code>3</code> with a NULL city. NULL means the city is unknown. The orders use uid <code>1</code>, <code>1</code>, and <code>2</code>.</li><li><code>IN</code> matches against a list. The inner list is <code>1</code> and <code>2</code>. Asha and Rahul are in that list. <code>ORDER BY name</code> places Asha before Rahul.</li><li>Neha's id <code>3</code> is not in the list, so she drops. The second query shows that her city is NULL, and the first query never reads the city. It matches id to uid.</li><li>Order <code>12</code> has a NULL amount. <code>IN</code> does not look at the amount, only the uid. Rahul stays for that reason.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE usr (id INT PRIMARY KEY, name TEXT, city TEXT);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, amount INT);
+INSERT INTO usr VALUES (1, 'Asha', 'Delhi'), (2, 'Rahul', 'Pune'), (3, 'Neha', NULL);
+INSERT INTO ord VALUES (10, 1, 100), (11, 1, 40), (12, 2, NULL);
+SELECT name FROM usr WHERE id IN (SELECT uid FROM ord) ORDER BY name;
+SELECT name, city FROM usr WHERE name = 'Neha';</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name
+Asha
+Rahul
+
+name|city
+Neha|NULL</code></pre></figure>
+<p><strong>Edges:</strong> An empty <code>ord</code> makes <code>IN</code> print only a header, and all three users drop. A NULL uid in the list does not match through <code>IN</code>. Changing Neha's city to Delhi still does not keep her in this <code>IN</code>, until some order uses uid <code>3</code>. Two orders for one user still print the name once.</p></div></details>
 <ol start="2"><li>Why does <code>EXISTS</code> with <code>amount &gt; 50</code> keep only Asha? Why is Rahul's NULL amount unknown?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>EXISTS</code>, <code>amount &gt; 50</code>. It does not need the second row, the one with 40. The inner query finds no row, so <code>EXISTS</code> is false. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>EXISTS</code> keeps only Asha, because her amount <code>100</code> makes <code>100 &gt; 50</code> true. Rahul's NULL amount is not treated as greater than <code>50</code>, because the comparison is unknown.</p>
+<ol><li><code>EXISTS</code> is true when the inner query returns at least one row. The inner condition here is a matching <code>uid</code> and <code>amount &gt; 50</code>.</li><li>Asha has two orders, <code>100</code> and <code>40</code>. <code>100 &gt; 50</code> is true, so Asha stays.</li><li>Rahul has one order whose amount is NULL. NULL is unknown, not zero. <code>NULL &gt; 50</code> is unknown, not true. There is no true inner row, so Rahul drops.</li><li>Neha has no order. The inner query is empty, and <code>EXISTS</code> is false.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE usr (id INT PRIMARY KEY, name TEXT);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, amount INT);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 100), (11, 1, 40), (12, 2, NULL);
+SELECT name
+FROM usr u
+WHERE EXISTS (
+  SELECT 1 FROM ord o WHERE o.uid = u.id AND o.amount &gt; 50
+)
+ORDER BY name;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name
+Asha</code></pre></figure>
+<p><strong>Edges:</strong> An empty <code>ord</code> returns no name. An amount of <code>50</code> does not pass <code>&gt; 50</code>. An amount of <code>0</code> does not either. A second amount of <code>80</code> for Rahul would add him to the result, even with the NULL row still there. <code>NOT EXISTS</code> is the reverse: Neha and, in this sample, Rahul would stay.</p></div></details>
 <ol start="3"><li>Why is there no data row from <code>city NOT IN (SELECT city FROM usr)</code>? Why does the header still appear?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>city NOT IN (SELECT city FROM usr)</code>. <code>city NOT IN (SELECT city FROM usr)</code> means &quot;different from every value in the city list&quot;. If any value in that list is NULL, the whole <code>NOT IN</code> is unknown or false for every row. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>city NOT IN (SELECT city FROM usr)</code> returns no data row. The header <code>name</code> still appears because the query ran, and a zero-row result still prints the column name. Once NULL is in the list, <code>NOT IN</code> is never true. Mumbai stays hidden too.</p>
+<ol><li>The inner list is Delhi, Pune, and NULL. NULL is unknown. <code>x &lt;&gt; NULL</code> is not true.</li><li><code>NOT IN</code> is true only when the difference from every list value is true. One unknown stops the whole test from staying true. <code>WHERE</code> keeps only true rows, so the first query is only the header <code>name</code>.</li><li>In this table Delhi and Pune are already in the list, so those rows would drop even with no NULL. The real poison shows in the next test. Mumbai in <code>want</code> is not one of the known cities, and the second query still does not return it, because NULL is still in the inner list.</li><li>The third query removes NULL from the inner list. Mumbai then remains. The header prints because SQLite writes the column name even for zero rows. That is not an error.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE usr (id INT PRIMARY KEY, name TEXT, city TEXT);
+INSERT INTO usr VALUES (1, 'Asha', 'Delhi'), (2, 'Rahul', 'Pune'), (3, 'Neha', NULL);
+SELECT name FROM usr WHERE city NOT IN (SELECT city FROM usr);
+CREATE TABLE want (city TEXT NOT NULL);
+INSERT INTO want VALUES ('Delhi'), ('Mumbai');
+SELECT city FROM want WHERE city NOT IN (SELECT city FROM usr);
+SELECT city FROM want
+WHERE city NOT IN (SELECT city FROM usr WHERE city IS NOT NULL);</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name
+
+city
+
+city
+Mumbai</code></pre></figure>
+<p><strong>Edges:</strong> An empty <code>usr</code> makes <code>NOT IN</code> compare against an empty list, and both cities in <code>want</code> can appear. An inner list that contains only NULL still makes no city true. <code>IN</code> is less poisoned by NULL than <code>NOT IN</code>, because <code>IN</code> looks for one true match. The header still appears when the table is empty.</p></div></details>
 <ol start="4"><li>How many times does a correlated subquery run, relative to the outer rows? What can <code>EXISTS</code> do at the first true row?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>EXISTS</code>. A subquery is a <code>SELECT</code> nested inside another SQL statement. The outer query is the one on the outside. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A correlated subquery starts once for each outer row. There are three users, so it starts three times. <code>EXISTS</code> can stop at the first true inner row. The result is only Asha.</p>
+<ol><li>Correlated means the inner query uses a column from the outer row. Here that is <code>o.uid = u.id</code>. For Asha the uid is <code>1</code>, for Rahul <code>2</code>, for Neha <code>3</code>.</li><li>There are three outer rows, so the engine starts the inner query three times. That can still be one client trip, and the work repeats with the outer row.</li><li>Asha's first amount is <code>100</code>. <code>100 &gt; 50</code> is true. <code>EXISTS</code> can stop looking for more rows, so the <code>40</code> row is not required for that user.</li><li>Rahul's amount is NULL, and the comparison is not true. Neha has no row. Both fail. The result is <code>Asha</code>.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE usr (id INT PRIMARY KEY, name TEXT);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, amount INT);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 100), (11, 1, 40), (12, 2, NULL);
+SELECT name
+FROM usr u
+WHERE EXISTS (
+  SELECT 1 FROM ord o WHERE o.uid = u.id AND o.amount &gt; 50
+)
+ORDER BY name;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name
+Asha</code></pre></figure>
+<p><strong>Edges:</strong> With zero users, the inner query starts zero times. If one user has a hundred orders, <code>EXISTS</code> can stop at the first true row and skip the rest. Without correlation, the inner query can run once and build a list. <code>NOT EXISTS</code> does not stop at the first true row. It needs the whole inner list to fail.</p></div></details>
 <ol start="5"><li>Who has depth 0, 1, and 2 in the recursive chain? Why does the walk stop, and what can a cycle do?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. A subquery is a <code>SELECT</code> nested inside another SQL statement. The outer query is the one on the outside. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Depth <code>0</code> is Asha, <code>1</code> is Rahul, and <code>2</code> is Neha. The walk stops because nobody after Neha uses her id as <code>boss_id</code>. A cycle can insert the seed again and spin the walk until a depth limit cuts it.</p>
+<ol><li>A recursive CTE (common table expression) is a named query that builds the next rows from its own result. The anchor is the first select, the one that reads the table directly.</li><li>The anchor takes <code>boss_id IS NULL</code> and gives Asha depth <code>0</code>. NULL means this row has no boss.</li><li>The next part is a join. A join pairs rows when a condition is true. An employee whose <code>boss_id</code> equals an id already in the chain gets a depth one higher. Rahul's boss is Asha, depth <code>1</code>. Neha's boss is Rahul, depth <code>2</code>.</li><li>Nobody points <code>boss_id</code> at Neha's id <code>3</code>. No new row is built, so the walk stops. If Asha's boss is Neha and Neha's boss is Asha, those people appear again. SQLite's recursion limit then cuts the walk. Otherwise it keeps spinning.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, boss_id INT);
+INSERT INTO emp VALUES (1, 'Asha', NULL), (2, 'Rahul', 1), (3, 'Neha', 2);
+WITH RECURSIVE chain(id, name, depth) AS (
+  SELECT id, name, 0 FROM emp WHERE boss_id IS NULL
+  UNION ALL
+  SELECT e.id, e.name, c.depth + 1
+  FROM emp e
+  JOIN chain c ON e.boss_id = c.id
+)
+SELECT id, name, depth FROM chain ORDER BY depth, id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|depth
+1|Asha|0
+2|Rahul|1
+3|Neha|2</code></pre></figure>
+<p><strong>Edges:</strong> Two people with no boss produce two rows at depth <code>0</code>. An empty table prints only a header. A <code>boss_id</code> of <code>9</code> with no id <code>9</code> never enters the chain. <code>UNION</code> removes a duplicate row. <code>UNION ALL</code> does not. In a cycle, <code>ALL</code> repeats the same people with a higher depth.</p></div></details>
 <ol start="6"><li>Why is Delhi's <code>city_total</code> 180 and Pune's 80? What do <code>RANK</code> and <code>DENSE_RANK</code> do on a tie?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>city_total</code>, <code>RANK</code>, <code>DENSE_RANK</code>. A subquery is a <code>SELECT</code> nested inside another SQL statement. The outer query is the one on the outside. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Delhi's <code>city_total</code> is <code>180</code>, because <code>100 + 80</code>. Pune's is <code>80</code>, because Neha has <code>80</code> and Kabir's NULL amount does not enter the sum. On a tie, <code>RANK</code> skips the next number and <code>DENSE_RANK</code> does not. Two scores of <code>80</code> are rank <code>1</code> and <code>1</code>, the next <code>RANK</code> is <code>3</code>, and <code>DENSE_RANK</code> is <code>2</code>.</p>
+<ol><li>A window function does not fold the rows into one line. Each row stays, and the group's figure is printed beside it. <code>SUM(amount) OVER (PARTITION BY city)</code> puts the city total on every row.</li><li>Delhi is Asha <code>100</code> plus Rahul <code>80</code>, which is <code>180</code>. Pune is Neha <code>80</code> plus Kabir's NULL. NULL is unknown, not zero. The sum is <code>80</code>. Kabir's line shows <code>80</code> as well.</li><li>In the small tie table, Asha and Rahul both have <code>80</code>. <code>RANK</code> gives both <code>1</code> and skips <code>2</code>, so Neha is <code>3</code>. <code>DENSE_RANK</code> does not skip, so Neha is <code>2</code>.</li><li><code>ROW_NUMBER</code> still gives <code>1</code> and <code>2</code> on a tie. Rank stays equal. The order is <code>score DESC</code>, largest score first.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE pay (name TEXT, city TEXT, amount INT);
+INSERT INTO pay VALUES
+  ('Asha', 'Delhi', 100),
+  ('Rahul', 'Delhi', 80),
+  ('Neha', 'Pune', 80),
+  ('Kabir', 'Pune', NULL);
+SELECT name, SUM(amount) OVER (PARTITION BY city) AS city_total
+FROM pay
+ORDER BY name;
+CREATE TABLE tie (name TEXT, score INT);
+INSERT INTO tie VALUES ('Asha', 80), ('Rahul', 80), ('Neha', 40);
+SELECT name, score,
+       RANK() OVER (ORDER BY score DESC) AS rnk,
+       DENSE_RANK() OVER (ORDER BY score DESC) AS dr
+FROM tie
+ORDER BY rnk, name;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name|city_total
+Asha|180
+Kabir|80
+Neha|80
+Rahul|180
+
+name|score|rnk|dr
+Asha|80|1|1
+Rahul|80|1|1
+Neha|40|3|2</code></pre></figure>
+<p><strong>Edges:</strong> An empty <code>pay</code> prints only a header, with no line of total <code>0</code>. A city of only NULL amounts has a NULL <code>city_total</code>. Three people on one score make the next <code>RANK</code> <code>4</code> and the next <code>DENSE_RANK</code> <code>2</code>. A NULL score sorts last under <code>DESC</code>, not in the middle of the tie. A partition with one row shows that same amount as the total.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>CityTotal.java</code>. The first line is <code>city_total</code>. The second line is the Delhi total, 100+80. The third line is the Pune total, where NULL is skipped, so the number is 80. The public class and the file name must match. Do not use <code>System.in</code>. Run the window SQL yourself and match these numbers.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>city_total

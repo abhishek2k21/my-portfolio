@@ -282,43 +282,242 @@ A system like Flipkart's could store stock as rows of cells, ask the outer list 
 1. Why can an array's size not change later? What do you have to do when a new day must be added?
 
 :::answer
-Start from the sample in the question. In backend work, an array shows up when the count is known ahead of time: seven days, 24 hours, the fixed columns of one page. Later, an `ArrayList` can change its size. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** An array's length is fixed on the object, so a later slot cannot be opened. A new day needs a new array, with the old seven numbers copied across.
+
+1. `steps` holds seven values: `3000, 5200, 4100, 8000, 2500, 6000, 7000`. The length `7` is stored on that object.
+2. The eighth day `4500` cannot be placed in that same object. Index `7` does not exist there.
+3. Build a new array of size `length + 1`, which is `8`. Copy the old slots from `0` through `6`. Then set `next[7] = 4500`.
+4. The old `steps` still reports length `7`. The new array reports length `8`, and its last slot is `4500`.
+
+```java ArrGrowAnswer.java run
+public class ArrGrowAnswer {
+    public static void main(String[] args) {
+        // the old array stays length 7; the eighth day lives in a new array
+        int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};
+        int[] next = new int[steps.length + 1];
+        for (int i = 0; i < steps.length; i++) {
+            next[i] = steps[i];
+        }
+        next[7] = 4500;
+        System.out.println(steps.length);
+        System.out.println(next.length);
+        System.out.println(next[7]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+7
+8
+4500
+```
+
+**Time and space:** Copying seven slots is `O(n)` time, and the new array takes `O(n)` extra space. Here `n` is `7`.
+
+**Edges:** Copying a length `0` array leaves only the new day, with nothing to copy. A length `1` array copies one number. Two equal steps, such as two days of `3000`, are both copied. Calling `.length` on a `null` array throws `NullPointerException`.
 :::
 
 2. `steps` has length `7`. Which indexes are valid, and what does `steps[7]` do?
 
 :::answer
-Start from `steps`, `7`, `steps[7]`. An offset of `0` means zero steps from the start. An offset of `1` is one step away, the second day. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** With length `7`, the valid indexes are `0, 1, 2, 3, 4, 5, 6`. `steps[7]` asks for an eighth slot that was never built, so the program stops with `ArrayIndexOutOfBoundsException`.
+
+1. An index is an offset. An offset means how many slots away from the start. `0` is the first day, value `3000`.
+2. The last valid offset is `length - 1`, which is `6`. `steps[6]` holds `7000`.
+3. `7` equals the length. That would be the next slot, but there are only seven slots, counted from zero.
+4. Java checks the index at run time. A missing slot does not come back as a quiet wrong number. Java throws and stops. The program below does not read `7`, so it can finish and print.
+
+```java ArrIndexAnswer.java run
+public class ArrIndexAnswer {
+    public static void main(String[] args) {
+        // valid indexes run from 0 through length - 1, so 7 is past the end
+        int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};
+        System.out.println(steps.length);
+        System.out.println(steps[0]);
+        System.out.println(steps[6]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+7
+3000
+7000
+```
+
+**Edges:** Length `0` has no valid index, so `steps[0]` also crashes. Length `1` has only index `0`. Two slots may hold the same value, such as `3000` twice, and the indexes stay different. A negative index such as `-1` is also `ArrayIndexOutOfBoundsException`.
 :::
 
 3. Why is `steps.length` written without parentheses? Why does a `String` use `length()`?
 
 :::answer
-Start from `steps.length`, `String`, `length()`. `length` is a field on the array, and it is a method on a string. You write `steps.length`, and you leave off `steps.length()`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `steps.length` has no parentheses because `length` on an array is a field. On a `String`, `length()` is a method, so the parentheses are required.
+
+1. A field is a number stored on the object, which you read directly. `steps.length` reads the day count `7`.
+2. A method is a call that does work and returns a result. `"Abhishek".length()` counts characters and returns `8`.
+3. `steps.length()` does not compile, because the array has no method by that name. `"Abhishek".length` does not compile either, because a String has the method, not a field.
+4. Both report a length. The way you ask is different.
+
+```java ArrLenAnswer.java run
+public class ArrLenAnswer {
+    public static void main(String[] args) {
+        // array length is a field; String length is a method call
+        int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};
+        String name = "Abhishek";
+        System.out.println(steps.length);
+        System.out.println(name.length());
+    }
+}
+```
+
+**Expected output**
+
+```output
+7
+8
+```
+
+**Edges:** An empty array's field is `0`, still with no parentheses. A one-item array's field is `1`. A `null` array crashes on `.length`. `"".length()` returns `0`. `length()` on a `null` String throws `NullPointerException`. Duplicate numbers do not change the length.
 :::
 
 4. In a for-each, why does `day = 0` leave the array unchanged?
 
 :::answer
-Start from `day = 0`. Why is an array's size fixed, and why does the index start at `0`? How do you read one slot with brackets, and how does a for-each loop walk the values without an index? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `day = 0` does not zero the array, because `day` is not the slot. It is a copy of the `int`.
+
+1. `for (int day : steps)` places each value into `day`. Read the colon as "in": each value from `steps`, one at a time.
+2. `int` is a primitive. A primitive stores the value directly in the box, not a reference. On the first day, `day` holds a copy of `3000`.
+3. `day = 0` changes only that copy. Slot `steps[0]` stays `3000`, and `steps[6]` stays `7000`.
+4. To change a slot, use an index loop and assign `steps[i] = 0`. A for-each does not give you the index.
+
+```java ArrEachAnswer.java run
+public class ArrEachAnswer {
+    public static void main(String[] args) {
+        // day is a copy of the int, so writing 0 does not touch the slot
+        int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};
+        for (int day : steps) {
+            day = 0;
+        }
+        System.out.println(steps[0]);
+        System.out.println(steps[6]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3000
+7000
+```
+
+**Time and space:** Walking seven values is `O(n)` time and `O(1)` extra space, because `day` is one box reused on every pass.
+
+**Edges:** On an empty array the for-each body runs zero times and does not crash. On one item, setting the copy to zero still leaves that single slot unchanged. Duplicate values, two days of `3000`, become two separate zero copies, and the slots stay as they were. A `null` array makes the for-each throw `NullPointerException`.
 :::
 
 5. Why is `marks.length` something other than `4`, when the table holds four numbers?
 
 :::answer
-Start from `marks.length`, `4`. When you want the full total, take each row first, then run a loop inside that row. Do not expect one `length` to count all four numbers. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `marks.length` is `2`, not `4`, because it is the length of the outer array. It counts rows, not the four numbers in the table.
+
+1. The table has two rows: `{70, 80}` and `{90, 85}`. The cells are `70, 80, 90, 85`, four numbers.
+2. `marks` itself is the array of those rows. `marks.length` asks how many rows exist. The answer is `2`.
+3. Each row is its own array. The first row has length `2`, and the second row has length `2`. Added together, the cells are `4`.
+4. Do not expect one `length` to count all four cells. A full total walks inside each row.
+
+```java ArrMarksAnswer.java run
+public class ArrMarksAnswer {
+    public static void main(String[] args) {
+        // outer length counts rows, not every cell in the table
+        int[][] marks = {
+            {70, 80},
+            {90, 85}
+        };
+        System.out.println(marks.length);
+        System.out.println(marks[0].length + marks[1].length);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+4
+```
+
+**Edges:** With one row, `marks.length` is `1`, even if that row holds four numbers. With zero rows the outer length is `0`, and `marks[0]` crashes. Two rows may have different lengths, such as `2` numbers in one row and `1` in the other. A `null` row crashes on `.length`.
 :::
 
 6. `marks[0].length` and `marks.length` are fields of which arrays?
 
 :::answer
-Start from `marks[0].length`, `marks.length`. `marks.length` is a field of the outer array. `marks[0].length` is a field of the inner array. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `marks.length` is a field of the outer array, the one that counts rows. `marks[0].length` is a field of the inner array that is the first row.
+
+1. `marks` is an array of two rows, so `marks.length` is `2`.
+2. `marks[0]` is the first row, `{70, 80}`. That row is itself an `int[]`, so it has its own `length` field. The field is `2`.
+3. `marks[1].length` would be the field of the second row `{90, 85}`. That is not `marks.length`.
+4. Both are fields, not method calls. Leave the parentheses off.
+
+```java ArrRowAnswer.java run
+public class ArrRowAnswer {
+    public static void main(String[] args) {
+        // marks.length is the outer array; marks[0].length is the first row
+        int[][] marks = {
+            {70, 80},
+            {90, 85}
+        };
+        System.out.println(marks.length);
+        System.out.println(marks[0].length);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+2
+```
+
+**Edges:** If the outer length is `1`, only `marks[0]` exists, and `marks[1]` crashes. An empty row makes `marks[0].length` equal `0`, even when the outer length is `2`. If `marks[0]` is `null`, `.length` throws `NullPointerException`. Two rows can share the same length, both `2` here, and they are still two separate fields.
 :::
 
 7. Why should the index that prints the last day be something other than `steps.length`?
 
 :::answer
-Start from `steps.length`. An offset of `0` means zero steps from the start. An offset of `1` is one step away, the second day. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The index of the last day should not be `steps.length`. The length is `7`, and `7` is not a valid slot. The last index is `length - 1`, which is `6`, and the value there is `7000`.
+
+1. Length says how many slots exist. An index says which slot. Those two numbers are not the same number.
+2. Slots begin at `0`, so the last slot is at `7 - 1 = 6`.
+3. `steps[steps.length]` is the same read as `steps[7]`. It stops with `ArrayIndexOutOfBoundsException`.
+4. Before printing, store `int last = steps.length - 1`, then read `steps[last]`.
+
+```java ArrLastAnswer.java run
+public class ArrLastAnswer {
+    public static void main(String[] args) {
+        // last valid index is length - 1, which is 6 when length is 7
+        int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};
+        int last = steps.length - 1;
+        System.out.println(last);
+        System.out.println(steps[last]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+6
+7000
+```
+
+**Edges:** With length `1`, the last index is `0`, so the first and last slots are the same slot. With length `0`, `length - 1` becomes `-1`, and `steps[-1]` crashes. A duplicated last value, two days of `7000`, still sits at index `6` for the true last day. A `null` array crashes on `.length` before any index is used.
 :::
 
 ## Assignment

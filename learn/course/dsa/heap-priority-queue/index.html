@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 15 of 23</p>
       <p class="lede">Java PriorityQueue as a min-heap, and top 2 largest with a heap of size 2.</p>
       <ul class="meta">
-        <li>22 min read</li>
+        <li>32 min read</li>
         <li><a class="tag" href="../../../search/?tag=heap">heap</a> <a class="tag" href="../../../search/?tag=priority-queue">priority-queue</a> <a class="tag" href="../../../search/?tag=top-k">top-k</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-min-heap">1. Min-heap</a><ol><li><a href="#hi-11-smallest-comes-out-first">1.1 Smallest comes out first</a></li><li><a href="#hi-12-add-and-poll">1.2 add and poll</a></li></ol></li><li><a href="#hi-2-top-k">2. Top K</a><ol><li><a href="#hi-21-keep-only-k">2.1 Keep only K</a></li><li><a href="#hi-22-throw-away-the-current-smallest">2.2 Throw away the current smallest</a></li></ol></li><li><a href="#hi-3-heap-versus-full-sort">3. Heap versus full sort</a><ol><li><a href="#hi-31-you-need-a-few-values">3.1 You need a few values</a></li><li><a href="#hi-32-the-heap-is-not-a-sorted-print">3.2 The heap is not a sorted print</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -169,24 +169,341 @@
 <table><thead><tr><th>Kaam</th><th>Time</th><th>Space</th><th>Kyun</th></tr></thead><tbody><tr><td>add</td><td><code>O(log n)</code></td><td><code>O(n)</code></td><td>Height tak upar. Naya element ant se bubble up.</td></tr><tr><td>poll</td><td><code>O(log n)</code></td><td><code>O(1)</code></td><td>Root hat-ta hai, aakhri element neeche baithta hai.</td></tr><tr><td>peek</td><td><code>O(1)</code></td><td><code>O(1)</code></td><td>Sirf root. Khali pe null.</td></tr><tr><td>Top k with a heap of size k</td><td><code>O(n log k)</code></td><td><code>O(k)</code></td><td>Chhota k sasta hai. <code>k = n</code> sort ke kareeb.</td></tr><tr><td>Heapify from an array</td><td><code>O(n)</code></td><td><code>O(1) extra</code></td><td>Neeche se sift. Yeh file yeh raasta nahi dikhati, bill jaanne layak hai.</td></tr></tbody></table>
 <h2 id="hi-interview-practice"><a href="#hi-interview-practice">Interview practice</a></h2>
 <p>Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.</p>
-<ol><li><a href="https://leetcode.com/problems/kth-largest-element-in-an-array/" rel="noopener noreferrer" target="_blank">Kth Largest Element in an Array</a>. Size <code>k</code> ka min-heap <code>O(n log k)</code>. <code>k</code> 1-based hai. Duplicates allowed.</li><li><a href="https://leetcode.com/problems/top-k-frequent-elements/" rel="noopener noreferrer" target="_blank">Top K Frequent Elements</a>. Pehle counts <code>O(n)</code>, phir heap <code>O(n log k)</code>.</li><li><a href="https://leetcode.com/problems/find-median-from-data-stream/" rel="noopener noreferrer" target="_blank">Find Median from Data Stream</a>. Do heaps. Har add <code>O(log n)</code>. Median <code>O(1)</code>. Even count pe average.</li><li><a href="https://leetcode.com/problems/k-closest-points-to-origin/" rel="noopener noreferrer" target="_blank">K Closest Points to Origin</a>. Max-heap size <code>k</code> <code>O(n log k)</code>. Distance ka square kaafi hai, sqrt zaroori nahi.</li><li><a href="https://leetcode.com/problems/last-stone-weight/" rel="noopener noreferrer" target="_blank">Last Stone Weight</a>. Max-heap har smash <code>O(log n)</code>. Ant mein <code>0</code> ya <code>1</code> stone.</li><li><a href="https://leetcode.com/problems/task-scheduler/" rel="noopener noreferrer" target="_blank">Task Scheduler</a>. Frequencies ka max. Heap simulation ya formula. Idle count bhoolna galat hai.</li><li><a href="https://leetcode.com/problems/merge-k-sorted-lists/" rel="noopener noreferrer" target="_blank">Merge K Sorted Lists</a>. Heap size <code>k</code>, time <code>O(n log k)</code>. <code>k</code> 0 ho to null.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/kth-largest-element-in-an-array/" rel="noopener noreferrer" target="_blank">Kth Largest Element in an Array</a>. Size <code>k</code> ka min-heap <code>O(n log k)</code>. <code>k</code> 1-based hai. Duplicates allowed.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>5</code>. <code>k = 2</code>, doosra sabse bada.</p>
+<p><code>3, 2, 1, 5, 6, 4</code>. Min-heap size <code>2</code>. <code>3</code> aur <code>2</code> rehte hain, <code>1</code> inse chhota hai, poll. <code>5</code> aata hai, <code>2</code> nikalta hai. <code>6</code> aata hai, <code>3</code> nikalta hai. <code>4</code> aata hai aur khud chhota hokar nikal jaata hai. Peek <code>5</code>. <code>k</code> 1-based hai, <code>k = 1</code> sabse bada hota. Duplicates allowed hain. <code>O(n log k)</code>.</p>
+<figure class="code"><figcaption><span>Dsa15I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15I1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a min-heap of size k keeps the k largest, and the peek is the kth</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">3</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">6</span>, <span class="tok-n">4</span>};
+        <span class="tok-k">int</span> k = <span class="tok-n">2</span>;
+        PriorityQueue&lt;Integer&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : a) {
+            heap.add(v);
+            <span class="tok-k">if</span> (heap.size() &gt; k) heap.poll();
+        }
+        System.out.println(heap.peek());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>5</code></pre></figure>
+<p><strong>Time and space:</strong> Min-heap <code>O(n log k)</code> time aur <code>O(k)</code> space hai.</p>
+<p><strong>Edges:</strong> <code>k = 1</code> sabse bada. <code>k = n</code> sabse chhota, poora array. Khali array pe peek illegal hai. Do barabar <code>5</code> dono seats pe reh sakte hain.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/top-k-frequent-elements/" rel="noopener noreferrer" target="_blank">Top K Frequent Elements</a>. Pehle counts <code>O(n)</code>, phir heap <code>O(n log k)</code>.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1</code> aur <code>2</code>.</p>
+<p><code>1, 1, 1, 2, 2, 3</code>. Counts <code>3</code>, <code>2</code>, <code>1</code>. Min-heap size <code>2</code> frequency se. <code>3</code> sabse kamzor, nikal jaata hai. Bachte <code>1</code> (teen baar) aur <code>2</code> (do baar). Counts <code>O(n)</code>, heap <code>O(n log k)</code>.</p>
+<figure class="code"><figcaption><span>Dsa15I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15I2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// keep the k highest frequencies in a min-heap</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span> k = <span class="tok-n">2</span>;
+        Map&lt;Integer, Integer&gt; count = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : a) count.put(v, count.getOrDefault(v, <span class="tok-n">0</span>) + <span class="tok-n">1</span>);
+        PriorityQueue&lt;Integer&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;((x, y) -&gt; count.get(x) - count.get(y));
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : count.keySet()) {
+            heap.add(v);
+            <span class="tok-k">if</span> (heap.size() &gt; k) heap.poll();
+        }
+        <span class="tok-k">int</span>[] out = <span class="tok-k">new</span> <span class="tok-k">int</span>[k];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = k - <span class="tok-n">1</span>; i &gt;= <span class="tok-n">0</span>; i--) out[i] = heap.poll();
+        System.out.println(out[<span class="tok-n">0</span>]);
+        System.out.println(out[<span class="tok-n">1</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2</code></pre></figure>
+<p><strong>Time and space:</strong> Counts <code>O(n)</code> time, heap <code>O(n log k)</code> time, space <code>O(n)</code>.</p>
+<p><strong>Edges:</strong> <code>k = 1</code> sabse frequent. Barabar frequency ka order fixed nahi. Khali array pe koi number nahi. Ek number <code>k = 1</code> pe wahi.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/find-median-from-data-stream/" rel="noopener noreferrer" target="_blank">Find Median from Data Stream</a>. Do heaps. Har add <code>O(log n)</code>. Median <code>O(1)</code>. Even count pe average.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> do numbers ke baad <code>1.5</code>, teen ke baad <code>2.0</code>.</p>
+<p><code>1</code> lower max-heap pe. <code>2</code> upper min-heap pe. Even count, average <code>(1+2)/2 = 1.5</code>. <code>3</code> aata hai, balance ke baad lower pe <code>2</code> aur upper pe <code>3</code>. Odd count, median lower ka top <code>2.0</code>. Har add <code>O(log n)</code>. Median <code>O(1)</code>.</p>
+<figure class="code"><figcaption><span>Dsa15I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Collections;
+<span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15I3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// lower is a max-heap, upper is a min-heap, sizes stay within one</span>
+        PriorityQueue&lt;Integer&gt; low = <span class="tok-k">new</span> PriorityQueue&lt;&gt;(Collections.reverseOrder());
+        PriorityQueue&lt;Integer&gt; high = <span class="tok-k">new</span> PriorityQueue&lt;&gt;();
+        <span class="tok-k">int</span>[] data = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; data.length; i++) {
+            low.add(data[i]);
+            high.add(low.poll());
+            <span class="tok-k">if</span> (high.size() &gt; low.size()) low.add(high.poll());
+            <span class="tok-k">if</span> (i == <span class="tok-n">1</span> || i == <span class="tok-n">2</span>) {
+                <span class="tok-k">if</span> (low.size() &gt; high.size()) System.out.println((<span class="tok-k">double</span>) low.peek());
+                <span class="tok-k">else</span> System.out.println((low.peek() + high.peek()) / <span class="tok-n">2.0</span>);
+            }
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1.5
+2.0</code></pre></figure>
+<p><strong>Time and space:</strong> Har add <code>O(log n)</code> time hai. Median <code>O(1)</code>. Do heaps <code>O(n)</code> space.</p>
+<p><strong>Edges:</strong> Ek number pe median wahi number. Even count average. Khali stream pe peek illegal hai. Negative numbers order ko nahi todte.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/k-closest-points-to-origin/" rel="noopener noreferrer" target="_blank">K Closest Points to Origin</a>. Max-heap size <code>k</code> <code>O(n log k)</code>. Distance ka square kaafi hai, sqrt zaroori nahi.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>(-2, 2)</code>.</p>
+<p><code>(1, 3)</code> ka square <code>1+9 = 10</code>. <code>(-2, 2)</code> ka square <code>4+4 = 8</code>. <code>k = 1</code>. Max-heap door wale ko upar rakhta hai. <code>10</code> <code>8</code> se bada hai, poll. Bacha <code>(-2, 2)</code>. Sqrt zaroori nahi, square ka order same hai. <code>O(n log k)</code>.</p>
+<figure class="code"><figcaption><span>Dsa15I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15I4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// max-heap of size k drops the farther point, compare squares</span>
+        <span class="tok-k">int</span>[][] pts = {{<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {-<span class="tok-n">2</span>, <span class="tok-n">2</span>}};
+        <span class="tok-k">int</span> k = <span class="tok-n">1</span>;
+        PriorityQueue&lt;<span class="tok-k">int</span>[]&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;(
+            (p, q) -&gt; (q[<span class="tok-n">0</span>] * q[<span class="tok-n">0</span>] + q[<span class="tok-n">1</span>] * q[<span class="tok-n">1</span>]) - (p[<span class="tok-n">0</span>] * p[<span class="tok-n">0</span>] + p[<span class="tok-n">1</span>] * p[<span class="tok-n">1</span>]));
+        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] p : pts) {
+            heap.add(p);
+            <span class="tok-k">if</span> (heap.size() &gt; k) heap.poll();
+        }
+        <span class="tok-k">int</span>[] best = heap.peek();
+        System.out.println(best[<span class="tok-n">0</span>] + <span class="tok-s">&quot; &quot;</span> + best[<span class="tok-n">1</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-2 2</code></pre></figure>
+<p><strong>Time and space:</strong> Max-heap <code>O(n log k)</code> time aur <code>O(k)</code> space hai.</p>
+<p><strong>Edges:</strong> <code>k = 1</code> sabse nazdeek. <code>k</code> points ke barabar ho to sab points. Origin <code>(0, 0)</code> distance <code>0</code>. Barabar distance pe koi bhi <code>k</code> chalega.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/last-stone-weight/" rel="noopener noreferrer" target="_blank">Last Stone Weight</a>. Max-heap har smash <code>O(log n)</code>. Ant mein <code>0</code> ya <code>1</code> stone.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1</code>.</p>
+<p><code>2, 7, 4, 1, 8, 1</code>. Max-heap se <code>8</code> aur <code>7</code>, farak <code>1</code> wapas. Phir <code>4</code> aur <code>2</code>, farak <code>2</code>. Phir <code>2</code> aur <code>1</code>, farak <code>1</code>. Phir <code>1</code> aur <code>1</code>, farak <code>0</code>, wapas nahi. Ek stone <code>1</code> bachta hai. Har smash <code>O(log n)</code>. Ant mein <code>0</code> ya <code>1</code> stone.</p>
+<figure class="code"><figcaption><span>Dsa15I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Collections;
+<span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15I5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// smash the two heaviest, put the positive difference back</span>
+        PriorityQueue&lt;Integer&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;(Collections.reverseOrder());
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> s : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">2</span>, <span class="tok-n">7</span>, <span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">8</span>, <span class="tok-n">1</span>}) heap.add(s);
+        <span class="tok-k">while</span> (heap.size() &gt; <span class="tok-n">1</span>) {
+            <span class="tok-k">int</span> a = heap.poll();
+            <span class="tok-k">int</span> b = heap.poll();
+            <span class="tok-k">if</span> (a != b) heap.add(a - b);
+        }
+        System.out.println(heap.isEmpty() ? <span class="tok-n">0</span> : heap.poll());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1</code></pre></figure>
+<p><strong>Time and space:</strong> Har smash <code>O(log n)</code> hai, total <code>O(n log n)</code> time, space <code>O(n)</code>.</p>
+<p><strong>Edges:</strong> Ek stone wahi weight. Do barabar stones <code>0</code>. Khali <code>0</code>. Farq <code>0</code> heap mein wapas nahi jaata.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/task-scheduler/" rel="noopener noreferrer" target="_blank">Task Scheduler</a>. Frequencies ka max. Heap simulation ya formula. Idle count bhoolna galat hai.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>8</code>.</p>
+<p><code>A A A B B B</code>, <code>n = 2</code>. Max frequency <code>3</code>, do tasks us frequency pe. Formula <code>(3-1)*(2+1) + 2 = 8</code>. Schedule <code>A B idle A B idle A B</code>. Idle bhoolne se <code>6</code> aa jaata hai, jo galat hai. Tasks ki lambai <code>6</code> se <code>8</code> bada hai.</p>
+<figure class="code"><figcaption><span>Dsa15I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15I6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// (maxFreq - 1) gaps of n+1, plus the tasks that share that max</span>
+        <span class="tok-k">char</span>[] tasks = {<span class="tok-s">'A'</span>, <span class="tok-s">'A'</span>, <span class="tok-s">'A'</span>, <span class="tok-s">'B'</span>, <span class="tok-s">'B'</span>, <span class="tok-s">'B'</span>};
+        <span class="tok-k">int</span> n = <span class="tok-n">2</span>;
+        <span class="tok-k">int</span>[] freq = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">char</span> c : tasks) freq[c - <span class="tok-s">'A'</span>]++;
+        <span class="tok-k">int</span> max = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> ties = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> f : freq) {
+            <span class="tok-k">if</span> (f &gt; max) { max = f; ties = <span class="tok-n">1</span>; }
+            <span class="tok-k">else</span> <span class="tok-k">if</span> (f == max) ties++;
+        }
+        <span class="tok-k">int</span> formula = (max - <span class="tok-n">1</span>) * (n + <span class="tok-n">1</span>) + ties;
+        System.out.println(Math.max(formula, tasks.length));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8</code></pre></figure>
+<p><strong>Time and space:</strong> Frequency <code>O(n)</code> time aur <code>O(1)</code> space <code>26</code> pe. Heap simulation <code>O(n log k)</code> ho sakti hai.</p>
+<p><strong>Edges:</strong> <code>n = 0</code> pe idle nahi, lambai tasks ke barabar. Ek task <code>1</code>. Max frequency <code>1</code> pe idle nahi jab <code>n</code> chhota ho aur tasks kaafi hon. Idle bhoolna answer chhota kar deta hai.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/merge-k-sorted-lists/" rel="noopener noreferrer" target="_blank">Merge K Sorted Lists</a>. Heap size <code>k</code>, time <code>O(n log k)</code>. <code>k</code> 0 ho to null.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1 1 2 3 4 4 5 6</code>.</p>
+<p>Lists <code>1→4→5</code>, <code>1→3→4</code>, <code>2→6</code>. Heap teen heads rakhta hai. Har baar sabse chhota nikalta hai aur uska next heap mein aata hai. Size <code>k</code> rehti hai jab tak lists khatam na hon. <code>O(n log k)</code>. <code>k = 0</code> pe jawab <code>null</code>.</p>
+<figure class="code"><figcaption><span>Dsa15I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15I7 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node next;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the heap holds one node from each list, always the current head</span>
+        Node a = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>); a.next = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>); a.next.next = <span class="tok-k">new</span> Node(<span class="tok-n">5</span>);
+        Node b = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>); b.next = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>); b.next.next = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        Node c = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>); c.next = <span class="tok-k">new</span> Node(<span class="tok-n">6</span>);
+        PriorityQueue&lt;Node&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;((x, y) -&gt; x.value - y.value);
+        <span class="tok-k">if</span> (a != <span class="tok-l">null</span>) heap.add(a);
+        <span class="tok-k">if</span> (b != <span class="tok-l">null</span>) heap.add(b);
+        <span class="tok-k">if</span> (c != <span class="tok-l">null</span>) heap.add(c);
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        <span class="tok-k">while</span> (!heap.isEmpty()) {
+            Node n = heap.poll();
+            <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+            sb.append(n.value);
+            <span class="tok-k">if</span> (n.next != <span class="tok-l">null</span>) heap.add(n.next);
+        }
+        System.out.println(sb);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 1 2 3 4 4 5 6</code></pre></figure>
+<p><strong>Time and space:</strong> Heap size <code>k</code>, time <code>O(n log k)</code>, space <code>O(k)</code>.</p>
+<p><strong>Edges:</strong> <code>k = 0</code> pe result <code>null</code>. Ek list waisi ki waisi. Khali list heap mein nahi jaati. Barabar heads pe koi bhi pehle nikal sakta hai, yahan value compare stable nahi.</p></div></details>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
 <ul><li><strong>1. Min-heap.</strong> Min-heap ek tree hai jisme parent apne children se chhota ya barabar hota hai.</li><li><strong>2. Top K.</strong> Kabhi aapko poori sorted list nahi chahiye.</li><li><strong>3. Heap versus full sort.</strong> <code>4, 1, 7, 3</code> ko poora sort karoge to <code>1, 3, 4, 7</code> milega.</li><li><code>PriorityQueue</code> integers pe min-heap hai. <code>poll</code> sabse chhota nikalta hai. Top K largest ke liye heap ka size K rakho aur extra aane pe usi sabse chhote ko phenk do. Heap ka seedha print sorted line nahi hota.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li><code>5, 1, 3</code> mein pehla poll 1 kyun hai, jab 5 pehle add hua tha?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>5, 1, 3</code> se shuru karo. Is chapter ka pehla program <code>5</code>, <code>1</code>, <code>3</code> daalta hai aur do baar poll karta hai. Doosra program list <code>4, 1, 7, 3</code> mein se top 2 sabse bade nikalta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> pehla poll <code>1</code> hai. <code>5</code> pehle add hua, par min-heap root pe sabse chhota rakhta hai.</p>
+<p><code>5</code> akela root. <code>1</code> usse chhota hai, root ban jaata hai. <code>3</code> child rehta hai. Poll root <code>1</code> nikalta hai, arrival order nahi.</p>
+<figure class="code"><figcaption><span>Dsa15Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15Q1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the smallest value is polled, not the value that arrived first</span>
+        PriorityQueue&lt;Integer&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;();
+        heap.add(<span class="tok-n">5</span>);
+        heap.add(<span class="tok-n">1</span>);
+        heap.add(<span class="tok-n">3</span>);
+        System.out.println(heap.poll());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1</code></pre></figure>
+<p><strong>Time and space:</strong> Teen adds <code>O(log n)</code> each, poll <code>O(log n)</code>. Space <code>O(n)</code>.</p>
+<p><strong>Edges:</strong> Ek number pe poll wahi hai, chahe woh bada ho. Khali heap pe poll <code>null</code> deta hai. Do barabar numbers mein se koi bhi pehle nikal sakta hai.</p></div></details>
 <ol start="2"><li>Doosra poll 5 kyun nahi hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. BST mein chhota key left jaata tha aur bada right. Min-heap mein sabse chhota number root pe rehta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> doosra poll <code>3</code> hai, <code>5</code> nahi. <code>3 &lt; 5</code>, isliye <code>3</code> pehle nikalta hai. <code>5</code> andar reh jaata hai.</p>
+<p><code>1</code> nikalne ke baad bache <code>5</code> aur <code>3</code>. Naya root <code>3</code> hai. Doosra poll <code>3</code>. <code>5</code> teesra hota, program use nahi nikalta.</p>
+<figure class="code"><figcaption><span>Dsa15Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15Q2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// after 1 leaves, 3 is smaller than 5</span>
+        PriorityQueue&lt;Integer&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;();
+        heap.add(<span class="tok-n">5</span>);
+        heap.add(<span class="tok-n">1</span>);
+        heap.add(<span class="tok-n">3</span>);
+        heap.poll();
+        System.out.println(heap.poll());
+        System.out.println(heap.peek());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+5</code></pre></figure>
+<p><strong>Time and space:</strong> Do polls <code>O(log n)</code> hain. Space <code>O(n)</code>.</p>
+<p><strong>Edges:</strong> Sirf <code>5</code> aur <code>1</code> hon to doosra poll <code>5</code> hi hai. Khali pe doosra poll <code>null</code>. Ek element pe doosra poll <code>null</code>.</p></div></details>
 <ol start="3"><li>Top K trace mein 1 kab poll hota hai, aur 3 kab?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. Min-heap se sabse chhota pehle kyun nikalta hai, aur <code>add</code> ke baad <code>poll</code> kya deta hai? Top K mein sirf K seats kyun rakhte hain, aur current sabse chhota kyun phenka jaata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1</code> tab poll hota hai jab <code>7</code> aata hai. <code>3</code> tab poll hota hai jab <code>3</code> khud aata hai.</p>
+<p><code>4</code> size <code>1</code>. <code>1</code> size <code>2</code>, abhi poll nahi, kyunki <code>&gt; 2</code> false hai. <code>7</code> size <code>3</code>, poll <code>1</code>. Bachte <code>4, 7</code>. <code>3</code> size <code>3</code>, poll <code>3</code>. Bachte <code>4, 7</code>.</p>
+<figure class="code"><figcaption><span>Dsa15Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15Q3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 1 leaves when 7 arrives, 3 leaves in the same step it arrives</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">7</span>, <span class="tok-n">3</span>};
+        PriorityQueue&lt;Integer&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;();
+        StringBuilder dropped = <span class="tok-k">new</span> StringBuilder();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : a) {
+            heap.add(v);
+            <span class="tok-k">if</span> (heap.size() &gt; <span class="tok-n">2</span>) {
+                <span class="tok-k">int</span> gone = heap.poll();
+                <span class="tok-k">if</span> (dropped.length() &gt; <span class="tok-n">0</span>) dropped.append(<span class="tok-s">' '</span>);
+                dropped.append(gone);
+            }
+        }
+        System.out.println(dropped);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 3</code></pre></figure>
+<p><strong>Time and space:</strong> Loop <code>O(n log k)</code> time hai, heap <code>O(k)</code> space.</p>
+<p><strong>Edges:</strong> Do hi numbers hon to koi poll nahi. Ek number poll nahi hota. <code>9</code> baad mein aaye to <code>4</code> nikal jaata, <code>7</code> aur <code>9</code> rehte.</p></div></details>
 <ol start="4"><li>Ant mein <code>4</code> phir <code>7</code> kyun print hota hai, <code>7</code> phir <code>4</code> kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>4</code>, <code>7</code>, <code>7</code>, <code>4</code> se shuru karo. Min-heap se sabse chhota pehle kyun nikalta hai, aur <code>add</code> ke baad <code>poll</code> kya deta hai? Top K mein sirf K seats kyun rakhte hain, aur current sabse chhota kyun phenka jaata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>4</code> phir <code>7</code>, kyunki poll min-heap ka order hai. Bade se chhote ki line nahi.</p>
+<p>Ant mein seats pe <code>4</code> aur <code>7</code> hain. Pehla poll chhota <code>4</code>. Doosra <code>7</code>. Top 2 largest <code>7</code> aur <code>4</code> hain, print unhe ulta nahi karta.</p>
+<figure class="code"><figcaption><span>Dsa15Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15Q4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// poll order is smallest first, so 4 prints before 7</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">7</span>, <span class="tok-n">3</span>};
+        PriorityQueue&lt;Integer&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : a) {
+            heap.add(v);
+            <span class="tok-k">if</span> (heap.size() &gt; <span class="tok-n">2</span>) heap.poll();
+        }
+        System.out.println(heap.poll());
+        System.out.println(heap.poll());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
+7</code></pre></figure>
+<p><strong>Time and space:</strong> Build <code>O(n log k)</code> time, do polls <code>O(log k)</code>. Space <code>O(k)</code>.</p>
+<p><strong>Edges:</strong> Ek hi survivor ho to doosra poll <code>null</code>. Do barabar numbers ka order fixed nahi. Max-heap pehle <code>7</code> deta, yeh file min hai.</p></div></details>
 <ol start="5"><li><code>heap.size() &gt; 2</code> ko <code>&gt;= 2</code> kar doge to pehli do values ka kya hoga?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>heap.size() &gt; 2</code>, <code>&gt;= 2</code> se shuru karo. &quot;Sabse bade K chahiye, heap min-heap hai, size K hai, kyunki poll sabse kamzor ko hataata hai.&quot; Ulta bol doge to code bhi ulta ho jayega. Max-heap of size K sabse chhote K nikalne ke kaam aati hai, kyunki usme poll sabse bade ko hataata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1</code> doosri value aate hi nikal jaata hai. <code>4</code> <code>7</code> aate hi nikal jaata hai. Dono pehle values saath nahi rehti.</p>
+<p><code>4</code> size <code>1</code>, <code>&gt;= 2</code> false. <code>1</code> size <code>2</code>, poll <code>1</code>, bacha <code>4</code>. <code>7</code> size <code>2</code>, poll <code>4</code>, bacha <code>7</code>. <code>3</code> size <code>2</code>, poll <code>3</code>. Pehli do values <code>4</code> aur <code>1</code> ant tak nahi pahunchti.</p>
+<figure class="code"><figcaption><span>Dsa15Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15Q5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// size &gt;= 2 polls as soon as the second value arrives</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">7</span>, <span class="tok-n">3</span>};
+        PriorityQueue&lt;Integer&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;();
+        StringBuilder dropped = <span class="tok-k">new</span> StringBuilder();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : a) {
+            heap.add(v);
+            <span class="tok-k">if</span> (heap.size() &gt;= <span class="tok-n">2</span>) {
+                <span class="tok-k">int</span> gone = heap.poll();
+                <span class="tok-k">if</span> (dropped.length() &gt; <span class="tok-n">0</span>) dropped.append(<span class="tok-s">' '</span>);
+                dropped.append(gone);
+            }
+        }
+        System.out.println(dropped);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 4 3</code></pre></figure>
+<p><strong>Time and space:</strong> Har add <code>O(log n)</code> time. Heap size <code>1</code> pe atki rehti hai, space <code>O(1)</code>.</p>
+<p><strong>Edges:</strong> Ek number <code>&gt;= 2</code> pe nahi girta, woh reh jaata hai. Khali heap pe poll nahi. <code>&gt; 2</code> wapas lagao to <code>4</code> aur <code>1</code> teesre number tak saath rehte hain.</p></div></details>
 <ol start="6"><li>Heap ka <code>toString</code> <code>[1, 5, 3]</code> sorted kyun nahi hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>toString</code>, <code>[1, 5, 3]</code> se shuru karo. Min-heap se sabse chhota pehle kyun nikalta hai, aur <code>add</code> ke baad <code>poll</code> kya deta hai? Top K mein sirf K seats kyun rakhte hain, aur current sabse chhota kyun phenka jaata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>[1, 5, 3]</code> heap array hai, sorted line nahi. Root <code>1</code>, children <code>5</code> aur <code>3</code>.</p>
+<p>Parent children se chhota ya barabar hai. <code>5</code> aur <code>3</code> bhai hain, unka aapas mein order zaroori nahi. Sorted hota to <code>[1, 3, 5]</code>. Poll sorted nikalta hai, <code>toString</code> nahi.</p>
+<figure class="code"><figcaption><span>Dsa15Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15Q6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// toString is the heap array, parent before children, siblings unsorted</span>
+        PriorityQueue&lt;Integer&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;();
+        heap.add(<span class="tok-n">5</span>);
+        heap.add(<span class="tok-n">1</span>);
+        heap.add(<span class="tok-n">3</span>);
+        System.out.println(heap);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>[1, 5, 3]</code></pre></figure>
+<p><strong>Time and space:</strong> Teen adds <code>O(log n)</code>. Array <code>O(n)</code> space.</p>
+<p><strong>Edges:</strong> Ek number <code>[5]</code>, sorted bhi wahi. Khali <code>[]</code>. Do numbers pe chhota root, doosra child, woh line sorted dikh sakti hai. Teesra sibling order ko khol deta hai.</p></div></details>
 <ol start="7"><li>Ordinary queue aur is priority queue mein agla number kaun decide karta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. Dono files <code>java.util.PriorityQueue</code> use karti hain. Aap khud nodes ko upar neeche shift karne wala code nahi likh rahe. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> ordinary queue arrival decide karti hai, agla <code>5</code>. Priority queue sabse chhota decide karta hai, agla <code>1</code>.</p>
+<p>Dono mein <code>5</code>, phir <code>1</code>, phir <code>3</code>. <code>removeFirst</code> pehle aaye <code>5</code> ko deta hai. <code>poll</code> root <code>1</code> ko deta hai. Time nahi, value.</p>
+<figure class="code"><figcaption><span>Dsa15Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15Q7 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// arrival order picks 5, the min-heap picks 1</span>
+        Deque&lt;Integer&gt; queue = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        PriorityQueue&lt;Integer&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>}) {
+            queue.addLast(v);
+            heap.add(v);
+        }
+        System.out.println(queue.removeFirst());
+        System.out.println(heap.poll());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>5
+1</code></pre></figure>
+<p><strong>Time and space:</strong> Queue remove <code>O(1)</code> amortized. Heap poll <code>O(log n)</code>. Dono <code>O(n)</code> space.</p>
+<p><strong>Edges:</strong> Ek number pe dono wahi dete hain. Khali queue remove throw karta hai, khali heap poll <code>null</code>. Sorted arrival pe dono agla same ho sakta hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Kagaz pe min-heap of size 2 banao, bilkul <code>TopK</code> wale rule se. Numbers is order mein aayenge: <code>9, 2, 8, 1, 5</code>. Har number ke baad size dekho. Size 2 se badi ho to sabse chhota hatao. Ant mein do poll likho, chhota pehle. Phir <code>TopK</code> ke array ko is list se badal ke chalao aur kagaz se milao.</p>
 <p>Trace aisa chalega. 9 akela rehta hai. 2 aane ke baad size 2 hai, abhi kuch nahi hata. 8 aane ke baad teen mein se 2 hata hai, seats pe 8 aur 9 rehte hain. 1 aata hai aur usi waqt sabse chhota hokar nikal jaata hai. 5 aata hai aur woh bhi 8 aur 9 se chhota hai, isliye nikal jaata hai. Ant ke do poll <code>8</code> phir <code>9</code> hone chahiye. Agar <code>9</code> pehle print ho, to aap poll ko max samajh rahe ho. Yeh heap min hai. Saath mein <code>MinHeapDemo</code> ko mat badalna. Usme size ki limit nahi hai. Dono files do alag sawal hain.</p>
@@ -209,7 +526,7 @@
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 15 of 23</p>
       <p class="lede">Java PriorityQueue as a min-heap, and top 2 largest with a heap of size 2.</p>
       <ul class="meta">
-        <li>25 min read</li>
+        <li>36 min read</li>
         <li><a class="tag" href="../../../search/?tag=heap">heap</a> <a class="tag" href="../../../search/?tag=priority-queue">priority-queue</a> <a class="tag" href="../../../search/?tag=top-k">top-k</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-min-heap">1. Min-heap</a><ol><li><a href="#en-11-smallest-comes-out-first">1.1 Smallest comes out first</a></li><li><a href="#en-12-add-and-poll">1.2 add and poll</a></li></ol></li><li><a href="#en-2-top-k">2. Top K</a><ol><li><a href="#en-21-keep-only-k">2.1 Keep only K</a></li><li><a href="#en-22-throw-away-the-current-smallest">2.2 Throw away the current smallest</a></li></ol></li><li><a href="#en-3-heap-versus-full-sort">3. Heap versus full sort</a><ol><li><a href="#en-31-you-need-a-few-values">3.1 You need a few values</a></li><li><a href="#en-32-the-heap-is-not-a-sorted-print">3.2 The heap is not a sorted print</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -311,24 +628,341 @@
 <table><thead><tr><th>Operation</th><th>Time</th><th>Space</th><th>Why</th></tr></thead><tbody><tr><td>add</td><td><code>O(log n)</code></td><td><code>O(n)</code></td><td>Up the height. The new element bubbles up from the end.</td></tr><tr><td>poll</td><td><code>O(log n)</code></td><td><code>O(1)</code></td><td>The root leaves, and the last element sifts down.</td></tr><tr><td>peek</td><td><code>O(1)</code></td><td><code>O(1)</code></td><td>Only the root. Null when empty.</td></tr><tr><td>Top k with a heap of size k</td><td><code>O(n log k)</code></td><td><code>O(k)</code></td><td>A small <code>k</code> is cheap. <code>k = n</code> is near a full sort.</td></tr><tr><td>Heapify from an array</td><td><code>O(n)</code></td><td><code>O(1) extra</code></td><td>Sift from the bottom. This file does not show that path. The bill is worth knowing.</td></tr></tbody></table>
 <h2 id="en-interview-practice"><a href="#en-interview-practice">Interview practice</a></h2>
 <p>The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.</p>
-<ol><li><a href="https://leetcode.com/problems/kth-largest-element-in-an-array/" rel="noopener noreferrer" target="_blank">Kth Largest Element in an Array</a>. A min-heap of size <code>k</code> is <code>O(n log k)</code>. <code>k</code> is 1-based. Duplicates are allowed.</li><li><a href="https://leetcode.com/problems/top-k-frequent-elements/" rel="noopener noreferrer" target="_blank">Top K Frequent Elements</a>. Counts first in <code>O(n)</code>, then a heap in <code>O(n log k)</code>.</li><li><a href="https://leetcode.com/problems/find-median-from-data-stream/" rel="noopener noreferrer" target="_blank">Find Median from Data Stream</a>. Two heaps. Each add is <code>O(log n)</code>. The median is <code>O(1)</code>. An even count takes the average.</li><li><a href="https://leetcode.com/problems/k-closest-points-to-origin/" rel="noopener noreferrer" target="_blank">K Closest Points to Origin</a>. A max-heap of size <code>k</code> is <code>O(n log k)</code>. The square of the distance is enough. A square root is not required.</li><li><a href="https://leetcode.com/problems/last-stone-weight/" rel="noopener noreferrer" target="_blank">Last Stone Weight</a>. A max-heap, each smash <code>O(log n)</code>. At the end <code>0</code> or <code>1</code> stone remains.</li><li><a href="https://leetcode.com/problems/task-scheduler/" rel="noopener noreferrer" target="_blank">Task Scheduler</a>. The max of the frequencies. A heap simulation or a formula. Forgetting the idle count is wrong.</li><li><a href="https://leetcode.com/problems/merge-k-sorted-lists/" rel="noopener noreferrer" target="_blank">Merge K Sorted Lists</a>. A heap of size <code>k</code>, time <code>O(n log k)</code>. When <code>k</code> is 0 the answer is null.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/kth-largest-element-in-an-array/" rel="noopener noreferrer" target="_blank">Kth Largest Element in an Array</a>. A min-heap of size <code>k</code> is <code>O(n log k)</code>. <code>k</code> is 1-based. Duplicates are allowed.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>5</code>. With <code>k = 2</code>, that is the second largest.</p>
+<p>On <code>3, 2, 1, 5, 6, 4</code>, a min-heap stays at size <code>2</code>. <code>3</code> and <code>2</code> remain, <code>1</code> is smaller than both and is polled. <code>5</code> arrives and <code>2</code> leaves. <code>6</code> arrives and <code>3</code> leaves. <code>4</code> arrives and leaves because it is the smaller one. The peek is <code>5</code>. <code>k</code> is 1-based, so <code>k = 1</code> would be the largest. Duplicates are allowed. The cost is <code>O(n log k)</code>.</p>
+<figure class="code"><figcaption><span>Dsa15I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15I1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a min-heap of size k keeps the k largest, and the peek is the kth</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">3</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">6</span>, <span class="tok-n">4</span>};
+        <span class="tok-k">int</span> k = <span class="tok-n">2</span>;
+        PriorityQueue&lt;Integer&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : a) {
+            heap.add(v);
+            <span class="tok-k">if</span> (heap.size() &gt; k) heap.poll();
+        }
+        System.out.println(heap.peek());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>5</code></pre></figure>
+<p><strong>Time and space:</strong> The min-heap is <code>O(n log k)</code> time and <code>O(k)</code> space.</p>
+<p><strong>Edges:</strong> <code>k = 1</code> is the largest. <code>k = n</code> is the smallest, the whole array. Peek on an empty array is illegal. Two equal <code>5</code>s can both keep a seat.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/top-k-frequent-elements/" rel="noopener noreferrer" target="_blank">Top K Frequent Elements</a>. Counts first in <code>O(n)</code>, then a heap in <code>O(n log k)</code>.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>1</code> and <code>2</code>.</p>
+<p>On <code>1, 1, 1, 2, 2, 3</code> the counts are <code>3</code>, <code>2</code>, and <code>1</code>. A min-heap of size <code>2</code> is ordered by frequency. <code>3</code> is the weakest and leaves. What remains is <code>1</code> (three times) and <code>2</code> (two times). The counts are <code>O(n)</code>, and the heap is <code>O(n log k)</code>.</p>
+<figure class="code"><figcaption><span>Dsa15I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15I2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// keep the k highest frequencies in a min-heap</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span> k = <span class="tok-n">2</span>;
+        Map&lt;Integer, Integer&gt; count = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : a) count.put(v, count.getOrDefault(v, <span class="tok-n">0</span>) + <span class="tok-n">1</span>);
+        PriorityQueue&lt;Integer&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;((x, y) -&gt; count.get(x) - count.get(y));
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : count.keySet()) {
+            heap.add(v);
+            <span class="tok-k">if</span> (heap.size() &gt; k) heap.poll();
+        }
+        <span class="tok-k">int</span>[] out = <span class="tok-k">new</span> <span class="tok-k">int</span>[k];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = k - <span class="tok-n">1</span>; i &gt;= <span class="tok-n">0</span>; i--) out[i] = heap.poll();
+        System.out.println(out[<span class="tok-n">0</span>]);
+        System.out.println(out[<span class="tok-n">1</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2</code></pre></figure>
+<p><strong>Time and space:</strong> The counts are <code>O(n)</code> time, the heap is <code>O(n log k)</code> time, and the space is <code>O(n)</code>.</p>
+<p><strong>Edges:</strong> <code>k = 1</code> is the most frequent value. Equal frequencies do not have one fixed order. An empty array has no number. One number with <code>k = 1</code> is that number.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/find-median-from-data-stream/" rel="noopener noreferrer" target="_blank">Find Median from Data Stream</a>. Two heaps. Each add is <code>O(log n)</code>. The median is <code>O(1)</code>. An even count takes the average.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> After two numbers the median is <code>1.5</code>. After three it is <code>2.0</code>.</p>
+<p><code>1</code> sits in the lower max-heap. <code>2</code> sits in the upper min-heap. The count is even, so the average is <code>(1+2)/2 = 1.5</code>. <code>3</code> arrives, and after the balance the lower heap holds <code>2</code> and the upper heap holds <code>3</code>. The count is odd, so the median is the top of the lower heap, <code>2.0</code>. Each add is <code>O(log n)</code>. The median is <code>O(1)</code>.</p>
+<figure class="code"><figcaption><span>Dsa15I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Collections;
+<span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15I3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// lower is a max-heap, upper is a min-heap, sizes stay within one</span>
+        PriorityQueue&lt;Integer&gt; low = <span class="tok-k">new</span> PriorityQueue&lt;&gt;(Collections.reverseOrder());
+        PriorityQueue&lt;Integer&gt; high = <span class="tok-k">new</span> PriorityQueue&lt;&gt;();
+        <span class="tok-k">int</span>[] data = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; data.length; i++) {
+            low.add(data[i]);
+            high.add(low.poll());
+            <span class="tok-k">if</span> (high.size() &gt; low.size()) low.add(high.poll());
+            <span class="tok-k">if</span> (i == <span class="tok-n">1</span> || i == <span class="tok-n">2</span>) {
+                <span class="tok-k">if</span> (low.size() &gt; high.size()) System.out.println((<span class="tok-k">double</span>) low.peek());
+                <span class="tok-k">else</span> System.out.println((low.peek() + high.peek()) / <span class="tok-n">2.0</span>);
+            }
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1.5
+2.0</code></pre></figure>
+<p><strong>Time and space:</strong> Each add is <code>O(log n)</code> time. The median is <code>O(1)</code>. The two heaps are <code>O(n)</code> space.</p>
+<p><strong>Edges:</strong> One number is its own median. An even count takes the average. Peek on an empty stream is illegal. Negative numbers do not break the order.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/k-closest-points-to-origin/" rel="noopener noreferrer" target="_blank">K Closest Points to Origin</a>. A max-heap of size <code>k</code> is <code>O(n log k)</code>. The square of the distance is enough. A square root is not required.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>(-2, 2)</code>.</p>
+<p>The square for <code>(1, 3)</code> is <code>1+9 = 10</code>. The square for <code>(-2, 2)</code> is <code>4+4 = 8</code>. <code>k = 1</code>. A max-heap keeps the farther point on top. <code>10</code> is larger than <code>8</code>, so it is polled. What remains is <code>(-2, 2)</code>. A square root is not required. The order of the squares is the same. The cost is <code>O(n log k)</code>.</p>
+<figure class="code"><figcaption><span>Dsa15I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15I4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// max-heap of size k drops the farther point, compare squares</span>
+        <span class="tok-k">int</span>[][] pts = {{<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {-<span class="tok-n">2</span>, <span class="tok-n">2</span>}};
+        <span class="tok-k">int</span> k = <span class="tok-n">1</span>;
+        PriorityQueue&lt;<span class="tok-k">int</span>[]&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;(
+            (p, q) -&gt; (q[<span class="tok-n">0</span>] * q[<span class="tok-n">0</span>] + q[<span class="tok-n">1</span>] * q[<span class="tok-n">1</span>]) - (p[<span class="tok-n">0</span>] * p[<span class="tok-n">0</span>] + p[<span class="tok-n">1</span>] * p[<span class="tok-n">1</span>]));
+        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] p : pts) {
+            heap.add(p);
+            <span class="tok-k">if</span> (heap.size() &gt; k) heap.poll();
+        }
+        <span class="tok-k">int</span>[] best = heap.peek();
+        System.out.println(best[<span class="tok-n">0</span>] + <span class="tok-s">&quot; &quot;</span> + best[<span class="tok-n">1</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-2 2</code></pre></figure>
+<p><strong>Time and space:</strong> The max-heap is <code>O(n log k)</code> time and <code>O(k)</code> space.</p>
+<p><strong>Edges:</strong> <code>k = 1</code> is the nearest point. When <code>k</code> equals the number of points, every point stays. The origin <code>(0, 0)</code> has distance <code>0</code>. Equal distances may keep any of the <code>k</code> points.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/last-stone-weight/" rel="noopener noreferrer" target="_blank">Last Stone Weight</a>. A max-heap, each smash <code>O(log n)</code>. At the end <code>0</code> or <code>1</code> stone remains.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>1</code>.</p>
+<p>On <code>2, 7, 4, 1, 8, 1</code>, the max-heap smashes <code>8</code> and <code>7</code>, and the difference <code>1</code> goes back. Then <code>4</code> and <code>2</code>, difference <code>2</code>. Then <code>2</code> and <code>1</code>, difference <code>1</code>. Then <code>1</code> and <code>1</code>, difference <code>0</code>, which does not go back. One stone remains, weight <code>1</code>. Each smash is <code>O(log n)</code>. The end is <code>0</code> or <code>1</code> stone.</p>
+<figure class="code"><figcaption><span>Dsa15I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Collections;
+<span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15I5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// smash the two heaviest, put the positive difference back</span>
+        PriorityQueue&lt;Integer&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;(Collections.reverseOrder());
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> s : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">2</span>, <span class="tok-n">7</span>, <span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">8</span>, <span class="tok-n">1</span>}) heap.add(s);
+        <span class="tok-k">while</span> (heap.size() &gt; <span class="tok-n">1</span>) {
+            <span class="tok-k">int</span> a = heap.poll();
+            <span class="tok-k">int</span> b = heap.poll();
+            <span class="tok-k">if</span> (a != b) heap.add(a - b);
+        }
+        System.out.println(heap.isEmpty() ? <span class="tok-n">0</span> : heap.poll());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1</code></pre></figure>
+<p><strong>Time and space:</strong> Each smash is <code>O(log n)</code>, the total is <code>O(n log n)</code> time, and the space is <code>O(n)</code>.</p>
+<p><strong>Edges:</strong> One stone is that weight. Two equal stones leave <code>0</code>. An empty pile is <code>0</code>. A difference of <code>0</code> does not go back into the heap.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/task-scheduler/" rel="noopener noreferrer" target="_blank">Task Scheduler</a>. The max of the frequencies. A heap simulation or a formula. Forgetting the idle count is wrong.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>8</code>.</p>
+<p>On <code>A A A B B B</code> with <code>n = 2</code>, the max frequency is <code>3</code>, and two tasks share it. The formula is <code>(3-1)*(2+1) + 2 = 8</code>. The schedule is <code>A B idle A B idle A B</code>. Forgetting the idle slots gives <code>6</code>, which is wrong. <code>8</code> is larger than the task length <code>6</code>.</p>
+<figure class="code"><figcaption><span>Dsa15I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15I6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// (maxFreq - 1) gaps of n+1, plus the tasks that share that max</span>
+        <span class="tok-k">char</span>[] tasks = {<span class="tok-s">'A'</span>, <span class="tok-s">'A'</span>, <span class="tok-s">'A'</span>, <span class="tok-s">'B'</span>, <span class="tok-s">'B'</span>, <span class="tok-s">'B'</span>};
+        <span class="tok-k">int</span> n = <span class="tok-n">2</span>;
+        <span class="tok-k">int</span>[] freq = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">char</span> c : tasks) freq[c - <span class="tok-s">'A'</span>]++;
+        <span class="tok-k">int</span> max = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> ties = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> f : freq) {
+            <span class="tok-k">if</span> (f &gt; max) { max = f; ties = <span class="tok-n">1</span>; }
+            <span class="tok-k">else</span> <span class="tok-k">if</span> (f == max) ties++;
+        }
+        <span class="tok-k">int</span> formula = (max - <span class="tok-n">1</span>) * (n + <span class="tok-n">1</span>) + ties;
+        System.out.println(Math.max(formula, tasks.length));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8</code></pre></figure>
+<p><strong>Time and space:</strong> The frequencies are <code>O(n)</code> time and <code>O(1)</code> space on <code>26</code>. A heap simulation can be <code>O(n log k)</code>.</p>
+<p><strong>Edges:</strong> <code>n = 0</code> has no idle, so the answer is the number of tasks. One task is <code>1</code>. When the max frequency is <code>1</code> and there are enough tasks, there is no idle. Forgetting idle makes the answer too small.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/merge-k-sorted-lists/" rel="noopener noreferrer" target="_blank">Merge K Sorted Lists</a>. A heap of size <code>k</code>, time <code>O(n log k)</code>. When <code>k</code> is 0 the answer is null.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>1 1 2 3 4 4 5 6</code>.</p>
+<p>The lists are <code>1→4→5</code>, <code>1→3→4</code>, and <code>2→6</code>. The heap holds the three heads. Each step removes the smallest and puts that node's next into the heap. The size stays <code>k</code> until the lists run out. The cost is <code>O(n log k)</code>. When <code>k</code> is <code>0</code>, the answer is <code>null</code>.</p>
+<figure class="code"><figcaption><span>Dsa15I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15I7 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node next;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the heap holds one node from each list, always the current head</span>
+        Node a = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>); a.next = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>); a.next.next = <span class="tok-k">new</span> Node(<span class="tok-n">5</span>);
+        Node b = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>); b.next = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>); b.next.next = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        Node c = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>); c.next = <span class="tok-k">new</span> Node(<span class="tok-n">6</span>);
+        PriorityQueue&lt;Node&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;((x, y) -&gt; x.value - y.value);
+        <span class="tok-k">if</span> (a != <span class="tok-l">null</span>) heap.add(a);
+        <span class="tok-k">if</span> (b != <span class="tok-l">null</span>) heap.add(b);
+        <span class="tok-k">if</span> (c != <span class="tok-l">null</span>) heap.add(c);
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        <span class="tok-k">while</span> (!heap.isEmpty()) {
+            Node n = heap.poll();
+            <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+            sb.append(n.value);
+            <span class="tok-k">if</span> (n.next != <span class="tok-l">null</span>) heap.add(n.next);
+        }
+        System.out.println(sb);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 1 2 3 4 4 5 6</code></pre></figure>
+<p><strong>Time and space:</strong> The heap has size <code>k</code>, the time is <code>O(n log k)</code>, and the space is <code>O(k)</code>.</p>
+<p><strong>Edges:</strong> <code>k = 0</code> returns <code>null</code>. One list comes out unchanged. An empty list does not enter the heap. Equal heads may leave in either order. This compare is not stable.</p></div></details>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
 <ul><li><strong>1. Min-heap.</strong> A min-heap is a tree in which a parent is smaller than or equal to its children.</li><li><strong>2. Top K.</strong> Sometimes you do not want the whole sorted list.</li><li><strong>3. Heap versus full sort.</strong> If you sort all of <code>4, 1, 7, 3</code>, you get <code>1, 3, 4, 7</code>.</li><li><code>PriorityQueue</code> on integers is a min-heap. <code>poll</code> takes out the smallest. For the top K largest values, keep the heap size at K and, when an extra value arrives, throw away that same smallest. Printing the heap directly is not a sorted line.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>In <code>5, 1, 3</code>, why is the first poll 1, when 5 was added first?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>5, 1, 3</code>. Why does the smallest value come out of a min-heap first, and what does <code>poll</code> give after <code>add</code>? Why does top K keep only K seats, and why is the current smallest thrown away? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The first poll is <code>1</code>. <code>5</code> was added first, but a min-heap keeps the smallest value at the root.</p>
+<p><code>5</code> is alone at the root. <code>1</code> is smaller, so it becomes the root. <code>3</code> stays a child. Poll removes the root <code>1</code>, not the arrival order.</p>
+<figure class="code"><figcaption><span>Dsa15Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15Q1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the smallest value is polled, not the value that arrived first</span>
+        PriorityQueue&lt;Integer&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;();
+        heap.add(<span class="tok-n">5</span>);
+        heap.add(<span class="tok-n">1</span>);
+        heap.add(<span class="tok-n">3</span>);
+        System.out.println(heap.poll());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1</code></pre></figure>
+<p><strong>Time and space:</strong> Three adds are <code>O(log n)</code> each, and poll is <code>O(log n)</code>. The space is <code>O(n)</code>.</p>
+<p><strong>Edges:</strong> One number polls as itself, even when it is large. Poll on an empty heap returns <code>null</code>. With two equal numbers, either one may leave first.</p></div></details>
 <ol start="2"><li>Why is the second poll not 5?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. The first program in this chapter inserts <code>5</code>, <code>1</code>, and <code>3</code>, and it polls twice. The second program takes the top 2 largest values from the list <code>4, 1, 7, 3</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The second poll is <code>3</code>, not <code>5</code>. <code>3 &lt; 5</code>, so <code>3</code> leaves first. <code>5</code> stays inside.</p>
+<p>After <code>1</code> leaves, <code>5</code> and <code>3</code> remain. The new root is <code>3</code>. The second poll is <code>3</code>. <code>5</code> would be the third poll, and this program does not take it.</p>
+<figure class="code"><figcaption><span>Dsa15Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15Q2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// after 1 leaves, 3 is smaller than 5</span>
+        PriorityQueue&lt;Integer&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;();
+        heap.add(<span class="tok-n">5</span>);
+        heap.add(<span class="tok-n">1</span>);
+        heap.add(<span class="tok-n">3</span>);
+        heap.poll();
+        System.out.println(heap.poll());
+        System.out.println(heap.peek());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+5</code></pre></figure>
+<p><strong>Time and space:</strong> The two polls are <code>O(log n)</code>. The space is <code>O(n)</code>.</p>
+<p><strong>Edges:</strong> With only <code>5</code> and <code>1</code>, the second poll is <code>5</code>. A second poll on empty is <code>null</code>. One element makes the second poll <code>null</code>.</p></div></details>
 <ol start="3"><li>In the top-K trace, when is 1 polled, and when is 3 polled?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. The min-heap is here because we need to know the weakest member of the group. Weakest means the smallest of these seats. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>1</code> is polled when <code>7</code> arrives. <code>3</code> is polled when <code>3</code> itself arrives.</p>
+<p><code>4</code> has size <code>1</code>. <code>1</code> has size <code>2</code>, and there is no poll yet, because <code>&gt; 2</code> is false. <code>7</code> makes size <code>3</code>, and the poll is <code>1</code>. What remains is <code>4, 7</code>. <code>3</code> makes size <code>3</code>, and the poll is <code>3</code>. What remains is <code>4, 7</code>.</p>
+<figure class="code"><figcaption><span>Dsa15Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15Q3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 1 leaves when 7 arrives, 3 leaves in the same step it arrives</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">7</span>, <span class="tok-n">3</span>};
+        PriorityQueue&lt;Integer&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;();
+        StringBuilder dropped = <span class="tok-k">new</span> StringBuilder();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : a) {
+            heap.add(v);
+            <span class="tok-k">if</span> (heap.size() &gt; <span class="tok-n">2</span>) {
+                <span class="tok-k">int</span> gone = heap.poll();
+                <span class="tok-k">if</span> (dropped.length() &gt; <span class="tok-n">0</span>) dropped.append(<span class="tok-s">' '</span>);
+                dropped.append(gone);
+            }
+        }
+        System.out.println(dropped);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 3</code></pre></figure>
+<p><strong>Time and space:</strong> The loop is <code>O(n log k)</code> time and the heap is <code>O(k)</code> space.</p>
+<p><strong>Edges:</strong> Two numbers cause no poll. One number is not polled. If <code>9</code> arrived later, <code>4</code> would leave, and <code>7</code> and <code>9</code> would remain.</p></div></details>
 <ol start="4"><li>Why does the end print <code>4</code> then <code>7</code>, and not <code>7</code> then <code>4</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>4</code>, <code>7</code>, <code>7</code>, <code>4</code>. If you <code>println</code> the heap object immediately after <code>add</code>, Java's <code>toString</code> shows the layout inside. After <code>5, 1, 3</code> that layout is <code>[1, 5, 3]</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>4</code> then <code>7</code>, because that is poll order on a min-heap. It is not a line from large to small.</p>
+<p>At the end the seats hold <code>4</code> and <code>7</code>. The first poll is the smaller one, <code>4</code>. The second is <code>7</code>. The top 2 largest values are <code>7</code> and <code>4</code>. The print does not reverse them.</p>
+<figure class="code"><figcaption><span>Dsa15Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15Q4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// poll order is smallest first, so 4 prints before 7</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">7</span>, <span class="tok-n">3</span>};
+        PriorityQueue&lt;Integer&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : a) {
+            heap.add(v);
+            <span class="tok-k">if</span> (heap.size() &gt; <span class="tok-n">2</span>) heap.poll();
+        }
+        System.out.println(heap.poll());
+        System.out.println(heap.poll());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
+7</code></pre></figure>
+<p><strong>Time and space:</strong> The build is <code>O(n log k)</code> time, and the two polls are <code>O(log k)</code>. The space is <code>O(k)</code>.</p>
+<p><strong>Edges:</strong> One survivor makes the second poll <code>null</code>. Two equal numbers do not have a fixed order. A max-heap would give <code>7</code> first. This file is a min-heap.</p></div></details>
 <ol start="5"><li>If you change <code>heap.size() &gt; 2</code> to <code>&gt;= 2</code>, what happens to the first two values?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>heap.size() &gt; 2</code>, <code>&gt;= 2</code>. The first program in this chapter inserts <code>5</code>, <code>1</code>, and <code>3</code>, and it polls twice. The second program takes the top 2 largest values from the list <code>4, 1, 7, 3</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>1</code> leaves as soon as the second value arrives. <code>4</code> leaves as soon as <code>7</code> arrives. The first two values do not stay together.</p>
+<p><code>4</code> has size <code>1</code>, and <code>&gt;= 2</code> is false. <code>1</code> has size <code>2</code>, so the poll is <code>1</code>, and <code>4</code> remains. <code>7</code> has size <code>2</code>, so the poll is <code>4</code>, and <code>7</code> remains. <code>3</code> has size <code>2</code>, so the poll is <code>3</code>. The first two values, <code>4</code> and <code>1</code>, never reach the end.</p>
+<figure class="code"><figcaption><span>Dsa15Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15Q5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// size &gt;= 2 polls as soon as the second value arrives</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">7</span>, <span class="tok-n">3</span>};
+        PriorityQueue&lt;Integer&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;();
+        StringBuilder dropped = <span class="tok-k">new</span> StringBuilder();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : a) {
+            heap.add(v);
+            <span class="tok-k">if</span> (heap.size() &gt;= <span class="tok-n">2</span>) {
+                <span class="tok-k">int</span> gone = heap.poll();
+                <span class="tok-k">if</span> (dropped.length() &gt; <span class="tok-n">0</span>) dropped.append(<span class="tok-s">' '</span>);
+                dropped.append(gone);
+            }
+        }
+        System.out.println(dropped);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 4 3</code></pre></figure>
+<p><strong>Time and space:</strong> Each add is <code>O(log n)</code> time. The heap stays at size <code>1</code>, so the space is <code>O(1)</code>.</p>
+<p><strong>Edges:</strong> One number never trips <code>&gt;= 2</code>, so it stays. An empty heap does not poll. Put <code>&gt; 2</code> back and <code>4</code> and <code>1</code> stay together until the third number.</p></div></details>
 <ol start="6"><li>Why is the heap <code>toString</code> <code>[1, 5, 3]</code> not sorted?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>toString</code>, <code>[1, 5, 3]</code>. If you <code>println</code> the heap object immediately after <code>add</code>, Java's <code>toString</code> shows the layout inside. After <code>5, 1, 3</code> that layout is <code>[1, 5, 3]</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>[1, 5, 3]</code> is the heap array, not a sorted line. The root is <code>1</code>, and the children are <code>5</code> and <code>3</code>.</p>
+<p>A parent is smaller than or equal to its children. <code>5</code> and <code>3</code> are siblings, so their order against each other is not required. A sorted line would be <code>[1, 3, 5]</code>. Poll produces sorted output. <code>toString</code> does not.</p>
+<figure class="code"><figcaption><span>Dsa15Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15Q6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// toString is the heap array, parent before children, siblings unsorted</span>
+        PriorityQueue&lt;Integer&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;();
+        heap.add(<span class="tok-n">5</span>);
+        heap.add(<span class="tok-n">1</span>);
+        heap.add(<span class="tok-n">3</span>);
+        System.out.println(heap);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>[1, 5, 3]</code></pre></figure>
+<p><strong>Time and space:</strong> Three adds are <code>O(log n)</code>. The array is <code>O(n)</code> space.</p>
+<p><strong>Edges:</strong> One number is <code>[5]</code>, and the sorted line is the same. Empty is <code>[]</code>. Two numbers put the smaller one at the root and the other as a child, so that short line can look sorted. The third sibling opens the order.</p></div></details>
 <ol start="7"><li>In an ordinary queue and in this priority queue, who decides the next number?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. Picture a counter where the smallest token number is called first. When the next number is taken out, the counter calls 1, because 1 is smaller. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An ordinary queue lets arrival decide, so the next number is <code>5</code>. This priority queue lets the smallest value decide, so the next number is <code>1</code>.</p>
+<p>Both store <code>5</code>, then <code>1</code>, then <code>3</code>. <code>removeFirst</code> returns <code>5</code>, the one that arrived first. <code>poll</code> returns the root <code>1</code>. The decider is the value, not the time.</p>
+<figure class="code"><figcaption><span>Dsa15Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15Q7 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// arrival order picks 5, the min-heap picks 1</span>
+        Deque&lt;Integer&gt; queue = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        PriorityQueue&lt;Integer&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>}) {
+            queue.addLast(v);
+            heap.add(v);
+        }
+        System.out.println(queue.removeFirst());
+        System.out.println(heap.poll());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>5
+1</code></pre></figure>
+<p><strong>Time and space:</strong> A queue remove is amortized <code>O(1)</code>. A heap poll is <code>O(log n)</code>. Both are <code>O(n)</code> space.</p>
+<p><strong>Edges:</strong> One number makes both rules return that number. Remove on an empty queue throws. Poll on an empty heap returns <code>null</code>. If the arrival order is already sorted, the next number can match.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>On paper, build a min-heap of size 2, with exactly the rule from <code>TopK</code>. The numbers will arrive in this order: <code>9, 2, 8, 1, 5</code>. After every number, look at the size. If the size grows past 2, remove the smallest. At the end, write two polls, smaller first. Then change the array in <code>TopK</code> to this list, run it, and match it with the paper.</p>
 <p>The trace runs like this. 9 stays alone. After 2 arrives the size is 2, so nothing is removed yet. After 8 arrives, 2 is removed from the three, and the seats hold 8 and 9. 1 arrives and leaves at once because it is the smallest. 5 arrives and it is also smaller than 8 and 9, so it leaves too. The last two polls should be <code>8</code> then <code>9</code>. If <code>9</code> prints first, you are treating poll as a max. This heap is a min-heap. Do not change <code>MinHeapDemo</code> along with it. That file has no size limit. The two files are two different questions.</p>

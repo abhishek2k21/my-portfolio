@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 3 of 15</p>
       <p class="lede">WHERE, AND, OR, NULL, LIKE, ORDER BY, aur LIMIT ka dry run.</p>
       <ul class="meta">
-        <li>16 min read</li>
+        <li>22 min read</li>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=where">where</a> <a class="tag" href="../../../search/?tag=like">like</a> <a class="tag" href="../../../search/?tag=order-by">order-by</a> <a class="tag" href="../../../search/?tag=null">null</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-where-and-comparisons">1. WHERE and comparisons</a><ol><li><a href="#hi-11-operators">1.1 Operators</a></li><li><a href="#hi-12-unknown-comparisons">1.2 Unknown comparisons</a></li></ol></li><li><a href="#hi-2-and-or-not-and-three-valued-logic">2. AND, OR, NOT, and three-valued logic</a><ol><li><a href="#hi-21-precedence">2.1 Precedence</a></li><li><a href="#hi-22-the-truth-table">2.2 The truth table</a></li></ol></li><li><a href="#hi-3-in-between-like-and-is-null">3. IN, BETWEEN, LIKE, and IS NULL</a><ol><li><a href="#hi-31-lists-and-ranges">3.1 Lists and ranges</a></li><li><a href="#hi-32-patterns-and-unknown">3.2 Patterns and unknown</a></li></ol></li><li><a href="#hi-4-distinct-order-by-limit-offset">4. DISTINCT, ORDER BY, LIMIT, OFFSET</a><ol><li><a href="#hi-41-unique-names-and-null-order">4.1 Unique names and NULL order</a></li><li><a href="#hi-42-pages">4.2 Pages</a></li></ol></li><li><a href="#hi-5-logical-order-of-a-query">5. Logical order of a query</a><ol><li><a href="#hi-51-the-sequence">5.1 The sequence</a></li><li><a href="#hi-52-what-the-optimizer-may-change">5.2 What the optimizer may change</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -308,17 +308,140 @@ id
 <ul><li><strong>1. WHERE and comparisons.</strong> Text pe order alphabet jaisa hota hai, isliye numbers ko text mat banao warna <code>'9'</code> kabhi <code>'10'</code> se bada dikhta hai.</li><li><strong>2. AND, OR, NOT, and three-valued logic.</strong> <code>AND</code> <code>OR</code> se pehle banta hai, jaise gunah jod se pehle.</li><li><strong>3. IN, BETWEEN, LIKE, and IS NULL.</strong> <code>city IN ('Delhi','Pune')</code> un dono mein se koi bhi ho.</li><li><strong>4. DISTINCT, ORDER BY, LIMIT, OFFSET.</strong> <code>DISTINCT name</code> do Anand ko ek kar deta hai.</li><li><strong>5. Logical order of a query.</strong> Logical order yeh hai: <code>FROM</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>SELECT</code>, <code>DISTINCT</code>, <code>ORDER BY</code>, <code>LIMIT</code>.</li><li><code>WHERE</code> unknown ko nahi rakhta. <code>= NULL</code> mat likho. <code>AND</code> unknown se giraata hai jab doosra hissa true na ho. <code>LIMIT</code> sort ke baad kaatta hai.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li><code>city = 'Delhi' AND veg = 1</code> sample mein sirf id 1 kyun hai? Spice kyun girti hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>city = 'Delhi' AND veg = 1</code> se shuru karo. Sample table <code>place</code>: Anand Delhi rating 5 veg 1, Spice Delhi rating 3 veg 0, Coast Pune rating NULL veg 1, Anand Pune rating 4 veg 1. <code>city = 'Delhi' AND veg = 1</code> sirf pehli row hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Sirf id <code>1</code>, naam Anand, is filter se aata hai. Spice Delhi mein hai, lekin <code>veg</code> <code>0</code> hai, isliye <code>AND</code> use gira deta hai.</p>
+<ol><li><code>AND</code> tab true hota hai jab dono hisse true hon. <code>city = 'Delhi'</code> Anand aur Spice dono pe true hai.</li><li><code>veg = 1</code> sirf Anand pe true hai. Spice ka <code>veg</code> <code>0</code> hai, yaani yeh row non-veg mark hai. Dono conditions ek saath Spice pe true nahi.</li><li>Coast aur Pune wala Anand Delhi nahi hain, isliye pehla hissa hi unhe gira deta hai.</li><li><code>ORDER BY id</code> ek hi bachi row pe id <code>1</code> rakhta hai. Primary key <code>id</code> hai. Primary key woh column hai jo har row ko alag pehchanta hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id, name FROM place WHERE city = 'Delhi' AND veg = 1 ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
+1|Anand</code></pre></figure>
+<p><strong>Edges:</strong> Khali table sirf header deti hai. City NULL ho to <code>city = 'Delhi'</code> unknown hota hai aur row girti hai. <code>veg</code> NULL is table mein allowed nahi, kyunki column <code>NOT NULL</code> hai. Sirf <code>veg = 1</code> likhoge to Pune ki veg rows bhi aa jaayengi.</p></div></details>
 <ol start="2"><li><code>rating &gt; 3 OR city = 'Pune'</code> Coast ko kyun rakhta hai jab rating NULL hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>rating &gt; 3 OR city = 'Pune'</code> se shuru karo. <code>OR</code> ek true se poori condition true kar deta hai. <code>rating &gt; 3 OR city = 'Pune'</code> Coast ko city ki wajah se rakhta hai, rating unknown hone ke bawajood. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Ids <code>1</code>, <code>3</code>, aur <code>4</code> aate hain. Coast ki rating NULL hai, phir bhi woh rehta hai kyunki <code>city = 'Pune'</code> true hai aur <code>OR</code> ek true hissa kaafi maanta hai.</p>
+<ol><li><code>OR</code> true hota hai jab kam se kam ek hissa true ho. Unknown tab bhi poori condition true ho sakti hai, agar doosra hissa true ho.</li><li>Id <code>1</code> ki rating <code>5</code> hai, jo <code>3</code> se badi hai. Delhi hone ke bawajood yeh row rehti hai.</li><li>Id <code>2</code> Spice ki rating <code>3</code> hai, <code>3</code> se badi nahi, aur city Delhi hai, Pune nahi. Dono hisse fail. Spice girta hai.</li><li>Id <code>3</code> Coast ki rating NULL hai. <code>NULL &gt; 3</code> unknown hai. City Pune hai, jo true hai. <code>OR</code> row ko rakhta hai. Id <code>4</code> ki rating <code>4</code> hai aur city Pune hai, isliye woh bhi rehta hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id, name FROM place WHERE rating &gt; 3 OR city = 'Pune' ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
+1|Anand
+3|Coast
+4|Anand</code></pre></figure>
+<p><strong>Edges:</strong> Khali table pe koi id nahi aati. Dono hisse unknown hon, jaise rating NULL aur city NULL, to <code>OR</code> unknown rehta hai aur <code>WHERE</code> row gira deta hai. <code>AND</code> yahan Coast ko gira deta, kyunki rating wala hissa unknown hai.</p></div></details>
 <ol start="3"><li><code>1 AND NULL</code>, <code>0 AND NULL</code>, <code>1 OR NULL</code>, aur <code>0 OR NULL</code> kya dete hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>1 AND NULL</code>, <code>0 AND NULL</code>, <code>1 OR NULL</code>, <code>0 OR NULL</code> se shuru karo. <code>city IN ('Delhi','Pune')</code> un dono mein se koi bhi ho. <code>IN</code> khali list pe alag engine alag error dete hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1 AND NULL</code> NULL hai, <code>0 AND NULL</code> <code>0</code> hai, <code>1 OR NULL</code> <code>1</code> hai, aur <code>0 OR NULL</code> NULL hai.</p>
+<ol><li>SQL teen natije jaanta hai: true, false, aur unknown. NULL comparison ko unknown bana deta hai. Is select mein <code>1</code> true ki tarah hai aur <code>0</code> false ki tarah.</li><li><code>AND</code> mein ek false poori condition ko false kar deta hai, chahe doosra hissa unknown ho. Isliye <code>0 AND NULL</code> number <code>0</code> hai.</li><li><code>AND</code> mein true aur unknown milke unknown rehte hain. <code>1 AND NULL</code> NULL chhapta hai. Faisla abhi nahi ho sakta.</li><li><code>OR</code> mein ek true kaafi hai. <code>1 OR NULL</code> number <code>1</code> hai. False aur unknown milke unknown rehte hain, isliye <code>0 OR NULL</code> NULL hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>SELECT (1 AND NULL) AS one_and_null,
+       (0 AND NULL) AS zero_and_null,
+       (1 OR NULL) AS one_or_null,
+       (0 OR NULL) AS zero_or_null;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>one_and_null|zero_and_null|one_or_null|zero_or_null
+NULL|0|1|NULL</code></pre></figure>
+<p><strong>Edges:</strong> <code>WHERE</code> unknown ko false ki tarah gira deta hai, chahe result NULL dikhe. <code>NULL AND NULL</code> bhi NULL hai. <code>1 OR 1</code> seedha <code>1</code> hai, unknown aata hi nahi. Khali table is expression ko nahi badalti, kyunki yahan koi row padhi hi nahi.</p></div></details>
 <ol start="4"><li><code>rating BETWEEN 4 AND 5</code> mein 4 shamil hai ya nahi? NULL rating kyun bahar hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>rating BETWEEN 4 AND 5</code> se shuru karo. <code>city IN ('Delhi','Pune')</code> un dono mein se koi bhi ho. <code>IN</code> khali list pe alag engine alag error dete hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>BETWEEN 4 AND 5</code> mein <code>4</code> shamil hai. Ids <code>1</code> aur <code>4</code> aate hain. Coast ki NULL rating bahar hai.</p>
+<ol><li><code>BETWEEN 4 AND 5</code> ka matlab hai <code>rating &gt;= 4 AND rating &lt;= 5</code>. Dono kinare shamil hain. Id <code>4</code> ki rating <code>4</code> hai, isliye woh andar hai. Id <code>1</code> ki rating <code>5</code> hai, woh bhi andar hai.</li><li>Id <code>2</code> ki rating <code>3</code> hai. <code>3</code> chhote kinare se bahar hai.</li><li>Id <code>3</code> ki rating NULL hai. <code>NULL &gt;= 4</code> unknown hai. <code>WHERE</code> unknown ko nahi rakhta, isliye Coast is range mein nahi aata.</li><li>Range band hai. <code>4</code> ko chhodna ho to <code>rating &gt; 4 AND rating &lt;= 5</code> likho. <code>BETWEEN</code> yeh kaam khud nahi karta.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id FROM place WHERE rating BETWEEN 4 AND 5 ORDER BY id;
+SELECT id FROM place WHERE rating IS NULL ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id
+1
+4
+
+id
+3</code></pre></figure>
+<p><strong>Edges:</strong> Khali table dono queries pe sirf header deti hai. Rating <code>6</code> range se bahar hai. <code>BETWEEN 5 AND 4</code> ulta likha ho to SQLite koi row nahi deta, kyunki neeche wala kinara upar wale se bada hai. NULL ko range mein laane ka koi <code>BETWEEN</code> nahi hai. Alag se <code>IS NULL</code> chahiye.</p></div></details>
 <ol start="5"><li><code>LIKE 'A%'</code> aur <code>LIKE '%a%'</code> mein kaun sa leading wildcard hai, aur default case rule kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>LIKE 'A%'</code>, <code>LIKE '%a%'</code> se shuru karo. <code>LIKE 'A%'</code> ka <code>%</code> &quot;kuch bhi, khali bhi&quot; hai. <code>A%</code> Anand ko pakadta hai, Spice ko nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>LIKE '%a%'</code> wale pattern mein leading wildcard hai. <code>LIKE 'A%'</code> prefix hai, leading wildcard nahi. SQLite ka default <code>LIKE</code> ASCII letters pe case nahi dekhta, isliye <code>'Anand' LIKE 'a%'</code> true hai.</p>
+<ol><li><code>%</code> koi bhi lambai ka tukda hai, khali tukda bhi. <code>A%</code> ka matlab hai pehla character <code>A</code> ho, baaki kuch bhi. Leading wildcard nahi hai, kyunki pattern letter se shuru hota hai.</li><li><code>%a%</code> kahin bhi <code>a</code> dhoondhta hai. Yahan <code>%</code> shuru mein hai, yahi leading wildcard hai. Index is pattern pe seedha jump nahi kar pata.</li><li><code>A%</code> dono Anand rows deta hai, id <code>1</code> aur <code>4</code>. Spice aur Coast <code>A</code> se shuru nahi hote.</li><li><code>%a%</code> Anand aur Coast rakhta hai, kyunki un naam mein <code>a</code> hai. Spice mein <code>a</code> nahi hai, isliye woh girta hai. Default rule case-blind hai, isliye <code>A</code> aur <code>a</code> ek jaise maane jaate hain.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id, name FROM place WHERE name LIKE 'A%' ORDER BY id;
+SELECT id, name FROM place WHERE name LIKE '%a%' ORDER BY id;
+SELECT 'Anand' LIKE 'a%' AS default_like_ignores_ascii_case;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
+1|Anand
+4|Anand
+
+id|name
+1|Anand
+3|Coast
+4|Anand
+
+default_like_ignores_ascii_case
+1</code></pre></figure>
+<p><strong>Edges:</strong> Khali table pe naam wali dono queries sirf header deti hain. NULL naam <code>LIKE</code> se match nahi hota. <code>PRAGMA case_sensitive_like = ON</code> ke baad <code>'Anand' LIKE 'a%'</code> false ho jaata hai. <code>_</code> sirf ek character hai, <code>%</code> se alag.</p></div></details>
 <ol start="6"><li><code>ORDER BY rating DESC LIMIT 2</code> id 1 aur 4 kyun hai? <code>OFFSET 1</code> agli query mein id 2 aur 3 kyun hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>ORDER BY rating DESC LIMIT 2</code>, <code>OFFSET 1</code> se shuru karo. <code>LIMIT 2 OFFSET 1</code> pehli sorted row chhodta hai aur agli do leta hai. Bada offset dheema hota hai, kyunki engine chhodi hui rows phir bhi padhta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>ORDER BY rating DESC LIMIT 2</code> id <code>1</code> aur id <code>4</code> deta hai. Agli query <code>ORDER BY id LIMIT 2 OFFSET 1</code> id <code>2</code> aur id <code>3</code> deti hai.</p>
+<ol><li>Ratings <code>5</code>, <code>3</code>, NULL, aur <code>4</code> hain. <code>DESC</code> badi rating pehle rakhta hai. SQLite NULL ko numbers se chhota maanta hai, isliye <code>DESC</code> mein NULL aakhri taraf jaata hai.</li><li>Pehli do rows id <code>1</code> (rating <code>5</code>) aur id <code>4</code> (rating <code>4</code>) hain. Spice rating <code>3</code> teesri jagah reh jaata hai. Coast ki NULL rating is cut mein nahi aati.</li><li>Doosri query id se sort karti hai: <code>1</code>, <code>2</code>, <code>3</code>, <code>4</code>. <code>OFFSET 1</code> pehli row chhodta hai. <code>LIMIT 2</code> agle do leta hai. Bachte hain id <code>2</code> aur id <code>3</code>.</li><li><code>LIMIT</code> kaatne se pehle <code>ORDER BY</code> lagna chahiye. Bina order ke &quot;pehli do&quot; ka matlab engine ke plan pe depend karta hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id, name, rating FROM place ORDER BY rating DESC LIMIT 2;
+SELECT id FROM place ORDER BY id LIMIT 2 OFFSET 1;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|rating
+1|Anand|5
+4|Anand|4
+
+id
+2
+3</code></pre></figure>
+<p><strong>Edges:</strong> Khali table dono queries pe sirf header deti hai. <code>OFFSET 10</code> itni rows na hon to sirf header bachta hai, error nahi. Do rows ki rating same ho to <code>DESC</code> unka aapas ka order pakka nahi, jab tak doosra column <code>ORDER BY</code> mein na ho. <code>LIMIT 0</code> koi data row nahi deta.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>TopRated.java</code> likho. Chaar ratings socho: id 1 par 5, id 2 par 3, id 3 unknown, id 4 par 4. Unknown ko top list mein mat lo. Sabse bade do ids print karo, pehle 1 phir 4. Usse pehle ek line <code>kept</code> aur <code>2</code> print karo. Public class aur file ka naam same rakho. SQL wala <code>LIMIT</code> query khud chala ke milao.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>kept
@@ -344,7 +467,7 @@ id
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 3 of 15</p>
       <p class="lede">A dry run of WHERE, AND, OR, NULL, LIKE, ORDER BY, and LIMIT.</p>
       <ul class="meta">
-        <li>16 min read</li>
+        <li>22 min read</li>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=where">where</a> <a class="tag" href="../../../search/?tag=like">like</a> <a class="tag" href="../../../search/?tag=order-by">order-by</a> <a class="tag" href="../../../search/?tag=null">null</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-where-and-comparisons">1. WHERE and comparisons</a><ol><li><a href="#en-11-operators">1.1 Operators</a></li><li><a href="#en-12-unknown-comparisons">1.2 Unknown comparisons</a></li></ol></li><li><a href="#en-2-and-or-not-and-three-valued-logic">2. AND, OR, NOT, and three-valued logic</a><ol><li><a href="#en-21-precedence">2.1 Precedence</a></li><li><a href="#en-22-the-truth-table">2.2 The truth table</a></li></ol></li><li><a href="#en-3-in-between-like-and-is-null">3. IN, BETWEEN, LIKE, and IS NULL</a><ol><li><a href="#en-31-lists-and-ranges">3.1 Lists and ranges</a></li><li><a href="#en-32-patterns-and-unknown">3.2 Patterns and unknown</a></li></ol></li><li><a href="#en-4-distinct-order-by-limit-offset">4. DISTINCT, ORDER BY, LIMIT, OFFSET</a><ol><li><a href="#en-41-unique-names-and-null-order">4.1 Unique names and NULL order</a></li><li><a href="#en-42-pages">4.2 Pages</a></li></ol></li><li><a href="#en-5-logical-order-of-a-query">5. Logical order of a query</a><ol><li><a href="#en-51-the-sequence">5.1 The sequence</a></li><li><a href="#en-52-what-the-optimizer-may-change">5.2 What the optimizer may change</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -581,17 +704,140 @@ id
 <ul><li><strong>1. WHERE and comparisons.</strong> Order on text is alphabetical, so do not store numbers as text or <code>'9'</code> can look larger than <code>'10'</code>.</li><li><strong>2. AND, OR, NOT, and three-valued logic.</strong> <code>AND</code> binds before <code>OR</code>, the way multiplication binds before addition.</li><li><strong>3. IN, BETWEEN, LIKE, and IS NULL.</strong> <code>city IN ('Delhi','Pune')</code> means either of those two.</li><li><strong>4. DISTINCT, ORDER BY, LIMIT, OFFSET.</strong> <code>DISTINCT name</code> collapses two Anand rows into one.</li><li><strong>5. Logical order of a query.</strong> The logical order is <code>FROM</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>SELECT</code>, <code>DISTINCT</code>, <code>ORDER BY</code>, <code>LIMIT</code>.</li><li><code>WHERE</code> does not keep unknown. Do not write <code>= NULL</code>. <code>AND</code> drops a row on unknown when the other side is not true. <code>LIMIT</code> cuts after the sort.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>Why is <code>city = 'Delhi' AND veg = 1</code> only id 1 in the sample? Why does Spice drop?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>city = 'Delhi' AND veg = 1</code>. The sample table <code>place</code> holds Anand in Delhi with rating 5 and veg 1, Spice in Delhi with rating 3 and veg 0, Coast in Pune with rating NULL and veg 1, and Anand in Pune with rating 4 and veg 1. <code>city = 'Delhi' AND veg = 1</code> is only the first row. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Only id <code>1</code>, Anand, comes back from this filter. Spice is in Delhi, but <code>veg</code> is <code>0</code>, so <code>AND</code> drops that row.</p>
+<ol><li><code>AND</code> is true only when both parts are true. <code>city = 'Delhi'</code> is true for Anand and for Spice.</li><li><code>veg = 1</code> is true only for Anand. Spice has <code>veg</code> <code>0</code>, so that row is marked non-veg. The two conditions are not both true for Spice.</li><li>Coast and the Pune Anand are not in Delhi, so the first part drops them on its own.</li><li><code>ORDER BY id</code> keeps the one remaining row at id <code>1</code>. The primary key is <code>id</code>. A primary key is the column that identifies each row.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id, name FROM place WHERE city = 'Delhi' AND veg = 1 ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
+1|Anand</code></pre></figure>
+<p><strong>Edges:</strong> An empty table prints only the header. A NULL city makes <code>city = 'Delhi'</code> unknown, so the row drops. <code>veg</code> cannot be NULL here because the column is <code>NOT NULL</code>. Writing only <code>veg = 1</code> would also keep the veg rows from Pune.</p></div></details>
 <ol start="2"><li>Why does <code>rating &gt; 3 OR city = 'Pune'</code> keep Coast when the rating is NULL?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>rating &gt; 3 OR city = 'Pune'</code>. <code>city IN ('Delhi','Pune')</code> means either of those two. An empty <code>IN</code> list is an error on some engines and a surprise on others. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Ids <code>1</code>, <code>3</code>, and <code>4</code> come back. Coast has a NULL rating and still stays, because <code>city = 'Pune'</code> is true and <code>OR</code> accepts one true part.</p>
+<ol><li><code>OR</code> is true when at least one part is true. An unknown part can still leave the whole condition true when the other part is true.</li><li>Id <code>1</code> has rating <code>5</code>, which is greater than <code>3</code>. The row stays even though the city is Delhi.</li><li>Id <code>2</code>, Spice, has rating <code>3</code>. That is not greater than <code>3</code>, and the city is Delhi, not Pune. Both parts fail. Spice drops.</li><li>Id <code>3</code>, Coast, has a NULL rating. <code>NULL &gt; 3</code> is unknown. The city is Pune, which is true. <code>OR</code> keeps the row. Id <code>4</code> has rating <code>4</code> and city Pune, so it stays too.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id, name FROM place WHERE rating &gt; 3 OR city = 'Pune' ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
+1|Anand
+3|Coast
+4|Anand</code></pre></figure>
+<p><strong>Edges:</strong> An empty table returns no id. When both parts are unknown, such as a NULL rating and a NULL city, <code>OR</code> stays unknown and <code>WHERE</code> drops the row. <code>AND</code> would drop Coast here, because the rating part is unknown.</p></div></details>
 <ol start="3"><li>What do <code>1 AND NULL</code>, <code>0 AND NULL</code>, <code>1 OR NULL</code>, and <code>0 OR NULL</code> return?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>1 AND NULL</code>, <code>0 AND NULL</code>, <code>1 OR NULL</code>, <code>0 OR NULL</code>. Why is a comparison against NULL unknown? In what order do <code>AND</code>, <code>OR</code>, and <code>NOT</code> run, and how does unknown break them? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>1 AND NULL</code> is NULL, <code>0 AND NULL</code> is <code>0</code>, <code>1 OR NULL</code> is <code>1</code>, and <code>0 OR NULL</code> is NULL.</p>
+<ol><li>SQL has three results: true, false, and unknown. NULL turns a comparison into unknown. In this select, <code>1</code> behaves as true and <code>0</code> behaves as false.</li><li>In <code>AND</code>, one false makes the whole condition false, even when the other part is unknown. That is why <code>0 AND NULL</code> is the number <code>0</code>.</li><li>True combined with unknown stays unknown under <code>AND</code>. <code>1 AND NULL</code> prints NULL. The decision cannot be made yet.</li><li>In <code>OR</code>, one true is enough. <code>1 OR NULL</code> is the number <code>1</code>. False combined with unknown stays unknown, so <code>0 OR NULL</code> is NULL.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>SELECT (1 AND NULL) AS one_and_null,
+       (0 AND NULL) AS zero_and_null,
+       (1 OR NULL) AS one_or_null,
+       (0 OR NULL) AS zero_or_null;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>one_and_null|zero_and_null|one_or_null|zero_or_null
+NULL|0|1|NULL</code></pre></figure>
+<p><strong>Edges:</strong> <code>WHERE</code> drops unknown the way it drops false, even though the printed result is NULL. <code>NULL AND NULL</code> is also NULL. <code>1 OR 1</code> is simply <code>1</code>, with no unknown part. An empty table does not change this expression, because no row was read.</p></div></details>
 <ol start="4"><li>Is 4 inside <code>rating BETWEEN 4 AND 5</code>? Why is a NULL rating outside?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>rating BETWEEN 4 AND 5</code>. <code>city IN ('Delhi','Pune')</code> means either of those two. An empty <code>IN</code> list is an error on some engines and a surprise on others. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>4</code> is included in <code>BETWEEN 4 AND 5</code>. Ids <code>1</code> and <code>4</code> come back. Coast's NULL rating stays outside.</p>
+<ol><li><code>BETWEEN 4 AND 5</code> means <code>rating &gt;= 4 AND rating &lt;= 5</code>. Both ends count. Id <code>4</code> has rating <code>4</code>, so it is inside. Id <code>1</code> has rating <code>5</code>, so it is inside too.</li><li>Id <code>2</code> has rating <code>3</code>. <code>3</code> is below the low end.</li><li>Id <code>3</code> has a NULL rating. <code>NULL &gt;= 4</code> is unknown. <code>WHERE</code> does not keep unknown, so Coast is not in this range.</li><li>The range is closed. To leave <code>4</code> out, write <code>rating &gt; 4 AND rating &lt;= 5</code>. <code>BETWEEN</code> does not do that by itself.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id FROM place WHERE rating BETWEEN 4 AND 5 ORDER BY id;
+SELECT id FROM place WHERE rating IS NULL ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id
+1
+4
+
+id
+3</code></pre></figure>
+<p><strong>Edges:</strong> An empty table prints only a header for both queries. A rating of <code>6</code> is outside the range. <code>BETWEEN 5 AND 4</code>, written backwards, returns no row in SQLite because the low end is above the high end. No form of <code>BETWEEN</code> pulls NULL into the range. <code>IS NULL</code> has to be written beside it.</p></div></details>
 <ol start="5"><li>Which of <code>LIKE 'A%'</code> and <code>LIKE '%a%'</code> has a leading wildcard, and what is the default case rule?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>LIKE 'A%'</code>, <code>LIKE '%a%'</code>. In <code>LIKE 'A%'</code>, <code>%</code> means &quot;anything, including empty&quot;. SQLite's default <code>LIKE</code> ignores ASCII case, so <code>a%</code> can also match Anand. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>LIKE '%a%'</code> is the pattern with a leading wildcard. <code>LIKE 'A%'</code> is a prefix, with no leading wildcard. SQLite's default <code>LIKE</code> ignores case for ASCII letters, so <code>'Anand' LIKE 'a%'</code> is true.</p>
+<ol><li><code>%</code> stands for a piece of any length, including an empty piece. <code>A%</code> means the first character is <code>A</code> and the rest can be anything. There is no leading wildcard, because the pattern starts with a letter.</li><li><code>%a%</code> looks for an <code>a</code> anywhere. The <code>%</code> sits at the front. That is the leading wildcard. An index cannot jump straight to that pattern.</li><li><code>A%</code> returns both Anand rows, id <code>1</code> and id <code>4</code>. Spice and Coast do not start with <code>A</code>.</li><li><code>%a%</code> keeps Anand and Coast, because those names contain <code>a</code>. Spice has no <code>a</code>, so it drops. The default rule is case-blind, so <code>A</code> and <code>a</code> count as the same letter.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id, name FROM place WHERE name LIKE 'A%' ORDER BY id;
+SELECT id, name FROM place WHERE name LIKE '%a%' ORDER BY id;
+SELECT 'Anand' LIKE 'a%' AS default_like_ignores_ascii_case;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
+1|Anand
+4|Anand
+
+id|name
+1|Anand
+3|Coast
+4|Anand
+
+default_like_ignores_ascii_case
+1</code></pre></figure>
+<p><strong>Edges:</strong> An empty table prints only a header for both name queries. A NULL name does not match <code>LIKE</code>. After <code>PRAGMA case_sensitive_like = ON</code>, <code>'Anand' LIKE 'a%'</code> becomes false. <code>_</code> stands for one character, which is different from <code>%</code>.</p></div></details>
 <ol start="6"><li>Why does <code>ORDER BY rating DESC LIMIT 2</code> return id 1 and 4? Why does the offset query return id 2 and 3?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>ORDER BY rating DESC LIMIT 2</code>. Why is a comparison against NULL unknown? In what order do <code>AND</code>, <code>OR</code>, and <code>NOT</code> run, and how does unknown break them? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>ORDER BY rating DESC LIMIT 2</code> returns id <code>1</code> and id <code>4</code>. The next query, <code>ORDER BY id LIMIT 2 OFFSET 1</code>, returns id <code>2</code> and id <code>3</code>.</p>
+<ol><li>The ratings are <code>5</code>, <code>3</code>, NULL, and <code>4</code>. <code>DESC</code> puts the larger rating first. SQLite treats NULL as smaller than numbers, so under <code>DESC</code> the NULL sorts last.</li><li>The first two rows are id <code>1</code> (rating <code>5</code>) and id <code>4</code> (rating <code>4</code>). Spice, rating <code>3</code>, stays in third place. Coast's NULL rating is outside this cut.</li><li>The second query sorts by id: <code>1</code>, <code>2</code>, <code>3</code>, <code>4</code>. <code>OFFSET 1</code> skips the first row. <code>LIMIT 2</code> takes the next two. Those are id <code>2</code> and id <code>3</code>.</li><li><code>ORDER BY</code> has to be applied before <code>LIMIT</code> cuts. With no order, &quot;the first two&quot; depends on the engine's plan.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id, name, rating FROM place ORDER BY rating DESC LIMIT 2;
+SELECT id FROM place ORDER BY id LIMIT 2 OFFSET 1;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|rating
+1|Anand|5
+4|Anand|4
+
+id
+2
+3</code></pre></figure>
+<p><strong>Edges:</strong> An empty table prints only a header for both queries. <code>OFFSET 10</code> on a shorter table leaves only the header and raises no error. Two equal ratings have no promised order under <code>DESC</code> until a second column is added to <code>ORDER BY</code>. <code>LIMIT 0</code> returns no data row.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>TopRated.java</code>. Picture four ratings: 5 on id 1, 3 on id 2, unknown on id 3, and 4 on id 4. Do not put unknown in the top list. Print the two biggest ids, 1 then 4. Before that, print a line <code>kept</code> and a line <code>2</code>. The public class and the file name must match. Run the SQL <code>LIMIT</code> query yourself and compare.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>kept

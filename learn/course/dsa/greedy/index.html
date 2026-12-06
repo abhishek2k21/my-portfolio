@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 18 of 23</p>
       <p class="lede">Activity selection by earliest finish, and coin change with 10, 5, and 1.</p>
       <ul class="meta">
-        <li>21 min read</li>
+        <li>33 min read</li>
         <li><a class="tag" href="../../../search/?tag=greedy">greedy</a> <a class="tag" href="../../../search/?tag=activity">activity</a> <a class="tag" href="../../../search/?tag=coins">coins</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-a-local-rule">1. A local rule</a><ol><li><a href="#hi-11-one-choice-now">1.1 One choice now</a></li><li><a href="#hi-12-the-rule-must-be-safe">1.2 The rule must be safe</a></li></ol></li><li><a href="#hi-2-activities">2. Activities</a><ol><li><a href="#hi-21-sort-by-end-time">2.1 Sort by end time</a></li><li><a href="#hi-22-next-start">2.2 Next start</a></li></ol></li><li><a href="#hi-3-coins">3. Coins</a><ol><li><a href="#hi-31-largest-coin-first">3.1 Largest coin first</a></li><li><a href="#hi-32-this-coin-set-is-safe">3.2 This coin set is safe</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -170,24 +170,333 @@
 <table><thead><tr><th>Kaam</th><th>Time</th><th>Space</th><th>Kyun</th></tr></thead><tbody><tr><td>Activity walk, already sorted</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>End time ka order diya hai. Teen activities is sample mein.</td></tr><tr><td>Activity sort plus walk</td><td><code>O(n log n)</code></td><td><code>O(1) extra</code></td><td>Sort bill alag hai. Walk uske baad <code>O(n)</code> hai.</td></tr><tr><td>Coins 10, 5, 1</td><td><code>O(1) here</code></td><td><code>O(1)</code></td><td>Teen fixed coins, division. Amount <code>16</code> teen coins.</td></tr><tr><td>Greedy coins, non-canonical</td><td><code>wrong answer</code></td><td><code>O(1)</code></td><td><code>1, 3, 4</code> amount <code>6</code> pe greedy optimal nahi. DP use karo.</td></tr></tbody></table>
 <h2 id="hi-interview-practice"><a href="#hi-interview-practice">Interview practice</a></h2>
 <p>Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.</p>
-<ol><li><a href="https://leetcode.com/problems/jump-game/" rel="noopener noreferrer" target="_blank">Jump Game</a>. Ek max reach <code>O(n)</code>. Aakhri index reach ho ya na ho. <code>0</code> jump beech mein phansa sakta hai.</li><li><a href="https://leetcode.com/problems/jump-game-ii/" rel="noopener noreferrer" target="_blank">Jump Game II</a>. BFS layers jaise <code>O(n)</code> jumps. Current end aur farthest.</li><li><a href="https://leetcode.com/problems/gas-station/" rel="noopener noreferrer" target="_blank">Gas Station</a>. Ek walk <code>O(n)</code>. Total gas kam ho to <code>-1</code>. Start wahan se jahan tank zero se neeche gira.</li><li><a href="https://leetcode.com/problems/non-overlapping-intervals/" rel="noopener noreferrer" target="_blank">Non-overlapping Intervals</a>. End se sort <code>O(n log n)</code>, phir activity jaisa walk. Hatane ki ginti.</li><li><a href="https://leetcode.com/problems/partition-labels/" rel="noopener noreferrer" target="_blank">Partition Labels</a>. Last index of each letter <code>O(n)</code>. Cut jab window us last tak pahunch jaaye.</li><li><a href="https://leetcode.com/problems/hand-of-straights/" rel="noopener noreferrer" target="_blank">Hand of Straights</a>. Sort ya map. Group size <code>k</code>. Bachi hui card false.</li><li><a href="https://leetcode.com/problems/assign-cookies/" rel="noopener noreferrer" target="_blank">Assign Cookies</a>. Dono sort <code>O(n log n)</code>, phir do pointers. Sabse chhota bachcha jo satisfy ho.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/jump-game/" rel="noopener noreferrer" target="_blank">Jump Game</a>. Ek max reach <code>O(n)</code>. Aakhri index reach ho ya na ho. <code>0</code> jump beech mein phansa sakta hai.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>2, 3, 1, 1, 4</code> end tak pahunchta hai. <code>3, 2, 1, 0, 4</code> beech ke <code>0</code> pe atak jaata hai.</p>
+<p>Pehle array mein reach <code>0</code> se <code>2</code>, phir index <code>1</code> se <code>1+3 = 4</code> ho jaata hai. Last index <code>4</code> us reach ke andar hai. Doosre array mein index <code>3</code> tak reach <code>3</code> hai, wahan jump <code>0</code> hai, index <code>4</code> reach se bahar padta hai.</p>
+<figure class="code"><figcaption><span>Dsa18I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18I1 {
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> can(<span class="tok-k">int</span>[] a) {
+        <span class="tok-k">int</span> reach = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">if</span> (i &gt; reach) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+            reach = Math.max(reach, i + a[i]);
+        }
+        <span class="tok-k">return</span> <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one running max reach, stop if the index is past it</span>
+        System.out.println(can(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">4</span>}));
+        System.out.println(can(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">3</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">4</span>}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false</code></pre></figure>
+<p><strong>Time and space:</strong> Ek walk <code>O(n)</code> time hai aur reach ek number hai, space <code>O(1)</code>.</p>
+<p><strong>Edges:</strong> Ek element <code>0</code> pe answer true hai, woh khud end hai. Khali array is problem ka input nahi. Beech mein <code>0</code> aur reach usse aage na ho to false. Negative jump is statement mein nahi aata.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/jump-game-ii/" rel="noopener noreferrer" target="_blank">Jump Game II</a>. BFS layers jaise <code>O(n)</code> jumps. Current end aur farthest.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>2, 3, 1, 1, 4</code> pe <code>2</code> jumps lagte hain.</p>
+<p>Index <code>0</code> pe far <code>2</code> hai aur end bhi <code>0</code> tha, isliye pehli jump ke baad end <code>2</code> ho jaata hai. Index <code>1</code> far ko <code>4</code> kar deta hai. Index <code>2</code> end se milta hai, doosri jump, naya end <code>4</code>. Last index tak do layers hain.</p>
+<figure class="code"><figcaption><span>Dsa18I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18I2 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> jumps(<span class="tok-k">int</span>[] a) {
+        <span class="tok-k">int</span> jump = <span class="tok-n">0</span>, end = <span class="tok-n">0</span>, far = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length - <span class="tok-n">1</span>; i++) {
+            far = Math.max(far, i + a[i]);
+            <span class="tok-k">if</span> (i == end) {
+                jump++;
+                end = far;
+            }
+        }
+        <span class="tok-k">return</span> jump;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// each time i hits the current end, one layer is spent</span>
+        System.out.println(jumps(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">4</span>}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure>
+<p><strong>Time and space:</strong> Ek walk <code>O(n)</code> time hai. End aur farthest do numbers hain, space <code>O(1)</code>.</p>
+<p><strong>Edges:</strong> Ek element pe loop nahi chalti, jumps <code>0</code>. Do elements <code>1, 0</code> shape mein ek jump. <code>0</code> beech mein ho aur end usse aage na badhe to far atak sakta hai. Negative jump is problem mein nahi.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/gas-station/" rel="noopener noreferrer" target="_blank">Gas Station</a>. Ek walk <code>O(n)</code>. Total gas kam ho to <code>-1</code>. Start wahan se jahan tank zero se neeche gira.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> start index <code>3</code> hai. Total gas kam ho to <code>-1</code>.</p>
+<p><code>1-3</code>, <code>2-4</code>, <code>3-5</code> teeno tank ko zero se neeche girate hain, isliye start <code>1</code>, phir <code>2</code>, phir <code>3</code> ho jaata hai. <code>4-1 = 3</code> tank ko <code>3</code> karta hai. <code>5-2 = 3</code> tank ko <code>6</code> karta hai. Total <code>0</code> hai, start <code>3</code> rehta hai. <code>gas 2</code> aur <code>cost 3</code> pe total <code>-1</code> hai, jawab <code>-1</code>.</p>
+<figure class="code"><figcaption><span>Dsa18I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18I3 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> start(<span class="tok-k">int</span>[] gas, <span class="tok-k">int</span>[] cost) {
+        <span class="tok-k">int</span> tank = <span class="tok-n">0</span>, total = <span class="tok-n">0</span>, start = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; gas.length; i++) {
+            <span class="tok-k">int</span> gain = gas[i] - cost[i];
+            tank += gain;
+            total += gain;
+            <span class="tok-k">if</span> (tank &lt; <span class="tok-n">0</span>) {
+                start = i + <span class="tok-n">1</span>;
+                tank = <span class="tok-n">0</span>;
+            }
+        }
+        <span class="tok-k">return</span> total &lt; <span class="tok-n">0</span> ? -<span class="tok-n">1</span> : start;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// restart wherever the running tank drops below zero</span>
+        System.out.println(start(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">5</span>}, <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>}));
+        System.out.println(start(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">2</span>}, <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">3</span>}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+-1</code></pre></figure>
+<p><strong>Time and space:</strong> Ek walk <code>O(n)</code> time hai aur tank, total, start teen numbers hain, space <code>O(1)</code>.</p>
+<p><strong>Edges:</strong> Khali arrays pe loop nahi chalti, total <code>0</code>, start <code>0</code>, lekin station hai hi nahi. Ek station jahan gas cost ke barabar ho, start <code>0</code>. Total negative ho to <code>-1</code>. Duplicate station values allowed hain, rule wahi rehta hai.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/non-overlapping-intervals/" rel="noopener noreferrer" target="_blank">Non-overlapping Intervals</a>. End se sort <code>O(n log n)</code>, phir activity jaisa walk. Hatane ki ginti.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> ek interval hatana padta hai. Woh <code>[1, 3]</code> hai.</p>
+<p>End se sort: <code>[1,2]</code>, <code>[2,3]</code>, <code>[1,3]</code>, <code>[3,4]</code>. Pehla end <code>2</code>. <code>[2,3]</code> ka start <code>2</code> barabar hai, rakho, end <code>3</code>. <code>[1,3]</code> ka start <code>1</code> us <code>3</code> se pehle hai, hatao. <code>[3,4]</code> ka start <code>3</code> barabar hai, rakho. Hatane ki ginti <code>1</code>.</p>
+<figure class="code"><figcaption><span>Dsa18I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18I4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// sort by end, then drop a start that lands before that end</span>
+        <span class="tok-k">int</span>[][] a = {{<span class="tok-n">1</span>, <span class="tok-n">2</span>}, {<span class="tok-n">2</span>, <span class="tok-n">3</span>}, {<span class="tok-n">3</span>, <span class="tok-n">4</span>}, {<span class="tok-n">1</span>, <span class="tok-n">3</span>}};
+        Arrays.sort(a, (x, y) -&gt; Integer.compare(x[<span class="tok-n">1</span>], y[<span class="tok-n">1</span>]));
+        <span class="tok-k">int</span> end = a[<span class="tok-n">0</span>][<span class="tok-n">1</span>];
+        <span class="tok-k">int</span> remove = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; a.length; i++) {
+            <span class="tok-k">if</span> (a[i][<span class="tok-n">0</span>] &lt; end) remove++;
+            <span class="tok-k">else</span> end = a[i][<span class="tok-n">1</span>];
+        }
+        System.out.println(remove);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1</code></pre></figure>
+<p><strong>Time and space:</strong> Sort <code>O(n log n)</code> time hai. Walk <code>O(n)</code> hai. Extra space <code>O(1)</code> hai, sort ka space alag.</p>
+<p><strong>Edges:</strong> Khali list pe hatane ko <code>0</code> rakho, <code>a[0]</code> mat padhna. Ek interval pe <code>0</code>. Back to back <code>[1,2]</code> aur <code>[2,3]</code> overlap nahi, <code>start &lt; end</code> strict hai. Duplicate same interval doosra hataata hai.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/partition-labels/" rel="noopener noreferrer" target="_blank">Partition Labels</a>. Last index of each letter <code>O(n)</code>. Cut jab window us last tak pahunch jaaye.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> tukde <code>9</code>, <code>7</code>, aur <code>8</code> hain.</p>
+<p><code>a</code> ka last index <code>8</code> hai, <code>b</code> ka <code>5</code>, lekin window <code>8</code> tak khinchti hai. Index <code>8</code> pe cut, lambai <code>9</code>, string <code>ababcbaca</code>. Agla last <code>e</code> aur <code>g</code> aur <code>d</code> ko <code>15</code> tak le jaata hai, lambai <code>7</code>. Bacha hua <code>hijhklij</code> lambai <code>8</code>.</p>
+<figure class="code"><figcaption><span>Dsa18I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18I5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// cut when the scan reaches the farthest last index in the window</span>
+        String s = <span class="tok-s">&quot;ababcbacadefegdehijhklij&quot;</span>;
+        <span class="tok-k">int</span>[] last = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) last[s.charAt(i) - <span class="tok-s">'a'</span>] = i;
+        <span class="tok-k">int</span> start = <span class="tok-n">0</span>, end = <span class="tok-n">0</span>;
+        StringBuilder out = <span class="tok-k">new</span> StringBuilder();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            end = Math.max(end, last[s.charAt(i) - <span class="tok-s">'a'</span>]);
+            <span class="tok-k">if</span> (i == end) {
+                <span class="tok-k">if</span> (out.length() &gt; <span class="tok-n">0</span>) out.append(<span class="tok-s">' '</span>);
+                out.append(i - start + <span class="tok-n">1</span>);
+                start = i + <span class="tok-n">1</span>;
+            }
+        }
+        System.out.println(out);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>9 7 8</code></pre></figure>
+<p><strong>Time and space:</strong> Last index aur ek walk <code>O(n)</code> time hain. <code>26</code> slots <code>O(1)</code> space hain.</p>
+<p><strong>Edges:</strong> Khali string pe koi tukda nahi. Ek letter ki lambai <code>1</code>. Saare same letters ek tukda, lambai <code>n</code>. Do alag letters pe do tukde <code>1 1</code> ho sakte hain.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/hand-of-straights/" rel="noopener noreferrer" target="_blank">Hand of Straights</a>. Sort ya map. Group size <code>k</code>. Bachi hui card false.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1,2,3,6,2,3,4,7,8</code> group size <code>3</code> pe true hai. <code>1,2,3,4</code> size <code>3</code> pe false hai.</p>
+<p>Nau cards teen groups banate hain: <code>1,2,3</code>, phir bacha <code>2,3,4</code>, phir <code>6,7,8</code>. Chaar cards <code>3</code> se divide nahi hote, <code>4 % 3 = 1</code>, ek card bachta hai, false.</p>
+<figure class="code"><figcaption><span>Dsa18I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.TreeMap;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18I6 {
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> hand(<span class="tok-k">int</span>[] cards, <span class="tok-k">int</span> k) {
+        <span class="tok-k">if</span> (cards.length % k != <span class="tok-n">0</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        TreeMap&lt;Integer, Integer&gt; map = <span class="tok-k">new</span> TreeMap&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : cards) map.merge(x, <span class="tok-n">1</span>, Integer::sum);
+        <span class="tok-k">while</span> (!map.isEmpty()) {
+            <span class="tok-k">int</span> start = map.firstKey();
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; k; i++) {
+                <span class="tok-k">int</span> v = start + i;
+                Integer has = map.get(v);
+                <span class="tok-k">if</span> (has == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+                <span class="tok-k">if</span> (has == <span class="tok-n">1</span>) map.remove(v);
+                <span class="tok-k">else</span> map.put(v, has - <span class="tok-n">1</span>);
+            }
+        }
+        <span class="tok-k">return</span> <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// every group must be k consecutive values</span>
+        System.out.println(hand(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">6</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">7</span>, <span class="tok-n">8</span>}, <span class="tok-n">3</span>));
+        System.out.println(hand(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>}, <span class="tok-n">3</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false</code></pre></figure>
+<p><strong>Time and space:</strong> Map <code>O(n log n)</code> time hai kyunki har card ek baar insert hota hai. Space <code>O(n)</code> hai.</p>
+<p><strong>Edges:</strong> Khali hand aur <code>k &gt; 0</code> pe true, koi card bacha nahi. <code>k = 1</code> pe har card akela group hai, true. <code>k</code> length se bada ho to false. Duplicate values group ke andar consecutive chain tod sakte hain agar count kam pad jaaye.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/assign-cookies/" rel="noopener noreferrer" target="_blank">Assign Cookies</a>. Dono sort <code>O(n log n)</code>, phir do pointers. Sabse chhota bachcha jo satisfy ho.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1</code> bachcha satisfy hota hai. Khali cookie pe <code>0</code>.</p>
+<p>Bachche <code>1, 2, 3</code>. Cookies <code>1, 1</code>. Pehli cookie <code>1</code> pehle bachche <code>1</code> ko milti hai. Doosri cookie <code>1</code> doosre bachche <code>2</code> se chhoti hai, isliye cookie aage badhti hai aur bachcha nahi. Cookies khatam. Count <code>1</code>. Khali cookie array pe loop nahi chalti, count <code>0</code>.</p>
+<figure class="code"><figcaption><span>Dsa18I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18I7 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> content(<span class="tok-k">int</span>[] child, <span class="tok-k">int</span>[] cookie) {
+        Arrays.sort(child);
+        Arrays.sort(cookie);
+        <span class="tok-k">int</span> i = <span class="tok-n">0</span>, j = <span class="tok-n">0</span>;
+        <span class="tok-k">while</span> (i &lt; child.length &amp;&amp; j &lt; cookie.length) {
+            <span class="tok-k">if</span> (cookie[j] &gt;= child[i]) i++;
+            j++;
+        }
+        <span class="tok-k">return</span> i;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// give the smallest fitting cookie to the smallest child</span>
+        System.out.println(content(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>}, <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">1</span>}));
+        System.out.println(content(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>}, <span class="tok-k">new</span> <span class="tok-k">int</span>[]{}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+0</code></pre></figure>
+<p><strong>Time and space:</strong> Dono sort <code>O(n log n)</code> time hain. Do pointers <code>O(n)</code> hain. Extra space <code>O(1)</code> hai.</p>
+<p><strong>Edges:</strong> Khali bachche pe <code>0</code>. Ek cookie exactly barabar ho to woh bachcha mil jaata hai. Cookie negative ho to koi positive greed satisfy nahi hoti. Duplicate cookies chhote bachchon ko ek ek karke mil sakti hain.</p></div></details>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
 <ul><li><strong>1. A local rule.</strong> Greedy mein aap poore future ko ek saath try nahi karte.</li><li><strong>2. Activities.</strong> File ka array yeh hai: <code>{1, 3}</code>, <code>{2, 4}</code>, <code>{3, 5}</code>, <code>{5, 7}</code>.</li><li><strong>3. Coins.</strong> <code>CoinGreedy</code> amount <code>16</code> ko coins <code>10</code>, <code>5</code>, <code>1</code> se banata hai.</li><li>greedy ek local rule hai jo choice wapas nahi kholti. Rule tabhi rakho jab woh best jawab ko kharab na kare. Jaldi shuru hone wali meeting aur har coin set, yeh dono unsafe misaal hain. Is chapter ke do rules apne data pe safe hain.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li><code>(2,4)</code> skip kyun hoti hai jab <code>(3,5)</code> chun li jaati hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>(2,4)</code>, <code>(3,5)</code> se shuru karo. Kaun si teen chuni, woh aap trace se jaante ho. Agar output <code>4</code> aaye, to overlap check hatt gaya hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>(2,4)</code> skip hoti hai kyunki start <code>2</code> end <code>3</code> se pehle hai. <code>(3,5)</code> chunti hai kyunki <code>3 &gt;= 3</code>.</p>
+<p>Pehli meeting <code>(1,3)</code> le chuke hain, end <code>3</code> hai. <code>(2,4)</code> us meeting ke andar shuru hoti hai, <code>2 &gt;= 3</code> false. <code>(3,5)</code> usi minute pe shuru hoti hai, <code>3 &gt;= 3</code> true, count badhta hai aur naya end <code>5</code> ho jaata hai.</p>
+<figure class="code"><figcaption><span>Dsa18Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// (2,4) starts before end 3; (3,5) starts on that end</span>
+        <span class="tok-k">int</span> end = <span class="tok-n">3</span>;
+        <span class="tok-k">int</span> startSkip = <span class="tok-n">2</span>;
+        <span class="tok-k">int</span> startTake = <span class="tok-n">3</span>;
+        System.out.println(startSkip &gt;= end);
+        System.out.println(startTake &gt;= end);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+true</code></pre></figure>
+<p><strong>Time and space:</strong> Ek comparison <code>O(1)</code> time aur <code>O(1)</code> space hai. Poori sorted walk <code>O(n)</code> hai.</p>
+<p><strong>Edges:</strong> Khali list pe pehli meeting hai hi nahi. Ek meeting pe skip ka sawal nahi. Start negative ho to woh end <code>3</code> se pehle hi padegi. Do meetings same start <code>2</code> hon to dono skip hoti hain jab tak end <code>3</code> hai.</p></div></details>
 <ol start="2"><li><code>count</code> shuru mein <code>0</code> kyun nahi hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>count</code>, <code>0</code> se shuru karo. Pehli meeting seedha chun li gayi hai, loop se pehle. <code>end</code> uski finish hai, <code>a[0][1]</code>, matlab <code>3</code>. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>count</code> <code>1</code> se shuru hota hai kyunki <code>(1,3)</code> loop se pehle chun li gayi hai. Uska end <code>3</code> hai.</p>
+<p><code>0</code> se shuru karoge to pehli meeting ka hisaab gayab ho jaayega aur aakhri print <code>3</code> ki jagah <code>2</code> ban sakta hai. Loop index <code>1</code> se chalti hai, isliye seed <code>1</code> hi pehli choice hai.</p>
+<figure class="code"><figcaption><span>Dsa18Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the first meeting is taken before the loop, so count starts at 1</span>
+        <span class="tok-k">int</span>[][] a = {{<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">4</span>}, {<span class="tok-n">3</span>, <span class="tok-n">5</span>}, {<span class="tok-n">5</span>, <span class="tok-n">7</span>}};
+        <span class="tok-k">int</span> count = <span class="tok-n">1</span>;
+        <span class="tok-k">int</span> end = a[<span class="tok-n">0</span>][<span class="tok-n">1</span>];
+        System.out.println(count);
+        System.out.println(end);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+3</code></pre></figure>
+<p><strong>Time and space:</strong> Seed <code>O(1)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali array pe <code>a[0]</code> girta hai, is sample ka case nahi. Ek meeting pe count <code>1</code> rehta hai, loop ek baar bhi nahi chalti. Negative end ho to agli meeting ka <code>&gt;=</code> us negative se compare hoga. Duplicate pehli meeting do baar count nahi hoti.</p></div></details>
 <ol start="3"><li><code>&gt;=</code> ki jagah <code>&gt;</code> karoge to kaun si meetings girengi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>&gt;=</code>, <code>&gt;</code> se shuru karo. Safe ko mehsoos karne ka chhota tareeka yeh hai. Activities mein agar aap koi aur pehli meeting choose karo jo baad mein khatam hoti hai, to room baad mein khali hoga. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>(3,5)</code> girti hai. Count <code>3</code> se <code>2</code> ho jaata hai.</p>
+<p><code>&gt;</code> pe <code>(2,4)</code> pehle jaisi skip rehti hai, start <code>2</code> end <code>3</code> se chhota hai. <code>(3,5)</code> ka start <code>3</code> end <code>3</code> ke barabar hai, <code>3 &gt; 3</code> false, yeh nayi meeting girti hai. End <code>3</code> hi rehta hai. <code>(5,7)</code> ka start <code>5</code> us <code>3</code> se bada hai, woh phir bhi chun li jaati hai. Count <code>2</code>.</p>
+<figure class="code"><figcaption><span>Dsa18Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// strict &gt; rejects the meeting that starts exactly at the end</span>
+        <span class="tok-k">int</span>[][] a = {{<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">4</span>}, {<span class="tok-n">3</span>, <span class="tok-n">5</span>}, {<span class="tok-n">5</span>, <span class="tok-n">7</span>}};
+        <span class="tok-k">int</span> count = <span class="tok-n">1</span>;
+        <span class="tok-k">int</span> end = a[<span class="tok-n">0</span>][<span class="tok-n">1</span>];
+        String fell = <span class="tok-s">&quot;&quot;</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; a.length; i++) {
+            <span class="tok-k">if</span> (a[i][<span class="tok-n">0</span>] &gt; end) {
+                count++;
+                end = a[i][<span class="tok-n">1</span>];
+            } <span class="tok-k">else</span> <span class="tok-k">if</span> (a[i][<span class="tok-n">0</span>] == end) {
+                fell = a[i][<span class="tok-n">0</span>] + <span class="tok-s">&quot;,&quot;</span> + a[i][<span class="tok-n">1</span>];
+            }
+        }
+        System.out.println(fell);
+        System.out.println(count);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3,5
+2</code></pre></figure>
+<p><strong>Time and space:</strong> Walk <code>O(n)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> Koi meeting end ke barabar na ho to <code>&gt;</code> aur <code>&gt;=</code> same count dete hain. Ek meeting pe koi girti nahi. Khali list pe <code>a[0]</code> girta hai. Negative start <code>&gt;</code> test mein bhi skip rehti hai.</p></div></details>
 <ol start="4"><li>File activities ko sort kyun nahi karti? Array ka order kya maan ke chalti hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. File ka array yeh hai: <code>{1, 3}</code>, <code>{2, 4}</code>, <code>{3, 5}</code>, <code>{5, 7}</code>. Agar aap pairs ko bigad kar daaloge, loop galat pehli meeting utha lega, kyunki woh index <code>0</code> ko hi sabse pehle khatam hone wali maanti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> file sort nahi karti. Woh maan ke chalti hai ki ends pehle se <code>3, 4, 5, 7</code> hain.</p>
+<p>Array <code>{{1,3},{2,4},{3,5},{5,7}}</code> hai. Loop index <code>0</code> ko sabse jaldi khatam hone wali maanti hai. Ends badhte hue hain, isliye yahi order safe hai. Pairs bigad doge to pehli choice galat meeting ho sakti hai.</p>
+<figure class="code"><figcaption><span>Dsa18Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the file trusts index 0 as the earliest finish</span>
+        <span class="tok-k">int</span>[][] a = {{<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">4</span>}, {<span class="tok-n">3</span>, <span class="tok-n">5</span>}, {<span class="tok-n">5</span>, <span class="tok-n">7</span>}};
+        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] row : a) System.out.println(row[<span class="tok-n">1</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+4
+5
+7</code></pre></figure>
+<p><strong>Time and space:</strong> Ends padhna <code>O(n)</code> time aur <code>O(1)</code> extra space hai. Sort alag se <code>O(n log n)</code> hota.</p>
+<p><strong>Edges:</strong> Khali array pe koi end nahi. Ek pair pe wahi uska end maan lo. Negative end pehle aa jaye to bina sort ke woh pehli choice nahi banegi. Duplicate end <code>3, 3</code> pe file order ko hi pehla maanti hai.</p></div></details>
 <ol start="5"><li><code>16</code> pe <code>10</code>, <code>5</code>, <code>1</code> kitni baar lagte hain? Division ki teen steps likho.</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>16</code>, <code>10</code>, <code>5</code>, <code>1</code> se shuru karo. Coins <code>10, 5, 1</code> se amount <code>16</code>: ek <code>10</code>, ek <code>5</code>, ek <code>1</code>, teen coins, leftover <code>0</code>. Denominations sorted hon to har coin ek baar amount se divide hota hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>10</code> ek baar, <code>5</code> ek baar, <code>1</code> ek baar. Steps <code>16/10</code>, <code>6/5</code>, <code>1/1</code> hain.</p>
+<p><code>16 / 10 = 1</code>, bacha <code>6</code>. <code>6 / 5 = 1</code>, bacha <code>1</code>. <code>1 / 1 = 1</code>, bacha <code>0</code>. Teen coins <code>10 + 5 + 1</code> hain.</p>
+<figure class="code"><figcaption><span>Dsa18Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// integer division, then the remainder becomes the next amount</span>
+        <span class="tok-k">int</span>[] coins = {<span class="tok-n">10</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>};
+        <span class="tok-k">int</span> amount = <span class="tok-n">16</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> coin : coins) {
+            System.out.println((amount / coin) + <span class="tok-s">&quot; &quot;</span> + (amount % coin));
+            amount %= coin;
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 6
+1 1
+1 0</code></pre></figure>
+<p><strong>Time and space:</strong> Teen fixed coins pe <code>O(1)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> Amount <code>0</code> pe teeno counts <code>0</code> aur leftover <code>0</code>. Ek coin <code>1</code> ho to count amount jitna hai. Negative amount is loop ka case nahi. Duplicate <code>10</code> do baar likh doge to doosri <code>10</code> leftover pe <code>0</code> degi.</p></div></details>
 <ol start="6"><li>Amount <code>23</code> pe <code>5</code> wala coin zero baar kyun lagta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>23</code>, <code>5</code> se shuru karo. Beech ka coin zero baar bhi lag sakta hai. <code>3 / 5 = 0</code>, <code>used</code> nahi badalta, leftover <code>3</code> rehta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>5</code> zero baar lagta hai kyunki do <code>10</code> ke baad bacha <code>3</code> hai, aur <code>3 / 5 = 0</code>.</p>
+<p><code>23 / 10 = 2</code>, leftover <code>3</code>. <code>3 / 5 = 0</code>, used nahi badalta, leftover <code>3</code> rehta hai. <code>3 / 1 = 3</code>. Total coins <code>2 + 0 + 3 = 5</code>. Alag <code>if</code> ki zaroorat nahi, division ka <code>0</code> hi skip hai.</p>
+<figure class="code"><figcaption><span>Dsa18Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 3 is smaller than 5, so the middle division is zero</span>
+        <span class="tok-k">int</span>[] coins = {<span class="tok-n">10</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>};
+        <span class="tok-k">int</span> amount = <span class="tok-n">23</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> coin : coins) {
+            System.out.println(amount / coin);
+            amount %= coin;
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+0
+3</code></pre></figure>
+<p><strong>Time and space:</strong> Teen coins <code>O(1)</code> time aur <code>O(1)</code> space hain.</p>
+<p><strong>Edges:</strong> Amount <code>5</code> pe <code>5</code> ek baar lagta hai. Amount <code>0</code> pe <code>5</code> phir zero. Ek coin list mein <code>5</code> na ho to yeh step aata hi nahi. Negative amount division ka sign ulat sakta hai, yeh sample non-negative hai.</p></div></details>
 <ol start="7"><li>Coins <code>4</code>, <code>3</code>, <code>1</code> aur amount <code>6</code> pe largest-first teen coins kyun ginta hai, jab do <code>3</code> kaafi hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>4</code>, <code>3</code>, <code>1</code>, <code>6</code> se shuru karo. Sabse bada pehle: ek <code>4</code>, bacha <code>2</code>, phir do <code>1</code>. Do <code>3</code> milkar <code>6</code> ko do coins mein bana dete hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> largest-first <code>3</code> coins ginta hai: ek <code>4</code> aur do <code>1</code>. Do <code>3</code> se kaam <code>2</code> coins mein ho jaata hai.</p>
+<p><code>6 / 4 = 1</code>, bacha <code>2</code>. <code>2 / 3 = 0</code>. <code>2 / 1 = 2</code>. Total <code>3</code>. <code>4</code> do <code>3</code> ka multiple nahi hai, isliye pehli choice wapas nahi khulti aur behtar <code>3+3</code> chhoot jaata hai.</p>
+<figure class="code"><figcaption><span>Dsa18Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q7 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> greedy(<span class="tok-k">int</span>[] coins, <span class="tok-k">int</span> amount) {
+        <span class="tok-k">int</span> used = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> coin : coins) {
+            used += amount / coin;
+            amount %= coin;
+        }
+        <span class="tok-k">return</span> used;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 4 then two 1s is 3 coins; two 3s is the better 2</span>
+        System.out.println(greedy(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">4</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>}, <span class="tok-n">6</span>));
+        System.out.println(<span class="tok-n">6</span> / <span class="tok-n">3</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+2</code></pre></figure>
+<p><strong>Time and space:</strong> Coin list jitna time, yahan <code>O(1)</code>, space <code>O(1)</code>.</p>
+<p><strong>Edges:</strong> Amount <code>0</code> pe count <code>0</code>. Sirf coin <code>1</code> ho to count <code>6</code>. Negative coin is division ko tod sakti hai. Duplicate <code>3, 3, 1</code> pe pehli <code>3</code> do baar lagti hai aur doosri <code>3</code> zero, count <code>2</code> ban jaata hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Kagaz pe char meetings ko end time se sort karo, phir wahi next-start rule lagao. Pairs yeh hain, abhi unsorted: <code>(6,8)</code>, <code>(1,3)</code>, <code>(2,5)</code>, <code>(5,7)</code>. Sort ke baad order <code>(1,3)</code>, <code>(2,5)</code>, <code>(5,7)</code>, <code>(6,8)</code> hona chahiye. Pehli meeting le lo. Jis ka start current end se pehle hai, use chhodo. Jis ka start end ke barabar ya baad hai, use lo aur end badal do. Count aur chuni hui pairs likho.</p>
 <p>Count <code>2</code> hona chahiye. <code>(1,3)</code> chunti hai, end <code>3</code>. <code>(2,5)</code> start <code>2</code> pe takraati hai. <code>(5,7)</code> start <code>5</code> pe chunti hai, end <code>7</code>. <code>(6,8)</code> start <code>6</code> pe is naye end se takraati hai. Chuni hui <code>(1,3)</code> aur <code>(5,7)</code> hain. Saath mein coins <code>10</code>, <code>5</code>, <code>1</code> se amount <code>23</code> ka hisaab likho. Do <code>10</code>, zero <code>5</code>, teen <code>1</code>, total paanch coins, leftover <code>0</code>. Phir <code>ActivityPick</code> aur <code>CoinGreedy</code> ke numbers ko in samples se badal ke chalao. Meetings ko sort kiye bina file mein mat daalna, kyunki woh file sort nahi karti. Coins ka array bada-se-chhota hi rehne dena.</p>
@@ -210,7 +519,7 @@
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 18 of 23</p>
       <p class="lede">Activity selection by earliest finish, and coin change with 10, 5, and 1.</p>
       <ul class="meta">
-        <li>23 min read</li>
+        <li>35 min read</li>
         <li><a class="tag" href="../../../search/?tag=greedy">greedy</a> <a class="tag" href="../../../search/?tag=activity">activity</a> <a class="tag" href="../../../search/?tag=coins">coins</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-a-local-rule">1. A local rule</a><ol><li><a href="#en-11-one-choice-now">1.1 One choice now</a></li><li><a href="#en-12-the-rule-must-be-safe">1.2 The rule must be safe</a></li></ol></li><li><a href="#en-2-activities">2. Activities</a><ol><li><a href="#en-21-sort-by-end-time">2.1 Sort by end time</a></li><li><a href="#en-22-next-start">2.2 Next start</a></li></ol></li><li><a href="#en-3-coins">3. Coins</a><ol><li><a href="#en-31-largest-coin-first">3.1 Largest coin first</a></li><li><a href="#en-32-this-coin-set-is-safe">3.2 This coin set is safe</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -313,24 +622,333 @@
 <table><thead><tr><th>Operation</th><th>Time</th><th>Space</th><th>Why</th></tr></thead><tbody><tr><td>Activity walk, already sorted</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>The end-time order is given. Three activities fit in this sample.</td></tr><tr><td>Activity sort plus walk</td><td><code>O(n log n)</code></td><td><code>O(1) extra</code></td><td>The sort is a separate bill. The walk after it is <code>O(n)</code>.</td></tr><tr><td>Coins 10, 5, 1</td><td><code>O(1) here</code></td><td><code>O(1)</code></td><td>Three fixed coins, division. Amount <code>16</code> is three coins.</td></tr><tr><td>Greedy coins, non-canonical</td><td><code>wrong answer</code></td><td><code>O(1)</code></td><td>On <code>1, 3, 4</code> and amount <code>6</code>, greedy is not optimal. Use DP.</td></tr></tbody></table>
 <h2 id="en-interview-practice"><a href="#en-interview-practice">Interview practice</a></h2>
 <p>The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.</p>
-<ol><li><a href="https://leetcode.com/problems/jump-game/" rel="noopener noreferrer" target="_blank">Jump Game</a>. One max reach is <code>O(n)</code>. Either the last index is reachable or it is not. A <code>0</code> jump can trap you in the middle.</li><li><a href="https://leetcode.com/problems/jump-game-ii/" rel="noopener noreferrer" target="_blank">Jump Game II</a>. Like BFS layers, <code>O(n)</code> for the jumps. Keep the current end and the farthest.</li><li><a href="https://leetcode.com/problems/gas-station/" rel="noopener noreferrer" target="_blank">Gas Station</a>. One walk is <code>O(n)</code>. If the total gas is short, return <code>-1</code>. Start where the tank fell below zero.</li><li><a href="https://leetcode.com/problems/non-overlapping-intervals/" rel="noopener noreferrer" target="_blank">Non-overlapping Intervals</a>. Sort by end in <code>O(n log n)</code>, then a walk like the activity rule. Count the removals.</li><li><a href="https://leetcode.com/problems/partition-labels/" rel="noopener noreferrer" target="_blank">Partition Labels</a>. The last index of each letter is <code>O(n)</code>. Cut when the window reaches that last index.</li><li><a href="https://leetcode.com/problems/hand-of-straights/" rel="noopener noreferrer" target="_blank">Hand of Straights</a>. A sort or a map. Group size <code>k</code>. A leftover card is false.</li><li><a href="https://leetcode.com/problems/assign-cookies/" rel="noopener noreferrer" target="_blank">Assign Cookies</a>. Sort both in <code>O(n log n)</code>, then two pointers. The smallest child who is satisfied.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/jump-game/" rel="noopener noreferrer" target="_blank">Jump Game</a>. One max reach is <code>O(n)</code>. Either the last index is reachable or it is not. A <code>0</code> jump can trap you in the middle.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>2, 3, 1, 1, 4</code> reaches the end. <code>3, 2, 1, 0, 4</code> gets stuck on the middle <code>0</code>.</p>
+<p>On the first array the reach grows from <code>0</code> to <code>2</code>, then index <code>1</code> pushes it to <code>1 + 3 = 4</code>. The last index <code>4</code> is inside that reach. On the second array the reach only gets to <code>3</code>, the jump there is <code>0</code>, and index <code>4</code> sits past the reach.</p>
+<figure class="code"><figcaption><span>Dsa18I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18I1 {
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> can(<span class="tok-k">int</span>[] a) {
+        <span class="tok-k">int</span> reach = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">if</span> (i &gt; reach) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+            reach = Math.max(reach, i + a[i]);
+        }
+        <span class="tok-k">return</span> <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one running max reach, stop if the index is past it</span>
+        System.out.println(can(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">4</span>}));
+        System.out.println(can(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">3</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">4</span>}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false</code></pre></figure>
+<p><strong>Time and space:</strong> One walk is <code>O(n)</code> time and the reach is one number, so space is <code>O(1)</code>.</p>
+<p><strong>Edges:</strong> A single element, even <code>0</code>, is true because it is the end. An empty array is not an input here. A middle <code>0</code> with no reach beyond it is false. A negative jump is not in this statement.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/jump-game-ii/" rel="noopener noreferrer" target="_blank">Jump Game II</a>. Like BFS layers, <code>O(n)</code> for the jumps. Keep the current end and the farthest.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>2, 3, 1, 1, 4</code> takes <code>2</code> jumps.</p>
+<p>At index <code>0</code> the far value is <code>2</code> and the end was <code>0</code>, so the first jump moves the end to <code>2</code>. Index <code>1</code> pushes far to <code>4</code>. Index <code>2</code> meets the end, the second jump lands on end <code>4</code>. Two layers cover the last index.</p>
+<figure class="code"><figcaption><span>Dsa18I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18I2 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> jumps(<span class="tok-k">int</span>[] a) {
+        <span class="tok-k">int</span> jump = <span class="tok-n">0</span>, end = <span class="tok-n">0</span>, far = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length - <span class="tok-n">1</span>; i++) {
+            far = Math.max(far, i + a[i]);
+            <span class="tok-k">if</span> (i == end) {
+                jump++;
+                end = far;
+            }
+        }
+        <span class="tok-k">return</span> jump;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// each time i hits the current end, one layer is spent</span>
+        System.out.println(jumps(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">4</span>}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure>
+<p><strong>Time and space:</strong> One walk is <code>O(n)</code> time. End and farthest are two numbers, so space is <code>O(1)</code>.</p>
+<p><strong>Edges:</strong> One element never enters the loop, so the jump count is <code>0</code>. Two elements of the shape <code>1, 0</code> take one jump. A middle <code>0</code> can freeze far if the end never moves past it. A negative jump is not in this problem.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/gas-station/" rel="noopener noreferrer" target="_blank">Gas Station</a>. One walk is <code>O(n)</code>. If the total gas is short, return <code>-1</code>. Start where the tank fell below zero.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The start index is <code>3</code>. If the total gas is short, the result is <code>-1</code>.</p>
+<p><code>1-3</code>, <code>2-4</code>, and <code>3-5</code> each pull the tank below zero, so the start moves to <code>1</code>, then <code>2</code>, then <code>3</code>. <code>4-1 = 3</code> lifts the tank to <code>3</code>. <code>5-2 = 3</code> lifts it to <code>6</code>. The total is <code>0</code>, so the start stays <code>3</code>. With gas <code>2</code> and cost <code>3</code> the total is <code>-1</code>, so the result is <code>-1</code>.</p>
+<figure class="code"><figcaption><span>Dsa18I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18I3 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> start(<span class="tok-k">int</span>[] gas, <span class="tok-k">int</span>[] cost) {
+        <span class="tok-k">int</span> tank = <span class="tok-n">0</span>, total = <span class="tok-n">0</span>, start = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; gas.length; i++) {
+            <span class="tok-k">int</span> gain = gas[i] - cost[i];
+            tank += gain;
+            total += gain;
+            <span class="tok-k">if</span> (tank &lt; <span class="tok-n">0</span>) {
+                start = i + <span class="tok-n">1</span>;
+                tank = <span class="tok-n">0</span>;
+            }
+        }
+        <span class="tok-k">return</span> total &lt; <span class="tok-n">0</span> ? -<span class="tok-n">1</span> : start;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// restart wherever the running tank drops below zero</span>
+        System.out.println(start(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">5</span>}, <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>}));
+        System.out.println(start(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">2</span>}, <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">3</span>}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+-1</code></pre></figure>
+<p><strong>Time and space:</strong> One walk is <code>O(n)</code> time. Tank, total, and start are three numbers, so space is <code>O(1)</code>.</p>
+<p><strong>Edges:</strong> Empty arrays skip the loop, total stays <code>0</code> and start stays <code>0</code>, but there is no station. One station whose gas equals its cost starts at <code>0</code>. A negative total returns <code>-1</code>. Duplicate station values still follow the same rule.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/non-overlapping-intervals/" rel="noopener noreferrer" target="_blank">Non-overlapping Intervals</a>. Sort by end in <code>O(n log n)</code>, then a walk like the activity rule. Count the removals.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> One interval has to be removed. It is <code>[1, 3]</code>.</p>
+<p>Sorted by end: <code>[1,2]</code>, <code>[2,3]</code>, <code>[1,3]</code>, <code>[3,4]</code>. The first end is <code>2</code>. <code>[2,3]</code> starts at <code>2</code>, which is equal, so keep it and move the end to <code>3</code>. <code>[1,3]</code> starts at <code>1</code>, before that <code>3</code>, so remove it. <code>[3,4]</code> starts at <code>3</code>, equal, so keep it. The removal count is <code>1</code>.</p>
+<figure class="code"><figcaption><span>Dsa18I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18I4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// sort by end, then drop a start that lands before that end</span>
+        <span class="tok-k">int</span>[][] a = {{<span class="tok-n">1</span>, <span class="tok-n">2</span>}, {<span class="tok-n">2</span>, <span class="tok-n">3</span>}, {<span class="tok-n">3</span>, <span class="tok-n">4</span>}, {<span class="tok-n">1</span>, <span class="tok-n">3</span>}};
+        Arrays.sort(a, (x, y) -&gt; Integer.compare(x[<span class="tok-n">1</span>], y[<span class="tok-n">1</span>]));
+        <span class="tok-k">int</span> end = a[<span class="tok-n">0</span>][<span class="tok-n">1</span>];
+        <span class="tok-k">int</span> remove = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; a.length; i++) {
+            <span class="tok-k">if</span> (a[i][<span class="tok-n">0</span>] &lt; end) remove++;
+            <span class="tok-k">else</span> end = a[i][<span class="tok-n">1</span>];
+        }
+        System.out.println(remove);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1</code></pre></figure>
+<p><strong>Time and space:</strong> The sort is <code>O(n log n)</code> time. The walk is <code>O(n)</code>. Extra space is <code>O(1)</code>, apart from the sort.</p>
+<p><strong>Edges:</strong> An empty list should report <code>0</code> removals and must not read <code>a[0]</code>. One interval removes <code>0</code>. Back-to-back <code>[1,2]</code> and <code>[2,3]</code> do not overlap, because the test is strict <code>start &lt; end</code>. A duplicate of the same interval removes the second copy.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/partition-labels/" rel="noopener noreferrer" target="_blank">Partition Labels</a>. The last index of each letter is <code>O(n)</code>. Cut when the window reaches that last index.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The parts are <code>9</code>, <code>7</code>, and <code>8</code>.</p>
+<p>The last <code>a</code> is at index <code>8</code> and the last <code>b</code> is at <code>5</code>, but the window is pulled out to <code>8</code>. The cut at index <code>8</code> has length <code>9</code>, the string <code>ababcbaca</code>. The next letters pull the last index to <code>15</code>, length <code>7</code>. The remainder <code>hijhklij</code> has length <code>8</code>.</p>
+<figure class="code"><figcaption><span>Dsa18I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18I5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// cut when the scan reaches the farthest last index in the window</span>
+        String s = <span class="tok-s">&quot;ababcbacadefegdehijhklij&quot;</span>;
+        <span class="tok-k">int</span>[] last = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) last[s.charAt(i) - <span class="tok-s">'a'</span>] = i;
+        <span class="tok-k">int</span> start = <span class="tok-n">0</span>, end = <span class="tok-n">0</span>;
+        StringBuilder out = <span class="tok-k">new</span> StringBuilder();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            end = Math.max(end, last[s.charAt(i) - <span class="tok-s">'a'</span>]);
+            <span class="tok-k">if</span> (i == end) {
+                <span class="tok-k">if</span> (out.length() &gt; <span class="tok-n">0</span>) out.append(<span class="tok-s">' '</span>);
+                out.append(i - start + <span class="tok-n">1</span>);
+                start = i + <span class="tok-n">1</span>;
+            }
+        }
+        System.out.println(out);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>9 7 8</code></pre></figure>
+<p><strong>Time and space:</strong> The last-index pass and the walk are <code>O(n)</code> time. The <code>26</code> slots are <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> An empty string has no part. One letter has length <code>1</code>. All equal letters are one part of length <code>n</code>. Two different letters can be two parts, <code>1 1</code>.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/hand-of-straights/" rel="noopener noreferrer" target="_blank">Hand of Straights</a>. A sort or a map. Group size <code>k</code>. A leftover card is false.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>1,2,3,6,2,3,4,7,8</code> with group size <code>3</code> is true. <code>1,2,3,4</code> with size <code>3</code> is false.</p>
+<p>Nine cards make three groups: <code>1,2,3</code>, then the leftover <code>2,3,4</code>, then <code>6,7,8</code>. Four cards are not divisible by <code>3</code>, <code>4 % 3 = 1</code>, so one card is left over and the result is false.</p>
+<figure class="code"><figcaption><span>Dsa18I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.TreeMap;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18I6 {
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> hand(<span class="tok-k">int</span>[] cards, <span class="tok-k">int</span> k) {
+        <span class="tok-k">if</span> (cards.length % k != <span class="tok-n">0</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        TreeMap&lt;Integer, Integer&gt; map = <span class="tok-k">new</span> TreeMap&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : cards) map.merge(x, <span class="tok-n">1</span>, Integer::sum);
+        <span class="tok-k">while</span> (!map.isEmpty()) {
+            <span class="tok-k">int</span> start = map.firstKey();
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; k; i++) {
+                <span class="tok-k">int</span> v = start + i;
+                Integer has = map.get(v);
+                <span class="tok-k">if</span> (has == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+                <span class="tok-k">if</span> (has == <span class="tok-n">1</span>) map.remove(v);
+                <span class="tok-k">else</span> map.put(v, has - <span class="tok-n">1</span>);
+            }
+        }
+        <span class="tok-k">return</span> <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// every group must be k consecutive values</span>
+        System.out.println(hand(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">6</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">7</span>, <span class="tok-n">8</span>}, <span class="tok-n">3</span>));
+        System.out.println(hand(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>}, <span class="tok-n">3</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false</code></pre></figure>
+<p><strong>Time and space:</strong> The map is <code>O(n log n)</code> time because every card is inserted once. Space is <code>O(n)</code>.</p>
+<p><strong>Edges:</strong> An empty hand with <code>k &gt; 0</code> is true, since nothing is left over. <code>k = 1</code> makes every card its own group, which is true. If <code>k</code> is larger than the length, the result is false. Duplicate values can break a consecutive chain when a count runs out.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/assign-cookies/" rel="noopener noreferrer" target="_blank">Assign Cookies</a>. Sort both in <code>O(n log n)</code>, then two pointers. The smallest child who is satisfied.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>1</code> child is satisfied. An empty cookie list gives <code>0</code>.</p>
+<p>Children are <code>1, 2, 3</code>. Cookies are <code>1, 1</code>. The first cookie <code>1</code> fits the first child <code>1</code>. The second cookie <code>1</code> is smaller than the next child <code>2</code>, so the cookie moves on and the child does not. The cookies end. The count is <code>1</code>. An empty cookie array never enters the loop, so the count is <code>0</code>.</p>
+<figure class="code"><figcaption><span>Dsa18I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18I7 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> content(<span class="tok-k">int</span>[] child, <span class="tok-k">int</span>[] cookie) {
+        Arrays.sort(child);
+        Arrays.sort(cookie);
+        <span class="tok-k">int</span> i = <span class="tok-n">0</span>, j = <span class="tok-n">0</span>;
+        <span class="tok-k">while</span> (i &lt; child.length &amp;&amp; j &lt; cookie.length) {
+            <span class="tok-k">if</span> (cookie[j] &gt;= child[i]) i++;
+            j++;
+        }
+        <span class="tok-k">return</span> i;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// give the smallest fitting cookie to the smallest child</span>
+        System.out.println(content(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>}, <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">1</span>}));
+        System.out.println(content(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>}, <span class="tok-k">new</span> <span class="tok-k">int</span>[]{}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+0</code></pre></figure>
+<p><strong>Time and space:</strong> Both sorts are <code>O(n log n)</code> time. The two pointers are <code>O(n)</code>. Extra space is <code>O(1)</code>.</p>
+<p><strong>Edges:</strong> No children gives <code>0</code>. One cookie that is exactly equal satisfies that child. A negative cookie satisfies no positive greed. Duplicate cookies can satisfy the smaller children one by one.</p></div></details>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
 <ul><li><strong>1. A local rule.</strong> In greedy you do not try the whole future at once.</li><li><strong>2. Activities.</strong> The array in the file is <code>{1, 3}</code>, <code>{2, 4}</code>, <code>{3, 5}</code>, <code>{5, 7}</code>.</li><li><strong>3. Coins.</strong> <code>CoinGreedy</code> makes the amount <code>16</code> from the coins <code>10</code>, <code>5</code>, and <code>1</code>.</li><li>greedy is a local rule that does not open a choice again. Keep a rule only when it does not spoil the best answer. A meeting that starts early, and an arbitrary coin set, are both unsafe examples. The two rules in this chapter are safe on their own data.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>Why is <code>(2,4)</code> skipped when <code>(3,5)</code> is chosen?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>(2,4)</code>, <code>(3,5)</code>. In the previous chapters you were walking a graph. Take the choice that looks best right now by the rule, and do not go back and change it. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>(2,4)</code> is skipped because start <code>2</code> is before end <code>3</code>. <code>(3,5)</code> is chosen because <code>3 &gt;= 3</code>.</p>
+<p>The first meeting <code>(1,3)</code> is already taken, so the end is <code>3</code>. <code>(2,4)</code> begins during that meeting, and <code>2 &gt;= 3</code> is false. <code>(3,5)</code> begins on that same minute, <code>3 &gt;= 3</code> is true, the count grows, and the new end becomes <code>5</code>.</p>
+<figure class="code"><figcaption><span>Dsa18Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// (2,4) starts before end 3; (3,5) starts on that end</span>
+        <span class="tok-k">int</span> end = <span class="tok-n">3</span>;
+        <span class="tok-k">int</span> startSkip = <span class="tok-n">2</span>;
+        <span class="tok-k">int</span> startTake = <span class="tok-n">3</span>;
+        System.out.println(startSkip &gt;= end);
+        System.out.println(startTake &gt;= end);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+true</code></pre></figure>
+<p><strong>Time and space:</strong> One comparison is <code>O(1)</code> time and <code>O(1)</code> space. The full sorted walk is <code>O(n)</code>.</p>
+<p><strong>Edges:</strong> An empty list has no first meeting. One meeting never asks about a skip. A negative start still falls before end <code>3</code>. Two meetings that both start at <code>2</code> are both skipped while the end is <code>3</code>.</p></div></details>
 <ol start="2"><li>Why does <code>count</code> not start at <code>0</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>count</code>, <code>0</code>. On <code>10</code>, <code>5</code>, and <code>1</code>, largest-first gives the best count. If you break a larger coin into smaller coins, the coin count grows. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>count</code> starts at <code>1</code> because <code>(1,3)</code> is chosen before the loop. Its end is <code>3</code>.</p>
+<p>A start of <code>0</code> would drop that first meeting, and the final print could become <code>2</code> instead of <code>3</code>. The loop begins at index <code>1</code>, so the seed <code>1</code> is the first choice.</p>
+<figure class="code"><figcaption><span>Dsa18Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the first meeting is taken before the loop, so count starts at 1</span>
+        <span class="tok-k">int</span>[][] a = {{<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">4</span>}, {<span class="tok-n">3</span>, <span class="tok-n">5</span>}, {<span class="tok-n">5</span>, <span class="tok-n">7</span>}};
+        <span class="tok-k">int</span> count = <span class="tok-n">1</span>;
+        <span class="tok-k">int</span> end = a[<span class="tok-n">0</span>][<span class="tok-n">1</span>];
+        System.out.println(count);
+        System.out.println(end);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+3</code></pre></figure>
+<p><strong>Time and space:</strong> The seed is <code>O(1)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> An empty array crashes on <code>a[0]</code>, and that is not this sample. One meeting keeps count <code>1</code> and the loop never runs. A negative end would be what the next <code>&gt;=</code> compares against. A duplicate of the first meeting is not counted twice by the seed.</p></div></details>
 <ol start="3"><li>If you replace <code>&gt;=</code> with <code>&gt;</code>, which meetings fall out?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>&gt;=</code>, <code>&gt;</code>. Picture one meeting room and one cashier. The person with the room does not have to walk the whole calendar every minute. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>(3,5)</code> falls out. The count drops from <code>3</code> to <code>2</code>.</p>
+<p>Under <code>&gt;</code>, <code>(2,4)</code> is still skipped, because start <code>2</code> is smaller than end <code>3</code>. <code>(3,5)</code> starts at <code>3</code>, equal to end <code>3</code>, and <code>3 &gt; 3</code> is false, so this is the meeting that newly falls. The end stays <code>3</code>. <code>(5,7)</code> starts at <code>5</code>, which is greater than that <code>3</code>, so it is still chosen. The count is <code>2</code>.</p>
+<figure class="code"><figcaption><span>Dsa18Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// strict &gt; rejects the meeting that starts exactly at the end</span>
+        <span class="tok-k">int</span>[][] a = {{<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">4</span>}, {<span class="tok-n">3</span>, <span class="tok-n">5</span>}, {<span class="tok-n">5</span>, <span class="tok-n">7</span>}};
+        <span class="tok-k">int</span> count = <span class="tok-n">1</span>;
+        <span class="tok-k">int</span> end = a[<span class="tok-n">0</span>][<span class="tok-n">1</span>];
+        String fell = <span class="tok-s">&quot;&quot;</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; a.length; i++) {
+            <span class="tok-k">if</span> (a[i][<span class="tok-n">0</span>] &gt; end) {
+                count++;
+                end = a[i][<span class="tok-n">1</span>];
+            } <span class="tok-k">else</span> <span class="tok-k">if</span> (a[i][<span class="tok-n">0</span>] == end) {
+                fell = a[i][<span class="tok-n">0</span>] + <span class="tok-s">&quot;,&quot;</span> + a[i][<span class="tok-n">1</span>];
+            }
+        }
+        System.out.println(fell);
+        System.out.println(count);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3,5
+2</code></pre></figure>
+<p><strong>Time and space:</strong> The walk is <code>O(n)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> If no meeting starts exactly at the end, <code>&gt;</code> and <code>&gt;=</code> give the same count. One meeting has nothing to drop. An empty list crashes on <code>a[0]</code>. A negative start is still skipped by the <code>&gt;</code> test.</p></div></details>
 <ol start="4"><li>Why does the file not sort the activities? What order does it assume the array is in?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. The array in the file is <code>{1, 3}</code>, <code>{2, 4}</code>, <code>{3, 5}</code>, <code>{5, 7}</code>. The end times are <code>3</code>, <code>4</code>, <code>5</code>, and <code>7</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The file does not sort. It assumes the ends are already <code>3, 4, 5, 7</code>.</p>
+<p>The array is <code>{{1,3},{2,4},{3,5},{5,7}}</code>. The loop treats index <code>0</code> as the earliest finish. The ends increase, so this order is safe. Scramble the pairs and the first choice can be the wrong meeting.</p>
+<figure class="code"><figcaption><span>Dsa18Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the file trusts index 0 as the earliest finish</span>
+        <span class="tok-k">int</span>[][] a = {{<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">4</span>}, {<span class="tok-n">3</span>, <span class="tok-n">5</span>}, {<span class="tok-n">5</span>, <span class="tok-n">7</span>}};
+        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] row : a) System.out.println(row[<span class="tok-n">1</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+4
+5
+7</code></pre></figure>
+<p><strong>Time and space:</strong> Reading the ends is <code>O(n)</code> time and <code>O(1)</code> extra space. A sort on top is <code>O(n log n)</code>.</p>
+<p><strong>Edges:</strong> An empty array has no end. One pair is treated as its own end. A negative end that should come first will not become the first choice without a sort. Duplicate ends <code>3, 3</code> keep whichever pair the file already has first.</p></div></details>
 <ol start="5"><li>How many times are <code>10</code>, <code>5</code>, and <code>1</code> used on <code>16</code>? Write the three division steps.</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>10</code>, <code>5</code>, <code>1</code>, <code>16</code>. A coin in the middle can also be used zero times. Picture the amount <code>23</code>, with the same coins. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>10</code> is used once, <code>5</code> once, and <code>1</code> once. The steps are <code>16/10</code>, <code>6/5</code>, and <code>1/1</code>.</p>
+<p><code>16 / 10 = 1</code>, remainder <code>6</code>. <code>6 / 5 = 1</code>, remainder <code>1</code>. <code>1 / 1 = 1</code>, remainder <code>0</code>. The three coins are <code>10 + 5 + 1</code>.</p>
+<figure class="code"><figcaption><span>Dsa18Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// integer division, then the remainder becomes the next amount</span>
+        <span class="tok-k">int</span>[] coins = {<span class="tok-n">10</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>};
+        <span class="tok-k">int</span> amount = <span class="tok-n">16</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> coin : coins) {
+            System.out.println((amount / coin) + <span class="tok-s">&quot; &quot;</span> + (amount % coin));
+            amount %= coin;
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 6
+1 1
+1 0</code></pre></figure>
+<p><strong>Time and space:</strong> Three fixed coins are <code>O(1)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> Amount <code>0</code> gives three counts of <code>0</code> and leftover <code>0</code>. A single coin <code>1</code> uses a count equal to the amount. A negative amount is not a case for this loop. A duplicate <code>10</code> written twice gives <code>0</code> on the second <code>10</code> once the remainder is already smaller.</p></div></details>
 <ol start="6"><li>Why is the <code>5</code> coin used zero times on the amount <code>23</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>5</code>, <code>23</code>. A coin in the middle can also be used zero times. Picture the amount <code>23</code>, with the same coins. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The <code>5</code> coin is used zero times because two <code>10</code>s leave <code>3</code>, and <code>3 / 5 = 0</code>.</p>
+<p><code>23 / 10 = 2</code>, leftover <code>3</code>. <code>3 / 5 = 0</code>, the used count does not grow, and the leftover stays <code>3</code>. <code>3 / 1 = 3</code>. Total coins are <code>2 + 0 + 3 = 5</code>. No extra <code>if</code> is required. A division of <code>0</code> is the skip.</p>
+<figure class="code"><figcaption><span>Dsa18Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 3 is smaller than 5, so the middle division is zero</span>
+        <span class="tok-k">int</span>[] coins = {<span class="tok-n">10</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>};
+        <span class="tok-k">int</span> amount = <span class="tok-n">23</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> coin : coins) {
+            System.out.println(amount / coin);
+            amount %= coin;
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+0
+3</code></pre></figure>
+<p><strong>Time and space:</strong> Three coins are <code>O(1)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> Amount <code>5</code> uses the <code>5</code> coin once. Amount <code>0</code> uses it zero times again. If the coin list has no <code>5</code>, this step never appears. A negative amount can flip the sign of division, and this sample is non-negative.</p></div></details>
 <ol start="7"><li>On coins <code>4</code>, <code>3</code>, <code>1</code> and the amount <code>6</code>, why does largest-first count three coins, when two <code>3</code> coins are enough?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>4</code>, <code>3</code>, <code>1</code>, <code>6</code>. On <code>10</code>, <code>5</code>, and <code>1</code>, largest-first gives the best count. If you break a larger coin into smaller coins, the coin count grows. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Largest-first counts <code>3</code> coins: one <code>4</code> and two <code>1</code>s. Two <code>3</code>s finish the job in <code>2</code> coins.</p>
+<p><code>6 / 4 = 1</code>, remainder <code>2</code>. <code>2 / 3 = 0</code>. <code>2 / 1 = 2</code>. The total is <code>3</code>. <code>4</code> is not a multiple of <code>3</code>, so the first choice is never reopened and the better <code>3+3</code> is missed.</p>
+<figure class="code"><figcaption><span>Dsa18Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q7 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> greedy(<span class="tok-k">int</span>[] coins, <span class="tok-k">int</span> amount) {
+        <span class="tok-k">int</span> used = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> coin : coins) {
+            used += amount / coin;
+            amount %= coin;
+        }
+        <span class="tok-k">return</span> used;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 4 then two 1s is 3 coins; two 3s is the better 2</span>
+        System.out.println(greedy(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">4</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>}, <span class="tok-n">6</span>));
+        System.out.println(<span class="tok-n">6</span> / <span class="tok-n">3</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+2</code></pre></figure>
+<p><strong>Time and space:</strong> Time is the length of the coin list, here <code>O(1)</code>, and space is <code>O(1)</code>.</p>
+<p><strong>Edges:</strong> Amount <code>0</code> has count <code>0</code>. A lone coin <code>1</code> uses count <code>6</code>. A negative coin can break the division. With duplicate coins <code>3, 3, 1</code>, the first <code>3</code> is used twice and the second <code>3</code> is zero, so the count becomes <code>2</code>.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>On paper, sort four meetings by end time, then apply the same next-start rule. The pairs are these, unsorted for now: <code>(6,8)</code>, <code>(1,3)</code>, <code>(2,5)</code>, <code>(5,7)</code>. After the sort the order should be <code>(1,3)</code>, <code>(2,5)</code>, <code>(5,7)</code>, <code>(6,8)</code>. Take the first meeting. Skip the one whose start is before the current end. Take the one whose start is equal to the end or after it, and change the end. Write the count and the chosen pairs.</p>
 <p>The count should be <code>2</code>. <code>(1,3)</code> is chosen, and the end is <code>3</code>. <code>(2,5)</code> collides at start <code>2</code>. <code>(5,7)</code> is chosen at start <code>5</code>, and the end is <code>7</code>. <code>(6,8)</code> collides with this new end at start <code>6</code>. The chosen pairs are <code>(1,3)</code> and <code>(5,7)</code>. Along with that, write the account of the amount <code>23</code> from coins <code>10</code>, <code>5</code>, and <code>1</code>. Two <code>10</code> coins, zero <code>5</code> coins, three <code>1</code> coins, five coins in total, leftover <code>0</code>. Then change the numbers in <code>ActivityPick</code> and <code>CoinGreedy</code> to these samples and run them. Do not put the meetings into the file without sorting them, because that file does not sort. Leave the coin array in large-to-small order.</p>

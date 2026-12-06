@@ -301,12 +301,271 @@ A new array as long as the input is `O(n)` space. A reverse that swaps two index
 The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
 
 1. [Two Sum](https://leetcode.com/problems/two-sum/). A nested loop is `O(n^2)`. A map makes the average `O(n)`. An empty array and one element have no pair.
+
+:::answer
+**Answer:** Indexes `0` and `1`, the values `2` and `7`.
+
+At each index, look up `target - a[i]` in a map of values already seen. `2` arrives first, its partner `7` is missing, so store `2` at index `0`. `7` arrives, the partner `2` is present, and the pair is `0` and `1`. The later values `11` and `15` can stay unread. A pair of loops checks every couple. The map finds the earlier number in one walk.
+
+```java Dsa01I1.java run
+public class Dsa01I1 {
+    public static void main(String[] args) {
+        // remember the index of each value already seen
+        int[] a = {2, 7, 11, 15};
+        int target = 9;
+        int first = -1;
+        int second = -1;
+        java.util.Map<Integer, Integer> seen = new java.util.HashMap<>();
+        for (int i = 0; i < a.length; i++) {
+            int need = target - a[i];
+            if (seen.containsKey(need)) {
+                first = seen.get(need);
+                second = i;
+                break;
+            }
+            seen.put(a[i], i);
+        }
+        System.out.println(first);
+        System.out.println(second);
+    }
+}
+```
+
+**Expected output**
+
+```output
+0
+1
+```
+
+**Time and space:** The average cost is `O(n)` time and `O(n)` space, because the map stores an index per value.
+
+**Edges:** An empty array and a one-element array have no pair, so both indexes can stay `-1`. Duplicate values keep the first index until a later copy asks for that complement.
+:::
+
 2. [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/). Neighbours after a sort are `O(n log n)`. A set is average `O(n)` time and `O(n)` space.
+
+:::answer
+**Answer:** `true`. The value `1` appears twice.
+
+Insert each number into a set. A failed insert means that number was stored earlier. The walk accepts `1`, accepts `2`, accepts `3`, and rejects the second `1`. Sorting and then comparing neighbours also works, at `O(n log n)`. The set is one average walk, and it spends memory on the values.
+
+```java Dsa01I2.java run
+public class Dsa01I2 {
+    public static void main(String[] args) {
+        // a failed add means this value was stored earlier
+        int[] a = {1, 2, 3, 1};
+        java.util.Set<Integer> seen = new java.util.HashSet<>();
+        boolean dup = false;
+        for (int x : a) {
+            if (!seen.add(x)) dup = true;
+        }
+        System.out.println(dup);
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+```
+
+**Time and space:** The average cost is `O(n)` time and `O(n)` space.
+
+**Edges:** An empty array and one element have no duplicate, so the result is `false`. A fully unique row is also `false`. The row does not need to be sorted.
+:::
+
 3. [Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/). Matching every day with every earlier day is `O(n^2)`. Keeping one minimum is `O(n)`.
+
+:::answer
+**Answer:** The best profit is `5`, from buying at `1` and selling at `6`.
+
+Prices are `7, 1, 5, 3, 6, 4`. `low` starts at `7`. `1` is smaller, so `low` becomes `1`. `5 - 1` is `4`. `3` only yields `2`. `6 - 1` is `5`, and that replaces the best. `4 - 1` is `3`. Matching every day with every earlier day is a square. One running minimum is linear, because the sell day is always after the buy day.
+
+```java Dsa01I3.java run
+public class Dsa01I3 {
+    public static void main(String[] args) {
+        // keep the lowest price so far and the best gap
+        int[] price = {7, 1, 5, 3, 6, 4};
+        int low = price[0];
+        int best = 0;
+        for (int i = 1; i < price.length; i++) {
+            if (price[i] < low) low = price[i];
+            else if (price[i] - low > best) best = price[i] - low;
+        }
+        System.out.println(best);
+    }
+}
+```
+
+**Expected output**
+
+```output
+5
+```
+
+**Time and space:** One walk is `O(n)` time and `O(1)` space.
+
+**Edges:** One price keeps a profit of `0`. A falling row also stays at `0`, because a sell cannot come before its buy. Equal prices give a gap of `0`.
+:::
+
 4. [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/). Every start and end is `O(n^2)`. Kadane is one walk, `O(n)`. All negative keeps the least bad element.
+
+:::answer
+**Answer:** `6` on the mixed row, and `-1` when every value is negative.
+
+The mixed row starts both the running piece and the best at `-2`. `1` alone beats `-2 + 1`, so the piece becomes `1`. `-3` pulls the piece to `-2`, and the best stays at `1`. `4` opens a new piece. `-1`, `2`, and `1` stay on that piece: `3`, then `5`, then `6`. `-5` pulls the piece to `1`, and the best does not fall. The final `4` makes the piece `5`, which is still under `6`.
+
+On `{-3, -1, -2}` an empty piece is not allowed. `-1` alone is less bad than `-3`, so the best stays `-1`. Zero is not an answer here.
+
+```java Dsa01I4.java run
+public class Dsa01I4 {
+    static int maxSum(int[] a) {
+        int best = a[0];
+        int cur = a[0];
+        for (int i = 1; i < a.length; i++) {
+            int joined = cur + a[i];
+            cur = a[i] > joined ? a[i] : joined;
+            if (cur > best) best = cur;
+        }
+        return best;
+    }
+    public static void main(String[] args) {
+        // one walk for a mixed row, one walk for an all-negative row
+        System.out.println(maxSum(new int[]{-2, 1, -3, 4, -1, 2, 1, -5, 4}));
+        System.out.println(maxSum(new int[]{-3, -1, -2}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+6
+-1
+```
+
+**Time and space:** One walk is `O(n)` time and `O(1)` space.
+
+**Edges:** Do not read the first slot of an empty array. One element is itself the best. An all-negative row keeps the least damaging element, and zero is not that answer.
+:::
+
 5. [Valid Anagram](https://leetcode.com/problems/valid-anagram/). A sort is `O(n log n)`. Twenty-six counts are `O(n)` time and `O(1)` space when the alphabet is fixed.
+
+:::answer
+**Answer:** `true`. `eat` and `tea` hold the same letters.
+
+Use `26` slots. `eat` adds one to `e`, `a`, and `t`. `tea` subtracts one from those same slots. Every slot ends at `0`. The lengths match first, both `3`. Sorting both strings and comparing them also works, at about `O(n log n)`. On a fixed alphabet the count is a straight `O(n)`.
+
+```java Dsa01I5.java run
+public class Dsa01I5 {
+    public static void main(String[] args) {
+        // plus one word, minus the other, on a fixed alphabet
+        String a = "eat";
+        String b = "tea";
+        int[] count = new int[26];
+        for (int i = 0; i < a.length(); i++) count[a.charAt(i) - 'a']++;
+        for (int i = 0; i < b.length(); i++) count[b.charAt(i) - 'a']--;
+        boolean ok = a.length() == b.length();
+        for (int c : count) if (c != 0) ok = false;
+        System.out.println(ok);
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+```
+
+**Time and space:** The count is `O(n)` time and `O(1)` space when the alphabet stays at `26`.
+
+**Edges:** Different lengths return `false` immediately. Two empty strings are `true`. One extra letter leaves a slot non-zero. A capital letter can fall outside this `26`-slot array.
+:::
+
 6. [Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/). A loop per index is `O(n^2)`. A prefix and a suffix are `O(n)` time. The division path breaks on zero.
+
+:::answer
+**Answer:** `24, 12, 8, 6`.
+
+The row is `1, 2, 3, 4`. Fill from the left: index `0` gets `1` because nothing sits to its left, index `1` gets `1`, index `2` gets `2`, index `3` gets `6`. Then multiply from the right: index `3` becomes `6`, index `2` becomes `8`, index `1` becomes `12`, index `0` becomes `24`. Division breaks when a zero appears, and this walk never divides. A fresh loop at every index would be a square.
+
+```java Dsa01I6.java run
+public class Dsa01I6 {
+    public static void main(String[] args) {
+        // left product, then right product, no division
+        int[] a = {1, 2, 3, 4};
+        int[] out = new int[a.length];
+        int left = 1;
+        for (int i = 0; i < a.length; i++) {
+            out[i] = left;
+            left *= a[i];
+        }
+        int right = 1;
+        for (int i = a.length - 1; i >= 0; i--) {
+            out[i] *= right;
+            right *= a[i];
+        }
+        System.out.println(out[0]);
+        System.out.println(out[1]);
+        System.out.println(out[2]);
+        System.out.println(out[3]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+24
+12
+8
+6
+```
+
+**Time and space:** Two walks are `O(n)` time, and the output row is `O(n)` space.
+
+**Edges:** One element answers `1`, because the empty product on either side is `1`. A zero makes that index the product of the other numbers and makes the other indexes `0`. An empty input writes an empty output.
+:::
+
 7. [Move Zeroes](https://leetcode.com/problems/move-zeroes/). A new array is `O(n)` space. Two pointers in place are `O(n)` time and `O(1)` space.
+
+:::answer
+**Answer:** `1, 3, 12, 0, 0`.
+
+A write pointer starts at `0`. Skip the first `0`. Write `1` at index `0`. Skip the next `0`. Write `3`, then `12`. Three non-zeros are packed. Fill the two leftover slots with `0`. The non-zero order stays `1`, then `3`, then `12`. A fresh array can hold the same result, and that array costs another `n` slots. This version reuses the input row.
+
+```java Dsa01I7.java run
+public class Dsa01I7 {
+    public static void main(String[] args) {
+        // pack non-zeros forward, then fill the tail with zeros
+        int[] a = {0, 1, 0, 3, 12};
+        int w = 0;
+        for (int x : a) {
+            if (x != 0) a[w++] = x;
+        }
+        while (w < a.length) a[w++] = 0;
+        for (int x : a) System.out.println(x);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+3
+12
+0
+0
+```
+
+**Time and space:** The in-place pack is `O(n)` time and `O(1)` extra space.
+
+**Edges:** An empty array writes nothing. A single zero stays a zero. A row with no zeros skips the tail fill. The stable order is the non-zero values only.
+:::
 ## Summary
 
 - **1. Counting the work.** You may think "this loop is small," but the computer does not see your feeling.
@@ -319,37 +578,227 @@ The problems below are public, and they have this chapter's shape. The link open
 1. On `n = 4`, why does the single loop give `4`, and why does the nested loop not give `8`?
 
 :::answer
-Start from `n = 4`, `4`, `8`. They sit in different variables so that one does not overwrite the other. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The single loop prints `4`. The nested loop prints `16`. `8` is only `4 + 4`.
+
+Set `n` to `4`. The single counter moves with `i` through `0`, `1`, `2`, and `3`. One increment each time. The total is `4`.
+
+The nested counter is a grid. On `i = 0`, `j` runs `0, 1, 2, 3`. On `i = 1`, `j` starts at `0` again and runs four more steps. Same for `i = 2` and `i = 3`. That is `4 * 4 = 16`. Adding `n` to itself counts two outer trips, so it stops at `8` and misses the other two restarts.
+
+```java Dsa01Q1.java run
+public class Dsa01Q1 {
+    public static void main(String[] args) {
+        // one pass over n, then n fresh inner passes
+        int n = 4;
+        int single = 0;
+        for (int i = 0; i < n; i++) single++;
+        int nested = 0;
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) nested++;
+        }
+        System.out.println(single);
+        System.out.println(nested);
+        System.out.println(n + n);
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+16
+8
+```
+
+**Time and space:** The nested count is `O(n^2)` time and `O(1)` space, with only two counters beyond the input.
+
+**Edges:** On `n = 0` both counts stay `0`. On `n = 1` both counts are `1`, so the square shows up only when `n` grows. This question is about bounds, so duplicates do not apply.
 :::
 
 2. If you set `n` to `10`, what is the nested count? Write the multiplication reason, not only the number.
 
 :::answer
-Start from `n`, `10`. The time is `O(n)`, and the extra space is `O(1)` when you only keep a counter. A nested loop meets every element with every element. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The nested count is `100`.
+
+`n` is `10`. The outer index takes ten steps, `0` through `9`. Each of those steps starts the inner index back at `0` and lets it run through `9`, which is ten increments. `10 * 10 = 100`. A sum such as `10 + 10` would be `20`, and that sum never happens here because the inner index is born again on every outer step.
+
+```java Dsa01Q2.java run
+public class Dsa01Q2 {
+    public static void main(String[] args) {
+        // 10 outer steps, each one restarts j at 0
+        int n = 10;
+        int nested = 0;
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) nested++;
+        }
+        System.out.println(nested);
+    }
+}
+```
+
+**Expected output**
+
+```output
+100
+```
+
+**Time and space:** Building this count is `O(n^2)` time and `O(1)` space.
+
+**Edges:** On `n = 0` the body runs zero times and the count is `0`. On `n = 1` the count is `1`. There is no array to be unsorted here, only a size.
 :::
 
 3. Why does `O(1)` not mean "only one line"? Give one example that does not grow with `n`.
 
 :::answer
-Start from `O(1)`, `n`. `O(1)` does not mean there is only one line. It means the work does not grow with `n`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `O(1)` means the work stays flat as `n` grows. It does not mean the source has a single line. Reading index `0` is the example.
+
+Take a row of length `3` and a row of length `8`. Both start with `8`. Reading `[0]` touches one slot in each row. The longer row has seven further numbers, and this read never visits them. Three fixed local variables are the same family when their count does not follow the input. One source line can still be `O(n)` if a loop behind it runs up to `n`. The name comes from growth with `n`, from the line count.
+
+```java Dsa01Q3.java run
+public class Dsa01Q3 {
+    public static void main(String[] args) {
+        // index 0 is one slot on both lengths
+        int[] shortRow = {8, 1, 1};
+        int[] longRow = {8, 1, 1, 4, 4, 4, 4, 4};
+        System.out.println(shortRow.length);
+        System.out.println(shortRow[0]);
+        System.out.println(longRow.length);
+        System.out.println(longRow[0]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+8
+8
+8
+```
+
+**Time and space:** Reading one index is `O(1)` time and `O(1)` extra space.
+
+**Edges:** An empty array has no index `0`, so check the length first. One element makes that slot the whole input, and the read count is still `1`.
 :::
 
 4. In `n^2 + 5n`, which term wins on a large `n`, and why are both visible on a small `n`?
 
 :::answer
-Start from `n^2 + 5n`, `n`, `n`. We ask: when `n` is very large, which term wins? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** On a large `n`, `n^2` wins. On the small `n = 4`, `5n` is still easy to see, and here it is even bigger than the square.
+
+At `n = 4` the square is `16` and `5 * 4` is `20`. The two numbers sit next to each other, so the linear term is not hidden. At `n = 1000` the square is `1000000` and `5 * 1000` is `5000`. Five thousand is small beside a million, so the family name is the square. `16` and `20` are results of one small run. They are separate numbers. The name is the shape at large `n`.
+
+```java Dsa01Q4.java run
+public class Dsa01Q4 {
+    public static void main(String[] args) {
+        // square versus 5n at a small n and a large n
+        int small = 4;
+        int large = 1000;
+        System.out.println(small * small);
+        System.out.println(5 * small);
+        System.out.println(large * large);
+        System.out.println(5 * large);
+    }
+}
+```
+
+**Expected output**
+
+```output
+16
+20
+1000000
+5000
+```
+
+**Time and space:** Writing the two terms is `O(1)` time and `O(1)` space; a loop that builds the square would be `O(n^2)` time.
+
+**Edges:** At `n = 0` both terms are `0`. At `n = 1` the square is `1` and `5n` is `5`, so the smaller term looks larger. A large `n` is what picks the name.
 :::
 
 5. Why is the space of the extra array `O(n)` when the original array already exists?
 
 :::answer
-Start from `O(n)`. The caller has already given the input array. Extra is what your code asks for on top of the input. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The extra space is `O(n)` because `copy` is a new row. The original array is the input, and it is already paid for.
+
+`a` already holds `{1, 2, 3}`. `new int[a.length]` asks for three more slots. The loop fills them with `1`, `2`, and `3`. The two printed lengths are both `3`: the length of the input, and the length of the second row built on top of it. Double the input and the copy asks for twice as many slots. Do not bill the original row a second time.
+
+```java Dsa01Q5.java run
+public class Dsa01Q5 {
+    public static void main(String[] args) {
+        // the copy is a second row, same length as the input
+        int[] a = {1, 2, 3};
+        int[] copy = new int[a.length];
+        for (int i = 0; i < a.length; i++) copy[i] = a[i];
+        System.out.println(a.length);
+        System.out.println(copy.length);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+3
+```
+
+**Time and space:** Building the copy is `O(n)` time and `O(n)` extra space.
+
+**Edges:** An empty input makes a copy of length `0`, and the loop body does not run. One element makes a copy of length `1`. Duplicate values stay in the copy, and they do not change the space.
 :::
 
 6. If you remove `t` from the reverse, which value is lost? Why do `left` and `right` stop when they meet?
 
 :::answer
-Start from `t`, `left`, `right`. There are two indexes, `left` and `right`. There is one temporary `t`, because a swap has to hold one value for a moment. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Dropping `t` loses `1`. `left` and `right` stop because they meet at index `1`.
+
+On `{1, 2, 3}`, the line `dropped[0] = dropped[2]` replaces the left `1` with `3`. The old `1` is gone. The next line writes `dropped[0]` back into index `2`, and that value is already `3`. Both ends are `3`.
+
+With a temp, the first swap parks `1`, puts `3` on the left, and puts `1` on the right. The row is `{3, 2, 1}`. `left` moves to `1` and `right` moves to `1`. `left < right` is now false, so the middle `2` stays put. Another swap of that same pair would undo the reverse.
+
+```java Dsa01Q6.java run
+public class Dsa01Q6 {
+    public static void main(String[] args) {
+        // without a temp the old left value is gone
+        int[] dropped = {1, 2, 3};
+        dropped[0] = dropped[2];
+        dropped[2] = dropped[0];
+        System.out.println(dropped[0]);
+        System.out.println(dropped[2]);
+        int[] a = {1, 2, 3};
+        int left = 0;
+        int right = a.length - 1;
+        while (left < right) {
+            int t = a[left];
+            a[left] = a[right];
+            a[right] = t;
+            left++;
+            right--;
+        }
+        System.out.println(a[0]);
+        System.out.println(a[1]);
+        System.out.println(a[2]);
+        System.out.println(left);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+3
+3
+2
+1
+1
+```
+
+**Time and space:** An in-place reverse is `O(n)` time and `O(1)` extra space, because the temp is one slot.
+
+**Edges:** An empty array never enters the loop. One element sets `left` and `right` both to `0`, so there is no swap. Two elements swap once, and nothing sits in the middle.
 :::
 
 ## Assignment

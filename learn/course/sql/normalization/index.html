@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 10 of 15</p>
       <p class="lede">Anomalies, 1NF, 2NF, 3NF, BCNF, aur denormalize kab karte hain.</p>
       <ul class="meta">
-        <li>18 min read</li>
+        <li>25 min read</li>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=normalization">normalization</a> <a class="tag" href="../../../search/?tag=3nf">3nf</a> <a class="tag" href="../../../search/?tag=bcnf">bcnf</a> <a class="tag" href="../../../search/?tag=anomaly">anomaly</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-insert-update-and-delete-anomalies">1. Insert, update, and delete anomalies</a><ol><li><a href="#hi-11-the-registration-table">1.1 The registration table</a></li><li><a href="#hi-12-three-ways-the-copy-breaks">1.2 Three ways the copy breaks</a></li></ol></li><li><a href="#hi-2-first-normal-form">2. First normal form</a><ol><li><a href="#hi-21-atomic-cells">2.1 Atomic cells</a></li><li><a href="#hi-22-the-script-is-already-one-value-per-cell">2.2 The script is already one value per cell</a></li></ol></li><li><a href="#hi-3-second-normal-form">3. Second normal form</a><ol><li><a href="#hi-31-partial-dependency">3.1 Partial dependency</a></li><li><a href="#hi-32-the-shape-of-the-fix-before-the-phone">3.2 The shape of the fix, before the phone</a></li></ol></li><li><a href="#hi-4-third-normal-form-and-bcnf">4. Third normal form and BCNF</a><ol><li><a href="#hi-41-transitive-dependency-then-the-same-three-facts">4.1 Transitive dependency, then the same three facts</a></li><li><a href="#hi-42-a-short-bcnf-story">4.2 A short BCNF story</a></li></ol></li><li><a href="#hi-5-denormalization">5. Denormalization</a><ol><li><a href="#hi-51-faster-reads-stale-copies">5.1 Faster reads, stale copies</a></li><li><a href="#hi-52-a-view-is-not-a-stored-copy">5.2 A view is not a stored copy</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -255,17 +255,157 @@ Rahul|SQL|Meera|9999</code></pre></figure>
 <ul><li><strong>1. Insert, update, and delete anomalies.</strong> Table <code>reg</code> ki key <code>(student, course)</code> hai.</li><li><strong>2. First normal form.</strong> 1NF ka matlab hai har cell atomic ho, aur repeating group na ho.</li><li><strong>3. Second normal form.</strong> 2NF tab sawal hai jab primary key composite ho, yaani do ya zyada columns.</li><li><strong>4. Third normal form and BCNF.</strong> 3NF ka matlab hai transitive dependency na ho.</li><li><strong>5. Denormalization.</strong> Is chapter ki teen rows pe join dheema nahi hai.</li><li><code>Rahul, Neha</code> 1NF todta hai. Instructor sirf course pe hai, yeh 2NF todta hai. Phone instructor pe hai, yeh 3NF todta hai. BCNF har determinant ko candidate key maangta hai. View copy nahi hai. Summary copy hai, aur use refresh chahiye.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Meera ka phone output ki kaun si do rows pe hai, aur ek copy badalne se update anomaly kaise banti hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. Update anomaly: Meera ka phone ek fact hai, do copies mein pada hai. Do SQL rows Meera ke baare mein alag bolengi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Meera ka phone <code>9999</code> do rows pe hai: Asha/SQL aur Rahul/SQL. Sirf Asha wali copy <code>1111</code> karne ke baad Rahul ab bhi <code>9999</code> dikhata hai. Yahi update anomaly hai.</p>
+<ol><li><code>reg</code> ki primary key <code>(student, course)</code> hai. Primary key woh column set hai jo ek row ko alag pehchanta hai. Phone key ka hissa nahi hai. Woh instructor ke saath dohraaya gaya hai.</li><li>Pehli list mein Meera ki dono rows ka phone <code>9999</code> hai. Ek hi fact do jagah pada hai.</li><li>Update sirf <code>student = 'Asha'</code> aur <code>course = 'SQL'</code> pe phone badalta hai. Doosri list mein Asha <code>1111</code> hai aur Rahul <code>9999</code>. Meera ke do students do alag phones dikha rahe hain.</li><li>Anomaly isliye banti hai kyunki engine ko nahi pata ki yeh do cells ek hi fact hain. Ek cell badla, doosra purana reh gaya.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE reg (
+  student TEXT NOT NULL,
+  course TEXT NOT NULL,
+  instructor TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  PRIMARY KEY (student, course)
+);
+INSERT INTO reg VALUES
+  ('Asha', 'SQL', 'Meera', '9999'),
+  ('Rahul', 'SQL', 'Meera', '9999'),
+  ('Asha', 'Java', 'Kabir', '8888');
+SELECT student, phone FROM reg WHERE instructor = 'Meera' ORDER BY student;
+UPDATE reg SET phone = '1111' WHERE student = 'Asha' AND course = 'SQL';
+SELECT student, phone FROM reg WHERE instructor = 'Meera' ORDER BY student;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>student|phone
+Asha|9999
+Rahul|9999
+
+student|phone
+Asha|1111
+Rahul|9999</code></pre></figure>
+<p><strong>Edges:</strong> Dono Meera rows ek saath update hon to anomaly is baar nahi dikhti, lekin agli likhai phir bhool sakti hai. Khali table pe update <code>0</code> rows chhedta hai aur phone kahin nahi badalta. Kabir ki <code>8888</code> is query mein nahi aati, kyunki filter Meera hai. Duplicate primary key insert error <code>UNIQUE constraint failed</code> deta hai aur purani rows rehti hain.</p></div></details>
 <ol start="2"><li>Kabir ko student se pehle insert kyun nahi kar sakte, aur Asha ki Java row delete karne se phone kyun mit ta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. Phone store ek baar hua, <code>instructor</code> mein. <code>JOIN</code> use wapas teen rows pe dikhata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Kabir ko student se pehle insert nahi kar sakte, kyunki <code>student</code> primary key ka hissa hai aur NULL allowed nahi. Asha ki Java row delete karte hi Kabir ka phone result se mit jaata hai.</p>
+<ol><li>Primary key <code>(student, course)</code> hai. Primary key woh set hai jo row ko pehchanta hai, aur uske columns khali nahi reh sakte. Instructor ki row tab tak nahi banegi jab tak koi student us course pe na ho.</li><li>Delete se pehle teen rows hain. Java wali row hi Kabir aur phone <code>8888</code> ko store karti hai.</li><li><code>DELETE</code> sirf Asha/Java ko hatata hai. Bachi hui list mein sirf SQL ki do rows hain, dono Meera. Kabir ka naam aur phone kahin nahi.</li><li>Yeh deletion anomaly hai. Student ki enrollment gayi, aur uske saath instructor ka fact bhi gaya, chahe Kabir ab bhi Java padhate hon.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE reg (
+  student TEXT NOT NULL,
+  course TEXT NOT NULL,
+  instructor TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  PRIMARY KEY (student, course)
+);
+INSERT INTO reg VALUES
+  ('Asha', 'SQL', 'Meera', '9999'),
+  ('Rahul', 'SQL', 'Meera', '9999'),
+  ('Asha', 'Java', 'Kabir', '8888');
+SELECT student, course, instructor, phone FROM reg ORDER BY course, student;
+DELETE FROM reg WHERE student = 'Asha' AND course = 'Java';
+SELECT student, course, instructor, phone FROM reg ORDER BY course, student;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>student|course|instructor|phone
+Asha|Java|Kabir|8888
+Asha|SQL|Meera|9999
+Rahul|SQL|Meera|9999
+
+student|course|instructor|phone
+Asha|SQL|Meera|9999
+Rahul|SQL|Meera|9999</code></pre></figure>
+<p><strong>Edges:</strong> Rahul ki SQL row delete karoge to Meera ki doosri copy Asha pe reh jaati hai. Aakhri SQL row bhi delete ho to Meera bhi mit jaati hai. Khali table pe delete chup rehta hai. Jo insert student khali chhod de, woh <code>NOT NULL constraint failed</code> se reject hota hai. Yeh failing insert checked script mein nahi hai.</p></div></details>
 <ol start="3"><li><code>Rahul, Neha</code> 1NF kyun todta hai, jabki <code>reg</code> script 1NF mein kyun hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>Rahul, Neha</code>, <code>reg</code> se shuru karo. Registration table anomalies kaise dikhati hai? 1NF (first normal form) atomic cell kyun maangta hai, aur <code>Rahul, Neha</code> do rows kyun bante hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>Rahul, Neha</code> ek cell mein do students hain, isliye 1NF toota hai. <code>students = 'Rahul'</code> koi row nahi deta. <code>reg</code> mein Rahul ki apni row hai, isliye woh script 1NF mein hai.</p>
+<ol><li>1NF (first normal form) ka matlab hai har cell ek hi value rakhe. List, comma se judi hui, ek cell mein do facts hain.</li><li><code>bad</code> table us list ko text ki tarah rakhti hai. Barabar ka test poora text maangta hai. <code>Rahul</code> akela match nahi karta, isliye pehli query sirf header <code>id</code> deti hai.</li><li><code>reg</code> ki har row mein ek student aur ek course hai. <code>WHERE student = 'Rahul'</code> row <code>Rahul|SQL</code> deti hai. Engine ko list kaatni nahi padi.</li><li>Primary key <code>(student, course)</code> ek pair ko dohraane se rokta hai. Primary key woh set hai jo row ko pehchanta hai. Woh 1NF ka definition nahi, lekin atomic cells ke saath yeh shape 1NF hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE bad (
+  id INT PRIMARY KEY,
+  students TEXT NOT NULL
+);
+INSERT INTO bad VALUES (1, 'Rahul, Neha');
+SELECT id FROM bad WHERE students = 'Rahul';
+CREATE TABLE reg (
+  student TEXT NOT NULL,
+  course TEXT NOT NULL,
+  PRIMARY KEY (student, course)
+);
+INSERT INTO reg VALUES ('Asha', 'SQL'), ('Rahul', 'SQL'), ('Asha', 'Java');
+SELECT student, course FROM reg WHERE student = 'Rahul';</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id
+
+student|course
+Rahul|SQL</code></pre></figure>
+<p><strong>Edges:</strong> Khali <code>bad</code> table bhi sirf header deti hai, lekin wajah alag hai: koi row nahi. <code>LIKE '%Rahul%'</code> list ko chhoo leta hai, phir bhi cell atomic nahi banta. Do students ki do rows same course pe allowed hain. Wahi student aur wahi course dobara insert karoge to primary key reject karti hai.</p></div></details>
 <ol start="4"><li>Instructor course pe depend karta hai, student pe nahi. Yeh partial dependency 2NF ko kaise todti hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. 2NF tab sawal hai jab primary key composite ho, yaani do ya zyada columns. Partial dependency ka matlab hai koi non-key column key ke sirf ek hisse pe depend kare, poori key pe nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> SQL course ka instructor hamesha Meera hai, student koi bhi ho. Instructor poori key <code>(student, course)</code> pe nahi, sirf <code>course</code> pe depend karta hai. Yahi partial dependency 2NF todti hai.</p>
+<ol><li>2NF (second normal form) tab sawal hai jab primary key do ya zyada columns ki ho. Primary key woh set hai jo row ko pehchanta hai. Yahan woh <code>(student, course)</code> hai.</li><li>Query course aur instructor ka group dikhati hai. SQL ke saath sirf Meera hai, aur students ki ginnti <code>2</code> hai. Java ke saath sirf Kabir hai.</li><li>Student badalne se instructor nahi badalta. Asha aur Rahul dono SQL pe Meera hi rakhte hain. Non-key column <code>instructor</code> key ke ek tukde <code>course</code> se fix hai.</li><li>Partial dependency ka matlab hai non-key column poori key pe nahi, key ke hisse pe depend kare. 2NF aisi dependency mana karti hai. Fix: instructor ko course ki apni table mein rakho, enrollment se alag.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE reg (
+  student TEXT NOT NULL,
+  course TEXT NOT NULL,
+  instructor TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  PRIMARY KEY (student, course)
+);
+INSERT INTO reg VALUES
+  ('Asha', 'SQL', 'Meera', '9999'),
+  ('Rahul', 'SQL', 'Meera', '9999'),
+  ('Asha', 'Java', 'Kabir', '8888');
+SELECT course, instructor, COUNT(*) AS students
+FROM reg
+GROUP BY course, instructor
+ORDER BY course;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>course|instructor|students
+Java|Kabir|1
+SQL|Meera|2</code></pre></figure>
+<p><strong>Edges:</strong> Ek hi student ho to bhi instructor course se fix hai, dependency gayab nahi hoti. Khali table koi group row nahi deti. Key sirf <code>course</code> ho, composite na ho, to yeh partial dependency ka sawal hi nahi banta. Do instructors ek course pe is table mein alag rows se aa sakte hain, aur group do lines dikha dega. Woh data is rule ko todta hai.</p></div></details>
 <ol start="5"><li>Phone transitive kyun hai, aur BCNF wali teacher-subject kahani 3NF se alag kahan hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. Registration table anomalies kaise dikhati hai? 1NF (first normal form) atomic cell kyun maangta hai, aur <code>Rahul, Neha</code> do rows kyun bante hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Phone instructor pe depend karta hai, instructor key pe. Phone seedha key pe nahi hai, isliye dependency transitive hai aur 3NF toota hai. BCNF alag isliye hai kyunki teacher subject ko fix kar sakta hai jab teacher khud candidate key na ho, aur 3NF us subject ko maaf kar deta hai.</p>
+<ol><li>Pehli query har instructor ka ek phone dikhati hai: Kabir <code>8888</code>, Meera <code>9999</code>. Phone instructor se chalta hai, student se nahi.</li><li>Transitive dependency ka matlab hai A, B ko bataye aur B, C ko bataye, isliye A, C ko bhi bata de. Yahan <code>(student, course)</code> instructor batata hai, instructor phone batata hai. 3NF (third normal form) kehti hai non-key column sirf key pe depend kare. Phone beech wale instructor pe hai, isliye 3NF toota.</li><li>Doosri table mein Meera do students ke saath SQL padhati hai. Teacher <code>Meera</code> subject <code>SQL</code> ko fix karta hai. Teacher akela row nahi pehchanta, kyunki do rows hain. Candidate key sabse chhota set hai jo row pehchane. Teacher candidate key nahi hai.</li><li>BCNF (Boyce-Codd normal form) har determinant ko candidate key maangta hai. Determinant woh column hai jo doosra column pakka kar de. 3NF subject ko maaf kar sakta hai, kyunki subject ek candidate key <code>(student, subject)</code> ka hissa hai. BCNF yeh maafi nahi deta.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE reg (
+  student TEXT NOT NULL,
+  course TEXT NOT NULL,
+  instructor TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  PRIMARY KEY (student, course)
+);
+INSERT INTO reg VALUES
+  ('Asha', 'SQL', 'Meera', '9999'),
+  ('Rahul', 'SQL', 'Meera', '9999'),
+  ('Asha', 'Java', 'Kabir', '8888');
+SELECT DISTINCT instructor, phone FROM reg ORDER BY instructor;
+CREATE TABLE class (
+  student TEXT NOT NULL,
+  subject TEXT NOT NULL,
+  teacher TEXT NOT NULL,
+  PRIMARY KEY (student, subject)
+);
+INSERT INTO class VALUES ('Asha', 'SQL', 'Meera'), ('Rahul', 'SQL', 'Meera');
+SELECT teacher, subject, COUNT(*) AS students
+FROM class
+GROUP BY teacher, subject;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>instructor|phone
+Kabir|8888
+Meera|9999
+
+teacher|subject|students
+Meera|SQL|2</code></pre></figure>
+<p><strong>Edges:</strong> Phone badalne ka ek update <code>instructor</code> table pe kaafi hai, jab phone wahan ek baar rakha ho. Khali <code>reg</code> pe <code>DISTINCT</code> sirf header deta hai. Teacher hi candidate key ho, har teacher ek hi row, to BCNF ka yeh toda nahi banta. Do subjects ek teacher pe aa jaayein to &quot;ek teacher, ek subject&quot; wali kahani khud galat data hai.</p></div></details>
 <ol start="6"><li>Summary table aur view mein kaun stored copy hai, aur refresh kyun chahiye?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. Registration table anomalies kaise dikhati hai? 1NF (first normal form) atomic cell kyun maangta hai, aur <code>Rahul, Neha</code> do rows kyun bante hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Summary table stored copy hai, isliye phone badalne ke baad bhi <code>9999</code> dikhati hai. View stored copy nahi, woh saved query hai, isliye <code>1111</code> dikhata hai. Summary ko refresh chahiye.</p>
+<ol><li><code>summary</code> mein phone <code>9999</code> insert hua. Yeh alag row hai, instructor ki row ki copy.</li><li>View <code>fresh</code> sirf <code>SELECT phone FROM instructor</code> hai. View ka matlab hai bachi hui query. Rows ki doosri copy disk pe nahi rakhata.</li><li>Instructor ka phone <code>1111</code> ho jaata hai. Summary ki row chhui nahi, isliye pehli query purana <code>9999</code> deti hai.</li><li>View padhte hi engine instructor ki current row padhta hai. Doosri query <code>1111</code> deti hai. Refresh ka matlab hai summary ki copy ko dobara likhna. Bina refresh ke report purana phone dikhati rehti hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE instructor (
+  name TEXT PRIMARY KEY,
+  phone TEXT NOT NULL
+);
+INSERT INTO instructor VALUES ('Meera', '9999');
+CREATE TABLE summary (phone TEXT NOT NULL);
+INSERT INTO summary VALUES ('9999');
+CREATE VIEW fresh AS SELECT phone FROM instructor;
+UPDATE instructor SET phone = '1111' WHERE name = 'Meera';
+SELECT phone AS summary_phone FROM summary;
+SELECT phone AS view_phone FROM fresh;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>summary_phone
+9999
+
+view_phone
+1111</code></pre></figure>
+<p><strong>Edges:</strong> Khali instructor table pe view sirf header deta hai. Summary mein purani row tab bhi padhi reh sakti hai. Summary ko <code>UPDATE</code> se <code>1111</code> kar doge to woh taza ho jaati hai, jab tak agli change na aaye. View pe seedha <code>UPDATE</code> SQLite mein <code>cannot modify fresh because it is a view</code> se fail hota hai. Woh failing statement is script mein nahi hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>CopyCount.java</code> likho. Pehle <code>phone</code> aur <code>2</code> print karo, jo split se pehle Meera ki do rows hain. Phir <code>phone</code> aur <code>1</code> print karo, jo instructor table ki ek row hai. Public class aur file ka naam same rakho. Input mat padho. Lesson digits <code>9999</code> ko asli number mat samajhna.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>phone
@@ -291,7 +431,7 @@ phone
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 10 of 15</p>
       <p class="lede">Anomalies, 1NF, 2NF, 3NF, BCNF, and when a stored copy is worth the refresh.</p>
       <ul class="meta">
-        <li>17 min read</li>
+        <li>25 min read</li>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=normalization">normalization</a> <a class="tag" href="../../../search/?tag=3nf">3nf</a> <a class="tag" href="../../../search/?tag=bcnf">bcnf</a> <a class="tag" href="../../../search/?tag=anomaly">anomaly</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-insert-update-and-delete-anomalies">1. Insert, update, and delete anomalies</a><ol><li><a href="#en-11-the-registration-table">1.1 The registration table</a></li><li><a href="#en-12-three-ways-the-copy-breaks">1.2 Three ways the copy breaks</a></li></ol></li><li><a href="#en-2-first-normal-form">2. First normal form</a><ol><li><a href="#en-21-atomic-cells">2.1 Atomic cells</a></li><li><a href="#en-22-the-script-is-already-one-value-per-cell">2.2 The script is already one value per cell</a></li></ol></li><li><a href="#en-3-second-normal-form">3. Second normal form</a><ol><li><a href="#en-31-partial-dependency">3.1 Partial dependency</a></li><li><a href="#en-32-the-shape-of-the-fix-before-the-phone">3.2 The shape of the fix, before the phone</a></li></ol></li><li><a href="#en-4-third-normal-form-and-bcnf">4. Third normal form and BCNF</a><ol><li><a href="#en-41-transitive-dependency-then-the-same-three-facts">4.1 Transitive dependency, then the same three facts</a></li><li><a href="#en-42-a-short-bcnf-story">4.2 A short BCNF story</a></li></ol></li><li><a href="#en-5-denormalization">5. Denormalization</a><ol><li><a href="#en-51-faster-reads-stale-copies">5.1 Faster reads, stale copies</a></li><li><a href="#en-52-a-view-is-not-a-stored-copy">5.2 A view is not a stored copy</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -475,17 +615,157 @@ Rahul|SQL|Meera|9999</code></pre></figure>
 <ul><li><strong>1. Insert, update, and delete anomalies.</strong> The key of table <code>reg</code> is <code>(student, course)</code>.</li><li><strong>2. First normal form.</strong> 1NF means every cell is atomic, and there is no repeating group.</li><li><strong>3. Second normal form.</strong> 2NF is a question only when the primary key is composite, meaning two or more columns.</li><li><strong>4. Third normal form and BCNF.</strong> 3NF means there is no transitive dependency.</li><li><strong>5. Denormalization.</strong> On the three rows in this chapter, the join is not slow.</li><li><code>Rahul, Neha</code> breaks 1NF. An instructor who depends only on the course breaks 2NF. A phone that depends on the instructor breaks 3NF. BCNF wants every determinant to be a candidate key. A view is not a copy. A summary is a copy, and it must be refreshed.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>Which two output rows hold Meera's phone, and how does changing one copy become an update anomaly?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. Update anomaly: Meera's phone is one fact, stored as two copies. The two SQL rows will disagree about Meera. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Meera's phone <code>9999</code> sits on two rows: Asha/SQL and Rahul/SQL. After only Asha's copy becomes <code>1111</code>, Rahul still shows <code>9999</code>. That is the update anomaly.</p>
+<ol><li>The primary key of <code>reg</code> is <code>(student, course)</code>. A primary key is the column set that identifies one row. The phone is not part of that key. It was copied beside the instructor.</li><li>In the first list, both of Meera's rows show phone <code>9999</code>. One fact is stored in two places.</li><li>The update changes the phone only where <code>student = 'Asha'</code> and <code>course = 'SQL'</code>. In the second list Asha is <code>1111</code> and Rahul is <code>9999</code>. Meera's two students now show two phones.</li><li>The anomaly appears because the engine does not know those two cells are one fact. One cell changed. The other stayed old.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE reg (
+  student TEXT NOT NULL,
+  course TEXT NOT NULL,
+  instructor TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  PRIMARY KEY (student, course)
+);
+INSERT INTO reg VALUES
+  ('Asha', 'SQL', 'Meera', '9999'),
+  ('Rahul', 'SQL', 'Meera', '9999'),
+  ('Asha', 'Java', 'Kabir', '8888');
+SELECT student, phone FROM reg WHERE instructor = 'Meera' ORDER BY student;
+UPDATE reg SET phone = '1111' WHERE student = 'Asha' AND course = 'SQL';
+SELECT student, phone FROM reg WHERE instructor = 'Meera' ORDER BY student;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>student|phone
+Asha|9999
+Rahul|9999
+
+student|phone
+Asha|1111
+Rahul|9999</code></pre></figure>
+<p><strong>Edges:</strong> Updating both Meera rows together hides the anomaly this once, and the next write can still forget one copy. On an empty table the update touches <code>0</code> rows and no phone changes. Kabir's <code>8888</code> is absent from this query because the filter is Meera. A duplicate primary key insert raises <code>UNIQUE constraint failed</code> and leaves the old rows in place.</p></div></details>
 <ol start="2"><li>Why can Kabir not be inserted before a student, and why does deleting Asha's Java row remove the phone?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. The phone is stored once, in <code>instructor</code>. The <code>JOIN</code> shows it again on the three rows. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Kabir cannot be inserted before a student, because <code>student</code> is part of the primary key and NULL is not allowed. Deleting Asha's Java row removes Kabir's phone from the result.</p>
+<ol><li>The primary key is <code>(student, course)</code>. A primary key is the set that identifies a row, and its columns cannot be empty. An instructor row cannot exist until some student is enrolled in that course.</li><li>Before the delete, three rows are stored. The Java row is the only place that stores Kabir and phone <code>8888</code>.</li><li><code>DELETE</code> removes only Asha/Java. The remaining list is the two SQL rows, both Meera. Kabir's name and phone are gone.</li><li>That is the deletion anomaly. The student's enrollment left, and the instructor's fact left with it, even if Kabir still teaches Java.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE reg (
+  student TEXT NOT NULL,
+  course TEXT NOT NULL,
+  instructor TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  PRIMARY KEY (student, course)
+);
+INSERT INTO reg VALUES
+  ('Asha', 'SQL', 'Meera', '9999'),
+  ('Rahul', 'SQL', 'Meera', '9999'),
+  ('Asha', 'Java', 'Kabir', '8888');
+SELECT student, course, instructor, phone FROM reg ORDER BY course, student;
+DELETE FROM reg WHERE student = 'Asha' AND course = 'Java';
+SELECT student, course, instructor, phone FROM reg ORDER BY course, student;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>student|course|instructor|phone
+Asha|Java|Kabir|8888
+Asha|SQL|Meera|9999
+Rahul|SQL|Meera|9999
+
+student|course|instructor|phone
+Asha|SQL|Meera|9999
+Rahul|SQL|Meera|9999</code></pre></figure>
+<p><strong>Edges:</strong> Deleting Rahul's SQL row leaves Meera's other copy on Asha. Deleting the last SQL row removes Meera as well. On an empty table the delete stays quiet. An insert that leaves <code>student</code> empty is rejected with <code>NOT NULL constraint failed</code>. That failing insert is not in the checked script.</p></div></details>
 <ol start="3"><li>Why does <code>Rahul, Neha</code> break 1NF, while the <code>reg</code> script is already in 1NF?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>Rahul, Neha</code>, <code>reg</code>. Each cell is one student, one course, one instructor, or one phone. The 1NF break is a separate example, told in words. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>Rahul, Neha</code> puts two students in one cell, so 1NF is broken. <code>students = 'Rahul'</code> returns no row. In <code>reg</code>, Rahul has his own row, so that script is in 1NF.</p>
+<ol><li>1NF (first normal form) means each cell holds one value. A comma-joined list is two facts in one cell.</li><li>Table <code>bad</code> stores that list as text. An equality test wants the whole text. <code>Rahul</code> alone does not match, so the first query prints only the header <code>id</code>.</li><li>Each <code>reg</code> row holds one student and one course. <code>WHERE student = 'Rahul'</code> returns <code>Rahul|SQL</code>. The engine did not have to cut a list apart.</li><li>The primary key <code>(student, course)</code> stops a repeated pair. A primary key is the set that identifies a row. It is not the definition of 1NF, and together with atomic cells this shape is in 1NF.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE bad (
+  id INT PRIMARY KEY,
+  students TEXT NOT NULL
+);
+INSERT INTO bad VALUES (1, 'Rahul, Neha');
+SELECT id FROM bad WHERE students = 'Rahul';
+CREATE TABLE reg (
+  student TEXT NOT NULL,
+  course TEXT NOT NULL,
+  PRIMARY KEY (student, course)
+);
+INSERT INTO reg VALUES ('Asha', 'SQL'), ('Rahul', 'SQL'), ('Asha', 'Java');
+SELECT student, course FROM reg WHERE student = 'Rahul';</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id
+
+student|course
+Rahul|SQL</code></pre></figure>
+<p><strong>Edges:</strong> An empty <code>bad</code> table also prints only a header, for a different reason: there is no row. <code>LIKE '%Rahul%'</code> can touch the list, and the cell is still not atomic. Two students may each have a row for the same course. Inserting the same student and the same course again is rejected by the primary key.</p></div></details>
 <ol start="4"><li>Instructor depends on course, not on student. How does that partial dependency break 2NF?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. 2NF is a question only when the primary key is composite, meaning two or more columns. A partial dependency means a non-key column depends on only part of the key, not on the whole key. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The SQL course always has instructor Meera, whichever student is enrolled. Instructor depends on <code>course</code> alone, not on the whole key <code>(student, course)</code>. That partial dependency breaks 2NF.</p>
+<ol><li>2NF (second normal form) is the question when the primary key has two or more columns. A primary key is the set that identifies a row. Here it is <code>(student, course)</code>.</li><li>The query groups course with instructor. SQL appears only with Meera, and the student count is <code>2</code>. Java appears only with Kabir.</li><li>Changing the student does not change the instructor. Asha and Rahul both keep Meera on SQL. The non-key column <code>instructor</code> is fixed by one piece of the key, <code>course</code>.</li><li>A partial dependency means a non-key column depends on part of the key, not on the whole key. 2NF forbids that dependency. The fix is to store the instructor on the course's own table, apart from the enrollment.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE reg (
+  student TEXT NOT NULL,
+  course TEXT NOT NULL,
+  instructor TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  PRIMARY KEY (student, course)
+);
+INSERT INTO reg VALUES
+  ('Asha', 'SQL', 'Meera', '9999'),
+  ('Rahul', 'SQL', 'Meera', '9999'),
+  ('Asha', 'Java', 'Kabir', '8888');
+SELECT course, instructor, COUNT(*) AS students
+FROM reg
+GROUP BY course, instructor
+ORDER BY course;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>course|instructor|students
+Java|Kabir|1
+SQL|Meera|2</code></pre></figure>
+<p><strong>Edges:</strong> A single student still leaves the instructor fixed by the course. The dependency does not disappear. An empty table returns no group row. If the key is only <code>course</code> and is not composite, this partial-dependency question does not arise. Two instructors for one course can arrive as separate rows and the group will show two lines. That data breaks the rule this table was using.</p></div></details>
 <ol start="5"><li>Why is the phone transitive, and where does the BCNF teacher-subject story differ from 3NF?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. How does the registration table show the anomalies? Why does 1NF (first normal form) want an atomic cell, and why must <code>Rahul, Neha</code> become two rows? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The phone depends on the instructor, and the instructor depends on the key. The phone does not depend on the key directly, so the dependency is transitive and 3NF breaks. BCNF is separate because a teacher can fix the subject while the teacher is not a candidate key, and 3NF still excuses that subject.</p>
+<ol><li>The first query shows one phone for each instructor: Kabir <code>8888</code>, Meera <code>9999</code>. The phone follows the instructor, not the student.</li><li>A transitive dependency means A determines B and B determines C, so A determines C as well. Here <code>(student, course)</code> determines the instructor, and the instructor determines the phone. 3NF (third normal form) says a non-key column should depend on the key alone. The phone depends on the instructor in the middle, so 3NF breaks.</li><li>In the second table Meera teaches SQL to two students. Teacher <code>Meera</code> fixes subject <code>SQL</code>. The teacher alone does not identify a row, because two rows exist. A candidate key is the smallest set that identifies a row. The teacher is not a candidate key.</li><li>BCNF (Boyce-Codd normal form) wants every determinant to be a candidate key. A determinant is a column that fixes another column. 3NF can excuse the subject, because the subject is part of a candidate key <code>(student, subject)</code>. BCNF does not give that excuse.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE reg (
+  student TEXT NOT NULL,
+  course TEXT NOT NULL,
+  instructor TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  PRIMARY KEY (student, course)
+);
+INSERT INTO reg VALUES
+  ('Asha', 'SQL', 'Meera', '9999'),
+  ('Rahul', 'SQL', 'Meera', '9999'),
+  ('Asha', 'Java', 'Kabir', '8888');
+SELECT DISTINCT instructor, phone FROM reg ORDER BY instructor;
+CREATE TABLE class (
+  student TEXT NOT NULL,
+  subject TEXT NOT NULL,
+  teacher TEXT NOT NULL,
+  PRIMARY KEY (student, subject)
+);
+INSERT INTO class VALUES ('Asha', 'SQL', 'Meera'), ('Rahul', 'SQL', 'Meera');
+SELECT teacher, subject, COUNT(*) AS students
+FROM class
+GROUP BY teacher, subject;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>instructor|phone
+Kabir|8888
+Meera|9999
+
+teacher|subject|students
+Meera|SQL|2</code></pre></figure>
+<p><strong>Edges:</strong> One update on an <code>instructor</code> table is enough to change a phone, once the phone is stored there a single time. On an empty <code>reg</code>, <code>DISTINCT</code> prints only a header. If the teacher is already a candidate key, one row per teacher, this BCNF break does not apply. Two subjects for one teacher mean the story &quot;one teacher, one subject&quot; was false data to begin with.</p></div></details>
 <ol start="6"><li>Which of a summary table and a view is a stored copy, and why does a refresh matter?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. When you read it, the engine runs the join. <a href="../views-stored-procedures/">Views &amp; Stored Procedures</a> opens the view. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The summary table is a stored copy, so it still shows <code>9999</code> after the phone changes. The view is not a stored copy. It is a saved query, so it shows <code>1111</code>. The summary needs a refresh.</p>
+<ol><li><code>summary</code> received phone <code>9999</code> as its own row. That row is a copy of the instructor's phone.</li><li>View <code>fresh</code> is only <code>SELECT phone FROM instructor</code>. A view is a saved query. It does not keep a second copy of the rows on disk.</li><li>The instructor's phone becomes <code>1111</code>. The summary row was not touched, so the first query still returns the old <code>9999</code>.</li><li>Reading the view makes the engine read the instructor's current row. The second query returns <code>1111</code>. A refresh means writing the summary copy again. Without that refresh, a report keeps showing the old phone.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE instructor (
+  name TEXT PRIMARY KEY,
+  phone TEXT NOT NULL
+);
+INSERT INTO instructor VALUES ('Meera', '9999');
+CREATE TABLE summary (phone TEXT NOT NULL);
+INSERT INTO summary VALUES ('9999');
+CREATE VIEW fresh AS SELECT phone FROM instructor;
+UPDATE instructor SET phone = '1111' WHERE name = 'Meera';
+SELECT phone AS summary_phone FROM summary;
+SELECT phone AS view_phone FROM fresh;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>summary_phone
+9999
+
+view_phone
+1111</code></pre></figure>
+<p><strong>Edges:</strong> On an empty instructor table the view prints only a header. The summary can still hold an old row. An <code>UPDATE</code> that sets the summary to <code>1111</code> makes that copy fresh until the next change. A direct <code>UPDATE</code> on the view fails in SQLite with <code>cannot modify fresh because it is a view</code>. That failing statement is not in this script.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>CopyCount.java</code>. First print <code>phone</code> and <code>2</code>, the two rows Meera had before the split. Then print <code>phone</code> and <code>1</code>, the single instructor row. The public class and the file name must match. Do not read input. Do not treat the lesson digits <code>9999</code> as a real number.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>phone

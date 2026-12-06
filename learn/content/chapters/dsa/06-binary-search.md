@@ -276,12 +276,277 @@ Seedhi scan har slot ko chhuti hai. `n` slots pe time `O(n)` hai, space `O(1)`. 
 Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
 
 1. [Binary Search](https://leetcode.com/problems/binary-search/). Sorted hona zaroori hai. Na mile to `-1`. `lo` aur `hi` ko galat update karoge to loop atak sakti hai.
+
+:::answer
+**Jawab:** target `7` ka index `3` hai. Missing `4` pe `-1`.
+
+Sorted `1, 3, 5, 7, 9`. Pehla mid `5`, `7` bada hai, `lo = 3`. Agle mid pe `7` milta hai. `4` ke liye window `5` se left jaati hai, phir `1` aur `3` dono chhote padte hain, `lo` `hi` se aage nikal jaata hai. `lo` ya `hi` ko `mid` ke paar update na karo to wahi mid phir aata hai aur loop atak sakti hai.
+
+```java Dsa06I1.java run
+public class Dsa06I1 {
+    static int search(int[] a, int target) {
+        int lo = 0;
+        int hi = a.length - 1;
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (a[mid] == target) return mid;
+            if (a[mid] < target) lo = mid + 1;
+            else hi = mid - 1;
+        }
+        return -1;
+    }
+    public static void main(String[] args) {
+        // hit, then a missing value
+        int[] a = {1, 3, 5, 7, 9};
+        System.out.println(search(a, 7));
+        System.out.println(search(a, 4));
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+-1
+```
+
+**Time and space:** Search `O(log n)` time aur `O(1)` space hai.
+
+**Edges:** Khali array `-1`. Ek element hit pe `0`, miss pe `-1`. Unsorted input pe yeh phenkna galat ho sakta hai.
+:::
+
 2. [Search Insert Position](https://leetcode.com/problems/search-insert-position/). Lower bound `O(log n)`. Jawab `0` se `length` tak ho sakta hai.
+
+:::answer
+**Jawab:** target `2` ka insert index `1` hai.
+
+`1, 3, 5, 6` pe pehli value jo `2` se chhoti na ho, index `1` ki `3` hai. `2` wahan baithta to order rehta. Jawab `0` se `length` tak ho sakta hai. Exact search missing pe `-1` deti hai. Yahan missing bhi ek jagah hai.
+
+```java Dsa06I2.java run
+public class Dsa06I2 {
+    static int lower(int[] a, int target) {
+        int lo = 0;
+        int hi = a.length;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (a[mid] < target) lo = mid + 1;
+            else hi = mid;
+        }
+        return lo;
+    }
+    public static void main(String[] args) {
+        // 2 would sit between 1 and 3
+        int[] a = {1, 3, 5, 6};
+        System.out.println(lower(a, 2));
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+```
+
+**Time and space:** Lower bound `O(log n)` time aur `O(1)` space hai.
+
+**Edges:** Target sabse aage ho to `0`. Sabse peeche ho to `length`, yahan `4`. Duplicates pe pehla fit. Khali array pe `0`.
+:::
+
 3. [First Bad Version](https://leetcode.com/problems/first-bad-version/). Pehla true `O(log n)`. Ek call mehngi ho to linear scan mat chalao.
+
+:::answer
+**Jawab:** pehla bad version `4` hai.
+
+Versions `1` se `5`, bad ka shuru `4` se hai. Mid `3` abhi good hai, `lo = 4`. Mid `4` bad hai, `hi = 4`. Dono milte hain. Linear scan har version ko ek mehngi call dega. Yahan calls log ke around hain. Pehla true lower bound jaisa hai: candidate ko mat phenko.
+
+```java Dsa06I3.java run
+public class Dsa06I3 {
+    public static void main(String[] args) {
+        // versions 1..5, the first bad one is 4
+        int lo = 1;
+        int hi = 5;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (mid >= 4) hi = mid;
+            else lo = mid + 1;
+        }
+        System.out.println(lo);
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+```
+
+**Time and space:** Calls `O(log n)` time aur `O(1)` space hain.
+
+**Edges:** Pehla hi version bad ho to jawab `1`. Aakhri hi bad ho to jawab `n`. Ek hi version pe wahi version. Good/bad ka order ulta ho to yeh half drop galat hai.
+:::
+
 4. [Find Minimum in Rotated Sorted Array](https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/). Aadha hissa sorted hota hai. Duplicates hon to worst `O(n)` ho sakta hai.
+
+:::answer
+**Jawab:** minimum `1` hai.
+
+`3, 4, 5, 1, 2`. Mid `5` end `2` se bada hai, isliye chhota hissa right mein hai, `lo = 3`. Agle mid `1` end se bada nahi, `hi = 3`. `a[3] = 1`. Ek half sorted rehta hai. Duplicates hon to `a[mid] == a[hi]` wala case half safely nahi phenkta, worst `O(n)` ho sakta hai.
+
+```java Dsa06I4.java run
+public class Dsa06I4 {
+    public static void main(String[] args) {
+        // the right side of mid holds the smaller run
+        int[] a = {3, 4, 5, 1, 2};
+        int lo = 0;
+        int hi = a.length - 1;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (a[mid] > a[hi]) lo = mid + 1;
+            else hi = mid;
+        }
+        System.out.println(a[lo]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+```
+
+**Time and space:** Bina duplicates `O(log n)` time aur `O(1)` space hai.
+
+**Edges:** Already sorted pe minimum pehla element hai. Ek element wahi hai. Poora rotate, jaise `2, 1`, bhi yahi compare pakadta hai.
+:::
+
 5. [Search in Rotated Sorted Array](https://leetcode.com/problems/search-in-rotated-sorted-array/). Pehle decide karo kaun sa hissa sorted hai. Time `O(log n)` bina duplicates.
+
+:::answer
+**Jawab:** target `0` index `4` pe hai.
+
+`4, 5, 6, 7, 0, 1, 2`. Pehla mid `7`. Left `4..7` sorted hai, `0` us range mein nahi, `lo = 4`. Agle mid `1`. Left `0, 1` sorted hai aur `0` usme hai, `hi` peeche aata hai. Agle mid pe `0` milta hai. Pehle yeh decide karo kaun sa half sorted hai, phir target us half mein hai ya nahi.
+
+```java Dsa06I5.java run
+public class Dsa06I5 {
+    public static void main(String[] args) {
+        // decide which half is sorted, then keep or drop it
+        int[] a = {4, 5, 6, 7, 0, 1, 2};
+        int target = 0;
+        int lo = 0;
+        int hi = a.length - 1;
+        int ans = -1;
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (a[mid] == target) {
+                ans = mid;
+                break;
+            }
+            if (a[lo] <= a[mid]) {
+                if (a[lo] <= target && target < a[mid]) hi = mid - 1;
+                else lo = mid + 1;
+            } else if (a[mid] < target && target <= a[hi]) {
+                lo = mid + 1;
+            } else {
+                hi = mid - 1;
+            }
+        }
+        System.out.println(ans);
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+```
+
+**Time and space:** Bina duplicates `O(log n)` time aur `O(1)` space hai.
+
+**Edges:** Missing target `-1`. Ek element match pe `0`. Duplicates half ka faisla dhundhla kar dete hain aur worst `O(n)` ho sakta hai.
+:::
+
 6. [Sqrt(x)](https://leetcode.com/problems/sqrtx/). Answer pe binary search `O(log x)`. `mid * mid` overflow karta hai, isliye divide se compare karo.
+
+:::answer
+**Jawab:** `sqrt(8)` ka floor `2` hai.
+
+`lo = 0`, `hi = 8`. Mid `4`, `4 <= 8/4` jhoot, `hi = 3`. Mid `1` fit hai, answer `1`. Mid `2` fit hai, answer `2`. Mid `3` `8/3` se bada hai, ruk jao. `mid * mid` bade `mid` pe `int` overflow karta hai. Divide se compare karo: `mid <= x / mid`.
+
+```java Dsa06I6.java run
+public class Dsa06I6 {
+    public static void main(String[] args) {
+        // compare by division so mid * mid never overflows
+        int x = 8;
+        int lo = 0;
+        int hi = x;
+        int ans = 0;
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (mid == 0 || mid <= x / mid) {
+                ans = mid;
+                lo = mid + 1;
+            } else {
+                hi = mid - 1;
+            }
+        }
+        System.out.println(ans);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+```
+
+**Time and space:** Search `O(log x)` time aur `O(1)` space hai.
+
+**Edges:** `x = 0` aur `x = 1` apne aap floor hain. `x = 2` floor `1` hai. Negative is method ka wada nahi.
+:::
+
 7. [Koko Eating Bananas](https://leetcode.com/problems/koko-eating-bananas/). Speed pe binary search. Har check `O(n)` hai, total `O(n log m)`.
+
+:::answer
+**Jawab:** speed `4` hai.
+
+Piles `3, 6, 7, 11`, hours `8`. Speed `4`: ghante `1 + 2 + 2 + 3 = 8`, fit. Speed `3`: `1 + 2 + 3 + 4 = 10`, zyada. Binary search speed pe chalti hai, har check saari piles padhta hai. Total `O(n log m)`, `m` sabse badi pile.
+
+```java Dsa06I7.java run
+public class Dsa06I7 {
+    public static void main(String[] args) {
+        // search the speed, count hours at the middle speed
+        int[] piles = {3, 6, 7, 11};
+        int h = 8;
+        int lo = 1;
+        int hi = 11;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            int hours = 0;
+            for (int p : piles) hours += (p + mid - 1) / mid;
+            if (hours <= h) hi = mid;
+            else lo = mid + 1;
+        }
+        System.out.println(lo);
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+```
+
+**Time and space:** Total `O(n log m)` time aur `O(1)` extra space hai.
+
+**Edges:** Ek pile ho to speed `ceil(pile / h)` hai. `h` piles jitna ho to speed sabse badi pile hai. Khali piles is sawal ka normal input nahi.
+:::
 ## Summary
 
 - **1. Half the array.** Har step window ko lagbhag aadha kar deta hai.
@@ -294,37 +559,235 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 1. Array unsorted ho to beech se left phenkna galat kyun ho sakta hai? Ek chhota counterexample socho.
 
 :::answer
-Sawal ke sample se shuru karo. Agar array `7, 1, 9, 3, 5` ho, to beech `9` hai. Unsorted line mein chhota number right mein bhi pada hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** haan, galat ho sakta hai. Counterexample: `7, 1, 9, 3, 5` mein beech `9` hai, aur target `1` uske left pe hai.
+
+Index `2` ki value `9` hai. Left phenk doge to indexes `0` aur `1` jaate hain, unme `1` pada hai. Sorted line mein aap yeh tab karte ho jab target beech se bada ho aur left mein bada number ho hi na sake. Yahan order ka wada nahi, isliye `1` left mein zinda hai. Use phenkna "nahi mila" jhoot de sakta hai.
+
+```java Dsa06Q1.java run
+public class Dsa06Q1 {
+    public static void main(String[] args) {
+        // middle is 9, and 1 sits on its left
+        int[] a = {7, 1, 9, 3, 5};
+        int mid = a.length / 2;
+        System.out.println(a[mid]);
+        System.out.println(a[1]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+9
+1
+```
+
+**Time and space:** Is counterexample ko dekhna `O(1)` time aur `O(1)` space hai. Unsorted scan `O(n)` time hai.
+
+**Edges:** Khali array pe beech hai hi nahi. Ek element pe left phenkne ko kuch nahi bachta. Duplicates sorted line mein reh sakte hain, unsorted line mein nahi.
 :::
 
 2. `lo + (hi - lo) / 2` ko `(lo + hi) / 2` se alag kyun rakha gaya hai, jab chhoti list pe dono same hain?
 
 :::answer
-`lo + (hi - lo) / 2`, `(lo + hi) / 2` se shuru karo. Aadha phenkna sirf sorted array pe hi sach kyun hai, aur `lo`, `mid`, `hi` window ko kaise chhota karte hain? Exact value mil jaaye to index kyun lautate hain, aur na mile to `-1` kyun? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** chhoti list pe dono `2` dete hain. Bade indexes pe `lo + hi` `-794967296` ban jaata hai, safe form `1750000000` rehti hai.
+
+`lo = 0`, `hi = 4` pe sum chhota hai, aadha `2` hi hai. `lo = 1500000000` aur `hi = 2000000000` ka seedha sum `int` ki limit ke bahar jaata hai aur negative ban jaata hai. Negative mid galat slot hai. Pehle farq `hi - lo` nikaalo, phir aadha karo, phir `lo` jodo. Chhoti list pe farq chhupta hai, isliye form ko bade index ki aadat banao.
+
+```java Dsa06Q2.java run
+public class Dsa06Q2 {
+    public static void main(String[] args) {
+        // short indexes agree; large indexes overflow the sum
+        int slo = 0;
+        int shi = 4;
+        System.out.println((slo + shi) / 2);
+        System.out.println(slo + (shi - slo) / 2);
+        int lo = 1500000000;
+        int hi = 2000000000;
+        System.out.println(lo + hi);
+        System.out.println(lo + (hi - lo) / 2);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+2
+-794967296
+1750000000
+```
+
+**Time and space:** Beech nikalna `O(1)` time aur `O(1)` space hai.
+
+**Edges:** `lo == hi` pe dono forms wahi index dete hain. Ek element pe mid `0` hai. Overflow tab dikhta hai jab indexes `int` ke aadhe se bade hon.
 :::
 
 3. Target `7` pe pehla `mid` `5` kyun dekhta hai, aur `lo` uske baad `3` kyun hota hai?
 
 :::answer
-`7`, `mid`, `5`, `lo` se shuru karo. `a[mid] < target` ho to `mid` bahut chhota hai. `a[mid] >= target` ho to `mid` khud fit ho sakta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** pehla `mid` index `2` hai, value `5`. `5 < 7` hai, isliye `lo` `mid + 1` ban ke `3` hota hai.
+
+Array `1, 3, 5, 7, 9`. `lo = 0`, `hi = 4`. `mid = 0 + (4 - 0) / 2 = 2`. Slot `5` target `7` se chhota hai, left mar chuka. `5` khud jawab nahi, use window mein mat chhodo. Agli window `lo = 3`, `hi = 4`, agla mid `3`, value `7`, wahi hit.
+
+```java Dsa06Q3.java run
+public class Dsa06Q3 {
+    public static void main(String[] args) {
+        // first mid is index 2, value 5, so lo jumps to 3
+        int[] a = {1, 3, 5, 7, 9};
+        int lo = 0;
+        int hi = 4;
+        int mid = lo + (hi - lo) / 2;
+        System.out.println(a[mid]);
+        System.out.println(mid);
+        lo = mid + 1;
+        System.out.println(lo);
+    }
+}
+```
+
+**Expected output**
+
+```output
+5
+2
+3
+```
+
+**Time and space:** Har step `O(1)` hai. Poori search `O(log n)` time aur `O(1)` space hai.
+
+**Edges:** Target pehle slot pe ho to `lo` nahi badalta. Ek element pe mid `0` hai. Missing value `lo` ko `hi` se aage nikaal deti hai aur `-1` aata hai.
 :::
 
 4. Missing `4` pe `-1` kyun hai? Sabse kareeb `3` return karna wade ke khilaaf kyun hai?
 
 :::answer
-`4`, `-1`, `3` se shuru karo. `3` chaar ke kareeb hai, lekin `3` chaar nahi hai. "Pehli value jo target se chhoti na ho" doosre program ka wada hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `-1`, kyunki `4` array mein hai hi nahi. Sabse kareeb `3` value `4` nahi hai.
+
+Walk: mid `5`, `5 > 4`, `hi = 1`. Mid `1`, `1 < 4`, `lo = 1`. Mid `3`, `3 < 4`, `lo = 2`. Ab `lo = 2` aur `hi = 1`, window khatam, return `-1`. Index `1` ki value `3` hai. Use return karoge to caller sochega target mil gaya. Wada exact match hai. Kareebi value doosra sawal hai.
+
+```java Dsa06Q4.java run
+public class Dsa06Q4 {
+    static int search(int[] a, int target) {
+        int lo = 0;
+        int hi = a.length - 1;
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (a[mid] == target) return mid;
+            if (a[mid] < target) lo = mid + 1;
+            else hi = mid - 1;
+        }
+        return -1;
+    }
+    public static void main(String[] args) {
+        // 4 is absent, and the nearby 3 is a different value
+        int[] a = {1, 3, 5, 7, 9};
+        System.out.println(search(a, 4));
+        System.out.println(a[1]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+-1
+3
+```
+
+**Time and space:** Search `O(log n)` time aur `O(1)` space hai.
+
+**Edges:** Khali array turant `-1`. Ek element match ho to `0`, na ho to `-1`. Duplicates pe koi bhi matching index chal sakta hai, missing pe hamesha `-1`.
 :::
 
 5. `1, 2, 2, 4` mein target `2` ka lower bound `2` index kyun nahi hai?
 
 :::answer
-`1, 2, 2, 4`, `2`, `2` se shuru karo. Lower bound yeh nahi kehta ki value maujood hai. Woh kehta hai ki yahan se aage values target se chhoti nahi hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** lower bound index `1` hai, index `2` nahi. Dono slots `2` hain, pehla wala index `1` hai.
+
+`1, 2, 2, 4`. Target `2`. Index `0` ki `1` chhoti hai. Index `1` ki `2` chhoti nahi. Yahi pehli fit. Index `2` bhi `2` hai, lekin woh baad ka duplicate hai. Exact search beech wale `2` pe ruk sakti thi. Lower bound ka ek hi sahi index hai: pehla `>=`.
+
+```java Dsa06Q5.java run
+public class Dsa06Q5 {
+    static int lower(int[] a, int target) {
+        int lo = 0;
+        int hi = a.length;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (a[mid] < target) lo = mid + 1;
+            else hi = mid;
+        }
+        return lo;
+    }
+    public static void main(String[] args) {
+        // first slot that is not below 2
+        int[] a = {1, 2, 2, 4};
+        System.out.println(lower(a, 2));
+        System.out.println(a[1]);
+        System.out.println(a[2]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+2
+```
+
+**Time and space:** Lower bound `O(log n)` time aur `O(1)` space hai.
+
+**Edges:** Target sabse chhote se bhi chhota ho to index `0`. Sabse bade se bada ho to `length`. Koi duplicate na ho to exact index aur lower bound same ho sakte hain.
 :::
 
 6. Lower bound ka `hi` `length` se kyun shuru hota hai? `lo <= hi` is version mein kya bigaad sakta hai?
 
 :::answer
-`hi`, `length`, `lo <= hi` se shuru karo. Aadha phenkna sirf sorted array pe hi sach kyun hai, aur `lo`, `mid`, `hi` window ko kaise chhota karte hain? Exact value mil jaaye to index kyun lautate hain, aur na mile to `-1` kyun? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `hi` `length` se shuru hota hai kyunki jawab `4` ho sakta hai, array ke baad wala index. `lo <= hi` us index ko padh ke crash karta hai.
+
+`a.length` `4` hai. Slot `4` nahi hai, read crash. Target `5` har value se bada hai, pehli fit "ant ke baad" hai, return `4`. `hi` shuru se `4` hai taaki yeh jawab window mein rahe. Condition `lo < hi` hai. `lo <= hi` jab `lo` aur `hi` dono `4` hon, `mid` `4` bana ke `a[4]` padhega. Strict `<` us read ko rokta hai.
+
+```java Dsa06Q6.java run
+public class Dsa06Q6 {
+    static int lower(int[] a, int target) {
+        int lo = 0;
+        int hi = a.length;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (a[mid] < target) lo = mid + 1;
+            else hi = mid;
+        }
+        return lo;
+    }
+    public static void main(String[] args) {
+        // hi begins at length, and that index is not a slot
+        int[] a = {1, 2, 2, 4};
+        System.out.println(a.length);
+        try {
+            int ignored = a[a.length];
+            System.out.println(ignored);
+        } catch (ArrayIndexOutOfBoundsException ex) {
+            System.out.println("crash");
+        }
+        System.out.println(lower(a, 5));
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+crash
+4
+```
+
+**Time and space:** Lower bound `O(log n)` time aur `O(1)` space hai.
+
+**Edges:** Khali array ka lower bound `0` hai, jo length bhi hai. Ek element target se chhota ho to jawab `1`. Duplicates pe pehla fit hi rehta hai.
 :::
 
 ## Assignment

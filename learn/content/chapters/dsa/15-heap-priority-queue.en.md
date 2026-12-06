@@ -268,12 +268,281 @@ Top `2` largest on `4, 1, 7, 3` keeps a min-heap of size `2`. Each element is on
 The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
 
 1. [Kth Largest Element in an Array](https://leetcode.com/problems/kth-largest-element-in-an-array/). A min-heap of size `k` is `O(n log k)`. `k` is 1-based. Duplicates are allowed.
+
+:::answer
+**Answer:** `5`. With `k = 2`, that is the second largest.
+
+On `3, 2, 1, 5, 6, 4`, a min-heap stays at size `2`. `3` and `2` remain, `1` is smaller than both and is polled. `5` arrives and `2` leaves. `6` arrives and `3` leaves. `4` arrives and leaves because it is the smaller one. The peek is `5`. `k` is 1-based, so `k = 1` would be the largest. Duplicates are allowed. The cost is `O(n log k)`.
+
+```java Dsa15I1.java run
+import java.util.PriorityQueue;
+public class Dsa15I1 {
+    public static void main(String[] args) {
+        // a min-heap of size k keeps the k largest, and the peek is the kth
+        int[] a = {3, 2, 1, 5, 6, 4};
+        int k = 2;
+        PriorityQueue<Integer> heap = new PriorityQueue<>();
+        for (int v : a) {
+            heap.add(v);
+            if (heap.size() > k) heap.poll();
+        }
+        System.out.println(heap.peek());
+    }
+}
+```
+
+**Expected output**
+
+```output
+5
+```
+
+**Time and space:** The min-heap is `O(n log k)` time and `O(k)` space.
+
+**Edges:** `k = 1` is the largest. `k = n` is the smallest, the whole array. Peek on an empty array is illegal. Two equal `5`s can both keep a seat.
+:::
+
 2. [Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/). Counts first in `O(n)`, then a heap in `O(n log k)`.
+
+:::answer
+**Answer:** `1` and `2`.
+
+On `1, 1, 1, 2, 2, 3` the counts are `3`, `2`, and `1`. A min-heap of size `2` is ordered by frequency. `3` is the weakest and leaves. What remains is `1` (three times) and `2` (two times). The counts are `O(n)`, and the heap is `O(n log k)`.
+
+```java Dsa15I2.java run
+import java.util.HashMap;
+import java.util.Map;
+import java.util.PriorityQueue;
+public class Dsa15I2 {
+    public static void main(String[] args) {
+        // keep the k highest frequencies in a min-heap
+        int[] a = {1, 1, 1, 2, 2, 3};
+        int k = 2;
+        Map<Integer, Integer> count = new HashMap<>();
+        for (int v : a) count.put(v, count.getOrDefault(v, 0) + 1);
+        PriorityQueue<Integer> heap = new PriorityQueue<>((x, y) -> count.get(x) - count.get(y));
+        for (int v : count.keySet()) {
+            heap.add(v);
+            if (heap.size() > k) heap.poll();
+        }
+        int[] out = new int[k];
+        for (int i = k - 1; i >= 0; i--) out[i] = heap.poll();
+        System.out.println(out[0]);
+        System.out.println(out[1]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+```
+
+**Time and space:** The counts are `O(n)` time, the heap is `O(n log k)` time, and the space is `O(n)`.
+
+**Edges:** `k = 1` is the most frequent value. Equal frequencies do not have one fixed order. An empty array has no number. One number with `k = 1` is that number.
+:::
+
 3. [Find Median from Data Stream](https://leetcode.com/problems/find-median-from-data-stream/). Two heaps. Each add is `O(log n)`. The median is `O(1)`. An even count takes the average.
+
+:::answer
+**Answer:** After two numbers the median is `1.5`. After three it is `2.0`.
+
+`1` sits in the lower max-heap. `2` sits in the upper min-heap. The count is even, so the average is `(1+2)/2 = 1.5`. `3` arrives, and after the balance the lower heap holds `2` and the upper heap holds `3`. The count is odd, so the median is the top of the lower heap, `2.0`. Each add is `O(log n)`. The median is `O(1)`.
+
+```java Dsa15I3.java run
+import java.util.Collections;
+import java.util.PriorityQueue;
+public class Dsa15I3 {
+    public static void main(String[] args) {
+        // lower is a max-heap, upper is a min-heap, sizes stay within one
+        PriorityQueue<Integer> low = new PriorityQueue<>(Collections.reverseOrder());
+        PriorityQueue<Integer> high = new PriorityQueue<>();
+        int[] data = {1, 2, 3};
+        for (int i = 0; i < data.length; i++) {
+            low.add(data[i]);
+            high.add(low.poll());
+            if (high.size() > low.size()) low.add(high.poll());
+            if (i == 1 || i == 2) {
+                if (low.size() > high.size()) System.out.println((double) low.peek());
+                else System.out.println((low.peek() + high.peek()) / 2.0);
+            }
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+1.5
+2.0
+```
+
+**Time and space:** Each add is `O(log n)` time. The median is `O(1)`. The two heaps are `O(n)` space.
+
+**Edges:** One number is its own median. An even count takes the average. Peek on an empty stream is illegal. Negative numbers do not break the order.
+:::
+
 4. [K Closest Points to Origin](https://leetcode.com/problems/k-closest-points-to-origin/). A max-heap of size `k` is `O(n log k)`. The square of the distance is enough. A square root is not required.
+
+:::answer
+**Answer:** `(-2, 2)`.
+
+The square for `(1, 3)` is `1+9 = 10`. The square for `(-2, 2)` is `4+4 = 8`. `k = 1`. A max-heap keeps the farther point on top. `10` is larger than `8`, so it is polled. What remains is `(-2, 2)`. A square root is not required. The order of the squares is the same. The cost is `O(n log k)`.
+
+```java Dsa15I4.java run
+import java.util.PriorityQueue;
+public class Dsa15I4 {
+    public static void main(String[] args) {
+        // max-heap of size k drops the farther point, compare squares
+        int[][] pts = {{1, 3}, {-2, 2}};
+        int k = 1;
+        PriorityQueue<int[]> heap = new PriorityQueue<>(
+            (p, q) -> (q[0] * q[0] + q[1] * q[1]) - (p[0] * p[0] + p[1] * p[1]));
+        for (int[] p : pts) {
+            heap.add(p);
+            if (heap.size() > k) heap.poll();
+        }
+        int[] best = heap.peek();
+        System.out.println(best[0] + " " + best[1]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+-2 2
+```
+
+**Time and space:** The max-heap is `O(n log k)` time and `O(k)` space.
+
+**Edges:** `k = 1` is the nearest point. When `k` equals the number of points, every point stays. The origin `(0, 0)` has distance `0`. Equal distances may keep any of the `k` points.
+:::
+
 5. [Last Stone Weight](https://leetcode.com/problems/last-stone-weight/). A max-heap, each smash `O(log n)`. At the end `0` or `1` stone remains.
+
+:::answer
+**Answer:** `1`.
+
+On `2, 7, 4, 1, 8, 1`, the max-heap smashes `8` and `7`, and the difference `1` goes back. Then `4` and `2`, difference `2`. Then `2` and `1`, difference `1`. Then `1` and `1`, difference `0`, which does not go back. One stone remains, weight `1`. Each smash is `O(log n)`. The end is `0` or `1` stone.
+
+```java Dsa15I5.java run
+import java.util.Collections;
+import java.util.PriorityQueue;
+public class Dsa15I5 {
+    public static void main(String[] args) {
+        // smash the two heaviest, put the positive difference back
+        PriorityQueue<Integer> heap = new PriorityQueue<>(Collections.reverseOrder());
+        for (int s : new int[]{2, 7, 4, 1, 8, 1}) heap.add(s);
+        while (heap.size() > 1) {
+            int a = heap.poll();
+            int b = heap.poll();
+            if (a != b) heap.add(a - b);
+        }
+        System.out.println(heap.isEmpty() ? 0 : heap.poll());
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+```
+
+**Time and space:** Each smash is `O(log n)`, the total is `O(n log n)` time, and the space is `O(n)`.
+
+**Edges:** One stone is that weight. Two equal stones leave `0`. An empty pile is `0`. A difference of `0` does not go back into the heap.
+:::
+
 6. [Task Scheduler](https://leetcode.com/problems/task-scheduler/). The max of the frequencies. A heap simulation or a formula. Forgetting the idle count is wrong.
+
+:::answer
+**Answer:** `8`.
+
+On `A A A B B B` with `n = 2`, the max frequency is `3`, and two tasks share it. The formula is `(3-1)*(2+1) + 2 = 8`. The schedule is `A B idle A B idle A B`. Forgetting the idle slots gives `6`, which is wrong. `8` is larger than the task length `6`.
+
+```java Dsa15I6.java run
+public class Dsa15I6 {
+    public static void main(String[] args) {
+        // (maxFreq - 1) gaps of n+1, plus the tasks that share that max
+        char[] tasks = {'A', 'A', 'A', 'B', 'B', 'B'};
+        int n = 2;
+        int[] freq = new int[26];
+        for (char c : tasks) freq[c - 'A']++;
+        int max = 0;
+        int ties = 0;
+        for (int f : freq) {
+            if (f > max) { max = f; ties = 1; }
+            else if (f == max) ties++;
+        }
+        int formula = (max - 1) * (n + 1) + ties;
+        System.out.println(Math.max(formula, tasks.length));
+    }
+}
+```
+
+**Expected output**
+
+```output
+8
+```
+
+**Time and space:** The frequencies are `O(n)` time and `O(1)` space on `26`. A heap simulation can be `O(n log k)`.
+
+**Edges:** `n = 0` has no idle, so the answer is the number of tasks. One task is `1`. When the max frequency is `1` and there are enough tasks, there is no idle. Forgetting idle makes the answer too small.
+:::
+
 7. [Merge K Sorted Lists](https://leetcode.com/problems/merge-k-sorted-lists/). A heap of size `k`, time `O(n log k)`. When `k` is 0 the answer is null.
+
+:::answer
+**Answer:** `1 1 2 3 4 4 5 6`.
+
+The lists are `1→4→5`, `1→3→4`, and `2→6`. The heap holds the three heads. Each step removes the smallest and puts that node's next into the heap. The size stays `k` until the lists run out. The cost is `O(n log k)`. When `k` is `0`, the answer is `null`.
+
+```java Dsa15I7.java run
+import java.util.PriorityQueue;
+public class Dsa15I7 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // the heap holds one node from each list, always the current head
+        Node a = new Node(1); a.next = new Node(4); a.next.next = new Node(5);
+        Node b = new Node(1); b.next = new Node(3); b.next.next = new Node(4);
+        Node c = new Node(2); c.next = new Node(6);
+        PriorityQueue<Node> heap = new PriorityQueue<>((x, y) -> x.value - y.value);
+        if (a != null) heap.add(a);
+        if (b != null) heap.add(b);
+        if (c != null) heap.add(c);
+        StringBuilder sb = new StringBuilder();
+        while (!heap.isEmpty()) {
+            Node n = heap.poll();
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(n.value);
+            if (n.next != null) heap.add(n.next);
+        }
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 1 2 3 4 4 5 6
+```
+
+**Time and space:** The heap has size `k`, the time is `O(n log k)`, and the space is `O(k)`.
+
+**Edges:** `k = 0` returns `null`. One list comes out unchanged. An empty list does not enter the heap. Equal heads may leave in either order. This compare is not stable.
+:::
 ## Summary
 
 - **1. Min-heap.** A min-heap is a tree in which a parent is smaller than or equal to its children.
@@ -286,43 +555,252 @@ The problems below are public, and they have this chapter's shape. The link open
 1. In `5, 1, 3`, why is the first poll 1, when 5 was added first?
 
 :::answer
-Start from `5, 1, 3`. Why does the smallest value come out of a min-heap first, and what does `poll` give after `add`? Why does top K keep only K seats, and why is the current smallest thrown away? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The first poll is `1`. `5` was added first, but a min-heap keeps the smallest value at the root.
+
+`5` is alone at the root. `1` is smaller, so it becomes the root. `3` stays a child. Poll removes the root `1`, not the arrival order.
+
+```java Dsa15Q1.java run
+import java.util.PriorityQueue;
+public class Dsa15Q1 {
+    public static void main(String[] args) {
+        // the smallest value is polled, not the value that arrived first
+        PriorityQueue<Integer> heap = new PriorityQueue<>();
+        heap.add(5);
+        heap.add(1);
+        heap.add(3);
+        System.out.println(heap.poll());
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+```
+
+**Time and space:** Three adds are `O(log n)` each, and poll is `O(log n)`. The space is `O(n)`.
+
+**Edges:** One number polls as itself, even when it is large. Poll on an empty heap returns `null`. With two equal numbers, either one may leave first.
 :::
 
 2. Why is the second poll not 5?
 
 :::answer
-Start from the sample in the question. The first program in this chapter inserts `5`, `1`, and `3`, and it polls twice. The second program takes the top 2 largest values from the list `4, 1, 7, 3`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The second poll is `3`, not `5`. `3 < 5`, so `3` leaves first. `5` stays inside.
+
+After `1` leaves, `5` and `3` remain. The new root is `3`. The second poll is `3`. `5` would be the third poll, and this program does not take it.
+
+```java Dsa15Q2.java run
+import java.util.PriorityQueue;
+public class Dsa15Q2 {
+    public static void main(String[] args) {
+        // after 1 leaves, 3 is smaller than 5
+        PriorityQueue<Integer> heap = new PriorityQueue<>();
+        heap.add(5);
+        heap.add(1);
+        heap.add(3);
+        heap.poll();
+        System.out.println(heap.poll());
+        System.out.println(heap.peek());
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+5
+```
+
+**Time and space:** The two polls are `O(log n)`. The space is `O(n)`.
+
+**Edges:** With only `5` and `1`, the second poll is `5`. A second poll on empty is `null`. One element makes the second poll `null`.
 :::
 
 3. In the top-K trace, when is 1 polled, and when is 3 polled?
 
 :::answer
-Start from the sample in the question. The min-heap is here because we need to know the weakest member of the group. Weakest means the smallest of these seats. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `1` is polled when `7` arrives. `3` is polled when `3` itself arrives.
+
+`4` has size `1`. `1` has size `2`, and there is no poll yet, because `> 2` is false. `7` makes size `3`, and the poll is `1`. What remains is `4, 7`. `3` makes size `3`, and the poll is `3`. What remains is `4, 7`.
+
+```java Dsa15Q3.java run
+import java.util.PriorityQueue;
+public class Dsa15Q3 {
+    public static void main(String[] args) {
+        // 1 leaves when 7 arrives, 3 leaves in the same step it arrives
+        int[] a = {4, 1, 7, 3};
+        PriorityQueue<Integer> heap = new PriorityQueue<>();
+        StringBuilder dropped = new StringBuilder();
+        for (int v : a) {
+            heap.add(v);
+            if (heap.size() > 2) {
+                int gone = heap.poll();
+                if (dropped.length() > 0) dropped.append(' ');
+                dropped.append(gone);
+            }
+        }
+        System.out.println(dropped);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 3
+```
+
+**Time and space:** The loop is `O(n log k)` time and the heap is `O(k)` space.
+
+**Edges:** Two numbers cause no poll. One number is not polled. If `9` arrived later, `4` would leave, and `7` and `9` would remain.
 :::
 
 4. Why does the end print `4` then `7`, and not `7` then `4`?
 
 :::answer
-Start from `4`, `7`, `7`, `4`. If you `println` the heap object immediately after `add`, Java's `toString` shows the layout inside. After `5, 1, 3` that layout is `[1, 5, 3]`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `4` then `7`, because that is poll order on a min-heap. It is not a line from large to small.
+
+At the end the seats hold `4` and `7`. The first poll is the smaller one, `4`. The second is `7`. The top 2 largest values are `7` and `4`. The print does not reverse them.
+
+```java Dsa15Q4.java run
+import java.util.PriorityQueue;
+public class Dsa15Q4 {
+    public static void main(String[] args) {
+        // poll order is smallest first, so 4 prints before 7
+        int[] a = {4, 1, 7, 3};
+        PriorityQueue<Integer> heap = new PriorityQueue<>();
+        for (int v : a) {
+            heap.add(v);
+            if (heap.size() > 2) heap.poll();
+        }
+        System.out.println(heap.poll());
+        System.out.println(heap.poll());
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+7
+```
+
+**Time and space:** The build is `O(n log k)` time, and the two polls are `O(log k)`. The space is `O(k)`.
+
+**Edges:** One survivor makes the second poll `null`. Two equal numbers do not have a fixed order. A max-heap would give `7` first. This file is a min-heap.
 :::
 
 5. If you change `heap.size() > 2` to `>= 2`, what happens to the first two values?
 
 :::answer
-Start from `heap.size() > 2`, `>= 2`. The first program in this chapter inserts `5`, `1`, and `3`, and it polls twice. The second program takes the top 2 largest values from the list `4, 1, 7, 3`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `1` leaves as soon as the second value arrives. `4` leaves as soon as `7` arrives. The first two values do not stay together.
+
+`4` has size `1`, and `>= 2` is false. `1` has size `2`, so the poll is `1`, and `4` remains. `7` has size `2`, so the poll is `4`, and `7` remains. `3` has size `2`, so the poll is `3`. The first two values, `4` and `1`, never reach the end.
+
+```java Dsa15Q5.java run
+import java.util.PriorityQueue;
+public class Dsa15Q5 {
+    public static void main(String[] args) {
+        // size >= 2 polls as soon as the second value arrives
+        int[] a = {4, 1, 7, 3};
+        PriorityQueue<Integer> heap = new PriorityQueue<>();
+        StringBuilder dropped = new StringBuilder();
+        for (int v : a) {
+            heap.add(v);
+            if (heap.size() >= 2) {
+                int gone = heap.poll();
+                if (dropped.length() > 0) dropped.append(' ');
+                dropped.append(gone);
+            }
+        }
+        System.out.println(dropped);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 4 3
+```
+
+**Time and space:** Each add is `O(log n)` time. The heap stays at size `1`, so the space is `O(1)`.
+
+**Edges:** One number never trips `>= 2`, so it stays. An empty heap does not poll. Put `> 2` back and `4` and `1` stay together until the third number.
 :::
 
 6. Why is the heap `toString` `[1, 5, 3]` not sorted?
 
 :::answer
-Start from `toString`, `[1, 5, 3]`. If you `println` the heap object immediately after `add`, Java's `toString` shows the layout inside. After `5, 1, 3` that layout is `[1, 5, 3]`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `[1, 5, 3]` is the heap array, not a sorted line. The root is `1`, and the children are `5` and `3`.
+
+A parent is smaller than or equal to its children. `5` and `3` are siblings, so their order against each other is not required. A sorted line would be `[1, 3, 5]`. Poll produces sorted output. `toString` does not.
+
+```java Dsa15Q6.java run
+import java.util.PriorityQueue;
+public class Dsa15Q6 {
+    public static void main(String[] args) {
+        // toString is the heap array, parent before children, siblings unsorted
+        PriorityQueue<Integer> heap = new PriorityQueue<>();
+        heap.add(5);
+        heap.add(1);
+        heap.add(3);
+        System.out.println(heap);
+    }
+}
+```
+
+**Expected output**
+
+```output
+[1, 5, 3]
+```
+
+**Time and space:** Three adds are `O(log n)`. The array is `O(n)` space.
+
+**Edges:** One number is `[5]`, and the sorted line is the same. Empty is `[]`. Two numbers put the smaller one at the root and the other as a child, so that short line can look sorted. The third sibling opens the order.
 :::
 
 7. In an ordinary queue and in this priority queue, who decides the next number?
 
 :::answer
-Start from the sample in the question. Picture a counter where the smallest token number is called first. When the next number is taken out, the counter calls 1, because 1 is smaller. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** An ordinary queue lets arrival decide, so the next number is `5`. This priority queue lets the smallest value decide, so the next number is `1`.
+
+Both store `5`, then `1`, then `3`. `removeFirst` returns `5`, the one that arrived first. `poll` returns the root `1`. The decider is the value, not the time.
+
+```java Dsa15Q7.java run
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.PriorityQueue;
+public class Dsa15Q7 {
+    public static void main(String[] args) {
+        // arrival order picks 5, the min-heap picks 1
+        Deque<Integer> queue = new ArrayDeque<>();
+        PriorityQueue<Integer> heap = new PriorityQueue<>();
+        for (int v : new int[]{5, 1, 3}) {
+            queue.addLast(v);
+            heap.add(v);
+        }
+        System.out.println(queue.removeFirst());
+        System.out.println(heap.poll());
+    }
+}
+```
+
+**Expected output**
+
+```output
+5
+1
+```
+
+**Time and space:** A queue remove is amortized `O(1)`. A heap poll is `O(log n)`. Both are `O(n)` space.
+
+**Edges:** One number makes both rules return that number. Remove on an empty queue throws. Poll on an empty heap returns `null`. If the arrival order is already sorted, the next number can match.
 :::
 
 ## Assignment

@@ -735,6 +735,9 @@ function javaJobsFrom(blocks) {
       if (block.type === "qa" && block.answer) {
         walk(parseBlocks(block.answer));
       }
+      if (block.type === "answer" && block.text) {
+        walk(parseBlocks(block.text));
+      }
     });
   }
   walk(blocks);
@@ -1019,13 +1022,17 @@ async function checkJava(jobs) {
 
 function sqlJobsFrom(blocks) {
   const jobs = [];
-  blocks.forEach((block, index) => {
-    if (block.type !== "code" || block.lang !== "sql") return;
-    if (/\billustrative\b/i.test(block.meta || "")) return;
-    const output = attachedOutput(blocks, index);
-    if (!output) return;
-    jobs.push({ code: block.text, expected: output.text });
-  });
+  function walk(list) {
+    list.forEach((block, index) => {
+      if (block.type === "code" && block.lang === "sql" && !/\billustrative\b/i.test(block.meta || "")) {
+        const output = attachedOutput(list, index);
+        if (output) jobs.push({ code: block.text, expected: output.text });
+      }
+      if (block.type === "qa" && block.answer) walk(parseBlocks(block.answer));
+      if (block.type === "answer" && block.text) walk(parseBlocks(block.text));
+    });
+  }
+  walk(blocks);
   return jobs;
 }
 

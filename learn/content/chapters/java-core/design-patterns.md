@@ -318,43 +318,313 @@ order.save();
 1. Pattern ka naam team ko kaise madad karta hai, agar JDK mein koi `Pattern` class import nahi hoti?
 
 :::answer
-`Pattern` se shuru karo. Backend mein pattern tab kaam aata hai jab team same word use karti hai. Pattern tab nuksan karta hai jab ek simple method ke upar chaar classes chadha di jaati hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Pattern ka naam team ko ek design ke liye ek word deta hai, jaise `Discount` us rule ke liye jo price pe lagta hai. JDK mein is kaam ki koi `Pattern` class import karne ko nahi hai. Naam shared vocabulary hai, `java.util` ka type nahi.
+
+Pattern woh shape hai jo log pehle use kar chuke aur uska chhota naam rakh chuke. Import na ho to bhi us word ki keemat rehti hai. Jo subtraction kabhi nahi badlegi, uske upar chaar classes chadhana word ko bekaar kharch karna hai.
+
+File `Discount` interface rakhti hai, pattern library import nahi karti. Pehli line word `Discount` hai. Lambda `apply` ko `price - 15` banata hai. `apply(100)` `85` likhta hai. Do log "discount strategy" keh kar usi slot ki taraf ishara kar sakte hain. Unhe `Pattern` naam ki class nahi chahiye.
+
+```java PatternNameAnswer.java run
+public class PatternNameAnswer {
+    interface Discount {
+        int apply(int price);
+    }
+
+    public static void main(String[] args) {
+        // The shared word is Discount. There is no java.util class named Pattern to import.
+        System.out.println("Discount");
+        Discount rule = price -> price - 15;
+        System.out.println(rule.apply(100));
+    }
+}
+```
+
+```output
+Discount
+85
+```
+
+**Edges:** Ek shared word ek idea ke liye kaafi hai. Khaali vocabulary ka matlab har review idea ko shuru se bayaan kare. `null` rule apply nahi ho sakta. Had ek aisi subtraction ke gird classes ka dher hai jo kabhi swap nahi hogi. Tab naam bachat se zyada kharcha hai.
 :::
 
 2. Ek hi discount hamesha rehna ho to Strategy kyun zyada ho sakti hai?
 
 :::answer
-Sawal ke sample se shuru karo. Rule badalta hai, price wala method nahi badalta. Aap `discount` variable mein kabhi `FlatDiscount` rakhte ho, kabhi `NoDiscount`. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Jab ek hi discount hamesha rehna ho, Strategy zyada ho sakti hai, kyunki Strategy woh slot hai jisme doosra rule object rakh sakte ho. Jo rule kabhi nahi badalta, woh method hai.
+
+Strategy ka caller `Discount` pakde rehta hai aur call ko dobara likhe bina object badal sakta hai. Ek permanent rule mein badalne ko kuch nahi, interface aur extra classes bojh hain.
+
+`alwaysFifteenOff(100)` 15 ghata kar `85` likhta hai. `alwaysFifteenOff(15)` `0` likhta hai. Interface nahi, doosri class nahi, swap karne ko variable nahi. Method hi poora design hai.
+
+```java OneRuleAnswer.java run
+public class OneRuleAnswer {
+    static int alwaysFifteenOff(int price) {
+        return price - 15;
+    }
+
+    public static void main(String[] args) {
+        // One rule that never changes is just a method
+        System.out.println(alwaysFifteenOff(100));
+        System.out.println(alwaysFifteenOff(15));
+    }
+}
+```
+
+```output
+85
+0
+```
+
+**Edges:** Price 0 is hisaab se `-15` likhega, asli price list floor tay karegi. Ek rule method rehta hai. Argument `int` hai, `null` nahi ho sakta. Had doosra rule hai jo caller ko chunna pade. Tab interface apni jagah kamana shuru karta hai.
 :::
 
 3. `StrategyDemo` dono baar `apply(100)` karta hai, phir output `85` aur `100` alag kyun hain?
 
 :::answer
-`StrategyDemo`, `apply(100)`, `85`, `100` se shuru karo. Pehla program ek hi price pe do rules lagata hai. Doosra program pizza ka size aur cheese builder se set karta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Dono baar `apply(100)` hai, output alag isliye hain kyunki `discount` ke andar ka object badalta hai. `FlatOff` `100 - 15` deta hai, jo 85 hai. `FullPrice` price ko waise hi deta hai, jo 100 hai. Call ka text wahi rehta hai.
+
+Variable ka type dono baar interface `Discount` hai. Strategy object hai, number 100 nahi.
+
+`discount` `new FlatOff()` se shuru hota hai. `apply(100)` `85` likhta hai. Phir variable `new FullPrice()` pe set hota hai. Doosra `apply(100)` `100` likhta hai. `main` ne print line nahi badli. Usne yeh badla ki variable kis object pe hai.
+
+```java TwoRulesAnswer.java run
+public class TwoRulesAnswer {
+    interface Discount {
+        int apply(int price);
+    }
+
+    static class FlatOff implements Discount {
+        public int apply(int price) {
+            return price - 15;
+        }
+    }
+
+    static class FullPrice implements Discount {
+        public int apply(int price) {
+            return price;
+        }
+    }
+
+    public static void main(String[] args) {
+        Discount discount = new FlatOff();
+        System.out.println(discount.apply(100));
+        discount = new FullPrice();
+        // Same call, second object, so 100 stays 100
+        System.out.println(discount.apply(100));
+    }
+}
+```
+
+```output
+85
+100
+```
+
+**Edges:** Ek rule object in lines mein se ek banata hai. `FlatOff` pe price 0 `-15` likhega. `null` `discount` pe `apply` throw karega. Had yeh ummeed hai ki input 100 result tay kare. Result object ke peeche chalta hai. Teesra rule `Discount` implement karti teesri class hai, call site reh sakti hai.
 :::
 
 4. Builder `return this` se call site pe kaun si madad milti hai?
 
 :::answer
-`return this` se shuru karo. Constructor `new Pizza("large", true)` chhota hai aur is file mein samajh aa jaata hai. Jaise hi fields badhti hain, call site pe boolean ki line andhi ho jaati hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `return this` call site ko wahi builder wapas deta hai, isliye agla method us result pe chalta hai. Line named steps ki tarah padhi jaati hai. Return na ho to har step alag statement hoga, ya caller unlabeled booleans wale constructor pe wapas aa jaayega.
+
+`this` woh object hai jispe method call hua. Use return karna hi `new Pizza().size("large").cheese(true)` ko ek expression banata hai.
+
+`new Pizza()` size `"small"` aur cheese false se shuru hota hai. `size("large")` `"large"` rakhta hai aur wahi object return karta hai. `cheese(true)` true rakhta hai aur use phir return karta hai. Lines `large` aur `true`. `size` `void` return kare to chain compile nahi hogi.
+
+```java BuilderChainAnswer.java run
+public class BuilderChainAnswer {
+    static final class Pizza {
+        String size = "small";
+        boolean cheese;
+
+        Pizza size(String value) {
+            this.size = value;
+            return this;
+        }
+
+        Pizza cheese(boolean value) {
+            this.cheese = value;
+            return this;
+        }
+    }
+
+    public static void main(String[] args) {
+        // return this hands the same object back, so the next call can chain
+        Pizza pizza = new Pizza().size("large").cheese(true);
+        System.out.println(pizza.size);
+        System.out.println(pizza.cheese);
+    }
+}
+```
+
+```output
+large
+true
+```
+
+**Edges:** Koi setter na bulao to `small` aur `false` rehte hain. Ek call, sirf `size("large")`, sirf size badalti hai. `null` size pass karoge to store ho jaayega; yeh call `"large"` deti hai. Had `void` setter hai: chain chali jaati hai, aur nange booleans wala lamba constructor wahi uljhan hai jise naam hatane aaye the.
 :::
 
 5. `Pizza.Builder` ke defaults kya hain, aur `PizzaDemo` unhe kaise badalta hai?
 
 :::answer
-`Pizza.Builder`, `PizzaDemo` se shuru karo. Pattern ka naam useful kab hai, aur use jabardasti kab mat lagana? Strategy ek interface se rule ko kaise badalta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `Pizza.Builder` ke defaults size `"small"` aur cheese `false` hain, kyunki wahi field initializers hain. Demo unhe `build` se pehle `size("large")` aur `cheese(true)` se badalta hai.
+
+Default woh value hai jo chhoda hua step peeche chhod jaata hai. `build` builder ki fields nayi `Pizza` mein copy karta hai. Teesra set khud se nahi banata.
+
+`new Pizza.Builder().build()` koi setter nahi bulata. Pehli line `small`. Doosri `false`. Agle builder dono setters bulata hai, phir `build`. Teesri line `large`. Chauthi `true`. Jo pizza steps chhod kar bani, woh null nahi bani. Initializer values uske paas rahi.
+
+```java PizzaDefaultsAnswer.java run
+public class PizzaDefaultsAnswer {
+    static final class Pizza {
+        final String size;
+        final boolean cheese;
+
+        private Pizza(String size, boolean cheese) {
+            this.size = size;
+            this.cheese = cheese;
+        }
+
+        static final class Builder {
+            String size = "small";
+            boolean cheese = false;
+
+            Builder size(String value) {
+                this.size = value;
+                return this;
+            }
+
+            Builder cheese(boolean value) {
+                this.cheese = value;
+                return this;
+            }
+
+            Pizza build() {
+                return new Pizza(size, cheese);
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        Pizza plain = new Pizza.Builder().build();
+        Pizza changed = new Pizza.Builder().size("large").cheese(true).build();
+        // Skipped steps keep the builder field initializers
+        System.out.println(plain.size);
+        System.out.println(plain.cheese);
+        System.out.println(changed.size);
+        System.out.println(changed.cheese);
+    }
+}
+```
+
+```output
+small
+false
+large
+true
+```
+
+**Edges:** Khaali chain dono defaults rakhti hai. Ek step, sirf size, cheese ko `false` chhod dega. `null` size default nahi hai; `"small"` hai. Had laparwah initializer hai: har bhoola step chupchap wahi value bhej deta hai, isliye default asli product choice hona chahiye.
 :::
 
 6. Eager Singleton constructor kab chalta hai, aur test mein yeh global kyun atakta hai?
 
 :::answer
-Sawal ke sample se shuru karo. Har caller seedha `Config.getInstance()` likhta hai. Aap test mein doosri config dena chahte ho, lekin call sites parameter nahi leti. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Eager Singleton ka constructor tab chalta hai jab class initialize hoti hai, `getInstance` se pehle, jaise hi class ka koi use use load kare. Test mein yeh global isliye atakta hai kyunki callers pehle se `Config.getInstance()` likh chuke hote hain. Test ke paas parameter nahi jahan woh doosra object de.
+
+Eager ka matlab ek instance class load pe banta hai, pehli request ka wait nahi karta. Constructor private hai taaki doosri class `new` na kare. Static field usi ek instance ko pakde rehti hai.
+
+`Config.created` padhna class initialize karta hai. `INSTANCE = new Config()` chalta hai, constructor 1 jodta hai, `id` 1 hota hai. Pehli line `1` hai, `getInstance` se pehle. Do `getInstance` calls wahi object deti hain, doosri line `true`. Teesri line `1` hai, construction pe rakha hua id. Test jo stand-in chahe, use rakhne ki jagah nahi.
+
+```java EagerLoadAnswer.java run
+public class EagerLoadAnswer {
+    static class Config {
+        static int created;
+        static final Config INSTANCE = new Config();
+        final int id;
+
+        private Config() {
+            created = created + 1;
+            id = created;
+        }
+
+        static Config getInstance() {
+            return INSTANCE;
+        }
+    }
+
+    public static void main(String[] args) {
+        // Class initialization builds INSTANCE before getInstance is called
+        System.out.println(Config.created);
+        Config first = Config.getInstance();
+        Config second = Config.getInstance();
+        System.out.println(first == second);
+        System.out.println(first.id);
+    }
+}
+```
+
+```output
+1
+true
+1
+```
+
+**Edges:** Ek instance hi maqsad hai, isliye `==` true rehta hai. `getInstance` kabhi na bulao, phir bhi constructor chalega agar class ka koi aur static member use ho. `getInstance` `null` nahi deta. Had woh constructor hai jo file padhe ya network khole: kharcha class load pe chukta hai, us test mein bhi jo shaanti chahta tha.
 :::
 
 7. Factory aur Observer mein se kaun object chunta hai, kaun event batata hai?
 
 :::answer
-Sawal ke sample se shuru karo. Pattern ka naam useful kab hai, aur use jabardasti kab mat lagana? Strategy ek interface se rule ko kaise badalta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Factory aur Observer mein se Factory object chunta hai, Observer event batata hai. `make` tay karta hai kaun sa notifier naam dena hai. `save` listener list pe ek fact jodta hai. List class nahi chunti, factory kisi ko batata nahi.
+
+Factory method choice ko ek jagah chhupata hai. Observer woh hai jisne event sunne ke liye naam likhaya, isliye subject ke andar listener ki detail nahi hoti.
+
+`make("console")` milta hai aur `console-notifier` likhta hai. `make("other")` nahi milta aur `mail-notifier` likhta hai. Yahi choice hai. `hub.heard` khaali shuru hota hai, agli line `0`. `save` `"saved"` jodta hai. Size ki line `1` hai, aakhri line `saved`.
+
+```java FactoryObserverAnswer.java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class FactoryObserverAnswer {
+    static String make(String kind) {
+        if ("console".equals(kind)) {
+            return "console-notifier";
+        }
+        return "mail-notifier";
+    }
+
+    static final class Hub {
+        final List<String> heard = new ArrayList<>();
+
+        void save() {
+            heard.add("saved");
+        }
+    }
+
+    public static void main(String[] args) {
+        // make chooses an object. save reports an event to the listener list.
+        System.out.println(make("console"));
+        System.out.println(make("other"));
+        Hub hub = new Hub();
+        System.out.println(hub.heard.size());
+        hub.save();
+        System.out.println(hub.heard.size());
+        System.out.println(hub.heard.get(0));
+    }
+}
+```
+
+```output
+console-notifier
+mail-notifier
+0
+1
+saved
+```
+
+**Edges:** Anjaan kind is chhote factory mein mail naam hi deta hai. Khaali listener list `save` se pehle `0` likhti hai. Ek event ek string jodta hai. `null` kind `"console"` check pe fail hota hai, kyunki constant `equals` ke left pe hai, aur mail path leta hai. Factory ki had ek aisi concrete class hai jo kabhi na badle: method extra hai. Observer ki had ek aisa listener hai jo kabhi na badle: seedha call list se saaf hai.
 :::
 
 ## Assignment

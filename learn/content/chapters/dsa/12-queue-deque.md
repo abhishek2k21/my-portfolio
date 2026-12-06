@@ -266,12 +266,316 @@ Window maximum `1, 3, 2, 5, 4` aur `k = 3` pe deque indexes rakhti hai. Har inde
 Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
 
 1. [Implement Queue using Stacks](https://leetcode.com/problems/implement-queue-using-stacks/). Do stacks. Amortized `O(1)` per operation. Ek element pe order seedha hai.
+
+:::answer
+**Jawab:** peek `1`, pop `1`, empty `false`.
+
+Push `1`, phir push `2`, dono input stack pe. Peek pe output khali hai, isliye input ulta output pe jaata hai: pehle `2`, phir `1` upar. Peek `1` hai, pop bhi `1`. `2` output pe reh jaata hai, empty `false`. Ek element pe pour seedha hai, ulta karne ko doosra number nahi. Har element ek baar input se output jaata hai, amortized `O(1)`.
+
+```java Dsa12I1.java run
+import java.util.ArrayDeque;
+import java.util.Deque;
+public class Dsa12I1 {
+    static class QueueByStacks {
+        Deque<Integer> in = new ArrayDeque<>();
+        Deque<Integer> out = new ArrayDeque<>();
+        void push(int x) { in.push(x); }
+        void pour() {
+            if (out.isEmpty()) while (!in.isEmpty()) out.push(in.pop());
+        }
+        int peek() { pour(); return out.peek(); }
+        int pop() { pour(); return out.pop(); }
+        boolean empty() { return in.isEmpty() && out.isEmpty(); }
+    }
+    public static void main(String[] args) {
+        // pour the input stack only when the output stack is empty
+        QueueByStacks q = new QueueByStacks();
+        q.push(1);
+        q.push(2);
+        System.out.println(q.peek());
+        System.out.println(q.pop());
+        System.out.println(q.empty());
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+1
+false
+```
+
+**Time and space:** Har operation amortized `O(1)` time hai. Do stacks `O(n)` space hain.
+
+**Edges:** Khali pe peek ya pop illegal hai. Ek element pe peek wahi hai. Doosra pop `2` deta hai. Pour tabhi chale jab output khali ho, warna order bigad jaata hai.
+:::
+
 2. [Sliding Window Maximum](https://leetcode.com/problems/sliding-window-maximum/). Deque `O(n)`. `k` window se bada index front se hatao.
+
+:::answer
+**Jawab:** `3 3 5 5 6 7`.
+
+`1, 3, -1, -3, 5, 3, 6, 7`, `k = 3`. Pehli window ka max `3`. Agli window bhi `3`, kyunki `-1` chhota hai. Phir `5` front ban jaata hai aur do windows tak rehta hai. Phir `6`, phir `7`. Front se woh index hatao jo `i - k` se chhota ya barabar ho. Back se chhoti ya barabar value hatao. Deque `O(n)`.
+
+```java Dsa12I2.java run
+import java.util.ArrayDeque;
+import java.util.Deque;
+public class Dsa12I2 {
+    public static void main(String[] args) {
+        // front index is the max, drop indexes that fell out of k
+        int[] a = {1, 3, -1, -3, 5, 3, 6, 7};
+        int k = 3;
+        Deque<Integer> dq = new ArrayDeque<>();
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < a.length; i++) {
+            while (!dq.isEmpty() && dq.peekFirst() <= i - k) dq.removeFirst();
+            while (!dq.isEmpty() && a[dq.peekLast()] <= a[i]) dq.removeLast();
+            dq.addLast(i);
+            if (i >= k - 1) {
+                if (sb.length() > 0) sb.append(' ');
+                sb.append(a[dq.peekFirst()]);
+            }
+        }
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3 3 5 5 6 7
+```
+
+**Time and space:** Deque `O(n)` time aur `O(k)` space hai.
+
+**Edges:** Khali array pe koi window nahi. `k = 1` pe array khud hi line hai. `k` length ke barabar ho to ek max. Negative numbers compare ko nahi todte.
+:::
+
 3. [Design Circular Queue](https://leetcode.com/problems/design-circular-queue/). Fixed array `O(1)` operations. Full aur empty alag dikhne chahiye.
+
+:::answer
+**Jawab:** chautha enqueue `false` hai. Rear `3` hai. Dequeue ke baad `4` wrap hota hai, front `2`, rear `4`.
+
+Capacity `3`. `1`, `2`, `3` andar. Size `3`, full, `4` nahi ghus-ta. Rear index `(head + size - 1) % 3` pe `3` hai. Dequeue head ko `1` pe le jaata hai, size `2`. `4` slot `(1 + 2) % 3 = 0` pe baithta hai. Front ab `2` hai, rear `4`. Size `0` empty hai, size `3` full hai. Dono `head` ke barabar se alag dikhte hain.
+
+```java Dsa12I3.java run
+public class Dsa12I3 {
+    static class CircularQueue {
+        int[] a;
+        int head;
+        int size;
+        CircularQueue(int k) { a = new int[k]; }
+        boolean enQueue(int v) {
+            if (size == a.length) return false;
+            a[(head + size) % a.length] = v;
+            size++;
+            return true;
+        }
+        boolean deQueue() {
+            if (size == 0) return false;
+            head = (head + 1) % a.length;
+            size--;
+            return true;
+        }
+        int front() { return size == 0 ? -1 : a[head]; }
+        int rear() { return size == 0 ? -1 : a[(head + size - 1) % a.length]; }
+        boolean isFull() { return size == a.length; }
+    }
+    public static void main(String[] args) {
+        // size separates full from empty on a fixed ring
+        CircularQueue q = new CircularQueue(3);
+        System.out.println(q.enQueue(1));
+        System.out.println(q.enQueue(2));
+        System.out.println(q.enQueue(3));
+        System.out.println(q.enQueue(4));
+        System.out.println(q.rear());
+        System.out.println(q.isFull());
+        System.out.println(q.deQueue());
+        System.out.println(q.enQueue(4));
+        System.out.println(q.rear());
+        System.out.println(q.front());
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+true
+true
+false
+3
+true
+true
+true
+4
+2
+```
+
+**Time and space:** Har operation `O(1)` time hai. Fixed array `O(k)` space hai.
+
+**Edges:** Capacity `1` pe ek enqueue full bana deta hai, dequeue phir khali. Khali pe front aur rear `-1`. Dequeue khali pe `false`, crash nahi. Head wrap `0` pe wapas aa sakta hai.
+:::
+
 4. [Moving Average from Data Stream](https://leetcode.com/problems/moving-average-from-data-stream/). Window sum `O(1)` per call. Pehle `k` se kam values pe divide size se karo, `k` se nahi.
+
+:::answer
+**Jawab:** `1.0`, `5.5`, `4.666666666666667`, `6.0`.
+
+Window `3`. `1` akela hai, size `1`, average `1.0`. `k` se divide karte to `0.333` galat hota. `1` aur `10` size `2`, sum `11`, average `5.5`. `3` aate hi size `3`, sum `14`, average `14/3`. `5` aata hai, `1` nikalta hai, sum `10 + 3 + 5 = 18`, average `6.0`. Har call sum update `O(1)`.
+
+```java Dsa12I4.java run
+import java.util.ArrayDeque;
+import java.util.Deque;
+public class Dsa12I4 {
+    public static void main(String[] args) {
+        // divide by the values you have, not by k, until the window is full
+        int k = 3;
+        Deque<Integer> q = new ArrayDeque<>();
+        int sum = 0;
+        for (int x : new int[]{1, 10, 3, 5}) {
+            q.addLast(x);
+            sum += x;
+            if (q.size() > k) sum -= q.removeFirst();
+            System.out.println(sum / (double) q.size());
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+1.0
+5.5
+4.666666666666667
+6.0
+```
+
+**Time and space:** Har call `O(1)` time hai. Window `O(k)` space hai.
+
+**Edges:** Pehli call size `1` se divide hoti hai. `k = 1` pe average current value hai. Khali stream pe next nahi aata. Window bharne ke baad purana value sum se ghat-ta hai.
+:::
+
 5. [Number of Recent Calls](https://leetcode.com/problems/number-of-recent-calls/). Queue se purane timestamps hatao. Har call amortized `O(1)`.
+
+:::answer
+**Jawab:** `1`, `2`, `3`, `3`.
+
+`ping(1)` queue `1`, size `1`. `ping(100)` size `2`. `ping(3001)` range `[1, 3001]` hai, `1` ab bhi andar hai, size `3`. `ping(3002)` range `[2, 3002]` hai, `1` bahar hai, hat-ta hai. Bachte hain `100, 3001, 3002`, size `3`. Har timestamp ek baar andar aur ek baar bahar, amortized `O(1)`.
+
+```java Dsa12I5.java run
+import java.util.ArrayDeque;
+import java.util.Deque;
+public class Dsa12I5 {
+    public static void main(String[] args) {
+        // drop a timestamp once it is more than 3000 ms old
+        Deque<Integer> q = new ArrayDeque<>();
+        for (int t : new int[]{1, 100, 3001, 3002}) {
+            q.addLast(t);
+            while (q.peekFirst() < t - 3000) q.removeFirst();
+            System.out.println(q.size());
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+3
+3
+```
+
+**Time and space:** Har ping amortized `O(1)` time hai. Queue `O(n)` space worst hai.
+
+**Edges:** Ek ping `1`. Same timestamp do baar dono andar rehte hain. `3000` se purana front hat-ta hai, barabar `t - 3000` andar rehta hai. Khali queue pe pehla ping size `1`.
+:::
+
 6. [Time Needed to Buy Tickets](https://leetcode.com/problems/time-needed-to-buy-tickets/). Queue simulation `O(n * tickets)`. Ek formula bhi `O(n)` hai.
+
+:::answer
+**Jawab:** `6` seconds.
+
+`tickets` `2, 3, 2`, `k = 2`. Person `2` ko `2` tickets chahiye. Uske index tak har koi `min(tickets[i], 2)` seconds leta hai: `2`, `2`, `2`. Index `k` ke baad wale `min(tickets[i], 1)` lete, yahan koi nahi. Total `6`. Queue simulation har ticket ek second hai, `O(n * tickets)`. Yeh formula `O(n)` hai.
+
+```java Dsa12I6.java run
+public class Dsa12I6 {
+    public static void main(String[] args) {
+        // people at or before k buy up to tickets[k], people after buy one less
+        int[] tickets = {2, 3, 2};
+        int k = 2;
+        int need = tickets[k];
+        int time = 0;
+        for (int i = 0; i < tickets.length; i++) {
+            if (i <= k) time += Math.min(tickets[i], need);
+            else time += Math.min(tickets[i], need - 1);
+        }
+        System.out.println(time);
+    }
+}
+```
+
+**Expected output**
+
+```output
+6
+```
+
+**Time and space:** Formula `O(n)` time aur `O(1)` space hai. Simulation `O(n * tickets)` time hai.
+
+**Edges:** `k = 0` pe pehla person `tickets[0]` seconds, baad wale ek kam. Ek person pe time uske tickets hain. `tickets[k] = 1` pe har koi zyada se zyada `1` deta hai, baad wale `0`.
+:::
+
 7. [Reveal Cards In Increasing Order](https://leetcode.com/problems/reveal-cards-in-increasing-order/). Deque se index simulation `O(n)`. Phir sort ki hui values un indexes pe.
+
+:::answer
+**Jawab:** `2 13 3 11 5 17 7`.
+
+Deck sort `2, 3, 5, 7, 11, 13, 17`. Indexes `0..6` deque pe. Front index ko agla chhota card do, agla index peeche bhejo. `0` ko `2`, `2` ko `3`, `4` ko `5`, `6` ko `7`, `3` ko `11`, `1` ko `13`, `5` ko `17`. Deque simulation `O(n)` hai sort ke `O(n log n)` ke baad.
+
+```java Dsa12I7.java run
+import java.util.ArrayDeque;
+import java.util.Arrays;
+import java.util.Deque;
+public class Dsa12I7 {
+    public static void main(String[] args) {
+        // reveal the next sorted card, then move the next index to the back
+        int[] deck = {17, 13, 11, 2, 3, 5, 7};
+        Arrays.sort(deck);
+        Deque<Integer> idx = new ArrayDeque<>();
+        for (int i = 0; i < deck.length; i++) idx.add(i);
+        int[] ans = new int[deck.length];
+        for (int v : deck) {
+            ans[idx.removeFirst()] = v;
+            if (!idx.isEmpty()) idx.addLast(idx.removeFirst());
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int v : ans) {
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(v);
+        }
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2 13 3 11 5 17 7
+```
+
+**Time and space:** Sort `O(n log n)` time hai, deque `O(n)` time aur `O(n)` space hai.
+
+**Edges:** Ek card wahi card hai. Do cards pe pehla sorted card index `0`, doosra index `1`, move karne ko index nahi bachta. Khali deck khali line hai.
+:::
 ## Summary
 
 - **1. Queue.** Queue ka front woh hai jo sabse pehle aaya aur abhi tak nahi nikla.
@@ -284,43 +588,272 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 1. `10` aur `20` ke baad pehla `removeFirst` `20` kyun nahi deta? `30` baad mein jud kar bhi aakhri kyun nikalta hai?
 
 :::answer
-`10`, `20`, `removeFirst`, `20` se shuru karo. Agar yeh stack hota, do `push` ke baad pehla `pop` `20` deta, kyunki `20` baad mein aaya tha. `push` ek side pe rakhta hai aur `pop` usi side se hatata hai, isliye last in first out. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** pehla `removeFirst` `10` deta hai, `20` nahi. `30` sabse baad nikalta hai kyunki woh sabse baad peeche juda.
+
+`addLast(10)`, `addLast(20)`. Front `10` hai. Pehla remove `10`. Phir `addLast(30)`, front ab `20` hai. Doosra remove `20`. Teesra remove `30`. Stack hota to pehla pop `20` hota. Yahan do alag ends hain.
+
+```java Dsa12Q1.java run
+import java.util.ArrayDeque;
+import java.util.Deque;
+public class Dsa12Q1 {
+    public static void main(String[] args) {
+        // first in leaves first, so 30 is last even though it joins in the middle
+        Deque<Integer> q = new ArrayDeque<>();
+        q.addLast(10);
+        q.addLast(20);
+        System.out.println(q.removeFirst());
+        q.addLast(30);
+        System.out.println(q.removeFirst());
+        System.out.println(q.removeFirst());
+    }
+}
+```
+
+**Expected output**
+
+```output
+10
+20
+30
+```
+
+**Time and space:** Teen removes amortized `O(1)` hain. Queue `O(n)` space hai.
+
+**Edges:** Ek hi add pe pehla remove wahi number hai. Khali pe remove exception hai. `30` tab judta hai jab `10` nikal chuka ho, phir bhi woh `20` se pehle nahi nikalta.
 :::
 
 2. `push` aur `pop` isi `ArrayDeque` ko stack kaise bana dete hain, jabki `addLast` aur `removeFirst` queue banate hain?
 
 :::answer
-`push`, `pop`, `ArrayDeque`, `addLast` se shuru karo. Dono programs `ArrayDeque` use karte hain. Pichhle chapter ne `push` aur `pop` se ise stack banaya tha. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `push` aur `pop` ek hi side use karte hain, isliye pehla pop `20` hai. `addLast` peeche jodta hai aur `removeFirst` aage nikalta hai, isliye pehla remove `10` hai.
+
+Dono `10` phir `20` rakhte hain. Stack last in first out hai. Queue first in first out hai. Class same hai. Method names rule choose karte hain.
+
+```java Dsa12Q2.java run
+import java.util.ArrayDeque;
+import java.util.Deque;
+public class Dsa12Q2 {
+    public static void main(String[] args) {
+        // one side is a stack, two ends are a queue
+        Deque<Integer> stack = new ArrayDeque<>();
+        stack.push(10);
+        stack.push(20);
+        Deque<Integer> queue = new ArrayDeque<>();
+        queue.addLast(10);
+        queue.addLast(20);
+        System.out.println(stack.pop());
+        System.out.println(queue.removeFirst());
+    }
+}
+```
+
+**Expected output**
+
+```output
+20
+10
+```
+
+**Time and space:** Dono operations amortized `O(1)` time aur `O(1)` extra space hain in do numbers pe.
+
+**Edges:** Khali deque pe `pop` aur `removeFirst` dono exception dete hain. Ek number pe dono rules wahi number dete hain. `addFirst` queue ke front ko badal deta hai, is demo mein use nahi karte.
 :::
 
 3. Khali deque pe ek extra `removeFirst` kya karta hai, aur is demo mein teen remove safe kyun hain?
 
 :::answer
-`removeFirst` se shuru karo. Khali queue pe `removeFirst` exception deta hai. Is `main` mein pehli remove se pehle do add hain, isliye `10` pada hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** extra `removeFirst` `NoSuchElementException` deta hai. Teen removes safe hain kyunki teen adds pehle ho chuke hain: `10`, `20`, `30`.
+
+Har remove se pehle andar ek number pada hai. Chautha remove khali deque pe hai. Nikalne ko kuch nahi.
+
+```java Dsa12Q3.java run
+import java.util.ArrayDeque;
+import java.util.Deque;
+public class Dsa12Q3 {
+    public static void main(String[] args) {
+        // three adds make three removes safe, the fourth throws
+        Deque<Integer> q = new ArrayDeque<>();
+        q.addLast(10);
+        q.addLast(20);
+        q.addLast(30);
+        System.out.println(q.removeFirst());
+        System.out.println(q.removeFirst());
+        System.out.println(q.removeFirst());
+        try {
+            q.removeFirst();
+            System.out.println("no throw");
+        } catch (RuntimeException ex) {
+            System.out.println(ex.getClass().getSimpleName());
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+10
+20
+30
+NoSuchElementException
+```
+
+**Time and space:** Removes amortized `O(1)` time hain. Queue `O(n)` space hai jab tak numbers baithe hon.
+
+**Edges:** Khali se shuru karke pehla remove turant throw karta hai. Ek add ke baad ek remove safe hai, doosra throw. `addLast` khali deque pe safe hai, pehla number front bhi hai aur back bhi.
 :::
 
 4. Window maximum values ki jagah indexes kyun rakhti hai? Do barabar values pe sirf value kyun kam padti hai?
 
 :::answer
-Sawal ke sample se shuru karo. `addLast` aur `removeFirst` queue ko kaise chalate hain, aur print `10`, `20`, `30` us order ko kaise dikhata hai? Window maximum ki deque indexes kyun rakhti hai, window se bahar index aage se kyun hatta hai, aur peeche ki chhoti value kyun hatti hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** index jagah batata hai, value nahi. `5, 1, 5` aur `k = 2` pe pehla `5` index `0` window se nikal jaata hai, doosra `5` index `2` front pe rehta hai.
+
+`i = 2` pe `0 <= 2 - 2`. Index `0` bahar hai. Sirf value `5` rakhi hoti to dono `5` ek dikhte aur pata nahi chalta kaun sa bahar gaya. Index `2` ki value `5` abhi max hai.
+
+```java Dsa12Q4.java run
+import java.util.ArrayDeque;
+import java.util.Deque;
+public class Dsa12Q4 {
+    public static void main(String[] args) {
+        // equal values stay distinct because the deque stores indexes
+        int[] a = {5, 1, 5};
+        int k = 2;
+        Deque<Integer> dq = new ArrayDeque<>();
+        int dropped = -1;
+        for (int i = 0; i < a.length; i++) {
+            while (!dq.isEmpty() && dq.peekFirst() <= i - k) dropped = dq.removeFirst();
+            while (!dq.isEmpty() && a[dq.peekLast()] <= a[i]) dq.removeLast();
+            dq.addLast(i);
+        }
+        System.out.println(dropped);
+        System.out.println(dq.peekFirst());
+        System.out.println(a[dq.peekFirst()]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+0
+2
+5
+```
+
+**Time and space:** Deque walk `O(n)` time aur `O(k)` space hai.
+
+**Edges:** `k = 1` pe har index khud front hai, purana index turant bahar. Ek element pe drop nahi hota. Do alag indexes ki same value ko value-only deque ek bana deta hai.
 :::
 
 5. `i = 3` pe index `0` window ke bahar kaise hai, aur condition `<= i - k` use kaise pakadti hai?
 
 :::answer
-`i = 3`, `0`, `<= i - k` se shuru karo. `addLast` aur `removeFirst` queue ko kaise chalate hain, aur print `10`, `20`, `30` us order ko kaise dikhata hai? Window maximum ki deque indexes kyun rakhti hai, window se bahar index aage se kyun hatta hai, aur peeche ki chhoti value kyun hatti hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `i - k = 0`. Index `0` `<= 0` hai, isliye window ke start `1` se pehle hai. Condition use pakad leti hai.
+
+`k = 3`. Window ka start `i - k + 1 = 1` hai. Index `0` usse chhota ya barabar nahi... woh `i - k` ke barabar hai, isliye start se pehle hai. `peekFirst() <= i - k` true hai, `removeFirst` use hataata hai. Is chapter ki asli walk mein index `0` pehle hi value rule se nikal chuka hota hai. Rule har step pe phir bhi front ko poochhta hai.
+
+```java Dsa12Q5.java run
+public class Dsa12Q5 {
+    public static void main(String[] args) {
+        // index 0 is the boundary i - k, so it is already outside
+        int i = 3;
+        int k = 3;
+        int index = 0;
+        System.out.println(i - k);
+        System.out.println(index <= i - k);
+        System.out.println(i - k + 1);
+    }
+}
+```
+
+**Expected output**
+
+```output
+0
+true
+1
+```
+
+**Time and space:** Ek compare `O(1)` time aur `O(1)` space hai.
+
+**Edges:** `i = 0` pe `i - k` negative hai, koi index bahar nahi. `k = 1` pe `i - k = i - 1`, pichhla index bahar hai. Khali deque pe `peekFirst` mat karna.
 :::
 
 6. `i = 1` pe index `0` peeche se kyun hatta hai, jabki woh abhi window ke andar hai?
 
 :::answer
-`i = 1`, `0` se shuru karo. `addLast` aur `removeFirst` queue ko kaise chalate hain, aur print `10`, `20`, `30` us order ko kaise dikhata hai? Window maximum ki deque indexes kyun rakhti hai, window se bahar index aage se kyun hatta hai, aur peeche ki chhoti value kyun hatti hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** index `0` window ke andar hai, `0 <= 1 - 3` false hai. Woh peeche se isliye hatta hai kyunki value `1` nayi value `3` se chhoti hai.
+
+`a = 1, 3, 2, 5, 4`. `i = 1`, `k = 3`. Bahar wala test `i - k = -2` hai. Index `0` usse bada hai, abhi zinda hai. Back rule `a[0] <= a[1]`, yaani `1 <= 3`, true. Chhota candidate pehle bahar jaayega aur max bhi nahi ban sakta. Naya index `1` uski jagah baithta hai.
+
+```java Dsa12Q6.java run
+public class Dsa12Q6 {
+    public static void main(String[] args) {
+        // index 0 is inside the window and still loses because 1 <= 3
+        int[] a = {1, 3, 2, 5, 4};
+        int i = 1;
+        int k = 3;
+        int index = 0;
+        System.out.println(index <= i - k);
+        System.out.println(a[index] <= a[i]);
+        System.out.println(a[i]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+true
+3
+```
+
+**Time and space:** Do compares `O(1)` time aur `O(1)` space hain.
+
+**Edges:** Barabar value bhi back se hat-ti hai, `<=`. `k = 1` pe index `0` `i = 1` pe front rule se bahar hai, back rule tak zinda nahi rehta. Khali deque pe back peek mat karna.
 :::
 
 7. Output teen lines kyun nahi hai? `3 5 5` ki do `5` kaun si do windows hain?
 
 :::answer
-`3 5 5`, `5` se shuru karo. `addLast` aur `removeFirst` queue ko kaise chalate hain, aur print `10`, `20`, `30` us order ko kaise dikhata hai? Window maximum ki deque indexes kyun rakhti hai, window se bahar index aage se kyun hatta hai, aur peeche ki chhoti value kyun hatti hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** output ek line `3 5 5` hai, teen `println` nahi. Pehla `5` window `3, 2, 5` ka hai. Doosra `5` window `2, 5, 4` ka hai.
+
+`1, 3, 2` ka max `3`. `3, 2, 5` ka max `5`. `2, 5, 4` ka max `5`. `StringBuilder` beech mein space jodta hai. Alag `println` teen lines bana deta. Dono `5` index `3` se aate hain, woh do windows tak front pe rehta hai.
+
+```java Dsa12Q7.java run
+import java.util.ArrayDeque;
+import java.util.Deque;
+public class Dsa12Q7 {
+    public static void main(String[] args) {
+        // one line, and the two 5s are the windows 3,2,5 and 2,5,4
+        int[] a = {1, 3, 2, 5, 4};
+        int k = 3;
+        Deque<Integer> dq = new ArrayDeque<>();
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < a.length; i++) {
+            while (!dq.isEmpty() && dq.peekFirst() <= i - k) dq.removeFirst();
+            while (!dq.isEmpty() && a[dq.peekLast()] <= a[i]) dq.removeLast();
+            dq.addLast(i);
+            if (i >= k - 1) {
+                if (sb.length() > 0) sb.append(' ');
+                sb.append(a[dq.peekFirst()]);
+            }
+        }
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3 5 5
+```
+
+**Time and space:** Deque `O(n)` time aur `O(k)` space hai.
+
+**Edges:** `k = 1` pe line `1 3 2 5 4` hai, har element apni window. `k` length ke barabar ho to ek number, poore array ka max `5`. Khali array pe line khali rehti hai, `println` ek khali line de sakta hai.
 :::
 
 ## Assignment

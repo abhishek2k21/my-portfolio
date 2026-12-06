@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 13 of 23</p>
       <p class="lede">Preorder, inorder, and level order on one small binary tree.</p>
       <ul class="meta">
-        <li>24 min read</li>
+        <li>36 min read</li>
         <li><a class="tag" href="../../../search/?tag=tree">tree</a> <a class="tag" href="../../../search/?tag=traversal">traversal</a> <a class="tag" href="../../../search/?tag=bfs">bfs</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-a-binary-tree">1. A binary tree</a><ol><li><a href="#hi-11-root-and-children">1.1 Root and children</a></li><li><a href="#hi-12-null-means-no-child">1.2 Null means no child</a></li></ol></li><li><a href="#hi-2-depth-first-walks">2. Depth-first walks</a><ol><li><a href="#hi-21-preorder">2.1 Preorder</a></li><li><a href="#hi-22-inorder">2.2 Inorder</a></li></ol></li><li><a href="#hi-3-level-order">3. Level order</a><ol><li><a href="#hi-31-a-queue">3.1 A queue</a></li><li><a href="#hi-32-left-then-right">3.2 Left then right</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -215,24 +215,443 @@
 <table><thead><tr><th>Kaam</th><th>Time</th><th>Space</th><th>Kyun</th></tr></thead><tbody><tr><td>Preorder / inorder</td><td><code>O(n)</code></td><td><code>O(h)</code></td><td>Har node ek baar. Stack height jitni. Chain pe <code>O(n)</code>.</td></tr><tr><td>Level order</td><td><code>O(n)</code></td><td><code>O(w)</code></td><td>Queue current level rakhti hai. <code>w</code> width hai, worst <code>O(n)</code>.</td></tr><tr><td>Null checks</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Do links per node. Alag se nahi ginte as a bigger class.</td></tr><tr><td>Empty tree or one root</td><td><code>O(1)</code></td><td><code>O(1)</code></td><td>Khali line, ya ek number. Loop practically nahi chalti.</td></tr></tbody></table>
 <h2 id="hi-interview-practice"><a href="#hi-interview-practice">Interview practice</a></h2>
 <p>Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.</p>
-<ol><li><a href="https://leetcode.com/problems/binary-tree-inorder-traversal/" rel="noopener noreferrer" target="_blank">Binary Tree Inorder Traversal</a>. Recursive <code>O(n)</code> time <code>O(h)</code> space. Khali tree khali list.</li><li><a href="https://leetcode.com/problems/maximum-depth-of-binary-tree/" rel="noopener noreferrer" target="_blank">Maximum Depth of Binary Tree</a>. DFS <code>O(n)</code>. Khali tree depth <code>0</code>. Ek node depth <code>1</code>.</li><li><a href="https://leetcode.com/problems/binary-tree-level-order-traversal/" rel="noopener noreferrer" target="_blank">Binary Tree Level Order Traversal</a>. BFS <code>O(n)</code> time <code>O(w)</code> space. Levels alag lists hon.</li><li><a href="https://leetcode.com/problems/same-tree/" rel="noopener noreferrer" target="_blank">Same Tree</a>. Dono ek saath <code>O(n)</code>. Null aur value dono match hone chahiye.</li><li><a href="https://leetcode.com/problems/invert-binary-tree/" rel="noopener noreferrer" target="_blank">Invert Binary Tree</a>. Har node ek baar <code>O(n)</code>. Khali tree null rehta hai.</li><li><a href="https://leetcode.com/problems/diameter-of-binary-tree/" rel="noopener noreferrer" target="_blank">Diameter of Binary Tree</a>. Har node pe height <code>O(n)</code> total, agar height dobara se na nikalo. Edge count node count se alag hai.</li><li><a href="https://leetcode.com/problems/path-sum/" rel="noopener noreferrer" target="_blank">Path Sum</a>. DFS <code>O(n)</code>. Leaf pe hi target check karo. Negative values ho sakti hain.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/binary-tree-inorder-traversal/" rel="noopener noreferrer" target="_blank">Binary Tree Inorder Traversal</a>. Recursive <code>O(n)</code> time <code>O(h)</code> space. Khali tree khali list.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>4 2 1 3</code>.</p>
+<p>Tree <code>1</code> ke left <code>2</code>, right <code>3</code>, aur <code>2</code> ke left <code>4</code>. Inorder pehle left, phir node, phir right. <code>1</code> se left <code>2</code>. <code>2</code> se left <code>4</code>. <code>4</code> ka left <code>null</code>, return. <code>4</code> likho. <code>2</code> likho. <code>2</code> ka right <code>null</code>. <code>1</code> likho. Phir <code>3</code>. Khali tree khali line. Recursive <code>O(n)</code> time, stack height <code>O(h)</code>.</p>
+<figure class="code"><figcaption><span>Dsa13I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa13I1 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> in(Node n, StringBuilder sb) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span>;
+        in(n.left, sb);
+        <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+        sb.append(n.value);
+        in(n.right, sb);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// left, node, right on 1 with left 2 and right 3, and 4 under 2</span>
+        Node root = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
+        root.left = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        root.right = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
+        root.left.left = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        in(root, sb);
+        System.out.println(sb);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4 2 1 3</code></pre></figure>
+<p><strong>Time and space:</strong> Walk <code>O(n)</code> time hai aur recursion stack <code>O(h)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali tree khali line. Ek root sirf woh number. Skewed chain pe <code>h = n</code>, stack <code>O(n)</code>. Null child print nahi hota.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/maximum-depth-of-binary-tree/" rel="noopener noreferrer" target="_blank">Maximum Depth of Binary Tree</a>. DFS <code>O(n)</code>. Khali tree depth <code>0</code>. Ek node depth <code>1</code>.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> depth <code>3</code> hai.</p>
+<p><code>null</code> ki depth <code>0</code>. <code>4</code> leaf hai, <code>1 + 0</code>. <code>2</code> ki depth <code>1 + 1 = 2</code>, kyunki left <code>4</code> gehra hai. <code>3</code> ki depth <code>1</code>. Root <code>1 + max(2, 1) = 3</code>. Raasta <code>1-2-4</code> teen nodes hai. DFS har node ek baar, <code>O(n)</code>.</p>
+<figure class="code"><figcaption><span>Dsa13I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa13I2 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> depth(Node n) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> left = depth(n.left);
+        <span class="tok-k">int</span> right = depth(n.right);
+        <span class="tok-k">return</span> <span class="tok-n">1</span> + Math.max(left, right);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the deepest path is 1-2-4, three nodes</span>
+        Node root = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
+        root.left = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        root.right = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
+        root.left.left = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        System.out.println(depth(root));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
+<p><strong>Time and space:</strong> DFS <code>O(n)</code> time hai aur stack <code>O(h)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali tree <code>0</code>. Ek node <code>1</code>. Doosra child gehra ho to <code>max</code> wahi leta hai. Negative value depth nahi badalti, depth nodes gin-ti hai.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/binary-tree-level-order-traversal/" rel="noopener noreferrer" target="_blank">Binary Tree Level Order Traversal</a>. BFS <code>O(n)</code> time <code>O(w)</code> space. Levels alag lists hon.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> teen lines <code>1</code>, <code>2 3</code>, aur <code>4</code>.</p>
+<p>Queue pehle <code>1</code>. Level ka size <code>1</code>, <code>1</code> nikalta hai, peeche <code>2</code> phir <code>3</code>. Agle level ka size <code>2</code>. <code>2</code> nikalta hai aur <code>4</code> peeche lagta hai. <code>3</code> ke bachche nahi. Aakhri level sirf <code>4</code>. Levels alag lists hain. BFS <code>O(n)</code> time, queue width <code>O(w)</code>.</p>
+<figure class="code"><figcaption><span>Dsa13I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa13I3 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// each queue size is one level, printed on its own line</span>
+        Node root = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
+        root.left = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        root.right = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
+        root.left.left = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        Deque&lt;Node&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        q.add(root);
+        <span class="tok-k">while</span> (!q.isEmpty()) {
+            <span class="tok-k">int</span> size = q.size();
+            StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; size; i++) {
+                Node n = q.removeFirst();
+                <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+                sb.append(n.value);
+                <span class="tok-k">if</span> (n.left != <span class="tok-l">null</span>) q.addLast(n.left);
+                <span class="tok-k">if</span> (n.right != <span class="tok-l">null</span>) q.addLast(n.right);
+            }
+            System.out.println(sb);
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2 3
+4</code></pre></figure>
+<p><strong>Time and space:</strong> BFS <code>O(n)</code> time hai aur queue <code>O(w)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali tree pe queue shuru hi nahi hoti. Ek node ek line. Null child queue mein nahi jaata. Poora level bhara ho to <code>w</code> <code>O(n)</code> ho sakta hai.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/same-tree/" rel="noopener noreferrer" target="_blank">Same Tree</a>. Dono ek saath <code>O(n)</code>. Null aur value dono match hone chahiye.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>true</code>.</p>
+<p>Dono trees <code>1</code>, left <code>2</code> with left <code>4</code>, right <code>3</code>. Dono null hon to match. Ek null ho to <code>false</code>. Values <code>1</code>, <code>2</code>, <code>4</code>, <code>3</code> dono taraf same hain. Walk dono ko saath le jaati hai, <code>O(n)</code>.</p>
+<figure class="code"><figcaption><span>Dsa13I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa13I4 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> Node sample() {
+        Node root = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
+        root.left = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        root.right = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
+        root.left.left = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        <span class="tok-k">return</span> root;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> same(Node a, Node b) {
+        <span class="tok-k">if</span> (a == <span class="tok-l">null</span> &amp;&amp; b == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">true</span>;
+        <span class="tok-k">if</span> (a == <span class="tok-l">null</span> || b == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        <span class="tok-k">return</span> a.value == b.value &amp;&amp; same(a.left, b.left) &amp;&amp; same(a.right, b.right);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// both null and the value have to match at every step</span>
+        System.out.println(same(sample(), sample()));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true</code></pre></figure>
+<p><strong>Time and space:</strong> Saath ki walk <code>O(n)</code> time hai aur stack <code>O(h)</code> space hai.</p>
+<p><strong>Edges:</strong> Dono khali <code>true</code>. Ek khali <code>false</code>. Value <code>1</code> vs <code>2</code> <code>false</code>, chahe shape same ho. Extra child ek taraf <code>false</code>.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/invert-binary-tree/" rel="noopener noreferrer" target="_blank">Invert Binary Tree</a>. Har node ek baar <code>O(n)</code>. Khali tree null rehta hai.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> preorder <code>1 3 2 4</code>.</p>
+<p><code>1</code> ke left aur right badal jaate hain: left <code>3</code>, right <code>2</code>. <code>2</code> ka left <code>4</code> right ban jaata hai. Preorder pehle <code>1</code>, phir naya left <code>3</code>, phir <code>2</code>, phir <code>4</code>. Har node ek baar, <code>O(n)</code>. Khali tree <code>null</code> rehta hai.</p>
+<figure class="code"><figcaption><span>Dsa13I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa13I5 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> invert(Node n) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span>;
+        Node tmp = n.left;
+        n.left = n.right;
+        n.right = tmp;
+        invert(n.left);
+        invert(n.right);
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> pre(Node n, StringBuilder sb) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span>;
+        <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+        sb.append(n.value);
+        pre(n.left, sb);
+        pre(n.right, sb);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// swap children, then read preorder</span>
+        Node root = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
+        root.left = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        root.right = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
+        root.left.left = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        invert(root);
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        pre(root, sb);
+        System.out.println(sb);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 3 2 4</code></pre></figure>
+<p><strong>Time and space:</strong> Har node ek baar, <code>O(n)</code> time, stack <code>O(h)</code> space.</p>
+<p><strong>Edges:</strong> Khali tree <code>null</code>. Ek node wahi rehti hai. Leaf ka swap kuch nahi badalta. Do baar invert purani shape wapas laata hai.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/diameter-of-binary-tree/" rel="noopener noreferrer" target="_blank">Diameter of Binary Tree</a>. Har node pe height <code>O(n)</code> total, agar height dobara se na nikalo. Edge count node count se alag hai.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> diameter <code>3</code> edges hai.</p>
+<p><code>null</code> height <code>0</code>. <code>4</code> height <code>1</code>. <code>2</code> height <code>2</code>. <code>3</code> height <code>1</code>. Root pe left height <code>2</code> aur right height <code>1</code>, jod <code>3</code>. Wahi path <code>4-2-1-3</code> ki teen edges hain. Chaar nodes hain, edges teen. Height har node pe ek baar, total <code>O(n)</code>. Har node se height dobara nikaaloge to <code>O(n^2)</code> ho sakta hai.</p>
+<figure class="code"><figcaption><span>Dsa13I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa13I6 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> best;
+    <span class="tok-k">static</span> <span class="tok-k">int</span> height(Node n) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> left = height(n.left);
+        <span class="tok-k">int</span> right = height(n.right);
+        <span class="tok-k">if</span> (left + right &gt; best) best = left + right;
+        <span class="tok-k">return</span> <span class="tok-n">1</span> + Math.max(left, right);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// edges through a node are left height plus right height</span>
+        Node root = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
+        root.left = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        root.right = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
+        root.left.left = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        best = <span class="tok-n">0</span>;
+        height(root);
+        System.out.println(best);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
+<p><strong>Time and space:</strong> Ek height walk <code>O(n)</code> time hai aur stack <code>O(h)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali tree <code>0</code>. Ek node <code>0</code> edges. Ek lambi chain pe diameter edges <code>n - 1</code> hain, node count nahi. Height dobara se nikaalna bill badha deta hai.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/path-sum/" rel="noopener noreferrer" target="_blank">Path Sum</a>. DFS <code>O(n)</code>. Leaf pe hi target check karo. Negative values ho sakti hain.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>true</code>. Path <code>1-2-4</code> ka sum <code>7</code> hai.</p>
+<p>Target <code>7</code>. Root <code>1</code> ke baad bacha <code>6</code>. <code>2</code> ke baad bacha <code>4</code>. <code>4</code> leaf hai aur bacha <code>0</code>, match. <code>3</code> leaf hai, <code>7 - 1 - 3 = 3</code>, match nahi. Beech ke node pe target mat maano, <code>1-2</code> sum <code>3</code> leaf nahi hai. DFS <code>O(n)</code>. Negative value bache hue sum ko badha sakti hai, isliye early stop sirf leaf pe hai.</p>
+<figure class="code"><figcaption><span>Dsa13I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa13I7 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> path(Node n, <span class="tok-k">int</span> left) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        left -= n.value;
+        <span class="tok-k">if</span> (n.left == <span class="tok-l">null</span> &amp;&amp; n.right == <span class="tok-l">null</span>) <span class="tok-k">return</span> left == <span class="tok-n">0</span>;
+        <span class="tok-k">return</span> path(n.left, left) || path(n.right, left);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// only a leaf may accept the remaining target</span>
+        Node root = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
+        root.left = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        root.right = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
+        root.left.left = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        System.out.println(path(root, <span class="tok-n">7</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true</code></pre></figure>
+<p><strong>Time and space:</strong> DFS <code>O(n)</code> time hai aur stack <code>O(h)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali tree <code>false</code>. Ek node target ke barabar ho to <code>true</code>. Target <code>3</code> is tree pe <code>false</code> hai, <code>1+2</code> leaf nahi. Negative node sum ko upar le ja sakti hai, phir bhi leaf tak chalo.</p></div></details>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
 <ul><li><strong>1. A binary tree.</strong> Binary tree mein har node ke paas ek value hoti hai, aur zyada se zyada do children: left aur right.</li><li><strong>2. Depth-first walks.</strong> Depth-first ka matlab hai ek raaste pe neeche tak jao, ant aane ke baad hi doosra raasta shuru karo.</li><li><strong>3. Level order.</strong> Level un nodes ki line hai jo root se same steps door hain.</li><li>null ka matlab koi child nahi. Zero ek number ho sakta hai. Null ek khaali reference hai. Walk null pe return karti hai, null ko print nahi karti.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Is tree ka root kaun hai, aur 4 ka parent kaun hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. Binary tree mein root aur children ka matlab kya hai, aur null ka matlab khaali seat kyun hai? Depth-first walk mein preorder aur inorder ka print order alag kyun hota hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> root <code>1</code> hai. <code>4</code> ka parent <code>2</code> hai.</p>
+<p><code>1</code> ka left <code>2</code> hai aur right <code>3</code>. <code>2</code> ka left <code>4</code> hai. <code>4</code> ke upar seedha <code>2</code> hai. Root ka parent nahi hai.</p>
+<figure class="code"><figcaption><span>Dsa13Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa13Q1 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 1 is the root, and 4 hangs from 2</span>
+        Node root = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
+        root.left = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        root.right = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
+        root.left.left = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        System.out.println(root.value);
+        System.out.println(root.left.value);
+        System.out.println(root.left.left.value);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2
+4</code></pre></figure>
+<p><strong>Time and space:</strong> Teen links <code>O(1)</code> time aur <code>O(1)</code> space hain.</p>
+<p><strong>Edges:</strong> Khali tree ka root <code>null</code> hai, parent nahi. Ek node khud root hai, uska child nahi. <code>4</code> ka child <code>null</code> hai, woh kisi ka parent nahi is drawing mein.</p></div></details>
 <ol start="2"><li>2 ka right child null hai. Null aur value 0 mein farak kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. Null ka matlab hai reference kisi node ko point nahi karta. Iska matlab &quot;right child ki value zero hai&quot; mat lena. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>2</code> ka right <code>null</code> hai, koi node nahi. Value <code>0</code> ek asli node hai, reference khali nahi.</p>
+<p><code>null</code> ka matlab seat khali hai. <code>new Node(0)</code> ka value <code>0</code> hai aur object maujood hai. Dono ko ek mat samjho. Walk <code>null</code> pe return karti hai. Value <code>0</code> print ho sakti hai.</p>
+<figure class="code"><figcaption><span>Dsa13Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa13Q2 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// null is an empty seat, 0 is a real node value</span>
+        Node two = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        Node zero = <span class="tok-k">new</span> Node(<span class="tok-n">0</span>);
+        System.out.println(two.right == <span class="tok-l">null</span>);
+        System.out.println(zero.value);
+        System.out.println(zero == <span class="tok-l">null</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+0
+false</code></pre></figure>
+<p><strong>Time and space:</strong> Do nodes <code>O(1)</code> time aur <code>O(1)</code> space hain.</p>
+<p><strong>Edges:</strong> Khali tree ka head <code>null</code> hai, value <code>0</code> nahi. Ek node value <code>0</code> depth <code>1</code> hai. <code>null.value</code> padhna crash hai, <code>0</code> padhna safe hai.</p></div></details>
 <ol start="3"><li>Preorder <code>1 2 4 3</code> kyun hai? 4, 3 se pehle kyun aata hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>1 2 4 3</code> se shuru karo. Binary tree mein root aur children ka matlab kya hai, aur null ka matlab khaali seat kyun hai? Depth-first walk mein preorder aur inorder ka print order alag kyun hota hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> preorder <code>1 2 4 3</code> hai. <code>4</code> <code>3</code> se pehle aata hai kyunki poori left gali pehle khatam hoti hai.</p>
+<p>Pehle node <code>1</code>. Phir left <code>2</code>. Phir <code>2</code> ka left <code>4</code>. <code>4</code> ke bachche <code>null</code>. Tab right <code>3</code> shuru hota hai. <code>3</code> level pe <code>2</code> ke barabar hai, par preorder level nahi dekhta.</p>
+<figure class="code"><figcaption><span>Dsa13Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa13Q3 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> pre(Node n, StringBuilder sb) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span>;
+        <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+        sb.append(n.value);
+        pre(n.left, sb);
+        pre(n.right, sb);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// finish the whole left path before the right child of the root</span>
+        Node root = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
+        root.left = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        root.right = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
+        root.left.left = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        pre(root, sb);
+        System.out.println(sb);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 2 4 3</code></pre></figure>
+<p><strong>Time and space:</strong> Preorder <code>O(n)</code> time aur stack <code>O(h)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali tree khali line. Ek node sirf woh number. <code>4</code> ka right <code>null</code> ho to walk return karti hai, <code>3</code> uske baad aata hai.</p></div></details>
 <ol start="4"><li>Inorder mein 4 sabse pehle kyun print hota hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. Binary tree mein root aur children ka matlab kya hai, aur null ka matlab khaali seat kyun hai? Depth-first walk mein preorder aur inorder ka print order alag kyun hota hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>4</code> pehle print hota hai kyunki woh leftmost node hai. Inorder left ko node se pehle likhta hai.</p>
+<p><code>1</code> se pehle left <code>2</code>. <code>2</code> se pehle left <code>4</code>. <code>4</code> ka left <code>null</code>, isliye pehli value <code>4</code> hai. Phir <code>2</code>, phir <code>1</code>, phir <code>3</code>. Line <code>4 2 1 3</code>.</p>
+<figure class="code"><figcaption><span>Dsa13Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa13Q4 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> in(Node n, StringBuilder sb) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span>;
+        in(n.left, sb);
+        <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+        sb.append(n.value);
+        in(n.right, sb);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the leftmost node is written before every ancestor</span>
+        Node root = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
+        root.left = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        root.right = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
+        root.left.left = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        in(root, sb);
+        System.out.println(sb);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4 2 1 3</code></pre></figure>
+<p><strong>Time and space:</strong> Inorder <code>O(n)</code> time aur stack <code>O(h)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali tree pe pehli value nahi. Ek node pe wahi pehli value hai. Left <code>null</code> ho to node khud pehle aata hai, jaise <code>3</code>.</p></div></details>
 <ol start="5"><li>Level order mein 3, 4 se pehle kyun aata hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. Binary tree mein root aur children ka matlab kya hai, aur null ka matlab khaali seat kyun hai? Depth-first walk mein preorder aur inorder ka print order alag kyun hota hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>3</code> <code>4</code> se pehle aata hai kyunki <code>3</code> queue mein <code>4</code> se pehle hai. Line <code>1 2 3 4</code>.</p>
+<p><code>1</code> nikalta hai aur peeche <code>2</code>, phir <code>3</code> lagata hai. <code>2</code> nikalta hai aur <code>4</code> ko <code>3</code> ke peeche lagata hai. <code>3</code> pehle se line mein khada hai, isliye <code>4</code> se pehle nikalta hai. Preorder mein <code>4</code> pehle tha. Yahan level pehle khatam hota hai.</p>
+<figure class="code"><figcaption><span>Dsa13Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa13Q5 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 3 is queued before 4, so 3 is printed first</span>
+        Node root = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
+        root.left = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        root.right = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
+        root.left.left = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        Deque&lt;Node&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        q.add(root);
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        <span class="tok-k">while</span> (!q.isEmpty()) {
+            Node n = q.removeFirst();
+            <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+            sb.append(n.value);
+            <span class="tok-k">if</span> (n.left != <span class="tok-l">null</span>) q.addLast(n.left);
+            <span class="tok-k">if</span> (n.right != <span class="tok-l">null</span>) q.addLast(n.right);
+        }
+        System.out.println(sb);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 2 3 4</code></pre></figure>
+<p><strong>Time and space:</strong> Level order <code>O(n)</code> time aur queue <code>O(w)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali tree pe line khali. Ek node pe <code>3</code> aur <code>4</code> hain hi nahi. <code>3</code> ke bachche <code>null</code> hon to queue mein nayi entry nahi judti.</p></div></details>
 <ol start="6"><li><code>if (n == null) return;</code> hata den to <code>pre</code> kis jagah gir sakta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>if (n == null) return;</code>, <code>pre</code> se shuru karo. Null ka matlab hai reference kisi node ko point nahi karta. Iska matlab &quot;right child ki value zero hai&quot; mat lena. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>pre</code> <code>2</code> ke right <code>null</code> pe gir sakta hai. <code>n.value</code> <code>NullPointerException</code> deta hai.</p>
+<p>Check hataoge to null child pe method rukti nahi. <code>2</code> ka right <code>null</code> hai. Us reference pe <code>.value</code> padhte hi crash. <code>4</code> ke left aur right, aur <code>3</code> ke dono bachche, wahi jagah hain. Khali tree pe root hi <code>null</code> hai, pehli line girti hai.</p>
+<figure class="code"><figcaption><span>Dsa13Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa13Q6 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the right of 2 is null, and reading value there throws</span>
+        Node two = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        two.left = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        Node missing = two.right;
+        <span class="tok-k">try</span> {
+            <span class="tok-k">int</span> ignored = missing.value;
+            System.out.println(ignored);
+        } <span class="tok-k">catch</span> (NullPointerException ex) {
+            System.out.println(ex.getClass().getSimpleName());
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NullPointerException</code></pre></figure>
+<p><strong>Time and space:</strong> Ek null read <code>O(1)</code> time hai. Asli walk <code>O(n)</code> time hai jab null pe return ho.</p>
+<p><strong>Edges:</strong> Khali tree pe pehli call hi girti hai. Ek node ke dono bachche <code>null</code> hain, unpe bhi girti hai. Check wapas lagao to <code>null</code> print nahi hota aur crash nahi hota.</p></div></details>
 <ol start="7"><li>Queue mein left se pehle right daaloge to level order ki line kya banegi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. Agar left aur right ka order ulat do, matlab pehle right queue mein jaaye, phir left, to line <code>1 3 2 4</code> banegi. 1 ke baad pehle 3 niklega, phir 2, aur 4 tab judega jab 2 niklega. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> line <code>1 3 2 4</code> banegi.</p>
+<p><code>1</code> pehle right <code>3</code> lagata hai, phir left <code>2</code>. <code>3</code> pehle nikalta hai, uske bachche nahi. <code>2</code> baad mein nikalta hai aur <code>4</code> peeche lagata hai. <code>4</code> aakhri hai. Left-pehle wala order <code>1 2 3 4</code> tha. Yahan ek level ke andar right pehle hai.</p>
+<figure class="code"><figcaption><span>Dsa13Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa13Q7 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// right child enters the queue before the left child</span>
+        Node root = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
+        root.left = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        root.right = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
+        root.left.left = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        Deque&lt;Node&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        q.add(root);
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        <span class="tok-k">while</span> (!q.isEmpty()) {
+            Node n = q.removeFirst();
+            <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+            sb.append(n.value);
+            <span class="tok-k">if</span> (n.right != <span class="tok-l">null</span>) q.addLast(n.right);
+            <span class="tok-k">if</span> (n.left != <span class="tok-l">null</span>) q.addLast(n.left);
+        }
+        System.out.println(sb);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 3 2 4</code></pre></figure>
+<p><strong>Time and space:</strong> Walk <code>O(n)</code> time aur queue <code>O(w)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali tree pe line khali. Ek node pe order badalne se line nahi badalti. <code>3</code> ka koi child nahi, isliye <code>2</code> ke baad seedha <code>4</code> aata hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Kagaz pe ek naya binary tree banao. Root 10 ho. 10 ka left 20 ho aur right 30 ho. 30 ka left 40 ho. 20 ke koi child na ho. 40 ke koi child na ho. Is shape ka preorder, inorder, aur level order khud likho, program se pehle. Phir <code>TreeWalks</code> aur <code>LevelOrder</code> ki values ko is naye shape pe badal ke chalao. Teen outputs ko apni kagaz se milao.</p>
 <p>Preorder mein pehle 10 aana chahiye, phir left ka 20, phir right side: 30 aur uske left ka 40. Matlab line <code>10 20 30 40</code>. Inorder left ko pehle likhta hai, isliye 20 pehle aayega, phir 10, phir 30 se pehle 40, phir 30. Matlab <code>20 10 40 30</code>. Level order <code>10 20 30 40</code> hona chahiye, kyunki 20 aur 30 ek hi level pe hain aur 40 agle level pe unke peeche wait karta hai. Agar koi line alag aaye, to us walk ka order wapas ungli se trace karo. Null child ko print mat hone dena, aur space sirf do numbers ke beech rakhna.</p>
@@ -255,7 +674,7 @@
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 13 of 23</p>
       <p class="lede">Preorder, inorder, and level order on one small binary tree.</p>
       <ul class="meta">
-        <li>26 min read</li>
+        <li>39 min read</li>
         <li><a class="tag" href="../../../search/?tag=tree">tree</a> <a class="tag" href="../../../search/?tag=traversal">traversal</a> <a class="tag" href="../../../search/?tag=bfs">bfs</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-a-binary-tree">1. A binary tree</a><ol><li><a href="#en-11-root-and-children">1.1 Root and children</a></li><li><a href="#en-12-null-means-no-child">1.2 Null means no child</a></li></ol></li><li><a href="#en-2-depth-first-walks">2. Depth-first walks</a><ol><li><a href="#en-21-preorder">2.1 Preorder</a></li><li><a href="#en-22-inorder">2.2 Inorder</a></li></ol></li><li><a href="#en-3-level-order">3. Level order</a><ol><li><a href="#en-31-a-queue">3.1 A queue</a></li><li><a href="#en-32-left-then-right">3.2 Left then right</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -403,24 +822,443 @@
 <table><thead><tr><th>Operation</th><th>Time</th><th>Space</th><th>Why</th></tr></thead><tbody><tr><td>Preorder / inorder</td><td><code>O(n)</code></td><td><code>O(h)</code></td><td>Each node once. The stack is the height. A chain is <code>O(n)</code>.</td></tr><tr><td>Level order</td><td><code>O(n)</code></td><td><code>O(w)</code></td><td>The queue keeps the current level. <code>w</code> is the width, worst <code>O(n)</code>.</td></tr><tr><td>Null checks</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Two links per node. They do not form a bigger class on their own.</td></tr><tr><td>Empty tree or one root</td><td><code>O(1)</code></td><td><code>O(1)</code></td><td>An empty line, or one number. The loop practically does not run.</td></tr></tbody></table>
 <h2 id="en-interview-practice"><a href="#en-interview-practice">Interview practice</a></h2>
 <p>The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.</p>
-<ol><li><a href="https://leetcode.com/problems/binary-tree-inorder-traversal/" rel="noopener noreferrer" target="_blank">Binary Tree Inorder Traversal</a>. Recursive is <code>O(n)</code> time and <code>O(h)</code> space. An empty tree is an empty list.</li><li><a href="https://leetcode.com/problems/maximum-depth-of-binary-tree/" rel="noopener noreferrer" target="_blank">Maximum Depth of Binary Tree</a>. DFS is <code>O(n)</code>. An empty tree has depth <code>0</code>. One node has depth <code>1</code>.</li><li><a href="https://leetcode.com/problems/binary-tree-level-order-traversal/" rel="noopener noreferrer" target="_blank">Binary Tree Level Order Traversal</a>. BFS is <code>O(n)</code> time and <code>O(w)</code> space. Keep the levels as separate lists.</li><li><a href="https://leetcode.com/problems/same-tree/" rel="noopener noreferrer" target="_blank">Same Tree</a>. Walk both together in <code>O(n)</code>. Both the null and the value must match.</li><li><a href="https://leetcode.com/problems/invert-binary-tree/" rel="noopener noreferrer" target="_blank">Invert Binary Tree</a>. Each node once, <code>O(n)</code>. An empty tree stays null.</li><li><a href="https://leetcode.com/problems/diameter-of-binary-tree/" rel="noopener noreferrer" target="_blank">Diameter of Binary Tree</a>. Height at each node is <code>O(n)</code> total, if you do not recompute height from scratch. The edge count is not the node count.</li><li><a href="https://leetcode.com/problems/path-sum/" rel="noopener noreferrer" target="_blank">Path Sum</a>. DFS is <code>O(n)</code>. Check the target only at a leaf. Values can be negative.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/binary-tree-inorder-traversal/" rel="noopener noreferrer" target="_blank">Binary Tree Inorder Traversal</a>. Recursive is <code>O(n)</code> time and <code>O(h)</code> space. An empty tree is an empty list.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>4 2 1 3</code>.</p>
+<p>The tree is <code>1</code> with left <code>2</code>, right <code>3</code>, and <code>4</code> under <code>2</code>. Inorder writes the left side, then the node, then the right side. From <code>1</code>, go left to <code>2</code>. From <code>2</code>, go left to <code>4</code>. The left of <code>4</code> is <code>null</code>, so return. Write <code>4</code>. Write <code>2</code>. The right of <code>2</code> is <code>null</code>. Write <code>1</code>. Then write <code>3</code>. An empty tree is an empty line. The recursive walk is <code>O(n)</code> time, and the stack height is <code>O(h)</code>.</p>
+<figure class="code"><figcaption><span>Dsa13I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa13I1 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> in(Node n, StringBuilder sb) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span>;
+        in(n.left, sb);
+        <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+        sb.append(n.value);
+        in(n.right, sb);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// left, node, right on 1 with left 2 and right 3, and 4 under 2</span>
+        Node root = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
+        root.left = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        root.right = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
+        root.left.left = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        in(root, sb);
+        System.out.println(sb);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4 2 1 3</code></pre></figure>
+<p><strong>Time and space:</strong> The walk is <code>O(n)</code> time and the recursion stack is <code>O(h)</code> space.</p>
+<p><strong>Edges:</strong> An empty tree is an empty line. One root is that single number. On a skewed chain <code>h = n</code>, so the stack is <code>O(n)</code>. A null child is not printed.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/maximum-depth-of-binary-tree/" rel="noopener noreferrer" target="_blank">Maximum Depth of Binary Tree</a>. DFS is <code>O(n)</code>. An empty tree has depth <code>0</code>. One node has depth <code>1</code>.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The depth is <code>3</code>.</p>
+<p>The depth of <code>null</code> is <code>0</code>. <code>4</code> is a leaf, so <code>1 + 0</code>. The depth of <code>2</code> is <code>1 + 1 = 2</code>, because the left child <code>4</code> is deeper. The depth of <code>3</code> is <code>1</code>. The root is <code>1 + max(2, 1) = 3</code>. The path <code>1-2-4</code> has three nodes. DFS visits each node once, <code>O(n)</code>.</p>
+<figure class="code"><figcaption><span>Dsa13I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa13I2 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> depth(Node n) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> left = depth(n.left);
+        <span class="tok-k">int</span> right = depth(n.right);
+        <span class="tok-k">return</span> <span class="tok-n">1</span> + Math.max(left, right);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the deepest path is 1-2-4, three nodes</span>
+        Node root = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
+        root.left = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        root.right = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
+        root.left.left = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        System.out.println(depth(root));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
+<p><strong>Time and space:</strong> DFS is <code>O(n)</code> time and the stack is <code>O(h)</code> space.</p>
+<p><strong>Edges:</strong> An empty tree is <code>0</code>. One node is <code>1</code>. When the other child is deeper, <code>max</code> keeps that side. A negative value does not change the depth. Depth counts nodes.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/binary-tree-level-order-traversal/" rel="noopener noreferrer" target="_blank">Binary Tree Level Order Traversal</a>. BFS is <code>O(n)</code> time and <code>O(w)</code> space. Keep the levels as separate lists.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The three lines are <code>1</code>, <code>2 3</code>, and <code>4</code>.</p>
+<p>The queue starts with <code>1</code>. The level size is <code>1</code>, <code>1</code> leaves, and <code>2</code> then <code>3</code> join the back. The next level size is <code>2</code>. <code>2</code> leaves and <code>4</code> joins the back. <code>3</code> has no children. The last level is only <code>4</code>. The levels are separate lists. BFS is <code>O(n)</code> time, and the queue width is <code>O(w)</code>.</p>
+<figure class="code"><figcaption><span>Dsa13I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa13I3 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// each queue size is one level, printed on its own line</span>
+        Node root = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
+        root.left = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        root.right = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
+        root.left.left = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        Deque&lt;Node&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        q.add(root);
+        <span class="tok-k">while</span> (!q.isEmpty()) {
+            <span class="tok-k">int</span> size = q.size();
+            StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; size; i++) {
+                Node n = q.removeFirst();
+                <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+                sb.append(n.value);
+                <span class="tok-k">if</span> (n.left != <span class="tok-l">null</span>) q.addLast(n.left);
+                <span class="tok-k">if</span> (n.right != <span class="tok-l">null</span>) q.addLast(n.right);
+            }
+            System.out.println(sb);
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2 3
+4</code></pre></figure>
+<p><strong>Time and space:</strong> BFS is <code>O(n)</code> time and the queue is <code>O(w)</code> space.</p>
+<p><strong>Edges:</strong> An empty tree never starts the queue. One node is one line. A null child does not enter the queue. A full level can make <code>w</code> equal <code>O(n)</code>.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/same-tree/" rel="noopener noreferrer" target="_blank">Same Tree</a>. Walk both together in <code>O(n)</code>. Both the null and the value must match.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>true</code>.</p>
+<p>Both trees are <code>1</code>, with left <code>2</code> whose left is <code>4</code>, and right <code>3</code>. Two nulls match. One null is <code>false</code>. The values <code>1</code>, <code>2</code>, <code>4</code>, and <code>3</code> match on both sides. The walk takes both trees together, <code>O(n)</code>.</p>
+<figure class="code"><figcaption><span>Dsa13I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa13I4 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> Node sample() {
+        Node root = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
+        root.left = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        root.right = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
+        root.left.left = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        <span class="tok-k">return</span> root;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> same(Node a, Node b) {
+        <span class="tok-k">if</span> (a == <span class="tok-l">null</span> &amp;&amp; b == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">true</span>;
+        <span class="tok-k">if</span> (a == <span class="tok-l">null</span> || b == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        <span class="tok-k">return</span> a.value == b.value &amp;&amp; same(a.left, b.left) &amp;&amp; same(a.right, b.right);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// both null and the value have to match at every step</span>
+        System.out.println(same(sample(), sample()));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true</code></pre></figure>
+<p><strong>Time and space:</strong> The paired walk is <code>O(n)</code> time and the stack is <code>O(h)</code> space.</p>
+<p><strong>Edges:</strong> Both empty is <code>true</code>. One empty is <code>false</code>. Value <code>1</code> against <code>2</code> is <code>false</code>, even when the shape matches. An extra child on one side is <code>false</code>.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/invert-binary-tree/" rel="noopener noreferrer" target="_blank">Invert Binary Tree</a>. Each node once, <code>O(n)</code>. An empty tree stays null.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The preorder is <code>1 3 2 4</code>.</p>
+<p>The left and right of <code>1</code> swap: left <code>3</code>, right <code>2</code>. The left <code>4</code> of <code>2</code> becomes its right. Preorder writes <code>1</code>, then the new left <code>3</code>, then <code>2</code>, then <code>4</code>. Each node is visited once, <code>O(n)</code>. An empty tree stays <code>null</code>.</p>
+<figure class="code"><figcaption><span>Dsa13I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa13I5 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> invert(Node n) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span>;
+        Node tmp = n.left;
+        n.left = n.right;
+        n.right = tmp;
+        invert(n.left);
+        invert(n.right);
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> pre(Node n, StringBuilder sb) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span>;
+        <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+        sb.append(n.value);
+        pre(n.left, sb);
+        pre(n.right, sb);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// swap children, then read preorder</span>
+        Node root = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
+        root.left = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        root.right = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
+        root.left.left = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        invert(root);
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        pre(root, sb);
+        System.out.println(sb);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 3 2 4</code></pre></figure>
+<p><strong>Time and space:</strong> Each node once is <code>O(n)</code> time and the stack is <code>O(h)</code> space.</p>
+<p><strong>Edges:</strong> An empty tree is <code>null</code>. One node stays that node. Swapping a leaf changes nothing. Inverting twice restores the old shape.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/diameter-of-binary-tree/" rel="noopener noreferrer" target="_blank">Diameter of Binary Tree</a>. Height at each node is <code>O(n)</code> total, if you do not recompute height from scratch. The edge count is not the node count.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The diameter is <code>3</code> edges.</p>
+<p>The height of <code>null</code> is <code>0</code>. The height of <code>4</code> is <code>1</code>. The height of <code>2</code> is <code>2</code>. The height of <code>3</code> is <code>1</code>. At the root the left height is <code>2</code> and the right height is <code>1</code>, and the sum is <code>3</code>. That is the path <code>4-2-1-3</code>, three edges. There are four nodes and three edges. Height runs once per node, total <code>O(n)</code>. Recomputing height from every node can become <code>O(n^2)</code>.</p>
+<figure class="code"><figcaption><span>Dsa13I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa13I6 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> best;
+    <span class="tok-k">static</span> <span class="tok-k">int</span> height(Node n) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> left = height(n.left);
+        <span class="tok-k">int</span> right = height(n.right);
+        <span class="tok-k">if</span> (left + right &gt; best) best = left + right;
+        <span class="tok-k">return</span> <span class="tok-n">1</span> + Math.max(left, right);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// edges through a node are left height plus right height</span>
+        Node root = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
+        root.left = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        root.right = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
+        root.left.left = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        best = <span class="tok-n">0</span>;
+        height(root);
+        System.out.println(best);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
+<p><strong>Time and space:</strong> One height walk is <code>O(n)</code> time and the stack is <code>O(h)</code> space.</p>
+<p><strong>Edges:</strong> An empty tree is <code>0</code>. One node has <code>0</code> edges. On a long chain the diameter in edges is <code>n - 1</code>, not the node count. Recomputing height from scratch raises the bill.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/path-sum/" rel="noopener noreferrer" target="_blank">Path Sum</a>. DFS is <code>O(n)</code>. Check the target only at a leaf. Values can be negative.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>true</code>. The path <code>1-2-4</code> sums to <code>7</code>.</p>
+<p>The target is <code>7</code>. After the root <code>1</code>, <code>6</code> remains. After <code>2</code>, <code>4</code> remains. <code>4</code> is a leaf and the remainder is <code>0</code>, a match. <code>3</code> is a leaf, <code>7 - 1 - 3 = 3</code>, not a match. Do not accept the target in the middle. <code>1-2</code> sums to <code>3</code> and is not a leaf. DFS is <code>O(n)</code>. A negative value can raise the remaining sum, so the early check belongs only at a leaf.</p>
+<figure class="code"><figcaption><span>Dsa13I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa13I7 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> path(Node n, <span class="tok-k">int</span> left) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        left -= n.value;
+        <span class="tok-k">if</span> (n.left == <span class="tok-l">null</span> &amp;&amp; n.right == <span class="tok-l">null</span>) <span class="tok-k">return</span> left == <span class="tok-n">0</span>;
+        <span class="tok-k">return</span> path(n.left, left) || path(n.right, left);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// only a leaf may accept the remaining target</span>
+        Node root = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
+        root.left = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        root.right = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
+        root.left.left = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        System.out.println(path(root, <span class="tok-n">7</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true</code></pre></figure>
+<p><strong>Time and space:</strong> DFS is <code>O(n)</code> time and the stack is <code>O(h)</code> space.</p>
+<p><strong>Edges:</strong> An empty tree is <code>false</code>. One node equal to the target is <code>true</code>. Target <code>3</code> is <code>false</code> on this tree, because <code>1+2</code> is not a leaf. A negative node can push the sum upward. Still walk to a leaf.</p></div></details>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
 <ul><li><strong>1. A binary tree.</strong> In a binary tree every node has one value, and at most two children: left and right.</li><li><strong>2. Depth-first walks.</strong> Depth-first means you go down one path to the end, and you start the other path only after that end has arrived.</li><li><strong>3. Level order.</strong> A level is the line of nodes that are the same number of steps away from the root.</li><li>null means there is no child. Zero can be a number. Null is an empty reference. A walk returns at null. It does not print null.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>Who is the root of this tree, and who is the parent of 4?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. The left child of 1 is 2, and the right child of 1 is 3. This drawing has no edge that climbs from a child back to a parent. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The root is <code>1</code>. The parent of <code>4</code> is <code>2</code>.</p>
+<p>The left of <code>1</code> is <code>2</code> and the right of <code>1</code> is <code>3</code>. The left of <code>2</code> is <code>4</code>. <code>2</code> sits directly above <code>4</code>. The root has no parent.</p>
+<figure class="code"><figcaption><span>Dsa13Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa13Q1 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 1 is the root, and 4 hangs from 2</span>
+        Node root = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
+        root.left = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        root.right = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
+        root.left.left = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        System.out.println(root.value);
+        System.out.println(root.left.value);
+        System.out.println(root.left.left.value);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2
+4</code></pre></figure>
+<p><strong>Time and space:</strong> The three links are <code>O(1)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> An empty tree has a <code>null</code> root and no parent. One node is its own root and has no child. The child of <code>4</code> is <code>null</code>, so <code>4</code> is not a parent in this drawing.</p></div></details>
 <ol start="2"><li>The right child of 2 is null. What is the difference between null and the value 0?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. In a binary tree every node has one value, and at most two children: left and right. That limit is what the word binary means here. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The right of <code>2</code> is <code>null</code>, so there is no node. The value <code>0</code> is a real node. The reference is not empty.</p>
+<p><code>null</code> is an empty seat. <code>new Node(0)</code> has value <code>0</code> and the object exists. Do not treat those as the same thing. A walk returns at <code>null</code>. The value <code>0</code> can be printed.</p>
+<figure class="code"><figcaption><span>Dsa13Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa13Q2 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// null is an empty seat, 0 is a real node value</span>
+        Node two = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        Node zero = <span class="tok-k">new</span> Node(<span class="tok-n">0</span>);
+        System.out.println(two.right == <span class="tok-l">null</span>);
+        System.out.println(zero.value);
+        System.out.println(zero == <span class="tok-l">null</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+0
+false</code></pre></figure>
+<p><strong>Time and space:</strong> The two nodes are <code>O(1)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> The head of an empty tree is <code>null</code>, not the value <code>0</code>. One node whose value is <code>0</code> has depth <code>1</code>. Reading <code>null.value</code> crashes. Reading <code>0</code> is safe.</p></div></details>
 <ol start="3"><li>Why is preorder <code>1 2 4 3</code>? Why does 4 come before 3?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>1 2 4 3</code>. The root came first because preorder writes a node before its children. 4 came before 3 because 4 lies on the left path, and the right path does not start until the whole left path is finished. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Preorder is <code>1 2 4 3</code>. <code>4</code> comes before <code>3</code> because the whole left path finishes first.</p>
+<p>Write node <code>1</code> first. Then the left child <code>2</code>. Then the left of <code>2</code>, which is <code>4</code>. The children of <code>4</code> are <code>null</code>. Only then does the right child <code>3</code> start. <code>3</code> is on the same level as <code>2</code>, but preorder does not look at levels.</p>
+<figure class="code"><figcaption><span>Dsa13Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa13Q3 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> pre(Node n, StringBuilder sb) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span>;
+        <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+        sb.append(n.value);
+        pre(n.left, sb);
+        pre(n.right, sb);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// finish the whole left path before the right child of the root</span>
+        Node root = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
+        root.left = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        root.right = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
+        root.left.left = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        pre(root, sb);
+        System.out.println(sb);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 2 4 3</code></pre></figure>
+<p><strong>Time and space:</strong> Preorder is <code>O(n)</code> time and the stack is <code>O(h)</code> space.</p>
+<p><strong>Edges:</strong> An empty tree is an empty line. One node is that single number. When the right of <code>4</code> is <code>null</code>, the walk returns, and <code>3</code> comes after that.</p></div></details>
 <ol start="4"><li>Why is 4 printed first in inorder?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. In a binary tree, what do the root and the children mean, and why does null mean an empty seat? In a depth-first walk, why do preorder and inorder print different orders? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>4</code> is printed first because it is the leftmost node. Inorder writes the left side before the node.</p>
+<p>Before <code>1</code>, go left to <code>2</code>. Before <code>2</code>, go left to <code>4</code>. The left of <code>4</code> is <code>null</code>, so the first value is <code>4</code>. Then <code>2</code>, then <code>1</code>, then <code>3</code>. The line is <code>4 2 1 3</code>.</p>
+<figure class="code"><figcaption><span>Dsa13Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa13Q4 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> in(Node n, StringBuilder sb) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span>;
+        in(n.left, sb);
+        <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+        sb.append(n.value);
+        in(n.right, sb);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the leftmost node is written before every ancestor</span>
+        Node root = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
+        root.left = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        root.right = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
+        root.left.left = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        in(root, sb);
+        System.out.println(sb);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4 2 1 3</code></pre></figure>
+<p><strong>Time and space:</strong> Inorder is <code>O(n)</code> time and the stack is <code>O(h)</code> space.</p>
+<p><strong>Edges:</strong> An empty tree has no first value. One node is itself the first value. When the left is <code>null</code>, the node itself comes first, as <code>3</code> does.</p></div></details>
 <ol start="5"><li>Why does 3 come before 4 in level order?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. Whoever entered the line first leaves first. A stack does the reverse: whoever arrived later leaves first. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>3</code> comes before <code>4</code> because <code>3</code> is already in the queue before <code>4</code>. The line is <code>1 2 3 4</code>.</p>
+<p><code>1</code> leaves and joins <code>2</code>, then <code>3</code>, at the back. <code>2</code> leaves and joins <code>4</code> behind <code>3</code>. <code>3</code> was already standing in the line, so it leaves before <code>4</code>. In preorder, <code>4</code> came first. Here the level finishes first.</p>
+<figure class="code"><figcaption><span>Dsa13Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa13Q5 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 3 is queued before 4, so 3 is printed first</span>
+        Node root = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
+        root.left = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        root.right = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
+        root.left.left = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        Deque&lt;Node&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        q.add(root);
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        <span class="tok-k">while</span> (!q.isEmpty()) {
+            Node n = q.removeFirst();
+            <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+            sb.append(n.value);
+            <span class="tok-k">if</span> (n.left != <span class="tok-l">null</span>) q.addLast(n.left);
+            <span class="tok-k">if</span> (n.right != <span class="tok-l">null</span>) q.addLast(n.right);
+        }
+        System.out.println(sb);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 2 3 4</code></pre></figure>
+<p><strong>Time and space:</strong> Level order is <code>O(n)</code> time and the queue is <code>O(w)</code> space.</p>
+<p><strong>Edges:</strong> An empty tree has an empty line. One node has neither <code>3</code> nor <code>4</code>. When the children of <code>3</code> are <code>null</code>, no new entry joins the queue.</p></div></details>
 <ol start="6"><li>If you remove <code>if (n == null) return;</code>, where can <code>pre</code> fall?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>if (n == null) return;</code>, <code>pre</code>. If you do, the program falls with a <code>NullPointerException</code>. Both depth-first methods begin with <code>if (n == null) return;</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>pre</code> can fall on the <code>null</code> right of <code>2</code>. Reading <code>n.value</code> throws <code>NullPointerException</code>.</p>
+<p>Without the check, the method does not stop on a null child. The right of <code>2</code> is <code>null</code>. Reading <code>.value</code> on that reference crashes. The left and right of <code>4</code>, and both children of <code>3</code>, are the same kind of place. On an empty tree the root itself is <code>null</code>, and the first line falls.</p>
+<figure class="code"><figcaption><span>Dsa13Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa13Q6 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the right of 2 is null, and reading value there throws</span>
+        Node two = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        two.left = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        Node missing = two.right;
+        <span class="tok-k">try</span> {
+            <span class="tok-k">int</span> ignored = missing.value;
+            System.out.println(ignored);
+        } <span class="tok-k">catch</span> (NullPointerException ex) {
+            System.out.println(ex.getClass().getSimpleName());
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NullPointerException</code></pre></figure>
+<p><strong>Time and space:</strong> One null read is <code>O(1)</code> time. The real walk is <code>O(n)</code> time when it returns at null.</p>
+<p><strong>Edges:</strong> An empty tree falls on the first call. Both children of one node are <code>null</code>, and the walk falls there too. Put the check back and <code>null</code> is not printed, and there is no crash.</p></div></details>
 <ol start="7"><li>If you put the right child into the queue before the left child, what level-order line do you get?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. <code>LevelOrder</code> starts by putting only the root into the queue. Each time it takes one node from the front, writes its value, then attaches its left at the back if the left is not null, then the right. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The line becomes <code>1 3 2 4</code>.</p>
+<p><code>1</code> joins the right child <code>3</code> first, then the left child <code>2</code>. <code>3</code> leaves first and has no children. <code>2</code> leaves later and joins <code>4</code> at the back. <code>4</code> is last. The left-first order was <code>1 2 3 4</code>. Here the right side comes first inside one level.</p>
+<figure class="code"><figcaption><span>Dsa13Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa13Q7 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// right child enters the queue before the left child</span>
+        Node root = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
+        root.left = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        root.right = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
+        root.left.left = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        Deque&lt;Node&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        q.add(root);
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        <span class="tok-k">while</span> (!q.isEmpty()) {
+            Node n = q.removeFirst();
+            <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+            sb.append(n.value);
+            <span class="tok-k">if</span> (n.right != <span class="tok-l">null</span>) q.addLast(n.right);
+            <span class="tok-k">if</span> (n.left != <span class="tok-l">null</span>) q.addLast(n.left);
+        }
+        System.out.println(sb);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 3 2 4</code></pre></figure>
+<p><strong>Time and space:</strong> The walk is <code>O(n)</code> time and the queue is <code>O(w)</code> space.</p>
+<p><strong>Edges:</strong> An empty tree has an empty line. One node does not change its line when the child order flips. <code>3</code> has no child, so <code>4</code> comes directly after <code>2</code>.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>On paper, build a new binary tree. The root is 10. The left of 10 is 20 and the right of 10 is 30. The left of 30 is 40. Node 20 has no child. Node 40 has no child. Write the preorder, the inorder, and the level order of this shape yourself, before you run a program. Then change the values in <code>TreeWalks</code> and <code>LevelOrder</code> to this new shape and run them. Match the three outputs with your paper.</p>
 <p>In preorder, 10 should come first, then the left value 20, then the right side: 30 and the left child of 30, which is 40. That means the line <code>10 20 30 40</code>. Inorder writes the left side first, so 20 comes first, then 10, then 40 before 30, then 30. That means <code>20 10 40 30</code>. Level order should be <code>10 20 30 40</code>, because 20 and 30 are on the same level and 40 waits behind them on the next level. If any line comes out different, trace that walk with your finger again. Do not let a null child get printed, and keep a space only between two numbers.</p>

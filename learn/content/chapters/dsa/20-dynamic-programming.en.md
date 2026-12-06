@@ -508,13 +508,324 @@ Kadane on `-2, 1, -3, 4, -1, 2, 1, -5, 4` is `6`. Time is `O(n)` and space is `O
 The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
 
 1. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/). Two variables are `O(n)` time and `O(1)` space. `n = 1` and `n = 2` are the bases.
+
+:::answer
+**Answer:** `ways(5)` is `8`. `ways(1)` is `1` and `ways(2)` is `2`.
+
+`1` and `2` are the bases, so the loop does not run for them. `ways(3) = 2+1 = 3`, `ways(4) = 3+2 = 5`, and `ways(5) = 5+3 = 8`. The two variables `a` and `b` keep those previous answers instead of a full table.
+
+```java Dsa20I1.java run
+public class Dsa20I1 {
+    static int ways(int n) {
+        if (n <= 2) return n;
+        int a = 1, b = 2;
+        for (int i = 3; i <= n; i++) {
+            int c = a + b;
+            a = b;
+            b = c;
+        }
+        return b;
+    }
+    public static void main(String[] args) {
+        // two variables keep ways(n-2) and ways(n-1)
+        System.out.println(ways(5));
+        System.out.println(ways(1));
+        System.out.println(ways(2));
+    }
+}
+```
+
+**Expected output**
+
+```output
+8
+1
+2
+```
+
+**Time and space:** The loop is `O(n)` time. Two variables are `O(1)` space.
+
+**Edges:** `n = 1` and `n = 2` return immediately. `n = 0` returns `0` in this code, and there are no stairs. A negative `n` would also return `n`, which is not a case here. If only one step size were allowed, this two-step sum would be the wrong recurrence.
+:::
+
 2. [House Robber](https://leetcode.com/problems/house-robber/). The previous two houses are `O(n)` time and `O(1)` space. Neighbours cannot both be taken. An empty array is `0`.
+
+:::answer
+**Answer:** The best for `[1, 2, 3, 1]` is `4`. An empty array is `0`.
+
+House `1` stores `1`. House `2` stores `max(1, 2) = 2`. House `3` stores `max(2, 1+3) = 4`. The last `1` stores `max(4, 2+1) = 4`. Houses `1` and `3` are taken together. Neighbours `2` and `4` are not. An empty loop never runs, so `prev1` stays `0`.
+
+```java Dsa20I2.java run
+public class Dsa20I2 {
+    static int rob(int[] a) {
+        int prev2 = 0, prev1 = 0;
+        for (int x : a) {
+            int cur = Math.max(prev1, prev2 + x);
+            prev2 = prev1;
+            prev1 = cur;
+        }
+        return prev1;
+    }
+    public static void main(String[] args) {
+        // take this house plus the one before last, or skip it
+        System.out.println(rob(new int[]{1, 2, 3, 1}));
+        System.out.println(rob(new int[]{}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+0
+```
+
+**Time and space:** One walk is `O(n)` time. The previous two houses are `O(1)` space.
+
+**Edges:** An empty array is `0`. One house is that house's value. All zeros stay `0`. A negative loot is not in this problem, and the max would still drop it. Duplicate values do not break the neighbour rule.
+:::
+
 3. [Coin Change](https://leetcode.com/problems/coin-change/). Bottom-up is `O(amount * coins)`. Impossible returns `-1`. Amount `0` is `0` coins.
+
+:::answer
+**Answer:** Amount `11` takes `3` coins, `5+5+1`. Amount `0` takes `0` coins. A lone `2` cannot make `3`, so the result is `-1`.
+
+`dp[0] = 0`. Two `5`s and one `1` pull `dp[11]` down to `3`. Amount `0` starts the inner loop at the coin, which is already past `0`, so `dp[0]` stays `0`. Coin `2` never lands on `3`, the sentinel `amount + 1` remains, and the print is `-1`.
+
+```java Dsa20I3.java run
+import java.util.Arrays;
+public class Dsa20I3 {
+    static int coin(int[] coins, int amount) {
+        int[] dp = new int[amount + 1];
+        Arrays.fill(dp, amount + 1);
+        dp[0] = 0;
+        for (int coin : coins) {
+            for (int x = coin; x <= amount; x++) {
+                dp[x] = Math.min(dp[x], dp[x - coin] + 1);
+            }
+        }
+        return dp[amount] > amount ? -1 : dp[amount];
+    }
+    public static void main(String[] args) {
+        // left to right is correct here because a coin may be reused
+        System.out.println(coin(new int[]{1, 2, 5}, 11));
+        System.out.println(coin(new int[]{1}, 0));
+        System.out.println(coin(new int[]{2}, 3));
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+0
+-1
+```
+
+**Time and space:** Bottom-up is `O(amount * coins)` time. The `dp` array is `O(amount)` space.
+
+**Edges:** Amount `0` is always `0`. An empty coin list with amount `> 0` is `-1`. One coin that divides the amount uses count `amount / coin`. A duplicate coin does not improve the same `dp` a second time beyond the first copy.
+:::
+
 4. [Partition Equal Subset Sum](https://leetcode.com/problems/partition-equal-subset-sum/). 0/1 knapsack is `O(n * sum/2)`. An odd total is false.
+
+:::answer
+**Answer:** `[1, 5, 11, 5]` is true. `[1, 2, 3, 5]` is false because the total `11` is odd.
+
+The first total is `22`, half `11`. `11` is one side and `1+5+5` is the other. The second total `11` cannot break into two equal parts. The even case is a 0/1 knapsack on target `sum/2`, right to left so an item is not added twice.
+
+```java Dsa20I4.java run
+public class Dsa20I4 {
+    static boolean can(int[] a) {
+        int sum = 0;
+        for (int x : a) sum += x;
+        if ((sum & 1) == 1) return false;
+        int t = sum / 2;
+        boolean[] dp = new boolean[t + 1];
+        dp[0] = true;
+        for (int x : a) {
+            for (int c = t; c >= x; c--) dp[c] = dp[c] || dp[c - x];
+        }
+        return dp[t];
+    }
+    public static void main(String[] args) {
+        // odd totals cannot split; even totals use a 0/1 knapsack
+        System.out.println(can(new int[]{1, 5, 11, 5}));
+        System.out.println(can(new int[]{1, 2, 3, 5}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+false
+```
+
+**Time and space:** Time is `O(n * sum/2)`. The boolean row is `O(sum/2)` space.
+
+**Edges:** An empty array has total `0`, which is even, and `dp[0]` is true. One odd element is false. One even element such as `2` is still false, because the single item cannot sit on both sides. Duplicate values `5, 5` with target `5` are true. A negative number can flip the odd or even total.
+:::
+
 5. [Longest Increasing Subsequence](https://leetcode.com/problems/longest-increasing-subsequence/). The DP is `O(n^2)`. The patience-tails version is `O(n log n)`.
+
+:::answer
+**Answer:** The length is `4`. One sequence is `2, 3, 7, 101`.
+
+`10` and `9` start at length `1`. `2` is also `1`. `5` after `2` is `2`. `3` after `2` is `2`. `7` after `3` or `5` is `3`. `101` after that is `4`. `18` after `7` does not pass `4`, and it is smaller than `101`. The best is `4`.
+
+```java Dsa20I5.java run
+public class Dsa20I5 {
+    static int lis(int[] a) {
+        int n = a.length;
+        int[] dp = new int[n];
+        int best = 1;
+        for (int i = 0; i < n; i++) {
+            dp[i] = 1;
+            for (int j = 0; j < i; j++) {
+                if (a[j] < a[i]) dp[i] = Math.max(dp[i], dp[j] + 1);
+            }
+            best = Math.max(best, dp[i]);
+        }
+        return best;
+    }
+    public static void main(String[] args) {
+        // every earlier smaller value can extend by one
+        System.out.println(lis(new int[]{10, 9, 2, 5, 3, 7, 101, 18}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+```
+
+**Time and space:** The two loops are `O(n^2)` time. The `dp` array is `O(n)` space. A patience-tails version can be `O(n log n)` time.
+
+**Edges:** An empty array would wrongly keep `best = 1` in this code, so length `0` needs a separate guard. One element is `1`. A fully decreasing array is `1`. Duplicates do not extend the length because the test is strict `<`.
+:::
+
 6. [Unique Paths](https://leetcode.com/problems/unique-paths/). Grid DP is `O(m * n)`. You can fold it to one row of `O(n)` space.
+
+:::answer
+**Answer:** A grid of `3` rows and `2` columns has `3` paths.
+
+Moves are only right or down. That is two downs and one right. The orders are down down right, down right down, and right down down. One row starts as `[1, 1]`. On the second row the right cell becomes `1+1 = 2`. On the third row it becomes `2+1 = 3`.
+
+```java Dsa20I6.java run
+import java.util.Arrays;
+public class Dsa20I6 {
+    static int paths(int m, int n) {
+        int[] dp = new int[n];
+        Arrays.fill(dp, 1);
+        for (int r = 1; r < m; r++) {
+            for (int c = 1; c < n; c++) dp[c] += dp[c - 1];
+        }
+        return dp[n - 1];
+    }
+    public static void main(String[] args) {
+        // one row: each cell adds the left neighbour onto the cell above
+        System.out.println(paths(3, 2));
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+```
+
+**Time and space:** The grid is `O(m * n)` time. One row is `O(n)` space.
+
+**Edges:** A `1 by 1` grid has `1` path and no move. One row is only rights, still `1` path. If `m` or `n` is zero, there is no grid. Cells are not duplicated. Each cell is added once per row.
+:::
+
 7. [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/). Kadane is `O(n)` and `O(1)`. Cover all-negative and one element.
+
+:::answer
+**Answer:** The best window `4, -1, 2, 1` sums to `6`. On the all-negative array `-3, -1, -2` the answer is `-1`, not zero.
+
+Start at `-2`. `1` alone is better. `-3` breaks that `1`. `4` is a new start, then `-1`, `2`, and `1` add up to `6`. `-5` drops the current sum, and the best stays `6`. The final `4` alone does not beat `6`. On all negatives the least bad element is `-1`.
+
+```java Dsa20I7.java run
+public class Dsa20I7 {
+    static int maxSum(int[] a) {
+        int best = a[0];
+        int cur = a[0];
+        for (int i = 1; i < a.length; i++) {
+            cur = Math.max(a[i], cur + a[i]);
+            best = Math.max(best, cur);
+        }
+        return best;
+    }
+    public static void main(String[] args) {
+        // restart when the running sum is worse than the element alone
+        System.out.println(maxSum(new int[]{-2, 1, -3, 4, -1, 2, 1, -5, 4}));
+        System.out.println(maxSum(new int[]{-3, -1, -2}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+6
+-1
+```
+
+**Time and space:** One walk is `O(n)` time. `cur` and `best` are `O(1)` space.
+
+**Edges:** An empty array crashes on `a[0]`. One element is itself the best. Do not write zero for an all-negative array. Duplicate maximum values keep the first best until a larger one arrives.
+:::
+
 8. [Edit Distance](https://leetcode.com/problems/edit-distance/). Two strings are `O(n * m)` time and space. An empty string costs the length of the other.
+
+:::answer
+**Answer:** `cat` to `cut` is one replace, cost `1`. An empty string to `ab` is two inserts, cost `2`.
+
+`c` matches, `a` and `u` differ, and `t` matches. Changing the middle letter is enough. The row for an empty first string is `0, 1, 2`, and the last cell is the length of the other string.
+
+```java Dsa20I8.java run
+public class Dsa20I8 {
+    static int edit(String a, String b) {
+        int n = a.length(), m = b.length();
+        int[][] dp = new int[n + 1][m + 1];
+        for (int i = 0; i <= n; i++) dp[i][0] = i;
+        for (int j = 0; j <= m; j++) dp[0][j] = j;
+        for (int i = 1; i <= n; i++) {
+            for (int j = 1; j <= m; j++) {
+                if (a.charAt(i - 1) == b.charAt(j - 1)) dp[i][j] = dp[i - 1][j - 1];
+                else dp[i][j] = 1 + Math.min(dp[i - 1][j - 1], Math.min(dp[i - 1][j], dp[i][j - 1]));
+            }
+        }
+        return dp[n][m];
+    }
+    public static void main(String[] args) {
+        // replace, delete, or insert, and an empty string costs the other length
+        System.out.println(edit("cat", "cut"));
+        System.out.println(edit("", "ab"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+```
+
+**Time and space:** Two strings are `O(n * m)` time and `O(n * m)` space.
+
+**Edges:** Both empty is `0`. One empty string costs the length of the other. Equal strings cost `0`. Duplicate letters copy the diagonal when they match.
+:::
+
 ## Summary
 
 - **1. Reuse a smaller answer.** Overlap means the same smaller question comes back in many branches.
@@ -528,43 +839,247 @@ The problems below are public, and they have this chapter's shape. The link open
 1. What are the values of `ways(1)`, `ways(2)`, `ways(3)`, and `ways(4)`? Write the five paths for `ways(4)`.
 
 :::answer
-Start from `ways(1)`, `ways(2)`, `ways(3)`, `ways(4)`. `1+1+2` and `2+1+1` are different because the double step is in a different place. The count is five, so `ways(4)` prints `5`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `ways(1) = 1`, `ways(2) = 2`, `ways(3) = 3`, and `ways(4) = 5`.
+
+The five paths for `ways(4)` are `1+1+1+1`, `1+1+2`, `1+2+1`, `2+1+1`, and `2+2`. The three paths for `ways(3)` are `1+1+1`, `1+2`, and `2+1`. `3 + 2 = 5`. No path is listed twice. `1+1+2` and `2+1+1` differ.
+
+```java Dsa20Q1.java run
+public class Dsa20Q1 {
+    static int ways(int n) {
+        if (n <= 2) return n;
+        int a = 1, b = 2;
+        for (int i = 3; i <= n; i++) {
+            int c = a + b;
+            a = b;
+            b = c;
+        }
+        return b;
+    }
+    public static void main(String[] args) {
+        // ways(4) is ways(3) + ways(2)
+        System.out.println(ways(1));
+        System.out.println(ways(2));
+        System.out.println(ways(3));
+        System.out.println(ways(4));
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+3
+5
+```
+
+**Time and space:** The loop through `n = 4` is `O(n)` time. Two variables are `O(1)` space.
+
+**Edges:** `n = 1` is only `1`. `n = 2` is `1+1` and `2`. `n = 0` returns `0` in this function. A negative input returns `n` directly, which is not a stair case.
 :::
 
 2. In ClimbStairs, why are `a` and `b` equal to `1` and `2` at the start?
 
 :::answer
-Start from `a`, `b`, `1`, `2`. In the code, when `n <= 2` the method returns `n` directly, so the value of `ways(1)` is `1`. These two numbers are the start of the later loop. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `a = 1` and `b = 2` because those are `ways(1)` and `ways(2)`.
+
+The loop starts at `i = 3`. The two base answers have to be in hand before the first pass. `a` is the older smaller one, and `b` is one stair ahead of it. At `i = 3`, `c = 1+2 = 3`, then `a` becomes `2` and `b` becomes `3`.
+
+```java Dsa20Q2.java run
+public class Dsa20Q2 {
+    public static void main(String[] args) {
+        // a is ways(1) and b is ways(2) before i starts at 3
+        int a = 1;
+        int b = 2;
+        System.out.println(a);
+        System.out.println(b);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+```
+
+**Time and space:** The two assigns are `O(1)` time and `O(1)` space.
+
+**Edges:** `n = 1` never reaches these variables. It returns `1` immediately. `n = 2` skips the loop too. Seed `a` with `0` and `ways(3)` becomes `2`, short of the three real paths. A negative seed would break the recurrence.
 :::
 
 3. Why does `ways(2)` never enter the loop?
 
 :::answer
-Start from `ways(2)`. `n <= 2` is true, and the method returns `2` at once. `main` first prints `ways(4)`, then `ways(2)`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `ways(2)` does not enter the loop because `n <= 2` is true and the method returns `2` at once.
+
+The loop would start at `i = 3`. `3 <= 2` is false, so the pass at `i = 3` never runs for `n = 2`. The returned value is `n` itself, which is `2`: two single steps, or one double step.
+
+```java Dsa20Q3.java run
+public class Dsa20Q3 {
+    public static void main(String[] args) {
+        // n <= 2 returns before i = 3
+        int n = 2;
+        System.out.println(3 <= n);
+        System.out.println(n);
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+2
+```
+
+**Time and space:** The base check is `O(1)` time and `O(1)` space.
+
+**Edges:** `n = 1` returns through the same door, value `1`. `n = 3` fails the check and the loop runs once. `n = 0` also satisfies `<= 2` and returns `0`. A negative input returns before the loop as well.
 :::
 
 4. Two items, weights `2` and `3`, values `3` and `4`, capacity `5`. What is the value of only the first, only the second, and both?
 
 :::answer
-Start from `2`, `3`, `3`, `4`. `i = 0` is the first item, and `i = 1` is the second. That is the topic of the next subsection, because its direction is what protects 0/1. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Only the first item is `3`, only the second is `4`, and both together are `7`.
+
+The first weight `2` fits in capacity `5`, value `3`. The second weight `3` also fits, value `4`. Both weigh `2+3 = 5` and are worth `3+4 = 7`. That equals the capacity, so it is allowed. Taking nothing is value `0`.
+
+```java Dsa20Q4.java run
+public class Dsa20Q4 {
+    public static void main(String[] args) {
+        // first item, second item, then both, all fit in capacity 5
+        int first = 3;
+        int second = 4;
+        int both = 3 + 4;
+        System.out.println(first);
+        System.out.println(second);
+        System.out.println(both);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+4
+7
+```
+
+**Time and space:** The three choices are `O(1)`. The knapsack table is `O(nW)` time and, in this demo, `O(W)` space.
+
+**Edges:** Capacity `0` admits none of the three item choices, value `0`. Capacity `4` cannot hold both, so the best is `4`. One item removes the second-only and both choices. A negative value can turn the max around. A duplicate item is not taken twice in 0/1.
 :::
 
 5. After the first item, why is `dp[4]` not `6`?
 
 :::answer
-Start from `dp[4]`, `6`. | cap | 0 | 1 | 2 | 3 | 4 | 5 | | --- | --- | --- | --- | --- | --- | --- | | start | 0 | 0 | 0 | 0 | 0 | 0 | | after first item | 0 | 0 | 3 | 3 | 3 | 3 | | after second item | 0 | 0 | 3 | 4 | 4 | 7 | Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** After the first item, `dp[4]` is `3`, not `6`. `6` appears only when that same item is added twice.
+
+Right to left: at `c = 4`, `dp[2]` is still `0`, so the take is `0+3 = 3`. `c = 2` writes `3` later, and `dp[4]` does not read it again. Left to right: `c = 2` first sets `dp[2] = 3`, then `c = 4` computes `3+3 = 6`. One item is worth `3`. `6` is two copies.
+
+```java Dsa20Q5.java run
+public class Dsa20Q5 {
+    static int backward(int cap) {
+        int[] dp = new int[cap + 1];
+        int w = 2, v = 3;
+        for (int c = cap; c >= w; c--) dp[c] = dp[c - w] + v;
+        return dp[4];
+    }
+    static int forward(int cap) {
+        int[] dp = new int[cap + 1];
+        int w = 2, v = 3;
+        for (int c = w; c <= cap; c++) dp[c] = dp[c - w] + v;
+        return dp[4];
+    }
+    public static void main(String[] args) {
+        // right to left reads a still-zero dp[2]; left to right reads the new 3
+        System.out.println(backward(5));
+        System.out.println(forward(5));
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+6
+```
+
+**Time and space:** One item's capacity loop is `O(W)` time and `O(W)` space.
+
+**Edges:** Capacity `2` gives `3` in both directions, because there is no room for a second copy. Capacity `1` cannot hold the item, so `dp[1]` stays `0`. An empty item list leaves every slot `0`. A negative weight would break the loop direction.
 :::
 
 6. How does the second item use `dp[2]` at `c = 5`, and which two values add up to `7`?
 
 :::answer
-Start from `dp[2]`, `c = 5`, `7`. `if (take > dp[c])` writes only when taking is better. If the values are equal, the old number stays. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** At `c = 5` the second item reads `dp[2] + 4`. The sum of `3` and `4` is `7`.
+
+After the first item, `dp[2] = 3`, the value of weight `2`. The second item has weight `3` and value `4`. `2 + 3 = 5`, so capacity `5` looks at the smaller slot `dp[2]`. `3 + 4 = 7`, which is larger than the old `dp[5] = 3`, so `dp[5]` becomes `7`.
+
+```java Dsa20Q6.java run
+public class Dsa20Q6 {
+    public static void main(String[] args) {
+        // dp[2] still holds the first item when the second item reads it
+        int[] dp = {0, 0, 3, 4, 4, 7};
+        int fromFirst = dp[2];
+        int second = 4;
+        System.out.println(fromFirst);
+        System.out.println(second);
+        System.out.println(fromFirst + second);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+4
+7
+```
+
+**Time and space:** One cell update is `O(1)`. The full table is `O(nW)` time and `O(W)` space.
+
+**Edges:** If `dp[2]` were zero, only the second item `4` would remain. At capacity `4`, `dp[1] + 4 = 4`, and the first item does not fit there. Without the first item, `7` is never built. A negative value can pull `7` downward.
 :::
 
 7. How does a left-to-right loop add one item twice? Say the small example of weight `2` and value `3` in your own words.
 
 :::answer
-Start from `2`, `3`. Now think about that same first item, weight `2` and value `3`, and reverse the loop, left to right, up to capacity `4`. When `c = 4` arrives, `dp[2]` has already changed in this same round. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** A left-to-right loop adds the weight `2` value `3` item twice. `dp[2]` becomes `3`, then `dp[4]` becomes `6`.
+
+At `c = 2` the take is `dp[0] + 3 = 3`. At `c = 4` the same round reads that new `dp[2]`, `3 + 3 = 6`. `6` means two copies of the same item. That is wrong for 0/1. Right to left visits `c = 4` first, while `dp[2]` is still `0`, so the take is only `3`.
+
+```java Dsa20Q7.java run
+public class Dsa20Q7 {
+    public static void main(String[] args) {
+        // left to right sees the value this same item just wrote
+        int[] dp = new int[5];
+        int w = 2, v = 3;
+        dp[2] = dp[0] + v;
+        dp[4] = dp[2] + v;
+        System.out.println(dp[2]);
+        System.out.println(dp[4]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+6
+```
+
+**Time and space:** The two cells are `O(1)`. The capacity loop is `O(W)` time and `O(W)` space.
+
+**Edges:** Capacity `2` has no room for a second copy, so `dp[2]` stays `3`. Capacity `0` never runs the loop. One item with a backward loop does not build `6`. A second distinct item can also be added extra times by a forward loop.
 :::
 
 ## Assignment

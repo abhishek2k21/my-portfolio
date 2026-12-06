@@ -522,43 +522,278 @@ id|star_n|child_n
 1. Why does Asha appear twice in the inner result? Why are Rahul, Neha, and order 12 absent?
 
 :::answer
-Start from the sample in the question. Why does `INNER JOIN` drop Rahul, Neha, and order 12, and why does Asha appear twice? Why does `LEFT JOIN` keep an unmatched user with a NULL order id, and why does `WHERE` cut that NULL and turn the join into an inner join? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Asha appears twice in the inner result, with orders `10` and `11`. Rahul and Neha are missing because they have no order. Order `12` is missing because uid `4` matches no user.
+
+1. An inner join keeps only pairs where `u.id = o.uid` is true. A join pairs rows from two tables when a condition is true.
+2. Asha's id is `1`. Order `10` Dosa and order `11` Chai both use uid `1`. One user and two orders produce two lines for Asha.
+3. Rahul is id `2` and Neha is id `3`. No order uses those ids. No pair is formed, so the inner join leaves them out.
+4. Order `12` has uid `4`. The user table has no id `4`. There is no pair without a user, so Idli is absent from this result.
+
+```sql
+CREATE TABLE usr (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, item TEXT NOT NULL);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 'Dosa'), (11, 1, 'Chai'), (12, 4, 'Idli');
+SELECT u.name, o.id, o.item
+FROM usr u
+INNER JOIN ord o ON u.id = o.uid
+ORDER BY o.id;
+```
+
+**Expected output**
+
+```output
+name|id|item
+Asha|10|Dosa
+Asha|11|Chai
+```
+
+**Edges:** An empty `ord` makes the inner join print only a header, even when users exist. Two empty tables also print only a header. A NULL uid does not truly match any id, because `NULL = 1` is unknown. Two orders for one user print that user twice. That is not a duplicate key. Those are two different order rows. The primary key is `id`. A primary key is the column that identifies a row.
 :::
 
 2. With what value does the left join keep Rahul and Neha? Why is order 12 absent from that result?
 
 :::answer
-Start from the sample in the question. Why does `INNER JOIN` drop Rahul, Neha, and order 12, and why does Asha appear twice? Why does `LEFT JOIN` keep an unmatched user with a NULL order id, and why does `WHERE` cut that NULL and turn the join into an inner join? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The left join keeps Rahul and Neha with a NULL order id. Order `12` is not in this result, because a left join drops an unmatched row from the right table.
+
+1. A left join keeps every row of the left table. A join pairs rows when a condition is true. When there is no match, the right side is filled with NULL. NULL means no order is there.
+2. Asha has two matches, `10` and `11`. Rahul and Neha have none, so their lines are `Rahul|NULL` and `Neha|NULL`.
+3. Order `12` asks for user `4`. The user table has no `4`. The left side is `usr`, so the unmatched order does not appear.
+4. `ORDER BY u.name, o.id` sorts by name. The NULL ids are not mixed into Asha's real ids, because Asha's lines are separate.
+
+```sql
+CREATE TABLE usr (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, item TEXT NOT NULL);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 'Dosa'), (11, 1, 'Chai'), (12, 4, 'Idli');
+SELECT u.name, o.id
+FROM usr u
+LEFT JOIN ord o ON u.id = o.uid
+ORDER BY u.name, o.id;
+```
+
+**Expected output**
+
+```output
+name|id
+Asha|10
+Asha|11
+Neha|NULL
+Rahul|NULL
+```
+
+**Edges:** An empty user table prints only a header. An empty order table keeps every user with a NULL order. An inner join removes those NULL lines. An extra row from the right side appears when the join direction runs from orders toward users, not in this left direction.
 :::
 
 3. What does `WHERE o.id IS NOT NULL` erase after a left join? Why does `item = 'Dosa'` inside `ON` keep Neha?
 
 :::answer
-Start from `WHERE o.id IS NOT NULL`, `item = 'Dosa'`, `ON`. Why does `INNER JOIN` drop Rahul, Neha, and order 12, and why does Asha appear twice? Why does `LEFT JOIN` keep an unmatched user with a NULL order id, and why does `WHERE` cut that NULL and turn the join into an inner join? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `WHERE o.id IS NOT NULL` after the left join removes Rahul's and Neha's NULL lines. Only Asha's orders `10` and `11` remain. `item = 'Dosa'` inside `ON` keeps Neha, because that filter chooses the match and does not drop the user.
+
+1. The first query applies `WHERE o.id IS NOT NULL` after the left join. NULL means no match was found. `IS NOT NULL` removes the padded lines. What remains looks like an inner join.
+2. Both of Asha's orders have an id, so `10` and `11` stay. Rahul's and Neha's ids were NULL, so those lines are gone.
+3. The second query puts the condition in `ON`: the user matches and the item is Dosa. Neha has no Dosa, and the left join still does not drop that user. The line `Neha|NULL` stays.
+4. `ON` says which order may attach. `WHERE` tests the whole line after the attach. `WHERE o.item = 'Dosa'` treats a NULL item as unknown and drops Neha.
+
+```sql
+CREATE TABLE usr (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, item TEXT NOT NULL);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 'Dosa'), (11, 1, 'Chai'), (12, 4, 'Idli');
+SELECT u.name, o.id
+FROM usr u
+LEFT JOIN ord o ON u.id = o.uid
+WHERE o.id IS NOT NULL
+ORDER BY u.name, o.id;
+SELECT u.name, o.id
+FROM usr u
+LEFT JOIN ord o ON u.id = o.uid AND o.item = 'Dosa'
+ORDER BY u.name, o.id;
+```
+
+**Expected output**
+
+```output
+name|id
+Asha|10
+Asha|11
+
+name|id
+Asha|10
+Neha|NULL
+Rahul|NULL
+```
+
+**Edges:** An empty order table makes the first query print only a header, because every id would be NULL. The second query keeps every user with NULL. Asha's Chai does not pass the Dosa test in `ON`, and the Dosa line stays. Order `12` is outside both results, because uid `4` matches no user.
 :::
 
 4. Why does the right join match the left join in this sample? Why is the first full-outer line `NULL|12`?
 
 :::answer
-Start from `NULL|12`. The third is left plus `WHERE o.id IS NOT NULL`, which cuts the pads and matches an inner join. The fourth is right, which matches the second set in this sample. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** In this sample the right join matches the left join, because `ord RIGHT JOIN usr` keeps every user and does not keep the unmatched order. The first data line of the full outer join is `NULL|12`, because order `12` has no user and a NULL name sorts first.
+
+1. A right join keeps every row of the right table. The right table here is `usr`. Those are the same users a `usr LEFT JOIN ord` would keep. On this data the lines match: Asha `10`, Asha `11`, Neha NULL, Rahul NULL.
+2. Order `12` is still absent from the right join. The right side is the users, and the unmatched order is not on that side.
+3. A full outer join keeps unmatched rows from both sides. Order `12` has a NULL name. NULL means no user was found.
+4. `ORDER BY u.name` treats NULL as smaller in SQLite, so `NULL|12` is the first data line. Asha, Neha, and Rahul follow.
+
+```sql
+CREATE TABLE usr (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, item TEXT NOT NULL);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 'Dosa'), (11, 1, 'Chai'), (12, 4, 'Idli');
+SELECT u.name, o.id
+FROM usr u
+LEFT JOIN ord o ON u.id = o.uid
+ORDER BY u.name, o.id;
+SELECT u.name, o.id
+FROM ord o
+RIGHT JOIN usr u ON u.id = o.uid
+ORDER BY u.name, o.id;
+SELECT u.name, o.id
+FROM usr u
+FULL OUTER JOIN ord o ON u.id = o.uid
+ORDER BY u.name, o.id;
+```
+
+**Expected output**
+
+```output
+name|id
+Asha|10
+Asha|11
+Neha|NULL
+Rahul|NULL
+
+name|id
+Asha|10
+Asha|11
+Neha|NULL
+Rahul|NULL
+
+name|id
+NULL|12
+Asha|10
+Asha|11
+Neha|NULL
+Rahul|NULL
+```
+
+**Edges:** An empty user table makes the full outer join keep only rows such as order `12`, with a NULL name. Two empty tables print only a header. Right and left look different when the right table has a row the left side does not match. This sample has no such user row. It does have such an order row, so the direction matters.
 :::
 
 5. Why is Asha's boss NULL in the self join? Why is Kabir's boss Rahul?
 
 :::answer
-Start from the sample in the question. Why does `INNER JOIN` drop Rahul, Neha, and order 12, and why does Asha appear twice? Why does `LEFT JOIN` keep an unmatched user with a NULL order id, and why does `WHERE` cut that NULL and turn the join into an inner join? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Asha's boss is NULL because `boss_id` is NULL. Kabir's boss is Rahul because Kabir's `boss_id` is `2` and id `2` is Rahul.
+
+1. A self join means the table is joined to itself. A join pairs rows when a condition is true. Here `e` is the employee and `b` is the boss, and both are `emp`.
+2. The left join keeps every employee. Asha's `boss_id` is NULL. NULL does not truly match any id, so the boss name is NULL.
+3. Rahul and Neha have `boss_id` `1`. Id `1` is Asha, so their boss is Asha.
+4. Kabir's `boss_id` is `2`. Id `2` is Rahul, so the boss is Rahul. The chain is Asha, then Rahul, then Kabir.
+
+```sql
+CREATE TABLE emp (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  boss_id INT
+);
+INSERT INTO emp VALUES (1, 'Asha', NULL), (2, 'Rahul', 1), (3, 'Neha', 1), (4, 'Kabir', 2);
+SELECT e.name AS emp, b.name AS boss
+FROM emp e
+LEFT JOIN emp b ON e.boss_id = b.id
+ORDER BY e.id;
+```
+
+**Expected output**
+
+```output
+emp|boss
+Asha|NULL
+Rahul|Asha
+Neha|Asha
+Kabir|Rahul
+```
+
+**Edges:** An empty table prints only a header. A `boss_id` of `9` with no id `9` shows a NULL boss, the same print as a missing boss. An inner join drops Asha, because NULL does not match. A person whose boss is themselves prints the same name in both columns. A cycle, Asha's boss Kabir and Kabir's boss Asha, does not loop this query. These are flat lines.
 :::
 
 6. Why is `CROSS JOIN` 9? Why is the comma `FROM usr, ord` also 9 when `WHERE` is missing?
 
 :::answer
-Start from `CROSS JOIN`, `FROM usr, ord`, `WHERE`. `FROM usr, ord` with no `WHERE` is a cross join. Add `WHERE u.id = o.uid` and it behaves as an inner join: only Asha's two rows, with order 12 outside. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `CROSS JOIN` is `9`, because every pair of `3` users and `3` orders is built. The comma form `FROM usr, ord` with no `WHERE` is the same `9`, because that is also a cartesian product.
+
+1. A cross join attaches every left row to every right row. This join does not ask for a condition. `3 * 3 = 9`.
+2. The older comma syntax `FROM usr, ord` also attaches every row to every row until a `WHERE` says otherwise. The second count is `9` as well.
+3. The third query adds `WHERE u.id = o.uid`. Only the real pairs remain: Asha `10` and Asha `11`. Rahul, Neha, and order `12` drop.
+4. A comma with no `WHERE` is often a mistake. A cross join writes that same count in the open.
+
+```sql
+CREATE TABLE usr (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, item TEXT NOT NULL);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 'Dosa'), (11, 1, 'Chai'), (12, 4, 'Idli');
+SELECT COUNT(*) AS cross_n FROM usr CROSS JOIN ord;
+SELECT COUNT(*) AS comma_n FROM usr, ord;
+SELECT u.name, o.id FROM usr u, ord o WHERE u.id = o.uid ORDER BY o.id;
+```
+
+**Expected output**
+
+```output
+cross_n
+9
+
+comma_n
+9
+
+name|id
+Asha|10
+Asha|11
+```
+
+**Edges:** If either table is empty, the product is `0`. One single row makes the product equal to the other table's count. A `WHERE` that is true for no row reduces the comma join to a header. Two columns with the same name make a bare `id` ambiguous, so the query writes `u.id` and `o.id`.
 :::
 
 7. Why is id 2 absent from the inner count, and why is id 1's `n` 3? On the left join, why does `COUNT(*)` show 1 for id 2 when `COUNT(b.id)` is 0?
 
 :::answer
-Start from `n`, `COUNT(*)`, `COUNT(b.id)`. `ON u.id = o.uid` means the user's id equals the order's `uid`. When they are not equal, the row is absent from the result. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** In the inner count, id `2` is missing and id `1` has `n` `3`. On the left join, id `2` has `COUNT(*)` `1` because the NULL-padded row is counted, while `COUNT(b.id)` is `0`.
+
+1. Table `a` holds id `1` and id `2`. Table `b` has three rows with aid `1`. Id `2` has no child.
+2. An inner join keeps only matches. Id `2` has no pair, so that group is never built. Id `1` has three children, so `n` is `3`.
+3. The left join keeps id `2` and fills the `b` side with NULL. `COUNT(*)` treats that padded row as one row, so `star_n` is `1`.
+4. `COUNT(b.id)` skips NULL. NULL means there is no child. Id `2` has `child_n` `0`. Id `1` has three real ids, so `child_n` is `3`. When the question is "how many children", `COUNT(*)` on a left join can lie.
+
+```sql
+CREATE TABLE a (id INT PRIMARY KEY);
+CREATE TABLE b (id INT PRIMARY KEY, aid INT);
+INSERT INTO a VALUES (1), (2);
+INSERT INTO b VALUES (10, 1), (11, 1), (12, 1);
+SELECT a.id, COUNT(*) AS n
+FROM a
+JOIN b ON a.id = b.aid
+GROUP BY a.id
+ORDER BY a.id;
+SELECT a.id, COUNT(*) AS star_n, COUNT(b.id) AS child_n
+FROM a
+LEFT JOIN b ON a.id = b.aid
+GROUP BY a.id
+ORDER BY a.id;
+```
+
+**Expected output**
+
+```output
+id|n
+1|3
+
+id|star_n|child_n
+1|3|3
+2|1|0
+```
+
+**Edges:** An empty `b` makes the inner query print only a header. The left query then gives every parent `star_n` `1` and `child_n` `0`. An empty `a` prints only a header for both queries. Even when `b.id` itself cannot be NULL in the table, the left pad still builds one NULL row. `COUNT(b.aid)` is also `0` when aid is NULL.
 :::
 
 ## Assignment

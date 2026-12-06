@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 12 of 27</p>
       <p class="lede">Integer and the other wrappers, autoboxing, parsing, aur the cache trap.</p>
       <ul class="meta">
-        <li>19 min read</li>
+        <li>26 min read</li>
         <li><a class="tag" href="../../../search/?tag=wrapper">wrapper</a> <a class="tag" href="../../../search/?tag=autoboxing">autoboxing</a> <a class="tag" href="../../../search/?tag=integer">integer</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-why-wrappers">1. Why wrappers</a><ol><li><a href="#hi-11-object-form-of-a-primitive">1.1 Object form of a primitive</a></li><li><a href="#hi-12-collections-need-objects">1.2 Collections need objects</a></li></ol></li><li><a href="#hi-2-boxing">2. Boxing</a><ol><li><a href="#hi-21-autobox-and-unbox">2.1 Autobox and unbox</a></li><li><a href="#hi-22-null-unbox-crashes">2.2 null unbox crashes</a></li></ol></li><li><a href="#hi-3-parsing-and-cache">3. Parsing and cache</a><ol><li><a href="#hi-31-parseint-and-valueof">3.1 parseInt and valueOf</a></li><li><a href="#hi-32-integer-cache-from-128-to-127">3.2 Integer cache from -128 to 127</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -167,19 +167,161 @@ false</code></pre></figure>
 <ul><li><strong>1. Why wrappers.</strong> <code>Integer age = Integer.valueOf(24)</code> usi number ka object hai.</li><li><strong>2. Boxing.</strong> Autoboxing woh conversion hai jisme compiler primitive ko wrapper bana deta hai.</li><li><strong>3. Parsing and cache.</strong> <code>Integer.parseInt(String)</code> primitive <code>int</code> deta hai.</li><li>Integer ka cache -128 se 127 tak hai. Us range ke bahar == do wrappers ko alag bol sakta hai, chahe number same ho. Number ke liye equals use karo.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li><code>int</code> <code>null</code> kyun nahi ho sakta, aur <code>Integer</code> kyun ho sakta hai? Form ki khali umar pe kaun sa type behtar hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>int</code>, <code>null</code>, <code>Integer</code> se shuru karo. Form mein umar khali ho to <code>Integer</code> us khali hone ko <code>null</code> se dikha sakta hai. <code>int</code> ko koi na koi number dena hi padta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>int</code> <code>null</code> nahi ho sakta kyunki primitive ke paas reference nahi hota. Uske andar hamesha koi number hota hai. <code>Integer</code> object hai, isliye uska reference <code>null</code> ho sakta hai, matlab koi object hai hi nahi. Form ki khali umar pe <code>Integer</code> behtar hai, kyunki khali aur <code>0</code> alag baatein hain.</p>
+<ol><li><code>int filled = 24</code> number <code>24</code> khud variable mein rakhta hai. Print <code>24</code>.</li><li><code>int zero = 0</code> bhi ek asli number hai. Teesri line <code>0</code>. Yeh &quot;user ne kuch nahi likha&quot; nahi hai.</li><li><code>Integer blank = null</code> kisi object pe point nahi karta. <code>blank == null</code> true hai. Pehli line <code>true</code>.</li><li><code>int blank = null</code> compile hi nahi hota. Compiler ke paas null rakhne ki jagah primitive pe nahi hai.</li><li>Database ka NULL column isi khali hone ko dikhata hai. Use <code>Integer</code> mein lao. Required age, jo hamesha honi hai, <code>int</code> reh sakti hai.</li></ol>
+<p><code>0</code> ko khali ka bhasha mat banao.</p>
+<figure class="code"><figcaption><span>NullAgeAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NullAgeAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a blank form age fits in Integer; int must hold a number</span>
+        Integer blank = <span class="tok-l">null</span>;
+        <span class="tok-k">int</span> filled = <span class="tok-n">24</span>;
+        <span class="tok-k">int</span> zero = <span class="tok-n">0</span>;
+        System.out.println(blank == <span class="tok-l">null</span>);
+        System.out.println(filled);
+        System.out.println(zero);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+24
+0</code></pre></figure>
+<p><strong>Edges:</strong> Ek hi <code>Integer</code> null ho to list mein woh ek item hai, size <code>1</code>, aur value null hai. Khali list ka size <code>0</code> hai, woh null reference nahi hai. Unbox <code>int value = blank</code> null pe <code>NullPointerException</code> deta hai. Zero chahiye ho to khud likho: null ho to <code>0</code>, warna number.</p></div></details>
 <ol start="2"><li><code>ArrayList&lt;int&gt;</code> compile kyun nahi hota? List mein number rakhna ho to type kya likhoge?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>ArrayList&lt;int&gt;</code> se shuru karo. <code>ArrayList</code> jaise collections objects rakhte hain. Generic type ke andar primitive allowed nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>ArrayList&lt;int&gt;</code> compile nahi hota kyunki type argument reference maangta hai. <code>int</code> primitive hai, class nahi. List mein number rakhna ho to <code>List&lt;Integer&gt;</code> ya <code>ArrayList&lt;Integer&gt;</code> likho. <code>add(24)</code> pe compiler <code>24</code> ko <code>Integer</code> bana deta hai.</p>
+<ol><li><code>List&lt;Integer&gt; ages</code> wada hai: is list ki value <code>Integer</code> hogi.</li><li><code>new ArrayList&lt;&gt;()</code> diamond baayi side se <code>Integer</code> padh leta hai.</li><li><code>ages.add(24)</code> primitive <code>24</code> ko box karke object banata hai, phir list ke index <code>0</code> pe rakhta hai.</li><li><code>get(0)</code> woh object lautata hai. Print <code>24</code>. Size <code>1</code> hai, kyunki ek hi add hua.</li><li><code>ArrayList&lt;int&gt;</code> likhoge to compiler rukta hai. Woh <code>&lt;int&gt;</code> ko type argument nahi maanta.</li></ol>
+<p>Teesri line khali list hai. <code>isEmpty()</code> true hai. Number tab aata hai jab <code>add</code> ho.</p>
+<figure class="code"><figcaption><span>ListIntegerAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> ListIntegerAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a list stores Integer objects, not the primitive int</span>
+        List&lt;Integer&gt; ages = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        ages.add(<span class="tok-n">24</span>);
+        System.out.println(ages.get(<span class="tok-n">0</span>));
+        System.out.println(ages.size());
+        System.out.println(<span class="tok-k">new</span> ArrayList&lt;Integer&gt;().isEmpty());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>24
+1
+true</code></pre></figure>
+<p><strong>Edges:</strong> List mein <code>null</code> add ho sakta hai, kyunki <code>Integer</code> null ho sakta hai. Baad mein <code>int x = ages.get(i)</code> us null pe gir jayega. Ek hi number ho to size <code>1</code> rehti hai. Doosri baar <code>add(24)</code> size <code>2</code> kar deti hai, kyunki list duplicate rakhti hai. Primitive array <code>int[]</code> alag cheez hai. Woh list nahi hai.</p></div></details>
 <ol start="3"><li><code>Integer boxed = age</code> pe compiler kaun sa method laga deta hai? <code>int again = boxed</code> pe kaun sa?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>Integer boxed = age</code>, <code>int again = boxed</code> se shuru karo. Autoboxing woh conversion hai jisme compiler primitive ko wrapper bana deta hai. <code>Integer boxed = age</code> jab <code>age</code> ek <code>int</code> hai, to compiler <code>Integer.valueOf(age)</code> laga deta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>Integer boxed = age</code> pe compiler <code>Integer.valueOf(age)</code> laga deta hai. Ise autobox kehte hain: primitive se wrapper. <code>int again = boxed</code> pe compiler <code>boxed.intValue()</code> laga deta hai. Ise unbox kehte hain: wrapper se primitive.</p>
+<p><code>age</code> ki value <code>24</code> hai.</p>
+<ol><li><code>int age = 24</code> primitive hai. Pehli line <code>24</code>.</li><li><code>Integer.valueOf(24)</code> heap pe object banata hai, cache ke rule ke saath. <code>boxed</code> us object ko pakadta hai.</li><li><code>boxed.intValue()</code> object se primitive <code>24</code> nikalta hai. Doosri line <code>24</code>.</li><li><code>Integer shortForm = age</code> wahi <code>valueOf</code> chup chap karta hai. Aapne method ka naam nahi likha, compiler ne likha.</li><li><code>int shortAgain = shortForm</code> wahi <code>intValue</code> chup chap karta hai. Teesri line phir <code>24</code>.</li></ol>
+<p>Number bacha rehta hai. Badlav type ka hai, value ka nahi, jab tak wrapper <code>null</code> na ho.</p>
+<figure class="code"><figcaption><span>BoxUnboxAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BoxUnboxAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the short assignments are valueOf and intValue</span>
+        <span class="tok-k">int</span> age = <span class="tok-n">24</span>;
+        Integer boxed = Integer.valueOf(age);
+        <span class="tok-k">int</span> again = boxed.intValue();
+        Integer shortForm = age;
+        <span class="tok-k">int</span> shortAgain = shortForm;
+        System.out.println(age);
+        System.out.println(again);
+        System.out.println(shortAgain);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>24
+24
+24</code></pre></figure>
+<p><strong>Edges:</strong> <code>boxed</code> null ho to <code>int again = boxed</code> <code>NullPointerException</code> pe girta hai, kyunki <code>intValue</code> null pe call nahi ho sakti. Ek hi value <code>24</code> do baar print ho sakti hai, jaise upar hua. <code>0</code> bhi box hota hai. <code>valueOf(0)</code> null nahi deta. Khali form aur zero alag hain.</p></div></details>
 <ol start="4"><li><code>UnboxTrap</code> <code>&quot;null unbox&quot;</code> kyun print karta hai? <code>String.valueOf(value)</code> us crash se pehle chalta hai ya nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>UnboxTrap</code>, <code>&quot;null unbox&quot;</code>, <code>String.valueOf(value)</code> se shuru karo. <code>String.valueOf(value)</code> tak program pahunchta nahi. Catch <code>NullPointerException</code> pakadta hai aur <code>result</code> ko <code>&quot;null unbox&quot;</code> de deta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>UnboxTrap</code> <code>&quot;null unbox&quot;</code> isliye print karta hai kyunki <code>int value = empty</code> null wrapper ko primitive banane ki koshish karta hai aur <code>NullPointerException</code> phenkta hai. <code>String.valueOf(value)</code> us crash se pehle nahi chalta. Woh line try mein <code>value</code> ke baad hai, aur control pehle hi catch pe chala jata hai.</p>
+<ol><li><code>Integer empty = null</code> ek reference hai, object nahi.</li><li><code>int value = empty</code> compiler ki nazar mein <code>empty.intValue()</code> hai.</li><li><code>null</code> pe method call <code>NullPointerException</code> hai. <code>value</code> set hota hi nahi.</li><li><code>String.valueOf(value)</code> skip hota hai. Catch <code>result</code> ko <code>&quot;null unbox&quot;</code> de deta hai.</li><li>Print pehli line wahi text hai.</li><li><code>Integer zero = 0</code> asli object hai. <code>intValue()</code> <code>0</code> deta hai aur <code>String.valueOf</code> tak pahunchta hai. Doosri line <code>0</code>.</li></ol>
+<p>Crash assignment pe hai, print pe nahi.</p>
+<figure class="code"><figcaption><span>NullUnboxAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NullUnboxAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// unboxing null throws before String.valueOf can run</span>
+        Integer empty = <span class="tok-l">null</span>;
+        String result;
+        <span class="tok-k">try</span> {
+            <span class="tok-k">int</span> value = empty;
+            result = String.valueOf(value);
+        } <span class="tok-k">catch</span> (NullPointerException ex) {
+            result = <span class="tok-s">&quot;null unbox&quot;</span>;
+        }
+        System.out.println(result);
+        Integer zero = <span class="tok-n">0</span>;
+        System.out.println(String.valueOf(zero.intValue()));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>null unbox
+0</code></pre></figure>
+<p><strong>Edges:</strong> Khali catch yahan galat hota, kyunki phir <code>&quot;null unbox&quot;</code> bhi nahi dikhta. Ek item <code>Integer.valueOf(24)</code> unbox pe <code>24</code> deta hai, throw nahi. List ke beech ka null isi line pe girta hai. Optional fee ko unbox se pehle <code>if (empty == null)</code> se alag karo.</p></div></details>
 <ol start="5"><li><code>parseInt</code> aur <code>valueOf</code> ka return type alag kaise hai? <code>&quot;24&quot;</code> dono pe kya banta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>parseInt</code>, <code>valueOf</code>, <code>&quot;24&quot;</code> se shuru karo. <code>FormAge</code> ne string pe <code>parseInt</code> kiya, phir assignment se box kiya. Aap <code>Integer.valueOf(typed)</code> likh ke seedha object bhi le sakte the. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>parseInt</code> ka return type primitive <code>int</code> hai. <code>valueOf(String)</code> ka return type <code>Integer</code> object hai. Dono <code>&quot;24&quot;</code> pe number <code>24</code> banate hain. Farak type ka hai, print ke digit ka nahi.</p>
+<ol><li><code>&quot;24&quot;</code> text hai. Pehla character <code>2</code>, doosra <code>4</code>. Dono digits hain.</li><li><code>Integer.parseInt(&quot;24&quot;)</code> seedha <code>int</code> <code>24</code> deta hai. Pehli line <code>24</code>.</li><li><code>Integer.valueOf(&quot;24&quot;)</code> andar parse karta hai aur phir box karke <code>Integer</code> deta hai. <code>intValue()</code> se wapas <code>24</code>. Doosri line <code>24</code>.</li><li>Method agar primitive maange to <code>parseInt</code> seedha baithta hai. Method agar object ya list maange to <code>valueOf</code> seedha baithta hai.</li><li><code>&quot;ab&quot;</code> digit nahi hai. <code>parseInt</code> <code>NumberFormatException</code> phenkta hai. Teesri line <code>bad text</code> hai.</li></ol>
+<p><code>valueOf(int)</code> alag overload hai. Woh parse nahi karta, seedha box karta hai. String wala <code>valueOf</code> parse karta hai.</p>
+<figure class="code"><figcaption><span>ParseVersusValueAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ParseVersusValueAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// parseInt returns int; valueOf(String) returns Integer</span>
+        <span class="tok-k">int</span> primitive = Integer.parseInt(<span class="tok-s">&quot;24&quot;</span>);
+        Integer object = Integer.valueOf(<span class="tok-s">&quot;24&quot;</span>);
+        System.out.println(primitive);
+        System.out.println(object.intValue());
+        <span class="tok-k">try</span> {
+            Integer.parseInt(<span class="tok-s">&quot;ab&quot;</span>);
+            System.out.println(<span class="tok-s">&quot;parsed&quot;</span>);
+        } <span class="tok-k">catch</span> (NumberFormatException ex) {
+            System.out.println(<span class="tok-s">&quot;bad text&quot;</span>);
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>24
+24
+bad text</code></pre></figure>
+<p><strong>Edges:</strong> Khali string <code>&quot;&quot;</code> aur <code>&quot; 24&quot;</code> space ke saath dono <code>parseInt</code> pe girte hain. <code>&quot;24.0&quot;</code> bhi girta hai, kyunki point integer format nahi hai. Ek digit <code>&quot;7&quot;</code> <code>7</code> ban jata hai. <code>valueOf(&quot;ab&quot;)</code> bhi wahi <code>NumberFormatException</code> deta hai, return type alag hone ke baad bhi.</p></div></details>
 <ol start="6"><li><code>valueOf(127) == valueOf(127)</code> true kyun hai, aur <code>valueOf(200) == valueOf(200)</code> false kyun hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>valueOf(127) == valueOf(127)</code>, <code>valueOf(200) == valueOf(200)</code> se shuru karo. <code>valueOf(200) == valueOf(200)</code> false hai. Dono lines <code>==</code> use karti hain, jo <code>Integer</code> pe reference dekhta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>valueOf(127) == valueOf(127)</code> true hai kyunki <code>127</code> cache ke andar hai aur dono calls wahi ek object lauti hain. <code>valueOf(200) == valueOf(200)</code> false hai kyunki <code>200</code> cache ke bahar hai aur dono calls do alag objects bana sakti hain. <code>==</code> yahan number nahi, reference dekhta hai.</p>
+<p>Cache ka wada <code>-128</code> se <code>127</code> tak hai, dono kinare shamil.</p>
+<ol><li><code>127</code> kinare pe hai, phir bhi andar hai. Do <code>valueOf(127)</code> same cached object hain. Pehli line <code>true</code>.</li><li><code>200</code> wade ke bahar hai. Do objects, do references. Doosri line <code>false</code>.</li><li><code>equals</code> number dekhta hai. <code>200</code> aur <code>200</code> barabar hain. Teesri line <code>true</code>.</li><li><code>-128</code> kinara andar hai. Chauthi line <code>true</code>.</li><li><code>128</code> wade ke bahar ki pehli value hai. Paanchvi line <code>false</code>.</li></ol>
+<p><code>FormAge</code> ki aakhri do lines isi pair ki pehli do lines hain: true, phir false.</p>
+<figure class="code"><figcaption><span>IntegerCacheAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> IntegerCacheAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the promised cache is -128 through 127</span>
+        System.out.println(Integer.valueOf(<span class="tok-n">127</span>) == Integer.valueOf(<span class="tok-n">127</span>));
+        System.out.println(Integer.valueOf(<span class="tok-n">200</span>) == Integer.valueOf(<span class="tok-n">200</span>));
+        System.out.println(Integer.valueOf(<span class="tok-n">200</span>).equals(Integer.valueOf(<span class="tok-n">200</span>)));
+        System.out.println(Integer.valueOf(-<span class="tok-n">128</span>) == Integer.valueOf(-<span class="tok-n">128</span>));
+        System.out.println(Integer.valueOf(<span class="tok-n">128</span>) == Integer.valueOf(<span class="tok-n">128</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false
+true
+true
+false</code></pre></figure>
+<p><strong>Edges:</strong> Kuch JDK cache ko <code>127</code> se aage badha sakte hain. Us extra range pe bharosa mat karo. Wada <code>-128</code> se <code>127</code> tak hai. Ek hi <code>valueOf(200)</code> khud se <code>==</code> true hota hai, kyunki dono taraf wahi reference hai. Do alag calls ka <code>==</code> hi sawal hai. <code>null == null</code> true hai, par woh number compare nahi hai.</p></div></details>
 <ol start="7"><li>Do card amounts jo <code>Integer</code> hain aur dono 200 hain, unhe <code>==</code> se compare karna kyun kharab hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>Integer</code>, <code>==</code> se shuru karo. Abhishek, payment code mein yeh trap seedha nuksaan karta hai. Do <code>Integer</code> objects dono 200 hon, aur <code>==</code> false bole. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Do card amounts jo <code>Integer</code> hain aur dono <code>200</code> hain, unhe <code>==</code> se compare karna kharab hai kyunki <code>==</code> reference dekhta hai. <code>200</code> cache ke bahar hai, isliye do autobox do objects bana sakte hain aur <code>==</code> false aa sakta hai, chahe number same ho. Number ke liye <code>equals</code> use karo, ya dono ko <code>int</code> mein khol ke <code>==</code> karo.</p>
+<ol><li><code>Integer card = 200</code> autobox hai, andar <code>Integer.valueOf(200)</code>.</li><li><code>Integer other = 200</code> doosri call hai. Doosra object ban sakta hai.</li><li><code>card == other</code> false hai. Pehli line <code>false</code>. Amounts alag nahi hue. References alag hue.</li><li><code>card.equals(other)</code> number <code>200</code> milata hai. Doosri line <code>true</code>.</li><li><code>intValue()</code> dono se primitive nikalta hai. Primitive pe <code>==</code> number hai. Teesri line <code>true</code>.</li><li><code>127</code> cache mein hai, isliye <code>==</code> true de deta hai. Chauthi line <code>true</code>. Yahi chhoti value galat aadat sikhati hai. Phir production ka <code>200</code> toot jaata hai.</li></ol>
+<p>Payment ka amount aksar <code>127</code> se bada hota hai. Use wrapper pe <code>==</code> mat sikhao.</p>
+<figure class="code"><figcaption><span>EqualsAmountAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> EqualsAmountAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 200 is outside the cache, so == can miss equal amounts</span>
+        Integer card = <span class="tok-n">200</span>;
+        Integer other = <span class="tok-n">200</span>;
+        System.out.println(card == other);
+        System.out.println(card.equals(other));
+        System.out.println(card.intValue() == other.intValue());
+        System.out.println(Integer.valueOf(<span class="tok-n">127</span>) == Integer.valueOf(<span class="tok-n">127</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+true
+true
+true</code></pre></figure>
+<p><strong>Edges:</strong> Dono variables ek hi object ko pakde hon to <code>==</code> true ho jayega, number ki wajah se nahi, identity ki wajah se. <code>null</code> amount pe <code>equals</code> call mat karna. Pehle null check karo. Ek hi amount <code>200</code> ho aur doosra <code>201</code> ho to <code>equals</code> false hai, aur yeh sahi false hai. Cache wala <code>127</code> is sawal ka reliable proof nahi hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>AgeCheck.java</code> likho. Teen <code>String</code> variables rakho: <code>&quot;18&quot;</code>, <code>&quot;ab&quot;</code>, aur <code>&quot;127&quot;</code>. Har ek pe <code>Integer.parseInt</code> try karo. Sahi text ko ek <code>ArrayList&lt;Integer&gt;</code> mein daalo. <code>ArrayList</code> abhi naya lage to teen <code>Integer</code> variables bhi chalenge, bas list ki zaroorat assignment ke shabd mein hai to import <code>java.util.ArrayList</code> aur <code>java.util.List</code> likhna. Kharab text pe exception ko niglo mat. Ek counter badhao jis ka naam <code>bad</code> ho, aur aage badho.</p>
 <p>Ant mein do <code>Integer</code> banao <code>valueOf(200)</code> se aur <code>equals</code> se compare karke result print karo. <code>==</code> se bhi compare karke dekho, taaki cache trap aapke run mein dikhe. Print mein yeh saaf ho ki <code>equals</code> true hai. <code>==</code> wala result true maan ke aage ka code mat likhna.</p>
@@ -205,7 +347,7 @@ false</code></pre></figure>
       <p class="kicker"><a href="../">Java Core</a> · Chapter 12 of 27</p>
       <p class="lede">Integer and the other wrappers, autoboxing, parsing, and the cache trap.</p>
       <ul class="meta">
-        <li>21 min read</li>
+        <li>27 min read</li>
         <li><a class="tag" href="../../../search/?tag=wrapper">wrapper</a> <a class="tag" href="../../../search/?tag=autoboxing">autoboxing</a> <a class="tag" href="../../../search/?tag=integer">integer</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-why-wrappers">1. Why wrappers</a><ol><li><a href="#en-11-object-form-of-a-primitive">1.1 Object form of a primitive</a></li><li><a href="#en-12-collections-need-objects">1.2 Collections need objects</a></li></ol></li><li><a href="#en-2-boxing">2. Boxing</a><ol><li><a href="#en-21-autobox-and-unbox">2.1 Autobox and unbox</a></li><li><a href="#en-22-null-unbox-crashes">2.2 null unbox crashes</a></li></ol></li><li><a href="#en-3-parsing-and-cache">3. Parsing and cache</a><ol><li><a href="#en-31-parseint-and-valueof">3.1 parseInt and valueOf</a></li><li><a href="#en-32-integer-cache-from-128-to-127">3.2 Integer cache from -128 to 127</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -303,19 +445,161 @@ false</code></pre></figure>
 <ul><li><strong>1. Why wrappers.</strong> <code>Integer age = Integer.valueOf(24)</code> is an object of that same number.</li><li><strong>2. Boxing.</strong> Autoboxing is the conversion in which the compiler turns a primitive into a wrapper.</li><li><strong>3. Parsing and cache.</strong> <code>Integer.parseInt(String)</code> returns a primitive <code>int</code>.</li><li>Read the trace again, including the empty input and the one-item case.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>Why can <code>int</code> not be <code>null</code>, and why can <code>Integer</code>? Which type is better for an empty age on a form?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>int</code>, <code>null</code>, <code>Integer</code>. It has no method, and it cannot be <code>null</code>. In many places Java wants an object: a collection, a generic type, and an API that keeps <code>null</code> to show &quot;the value is missing.&quot; A wrapper class is the object form of that primitive. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>int</code> cannot be <code>null</code> because a primitive has no reference. It always holds some number. <code>Integer</code> is an object, so its reference can be <code>null</code>, which means there is no object. For an empty age on a form, <code>Integer</code> is the better type, because a blank and <code>0</code> are different facts.</p>
+<ol><li><code>int filled = 24</code> stores the number <code>24</code> in the variable. The print is <code>24</code>.</li><li><code>int zero = 0</code> is a real number too. The third line is <code>0</code>. That is different from &quot;the user typed nothing&quot;.</li><li><code>Integer blank = null</code> points at no object. <code>blank == null</code> is true. The first line is <code>true</code>.</li><li><code>int blank = null</code> does not compile. A primitive has nowhere to keep null.</li><li>A NULL database column is this same blank. Bring it home as <code>Integer</code>. A required age, one that always exists, can stay an <code>int</code>.</li></ol>
+<p>Do not make <code>0</code> the language of a blank field.</p>
+<figure class="code"><figcaption><span>NullAgeAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NullAgeAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a blank form age fits in Integer; int must hold a number</span>
+        Integer blank = <span class="tok-l">null</span>;
+        <span class="tok-k">int</span> filled = <span class="tok-n">24</span>;
+        <span class="tok-k">int</span> zero = <span class="tok-n">0</span>;
+        System.out.println(blank == <span class="tok-l">null</span>);
+        System.out.println(filled);
+        System.out.println(zero);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+24
+0</code></pre></figure>
+<p><strong>Edges:</strong> One null <code>Integer</code> inside a list is one item, size <code>1</code>, and the value is null. An empty list has size <code>0</code>, and that list is a real object. Unboxing with <code>int value = blank</code> throws <code>NullPointerException</code> on null. If the code wants zero, write that choice: null becomes <code>0</code>, otherwise use the number.</p></div></details>
 <ol start="2"><li>Why does <code>ArrayList&lt;int&gt;</code> not compile? If you want to keep a number in a list, what type will you write?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>ArrayList&lt;int&gt;</code>. Collections such as <code>ArrayList</code> hold objects. A primitive is not allowed inside a generic type. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>ArrayList&lt;int&gt;</code> does not compile because a type argument has to be a reference type. <code>int</code> is a primitive, not a class. To keep a number in a list, write <code>List&lt;Integer&gt;</code> or <code>ArrayList&lt;Integer&gt;</code>. On <code>add(24)</code> the compiler turns <code>24</code> into an <code>Integer</code>.</p>
+<ol><li><code>List&lt;Integer&gt; ages</code> is a promise: each value in this list is an <code>Integer</code>.</li><li><code>new ArrayList&lt;&gt;()</code> reads <code>Integer</code> from the left side through the diamond.</li><li><code>ages.add(24)</code> boxes the primitive <code>24</code> into an object and stores it at index <code>0</code>.</li><li><code>get(0)</code> returns that object. The print is <code>24</code>. The size is <code>1</code> because there was one add.</li><li>Writing <code>ArrayList&lt;int&gt;</code> stops the compiler. It does not accept <code>&lt;int&gt;</code> as a type argument.</li></ol>
+<p>The third line is an empty list. <code>isEmpty()</code> is true. A number shows up only after <code>add</code>.</p>
+<figure class="code"><figcaption><span>ListIntegerAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> ListIntegerAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a list stores Integer objects, not the primitive int</span>
+        List&lt;Integer&gt; ages = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        ages.add(<span class="tok-n">24</span>);
+        System.out.println(ages.get(<span class="tok-n">0</span>));
+        System.out.println(ages.size());
+        System.out.println(<span class="tok-k">new</span> ArrayList&lt;Integer&gt;().isEmpty());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>24
+1
+true</code></pre></figure>
+<p><strong>Edges:</strong> A list can store null, because <code>Integer</code> can be null. Later, <code>int x = ages.get(i)</code> throws on that null. One number keeps the size at <code>1</code>. A second <code>add(24)</code> makes the size <code>2</code>, because a list keeps duplicates. A primitive array <code>int[]</code> is a different container. It is not this list.</p></div></details>
 <ol start="3"><li>Which method does the compiler insert on <code>Integer boxed = age</code>? Which method on <code>int again = boxed</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>Integer boxed = age</code>, <code>int again = boxed</code>. Autoboxing is the conversion in which the compiler turns a primitive into a wrapper. Unboxing is the reverse: from wrapper to primitive. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> On <code>Integer boxed = age</code> the compiler inserts <code>Integer.valueOf(age)</code>. That conversion is autoboxing: primitive to wrapper. On <code>int again = boxed</code> the compiler inserts <code>boxed.intValue()</code>. That conversion is unboxing: wrapper to primitive.</p>
+<p><code>age</code> holds <code>24</code>.</p>
+<ol><li><code>int age = 24</code> is a primitive. The first line is <code>24</code>.</li><li><code>Integer.valueOf(24)</code> builds an object, under the cache rule. <code>boxed</code> holds that object.</li><li><code>boxed.intValue()</code> pulls the primitive <code>24</code> back out. The second line is <code>24</code>.</li><li><code>Integer shortForm = age</code> quietly does the same <code>valueOf</code>. The source never wrote the method name. The compiler did.</li><li><code>int shortAgain = shortForm</code> quietly does the same <code>intValue</code>. The third line is <code>24</code> again.</li></ol>
+<p>The number survives. The change is the type, until the wrapper is null.</p>
+<figure class="code"><figcaption><span>BoxUnboxAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BoxUnboxAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the short assignments are valueOf and intValue</span>
+        <span class="tok-k">int</span> age = <span class="tok-n">24</span>;
+        Integer boxed = Integer.valueOf(age);
+        <span class="tok-k">int</span> again = boxed.intValue();
+        Integer shortForm = age;
+        <span class="tok-k">int</span> shortAgain = shortForm;
+        System.out.println(age);
+        System.out.println(again);
+        System.out.println(shortAgain);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>24
+24
+24</code></pre></figure>
+<p><strong>Edges:</strong> If <code>boxed</code> is null, <code>int again = boxed</code> throws <code>NullPointerException</code>, because <code>intValue</code> cannot be called on null. One value <code>24</code> can print twice, as it does above. <code>0</code> boxes too. <code>valueOf(0)</code> does not return null. A blank form and zero stay different.</p></div></details>
 <ol start="4"><li>Why does <code>UnboxTrap</code> print <code>&quot;null unbox&quot;</code>? Does <code>String.valueOf(value)</code> run before that crash, or not?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>UnboxTrap</code>, <code>&quot;null unbox&quot;</code>, <code>String.valueOf(value)</code>. The program never reaches <code>String.valueOf(value)</code>. The catch catches <code>NullPointerException</code> and gives <code>result</code> the text <code>&quot;null unbox&quot;</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>UnboxTrap</code> prints <code>&quot;null unbox&quot;</code> because <code>int value = empty</code> tries to turn a null wrapper into a primitive and throws <code>NullPointerException</code>. <code>String.valueOf(value)</code> does not run before that crash. That line sits after <code>value</code> inside <code>try</code>, and control has already jumped to <code>catch</code>.</p>
+<ol><li><code>Integer empty = null</code> is a reference with no object.</li><li>To the compiler, <code>int value = empty</code> is <code>empty.intValue()</code>.</li><li>A method call on <code>null</code> is a <code>NullPointerException</code>. <code>value</code> is never set.</li><li><code>String.valueOf(value)</code> is skipped. The catch sets <code>result</code> to <code>&quot;null unbox&quot;</code>.</li><li>The first printed line is that text.</li><li><code>Integer zero = 0</code> is a real object. <code>intValue()</code> returns <code>0</code> and <code>String.valueOf</code> does run. The second line is <code>0</code>.</li></ol>
+<p>The crash is on the assignment, not on the print.</p>
+<figure class="code"><figcaption><span>NullUnboxAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NullUnboxAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// unboxing null throws before String.valueOf can run</span>
+        Integer empty = <span class="tok-l">null</span>;
+        String result;
+        <span class="tok-k">try</span> {
+            <span class="tok-k">int</span> value = empty;
+            result = String.valueOf(value);
+        } <span class="tok-k">catch</span> (NullPointerException ex) {
+            result = <span class="tok-s">&quot;null unbox&quot;</span>;
+        }
+        System.out.println(result);
+        Integer zero = <span class="tok-n">0</span>;
+        System.out.println(String.valueOf(zero.intValue()));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>null unbox
+0</code></pre></figure>
+<p><strong>Edges:</strong> An empty catch would be the wrong fix here, because then even <code>&quot;null unbox&quot;</code> would disappear. One item, <code>Integer.valueOf(24)</code>, unboxes to <code>24</code> with no throw. A null sitting in the middle of a list fails on this same line. Split an optional fee with <code>if (empty == null)</code> before the unbox.</p></div></details>
 <ol start="5"><li>How is the return type of <code>parseInt</code> different from <code>valueOf</code>? What is built from <code>&quot;24&quot;</code> on each?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>parseInt</code>, <code>valueOf</code>, <code>&quot;24&quot;</code>. <code>FormAge</code> called <code>parseInt</code> on the string, then boxed through assignment. You could also have written <code>Integer.valueOf(typed)</code> and taken the object directly. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The return type of <code>parseInt</code> is the primitive <code>int</code>. The return type of <code>valueOf(String)</code> is an <code>Integer</code> object. On <code>&quot;24&quot;</code> both build the number <code>24</code>. The difference is the type, not the digits in the print.</p>
+<ol><li><code>&quot;24&quot;</code> is text. The first character is <code>2</code> and the second is <code>4</code>. Both are digits.</li><li><code>Integer.parseInt(&quot;24&quot;)</code> returns the <code>int</code> <code>24</code> directly. The first line is <code>24</code>.</li><li><code>Integer.valueOf(&quot;24&quot;)</code> parses and then boxes, returning an <code>Integer</code>. <code>intValue()</code> brings back <code>24</code>. The second line is <code>24</code>.</li><li>A method that wants a primitive can take <code>parseInt</code> directly. A method that wants an object or a list can take <code>valueOf</code> directly.</li><li><code>&quot;ab&quot;</code> has no digits that form an int. <code>parseInt</code> throws <code>NumberFormatException</code>. The third line is <code>bad text</code>.</li></ol>
+<p><code>valueOf(int)</code> is a different overload. It does not parse. It boxes. The <code>String</code> overload is the one that parses.</p>
+<figure class="code"><figcaption><span>ParseVersusValueAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ParseVersusValueAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// parseInt returns int; valueOf(String) returns Integer</span>
+        <span class="tok-k">int</span> primitive = Integer.parseInt(<span class="tok-s">&quot;24&quot;</span>);
+        Integer object = Integer.valueOf(<span class="tok-s">&quot;24&quot;</span>);
+        System.out.println(primitive);
+        System.out.println(object.intValue());
+        <span class="tok-k">try</span> {
+            Integer.parseInt(<span class="tok-s">&quot;ab&quot;</span>);
+            System.out.println(<span class="tok-s">&quot;parsed&quot;</span>);
+        } <span class="tok-k">catch</span> (NumberFormatException ex) {
+            System.out.println(<span class="tok-s">&quot;bad text&quot;</span>);
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>24
+24
+bad text</code></pre></figure>
+<p><strong>Edges:</strong> An empty string <code>&quot;&quot;</code> and <code>&quot; 24&quot;</code> with a space both fail inside <code>parseInt</code>. <code>&quot;24.0&quot;</code> fails too, because a point is not part of the integer format. One digit <code>&quot;7&quot;</code> becomes <code>7</code>. <code>valueOf(&quot;ab&quot;)</code> throws the same <code>NumberFormatException</code>, even though its return type is different.</p></div></details>
 <ol start="6"><li>Why is <code>valueOf(127) == valueOf(127)</code> true, and why is <code>valueOf(200) == valueOf(200)</code> false?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>valueOf(127) == valueOf(127)</code>, <code>valueOf(200) == valueOf(200)</code>. Both lines use <code>==</code>, which looks at the reference on an <code>Integer</code>. 127 is the same object because of the cache. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>valueOf(127) == valueOf(127)</code> is true because <code>127</code> sits inside the cache and both calls return that one object. <code>valueOf(200) == valueOf(200)</code> is false because <code>200</code> sits outside the cache and the two calls can build two objects. On a wrapper, <code>==</code> looks at the reference.</p>
+<p>The promised cache runs from <code>-128</code> through <code>127</code>, and both ends are included.</p>
+<ol><li><code>127</code> is on the edge and still inside. Two <code>valueOf(127)</code> calls share the cached object. The first line is <code>true</code>.</li><li><code>200</code> is outside the promise. Two objects, two references. The second line is <code>false</code>.</li><li><code>equals</code> looks at the number. <code>200</code> and <code>200</code> match. The third line is <code>true</code>.</li><li><code>-128</code> is the inside edge. The fourth line is <code>true</code>.</li><li><code>128</code> is the first value past the promise. The fifth line is <code>false</code>.</li></ol>
+<p>The last two lines of <code>FormAge</code> are the first two lines of this pair: true, then false.</p>
+<figure class="code"><figcaption><span>IntegerCacheAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> IntegerCacheAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the promised cache is -128 through 127</span>
+        System.out.println(Integer.valueOf(<span class="tok-n">127</span>) == Integer.valueOf(<span class="tok-n">127</span>));
+        System.out.println(Integer.valueOf(<span class="tok-n">200</span>) == Integer.valueOf(<span class="tok-n">200</span>));
+        System.out.println(Integer.valueOf(<span class="tok-n">200</span>).equals(Integer.valueOf(<span class="tok-n">200</span>)));
+        System.out.println(Integer.valueOf(-<span class="tok-n">128</span>) == Integer.valueOf(-<span class="tok-n">128</span>));
+        System.out.println(Integer.valueOf(<span class="tok-n">128</span>) == Integer.valueOf(<span class="tok-n">128</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false
+true
+true
+false</code></pre></figure>
+<p><strong>Edges:</strong> Some JDKs can stretch the cache past <code>127</code>. Do not trust that extra range. The promise is <code>-128</code> through <code>127</code>. One single <code>valueOf(200)</code> compared with itself by <code>==</code> is true, because both sides are the same reference. The question is two separate calls. <code>null == null</code> is true, and that check is not a number comparison.</p></div></details>
 <ol start="7"><li>Two card amounts are <code>Integer</code> and both are 200. Why is comparing them with <code>==</code> a bad idea?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>Integer</code>, <code>==</code>. Abhishek, in payment code this trap does direct damage. Two <code>Integer</code> objects can both be 200, and <code>==</code> can say false. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Comparing two card amounts that are both <code>Integer</code> <code>200</code> with <code>==</code> is a bad idea because <code>==</code> looks at the reference. <code>200</code> is outside the cache, so two autoboxes can build two objects and <code>==</code> can be false even though the number matches. For the number, use <code>equals</code>, or unbox both sides to <code>int</code> and then use <code>==</code>.</p>
+<ol><li><code>Integer card = 200</code> is an autobox, which is <code>Integer.valueOf(200)</code> inside.</li><li><code>Integer other = 200</code> is a second call. A second object can appear.</li><li><code>card == other</code> is false. The first line is <code>false</code>. The amounts did not become different. The references did.</li><li><code>card.equals(other)</code> matches the number <code>200</code>. The second line is <code>true</code>.</li><li><code>intValue()</code> pulls a primitive from each side. On a primitive, <code>==</code> is the number. The third line is <code>true</code>.</li><li><code>127</code> is cached, so <code>==</code> returns true. The fourth line is <code>true</code>. That small value teaches the wrong habit. A production amount of <code>200</code> then breaks the habit.</li></ol>
+<p>A payment amount is often past <code>127</code>. Do not teach <code>==</code> on that wrapper.</p>
+<figure class="code"><figcaption><span>EqualsAmountAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> EqualsAmountAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 200 is outside the cache, so == can miss equal amounts</span>
+        Integer card = <span class="tok-n">200</span>;
+        Integer other = <span class="tok-n">200</span>;
+        System.out.println(card == other);
+        System.out.println(card.equals(other));
+        System.out.println(card.intValue() == other.intValue());
+        System.out.println(Integer.valueOf(<span class="tok-n">127</span>) == Integer.valueOf(<span class="tok-n">127</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+true
+true
+true</code></pre></figure>
+<p><strong>Edges:</strong> If both variables hold one shared object, <code>==</code> becomes true because of identity, not because it suddenly reads the number. Do not call <code>equals</code> on a null amount. Check null first. One amount of <code>200</code> and another of <code>201</code> make <code>equals</code> false, and that false is the real number result. The cached <code>127</code> is not reliable proof for this question.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>AgeCheck.java</code>. Keep three <code>String</code> variables: <code>&quot;18&quot;</code>, <code>&quot;ab&quot;</code>, and <code>&quot;127&quot;</code>. Try <code>Integer.parseInt</code> on each. Put correct text into an <code>ArrayList&lt;Integer&gt;</code>. If <code>ArrayList</code> still feels new, three <code>Integer</code> variables will also run, but if the assignment wording needs a list, write <code>import java.util.ArrayList</code> and <code>import java.util.List</code>. On bad text, do not swallow the exception. Increase a counter named <code>bad</code>, and move on.</p>
 <p>At the end, make two <code>Integer</code> values with <code>valueOf(200)</code> and compare them with <code>equals</code>, then print the result. Also compare with <code>==</code>, so the cache trap shows up in your run. The print should make it clear that <code>equals</code> is true. Do not write the later code as if the <code>==</code> result were true.</p>

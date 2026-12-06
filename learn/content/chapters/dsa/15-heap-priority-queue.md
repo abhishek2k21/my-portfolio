@@ -260,12 +260,281 @@ Top `2` largest, array `4, 1, 7, 3`, ek size `2` ka min-heap rakhta hai. Har ele
 Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
 
 1. [Kth Largest Element in an Array](https://leetcode.com/problems/kth-largest-element-in-an-array/). Size `k` ka min-heap `O(n log k)`. `k` 1-based hai. Duplicates allowed.
+
+:::answer
+**Jawab:** `5`. `k = 2`, doosra sabse bada.
+
+`3, 2, 1, 5, 6, 4`. Min-heap size `2`. `3` aur `2` rehte hain, `1` inse chhota hai, poll. `5` aata hai, `2` nikalta hai. `6` aata hai, `3` nikalta hai. `4` aata hai aur khud chhota hokar nikal jaata hai. Peek `5`. `k` 1-based hai, `k = 1` sabse bada hota. Duplicates allowed hain. `O(n log k)`.
+
+```java Dsa15I1.java run
+import java.util.PriorityQueue;
+public class Dsa15I1 {
+    public static void main(String[] args) {
+        // a min-heap of size k keeps the k largest, and the peek is the kth
+        int[] a = {3, 2, 1, 5, 6, 4};
+        int k = 2;
+        PriorityQueue<Integer> heap = new PriorityQueue<>();
+        for (int v : a) {
+            heap.add(v);
+            if (heap.size() > k) heap.poll();
+        }
+        System.out.println(heap.peek());
+    }
+}
+```
+
+**Expected output**
+
+```output
+5
+```
+
+**Time and space:** Min-heap `O(n log k)` time aur `O(k)` space hai.
+
+**Edges:** `k = 1` sabse bada. `k = n` sabse chhota, poora array. Khali array pe peek illegal hai. Do barabar `5` dono seats pe reh sakte hain.
+:::
+
 2. [Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/). Pehle counts `O(n)`, phir heap `O(n log k)`.
+
+:::answer
+**Jawab:** `1` aur `2`.
+
+`1, 1, 1, 2, 2, 3`. Counts `3`, `2`, `1`. Min-heap size `2` frequency se. `3` sabse kamzor, nikal jaata hai. Bachte `1` (teen baar) aur `2` (do baar). Counts `O(n)`, heap `O(n log k)`.
+
+```java Dsa15I2.java run
+import java.util.HashMap;
+import java.util.Map;
+import java.util.PriorityQueue;
+public class Dsa15I2 {
+    public static void main(String[] args) {
+        // keep the k highest frequencies in a min-heap
+        int[] a = {1, 1, 1, 2, 2, 3};
+        int k = 2;
+        Map<Integer, Integer> count = new HashMap<>();
+        for (int v : a) count.put(v, count.getOrDefault(v, 0) + 1);
+        PriorityQueue<Integer> heap = new PriorityQueue<>((x, y) -> count.get(x) - count.get(y));
+        for (int v : count.keySet()) {
+            heap.add(v);
+            if (heap.size() > k) heap.poll();
+        }
+        int[] out = new int[k];
+        for (int i = k - 1; i >= 0; i--) out[i] = heap.poll();
+        System.out.println(out[0]);
+        System.out.println(out[1]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+```
+
+**Time and space:** Counts `O(n)` time, heap `O(n log k)` time, space `O(n)`.
+
+**Edges:** `k = 1` sabse frequent. Barabar frequency ka order fixed nahi. Khali array pe koi number nahi. Ek number `k = 1` pe wahi.
+:::
+
 3. [Find Median from Data Stream](https://leetcode.com/problems/find-median-from-data-stream/). Do heaps. Har add `O(log n)`. Median `O(1)`. Even count pe average.
+
+:::answer
+**Jawab:** do numbers ke baad `1.5`, teen ke baad `2.0`.
+
+`1` lower max-heap pe. `2` upper min-heap pe. Even count, average `(1+2)/2 = 1.5`. `3` aata hai, balance ke baad lower pe `2` aur upper pe `3`. Odd count, median lower ka top `2.0`. Har add `O(log n)`. Median `O(1)`.
+
+```java Dsa15I3.java run
+import java.util.Collections;
+import java.util.PriorityQueue;
+public class Dsa15I3 {
+    public static void main(String[] args) {
+        // lower is a max-heap, upper is a min-heap, sizes stay within one
+        PriorityQueue<Integer> low = new PriorityQueue<>(Collections.reverseOrder());
+        PriorityQueue<Integer> high = new PriorityQueue<>();
+        int[] data = {1, 2, 3};
+        for (int i = 0; i < data.length; i++) {
+            low.add(data[i]);
+            high.add(low.poll());
+            if (high.size() > low.size()) low.add(high.poll());
+            if (i == 1 || i == 2) {
+                if (low.size() > high.size()) System.out.println((double) low.peek());
+                else System.out.println((low.peek() + high.peek()) / 2.0);
+            }
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+1.5
+2.0
+```
+
+**Time and space:** Har add `O(log n)` time hai. Median `O(1)`. Do heaps `O(n)` space.
+
+**Edges:** Ek number pe median wahi number. Even count average. Khali stream pe peek illegal hai. Negative numbers order ko nahi todte.
+:::
+
 4. [K Closest Points to Origin](https://leetcode.com/problems/k-closest-points-to-origin/). Max-heap size `k` `O(n log k)`. Distance ka square kaafi hai, sqrt zaroori nahi.
+
+:::answer
+**Jawab:** `(-2, 2)`.
+
+`(1, 3)` ka square `1+9 = 10`. `(-2, 2)` ka square `4+4 = 8`. `k = 1`. Max-heap door wale ko upar rakhta hai. `10` `8` se bada hai, poll. Bacha `(-2, 2)`. Sqrt zaroori nahi, square ka order same hai. `O(n log k)`.
+
+```java Dsa15I4.java run
+import java.util.PriorityQueue;
+public class Dsa15I4 {
+    public static void main(String[] args) {
+        // max-heap of size k drops the farther point, compare squares
+        int[][] pts = {{1, 3}, {-2, 2}};
+        int k = 1;
+        PriorityQueue<int[]> heap = new PriorityQueue<>(
+            (p, q) -> (q[0] * q[0] + q[1] * q[1]) - (p[0] * p[0] + p[1] * p[1]));
+        for (int[] p : pts) {
+            heap.add(p);
+            if (heap.size() > k) heap.poll();
+        }
+        int[] best = heap.peek();
+        System.out.println(best[0] + " " + best[1]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+-2 2
+```
+
+**Time and space:** Max-heap `O(n log k)` time aur `O(k)` space hai.
+
+**Edges:** `k = 1` sabse nazdeek. `k` points ke barabar ho to sab points. Origin `(0, 0)` distance `0`. Barabar distance pe koi bhi `k` chalega.
+:::
+
 5. [Last Stone Weight](https://leetcode.com/problems/last-stone-weight/). Max-heap har smash `O(log n)`. Ant mein `0` ya `1` stone.
+
+:::answer
+**Jawab:** `1`.
+
+`2, 7, 4, 1, 8, 1`. Max-heap se `8` aur `7`, farak `1` wapas. Phir `4` aur `2`, farak `2`. Phir `2` aur `1`, farak `1`. Phir `1` aur `1`, farak `0`, wapas nahi. Ek stone `1` bachta hai. Har smash `O(log n)`. Ant mein `0` ya `1` stone.
+
+```java Dsa15I5.java run
+import java.util.Collections;
+import java.util.PriorityQueue;
+public class Dsa15I5 {
+    public static void main(String[] args) {
+        // smash the two heaviest, put the positive difference back
+        PriorityQueue<Integer> heap = new PriorityQueue<>(Collections.reverseOrder());
+        for (int s : new int[]{2, 7, 4, 1, 8, 1}) heap.add(s);
+        while (heap.size() > 1) {
+            int a = heap.poll();
+            int b = heap.poll();
+            if (a != b) heap.add(a - b);
+        }
+        System.out.println(heap.isEmpty() ? 0 : heap.poll());
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+```
+
+**Time and space:** Har smash `O(log n)` hai, total `O(n log n)` time, space `O(n)`.
+
+**Edges:** Ek stone wahi weight. Do barabar stones `0`. Khali `0`. Farq `0` heap mein wapas nahi jaata.
+:::
+
 6. [Task Scheduler](https://leetcode.com/problems/task-scheduler/). Frequencies ka max. Heap simulation ya formula. Idle count bhoolna galat hai.
+
+:::answer
+**Jawab:** `8`.
+
+`A A A B B B`, `n = 2`. Max frequency `3`, do tasks us frequency pe. Formula `(3-1)*(2+1) + 2 = 8`. Schedule `A B idle A B idle A B`. Idle bhoolne se `6` aa jaata hai, jo galat hai. Tasks ki lambai `6` se `8` bada hai.
+
+```java Dsa15I6.java run
+public class Dsa15I6 {
+    public static void main(String[] args) {
+        // (maxFreq - 1) gaps of n+1, plus the tasks that share that max
+        char[] tasks = {'A', 'A', 'A', 'B', 'B', 'B'};
+        int n = 2;
+        int[] freq = new int[26];
+        for (char c : tasks) freq[c - 'A']++;
+        int max = 0;
+        int ties = 0;
+        for (int f : freq) {
+            if (f > max) { max = f; ties = 1; }
+            else if (f == max) ties++;
+        }
+        int formula = (max - 1) * (n + 1) + ties;
+        System.out.println(Math.max(formula, tasks.length));
+    }
+}
+```
+
+**Expected output**
+
+```output
+8
+```
+
+**Time and space:** Frequency `O(n)` time aur `O(1)` space `26` pe. Heap simulation `O(n log k)` ho sakti hai.
+
+**Edges:** `n = 0` pe idle nahi, lambai tasks ke barabar. Ek task `1`. Max frequency `1` pe idle nahi jab `n` chhota ho aur tasks kaafi hon. Idle bhoolna answer chhota kar deta hai.
+:::
+
 7. [Merge K Sorted Lists](https://leetcode.com/problems/merge-k-sorted-lists/). Heap size `k`, time `O(n log k)`. `k` 0 ho to null.
+
+:::answer
+**Jawab:** `1 1 2 3 4 4 5 6`.
+
+Lists `1→4→5`, `1→3→4`, `2→6`. Heap teen heads rakhta hai. Har baar sabse chhota nikalta hai aur uska next heap mein aata hai. Size `k` rehti hai jab tak lists khatam na hon. `O(n log k)`. `k = 0` pe jawab `null`.
+
+```java Dsa15I7.java run
+import java.util.PriorityQueue;
+public class Dsa15I7 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // the heap holds one node from each list, always the current head
+        Node a = new Node(1); a.next = new Node(4); a.next.next = new Node(5);
+        Node b = new Node(1); b.next = new Node(3); b.next.next = new Node(4);
+        Node c = new Node(2); c.next = new Node(6);
+        PriorityQueue<Node> heap = new PriorityQueue<>((x, y) -> x.value - y.value);
+        if (a != null) heap.add(a);
+        if (b != null) heap.add(b);
+        if (c != null) heap.add(c);
+        StringBuilder sb = new StringBuilder();
+        while (!heap.isEmpty()) {
+            Node n = heap.poll();
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(n.value);
+            if (n.next != null) heap.add(n.next);
+        }
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 1 2 3 4 4 5 6
+```
+
+**Time and space:** Heap size `k`, time `O(n log k)`, space `O(k)`.
+
+**Edges:** `k = 0` pe result `null`. Ek list waisi ki waisi. Khali list heap mein nahi jaati. Barabar heads pe koi bhi pehle nikal sakta hai, yahan value compare stable nahi.
+:::
 ## Summary
 
 - **1. Min-heap.** Min-heap ek tree hai jisme parent apne children se chhota ya barabar hota hai.
@@ -278,43 +547,252 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 1. `5, 1, 3` mein pehla poll 1 kyun hai, jab 5 pehle add hua tha?
 
 :::answer
-`5, 1, 3` se shuru karo. Is chapter ka pehla program `5`, `1`, `3` daalta hai aur do baar poll karta hai. Doosra program list `4, 1, 7, 3` mein se top 2 sabse bade nikalta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** pehla poll `1` hai. `5` pehle add hua, par min-heap root pe sabse chhota rakhta hai.
+
+`5` akela root. `1` usse chhota hai, root ban jaata hai. `3` child rehta hai. Poll root `1` nikalta hai, arrival order nahi.
+
+```java Dsa15Q1.java run
+import java.util.PriorityQueue;
+public class Dsa15Q1 {
+    public static void main(String[] args) {
+        // the smallest value is polled, not the value that arrived first
+        PriorityQueue<Integer> heap = new PriorityQueue<>();
+        heap.add(5);
+        heap.add(1);
+        heap.add(3);
+        System.out.println(heap.poll());
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+```
+
+**Time and space:** Teen adds `O(log n)` each, poll `O(log n)`. Space `O(n)`.
+
+**Edges:** Ek number pe poll wahi hai, chahe woh bada ho. Khali heap pe poll `null` deta hai. Do barabar numbers mein se koi bhi pehle nikal sakta hai.
 :::
 
 2. Doosra poll 5 kyun nahi hai?
 
 :::answer
-Sawal ke sample se shuru karo. BST mein chhota key left jaata tha aur bada right. Min-heap mein sabse chhota number root pe rehta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** doosra poll `3` hai, `5` nahi. `3 < 5`, isliye `3` pehle nikalta hai. `5` andar reh jaata hai.
+
+`1` nikalne ke baad bache `5` aur `3`. Naya root `3` hai. Doosra poll `3`. `5` teesra hota, program use nahi nikalta.
+
+```java Dsa15Q2.java run
+import java.util.PriorityQueue;
+public class Dsa15Q2 {
+    public static void main(String[] args) {
+        // after 1 leaves, 3 is smaller than 5
+        PriorityQueue<Integer> heap = new PriorityQueue<>();
+        heap.add(5);
+        heap.add(1);
+        heap.add(3);
+        heap.poll();
+        System.out.println(heap.poll());
+        System.out.println(heap.peek());
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+5
+```
+
+**Time and space:** Do polls `O(log n)` hain. Space `O(n)`.
+
+**Edges:** Sirf `5` aur `1` hon to doosra poll `5` hi hai. Khali pe doosra poll `null`. Ek element pe doosra poll `null`.
 :::
 
 3. Top K trace mein 1 kab poll hota hai, aur 3 kab?
 
 :::answer
-Sawal ke sample se shuru karo. Min-heap se sabse chhota pehle kyun nikalta hai, aur `add` ke baad `poll` kya deta hai? Top K mein sirf K seats kyun rakhte hain, aur current sabse chhota kyun phenka jaata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `1` tab poll hota hai jab `7` aata hai. `3` tab poll hota hai jab `3` khud aata hai.
+
+`4` size `1`. `1` size `2`, abhi poll nahi, kyunki `> 2` false hai. `7` size `3`, poll `1`. Bachte `4, 7`. `3` size `3`, poll `3`. Bachte `4, 7`.
+
+```java Dsa15Q3.java run
+import java.util.PriorityQueue;
+public class Dsa15Q3 {
+    public static void main(String[] args) {
+        // 1 leaves when 7 arrives, 3 leaves in the same step it arrives
+        int[] a = {4, 1, 7, 3};
+        PriorityQueue<Integer> heap = new PriorityQueue<>();
+        StringBuilder dropped = new StringBuilder();
+        for (int v : a) {
+            heap.add(v);
+            if (heap.size() > 2) {
+                int gone = heap.poll();
+                if (dropped.length() > 0) dropped.append(' ');
+                dropped.append(gone);
+            }
+        }
+        System.out.println(dropped);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 3
+```
+
+**Time and space:** Loop `O(n log k)` time hai, heap `O(k)` space.
+
+**Edges:** Do hi numbers hon to koi poll nahi. Ek number poll nahi hota. `9` baad mein aaye to `4` nikal jaata, `7` aur `9` rehte.
 :::
 
 4. Ant mein `4` phir `7` kyun print hota hai, `7` phir `4` kyun nahi?
 
 :::answer
-`4`, `7`, `7`, `4` se shuru karo. Min-heap se sabse chhota pehle kyun nikalta hai, aur `add` ke baad `poll` kya deta hai? Top K mein sirf K seats kyun rakhte hain, aur current sabse chhota kyun phenka jaata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `4` phir `7`, kyunki poll min-heap ka order hai. Bade se chhote ki line nahi.
+
+Ant mein seats pe `4` aur `7` hain. Pehla poll chhota `4`. Doosra `7`. Top 2 largest `7` aur `4` hain, print unhe ulta nahi karta.
+
+```java Dsa15Q4.java run
+import java.util.PriorityQueue;
+public class Dsa15Q4 {
+    public static void main(String[] args) {
+        // poll order is smallest first, so 4 prints before 7
+        int[] a = {4, 1, 7, 3};
+        PriorityQueue<Integer> heap = new PriorityQueue<>();
+        for (int v : a) {
+            heap.add(v);
+            if (heap.size() > 2) heap.poll();
+        }
+        System.out.println(heap.poll());
+        System.out.println(heap.poll());
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+7
+```
+
+**Time and space:** Build `O(n log k)` time, do polls `O(log k)`. Space `O(k)`.
+
+**Edges:** Ek hi survivor ho to doosra poll `null`. Do barabar numbers ka order fixed nahi. Max-heap pehle `7` deta, yeh file min hai.
 :::
 
 5. `heap.size() > 2` ko `>= 2` kar doge to pehli do values ka kya hoga?
 
 :::answer
-`heap.size() > 2`, `>= 2` se shuru karo. "Sabse bade K chahiye, heap min-heap hai, size K hai, kyunki poll sabse kamzor ko hataata hai." Ulta bol doge to code bhi ulta ho jayega. Max-heap of size K sabse chhote K nikalne ke kaam aati hai, kyunki usme poll sabse bade ko hataata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `1` doosri value aate hi nikal jaata hai. `4` `7` aate hi nikal jaata hai. Dono pehle values saath nahi rehti.
+
+`4` size `1`, `>= 2` false. `1` size `2`, poll `1`, bacha `4`. `7` size `2`, poll `4`, bacha `7`. `3` size `2`, poll `3`. Pehli do values `4` aur `1` ant tak nahi pahunchti.
+
+```java Dsa15Q5.java run
+import java.util.PriorityQueue;
+public class Dsa15Q5 {
+    public static void main(String[] args) {
+        // size >= 2 polls as soon as the second value arrives
+        int[] a = {4, 1, 7, 3};
+        PriorityQueue<Integer> heap = new PriorityQueue<>();
+        StringBuilder dropped = new StringBuilder();
+        for (int v : a) {
+            heap.add(v);
+            if (heap.size() >= 2) {
+                int gone = heap.poll();
+                if (dropped.length() > 0) dropped.append(' ');
+                dropped.append(gone);
+            }
+        }
+        System.out.println(dropped);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 4 3
+```
+
+**Time and space:** Har add `O(log n)` time. Heap size `1` pe atki rehti hai, space `O(1)`.
+
+**Edges:** Ek number `>= 2` pe nahi girta, woh reh jaata hai. Khali heap pe poll nahi. `> 2` wapas lagao to `4` aur `1` teesre number tak saath rehte hain.
 :::
 
 6. Heap ka `toString` `[1, 5, 3]` sorted kyun nahi hai?
 
 :::answer
-`toString`, `[1, 5, 3]` se shuru karo. Min-heap se sabse chhota pehle kyun nikalta hai, aur `add` ke baad `poll` kya deta hai? Top K mein sirf K seats kyun rakhte hain, aur current sabse chhota kyun phenka jaata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `[1, 5, 3]` heap array hai, sorted line nahi. Root `1`, children `5` aur `3`.
+
+Parent children se chhota ya barabar hai. `5` aur `3` bhai hain, unka aapas mein order zaroori nahi. Sorted hota to `[1, 3, 5]`. Poll sorted nikalta hai, `toString` nahi.
+
+```java Dsa15Q6.java run
+import java.util.PriorityQueue;
+public class Dsa15Q6 {
+    public static void main(String[] args) {
+        // toString is the heap array, parent before children, siblings unsorted
+        PriorityQueue<Integer> heap = new PriorityQueue<>();
+        heap.add(5);
+        heap.add(1);
+        heap.add(3);
+        System.out.println(heap);
+    }
+}
+```
+
+**Expected output**
+
+```output
+[1, 5, 3]
+```
+
+**Time and space:** Teen adds `O(log n)`. Array `O(n)` space.
+
+**Edges:** Ek number `[5]`, sorted bhi wahi. Khali `[]`. Do numbers pe chhota root, doosra child, woh line sorted dikh sakti hai. Teesra sibling order ko khol deta hai.
 :::
 
 7. Ordinary queue aur is priority queue mein agla number kaun decide karta hai?
 
 :::answer
-Sawal ke sample se shuru karo. Dono files `java.util.PriorityQueue` use karti hain. Aap khud nodes ko upar neeche shift karne wala code nahi likh rahe. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** ordinary queue arrival decide karti hai, agla `5`. Priority queue sabse chhota decide karta hai, agla `1`.
+
+Dono mein `5`, phir `1`, phir `3`. `removeFirst` pehle aaye `5` ko deta hai. `poll` root `1` ko deta hai. Time nahi, value.
+
+```java Dsa15Q7.java run
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.PriorityQueue;
+public class Dsa15Q7 {
+    public static void main(String[] args) {
+        // arrival order picks 5, the min-heap picks 1
+        Deque<Integer> queue = new ArrayDeque<>();
+        PriorityQueue<Integer> heap = new PriorityQueue<>();
+        for (int v : new int[]{5, 1, 3}) {
+            queue.addLast(v);
+            heap.add(v);
+        }
+        System.out.println(queue.removeFirst());
+        System.out.println(heap.poll());
+    }
+}
+```
+
+**Expected output**
+
+```output
+5
+1
+```
+
+**Time and space:** Queue remove `O(1)` amortized. Heap poll `O(log n)`. Dono `O(n)` space.
+
+**Edges:** Ek number pe dono wahi dete hain. Khali queue remove throw karta hai, khali heap poll `null`. Sorted arrival pe dono agla same ho sakta hai.
 :::
 
 ## Assignment

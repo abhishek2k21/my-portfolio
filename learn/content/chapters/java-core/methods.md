@@ -279,43 +279,232 @@ Yahi reason agle chapter mein do accounts alag rehte hain jab do baar `new` hota
 1. `share` jaisa chhota method likhne ka fayda kya hai, jab body mein sirf ek divide hai?
 
 :::answer
-`share` se shuru karo. Backend mein method hi service ka chhota hissa hota hai. `share` jaise naam se reader ko contract milta hai: do `int` do, ek `int` lo. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `share` jaisa chhota method isliye faydemand hai kyunki naam bataata hai ki `900` teen logon mein baanta ja raha hai. Sirf `900 / 3` likhoge to maths dikhegi, irada nahi.
+
+1. Parameter method ka input hai. `share(900, 3)` pehli value `total` mein copy karta hai aur doosri `people` mein.
+2. Body `total / people` karti hai. `900 / 3` exact `300` hai. Return type `int` hai, isliye result `int` hi rehta hai.
+3. Kal rule badle, jaise kam se kam ek rupaya dena, to sirf `share` badlega. Paanch jagah copy-paste ki hui divide khud nahi badlegi.
+4. Caller `300` print kar sakta hai, save kar sakta hai, ya agle method ko de sakta hai. Method khud print nahi karta.
+
+```java MetShareAnswer.java run
+public class MetShareAnswer {
+    static int share(int total, int people) {
+        return total / people;
+    }
+
+    public static void main(String[] args) {
+        // the name share tells you the line splits a bill; the body is still one division
+        System.out.println(share(900, 3));
+    }
+}
+```
+
+**Expected output**
+
+```output
+300
+```
+
+**Edges:** `people` `0` ho to `900 / 0` `ArithmeticException` deta hai. `people` `1` ho to result poora `900` hai, baantne ko ek hi insaan. `total` `0` ho to result `0` hai. `1000 / 3` `333` deta hai, ek rupaya `int` division kaat deti hai. `null` yahan nahi, dono parameters `int` hain.
 :::
 
 2. `return` ke baad usi method mein aur code kyun nahi chalta?
 
 :::answer
-`return` se shuru karo. Method return kyun karta hai, aur `void` ka matlab kya hai jab koi value wapas nahi aani? Ek hi naam, `area`, do parameter lists ke saath kaise rehta hai, aur kaun sa farak overload nahi banata? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `return` method ka jawab dekar usi method ko wahin khatam kar deta hai. Uske baad ki line us path pe chalti hi nahi.
+
+1. `share(900, 3)` body mein `return total / people` likha hai. `900 / 3` ka hisaab `300` hai.
+2. `return` woh `300` caller ko de deta hai aur method se bahar nikal jaata hai. Caller `int each = share(900, 3)` mein wahi `300` rakhta hai.
+3. `return` ke baad koi aur line likhoge to compiler use unreachable maanta hai. Unreachable ka matlab hai woh line kabhi chal hi nahi sakti, isliye file compile nahi hoti.
+4. Print, save, ya agla hisaab caller kare. Method jawab de chuka.
+
+```java MetReturnAnswer.java run
+public class MetReturnAnswer {
+    static int share(int total, int people) {
+        return total / people;
+    }
+
+    public static void main(String[] args) {
+        // return hands 300 back and share ends on that line
+        int each = share(900, 3);
+        System.out.println(each);
+    }
+}
+```
+
+**Expected output**
+
+```output
+300
+```
+
+**Edges:** `return 0` jaldi likh doge to baad ka hisaab compile hi nahi hoga. Ek hi return, `share(0, 1)`, `0` deta hai aur wahin rukta hai. `people` `0` ho to return tak pahunchne se pehle divide crash karti hai. Do callers same method ko alag numbers de sakte hain. Har call apna return alag leti hai.
 :::
 
 3. `void` method ko `int x = bump(score)` kyun assign nahi kar sakte?
 
 :::answer
-`void`, `int x = bump(score)` se shuru karo. Aisa method kaam karta hai, value nahi laata. `int x = bump(score)` compile nahi hoga, kyunki `bump` ke paas dene ko `int` nahi hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `int x = bump(score)` compile nahi hota, kyunki `bump` `void` hai. `void` ka matlab hai method koi value wapas nahi deta, aur `int` box ko value chahiye.
+
+1. `score` `10` hai. `bump(score)` us `10` ki copy leta hai aur copy mein `1` jodta hai.
+2. Method ka return type `void` hai. Dene ko koi `int` hai hi nahi.
+3. Assignment right side se value maangti hai. `void` call value nahi hai, isliye compiler ruk jaata hai.
+4. `void` method ko statement ki tarah call karo: `bump(score);`. Neeche wahi legal call hai. `score` print `10` rehta hai, kyunki copy badli thi, box nahi.
+
+```java MetVoidAnswer.java run
+public class MetVoidAnswer {
+    static void bump(int n) {
+        n = n + 1;
+    }
+
+    public static void main(String[] args) {
+        // bump is void, so the call is a statement and not a value to store
+        int score = 10;
+        bump(score);
+        System.out.println(score);
+    }
+}
+```
+
+**Expected output**
+
+```output
+10
+```
+
+**Edges:** `bump` ko `int` return karaoge aur `score = bump(score)` likhoge to assignment chalega. Bina assign kiye call, chahe `score` `0` ho ya `1`, compile hoti hai. `null` yahan nahi, `score` `int` hai. Do baar `bump(score)` call karoge to bhi bahar wala `score` `10` rehta hai.
 :::
 
 4. `area(4)` aur `area(4, 5)` compiler kaun si body choose karta hai, aur kab?
 
 :::answer
-`area(4)`, `area(4, 5)` se shuru karo. Overloading ka matlab hai: same class mein same method name, alag parameter list. List ka matlab count, order, aur types hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Compiler `area(4)` ke liye ek-`int` wali body chunta hai aur `area(4, 5)` ke liye do-`int` wali body. Yeh choice compile time pe hoti hai, jab arguments dikh rahe hote hain.
+
+1. Overload ka matlab hai same naam, alag parameter list. List ka matlab count, order, aur types hain.
+2. `area(4)` mein ek argument hai, `4`. Compiler `area(int side)` chunta hai. `4 * 4` se `16`.
+3. `area(4, 5)` mein do arguments hain. Compiler `area(int length, int width)` chunta hai. `4 * 5` se `20`.
+4. Run time pe object ki class yahan body nahi badalti. Dono calls `main` mein likhe hain, arguments pehle se pata hain.
+
+```java MetAreaAnswer.java run
+public class MetAreaAnswer {
+    static int area(int side) {
+        return side * side;
+    }
+
+    static int area(int length, int width) {
+        return length * width;
+    }
+
+    public static void main(String[] args) {
+        // one int selects the square body; two ints select the rectangle body
+        System.out.println(area(4));
+        System.out.println(area(4, 5));
+    }
+}
+```
+
+**Expected output**
+
+```output
+16
+20
+```
+
+**Edges:** `area(0)` square body se `0` deta hai. `area(1)` `1` deta hai. `area(4, 4)` rectangle body chalati hai, square nahi, kyunki arguments do hain, result `16`. Koi call jisme `double` ho, jaise `area(4.0)`, in dono `int` lists se match nahi karegi. `null` argument yahan nahi, types `int` hain.
 :::
 
 5. Sirf return type alag ho to overload kyun nahi banta?
 
 :::answer
-Sawal ke sample se shuru karo. Sirf return type badal dena overload nahi hai. `int area(int side)` aur `double area(int side)` dono ek saath nahi reh sakte. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Sirf return type alag ho to overload nahi banta, kyunki compiler call pe sirf arguments dekhta hai, result kis type mein rakha jayega yeh nahi.
+
+1. `area(4)` likhte waqt compiler ko ek `int` dikhta hai. Use nahi dikhta ki aap result `int` box mein rakhoge ya `double` box mein.
+2. `int area(int side)` aur `double area(int side)` dono ki parameter list same hai: ek `int`. List same ho to yeh do methods nahi, ek hi signature do baar hai.
+3. Signature ka matlab hai naam plus parameter list. Return type signature ki key nahi hai.
+4. Parameter ka naam badalna bhi kaafi nahi. `area(int side)` aur `area(int x)` bhi ek hi list hai. Compiler doosri method ko naya nahi maanta, file compile nahi hoti.
+
+**Edges:** Ek hi `int` argument wala call, chahe result ko ignore karo, compiler ko phir bhi do bodies mein se choose karne ka tarika nahi milta. Zero arguments ki do methods bhi tabhi alag hain jab list sach mein alag ho. `null` yahan faisla nahi karta, kyunki `int` parameter `null` ho hi nahi sakta. Do alag return types tab chalenge jab parameter count ya type alag ho, jaise ek `int` aur do `int`.
 :::
 
 6. `bump` ke baad `score` `10` kyun rehta hai?
 
 :::answer
-`bump`, `score`, `10` se shuru karo. `bump(score)` us `10` ki copy `n` mein daalta hai. `bump` ke andar `n = n + 1` us copy ko `11` bana deta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `bump` ke baad `score` `10` rehta hai kyunki method ko `10` ki copy milti hai. Andar wali copy `11` ban kar method ke saath khatam ho jaati hai.
+
+1. `main` mein `score` ka box `10` hai. Pass by value ka matlab hai argument ki value copy hoti hai, caller ka box share nahi hota.
+2. `bump` ka parameter `n` doosra box hai. Shuru mein usme bhi `10` aata hai.
+3. `n = n + 1` sirf `n` ko `11` karta hai. `score` pe koi assignment nahi hui.
+4. Method khatam, `n` gayab, `11` usi ke saath gaya. Print `10` hai.
+
+```java MetBumpAnswer.java run
+public class MetBumpAnswer {
+    static void bump(int n) {
+        n = n + 1;
+    }
+
+    public static void main(String[] args) {
+        // bump adds 1 to its own copy, then that copy is thrown away
+        int score = 10;
+        bump(score);
+        System.out.println(score);
+    }
+}
+```
+
+**Expected output**
+
+```output
+10
+```
+
+**Edges:** `score` `0` ho to copy `1` banegi aur bahar `0` hi rahega. `score` `1` ho to bahar `1` rahega. `score = bump(score)` tabhi bahar badlega jab method `int` return kare. Yahan `void` hai, return hai hi nahi. Do baar call karna bhi `score` ko `10` hi chhodta hai. `null` nahi, type `int` hai.
 :::
 
 7. Object pass karne pe field badalna caller ko kyun dikhta hai, aur parameter ko `new` se badalna kyun nahi dikhta?
 
 :::answer
-`new` se shuru karo. `deposit` reference ke peeche jaakar `balance` badalta hai. Caller ka account wahi object hai, isliye uska balance badla dikhega. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Field badalna caller ko dikhta hai kyunki copy bhi usi object ko point karti hai. Parameter ko `new` se badalna nahi dikhta, kyunki woh sirf method ke local reference ko naye object pe le jaata hai.
+
+1. `account` caller ke paas balance `100` wala object hai. Method ko us reference ki copy milti hai. Reference ka matlab hai object ka pata, object ki copy nahi.
+2. `deposit` us pata se `balance = balance + 40` karta hai. Object ek hai, isliye caller ka balance `140` ho jaata hai.
+3. `replace` likhta hai `account = new Wallet(0)`. Yeh assignment copy wale local variable pe hai. Caller ka variable purane object pe rehta hai.
+4. Print `140` hai. Naya wallet balance `0` ke saath method ke andar hi reh gaya.
+
+```java MetRefAnswer.java run
+public class MetRefAnswer {
+    static class Wallet {
+        int balance;
+
+        Wallet(int balance) {
+            this.balance = balance;
+        }
+    }
+
+    static void deposit(Wallet account, int amount) {
+        account.balance = account.balance + amount;
+    }
+
+    static void replace(Wallet account) {
+        account = new Wallet(0);
+    }
+
+    public static void main(String[] args) {
+        // deposit edits the one object; replace only retargets its own copy
+        Wallet account = new Wallet(100);
+        deposit(account, 40);
+        replace(account);
+        System.out.println(account.balance);
+    }
+}
+```
+
+**Expected output**
+
+```output
+140
+```
+
+**Edges:** Amount `0` ho to balance `100` rehta hai, object wahi. Ek hi object do callers ke paas ho to field badalna dono ko dikhega. `replace` ke baad purana balance `140` hi rehta hai, `0` nahi. `account` `null` ho to `deposit` field likhte hi `NullPointerException` deta hai. Do alag `new Wallet(100)` do objects hain, ek ka deposit doosre ko nahi chhuta.
 :::
 
 ## Assignment

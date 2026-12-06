@@ -285,12 +285,354 @@ Reverse teen references se ek walk hai. Har node ek baar. Time `O(n)`, extra spa
 Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
 
 1. [Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/). Iterative `O(n)` time `O(1)` space. Khali aur ek node same head dete hain.
+
+:::answer
+**Jawab:** naya head `3` hai. Lines `3`, `2`, `1` hain.
+
+`1 → 2 → 3`. Pehle `nxt` node `2` ko pakadta hai, node `1` ka next `null` hota hai, `prev` node `1` ban jaata hai. Phir node `2` node `1` ki taraf mudta hai. Phir node `3` node `2` ki taraf mudta hai. `cur` `null` pe loop rukta hai. `prev` node `3` hai. Khali list `null` rehti hai. Ek node ka next `null` rehta hai, wahi head.
+
+```java Dsa10I1.java run
+public class Dsa10I1 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // three references: save next, turn the link, then step forward
+        Node head = new Node(1);
+        head.next = new Node(2);
+        head.next.next = new Node(3);
+        Node prev = null;
+        Node cur = head;
+        while (cur != null) {
+            Node nxt = cur.next;
+            cur.next = prev;
+            prev = cur;
+            cur = nxt;
+        }
+        System.out.println(prev.value);
+        System.out.println(prev.next.value);
+        System.out.println(prev.next.next.value);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+2
+1
+```
+
+**Time and space:** Ek walk `O(n)` time aur `O(1)` extra space hai.
+
+**Edges:** Khali list ka head `null` rehta hai. Ek node wahi head rehti hai. Cycle pe yeh loop rukta nahi, `seen` alag se chahiye.
+:::
+
 2. [Middle of the Linked List](https://leetcode.com/problems/middle-of-the-linked-list/). Slow-fast `O(n)`. Do beech hon to doosra middle, even length ka rule padhna.
+
+:::answer
+**Jawab:** middle `3` hai.
+
+`1 → 2 → 3 → 4 → 5`. Dono `1` se shuru. Pehla kadam slow `2`, fast `3`. Doosra kadam slow `3`, fast `5`. `5` ka next `null` hai, loop rukta hai. Slow `3` pe hai. Even `1 → 2 → 3 → 4` pe slow `3` pe rukta hai, pehle beech `2` pe nahi. Do beech hon to yeh doosra middle hai. Slow-fast `O(n)`.
+
+```java Dsa10I2.java run
+public class Dsa10I2 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // slow takes one step, fast takes two, stop on the second middle
+        Node head = new Node(1);
+        Node cur = head;
+        for (int v = 2; v <= 5; v++) {
+            cur.next = new Node(v);
+            cur = cur.next;
+        }
+        Node slow = head;
+        Node fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        System.out.println(slow.value);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+```
+
+**Time and space:** Slow-fast `O(n)` time aur `O(1)` space hai.
+
+**Edges:** Khali list pe slow `null` hai, value mat padhna. Ek node wahi middle hai. Even length doosra middle chunti hai. Cycle pe fast slow se mil sakta hai aur loop nahi rukta.
+:::
+
 3. [Linked List Cycle](https://leetcode.com/problems/linked-list-cycle/). Floyd `O(n)` time `O(1)` space. Set `O(n)` space se bhi chalega.
+
+:::answer
+**Jawab:** `true`.
+
+`1 → 2 → 3 → 2`. Slow ek kadam, fast do. Pehle slow `2`, fast `3`. Phir slow `3`, fast `3.next.next`. `3` ka next `2` hai, `2` ka next `3` hai, fast bhi `3` pe aa jaata hai. Dono same node hain, cycle hai. Set bhi yahi `true` dega, par har node store karke `O(n)` space lega. Floyd extra node nahi rakhta.
+
+```java Dsa10I3.java run
+public class Dsa10I3 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // slow and fast meet inside the cycle 2 -> 3 -> 2
+        Node a = new Node(1);
+        Node b = new Node(2);
+        Node c = new Node(3);
+        a.next = b;
+        b.next = c;
+        c.next = b;
+        Node slow = a;
+        Node fast = a;
+        boolean cycle = false;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+            if (slow == fast) { cycle = true; break; }
+        }
+        System.out.println(cycle);
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+```
+
+**Time and space:** Floyd `O(n)` time aur `O(1)` space hai. Set `O(n)` space hai.
+
+**Edges:** Khali list `false`. Ek node bina loop `false`. Ek node ka next khud ho to `true`. Seedhi list `1 → 2 → 3` pe fast `null` tak jaata hai aur `false` rehta hai.
+:::
+
 4. [Merge Two Sorted Lists](https://leetcode.com/problems/merge-two-sorted-lists/). Ek walk `O(n + m)` time `O(1)` extra links. Ek list khali ho to doosri seedha judti hai.
+
+:::answer
+**Jawab:** `1 1 2 3 4 4`.
+
+`1 → 2 → 4` aur `1 → 3 → 4`. Dummy tail se judo. Pehle dono `1` hain, pehli list ka `1` chhota-ya-barabar hai, woh lagta hai. Phir doosri list ka `1`. Phir `2`, phir `3`, phir pehli `4`, phir bachi hui `4` seedha judti hai. Naye value nodes nahi bane. Sirf links bane. Ek list khali ho to doosri poori tail ban jaati hai.
+
+```java Dsa10I4.java run
+public class Dsa10I4 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // reuse the existing nodes, attach the smaller head each time
+        Node a = new Node(1);
+        a.next = new Node(2);
+        a.next.next = new Node(4);
+        Node b = new Node(1);
+        b.next = new Node(3);
+        b.next.next = new Node(4);
+        Node dummy = new Node(0);
+        Node tail = dummy;
+        while (a != null && b != null) {
+            if (a.value <= b.value) { tail.next = a; a = a.next; }
+            else { tail.next = b; b = b.next; }
+            tail = tail.next;
+        }
+        tail.next = a != null ? a : b;
+        StringBuilder sb = new StringBuilder();
+        for (Node n = dummy.next; n != null; n = n.next) {
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(n.value);
+        }
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 1 2 3 4 4
+```
+
+**Time and space:** Ek walk `O(n + m)` time hai aur extra links `O(1)` hain.
+
+**Edges:** Dono khali hon to result `null`. Ek khali ho to doosri list waisi judti hai. Barabar values pe `<=` pehli list ko pehle rakhta hai.
+:::
+
 5. [Remove Nth Node From End](https://leetcode.com/problems/remove-nth-node-from-end-of-list/). Do pointers `O(n)` ek hi walk. `n` length ke barabar ho to head hat-ta hai.
+
+:::answer
+**Jawab:** `1 2 3 5`. Node `4` hat-ti hai.
+
+`1 → 2 → 3 → 4 → 5`, `n = 2`. Dummy se fast do kadam aage, node `2` pe. Phir dono chalte hain jab tak fast ka next `null` na ho. Fast `5` pe rukta hai, slow `3` pe. `3` ka next `4` ko chhod kar `5` se judta hai. `n` length `5` ke barabar ho to slow dummy pe rehta hai aur head `1` hat-ta hai. Ek hi walk `O(n)`.
+
+```java Dsa10I5.java run
+public class Dsa10I5 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // fast is n steps ahead, slow.next is the node to drop
+        Node head = new Node(1);
+        Node cur = head;
+        for (int v = 2; v <= 5; v++) { cur.next = new Node(v); cur = cur.next; }
+        int n = 2;
+        Node dummy = new Node(0);
+        dummy.next = head;
+        Node fast = dummy;
+        Node slow = dummy;
+        for (int i = 0; i < n; i++) fast = fast.next;
+        while (fast.next != null) {
+            fast = fast.next;
+            slow = slow.next;
+        }
+        slow.next = slow.next.next;
+        StringBuilder sb = new StringBuilder();
+        for (Node p = dummy.next; p != null; p = p.next) {
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(p.value);
+        }
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 2 3 5
+```
+
+**Time and space:** Do pointers `O(n)` time aur `O(1)` space hain.
+
+**Edges:** Ek node aur `n = 1` pe result `null`. `n` length ke barabar ho to head hat-ta hai. `n` length se bada ho to fast `null` pe gir sakta hai, input galat hai.
+:::
+
 6. [Palindrome Linked List](https://leetcode.com/problems/palindrome-linked-list/). Middle, reverse half, compare. Extra array `O(n)` space se aasaan hai. In place `O(1)` space hai.
+
+:::answer
+**Jawab:** `true`.
+
+`1 → 2 → 2 → 1`. Slow-fast doosre `2` pe rukta hai. Uske aage ka hissa reverse hota hai: `1 → 2`. Left `1, 2` right `1, 2` se milta hai. Values barabar hain. Extra array values copy karke bhi `true` dega, space `O(n)`. Yeh in-place reverse `O(1)` extra space hai.
+
+```java Dsa10I6.java run
+public class Dsa10I6 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // middle, reverse the right half, then compare from both ends
+        int[] vals = {1, 2, 2, 1};
+        Node head = new Node(vals[0]);
+        Node cur = head;
+        for (int i = 1; i < vals.length; i++) { cur.next = new Node(vals[i]); cur = cur.next; }
+        Node slow = head;
+        Node fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        Node prev = null;
+        while (slow != null) {
+            Node nxt = slow.next;
+            slow.next = prev;
+            prev = slow;
+            slow = nxt;
+        }
+        boolean ok = true;
+        Node left = head;
+        Node right = prev;
+        while (right != null) {
+            if (left.value != right.value) ok = false;
+            left = left.next;
+            right = right.next;
+        }
+        System.out.println(ok);
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+```
+
+**Time and space:** Middle, reverse, aur compare `O(n)` time hain. In place `O(1)` extra space hai. Array copy `O(n)` space hai.
+
+**Edges:** Khali list `true`. Ek node `true`. `1 → 2` `false`. Reverse list ko badal deta hai. Cycle pe middle loop nahi rukta.
+:::
+
 7. [Add Two Numbers](https://leetcode.com/problems/add-two-numbers/). Dono lists ek saath `O(n)`. Carry ant mein naya node bana sakta hai.
+
+:::answer
+**Jawab:** `7 0 8`. Yeh `342 + 465 = 807` hai, digits ulta stored hain.
+
+`2 → 4 → 3` aur `5 → 6 → 4`. `2 + 5 = 7`, carry `0`, node `7`. `4 + 6 = 10`, digit `0`, carry `1`. `3 + 4 + 1 = 8`, node `8`. Carry `0`, naya node nahi. Agar ant mein carry `1` bache to ek aur node `1` banta hai. Dono lists ek saath `O(n)`.
+
+```java Dsa10I7.java run
+public class Dsa10I7 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // add digits from the head, carry the tens into the next node
+        Node a = new Node(2);
+        a.next = new Node(4);
+        a.next.next = new Node(3);
+        Node b = new Node(5);
+        b.next = new Node(6);
+        b.next.next = new Node(4);
+        Node dummy = new Node(0);
+        Node tail = dummy;
+        int carry = 0;
+        while (a != null || b != null || carry != 0) {
+            int sum = carry;
+            if (a != null) { sum += a.value; a = a.next; }
+            if (b != null) { sum += b.value; b = b.next; }
+            tail.next = new Node(sum % 10);
+            tail = tail.next;
+            carry = sum / 10;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (Node n = dummy.next; n != null; n = n.next) {
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(n.value);
+        }
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+7 0 8
+```
+
+**Time and space:** Dono lists `O(n)` time hain aur naya result `O(n)` space hai.
+
+**Edges:** Ek list khali ho to doosri plus carry. Dono khali aur carry `0` pe result khali. Ant ka carry `1` ek naya node banata hai, jaise `5` aur `5` se `0 → 1`.
+:::
 ## Summary
 
 - **1. Nodes.** Array ki tarah uske slots ka number pehle se fixed nahi hota.
@@ -303,43 +645,293 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 1. Node ke `value` aur `next` mein kya rehta hai, aur nayi node ka `next` shuru mein null kyun hota hai?
 
 :::answer
-`value`, `next`, `next` se shuru karo. `slow` aur `fast` dono shuru mein `head` pe hain, yaani node `1` pe. Pehle chakkar mein `slow` ek kadam chal kar `2` pe jaata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `value` number rakhta hai, `next` agle node ka reference. Nayi node ka `next` `null` hai kyunki constructor sirf number set karta hai.
+
+`new Node(1)` pe value `1` hai aur next abhi kisi node ko nahi dikhata. Baad mein `next = new Node(2)` se chain banti hai. Shuru ka `null` list ka ant hai, jab tak koi link na jode.
+
+```java Dsa10Q1.java run
+public class Dsa10Q1 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // a new node stores the number and leaves next empty
+        Node n = new Node(1);
+        System.out.println(n.value);
+        System.out.println(n.next == null);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+true
+```
+
+**Time and space:** Ek node `O(1)` time aur `O(1)` space hai.
+
+**Edges:** Value `0` bhi asli number hai, next phir bhi `null` se shuru hota hai. Khali list ka matlab head hi `null` hai, node hai hi nahi. Next baad mein jodoge to `null` hat jaata hai.
 :::
 
 2. `head[2]` linked list pe kyun nahi likh sakte? Teesri node tak aap kaise pahunchte ho?
 
 :::answer
-`head[2]` se shuru karo. Node mein `value` aur `next` kya rakhte hain, aur random index kyun nahi milta? Reverse karte waqt teen references kyun chahiye, aur naya head purana head kyun nahi rehta? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `head[2]` likhne ki jagah nahi hai. Teesri node `head.next.next` hai, value `3`.
+
+`1 → 2 → 3`. Head node `1` hai. Ek `next` node `2`. Doosra `next` node `3`. Index slot nahi hai, isliye seedha teesre dabbe pe jump nahi hota. Do references follow karne padte hain.
+
+```java Dsa10Q2.java run
+public class Dsa10Q2 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // two next hops reach the third node
+        Node head = new Node(1);
+        head.next = new Node(2);
+        head.next.next = new Node(3);
+        System.out.println(head.next.next.value);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+```
+
+**Time and space:** Index `k` tak `O(k)` time aur `O(1)` space hai.
+
+**Edges:** Khali head pe `next` padhna crash hai. Ek node pe doosra `next` `null` hai, teesri node hai hi nahi. `0` value wala node bhi hop se hi milta hai.
 :::
 
 3. Reverse mein `nxt` bachaye bina `cur.next = prev` karne se baaki list kyun kho jaati hai?
 
 :::answer
-`nxt`, `cur.next = prev` se shuru karo. Isliye list ke beech mein insert karna array ke beech mein insert karne se alag soch maangta hai. Array mein beech ka slot dalne pe right ke slots shift hote hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `nxt` node `2` ko bachata hai. Bina uske `cur.next = prev` node `1` se node `2` ka rasta mita deta hai.
+
+`1 → 2 → 3`, `prev` `null`, `cur` node `1`. Pehle `nxt = cur.next`, yeh node `2` hai. Phir node `1` ka next `null`. `nxt` ab bhi `2` dikhata hai, isliye baaki list zinda hai. `nxt` na ho to `2` tak wapas aane ka reference nahi rehta.
+
+```java Dsa10Q3.java run
+public class Dsa10Q3 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // nxt still points at 2 after node 1 turns toward null
+        Node cur = new Node(1);
+        cur.next = new Node(2);
+        cur.next.next = new Node(3);
+        Node prev = null;
+        Node nxt = cur.next;
+        cur.next = prev;
+        System.out.println(nxt.value);
+        System.out.println(cur.next == null);
+        System.out.println(nxt.next.value);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+true
+3
+```
+
+**Time and space:** Ek kadam `O(1)` time aur teen references `O(1)` space hain.
+
+**Edges:** Ek node pe `nxt` `null` hai, khone ko koi baaki list nahi. Khali list pe `cur` hi `null` hai, `next` mat padhna. Cycle ho to `nxt` bachaane ke baad bhi walk kabhi `null` nahi milta.
 :::
 
 4. `1-2-3` ke teesre chakkar ke baad `prev` kaun si node hai, aur `main` purane `head` se print kyun nahi karta?
 
 :::answer
-`1-2-3`, `prev`, `main`, `head` se shuru karo. Method `prev` return karta hai, `head` nahi. Purana `head` variable, jo `main` ke paas hai, ab bhi node `1` ko dikhata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** teesre chakkar ke baad `prev` node `3` hai. Purana `head` node `1` pe hai aur uska next `null` hai, isliye wahan se sirf `1` dikhta.
+
+Chakkar 1: `prev` node `1`, `cur` node `2`. Chakkar 2: `prev` node `2`, `cur` node `3`. Chakkar 3: `prev` node `3`, `cur` `null`. Return `prev`. Purana head ab tail hai. `rev` se `3`, `2`, `1` padhte hain.
+
+```java Dsa10Q4.java run
+public class Dsa10Q4 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // prev is 3, the old head is the tail and its next is null
+        Node head = new Node(1);
+        head.next = new Node(2);
+        head.next.next = new Node(3);
+        Node prev = null;
+        Node cur = head;
+        while (cur != null) {
+            Node nxt = cur.next;
+            cur.next = prev;
+            prev = cur;
+            cur = nxt;
+        }
+        System.out.println(prev.value);
+        System.out.println(prev.next.value);
+        System.out.println(prev.next.next.value);
+        System.out.println(head.value);
+        System.out.println(head.next == null);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+2
+1
+1
+true
+```
+
+**Time and space:** Reverse `O(n)` time aur `O(1)` extra space hai.
+
+**Edges:** Khali list pe `prev` `null` rehta hai, print mat karna. Ek node pe `prev` wahi node hai aur next `null` hai. Cycle pe teesra chakkar ant nahi hai.
 :::
 
 5. `1-2-3-4-5` pe slow aur fast ke do chakkar kaun si nodes pe khatam hote hain?
 
 :::answer
-`1-2-3-4-5` se shuru karo. Even length is file mein print nahi hoti. Sochne ke liye list `1-2-3-4` lo, wahi loop. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** pehla chakkar slow `2` aur fast `3` pe khatam hota hai. Doosra chakkar slow `3` aur fast `5` pe khatam hota hai.
+
+Shuru dono `1`. Pehla kadam slow ek next, fast do next. Doosra kadam phir wahi. Fast `5` pe hai, uska next `null`, teesra chakkar shuru nahi hota. Slow `3` beech hai.
+
+```java Dsa10Q5.java run
+public class Dsa10Q5 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // lap 1 ends at 2 and 3, lap 2 ends at 3 and 5
+        Node head = new Node(1);
+        Node cur = head;
+        for (int v = 2; v <= 5; v++) { cur.next = new Node(v); cur = cur.next; }
+        Node slow = head;
+        Node fast = head;
+        slow = slow.next;
+        fast = fast.next.next;
+        System.out.println(slow.value);
+        System.out.println(fast.value);
+        slow = slow.next;
+        fast = fast.next.next;
+        System.out.println(slow.value);
+        System.out.println(fast.value);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+3
+3
+5
+```
+
+**Time and space:** Do chakkar `O(1)` hain is fixed list pe. Poori list `O(n)` time aur `O(1)` space hai.
+
+**Edges:** Ek node pe pehla chakkar shuru hi nahi hota, fast ka next `null` hai. Khali list pe dono `null`. Even `1-2-3-4` pe doosra chakkar fast ko `null` pe le jaata hai.
 :::
 
 6. `fast != null && fast.next != null` mein pehli condition false ho to doosri kyun nahi dekhi jaati?
 
 :::answer
-`fast != null && fast.next != null` se shuru karo. Pehli condition false ho to doosri check nahi hoti. `fast` agar `null` hai to `fast.next` padha hi nahi jaata. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `&&` pehli condition false pe doosri condition padhta hi nahi. `fast` `null` ho to `fast.next` crash hota, isliye woh line chalti hi nahi.
+
+`looked` `false` rehta hai. Matlab doosra hissa assign hua hi nahi. Node `5` pe `fast` `null` nahi hai, lekin `fast.next` `null` hai, isliye `fast.next.next` likha nahi jaata.
+
+```java Dsa10Q6.java run
+public class Dsa10Q6 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // a null fast skips the second check, so next is never read
+        boolean looked = false;
+        Node fast = null;
+        boolean go = fast != null && (looked = true);
+        Node end = new Node(5);
+        boolean endGo = end != null && end.next != null;
+        System.out.println(go);
+        System.out.println(looked);
+        System.out.println(endGo);
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+false
+false
+```
+
+**Time and space:** Condition `O(1)` time aur `O(1)` space hai.
+
+**Edges:** Khali list pe fast `null` hai, doosri check nahi hoti. Ek node pe fast maujood hai aur next `null` hai, do kadam nahi lete. Dono non-null hon tabhi `next.next` safe hai.
 :::
 
 7. Chaar nodes `1-2-3-4` pe yahi loop `slow` ko `2` pe kyun nahi, `3` pe kyun rokta hai?
 
 :::answer
-`1-2-3-4`, `slow`, `2`, `3` se shuru karo. Even length is file mein print nahi hoti. Sochne ke liye list `1-2-3-4` lo, wahi loop. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** slow `3` pe rukta hai, `2` pe nahi. Doosra chakkar tab bhi chalta hai jab fast node `3` pe hai, kyunki `3` ka next node `4` hai.
+
+Pehla chakkar: slow `2`, fast `3`. Fast `null` nahi aur next `null` nahi, isliye loop andar jaata hai. Doosra chakkar: slow `3`, fast `4.next` yaani `null`. Ab condition fail. `2` beech ka pehla number hai, yeh code doosra beech rakhta hai.
+
+```java Dsa10Q7.java run
+public class Dsa10Q7 {
+    static class Node {
+        int value;
+        Node next;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // the second lap still runs, so slow leaves 2 and stops on 3
+        Node head = new Node(1);
+        Node cur = head;
+        for (int v = 2; v <= 4; v++) { cur.next = new Node(v); cur = cur.next; }
+        Node slow = head;
+        Node fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        System.out.println(slow.value);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+```
+
+**Time and space:** Loop `O(n)` time aur `O(1)` space hai.
+
+**Edges:** Teen nodes `1-2-3` pe slow `2` pe rukta hai, ek hi beech. Ek node pe loop nahi chalta, slow usi pe rehta hai. Khali list pe slow `null` hai. Cycle pe yeh stop `3` tak nahi pahunchta, ghumta rehta hai.
 :::
 
 ## Assignment

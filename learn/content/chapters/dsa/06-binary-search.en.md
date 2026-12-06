@@ -284,12 +284,277 @@ Searching for a missing value in `1, 3, 5, 7, 9` still takes a handful of mids, 
 The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
 
 1. [Binary Search](https://leetcode.com/problems/binary-search/). The array must be sorted. Return `-1` when it is missing. A bad update of `lo` or `hi` can stick the loop.
+
+:::answer
+**Answer:** Target `7` is index `3`. Missing `4` returns `-1`.
+
+The sorted row is `1, 3, 5, 7, 9`. The first mid is `5`, `7` is larger, and `lo` becomes `3`. The next mid finds `7`. For `4` the window moves left of `5`, then both `1` and `3` are too small, and `lo` passes `hi`. If `lo` or `hi` is not moved past `mid`, the same mid returns and the loop can stick.
+
+```java Dsa06I1.java run
+public class Dsa06I1 {
+    static int search(int[] a, int target) {
+        int lo = 0;
+        int hi = a.length - 1;
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (a[mid] == target) return mid;
+            if (a[mid] < target) lo = mid + 1;
+            else hi = mid - 1;
+        }
+        return -1;
+    }
+    public static void main(String[] args) {
+        // hit, then a missing value
+        int[] a = {1, 3, 5, 7, 9};
+        System.out.println(search(a, 7));
+        System.out.println(search(a, 4));
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+-1
+```
+
+**Time and space:** The search is `O(log n)` time and `O(1)` space.
+
+**Edges:** An empty array returns `-1`. One element returns `0` on a hit and `-1` on a miss. On unsorted input this discard can be wrong.
+:::
+
 2. [Search Insert Position](https://leetcode.com/problems/search-insert-position/). Lower bound is `O(log n)`. The answer can be from `0` through `length`.
+
+:::answer
+**Answer:** The insert index for target `2` is `1`.
+
+On `1, 3, 5, 6` the first value that is not smaller than `2` is `3` at index `1`. Sitting `2` there would keep the order. The answer can run from `0` through `length`. An exact search returns `-1` on a miss. Here a miss is still a place.
+
+```java Dsa06I2.java run
+public class Dsa06I2 {
+    static int lower(int[] a, int target) {
+        int lo = 0;
+        int hi = a.length;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (a[mid] < target) lo = mid + 1;
+            else hi = mid;
+        }
+        return lo;
+    }
+    public static void main(String[] args) {
+        // 2 would sit between 1 and 3
+        int[] a = {1, 3, 5, 6};
+        System.out.println(lower(a, 2));
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+```
+
+**Time and space:** Lower bound is `O(log n)` time and `O(1)` space.
+
+**Edges:** A target in front of every value returns `0`. A target past every value returns `length`, here `4`. Duplicates keep the first fit. An empty array returns `0`.
+:::
+
 3. [First Bad Version](https://leetcode.com/problems/first-bad-version/). The first true is `O(log n)`. When one call is expensive, do not run a linear scan.
+
+:::answer
+**Answer:** The first bad version is `4`.
+
+Versions run from `1` through `5`, and bad starts at `4`. Mid `3` is still good, so `lo = 4`. Mid `4` is bad, so `hi = 4`. They meet. A linear scan would spend one expensive call on every version. Here the calls stay near a log. The first true is like a lower bound: do not throw the candidate away.
+
+```java Dsa06I3.java run
+public class Dsa06I3 {
+    public static void main(String[] args) {
+        // versions 1..5, the first bad one is 4
+        int lo = 1;
+        int hi = 5;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (mid >= 4) hi = mid;
+            else lo = mid + 1;
+        }
+        System.out.println(lo);
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+```
+
+**Time and space:** The calls are `O(log n)` time and `O(1)` space.
+
+**Edges:** If the first version is already bad, the answer is `1`. If only the last is bad, the answer is `n`. One version is that version. A reversed good/bad order makes this half-drop wrong.
+:::
+
 4. [Find Minimum in Rotated Sorted Array](https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/). One half is sorted. With duplicates the worst case can become `O(n)`.
+
+:::answer
+**Answer:** The minimum is `1`.
+
+The row is `3, 4, 5, 1, 2`. Mid `5` is larger than the end `2`, so the smaller run is on the right and `lo = 3`. The next mid `1` is not larger than the end, so `hi = 3`. `a[3]` is `1`. One half stays sorted. With duplicates, the case `a[mid] == a[hi]` cannot drop a half safely, and the worst case can become `O(n)`.
+
+```java Dsa06I4.java run
+public class Dsa06I4 {
+    public static void main(String[] args) {
+        // the right side of mid holds the smaller run
+        int[] a = {3, 4, 5, 1, 2};
+        int lo = 0;
+        int hi = a.length - 1;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (a[mid] > a[hi]) lo = mid + 1;
+            else hi = mid;
+        }
+        System.out.println(a[lo]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+```
+
+**Time and space:** Without duplicates this is `O(log n)` time and `O(1)` space.
+
+**Edges:** An already sorted row has its minimum in the first slot. One element is itself. A full rotation, such as `2, 1`, is still caught by this compare.
+:::
+
 5. [Search in Rotated Sorted Array](https://leetcode.com/problems/search-in-rotated-sorted-array/). First decide which half is sorted. The time is `O(log n)` without duplicates.
+
+:::answer
+**Answer:** Target `0` is at index `4`.
+
+The row is `4, 5, 6, 7, 0, 1, 2`. The first mid is `7`. The left side `4..7` is sorted, `0` is not in that range, and `lo` becomes `4`. The next mid is `1`. The left side `0, 1` is sorted and `0` is inside it, so `hi` moves back. The next mid finds `0`. First decide which half is sorted, then decide whether the target sits in that half.
+
+```java Dsa06I5.java run
+public class Dsa06I5 {
+    public static void main(String[] args) {
+        // decide which half is sorted, then keep or drop it
+        int[] a = {4, 5, 6, 7, 0, 1, 2};
+        int target = 0;
+        int lo = 0;
+        int hi = a.length - 1;
+        int ans = -1;
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (a[mid] == target) {
+                ans = mid;
+                break;
+            }
+            if (a[lo] <= a[mid]) {
+                if (a[lo] <= target && target < a[mid]) hi = mid - 1;
+                else lo = mid + 1;
+            } else if (a[mid] < target && target <= a[hi]) {
+                lo = mid + 1;
+            } else {
+                hi = mid - 1;
+            }
+        }
+        System.out.println(ans);
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+```
+
+**Time and space:** Without duplicates this is `O(log n)` time and `O(1)` space.
+
+**Edges:** A missing target returns `-1`. One element returns `0` on a match. Duplicates blur the half decision and can push the worst case to `O(n)`.
+:::
+
 6. [Sqrt(x)](https://leetcode.com/problems/sqrtx/). Binary search on the answer is `O(log x)`. `mid * mid` overflows, so compare with division.
+
+:::answer
+**Answer:** The floor of `sqrt(8)` is `2`.
+
+`lo = 0` and `hi = 8`. Mid `4` fails `4 <= 8/4`, so `hi = 3`. Mid `1` fits, and the answer is `1`. Mid `2` fits, and the answer is `2`. Mid `3` is larger than `8/3`, so stop. `mid * mid` overflows `int` on a large mid. Compare with division: `mid <= x / mid`.
+
+```java Dsa06I6.java run
+public class Dsa06I6 {
+    public static void main(String[] args) {
+        // compare by division so mid * mid never overflows
+        int x = 8;
+        int lo = 0;
+        int hi = x;
+        int ans = 0;
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (mid == 0 || mid <= x / mid) {
+                ans = mid;
+                lo = mid + 1;
+            } else {
+                hi = mid - 1;
+            }
+        }
+        System.out.println(ans);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+```
+
+**Time and space:** The search is `O(log x)` time and `O(1)` space.
+
+**Edges:** `x = 0` and `x = 1` are their own floors. `x = 2` has floor `1`. A negative is outside this method.
+:::
+
 7. [Koko Eating Bananas](https://leetcode.com/problems/koko-eating-bananas/). Binary search on the speed. Each check is `O(n)`, so the total is `O(n log m)`.
+
+:::answer
+**Answer:** The speed is `4`.
+
+Piles are `3, 6, 7, 11` and the hours are `8`. Speed `4` costs `1 + 2 + 2 + 3 = 8`, which fits. Speed `3` costs `1 + 2 + 3 + 4 = 10`, which is too many. Binary search runs on the speed, and each check reads every pile. The total is `O(n log m)`, where `m` is the largest pile.
+
+```java Dsa06I7.java run
+public class Dsa06I7 {
+    public static void main(String[] args) {
+        // search the speed, count hours at the middle speed
+        int[] piles = {3, 6, 7, 11};
+        int h = 8;
+        int lo = 1;
+        int hi = 11;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            int hours = 0;
+            for (int p : piles) hours += (p + mid - 1) / mid;
+            if (hours <= h) hi = mid;
+            else lo = mid + 1;
+        }
+        System.out.println(lo);
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+```
+
+**Time and space:** The total is `O(n log m)` time and `O(1)` extra space.
+
+**Edges:** One pile makes the speed `ceil(pile / h)`. When `h` equals the number of piles, the speed is the largest pile. Empty piles are not a normal input here.
+:::
 ## Summary
 
 - **1. Half the array.** The window is the indexes where the answer can still live.
@@ -302,37 +567,235 @@ The problems below are public, and they have this chapter's shape. The link open
 1. If the array is unsorted, why can throwing away the left from the middle be wrong? Think of one small counterexample.
 
 :::answer
-Start from the sample in the question. If the array were `7, 1, 9, 3, 5`, the middle would be `9`. In an unsorted line the smaller number also sits on the right. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Yes, it can be wrong. Counterexample: in `7, 1, 9, 3, 5` the middle is `9`, and target `1` sits on its left.
+
+Index `2` holds `9`. Throw away the left and indexes `0` and `1` go with it, including the `1`. On a sorted line you drop the left only when the target is larger than the middle and a larger value cannot sit on the left. This row has no order promise, so `1` is still alive on the left. Dropping it can report a false miss.
+
+```java Dsa06Q1.java run
+public class Dsa06Q1 {
+    public static void main(String[] args) {
+        // middle is 9, and 1 sits on its left
+        int[] a = {7, 1, 9, 3, 5};
+        int mid = a.length / 2;
+        System.out.println(a[mid]);
+        System.out.println(a[1]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+9
+1
+```
+
+**Time and space:** Reading this counterexample is `O(1)` time and `O(1)` space. An unsorted scan is `O(n)` time.
+
+**Edges:** An empty array has no middle. One element leaves nothing to throw away. Duplicates can remain on a sorted line, and they do not repair an unsorted one.
 :::
 
 2. Why is `lo + (hi - lo) / 2` kept different from `(lo + hi) / 2`, when they are the same on a short list?
 
 :::answer
-Start from `lo + (hi - lo) / 2`, `(lo + hi) / 2`. Why is throwing away half true only on a sorted array, and how do `lo`, `mid`, and `hi` shrink the window? When the exact value is found, why do we return the index, and why `-1` when it is missing? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** On a short list both forms give `2`. On large indexes `lo + hi` becomes `-794967296`, while the safe form stays `1750000000`.
+
+With `lo = 0` and `hi = 4` the sum is small, and half of it is `2`. `lo = 1500000000` and `hi = 2000000000` make a direct sum that leaves the `int` range and turns negative. A negative mid is the wrong slot. Subtract first, halve that gap, then add `lo`. A short list hides the gap, so keep the safe form as the habit for large indexes.
+
+```java Dsa06Q2.java run
+public class Dsa06Q2 {
+    public static void main(String[] args) {
+        // short indexes agree; large indexes overflow the sum
+        int slo = 0;
+        int shi = 4;
+        System.out.println((slo + shi) / 2);
+        System.out.println(slo + (shi - slo) / 2);
+        int lo = 1500000000;
+        int hi = 2000000000;
+        System.out.println(lo + hi);
+        System.out.println(lo + (hi - lo) / 2);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+2
+-794967296
+1750000000
+```
+
+**Time and space:** Picking the middle is `O(1)` time and `O(1)` space.
+
+**Edges:** When `lo == hi` both forms return that same index. One element makes mid `0`. Overflow shows up when the indexes are past about half of `int`.
 :::
 
 3. On target `7`, why does the first `mid` see `5`, and why is `lo` equal to `3` after that?
 
 :::answer
-Start from `7`, `mid`, `5`, `lo`. A lower bound does not ask for any index of the exact value. It asks for the first index whose value is not smaller than the target. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The first `mid` is index `2`, value `5`. `5 < 7`, so `lo` becomes `mid + 1`, which is `3`.
+
+The row is `1, 3, 5, 7, 9`. `lo = 0` and `hi = 4`. `mid = 0 + (4 - 0) / 2 = 2`. Slot `5` is smaller than target `7`, so the left side is finished. `5` itself is not the answer, so do not leave it in the window. The next window is `lo = 3`, `hi = 4`, the next mid is `3`, and the value is `7`.
+
+```java Dsa06Q3.java run
+public class Dsa06Q3 {
+    public static void main(String[] args) {
+        // first mid is index 2, value 5, so lo jumps to 3
+        int[] a = {1, 3, 5, 7, 9};
+        int lo = 0;
+        int hi = 4;
+        int mid = lo + (hi - lo) / 2;
+        System.out.println(a[mid]);
+        System.out.println(mid);
+        lo = mid + 1;
+        System.out.println(lo);
+    }
+}
+```
+
+**Expected output**
+
+```output
+5
+2
+3
+```
+
+**Time and space:** Each step is `O(1)`. The full search is `O(log n)` time and `O(1)` space.
+
+**Edges:** A target in the first slot does not move `lo`. One element makes mid `0`. A missing value pushes `lo` past `hi` and returns `-1`.
 :::
 
 4. Why is `-1` the answer for the missing `4`? Why does returning the nearest `3` break the promise?
 
 :::answer
-Start from `-1`, `4`, `3`. So the first step is to ask: is there a promise of order? If the problem writes "sorted," go ahead. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `-1`, because `4` is not in the array. The nearby `3` is not the value `4`.
+
+Walk: mid `5`, `5 > 4`, so `hi = 1`. Mid `1`, `1 < 4`, so `lo = 1`. Mid `3`, `3 < 4`, so `lo = 2`. Now `lo = 2` and `hi = 1`, the window is empty, return `-1`. Index `1` holds `3`. Returning it would tell the caller the target was found. The promise is an exact match. A nearby value is a different question.
+
+```java Dsa06Q4.java run
+public class Dsa06Q4 {
+    static int search(int[] a, int target) {
+        int lo = 0;
+        int hi = a.length - 1;
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (a[mid] == target) return mid;
+            if (a[mid] < target) lo = mid + 1;
+            else hi = mid - 1;
+        }
+        return -1;
+    }
+    public static void main(String[] args) {
+        // 4 is absent, and the nearby 3 is a different value
+        int[] a = {1, 3, 5, 7, 9};
+        System.out.println(search(a, 4));
+        System.out.println(a[1]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+-1
+3
+```
+
+**Time and space:** The search is `O(log n)` time and `O(1)` space.
+
+**Edges:** An empty array returns `-1` at once. One element returns `0` on a hit and `-1` on a miss. Duplicates may return any matching index, and a miss is always `-1`.
 :::
 
 5. In `1, 2, 2, 4`, why is the lower bound of target `2` not index `2`?
 
 :::answer
-Start from `1, 2, 2, 4`, `2`, `2`. --- title: Binary Search slug: binary-search section: dsa description: Search a sorted array, and the first index that is not smaller than the target. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The lower bound is index `1`, not index `2`. Both slots hold `2`, and the first one is index `1`.
+
+The row is `1, 2, 2, 4`. The target is `2`. Index `0` holds `1`, which is smaller. Index `1` holds `2`, which is not smaller. That is the first fit. Index `2` is also `2`, and it is a later duplicate. An exact search could stop on the middle `2`. A lower bound has one correct index: the first `>=`.
+
+```java Dsa06Q5.java run
+public class Dsa06Q5 {
+    static int lower(int[] a, int target) {
+        int lo = 0;
+        int hi = a.length;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (a[mid] < target) lo = mid + 1;
+            else hi = mid;
+        }
+        return lo;
+    }
+    public static void main(String[] args) {
+        // first slot that is not below 2
+        int[] a = {1, 2, 2, 4};
+        System.out.println(lower(a, 2));
+        System.out.println(a[1]);
+        System.out.println(a[2]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+2
+```
+
+**Time and space:** Lower bound is `O(log n)` time and `O(1)` space.
+
+**Edges:** A target smaller than every value returns index `0`. A target larger than every value returns `length`. With no duplicate, the exact index and the lower bound can match.
 :::
 
 6. Why does the lower bound's `hi` start at `length`? What can `lo <= hi` break in this version?
 
 :::answer
-Start from `hi`, `length`, `lo <= hi`. Why is throwing away half true only on a sorted array, and how do `lo`, `mid`, and `hi` shrink the window? When the exact value is found, why do we return the index, and why `-1` when it is missing? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `hi` starts at `length` because the answer can be `4`, the index after the array. `lo <= hi` reads that index and crashes.
+
+`a.length` is `4`. Slot `4` does not exist, and the read crashes. Target `5` is larger than every value, so the first fit is "after the end" and the return is `4`. `hi` starts at `4` so that answer stays inside the window. The condition is `lo < hi`. If both `lo` and `hi` are `4` under `lo <= hi`, `mid` becomes `4` and the code reads `a[4]`. The strict `<` blocks that read.
+
+```java Dsa06Q6.java run
+public class Dsa06Q6 {
+    static int lower(int[] a, int target) {
+        int lo = 0;
+        int hi = a.length;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (a[mid] < target) lo = mid + 1;
+            else hi = mid;
+        }
+        return lo;
+    }
+    public static void main(String[] args) {
+        // hi begins at length, and that index is not a slot
+        int[] a = {1, 2, 2, 4};
+        System.out.println(a.length);
+        try {
+            int ignored = a[a.length];
+            System.out.println(ignored);
+        } catch (ArrayIndexOutOfBoundsException ex) {
+            System.out.println("crash");
+        }
+        System.out.println(lower(a, 5));
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+crash
+4
+```
+
+**Time and space:** Lower bound is `O(log n)` time and `O(1)` space.
+
+**Edges:** An empty array has lower bound `0`, which is also its length. One element smaller than the target returns `1`. Duplicates still keep the first fit.
 :::
 
 ## Assignment

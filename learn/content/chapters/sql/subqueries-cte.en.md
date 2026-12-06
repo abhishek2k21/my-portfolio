@@ -485,37 +485,217 @@ depth
 1. Why does the `IN` query return Asha and Rahul, and why does Neha drop? Is her NULL city the reason?
 
 :::answer
-Start from `IN`. The users are 1 Asha in Delhi, 2 Rahul in Pune, and 3 Neha with a NULL city. The orders are 10 for uid 1 with amount 100, 11 for uid 1 with amount 40, and 12 for uid 2 with amount NULL. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The `IN` query returns Asha and Rahul. Neha drops because id `3` is not in the order uid list. Her NULL city is not the reason.
+
+1. The users are Asha id `1` Delhi, Rahul id `2` Pune, and Neha id `3` with a NULL city. NULL means the city is unknown. The orders use uid `1`, `1`, and `2`.
+2. `IN` matches against a list. The inner list is `1` and `2`. Asha and Rahul are in that list. `ORDER BY name` places Asha before Rahul.
+3. Neha's id `3` is not in the list, so she drops. The second query shows that her city is NULL, and the first query never reads the city. It matches id to uid.
+4. Order `12` has a NULL amount. `IN` does not look at the amount, only the uid. Rahul stays for that reason.
+
+```sql
+CREATE TABLE usr (id INT PRIMARY KEY, name TEXT, city TEXT);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, amount INT);
+INSERT INTO usr VALUES (1, 'Asha', 'Delhi'), (2, 'Rahul', 'Pune'), (3, 'Neha', NULL);
+INSERT INTO ord VALUES (10, 1, 100), (11, 1, 40), (12, 2, NULL);
+SELECT name FROM usr WHERE id IN (SELECT uid FROM ord) ORDER BY name;
+SELECT name, city FROM usr WHERE name = 'Neha';
+```
+
+**Expected output**
+
+```output
+name
+Asha
+Rahul
+
+name|city
+Neha|NULL
+```
+
+**Edges:** An empty `ord` makes `IN` print only a header, and all three users drop. A NULL uid in the list does not match through `IN`. Changing Neha's city to Delhi still does not keep her in this `IN`, until some order uses uid `3`. Two orders for one user still print the name once.
 :::
 
 2. Why does `EXISTS` with `amount > 50` keep only Asha? Why is Rahul's NULL amount unknown?
 
 :::answer
-Start from `EXISTS`, `amount > 50`. It does not need the second row, the one with 40. The inner query finds no row, so `EXISTS` is false. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `EXISTS` keeps only Asha, because her amount `100` makes `100 > 50` true. Rahul's NULL amount is not treated as greater than `50`, because the comparison is unknown.
+
+1. `EXISTS` is true when the inner query returns at least one row. The inner condition here is a matching `uid` and `amount > 50`.
+2. Asha has two orders, `100` and `40`. `100 > 50` is true, so Asha stays.
+3. Rahul has one order whose amount is NULL. NULL is unknown, not zero. `NULL > 50` is unknown, not true. There is no true inner row, so Rahul drops.
+4. Neha has no order. The inner query is empty, and `EXISTS` is false.
+
+```sql
+CREATE TABLE usr (id INT PRIMARY KEY, name TEXT);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, amount INT);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 100), (11, 1, 40), (12, 2, NULL);
+SELECT name
+FROM usr u
+WHERE EXISTS (
+  SELECT 1 FROM ord o WHERE o.uid = u.id AND o.amount > 50
+)
+ORDER BY name;
+```
+
+**Expected output**
+
+```output
+name
+Asha
+```
+
+**Edges:** An empty `ord` returns no name. An amount of `50` does not pass `> 50`. An amount of `0` does not either. A second amount of `80` for Rahul would add him to the result, even with the NULL row still there. `NOT EXISTS` is the reverse: Neha and, in this sample, Rahul would stay.
 :::
 
 3. Why is there no data row from `city NOT IN (SELECT city FROM usr)`? Why does the header still appear?
 
 :::answer
-Start from `city NOT IN (SELECT city FROM usr)`. `city NOT IN (SELECT city FROM usr)` means "different from every value in the city list". If any value in that list is NULL, the whole `NOT IN` is unknown or false for every row. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `city NOT IN (SELECT city FROM usr)` returns no data row. The header `name` still appears because the query ran, and a zero-row result still prints the column name. Once NULL is in the list, `NOT IN` is never true. Mumbai stays hidden too.
+
+1. The inner list is Delhi, Pune, and NULL. NULL is unknown. `x <> NULL` is not true.
+2. `NOT IN` is true only when the difference from every list value is true. One unknown stops the whole test from staying true. `WHERE` keeps only true rows, so the first query is only the header `name`.
+3. In this table Delhi and Pune are already in the list, so those rows would drop even with no NULL. The real poison shows in the next test. Mumbai in `want` is not one of the known cities, and the second query still does not return it, because NULL is still in the inner list.
+4. The third query removes NULL from the inner list. Mumbai then remains. The header prints because SQLite writes the column name even for zero rows. That is not an error.
+
+```sql
+CREATE TABLE usr (id INT PRIMARY KEY, name TEXT, city TEXT);
+INSERT INTO usr VALUES (1, 'Asha', 'Delhi'), (2, 'Rahul', 'Pune'), (3, 'Neha', NULL);
+SELECT name FROM usr WHERE city NOT IN (SELECT city FROM usr);
+CREATE TABLE want (city TEXT NOT NULL);
+INSERT INTO want VALUES ('Delhi'), ('Mumbai');
+SELECT city FROM want WHERE city NOT IN (SELECT city FROM usr);
+SELECT city FROM want
+WHERE city NOT IN (SELECT city FROM usr WHERE city IS NOT NULL);
+```
+
+**Expected output**
+
+```output
+name
+
+city
+
+city
+Mumbai
+```
+
+**Edges:** An empty `usr` makes `NOT IN` compare against an empty list, and both cities in `want` can appear. An inner list that contains only NULL still makes no city true. `IN` is less poisoned by NULL than `NOT IN`, because `IN` looks for one true match. The header still appears when the table is empty.
 :::
 
 4. How many times does a correlated subquery run, relative to the outer rows? What can `EXISTS` do at the first true row?
 
 :::answer
-Start from `EXISTS`. A subquery is a `SELECT` nested inside another SQL statement. The outer query is the one on the outside. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** A correlated subquery starts once for each outer row. There are three users, so it starts three times. `EXISTS` can stop at the first true inner row. The result is only Asha.
+
+1. Correlated means the inner query uses a column from the outer row. Here that is `o.uid = u.id`. For Asha the uid is `1`, for Rahul `2`, for Neha `3`.
+2. There are three outer rows, so the engine starts the inner query three times. That can still be one client trip, and the work repeats with the outer row.
+3. Asha's first amount is `100`. `100 > 50` is true. `EXISTS` can stop looking for more rows, so the `40` row is not required for that user.
+4. Rahul's amount is NULL, and the comparison is not true. Neha has no row. Both fail. The result is `Asha`.
+
+```sql
+CREATE TABLE usr (id INT PRIMARY KEY, name TEXT);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, amount INT);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 100), (11, 1, 40), (12, 2, NULL);
+SELECT name
+FROM usr u
+WHERE EXISTS (
+  SELECT 1 FROM ord o WHERE o.uid = u.id AND o.amount > 50
+)
+ORDER BY name;
+```
+
+**Expected output**
+
+```output
+name
+Asha
+```
+
+**Edges:** With zero users, the inner query starts zero times. If one user has a hundred orders, `EXISTS` can stop at the first true row and skip the rest. Without correlation, the inner query can run once and build a list. `NOT EXISTS` does not stop at the first true row. It needs the whole inner list to fail.
 :::
 
 5. Who has depth 0, 1, and 2 in the recursive chain? Why does the walk stop, and what can a cycle do?
 
 :::answer
-Start from the sample in the question. A subquery is a `SELECT` nested inside another SQL statement. The outer query is the one on the outside. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Depth `0` is Asha, `1` is Rahul, and `2` is Neha. The walk stops because nobody after Neha uses her id as `boss_id`. A cycle can insert the seed again and spin the walk until a depth limit cuts it.
+
+1. A recursive CTE (common table expression) is a named query that builds the next rows from its own result. The anchor is the first select, the one that reads the table directly.
+2. The anchor takes `boss_id IS NULL` and gives Asha depth `0`. NULL means this row has no boss.
+3. The next part is a join. A join pairs rows when a condition is true. An employee whose `boss_id` equals an id already in the chain gets a depth one higher. Rahul's boss is Asha, depth `1`. Neha's boss is Rahul, depth `2`.
+4. Nobody points `boss_id` at Neha's id `3`. No new row is built, so the walk stops. If Asha's boss is Neha and Neha's boss is Asha, those people appear again. SQLite's recursion limit then cuts the walk. Otherwise it keeps spinning.
+
+```sql
+CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, boss_id INT);
+INSERT INTO emp VALUES (1, 'Asha', NULL), (2, 'Rahul', 1), (3, 'Neha', 2);
+WITH RECURSIVE chain(id, name, depth) AS (
+  SELECT id, name, 0 FROM emp WHERE boss_id IS NULL
+  UNION ALL
+  SELECT e.id, e.name, c.depth + 1
+  FROM emp e
+  JOIN chain c ON e.boss_id = c.id
+)
+SELECT id, name, depth FROM chain ORDER BY depth, id;
+```
+
+**Expected output**
+
+```output
+id|name|depth
+1|Asha|0
+2|Rahul|1
+3|Neha|2
+```
+
+**Edges:** Two people with no boss produce two rows at depth `0`. An empty table prints only a header. A `boss_id` of `9` with no id `9` never enters the chain. `UNION` removes a duplicate row. `UNION ALL` does not. In a cycle, `ALL` repeats the same people with a higher depth.
 :::
 
 6. Why is Delhi's `city_total` 180 and Pune's 80? What do `RANK` and `DENSE_RANK` do on a tie?
 
 :::answer
-Start from `city_total`, `RANK`, `DENSE_RANK`. A subquery is a `SELECT` nested inside another SQL statement. The outer query is the one on the outside. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Delhi's `city_total` is `180`, because `100 + 80`. Pune's is `80`, because Neha has `80` and Kabir's NULL amount does not enter the sum. On a tie, `RANK` skips the next number and `DENSE_RANK` does not. Two scores of `80` are rank `1` and `1`, the next `RANK` is `3`, and `DENSE_RANK` is `2`.
+
+1. A window function does not fold the rows into one line. Each row stays, and the group's figure is printed beside it. `SUM(amount) OVER (PARTITION BY city)` puts the city total on every row.
+2. Delhi is Asha `100` plus Rahul `80`, which is `180`. Pune is Neha `80` plus Kabir's NULL. NULL is unknown, not zero. The sum is `80`. Kabir's line shows `80` as well.
+3. In the small tie table, Asha and Rahul both have `80`. `RANK` gives both `1` and skips `2`, so Neha is `3`. `DENSE_RANK` does not skip, so Neha is `2`.
+4. `ROW_NUMBER` still gives `1` and `2` on a tie. Rank stays equal. The order is `score DESC`, largest score first.
+
+```sql
+CREATE TABLE pay (name TEXT, city TEXT, amount INT);
+INSERT INTO pay VALUES
+  ('Asha', 'Delhi', 100),
+  ('Rahul', 'Delhi', 80),
+  ('Neha', 'Pune', 80),
+  ('Kabir', 'Pune', NULL);
+SELECT name, SUM(amount) OVER (PARTITION BY city) AS city_total
+FROM pay
+ORDER BY name;
+CREATE TABLE tie (name TEXT, score INT);
+INSERT INTO tie VALUES ('Asha', 80), ('Rahul', 80), ('Neha', 40);
+SELECT name, score,
+       RANK() OVER (ORDER BY score DESC) AS rnk,
+       DENSE_RANK() OVER (ORDER BY score DESC) AS dr
+FROM tie
+ORDER BY rnk, name;
+```
+
+**Expected output**
+
+```output
+name|city_total
+Asha|180
+Kabir|80
+Neha|80
+Rahul|180
+
+name|score|rnk|dr
+Asha|80|1|1
+Rahul|80|1|1
+Neha|40|3|2
+```
+
+**Edges:** An empty `pay` prints only a header, with no line of total `0`. A city of only NULL amounts has a NULL `city_total`. Three people on one score make the next `RANK` `4` and the next `DENSE_RANK` `2`. A NULL score sorts last under `DESC`, not in the middle of the tie. A partition with one row shows that same amount as the total.
 :::
 
 ## Assignment

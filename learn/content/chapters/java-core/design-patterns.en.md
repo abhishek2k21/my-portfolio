@@ -326,43 +326,313 @@ Inside `save` there is a loop over the list, and each listener hears a method su
 1. How does a pattern's name help a team, if the JDK has no `Pattern` class to import?
 
 :::answer
-Start from `Pattern`. When is a pattern's name useful, and when should you not force it? How does Strategy swap a rule through an interface? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** A pattern's name helps a team use one word for one design, such as `Discount` for "the rule applied to a price." The JDK has no `Pattern` class to import for this. The name is shared vocabulary, not a type in `java.util`.
+
+A pattern is a shape people have used before and given a short name. Nothing to import does not remove the value of that word. Wrapping four classes around a subtraction that will never change spends the word for nothing.
+
+Walk the prints. The file declares a `Discount` interface and imports no pattern library. The first line is the word `Discount`. A lambda implements `apply` as `price - 15`. `apply(100)` prints `85`. Two people can say "the discount strategy" and point at that slot. They do not need a class named `Pattern`.
+
+```java PatternNameAnswer.java run
+public class PatternNameAnswer {
+    interface Discount {
+        int apply(int price);
+    }
+
+    public static void main(String[] args) {
+        // The shared word is Discount. There is no java.util class named Pattern to import.
+        System.out.println("Discount");
+        Discount rule = price -> price - 15;
+        System.out.println(rule.apply(100));
+    }
+}
+```
+
+```output
+Discount
+85
+```
+
+**Edges:** One shared word is enough for one idea. An empty vocabulary means every review describes the idea from scratch. A `null` rule cannot be applied. The limit is a pile of classes around a single subtraction that will never be swapped. Then the name costs more than it saves.
 :::
 
 2. Why can Strategy be too much when one discount will always stay?
 
 :::answer
-Start from the sample in the question. A pattern helps in a backend when the team uses the same word. A pattern hurts when four classes are piled on top of one simple method. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Strategy is too much when one discount will always stay, because Strategy is a slot you can refill with a different rule object. A rule that never changes is a method.
+
+The caller of a strategy holds a `Discount` and can replace the object without rewriting the call. With one permanent rule there is nothing to replace, so the interface and the extra classes are weight.
+
+Walk the prints. `alwaysFifteenOff(100)` subtracts 15 and prints `85`. `alwaysFifteenOff(15)` prints `0`. There is no interface, no second class, and no variable to swap. The method is the whole design.
+
+```java OneRuleAnswer.java run
+public class OneRuleAnswer {
+    static int alwaysFifteenOff(int price) {
+        return price - 15;
+    }
+
+    public static void main(String[] args) {
+        // One rule that never changes is just a method
+        System.out.println(alwaysFifteenOff(100));
+        System.out.println(alwaysFifteenOff(15));
+    }
+}
+```
+
+```output
+85
+0
+```
+
+**Edges:** A price of 0 would print `-15` with this arithmetic, so a real price list would decide a floor. One rule stays a method. The argument is an `int`, so it cannot be `null`. The limit is a second rule the caller must choose. That is when the interface starts to earn its place.
 :::
 
 3. `StrategyDemo` calls `apply(100)` both times. Why are the outputs `85` and `100` different?
 
 :::answer
-Start from `StrategyDemo`, `apply(100)`, `85`, `100`. The person who makes the bill does not rub the stamp. That person tells the stamp: apply your rule to this price. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Both calls are `apply(100)`, and the outputs differ because the object in `discount` changes. `FlatOff` returns `100 - 15`, which is 85. `FullPrice` returns the price unchanged, which is 100. The call text stays the same.
+
+The variable's type is the interface `Discount` both times. The strategy is the object, not the number 100.
+
+Walk the prints. `discount` starts as `new FlatOff()`. `apply(100)` prints `85`. The variable is then assigned `new FullPrice()`. The second `apply(100)` prints `100`. `main` did not edit the print line. It changed which object the variable points at.
+
+```java TwoRulesAnswer.java run
+public class TwoRulesAnswer {
+    interface Discount {
+        int apply(int price);
+    }
+
+    static class FlatOff implements Discount {
+        public int apply(int price) {
+            return price - 15;
+        }
+    }
+
+    static class FullPrice implements Discount {
+        public int apply(int price) {
+            return price;
+        }
+    }
+
+    public static void main(String[] args) {
+        Discount discount = new FlatOff();
+        System.out.println(discount.apply(100));
+        discount = new FullPrice();
+        // Same call, second object, so 100 stays 100
+        System.out.println(discount.apply(100));
+    }
+}
+```
+
+```output
+85
+100
+```
+
+**Edges:** One rule object produces one of these lines. A price of 0 on `FlatOff` would print `-15`. A `null` `discount` throws when `apply` is called. The limit is expecting the input 100 to decide the result. The result follows the object. A third rule is a third class that implements `Discount`, and the call site can stay.
 :::
 
 4. What help does Builder `return this` give at the call site?
 
 :::answer
-Start from `return this`. When is a pattern's name useful, and when should you not force it? How does Strategy swap a rule through an interface? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `return this` gives the call site the same builder back, so the next method is called on that result. The line reads as named steps. Without the return, each step would be a separate statement, or the caller would be back to a constructor full of unlabeled booleans.
+
+`this` is the object the method was called on. Returning it is what makes `new Pizza().size("large").cheese(true)` one expression.
+
+Walk the prints. `new Pizza()` starts with size `"small"` and cheese false. `size("large")` stores `"large"` and returns that same object. `cheese(true)` stores true and returns it again. The lines are `large` and `true`. If `size` returned `void`, the chain would not compile.
+
+```java BuilderChainAnswer.java run
+public class BuilderChainAnswer {
+    static final class Pizza {
+        String size = "small";
+        boolean cheese;
+
+        Pizza size(String value) {
+            this.size = value;
+            return this;
+        }
+
+        Pizza cheese(boolean value) {
+            this.cheese = value;
+            return this;
+        }
+    }
+
+    public static void main(String[] args) {
+        // return this hands the same object back, so the next call can chain
+        Pizza pizza = new Pizza().size("large").cheese(true);
+        System.out.println(pizza.size);
+        System.out.println(pizza.cheese);
+    }
+}
+```
+
+```output
+large
+true
+```
+
+**Edges:** No setter calls leave `small` and `false`. One call, `size("large")` alone, changes only the size. A `null` size would be stored if you passed it; this call passes `"large"`. The limit is a `void` setter: the chain is gone, and a long constructor of bare booleans is the confusion the names were there to remove.
 :::
 
 5. What are the defaults of `Pizza.Builder`, and how does `PizzaDemo` change them?
 
 :::answer
-Start from `Pizza.Builder`, `PizzaDemo`. The builder gathers values inside and gives the real `Pizza` at `build`. A half pizza does not escape in the middle. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `Pizza.Builder` defaults to size `"small"` and cheese `false`, because those are the field initializers. The demo changes them by calling `size("large")` and `cheese(true)` before `build`.
+
+A default is the value a skipped step leaves behind. `build` copies the builder fields into a new `Pizza`. It does not invent a third set of values.
+
+Walk the prints. `new Pizza.Builder().build()` calls no setters. The first line is `small`. The second is `false`. The next builder calls both setters, then `build`. The third line is `large`. The fourth is `true`. The skipped-step pizza did not become null. It kept the initializer values.
+
+```java PizzaDefaultsAnswer.java run
+public class PizzaDefaultsAnswer {
+    static final class Pizza {
+        final String size;
+        final boolean cheese;
+
+        private Pizza(String size, boolean cheese) {
+            this.size = size;
+            this.cheese = cheese;
+        }
+
+        static final class Builder {
+            String size = "small";
+            boolean cheese = false;
+
+            Builder size(String value) {
+                this.size = value;
+                return this;
+            }
+
+            Builder cheese(boolean value) {
+                this.cheese = value;
+                return this;
+            }
+
+            Pizza build() {
+                return new Pizza(size, cheese);
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        Pizza plain = new Pizza.Builder().build();
+        Pizza changed = new Pizza.Builder().size("large").cheese(true).build();
+        // Skipped steps keep the builder field initializers
+        System.out.println(plain.size);
+        System.out.println(plain.cheese);
+        System.out.println(changed.size);
+        System.out.println(changed.cheese);
+    }
+}
+```
+
+```output
+small
+false
+large
+true
+```
+
+**Edges:** An empty chain keeps both defaults. One step, size only, would leave cheese `false`. A `null` size is not the default; `"small"` is. The limit is a careless initializer: every forgotten step silently ships that value, so the default has to be a real product choice.
 :::
 
 6. When does an eager Singleton constructor run, and why does this global get in the way of a test?
 
 :::answer
-Start from the sample in the question. When is a pattern's name useful, and when should you not force it? How does Strategy swap a rule through an interface? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** An eager singleton constructor runs when the class is initialized, which is before `getInstance`, as soon as any use of the class loads it. It gets in the way of a test because callers already wrote `Config.getInstance()`, so the test has no parameter where it can pass a different object.
+
+Eager means the one instance is built at class load, not on the first request. The constructor is private so other classes cannot call `new`. The static field holds that single instance.
+
+Walk the prints. Reading `Config.created` initializes the class. `INSTANCE = new Config()` runs, the constructor adds 1, and `id` becomes 1. The first line is `1`, before `getInstance`. Two `getInstance` calls return the same object, so the second line is `true`. The third line is `1`, the id stored at construction. A test that wanted a stand-in has nowhere to put it.
+
+```java EagerLoadAnswer.java run
+public class EagerLoadAnswer {
+    static class Config {
+        static int created;
+        static final Config INSTANCE = new Config();
+        final int id;
+
+        private Config() {
+            created = created + 1;
+            id = created;
+        }
+
+        static Config getInstance() {
+            return INSTANCE;
+        }
+    }
+
+    public static void main(String[] args) {
+        // Class initialization builds INSTANCE before getInstance is called
+        System.out.println(Config.created);
+        Config first = Config.getInstance();
+        Config second = Config.getInstance();
+        System.out.println(first == second);
+        System.out.println(first.id);
+    }
+}
+```
+
+```output
+1
+true
+1
+```
+
+**Edges:** One instance is the point, so `==` stays true. Never calling `getInstance` still runs the constructor if any other static member of the class is used. `getInstance` does not return `null`. The limit is a constructor that reads a file or opens a network connection: that cost is paid at class load, including in a test that wanted quiet.
 :::
 
 7. Of Factory and Observer, which one chooses an object, and which one reports an event?
 
 :::answer
-Start from the sample in the question. When is a pattern's name useful, and when should you not force it? How does Strategy swap a rule through an interface? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Of the two, Factory chooses the object and Observer reports the event. `make` decides which notifier name to return. `save` appends a fact onto the listener list. The list does not pick a class, and the factory does not notify anyone.
+
+A factory method hides the choice in one place. An observer is something that signed up to hear an event, so the subject does not contain the listener's details.
+
+Walk the prints. `make("console")` matches and prints `console-notifier`. `make("other")` misses and prints `mail-notifier`. That is the choice. `hub.heard` starts empty, so the next line is `0`. `save` appends `"saved"`. The size line is `1`, and the last line is `saved`.
+
+```java FactoryObserverAnswer.java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class FactoryObserverAnswer {
+    static String make(String kind) {
+        if ("console".equals(kind)) {
+            return "console-notifier";
+        }
+        return "mail-notifier";
+    }
+
+    static final class Hub {
+        final List<String> heard = new ArrayList<>();
+
+        void save() {
+            heard.add("saved");
+        }
+    }
+
+    public static void main(String[] args) {
+        // make chooses an object. save reports an event to the listener list.
+        System.out.println(make("console"));
+        System.out.println(make("other"));
+        Hub hub = new Hub();
+        System.out.println(hub.heard.size());
+        hub.save();
+        System.out.println(hub.heard.size());
+        System.out.println(hub.heard.get(0));
+    }
+}
+```
+
+```output
+console-notifier
+mail-notifier
+0
+1
+saved
+```
+
+**Edges:** An unknown kind still returns the mail name in this small factory. An empty listener list prints `0` before `save`. One event appends one string. A `null` kind fails the `"console"` check, because the constant is on the left of `equals`, and takes the mail path. The limit of Factory is a single concrete class that never changes: the method is extra. The limit of Observer is one listener that never changes: a direct call is clearer than a list.
 :::
 
 ## Assignment

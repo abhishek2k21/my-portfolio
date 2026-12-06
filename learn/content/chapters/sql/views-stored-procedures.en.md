@@ -370,37 +370,170 @@ This lesson does not include a trigger body. Semicolons inside a body become ext
 1. Why is salary absent from the `delhi` view, and why is Rahul absent from the result?
 
 :::answer
-Start from `delhi`. The view `delhi` keeps rows whose city is Delhi, and the select list has only `id` and `name`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Salary is absent from the `delhi` view because the `SELECT` takes only `id, name`. Rahul is absent from the result because his city is Pune. The names are Asha and Neha.
+
+1. A view is a saved query. `delhi` means the `emp` rows whose city is Delhi, and from those rows only id and name.
+2. Salary is not in the view's list. Asha's salary in the base table is `900`, and this query does not ask for that column.
+3. Rahul's city is Pune. `WHERE city = 'Delhi'` leaves him out. The two Delhi rows are Asha and Neha.
+4. `ORDER BY id` places Asha first, then Neha. The primary key is `id`. A primary key is the column that identifies a row.
+
+```sql
+CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, salary INT, city TEXT);
+INSERT INTO emp VALUES (1, 'Asha', 900, 'Delhi'), (2, 'Rahul', 400, 'Pune'), (3, 'Neha', 700, 'Delhi');
+CREATE VIEW delhi AS SELECT id, name FROM emp WHERE city = 'Delhi';
+SELECT name FROM delhi ORDER BY id;
+```
+
+**Expected output**
+
+```output
+name
+Asha
+Neha
+```
+
+**Edges:** An empty `emp` makes the view print only a header. A NULL Delhi salary still returns the name, because the view never reads salary. A second Rahul who lives in Delhi would add a third name. `SELECT *` from the view still returns only id and name, not salary.
 :::
 
 2. How do Delhi `1600` and Pune `400` get built in `city_pay`? Which city does `ORDER BY city` put first?
 
 :::answer
-Start from `1600`, `400`, `city_pay`, `ORDER BY city`. `city_pay` holds `SUM(salary)` for each city. Pune has only Rahul, so the total is `400`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Delhi is `1600`, because `900 + 700`. Pune is `400`, Rahul's salary. `ORDER BY city` places Delhi first, then Pune.
+
+1. View `city_pay` computes `SUM(salary)` for each city. A view is a saved query, not a separate copy of the rows.
+2. Delhi holds Asha `900` and Neha `700`. `900 + 700 = 1600`.
+3. Pune holds only Rahul `400`. The total is `400`.
+4. `ORDER BY city` is text order. `Delhi` comes before `Pune`, not because of the size of the total.
+
+```sql
+CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, salary INT, city TEXT);
+INSERT INTO emp VALUES (1, 'Asha', 900, 'Delhi'), (2, 'Rahul', 400, 'Pune'), (3, 'Neha', 700, 'Delhi');
+CREATE VIEW city_pay AS SELECT city, SUM(salary) AS total FROM emp GROUP BY city;
+SELECT city, total FROM city_pay ORDER BY city;
+```
+
+**Expected output**
+
+```output
+city|total
+Delhi|1600
+Pune|400
+```
+
+**Edges:** An empty table makes the view print only a header, with no city line of `0`. A NULL salary does not enter the sum. A NULL city becomes its own group. Another Delhi row of `100` would make Delhi `1700`. A `HAVING` written inside the view can drop a small city from the result.
 :::
 
 3. Why does `delhi` show `Asha K` after the name update on `emp`? What would a copy have kept?
 
 :::answer
-Start from `delhi`, `Asha K`, `emp`. The second script builds the same table and the same `delhi` view. It then updates `emp`, not the view: the name on id `1` becomes `Asha K`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** As soon as the `emp` name becomes `Asha K`, the `delhi` view shows `Asha K`. If the view were a copy, the old name `Asha` would still be sitting there.
+
+1. A view is not a second copy of the rows. On a read, the engine runs the query against the current `emp` rows.
+2. `UPDATE emp SET name = 'Asha K' WHERE id = 1` changes the base table. Id `1` is still in Delhi.
+3. `SELECT name FROM delhi` now returns `Asha K` on the first line. Neha is the second line. Rahul is still outside the view.
+4. If `delhi` had copied the rows, the first name would stay `Asha` after the base update. The new name shows up at once, so this is not a copy.
+
+```sql
+CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, salary INT, city TEXT);
+INSERT INTO emp VALUES (1, 'Asha', 900, 'Delhi'), (2, 'Rahul', 400, 'Pune'), (3, 'Neha', 700, 'Delhi');
+CREATE VIEW delhi AS SELECT id, name FROM emp WHERE city = 'Delhi';
+UPDATE emp SET name = 'Asha K' WHERE id = 1;
+SELECT name FROM delhi ORDER BY id;
+```
+
+**Expected output**
+
+```output
+name
+Asha K
+Neha
+```
+
+**Edges:** An update of id `99` touches `0` rows and the view keeps the old name. Moving Asha's city to Pune removes her from `delhi`. On an empty table the update is quiet and the view prints only a header. A direct update of the view is a different question. SQLite refuses it.
 :::
 
 4. What exact message does SQLite return for `UPDATE delhi`, and why is that statement not in a checked script?
 
 :::answer
-Start from `UPDATE delhi`. If the statement is `UPDATE delhi SET name = 'Asha K' WHERE id = 1`, SQLite answers `cannot modify delhi because it is a view`. That failing `UPDATE` is not in a checked script in this chapter, because the script would stop there. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** SQLite's exact message is `cannot modify delhi because it is a view`. That `UPDATE` is absent from the checked script because the runner stops at the first error and the rest of the script never runs.
+
+1. `sqlite_master` shows that `delhi` has type `view`, not `table`. A view is a saved query.
+2. The statement `UPDATE delhi SET name = 'Asha K' WHERE id = 1` tries to write the view as if it were a table. SQLite does not modify a view of this shape.
+3. The error text is exactly `cannot modify delhi because it is a view`. No row changes.
+4. An update of the base table `emp` does run, and the view shows the new name on the next read. Putting the failing statement in the success script stops the run on this message.
+
+```sql
+CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, city TEXT);
+INSERT INTO emp VALUES (1, 'Asha', 'Delhi');
+CREATE VIEW delhi AS SELECT id, name FROM emp WHERE city = 'Delhi';
+SELECT type, name FROM sqlite_master WHERE name = 'delhi';
+```
+
+**Expected output**
+
+```output
+type|name
+view|delhi
+```
+
+**Edges:** A wrong view name produces `no such table`, not the view message. An empty base table does not change the error. After `DROP VIEW` the name leaves the catalog. Some engines update a simple view. The message for this SQLite script is the one quoted above.
 :::
 
 5. Why did this lesson not execute the `CREATE PROCEDURE` block, and what does `DOUBLE_IT(21)` print?
 
 :::answer
-Start from `CREATE PROCEDURE`, `DOUBLE_IT(21)`. public class AliasFun { public static void main(String[] args) throws Exception { // H2 stored routine. try (Connection c = DriverManager.getConnection("jdbc:h2:mem:alias"); Statement st = c.createStatement()) { st.execute("CREATE ALIAS DOUBLE_IT AS 'int doubleIt(int x) { return x * 2; }'"); try (ResultSet rs = st.executeQuery("SELECT DOUBLE_IT(21)")) { rs.next(); System.out.println(rs.getInt(1)); } } } } ``` Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The lesson did not execute `CREATE PROCEDURE`, because SQLite stops with `near "PROCEDURE": syntax error`. The H2 alias `DOUBLE_IT(21)` prints `42`.
+
+1. A MySQL procedure is written with `CREATE PROCEDURE`, plus `IN` and `OUT`. That syntax is not SQLite. Putting it in the checked SQL makes the runner stop on the error.
+2. What runs here is H2's `CREATE ALIAS`. A Java method becomes a SQL function. That is a working cousin of a stored procedure, not the same MySQL statement.
+3. `DOUBLE_IT` doubles its argument. `21 * 2 = 42`. The `PreparedStatement` binds `21` to `?`.
+4. The program prints only `42`. The memory database `jdbc:h2:mem:ViewAnsDouble` ends with the connection.
+
+```java ViewAnsDouble.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
+public class ViewAnsDouble {
+    public static void main(String[] args) throws Exception {
+        // H2 alias stands in for a procedure. The argument 21 comes back doubled.
+        try (Connection c = DriverManager.getConnection("jdbc:h2:mem:ViewAnsDouble");
+             Statement st = c.createStatement()) {
+            st.execute("CREATE ALIAS DOUBLE_IT AS 'int doubleIt(int x) { return x * 2; }'");
+            try (PreparedStatement ps = c.prepareStatement("SELECT DOUBLE_IT(?)")) {
+                ps.setInt(1, 21);
+                try (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    System.out.println(rs.getInt(1));
+                }
+            }
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+42
+```
+
+**Edges:** `DOUBLE_IT(0)` returns `0`. A negative argument `-21` returns `-42`. An alias with a bad Java type fails and does not print `42`. The same alias statement does not run on a SQLite connection. A NULL argument can come back as NULL in H2. It does not become zero times two.
 :::
 
 6. Why are tests and versions harder when logic lives in the database? On which writes does a trigger run?
 
 :::answer
-Start from the sample in the question. Logic in the database sits close to the data. Every app can call the same rule, whether the client is Java or something else. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Logic kept in the database needs a database for a test, and the rule does not version itself with the git release. The trigger runs on the insert write. The audit line would be `insert Asha`.
+
+1. An application function can be called directly from a test. A database procedure runs only when a connection and a schema exist. Two services can see an old rule and a new rule at the same time.
+2. The procedure's diff shows up when someone saves it in a file. A rule that lives only in the database can miss code review.
+3. A trigger is a saved action the engine runs by itself on a write. This one is `AFTER INSERT ON emp`. As soon as Asha is inserted, the trigger writes `insert Asha` into `audit`.
+4. `SELECT` does not fire the trigger. Only a write does. An update or a delete does not fire this trigger, because it was created for `INSERT`.
+
+**Edges:** With no insert, `emp` is empty and `audit` stays empty too. A second insert builds a second audit row. An insert that fails a constraint does not fire an `AFTER INSERT` trigger. If `NEW.name` is NULL and the column allows it, the action can join an empty tail after `insert `. Forget the trigger and the write still succeeds quietly, with no audit line.
 :::
 
 ## Assignment

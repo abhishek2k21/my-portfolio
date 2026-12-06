@@ -253,43 +253,287 @@ Autobox is cache se hota hua jaata hai, kyunki autobox `valueOf` hai. `Integer a
 1. `int` `null` kyun nahi ho sakta, aur `Integer` kyun ho sakta hai? Form ki khali umar pe kaun sa type behtar hai?
 
 :::answer
-`int`, `null`, `Integer` se shuru karo. Form mein umar khali ho to `Integer` us khali hone ko `null` se dikha sakta hai. `int` ko koi na koi number dena hi padta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `int` `null` nahi ho sakta kyunki primitive ke paas reference nahi hota. Uske andar hamesha koi number hota hai. `Integer` object hai, isliye uska reference `null` ho sakta hai, matlab koi object hai hi nahi. Form ki khali umar pe `Integer` behtar hai, kyunki khali aur `0` alag baatein hain.
+
+1. `int filled = 24` number `24` khud variable mein rakhta hai. Print `24`.
+2. `int zero = 0` bhi ek asli number hai. Teesri line `0`. Yeh "user ne kuch nahi likha" nahi hai.
+3. `Integer blank = null` kisi object pe point nahi karta. `blank == null` true hai. Pehli line `true`.
+4. `int blank = null` compile hi nahi hota. Compiler ke paas null rakhne ki jagah primitive pe nahi hai.
+5. Database ka NULL column isi khali hone ko dikhata hai. Use `Integer` mein lao. Required age, jo hamesha honi hai, `int` reh sakti hai.
+
+`0` ko khali ka bhasha mat banao.
+
+```java NullAgeAnswer.java run
+public class NullAgeAnswer {
+    public static void main(String[] args) {
+        // a blank form age fits in Integer; int must hold a number
+        Integer blank = null;
+        int filled = 24;
+        int zero = 0;
+        System.out.println(blank == null);
+        System.out.println(filled);
+        System.out.println(zero);
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+24
+0
+```
+
+**Edges:** Ek hi `Integer` null ho to list mein woh ek item hai, size `1`, aur value null hai. Khali list ka size `0` hai, woh null reference nahi hai. Unbox `int value = blank` null pe `NullPointerException` deta hai. Zero chahiye ho to khud likho: null ho to `0`, warna number.
 :::
 
 2. `ArrayList<int>` compile kyun nahi hota? List mein number rakhna ho to type kya likhoge?
 
 :::answer
-`ArrayList<int>` se shuru karo. `ArrayList` jaise collections objects rakhte hain. Generic type ke andar primitive allowed nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `ArrayList<int>` compile nahi hota kyunki type argument reference maangta hai. `int` primitive hai, class nahi. List mein number rakhna ho to `List<Integer>` ya `ArrayList<Integer>` likho. `add(24)` pe compiler `24` ko `Integer` bana deta hai.
+
+1. `List<Integer> ages` wada hai: is list ki value `Integer` hogi.
+2. `new ArrayList<>()` diamond baayi side se `Integer` padh leta hai.
+3. `ages.add(24)` primitive `24` ko box karke object banata hai, phir list ke index `0` pe rakhta hai.
+4. `get(0)` woh object lautata hai. Print `24`. Size `1` hai, kyunki ek hi add hua.
+5. `ArrayList<int>` likhoge to compiler rukta hai. Woh `<int>` ko type argument nahi maanta.
+
+Teesri line khali list hai. `isEmpty()` true hai. Number tab aata hai jab `add` ho.
+
+```java ListIntegerAnswer.java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class ListIntegerAnswer {
+    public static void main(String[] args) {
+        // a list stores Integer objects, not the primitive int
+        List<Integer> ages = new ArrayList<>();
+        ages.add(24);
+        System.out.println(ages.get(0));
+        System.out.println(ages.size());
+        System.out.println(new ArrayList<Integer>().isEmpty());
+    }
+}
+```
+
+**Expected output**
+
+```output
+24
+1
+true
+```
+
+**Edges:** List mein `null` add ho sakta hai, kyunki `Integer` null ho sakta hai. Baad mein `int x = ages.get(i)` us null pe gir jayega. Ek hi number ho to size `1` rehti hai. Doosri baar `add(24)` size `2` kar deti hai, kyunki list duplicate rakhti hai. Primitive array `int[]` alag cheez hai. Woh list nahi hai.
 :::
 
 3. `Integer boxed = age` pe compiler kaun sa method laga deta hai? `int again = boxed` pe kaun sa?
 
 :::answer
-`Integer boxed = age`, `int again = boxed` se shuru karo. Autoboxing woh conversion hai jisme compiler primitive ko wrapper bana deta hai. `Integer boxed = age` jab `age` ek `int` hai, to compiler `Integer.valueOf(age)` laga deta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `Integer boxed = age` pe compiler `Integer.valueOf(age)` laga deta hai. Ise autobox kehte hain: primitive se wrapper. `int again = boxed` pe compiler `boxed.intValue()` laga deta hai. Ise unbox kehte hain: wrapper se primitive.
+
+`age` ki value `24` hai.
+
+1. `int age = 24` primitive hai. Pehli line `24`.
+2. `Integer.valueOf(24)` heap pe object banata hai, cache ke rule ke saath. `boxed` us object ko pakadta hai.
+3. `boxed.intValue()` object se primitive `24` nikalta hai. Doosri line `24`.
+4. `Integer shortForm = age` wahi `valueOf` chup chap karta hai. Aapne method ka naam nahi likha, compiler ne likha.
+5. `int shortAgain = shortForm` wahi `intValue` chup chap karta hai. Teesri line phir `24`.
+
+Number bacha rehta hai. Badlav type ka hai, value ka nahi, jab tak wrapper `null` na ho.
+
+```java BoxUnboxAnswer.java run
+public class BoxUnboxAnswer {
+    public static void main(String[] args) {
+        // the short assignments are valueOf and intValue
+        int age = 24;
+        Integer boxed = Integer.valueOf(age);
+        int again = boxed.intValue();
+        Integer shortForm = age;
+        int shortAgain = shortForm;
+        System.out.println(age);
+        System.out.println(again);
+        System.out.println(shortAgain);
+    }
+}
+```
+
+**Expected output**
+
+```output
+24
+24
+24
+```
+
+**Edges:** `boxed` null ho to `int again = boxed` `NullPointerException` pe girta hai, kyunki `intValue` null pe call nahi ho sakti. Ek hi value `24` do baar print ho sakti hai, jaise upar hua. `0` bhi box hota hai. `valueOf(0)` null nahi deta. Khali form aur zero alag hain.
 :::
 
 4. `UnboxTrap` `"null unbox"` kyun print karta hai? `String.valueOf(value)` us crash se pehle chalta hai ya nahi?
 
 :::answer
-`UnboxTrap`, `"null unbox"`, `String.valueOf(value)` se shuru karo. `String.valueOf(value)` tak program pahunchta nahi. Catch `NullPointerException` pakadta hai aur `result` ko `"null unbox"` de deta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `UnboxTrap` `"null unbox"` isliye print karta hai kyunki `int value = empty` null wrapper ko primitive banane ki koshish karta hai aur `NullPointerException` phenkta hai. `String.valueOf(value)` us crash se pehle nahi chalta. Woh line try mein `value` ke baad hai, aur control pehle hi catch pe chala jata hai.
+
+1. `Integer empty = null` ek reference hai, object nahi.
+2. `int value = empty` compiler ki nazar mein `empty.intValue()` hai.
+3. `null` pe method call `NullPointerException` hai. `value` set hota hi nahi.
+4. `String.valueOf(value)` skip hota hai. Catch `result` ko `"null unbox"` de deta hai.
+5. Print pehli line wahi text hai.
+6. `Integer zero = 0` asli object hai. `intValue()` `0` deta hai aur `String.valueOf` tak pahunchta hai. Doosri line `0`.
+
+Crash assignment pe hai, print pe nahi.
+
+```java NullUnboxAnswer.java run
+public class NullUnboxAnswer {
+    public static void main(String[] args) {
+        // unboxing null throws before String.valueOf can run
+        Integer empty = null;
+        String result;
+        try {
+            int value = empty;
+            result = String.valueOf(value);
+        } catch (NullPointerException ex) {
+            result = "null unbox";
+        }
+        System.out.println(result);
+        Integer zero = 0;
+        System.out.println(String.valueOf(zero.intValue()));
+    }
+}
+```
+
+**Expected output**
+
+```output
+null unbox
+0
+```
+
+**Edges:** Khali catch yahan galat hota, kyunki phir `"null unbox"` bhi nahi dikhta. Ek item `Integer.valueOf(24)` unbox pe `24` deta hai, throw nahi. List ke beech ka null isi line pe girta hai. Optional fee ko unbox se pehle `if (empty == null)` se alag karo.
 :::
 
 5. `parseInt` aur `valueOf` ka return type alag kaise hai? `"24"` dono pe kya banta hai?
 
 :::answer
-`parseInt`, `valueOf`, `"24"` se shuru karo. `FormAge` ne string pe `parseInt` kiya, phir assignment se box kiya. Aap `Integer.valueOf(typed)` likh ke seedha object bhi le sakte the. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `parseInt` ka return type primitive `int` hai. `valueOf(String)` ka return type `Integer` object hai. Dono `"24"` pe number `24` banate hain. Farak type ka hai, print ke digit ka nahi.
+
+1. `"24"` text hai. Pehla character `2`, doosra `4`. Dono digits hain.
+2. `Integer.parseInt("24")` seedha `int` `24` deta hai. Pehli line `24`.
+3. `Integer.valueOf("24")` andar parse karta hai aur phir box karke `Integer` deta hai. `intValue()` se wapas `24`. Doosri line `24`.
+4. Method agar primitive maange to `parseInt` seedha baithta hai. Method agar object ya list maange to `valueOf` seedha baithta hai.
+5. `"ab"` digit nahi hai. `parseInt` `NumberFormatException` phenkta hai. Teesri line `bad text` hai.
+
+`valueOf(int)` alag overload hai. Woh parse nahi karta, seedha box karta hai. String wala `valueOf` parse karta hai.
+
+```java ParseVersusValueAnswer.java run
+public class ParseVersusValueAnswer {
+    public static void main(String[] args) {
+        // parseInt returns int; valueOf(String) returns Integer
+        int primitive = Integer.parseInt("24");
+        Integer object = Integer.valueOf("24");
+        System.out.println(primitive);
+        System.out.println(object.intValue());
+        try {
+            Integer.parseInt("ab");
+            System.out.println("parsed");
+        } catch (NumberFormatException ex) {
+            System.out.println("bad text");
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+24
+24
+bad text
+```
+
+**Edges:** Khali string `""` aur `" 24"` space ke saath dono `parseInt` pe girte hain. `"24.0"` bhi girta hai, kyunki point integer format nahi hai. Ek digit `"7"` `7` ban jata hai. `valueOf("ab")` bhi wahi `NumberFormatException` deta hai, return type alag hone ke baad bhi.
 :::
 
 6. `valueOf(127) == valueOf(127)` true kyun hai, aur `valueOf(200) == valueOf(200)` false kyun hai?
 
 :::answer
-`valueOf(127) == valueOf(127)`, `valueOf(200) == valueOf(200)` se shuru karo. `valueOf(200) == valueOf(200)` false hai. Dono lines `==` use karti hain, jo `Integer` pe reference dekhta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `valueOf(127) == valueOf(127)` true hai kyunki `127` cache ke andar hai aur dono calls wahi ek object lauti hain. `valueOf(200) == valueOf(200)` false hai kyunki `200` cache ke bahar hai aur dono calls do alag objects bana sakti hain. `==` yahan number nahi, reference dekhta hai.
+
+Cache ka wada `-128` se `127` tak hai, dono kinare shamil.
+
+1. `127` kinare pe hai, phir bhi andar hai. Do `valueOf(127)` same cached object hain. Pehli line `true`.
+2. `200` wade ke bahar hai. Do objects, do references. Doosri line `false`.
+3. `equals` number dekhta hai. `200` aur `200` barabar hain. Teesri line `true`.
+4. `-128` kinara andar hai. Chauthi line `true`.
+5. `128` wade ke bahar ki pehli value hai. Paanchvi line `false`.
+
+`FormAge` ki aakhri do lines isi pair ki pehli do lines hain: true, phir false.
+
+```java IntegerCacheAnswer.java run
+public class IntegerCacheAnswer {
+    public static void main(String[] args) {
+        // the promised cache is -128 through 127
+        System.out.println(Integer.valueOf(127) == Integer.valueOf(127));
+        System.out.println(Integer.valueOf(200) == Integer.valueOf(200));
+        System.out.println(Integer.valueOf(200).equals(Integer.valueOf(200)));
+        System.out.println(Integer.valueOf(-128) == Integer.valueOf(-128));
+        System.out.println(Integer.valueOf(128) == Integer.valueOf(128));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+false
+true
+true
+false
+```
+
+**Edges:** Kuch JDK cache ko `127` se aage badha sakte hain. Us extra range pe bharosa mat karo. Wada `-128` se `127` tak hai. Ek hi `valueOf(200)` khud se `==` true hota hai, kyunki dono taraf wahi reference hai. Do alag calls ka `==` hi sawal hai. `null == null` true hai, par woh number compare nahi hai.
 :::
 
 7. Do card amounts jo `Integer` hain aur dono 200 hain, unhe `==` se compare karna kyun kharab hai?
 
 :::answer
-`Integer`, `==` se shuru karo. Abhishek, payment code mein yeh trap seedha nuksaan karta hai. Do `Integer` objects dono 200 hon, aur `==` false bole. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Do card amounts jo `Integer` hain aur dono `200` hain, unhe `==` se compare karna kharab hai kyunki `==` reference dekhta hai. `200` cache ke bahar hai, isliye do autobox do objects bana sakte hain aur `==` false aa sakta hai, chahe number same ho. Number ke liye `equals` use karo, ya dono ko `int` mein khol ke `==` karo.
+
+1. `Integer card = 200` autobox hai, andar `Integer.valueOf(200)`.
+2. `Integer other = 200` doosri call hai. Doosra object ban sakta hai.
+3. `card == other` false hai. Pehli line `false`. Amounts alag nahi hue. References alag hue.
+4. `card.equals(other)` number `200` milata hai. Doosri line `true`.
+5. `intValue()` dono se primitive nikalta hai. Primitive pe `==` number hai. Teesri line `true`.
+6. `127` cache mein hai, isliye `==` true de deta hai. Chauthi line `true`. Yahi chhoti value galat aadat sikhati hai. Phir production ka `200` toot jaata hai.
+
+Payment ka amount aksar `127` se bada hota hai. Use wrapper pe `==` mat sikhao.
+
+```java EqualsAmountAnswer.java run
+public class EqualsAmountAnswer {
+    public static void main(String[] args) {
+        // 200 is outside the cache, so == can miss equal amounts
+        Integer card = 200;
+        Integer other = 200;
+        System.out.println(card == other);
+        System.out.println(card.equals(other));
+        System.out.println(card.intValue() == other.intValue());
+        System.out.println(Integer.valueOf(127) == Integer.valueOf(127));
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+true
+true
+true
+```
+
+**Edges:** Dono variables ek hi object ko pakde hon to `==` true ho jayega, number ki wajah se nahi, identity ki wajah se. `null` amount pe `equals` call mat karna. Pehle null check karo. Ek hi amount `200` ho aur doosra `201` ho to `equals` false hai, aur yeh sahi false hai. Cache wala `127` is sawal ka reliable proof nahi hai.
 :::
 
 ## Assignment

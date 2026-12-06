@@ -545,37 +545,189 @@ id|name|price
 1. Why is city NULL in `INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40)`?
 
 :::answer
-Start from `INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40)`. A column list lets you choose the order yourself, and a nullable column you skip becomes NULL. `INSERT INTO dish (id, name, price)` does not send city, so Idli's city is NULL. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** City is NULL because the `INSERT` never listed the `city` column. Idli's row is `2|Idli|40|NULL`.
+
+1. The table has `city`, and that column has no default. A column left out of the insert list, with no default, stays NULL. NULL means no value was given. It is not an empty string.
+2. The statement writes `(id, name, price)` and the values `(2, 'Idli', 40)`. Three values go into three columns. City is not in that mapping.
+3. `NOT NULL` is on name and price, not on city. A missing city is allowed. The primary key is `id`. A primary key is the column that identifies a row.
+4. The second result line is this Idli. Dosa's city is Delhi because that insert supplied a city. Chai's city is Pune because `VALUES` filled all four columns.
+
+```sql
+CREATE TABLE dish (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INT NOT NULL,
+  city TEXT
+);
+INSERT INTO dish (id, name, price, city) VALUES (1, 'Dosa', 80, 'Delhi');
+INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40);
+INSERT INTO dish VALUES (3, 'Chai', 20, 'Pune');
+SELECT id, name, price, city FROM dish ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|name|price|city
+1|Dosa|80|Delhi
+2|Idli|40|NULL
+3|Chai|20|Pune
+```
+
+**Edges:** Supplying `''` for city stores empty text, not NULL. Leaving out a `NOT NULL` column raises `NOT NULL constraint failed`. A default of `Delhi` makes a missing city Delhi, not NULL. A second Idli with the same id raises `UNIQUE constraint failed`.
 :::
 
 2. Does `price AS rupees` change the table column name, or only the result heading?
 
 :::answer
-Start from `price AS rupees`. The value of `price AS rupees` is still 80. The table column is still called `price`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `price AS rupees` changes only the result heading. The table column stays `price`, and the value `80` is the same in both queries.
+
+1. `AS` gives the result column a new name. The first query's heading is `rupees`. That does not edit the table definition.
+2. The second query, with no `AS`, shows the heading `price`. The value is `80` again. The name on disk is `price`.
+3. `price + 10` is a new figure, `90`, and it exists only in the result. There was no `UPDATE`.
+4. `WHERE id = 1` selects Dosa. Idli is not in this result. The primary key is `id`. A primary key is the column that identifies a row.
+
+```sql
+CREATE TABLE dish (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INT NOT NULL,
+  city TEXT
+);
+INSERT INTO dish (id, name, price, city) VALUES (1, 'Dosa', 80, 'Delhi');
+SELECT name AS dish_name, price AS rupees, price + 10 AS with_tip
+FROM dish
+WHERE id = 1;
+SELECT price FROM dish WHERE id = 1;
+```
+
+**Expected output**
+
+```output
+dish_name|rupees|with_tip
+Dosa|80|90
+
+price
+80
+```
+
+**Edges:** An empty table prints only headers for both queries, and the heading `rupees` still belongs to that query. `UPDATE dish SET rupees = 1` after `AS` fails, because the table has no column named `rupees`. A NULL price is not allowed in this table. On two rows, `AS` keeps the same heading for every result row.
 :::
 
 3. After `UPDATE dish SET price = 90 WHERE id = 1`, what price does Idli keep if it was 40 before?
 
 :::answer
-Start from `UPDATE dish SET price = 90 WHERE id = 1`. `UPDATE dish SET price = 90 WHERE id = 1` touches only id 1. `SET price = 90` means "make it 90", not "check that it is 90". Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Idli's price stays `40`. The `UPDATE` sets only id `1` to `90`, and that row is Dosa.
+
+1. At the start, id `1` has price `80` and id `2` has price `40`. Id `2` is Idli.
+2. `UPDATE dish SET price = 90 WHERE id = 1` touches rows whose id is `1`. Only Dosa matches.
+3. Idli's id is `2`. The `WHERE` never selects her, so `40` stays as it was.
+4. The result is `1|90` and `2|40`. The primary key `id` keeps the update on one row. A primary key is the column that identifies a row.
+
+```sql
+CREATE TABLE dish (id INT PRIMARY KEY, name TEXT NOT NULL, price INT NOT NULL);
+INSERT INTO dish VALUES (1, 'Dosa', 80), (2, 'Idli', 40);
+UPDATE dish SET price = 90 WHERE id = 1;
+SELECT id, name, price FROM dish ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|name|price
+1|Dosa|90
+2|Idli|40
+```
+
+**Edges:** Remove the `WHERE` and Idli becomes `90` too. On an empty table the update touches `0` rows. Setting id `1` to `90` a second time leaves the value as it is. Setting `price` to NULL raises `NOT NULL constraint failed` and leaves the old `40` in place.
 :::
 
 4. If `WHERE id = 99` matches no row, does the update raise an error or stay quiet?
 
 :::answer
-Start from `WHERE id = 99`. If `WHERE` matches no row, the statement quietly changes 0 rows. After an update aimed at id 99, the price of id 1 is still 80. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The update stays quiet. There is no error. `rows_changed` is `0` and the price stays `80`.
+
+1. The table holds only id `1`, price `80`. `WHERE id = 99` matches no row.
+2. `UPDATE` does not throw when nothing matches. It writes zero rows. `changes()` reports that statement's count as `0`.
+3. The later `SELECT` still shows `1|80`. No new row `99` was created.
+4. Staying quiet is success, not a signal that a row was found. The count of changed rows has to be read separately.
+
+```sql
+CREATE TABLE dish (id INT PRIMARY KEY, price INT NOT NULL);
+INSERT INTO dish VALUES (1, 80);
+UPDATE dish SET price = 1 WHERE id = 99;
+SELECT changes() AS rows_changed;
+SELECT id, price FROM dish ORDER BY id;
+```
+
+**Expected output**
+
+```output
+rows_changed
+0
+
+id|price
+1|80
+```
+
+**Edges:** An empty table also reports `rows_changed` `0` and no error. An update of id `1` reports `1`. An update that breaks a `CHECK` does not stay quiet. It raises an error and leaves the old price. Two rows that both miss id `99` still report `0`.
 :::
 
 5. After `DELETE FROM dish` with no `WHERE`, what is `COUNT(*)`, and where is the table?
 
 :::answer
-Start from `DELETE FROM dish`, `WHERE`, `COUNT(*)`. `DELETE FROM dish` without `WHERE` removes every row. That is "empty the table, keep the shape". Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `COUNT(*)` is `0`. The table is still present in `sqlite_master` under the name `dish`. The rows are gone and the shape remains.
+
+1. `DELETE FROM dish` with no `WHERE` removes every row. Both Dosa and Idli go.
+2. `COUNT(*)` counts the rows that remain. There are zero rows, so the count is `0`. An empty table's count is `0`, not NULL.
+3. `sqlite_master` is the catalog. A line with `type = 'table'` and name `dish` is still there. This was not a `DROP`.
+4. A later `INSERT` can use this same table. Building a new table is not required.
+
+```sql
+CREATE TABLE dish (id INT PRIMARY KEY, name TEXT);
+INSERT INTO dish VALUES (1, 'Dosa'), (2, 'Idli');
+DELETE FROM dish;
+SELECT COUNT(*) AS n FROM dish;
+SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'dish';
+```
+
+**Expected output**
+
+```output
+n
+0
+
+name
+dish
+```
+
+**Edges:** A delete with `WHERE id = 99` also stays quiet, and the count stays `2`. A second `DELETE` with no `WHERE` returns `0` again and no error. An id removed from a primary key can be inserted again, unless a separate auto-increment rule says otherwise. A primary key is the column that identifies a row. After `DROP`, this same catalog query prints only a header.
 :::
 
 6. Why does `dish` not show in `sqlite_master` after `DROP TABLE`? Why does `TRUNCATE` not run in SQLite?
 
 :::answer
-Start from `dish`, `sqlite_master`, `DROP TABLE`, `TRUNCATE`. `DROP TABLE dish` removes the shape from the catalog. After that, `SELECT` on that table fails. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** After `DROP TABLE`, `dish` does not show in `sqlite_master`. The query prints only the header `name`. `TRUNCATE` does not run in SQLite, because the message is `near "TRUNCATE": syntax error`.
+
+1. `DROP TABLE` removes the object from the catalog. The shape goes with the rows.
+2. `SELECT name FROM sqlite_master ...` still runs after the table is gone. There is no data line. The name did not match.
+3. `DELETE` removes only rows and leaves the name in the catalog. `DROP` takes the name as well. That is why the two are different.
+4. `TRUNCATE TABLE` is the emptying command in MySQL and PostgreSQL. SQLite does not know that word, so it stops with a syntax error. That failing statement is not in the checked script. The form that runs in SQLite is `DELETE FROM dish`.
+
+```sql
+CREATE TABLE dish (id INT PRIMARY KEY, name TEXT);
+INSERT INTO dish VALUES (1, 'Dosa');
+DROP TABLE dish;
+SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'dish';
+```
+
+**Expected output**
+
+```output
+name
+```
+
+**Edges:** A second `DROP TABLE dish` says `no such table`. `DROP TABLE IF EXISTS dish` stays quiet the second time. Dropping an empty table still removes the name from the catalog. A view name does not pass the `type = 'table'` filter. After `DELETE`, this same query still shows `dish`.
 :::
 
 ## Assignment

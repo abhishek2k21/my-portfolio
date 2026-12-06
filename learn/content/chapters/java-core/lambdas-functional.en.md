@@ -256,37 +256,244 @@ If `greet` threw a checked exception and `hello` did not handle it, the referenc
 1. When does a lambda stand in for a whole class, and when does a class stay the better choice?
 
 :::answer
-Start from the sample in the question. Where does the compiler find the type for the arrow syntax? When is a method reference the short name of that same lambda? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** A lambda stands in for a whole class when the behaviour is one small question or one small change, such as `price > 100`, and some other method wants that rule as an object. A class stays the better choice when the work needs fields, several methods, or a name that many files share. A lambda is not a replacement for classes. It is the form of a small behaviour.
+
+1. `Predicate<Integer> costly` says: input `Integer`, result boolean.
+2. `price -> price > 100` is the body of that one abstract method. There is no new class name to invent.
+3. In `test(150)`, `150 > 100` is true. The first line is `true`.
+4. In `test(80)`, `80 > 100` is false. The second line is `false`.
+5. `test(100)` is false on the boundary, because the operator is `>`, not `>=`. The third line is `false`.
+
+A sort that wants a comparator, or a stream that wants a filter, can take that small rule as a lambda.
+
+```java TinyRuleAnswer.java run
+import java.util.function.Predicate;
+
+public class TinyRuleAnswer {
+    public static void main(String[] args) {
+        // one comparison is small enough for a lambda
+        Predicate<Integer> costly = price -> price > 100;
+        System.out.println(costly.test(150));
+        System.out.println(costly.test(80));
+        System.out.println(costly.test(100));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+false
+false
+```
+
+**Edges:** A null price throws on the unbox, because `price > 100` turns a null `Integer` into an `int`. One price, `150`, stays true. An empty parameter list, `() -> "Hello"`, is the form with zero parameters. A local `limit` captured by the lambda must not be assigned later. It has to stay effectively final.
 :::
 
 2. What identifies a functional interface? Does a default method enter that count?
 
 :::answer
-Start from the sample in the question. A lambda sits in a type only when that type has a single abstract method. That type is called a functional interface. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** A functional interface is identified by having exactly one abstract method. An abstract method is a method with no body in the interface. A default method does not enter that count, because its body is already written. Many default methods can sit beside one abstract method, and a lambda still fits.
+
+1. In `PriceRule`, `test` has no body. That is the one abstract method.
+2. `floor` is `default` and returns `100`. It stays outside the count.
+3. The lambda `price -> price > 100` fills only `test`.
+4. `test(150)` is true. The first line is `true`.
+5. `floor()` does not come from the lambda. It is the interface default. The second line is `100`.
+
+With two abstract methods the compiler asks which one the lambda fills. It cannot decide.
+
+```java DefaultMethodAnswer.java run
+@FunctionalInterface
+interface PriceRule {
+    boolean test(int price);
+
+    default int floor() {
+        return 100;
+    }
+}
+
+public class DefaultMethodAnswer {
+    public static void main(String[] args) {
+        // the default method stays out of the abstract-method count
+        PriceRule costly = price -> price > 100;
+        System.out.println(costly.test(150));
+        System.out.println(costly.floor());
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+100
+```
+
+**Edges:** Remove the annotation and leave a single abstract method, and the output stays the same. Add a second abstract method and the lambda stops at compile time. Zero abstract methods make `@FunctionalInterface` fail too. On one price of `100`, `test` is false, while `floor` still returns `100`. A static method stays out of this count as well.
 :::
 
 3. Why is `costly.test(150)` true, and why is `costly.test(80)` false? Where does the name `test` come from?
 
 :::answer
-Start from `costly.test(150)`, `costly.test(80)`, `test`. You can also write the type: `(Integer price) -> price > 100`. When the compiler already knows the type, writing it is extra. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `costly.test(150)` is true because `150 > 100`. `costly.test(80)` is false because `80 > 100` is false. The name `test` comes from the abstract method of `Predicate`. The arrow in the lambda is not itself a method name. The call site uses `test`, and the lambda is that method's body.
+
+1. The contract of `Predicate<Integer>` is `boolean test(T value)`. Here `T` is `Integer`.
+2. Read `price -> price > 100` as: take the price, compare it with `100`, return a boolean.
+3. `150` is boxed into `test`, then unboxed for the compare. `150 > 100` is true. The first line is `true`.
+4. `80` goes through the same body. `80 > 100` is false. The second line is `false`.
+5. The variable's type checks that the body returns a boolean. A number return would not compile as this `Predicate`.
+
+The name on `Function` is `apply`. `test` is not that name.
+
+```java CostlyTestAnswer.java run
+import java.util.function.Predicate;
+
+public class CostlyTestAnswer {
+    public static void main(String[] args) {
+        // test is Predicate's abstract method; the lambda is only the body
+        Predicate<Integer> costly = price -> price > 100;
+        System.out.println(costly.test(150));
+        System.out.println(costly.test(80));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+false
+```
+
+**Edges:** At `100`, `test` is false, because the sign is `>`. One call, `test(150)`, stays true. A null argument throws `NullPointerException` during unbox. A predicate that is always false can be written `price -> false`. There is no second abstract method on this interface, so the lambda fits.
 :::
 
 4. Why does `tenOff.apply(50)` return 40? Why can `apply` and `test` not take each other's place?
 
 :::answer
-Start from `tenOff.apply(50)`, `apply`, `test`. 150 is greater than 100, so the first line is `true`. 80 is smaller, so the second line is `false`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `tenOff.apply(50)` returns `40` because the body is `price - 10` and `50 - 10` is `40`. `apply` and `test` cannot take each other's place, because `apply` is the method on `Function` and returns a number, while `test` is the method on `Predicate` and returns a boolean. The target types differ.
+
+1. `Function<Integer, Integer>` takes an `Integer` and returns an `Integer`.
+2. `apply(50)` hands `50` to the lambda. `50 - 10` is `40`. The first line is `40`.
+3. This does not edit a stored variable. A new number comes back. The `50` was not sitting in a field that then became `40`.
+4. `costly.test(50)` asks a question: is `50 > 100`? It is not. The second line is `false`.
+5. `apply(0)` is `0 - 10`, which is `-10`. The third line is `-10`.
+
+Put `tenOff` into a `Predicate` variable and the compile stops. A boolean and a number do not swap.
+
+```java TenOffApplyAnswer.java run
+import java.util.function.Function;
+import java.util.function.Predicate;
+
+public class TenOffApplyAnswer {
+    public static void main(String[] args) {
+        // apply returns a number; test returns a boolean
+        Function<Integer, Integer> tenOff = price -> price - 10;
+        Predicate<Integer> costly = price -> price > 100;
+        System.out.println(tenOff.apply(50));
+        System.out.println(costly.test(50));
+        System.out.println(tenOff.apply(0));
+    }
+}
+```
+
+**Expected output**
+
+```output
+40
+false
+-10
+```
+
+**Edges:** `apply(10)` returns `0` on that boundary. One call, `apply(50)`, stays `40`. On null, `price - 10` crashes in the unbox. A function that returns its input, `price -> price`, leaves the number unchanged. `test(50)` will not return `40`, even if both get described as a discount.
 :::
 
 5. When is `GreeterDemo::hello` shorter than a lambda? What happens when the method parameters do not match?
 
 :::answer
-Start from `GreeterDemo::hello`. Sometimes a lambda only calls an existing method, and it adds nothing else. `GreeterDemo::hello` means: use the static method `hello` of the class `GreeterDemo`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `GreeterDemo::hello` is shorter than a lambda when the lambda would only call that method and add nothing else. `(name) -> HelloRefAnswer.hello(name)` and `HelloRefAnswer::hello` do the same work. When the method parameters do not match, the reference does not fit. `greet` takes a `String` and returns a `String`. `hello` has that same shape. If `hello` took an `int`, the compiler would refuse to treat it as a `Hello`.
+
+1. The lambda `(name) -> "Hello " + name` joins the pieces with a space.
+2. `greet("Abhishek")` builds the first line, `Hello Abhishek`.
+3. `HelloRefAnswer::hello` is a reference to a static method. No object is required, because `hello` is static.
+4. `shorter.greet("Riya")` actually runs `hello("Riya")`. The second line is `Hello Riya`.
+5. `greet(null)` turns null into the word `null` during concatenation. `"Hello "` already ends with a space, so the third line is `Hello null`.
+
+If the shapes disagree, `::` cannot hide the wrong method. The compile stops.
+
+```java HelloRefAnswer.java run
+@FunctionalInterface
+interface Hello {
+    String greet(String name);
+}
+
+public class HelloRefAnswer {
+    static String hello(String name) {
+        return "Hello " + name;
+    }
+
+    public static void main(String[] args) {
+        // the reference is the lambda that only calls hello
+        Hello greeter = (name) -> "Hello " + name;
+        Hello shorter = HelloRefAnswer::hello;
+        System.out.println(greeter.greet("Abhishek"));
+        System.out.println(shorter.greet("Riya"));
+        System.out.println(shorter.greet(null));
+    }
+}
+```
+
+**Expected output**
+
+```output
+Hello Abhishek
+Hello Riya
+Hello null
+```
+
+**Edges:** An empty name `""` becomes `Hello `, length `6`, because the space remains. One character `"A"` becomes `Hello A`. A second abstract method on `Hello` stops the reference too, the same way it stops a lambda. If `hello` throws a checked exception that `greet` does not declare, the reference does not fit.
 :::
 
 6. Does removing `@FunctionalInterface` change the greeting output, or does it remove a compile-time check? Why does a lambda stop when there are two abstract methods?
 
 :::answer
-Start from `@FunctionalInterface`. Default methods and static methods stay out of this count. An interface can have many default methods, and if the abstract method is still one, the lambda will run. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Removing `@FunctionalInterface` does not change the greeting output. The annotation does not create the behaviour. It is a compile-time check that the interface keeps a single abstract method. The output comes from the body of `greet`. A lambda stops when there are two abstract methods, because the compiler cannot decide which method the arrow fills.
+
+1. `Welcome` has one abstract method, `greet`. The annotation asks the compiler to keep it that way.
+2. The lambda `(name) -> "Hello " + name` is the body of that `greet`.
+3. `greet("Abhishek")` prints the first line, `Hello Abhishek`.
+4. The second line is the same text from plain concatenation. Both lines are `Hello Abhishek`. The annotation never entered the text.
+5. Delete the annotation line and leave `greet` alone. The file compiles, and the print stays.
+6. Add a second abstract method. With the annotation the error is direct. Without the annotation the lambda still does not fit. The error sentence is just less clear.
+
+The check and the output are different things.
+
+```java AnnotationCheckAnswer.java run
+@FunctionalInterface
+interface Welcome {
+    String greet(String name);
+}
+
+public class AnnotationCheckAnswer {
+    public static void main(String[] args) {
+        // the annotation is a compile check; the text comes from greet
+        Welcome greeter = (name) -> "Hello " + name;
+        System.out.println(greeter.greet("Abhishek"));
+        System.out.println("Hello " + "Abhishek");
+    }
+}
+```
+
+**Expected output**
+
+```output
+Hello Abhishek
+Hello Abhishek
+```
+
+**Edges:** On an empty name the line is `Hello `, and the annotation does not change it. One method stays functional even with the annotation removed. A second default method does not change the output, because it stays out of the abstract count. A null name becomes `Hello null` whether the annotation is present or not.
 :::
 
 ## Assignment

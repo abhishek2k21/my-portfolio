@@ -387,43 +387,92 @@ Write-through aur write-behind sirf naam se. Write-through mein app cache aur da
 1. Cache RAM mein kyun rakhi jaati hai, aur hit hone ke baad bhi value galat kyun ho sakti hai?
 
 :::answer
-Sawal ke sample se shuru karo. Cache RAM mein kyun hai, aur woh galat ya khali kyun ho sakti hai? String, list, hash, set, aur sorted set par `GET`, `SET`, `INCR`, `EXPIRE`, `TTL`, `LPUSH`, `HSET`, `SADD`, `ZADD` kya karte hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Cache RAM mein isliye rakhi jaati hai kyunki wahan se padhai disk se tez hoti hai. Hit ke baad bhi value galat ho sakti hai, kyunki cache purani copy rakh sakti hai jab database badal chuka ho.
+
+1. RAM process ke paas ki memory hai. Cache usme database ki copy rakhta hai taaki har read disk tak na jaaye.
+2. Hit ka matlab hai key cache mein mil gayi. Miss ka matlab hai key nahi mili, database se padhna pada.
+3. Hit sirf itna kehta hai ki copy mili. Woh yeh nahi kehta ki copy abhi ke database ke barabar hai. Database ki city Pune ho chuki ho aur cache Delhi rakhe, to hit Delhi dega.
+4. Isliye cache ko source of truth mat maano. Database row sach hai. Cache tez padhai hai, aur purani ho sakti hai.
+
+**Edges:** Khali cache pe har read miss hai. Restart memory mita de to saari keys miss ho jaati hain, chahe database mein rows hon. Do processes alag cache rakhen to ek ki update doosri ko dikhti nahi, jab tak dono database se na padhen. TTL baad mein purani key hata sakta hai, turant nahi.
 :::
 
 2. `SET menu:1 dosa` ke baad `GET` kya deta hai? `INCR views` do baar ke baad value kya hai, aur pehla INCR missing key par 1 kyun hai?
 
 :::answer
-`SET menu:1 dosa`, `GET`, `INCR views` se shuru karo. Is chapter ke numbers lesson numbers hain. Yeh kisi company ka private count nahi hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `SET menu:1 dosa` ke baad `GET` `dosa` deta hai. `INCR views` do baar ke baad value `2` hai. Pehla `INCR` missing key pe `1` isliye hai kyunki missing counter ko `0` maan kar ek jod diya jaata hai.
+
+1. `SET` key `menu:1` pe string `dosa` rakhta hai. `GET` wahi string lautata hai. Yeh number nahi hai.
+2. `INCR` integer counter badhata hai. Key `views` pehle maujood nahi. Redis use `0` ki tarah shuru karta hai aur `1` jodta hai, isliye pehli call `1` deti hai.
+3. Doosri `INCR` `1` ko `2` bana deti hai. Do calls, value `2`.
+4. `menu:1` aur `views` alag keys hain. Dosa wale string pe `INCR` nahi chalega. Counter ka apna naam hai.
+
+**Edges:** `GET` missing key pe khali hota hai, `0` nahi. `INCR` dosa pe wrong-type error deta hai, kyunki value integer nahi. `DECR` missing key pe `-1` deta hai. `SET` usi key pe string likh de to purana integer mit jaata hai. Do clients ek saath `INCR` karein to result `2` hota hai, ek write doosri ko nahi dabaati, kyunki `INCR` atomic hai.
 :::
 
 3. `TTL` `-1` aur `-2` ka matlab kya hai? Missing key par `EXPIRE` kya karta hai? `INCR` dosa par kyun fail hota hai?
 
 :::answer
-`TTL`, `-1`, `-2`, `EXPIRE` se shuru karo. Edge case: `INCR` string `dosa` par fail hota hai, kyunki dosa integer nahi hai. Isliye counter alag key `views` hai, `menu:1` nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `TTL` `-1` ka matlab hai key hai aur expiry nahi. `-2` ka matlab hai key missing hai. Missing key pe `EXPIRE` `0` deta hai aur key nahi banata. `INCR` dosa pe fail hota hai kyunki `dosa` integer nahi hai.
+
+1. `TTL` bacha hua waqt seconds mein batata hai. Expiry na ho to result `-1` hai. Key ho hi na to result `-2` hai.
+2. `EXPIRE` maujood key pe timer lagata hai. Missing key pe woh `0` return karta hai. `TTL` uske baad bhi `-2` rehta hai.
+3. `menu:1` ki value string `dosa` hai. `INCR` integer maangta hai. Wrong type pe command fail hoti hai, string `1` nahi banti.
+4. Counter alag key `views` pe rakho. Menu ki string aur ginnti ko ek value mein mat jodo.
+
+**Edges:** `EXPIRE` ke baad key mar jaaye to `GET` khali hai aur `TTL` `-2` ho jaata hai. `TTL` `-1` wali key ko volatile policy nahi chunti, kyunki uspe timer nahi. Hash pe `GET` bhi wrong type hai. `HGET` hash ke liye hai. `SET` hash key ko string bana kar purane fields mita deta hai.
 :::
 
 4. Aath eviction policies ke naam kya hain? LRU, LFU, aur volatile ka matlab kya hai? Kisi key par TTL na ho aur policy volatile-ttl ho to write kya karti hai?
 
 :::answer
-Sawal ke sample se shuru karo. `TypesTtl` string `dosa`, do increments ke baad `2`, hash city `Delhi`, missing TTL `-2`, aur ek policy naam `allkeys-lru` print karta hai. Aath eviction policies agle section mein hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Aath naam hain: `noeviction`, `allkeys-lru`, `allkeys-lfu`, `volatile-lru`, `volatile-lfu`, `allkeys-random`, `volatile-random`, aur `volatile-ttl`. LRU sabse der se chhui key hai, LFU sabse kam baar chhui key hai, volatile sirf TTL wali keys hain. Kisi key pe TTL na ho aur policy `volatile-ttl` ho to write fail hoti hai.
+
+1. Memory full hone pe eviction kuch keys hata kar jagah banati hai. `noeviction` hataati nahi. Jo write memory maange, woh fail hoti hai. Purani keys ki read chalti rehti hai.
+2. LRU (least recently used) us key ko chunta hai jise sabse lambe samay se read ya write nahi kiya gaya. LFU (least frequently used) us key ko chunta hai jise sabse kam baar chhua gaya.
+3. Volatile ka matlab hai pool mein sirf woh keys hain jinpe TTL hai. `allkeys-*` har key ko hata sakta hai. `volatile-*` bina TTL wali key ko nahi chhedta.
+4. `volatile-ttl` un TTL keys mein se sabse kam bacha waqt wali key hatati hai. Agar kisi key pe TTL hi na ho, to hatane ko kuch nahi. Write `noeviction` jaisi fail ho jaati hai.
+
+**Edges:** Key A kal sau baar chhui aur aaj nahi, key B aaj ek baar chhui. LRU A ko pehle hatata hai. LFU B ko pehle hatata hai. Redis perfect global sort nahi rakhta, sample se victim chunta hai. `allkeys-lru` aisi key bhi hata sakta hai jiska `TTL` `-1` hai. Khali database pe pehli write bhi tab fail hoti hai jab memory full ho aur hatane ko koi key na ho.
 :::
 
 5. RDB aur AOF crash ke baad alag kya kho sakte hain? Persistence band ho to restart par reads kyun miss hoti hain?
 
 :::answer
-Sawal ke sample se shuru karo. Band persistence ka matlab restart par khali cache hai, aur har read miss hai. Yeh tab theek hai jab database source of truth ho. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** RDB last snapshot ke baad ki likhai kho sakta hai. AOF aakhri flush se pehle ka chhota hissa kho sakta hai. Persistence band ho to restart pe memory khali hoti hai, isliye reads miss hoti hain.
+
+1. RDB ek point-in-time snapshot hai. Crash us snapshot ke baad ki writes ko le jaata hai. Snapshot se pehle ka data laut sakta hai.
+2. AOF writes ka log hai. `appendfsync` kitni jaldi disk pe likhe, utna kam loss. Phir bhi abhi buffer mein pada aakhri tukda crash mein ja sakta hai.
+3. Persistence off ka matlab hai na snapshot, na log. Restart process ki RAM mita deta hai. Cache ki saari keys gayab.
+4. Uske baad `GET` miss hai. Database ki row ab bhi ho sakti hai. Cache khali hai, isliye pehli read database tak jaati hai.
+
+**Edges:** Snapshot ke turant baad crash ho to loss chhota hai. AOF on ho aur RDB off ho to replay log se zyada writes lauta sakta hai, buffer wala tukda phir bhi ja sakta hai. Khali cache pe miss hoti hai, database khali ho to miss ke baad bhi value nahi milti. Cache ko database ka backup mat samjho.
 :::
 
 6. Cache-aside ki pehli read `miss` aur doosri `hit` kyun hai? Teen waiters aur lock par stampede count `1` kyun hai, aur bina lock ke kya hota?
 
 :::answer
-`miss`, `hit`, `1` se shuru karo. Cache stampede (thundering herd) tab hota hai jab popular key expire ho aur kai requests ek saath miss hon, aur har request wahi database query chalaaye. Ek request rebuild kare, baaki wait karein ya wahi result use karein. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Pehli cache-aside read `miss` hai, kyunki key abhi cache mein nahi. Doosri `hit` hai, kyunki miss ne database se padh kar key rakh di. Teen waiters aur lock pe stampede count `1` hai. Bina lock ke teen waiters teen database reads karte.
+
+1. Cache-aside pehle cache dekhta hai. Key na ho to database padho, phir cache mein `SET` karo, phir value do.
+2. Pehli read miss chhapti hai aur Delhi database se aata hai. `SET` ke baad key maujood hai. Doosri read hit hai aur phir Delhi deti hai.
+3. Stampede tab hota hai jab key expire ho aur kai requests ek saath miss hon. Lock ya single flight ek request ko rebuild karne deta hai. Baaki wait karte hain. Teen waiters, ek rebuild, count `1`.
+4. Bina lock ke har waiter khud database padhta hai. Teen waiters, teen reads. Lock wale waiter ka TTL na ho aur woh mar jaaye, to baaki hamesha wait karte hain.
+
+**Edges:** Database read ke baad aur cache `SET` se pehle process mar jaaye to agli read phir miss hai. Ulta order khatarnaak hai: database ne value reject ki ho aur cache use rakh le. Khali database pe miss ke baad cache mein khali value mat likho, warna agli hit jhooth bolti hai. Lock pe expiry rakho.
 :::
 
 7. Database ki city Pune ho jaaye aur aap sirf TTL ka intezaar karo to readers Delhi kyun dekhte rehte hain?
 
 :::answer
-Sawal ke sample se shuru karo. Edge case: database ki city Delhi se Pune ho jaaye, aur cache ab bhi Delhi rakhe. Hit ka matlab sirf "key maujood hai", "value sach hai" nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Readers Delhi dekhte rehte hain kyunki cache purani copy pakde hai. Database Pune ho chuka hai. Sirf TTL ka intezaar tab tak Delhi deta rehta hai jab tak key expire na ho.
+
+1. Invalidation ka matlab hai database badle to cache ki key turant delete karo ya nayi value se likho.
+2. Sirf TTL ka plan key ko apni umar tak zinda rakhta hai. Umar poori hone se pehle har hit purana Delhi deta hai.
+3. TTL backstop hai. Woh akela plan nahi, kyunki beech ka samay galat city dikhata hai.
+4. Sahi order: pehle database mein Pune likho, phir cache ki key hatao. Agla reader miss karega aur Pune database se laayega.
+
+**Edges:** TTL `0` ya pehle se expired key turant miss hai, Delhi nahi deti. Reader purana Delhi load kar chuka ho, aap key delete karo, aur woh reader `SET` se Delhi wapas likh de, to galat copy laut sakti hai. Chhota TTL us galat copy ki umar ko seema mein rakhta hai. Khali cache pe koi Delhi dikhta hi nahi. Do keys hon, ek update ho aur doosri reh jaaye, to doosri key purana sheher deti rehti hai.
 :::
 
 ## Assignment

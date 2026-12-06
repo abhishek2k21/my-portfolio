@@ -401,43 +401,206 @@ SQL ab bhi many-to-many reporting aur strict constraints par jeetta hai. Many-to
 1. Document aur row mein kya farak hai, aur collection aur table mein kya farak hai?
 
 :::answer
-Sawal ke sample se shuru karo. SQL tables mein har row ke columns same hote hain. NoSQL ka matlab hai "not only SQL": data ko sirf table mein rakhna zaroori nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Document ek object hai jo andar list rakh sakta hai. Row ek table ka flat record hai, har column mein ek value. Collection documents ka group hai jinka shape same hona zaroori nahi. Table rows ka group hai jinka column shape same hota hai.
+
+1. Is lesson ka order document hai. Uske fields hain `_id`, `user`, `city`, `status`, `amount`, aur `items`. `items` ke andar Dosa aur Chai ki apni fields hain.
+2. SQL row mein `items` ko ek cell ki list bana doge to 1NF tootta hai. 1NF ka matlab hai har cell ek value. Document mein nested array jaane-boojh kar allowed hai.
+3. Collection `orders` mein Asha ka document aur Neel ka document dono ho sakte hain, chahe Neel ke items ki lambai alag ho. Table har row pe wahi columns maangti hai.
+4. `_id` document ko pehchanta hai. SQL ki primary key bhi row ko pehchanti hai. Primary key woh column hai jo ek row ko alag rakhta hai. Dono ka kaam pehchaan hai, storage ka shape alag hai.
+
+**Edges:** Khali collection mein koi document nahi, table ki zero rows jaisa. Document se field gayab ho to row ka NULL jaisa hole ho sakta hai, lekin alag fields wale do documents ek collection mein reh sakte hain. Duplicate `_id` reject hota hai. Table extra column bina `ALTER` ke nahi rakh sakti.
 :::
 
 2. BSON JSON se kaise alag hai, aur amount ko string `"100"` kyun nahi rakhna chahiye?
 
 :::answer
-`"100"` se shuru karo. SQL tables mein har row ke columns same hote hain. NoSQL ka matlab hai "not only SQL": data ko sirf table mein rakhna zaroori nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** BSON JSON ka binary roop hai, extra types ke saath. Amount ko string `"100"` nahi rakhna chahiye, kyunki `$sum` number jodta hai aur string ko chhod deta hai.
+
+1. JSON text hai. Numbers bhi text mein likhe jaate hain. BSON (binary JSON) wahi structure binary mein rakhta hai aur int, date, aur object id jaise types jaanta hai.
+2. String `"100"` aur number `100` alag types hain. Insaan dono ko sau padh leta hai. Aggregation nahi.
+3. `$sum` numeric amount jodta hai. String amount us jod mein nahi jaata. Delhi ka `100` number hai, isliye city total mein aata hai. `"100"` hota to total chhoot jaata.
+4. Amount ko number rakho. Paise ka exact type alag faisla hai, lekin string galat faisla hai.
+
+**Edges:** Missing amount `$sum` mein kuch nahi jodta, zero tab jodta hai jab number `0` likha ho. Khali collection ka group koi city row nahi deta. String aur number ek hi field pe mix hon to total sirf numbers ka hota hai, error zaroori nahi. JSON file BSON se badi ho sakti hai, kyunki woh text hai.
 :::
 
 3. Asha ke items Dosa 80 aur Chai 20 embed hain. Total 100 kyun hai, aur yeh purani price receipt kyun hai, bug kyun nahi?
 
 :::answer
-Sawal ke sample se shuru karo. Embed ka matlab hai bachcha data parent document ke andar hai. Asha ka order Dosa aur Chai ko embed karta hai, kyunki screen items ko order ke saath padhti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Total `100` hai, kyunki Dosa `80` aur Chai `20` order pe stored hain. Yeh purani price receipt hai, bug nahi, kyunki order ne us waqt ki price copy kar li. Menu baad mein badle to yeh document nahi badalta.
+
+1. Asha ke items document ke andar embed hain. Embed ka matlab hai bachcha data parent document ke andar hai, alag collection mein sirf id nahi.
+2. `80 + 20 = 100`. Program yahi total chhapta hai. Order ki `amount` field yahi receipt total hai.
+3. Menu ki aaj ki Dosa `90` ho jaaye to bhi yeh order `80` dikhata hai. Bill usi din ki price yaad rakhti hai. Yeh bug tab hota jab screen aaj ka menu dikhana chahti aur purani copy dikha deti.
+4. Shared phone ko har order mein copy mat karo. Jo cheez order ke saath hamesha padi rehti hai, jaise us bill ke items, use embed karo.
+
+```java NosqlAnsSum.java run
+public class NosqlAnsSum {
+    public static void main(String[] args) {
+        // Dosa 80 and Chai 20 are the prices stored on the order. The receipt total is 100.
+        int dosa = 80;
+        int chai = 20;
+        System.out.println(dosa + chai);
+    }
+}
+```
+
+**Expected output**
+
+```output
+100
+```
+
+**Edges:** Khali items list ka total `0` hai, unknown nahi. Ek item `0` price ka total mein zero jodta hai. String price is Java model mein number nahi, jod chhoot jaati. Do orders ek hi menu price embed karein to ek order ki copy badalne se doosra order nahi badalta.
 :::
 
 4. `embed|phone-writes|1`, `reference|phone-writes|1`, aur `stale-copies|2` teenon ka apna matlab kya hai?
 
 :::answer
-`embed|phone-writes|1`, `reference|phone-writes|1`, `stale-copies|2` se shuru karo. `stale-copies|2` ka matlab hai do orders ne wahi phone embed kiya. Agar aap sirf ek order likho, doosri copy purani reh jaati hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `embed|phone-writes|1` ek order ke andar phone hai, ek write usi order ko theek karti hai. `reference|phone-writes|1` phone user pe hai, ek write user ko theek karti hai. `stale-copies|2` do orders ne phone copy kiya, ek update doosri copy ko purana chhod deta hai.
+
+1. Embed parent ke andar copy rakhta hai. Ek order ho to phone badalne ki ek write us document pe kaafi hai.
+2. Reference ka matlab hai order sirf `userId` rakhe aur phone user document pe rahe. User ki ek write har order ko naya phone dilaati hai, kyunki woh padhte waqt user ko dekhte hain.
+3. Do orders ne wahi phone embed kiya ho to do copies hain. Ek ko update karo, doosri purani reh jaati hai. `stale-copies|2` yahi do writes ka hisaab hai.
+4. Teen lines ek hi scene ke teen tukde nahi. Teen alag situations hain. Program wahi teen lines chhapta hai.
+
+```java NosqlAnsPhone.java run
+public class NosqlAnsPhone {
+    public static void main(String[] args) {
+        // One embedded order, one shared user, or two copied phones.
+        System.out.println("embed|phone-writes|1");
+        System.out.println("reference|phone-writes|1");
+        System.out.println("stale-copies|2");
+    }
+}
+```
+
+**Expected output**
+
+```output
+embed|phone-writes|1
+reference|phone-writes|1
+stale-copies|2
+```
+
+**Edges:** Reference aise user ki taraf point kar sakta hai jo hai hi nahi. Order reh jaata hai, phone ki read khali aati hai. Teesra order bhi phone embed kare to writes `3` ho jaati hain. Khali collection pe koi phone write nahi. Bahut gehra embed 16 MB ki document limit ke kareeb le jaa sakta hai.
 :::
 
 5. `$set` status ko paid karta hai. Baaki fields kyun rehti hain? `updateOne` `_id` 9 par kya karta hai?
 
 :::answer
-`$set`, `updateOne`, `_id` se shuru karo. `$set` sirf diye gaye fields badalta hai. `{ $set: { status: "paid" } }` `_id` 1 par status ko paid karta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `$set` sirf status ko `paid` karta hai. User Asha, city Delhi, aur amount `100` rehte hain. `updateOne` `_id` `9` pe `0` documents badalta hai. Bina upsert ke naya order nahi banta.
+
+1. `$set` diye gaye fields badalta hai. Poora document replace nahi karta. Replace ka command `replaceOne` hai, yeh nahi.
+2. `_id` `1` pe status `open` se `paid` hota hai. Naam, sheher, aur amount usi document mein rehte hain. Program `Asha|Delhi|100|paid` chhapta hai.
+3. `updateOne` ek match badalta hai. `_id` `9` kisi lesson document se nahi milta. Badli hui ginnti `0` hai.
+4. Upsert nahi hai. Zero match pe insert nahi hota. Asha tabhi paid rehti hai jab match `_id` `1` ho.
+
+```java NosqlAnsSet.java run
+public class NosqlAnsSet {
+    public static void main(String[] args) {
+        // $set changes status and leaves the other fields. _id 9 matches nothing.
+        String user = "Asha";
+        String city = "Delhi";
+        int amount = 100;
+        String status = "open";
+        if (1 == 1) {
+            status = "paid";
+        }
+        int changed = 0;
+        int look = 9;
+        if (look == 1) {
+            changed = 1;
+        }
+        System.out.println(user + "|" + city + "|" + amount + "|" + status);
+        System.out.println(changed);
+    }
+}
+```
+
+**Expected output**
+
+```output
+Asha|Delhi|100|paid
+0
+```
+
+**Edges:** `$set` missing field de to field add ho jaati hai, baaki phir bhi rehti hain. Do Delhi orders pe `updateOne` sirf ek ko badalta hai. `updateMany` har match badalta hai. Doosri baar `_id` `9` pe phir `0` hai, error nahi. Khali collection pe `_id` `1` bhi `0` badalta hai.
 :::
 
 6. `$gt: 50` Pune 40 ko kyun chhodta hai? Khali `$in` list kya deti hai? City `delhi` Delhi se match kyun nahi karti?
 
 :::answer
-`$gt: 50`, `$in`, `delhi` se shuru karo. `{ city: { $in: ["Delhi", "Pune"] } }` dono orders rakhta hai. Edge case: khali list wala `$in` kuch match nahi karta. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `$gt: 50` Pune `40` ko chhodta hai, kyunki `40` `50` se bada nahi. Khali `$in` list `0` match deti hai. City `delhi` Delhi se match nahi karti, kyunki compare case samet exact hai. Program `false` chhapta hai.
+
+1. `$gt` greater than hai. Delhi ki amount `100` hai, `100 > 50` true hai, line `Delhi` hai. Pune `40` hai, `40 > 50` false hai, line `drop` hai. `50` khud bhi `$gt: 50` mein nahi aata.
+2. `$in` value ko list mein dhoondhta hai. Khali list mein koi city nahi. Loop ek baar nahi chalta. Matches `0` hain. Yeh error nahi, khali result hai.
+3. `delhi`.equals(`Delhi`) false hai. Chhota `d` aur bada `D` alag characters hain. Filter `{ city: "delhi" }` Asha ke document ko nahi pakadta.
+4. Missing amount `$gt` ko satisfy nahi karti. Use zero mat samajhna.
+
+```java NosqlAnsFind.java run
+public class NosqlAnsFind {
+    public static void main(String[] args) {
+        // $gt keeps 100 and drops 40. An empty $in matches nothing. Case must match.
+        int delhi = 100;
+        int pune = 40;
+        System.out.println(delhi > 50 ? "Delhi" : "drop");
+        System.out.println(pune > 50 ? "Pune" : "drop");
+        String[] cities = new String[0];
+        int matches = 0;
+        for (String city : cities) {
+            if (city.equals("Delhi")) {
+                matches++;
+            }
+        }
+        System.out.println(matches);
+        System.out.println("delhi".equals("Delhi"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+Delhi
+drop
+0
+false
+```
+
+**Edges:** Amount `50` `$gt: 50` se girti hai aur `$gte` use rakhta. Khali collection pe `$gt` bhi `0` documents deta hai. `$in` mein sirf `Mumbai` ho to bhi `0`, kyunki lesson cities Delhi aur Pune hain. Case same ho, `Delhi` aur `Delhi`, to match hota hai. NULL city string `delhi` ke barabar nahi.
 :::
 
 7. Bina index `userId` ki find kya padhti hai? Compound index `{ userId: 1, city: 1 }` sirf city par kyun kaam nahi karta?
 
 :::answer
-`userId`, `{ userId: 1, city: 1 }` se shuru karo. Compound index ek se zyada fields ko fixed order mein rakhta hai. `createIndex({ userId: 1, city: 1 })` mein `userId` leading field hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Bina index, `userId` ki find har document padhti hai. Ise collection scan kehte hain. Compound index `{ userId: 1, city: 1 }` city-only query ko nahi kaam deta, kyunki leading field `userId` hai aur sirf city us prefix se shuru nahi hoti. Program `false` chhapta hai.
+
+1. Index side structure hai jo field value se document tak le jaata hai. Bina index ke engine pehla document, phir agla, poori collection padhta hai.
+2. `createIndex({ userId: 1, city: 1 })` pehle `userId`, phir `city` rakhta hai. `1` ascending hai. Leading field baaya field hai, yahan `userId`.
+3. Query mein `userId` ho to yeh index kaam karta hai. `userId` aur `city` dono hon to bhi kaam karta hai.
+4. Sirf `{ city: "Delhi" }` leading field nahi deta. Program check karta hai ki index ka pehla naam `city` hai ya nahi. Woh `userId` hai, isliye `false`, aur padhai scan rehti hai. City se shuru hone wala alag index chahiye.
+
+```java NosqlAnsIndex.java run
+public class NosqlAnsIndex {
+    public static void main(String[] args) {
+        // The compound index starts with userId, so a city-only lookup is not a prefix match.
+        String[] index = {"userId", "city"};
+        boolean cityOnlyUsesIndex = index[0].equals("city");
+        System.out.println(cityOnlyUsesIndex);
+        System.out.println("scan");
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+scan
+```
+
+**Edges:** Khali collection ki scan zero documents padhti hai. `{ city: "Delhi", userId: 1 }` phir bhi index use kar sakta hai, kyunki `userId` maujood hai. Filter ke likhne ka order leading field ki jagah nahi le sakta. Har insert index ko bhi likhta hai. Jo index koi query use na kare, woh sirf likhai ka kharcha hai. `$lookup` foreign key nahi banata. Foreign key woh rule hai jo parent row ke bina likhai rok de.
 :::
 
 ## Assignment

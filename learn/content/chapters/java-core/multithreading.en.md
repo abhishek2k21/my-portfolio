@@ -276,37 +276,247 @@ An instance `synchronized` method takes a different lock, the `this` of that obj
 1. How is a thread different from a process? Why does `count` look like one variable to two threads?
 
 :::answer
-Start from `count`. Objects and static fields live on the heap. That is why `SafeCount.count` is one variable for both threads, not two copies. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** A thread is one path of execution inside a process. A process is the running program, with its own heap. Two threads of that one process share the heap, so the static `count` is one variable, not a private copy in each thread.
+
+A static field lives with the class, on the shared heap. Each thread has a private stack for locals. `count` is not a local, so both threads read the same cell.
+
+Walk the prints. `count` is set to 7 before the worker starts. The worker reads that static and prints `7`. `join` waits until the print has happened. `main` then reads the same static and prints `7` again. Nothing copied the field into the worker.
+
+```java ThreadShareAnswer.java run
+public class ThreadShareAnswer {
+    static int count = 7;
+
+    public static void main(String[] args) throws Exception {
+        Thread worker = new Thread(() -> System.out.println(count));
+        worker.start();
+        // Same process, so the static count is one variable for both threads
+        worker.join();
+        System.out.println(count);
+    }
+}
+```
+
+```output
+7
+7
+```
+
+**Edges:** One extra thread still sees the single static. Zero extra threads leaves `main` as the only reader, and the value is still 7. An `int` cell has no `null`. The limit is two threads writing that one cell with no lock: they share it, and both updates can overlap.
 :::
 
 2. When do `new`, `runnable`, `blocked`, `waiting`, and `terminated` apply in this program?
 
 :::answer
-Start from `new`, `runnable`, `blocked`, `waiting`. | State | When | | --- | --- | | new | after `new Thread`, before `start` | | runnable | after `start`, while the work is running or can run | | blocked | waiting to acquire a `synchronized` lock | | waiting | a wait such as `join`, with no time limit | | terminated | the work is finished | Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `new` is the `Thread` object before `start`. `runnable` means the thread is running or ready to run. `blocked` means it is waiting to enter a monitor another thread still holds. `waiting` means it is parked with no timeout, as `Object.wait` and `join` do. `terminated` means the body has returned.
+
+These are the names on `Thread.State`. The program forces each one for a moment and prints it. In a `join` demo, the worker is `new` until `start`, then runnable, `main` is waiting inside `join`, and the worker is terminated after it prints.
+
+Walk the prints. A thread that was built and not started prints `NEW`. `main` is inside this method, so its own state prints `RUNNABLE`. `main` holds `gate` and starts another thread that tries to enter `synchronized (gate)`. It cannot, so the third line is `BLOCKED`. After that lock is released, a second worker notifies and then calls `lock.wait()` with no timeout. The loop waits until the state is `WAITING`, and that word is the fourth line. `notifyAll` plus `join` lets it finish. `fresh` is started and joined, and the last line is `TERMINATED`.
+
+```java ThreadStateAnswer.java run
+public class ThreadStateAnswer {
+    public static void main(String[] args) throws Exception {
+        Thread fresh = new Thread(() -> { });
+        // Sample each state name without leaving a thread parked
+        System.out.println(fresh.getState());
+        System.out.println(Thread.currentThread().getState());
+        Object gate = new Object();
+        Thread blocked = new Thread(() -> {
+            synchronized (gate) {
+                gate.notifyAll();
+            }
+        });
+        synchronized (gate) {
+            blocked.start();
+            while (blocked.getState() != Thread.State.BLOCKED) {
+                Thread.onSpinWait();
+            }
+            System.out.println(blocked.getState());
+        }
+        blocked.join();
+        Object lock = new Object();
+        Thread parked = new Thread(() -> {
+            synchronized (lock) {
+                lock.notifyAll();
+                try {
+                    lock.wait();
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+        });
+        synchronized (lock) {
+            parked.start();
+            lock.wait();
+        }
+        while (parked.getState() != Thread.State.WAITING) {
+            Thread.onSpinWait();
+        }
+        System.out.println(parked.getState());
+        synchronized (lock) {
+            lock.notifyAll();
+        }
+        parked.join();
+        fresh.start();
+        fresh.join();
+        System.out.println(fresh.getState());
+    }
+}
+```
+
+```output
+NEW
+RUNNABLE
+BLOCKED
+WAITING
+TERMINATED
+```
+
+**Edges:** One thread that has never been started stays `NEW`. `join` on an already terminated thread returns at once. This run does not use a `null` thread. The limit of `sleep` is a different state, `TIMED_WAITING`: a pause of the current thread, not a wait until another thread has finished.
 :::
 
 3. What is the difference between `start` and `run`? Why can the output still show `worker` then `main` when you call `run` directly, and still be wrong?
 
 :::answer
-Start from `start`, `run`, `worker`, `main`. `run` runs on the same thread that called it, here on `main`. The screen can still show `worker` and then `main`, because the call order is that order. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `start` asks the JVM to run the body on a new thread. `run` is an ordinary call on the current thread. Output that shows the worker line and then `main` can still be wrong when you called `run` directly, because that order is just two statements on one thread.
+
+`start` schedules a second path. `run` does not. A tidy order on the screen is not proof that a second thread existed.
+
+Walk the prints. `direct` is constructed first, so the object would be named `Thread-0`, but `direct.run()` executes the lambda on `main`. The first line is `direct:main`. `started` is the second `Thread` object, so its name is `Thread-1`. `start` and `join` run the lambda there, and the second line is `started:Thread-1`. The last line is `main:main`. The lines are in a neat order, and the names show that the first body never left `main`.
+
+```java StartVsRunAnswer.java run
+public class StartVsRunAnswer {
+    public static void main(String[] args) throws Exception {
+        Thread direct = new Thread(() -> System.out.println("direct:" + Thread.currentThread().getName()));
+        // run stays on the caller. start schedules the body on a new thread.
+        direct.run();
+        Thread started = new Thread(() -> System.out.println("started:" + Thread.currentThread().getName()));
+        started.start();
+        started.join();
+        System.out.println("main:" + Thread.currentThread().getName());
+    }
+}
+```
+
+```output
+direct:main
+started:Thread-1
+main:main
+```
+
+**Edges:** One `start` creates one extra thread. Zero `start` calls mean the lambda rides on `main` even though a `Thread` object exists. A `null` task cannot be started. The limit is trusting line order alone: worker-before-main from a direct `run()` is the bug, not evidence that `start` was used.
 :::
 
 4. Why are the lines of `JoinDemo` not fixed without `join`? Why is `sleep` not a substitute for that wait?
 
 :::answer
-Start from `JoinDemo`, `join`, `sleep`. Without `join`, `main` might print before the worker, after the worker, or in between. On a tiny print you will often see the "right" order and think everything is fine. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Without `join`, the lines of a start-then-print demo are not fixed, because `start` returns as soon as the worker is scheduled, not after it has printed. `main` can print first. `sleep` is not a substitute: it pauses the current thread for a length of time and does not wait until the other thread has terminated.
+
+`join` blocks the caller until the target thread's state is terminated.
+
+Walk the prints. The worker is started, then `join` holds `main` on that line. The worker prints `worker` and returns. `join` returns. `main` prints `main`. The last line is `TERMINATED`, read from the worker after its body ended. The order comes from `join`, not from a pause and not from luck.
+
+```java JoinWaitAnswer.java run
+public class JoinWaitAnswer {
+    public static void main(String[] args) throws Exception {
+        Thread worker = new Thread(() -> System.out.println("worker"));
+        worker.start();
+        // join returns only after the worker has terminated
+        worker.join();
+        System.out.println("main");
+        System.out.println(worker.getState());
+    }
+}
+```
+
+```output
+worker
+main
+TERMINATED
+```
+
+**Edges:** One worker plus `join` fixes this order. `join` on a thread that is already terminated returns immediately. This run has no `null` worker. The limit is `sleep`: a short sleep can look right on a fast machine and still let `main` win on a slow one. A worker that never returns makes `join` wait with no timeout.
 :::
 
 5. How is an update lost on `count = count + 1`? Why does `volatile` not save it?
 
 :::answer
-Start from `count = count + 1`, `volatile`. `volatile` does not save this lost update. It helps the latest value become visible to threads. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** An update is lost on `count = count + 1` when two threads both read the old number before either writes. Both compute the same next value, the second write keeps it, and one add disappears. `volatile` does not save that, because it only makes a read see the latest stored value. The read, the add, and the write stay three separate steps.
+
+`volatile` is a visibility promise on a field. It is not a lock and it is not an atomic add.
+
+Walk the prints. `shared` starts at 10. The two reads are shown as locals, both 10. Each adds 1 and gets 11. The first store sets `shared` to 11. The second store sets `shared` to 11 again. The lines are `10`, `11`, and `11`. Two adds, one surviving change. A `volatile int` still allows both reads to observe 10 when both reads happen before either write.
+
+```java LostUpdateAnswer.java run
+public class LostUpdateAnswer {
+    public static void main(String[] args) {
+        int shared = 10;
+        int readA = shared;
+        int readB = shared;
+        int writeA = readA + 1;
+        int writeB = readB + 1;
+        shared = writeA;
+        shared = writeB;
+        // Both reads saw 10, so the second write keeps 11 and one add is gone
+        System.out.println(readA);
+        System.out.println(writeA);
+        System.out.println(shared);
+    }
+}
+```
+
+```output
+10
+11
+11
+```
+
+**Edges:** One thread doing one add moves 10 to 11. Zero adds leave 10. An `int` has no `null`. The limit is two overlapping read-add-write sequences. A flag that one thread writes and other threads only read is the case `volatile` fits. A shared counter is not that case.
 :::
 
 6. Why does `SafeCount` print 2000 when `synchronized` and both `join` calls are together? Why is `Thread.stop` forbidden?
 
 :::answer
-Start from `SafeCount`, `synchronized`, `join`, `Thread.stop`. That is 2000 calls, one after another inside the lock. `join` is necessary because the lock alone does not stop the print. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `SafeCount` prints 2000 when `add` is `synchronized` and both `join` calls have returned. The lock lets each `count = count + 1` finish before the other thread starts one, so none of the 2000 adds is stored on top of a stale read. The joins put the print after both loops. `Thread.stop` is forbidden because it kills a thread at an arbitrary bytecode, which can leave `count` half updated or a lock still held.
+
+`synchronized` on a static method locks the class object. Both threads share that one lock.
+
+Walk the prints. `count` starts at 0. Each of two threads calls `add` 1000 times. The class lock admits one `add` body at a time. `first.join()` and `second.join()` both return. The only line is `2000`.
+
+```java SafeTwoKAnswer.java run
+public class SafeTwoKAnswer {
+    static int count = 0;
+
+    static synchronized void add() {
+        count = count + 1;
+    }
+
+    public static void main(String[] args) throws Exception {
+        Thread first = new Thread(() -> {
+            for (int i = 0; i < 1000; i++) {
+                add();
+            }
+        });
+        Thread second = new Thread(() -> {
+            for (int i = 0; i < 1000; i++) {
+                add();
+            }
+        });
+        first.start();
+        second.start();
+        // Both joins, plus one shared lock, make 2000 a promise
+        first.join();
+        second.join();
+        System.out.println(count);
+    }
+}
+```
+
+```output
+2000
+```
+
+**Edges:** One thread and 1000 calls would print 1000. Zero calls would print 0. A brand-new lock object on every call would protect nothing, because each thread would lock a different object. The limit is dropping `synchronized` or dropping one `join`: the printed number stops being a promise. `Thread.stop` stays out of this program on purpose.
 :::
 
 ## Assignment

@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 20 of 27</p>
       <p class="lede">Path and Files, writing a small text file, and a missing file check.</p>
       <ul class="meta">
-        <li>18 min read</li>
+        <li>23 min read</li>
         <li><a class="tag" href="../../../search/?tag=files">files</a> <a class="tag" href="../../../search/?tag=nio">nio</a> <a class="tag" href="../../../search/?tag=io">io</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-path-and-files">1. Path and Files</a><ol><li><a href="#hi-11-modern-nio2">1.1 Modern NIO.2</a></li><li><a href="#hi-12-a-path-is-not-the-bytes">1.2 A path is not the bytes</a></li></ol></li><li><a href="#hi-2-write-and-read">2. Write and read</a><ol><li><a href="#hi-21-writestring-and-readstring">2.1 writeString and readString</a></li><li><a href="#hi-22-try-with-resources-for-a-reader">2.2 try-with-resources for a Reader</a></li></ol></li><li><a href="#hi-3-missing-files">3. Missing files</a><ol><li><a href="#hi-31-exists">3.1 exists</a></li><li><a href="#hi-32-do-not-hide-ioexception">3.2 Do not hide IOException</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -164,17 +164,169 @@ java NoteFile</code></pre></figure>
 <ul><li><strong>1. Path and Files.</strong> <code>java.nio.file</code> wala package NIO.2 kehte hain.</li><li><strong>2. Write and read.</strong> <code>Files.writeString(path, &quot;java\nsql\n&quot;)</code> poori string disk pe likh deta hai.</li><li><strong>3. Missing files.</strong> <code>Files.exists(path)</code> poochta hai ki yeh path is waqt ek maujood file hai ya nahi.</li><li>Path sirf pata hai, bytes write se aate hain. IOException ko khaali catch mein mat chhupana. Lesson ki main throws laga sakti hai. Asli app error pakad kar batati hai.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li><code>Path.of(&quot;note.txt&quot;)</code> file kab banata hai? Kab nahi? Working directory ka matlab kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>Path.of(&quot;note.txt&quot;)</code> se shuru karo. <code>Path.of(&quot;note.txt&quot;)</code> ek path banata hai. Yeh sirf ek object hai jiske paas woh relative naam hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>Path.of(&quot;note.txt&quot;)</code> file nahi banata. Woh sirf <code>Path</code> banata hai, naam store karta hai. Bytes tab aate hain jab koi likhe, jaise <code>Files.writeString</code>. Working directory woh folder hai jahan se JVM start hua. Relative path usi folder se judta hai.</p>
+<p><code>Path</code> pata hai. <code>Files.exists</code> poochta hai is waqt us pate pe file hai ya nahi.</p>
+<p><code>Path.of(&quot;scratch-note.txt&quot;)</code> relative naam rakhta hai, likhta kuch nahi. Pehli line <code>exists</code> se <code>false</code>. Doosri line <code>isAbsolute()</code> se <code>false</code>, naam root pe nahi, working directory pe latka hai. Teesri line file ka naam <code>scratch-note.txt</code>. <code>writeString</code> phir <code>hi</code> aur newline likhta hai, chauthi line <code>true</code>.</p>
+<figure class="code"><figcaption><span>PathOnlyAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.nio.file.Files;
+<span class="tok-k">import</span> java.nio.file.Path;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PathOnlyAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        Path path = Path.of(<span class="tok-s">&quot;scratch-note.txt&quot;</span>);
+        <span class="tok-c">// Path.of only stores the name. The file appears at writeString.</span>
+        System.out.println(Files.exists(path));
+        System.out.println(path.isAbsolute());
+        System.out.println(path.getFileName());
+        Files.writeString(path, <span class="tok-s">&quot;hi\n&quot;</span>);
+        System.out.println(Files.exists(path));
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+false
+scratch-note.txt
+true</code></pre></figure>
+<p><strong>Edges:</strong> Write se pehle path sirf naam hai, bytes nahi. Ek <code>writeString</code> ek file banata hai. Yahan <code>null</code> naam nahi diya; <code>Path.of</code> ko asli string chahiye. <code>exists</code> ki had agla pal hai: beech mein koi file hata de to baad ka <code>readString</code> phir bhi fail ho sakta hai.</p></div></details>
 <ol start="2"><li><code>writeString</code> purani file hone pe naya text kaise rakhta hai? String ke ant ki newline output mein kya karti hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>writeString</code> se shuru karo. <code>Files.writeString(path, &quot;java\nsql\n&quot;)</code> poori string disk pe likh deta hai. File pehle se ho to uska purana text hata kar yeh naya text rakh deta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>writeString</code> naya text is tarah rakhta hai ki poori file badal deta hai. Purane bytes append nahi hote, hat jaate hain. String <code>&quot;java\nsql\n&quot;</code> ke ant ki newline asli character hai, isliye agla print <code>sql</code> se chipakta nahi, agli line pe shuru hota hai.</p>
+<p>Overwrite ka matlab naya string hi poori file hai.</p>
+<p>Pehla <code>writeString</code> <code>old</code> aur newline rakhta hai. Doosra <code>writeString</code> <code>java</code>, newline, <code>sql</code>, newline rakhta hai. <code>readString</code> sirf doosra string laata hai. <code>print</code> use likhta hai. Ant mein newline pehle se hai, isliye <code>END</code> apni line pe aata hai. Screen <code>java</code>, phir <code>sql</code>, phir <code>END</code>. File mein <code>END</code> nahi hai.</p>
+<figure class="code"><figcaption><span>WriteReplaceAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.nio.file.Files;
+<span class="tok-k">import</span> java.nio.file.Path;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> WriteReplaceAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        Path path = Path.of(<span class="tok-s">&quot;twice.txt&quot;</span>);
+        Files.writeString(path, <span class="tok-s">&quot;old\n&quot;</span>);
+        Files.writeString(path, <span class="tok-s">&quot;java\nsql\n&quot;</span>);
+        <span class="tok-c">// The second write replaces the whole file. The string ends with a newline.</span>
+        System.out.print(Files.readString(path));
+        System.out.println(<span class="tok-s">&quot;END&quot;</span>);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>java
+sql
+END</code></pre></figure>
+<p><strong>Edges:</strong> Pehli write missing file bana deti hai. Ek purani file extend nahi hoti, replace hoti hai. Khaali string likhoge to file khaali rahegi aur <code>END</code> pehli line pe chipkega. Had ant ki newline hai: hata doge to <code>END</code> <code>sql</code> ke saath jud jaayega.</p></div></details>
 <ol start="3"><li><code>print(text)</code> aur <code>println(text)</code> is note pe alag screen kyun dete? <code>true</code> file ke andar likhta hai ya screen pe?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>print(text)</code>, <code>println(text)</code>, <code>true</code> se shuru karo. Pehla <code>note.txt</code> likhta hai, wahi text padh kar screen pe deta hai, aur <code>true</code> print karta hai kyunki file ban chuki hai. Doosra ek aisa naam dekhta hai jo kisi ne likha hi nahi, aur <code>false</code> print karta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>print(text)</code> characters likh kar ruk jaata hai. <code>println(text)</code> wahi characters likhta hai aur ek extra newline laga deta hai. Is note ke ant mein newline pehle se hai, isliye <code>println</code> ek khaali line bana deta hai. <code>true</code> screen pe <code>Files.exists</code> ka jawab hai. File ke andar woh character nahi likha jaata.</p>
+<p><code>text</code> disk se padha hua string hai: <code>java</code>, newline, <code>sql</code>, newline.</p>
+<p><code>print(text)</code> <code>java</code>, newline, <code>sql</code>, newline likhta hai, cursor agli line pe hai, tab pehla <code>MARKER</code> aata hai. <code>println(text)</code> note dubara likhta hai aur ek newline aur laga deta hai, isliye doosre <code>MARKER</code> se pehle khaali line dikhti hai. <code>exists</code> <code>true</code> hai kyunki write ho chuka hai. <code>contains(&quot;true&quot;)</code> <code>false</code> hai kyunki file mein sirf note hai.</p>
+<figure class="code"><figcaption><span>PrintVsPrintlnAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.nio.file.Files;
+<span class="tok-k">import</span> java.nio.file.Path;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PrintVsPrintlnAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        Path path = Path.of(<span class="tok-s">&quot;screen-note.txt&quot;</span>);
+        Files.writeString(path, <span class="tok-s">&quot;java\nsql\n&quot;</span>);
+        String text = Files.readString(path);
+        System.out.print(text);
+        System.out.println(<span class="tok-s">&quot;MARKER&quot;</span>);
+        System.out.println(text);
+        System.out.println(<span class="tok-s">&quot;MARKER&quot;</span>);
+        <span class="tok-c">// exists is a screen answer. The letters t-r-u-e are not in the file.</span>
+        System.out.println(Files.exists(path));
+        System.out.println(Files.readString(path).contains(<span class="tok-s">&quot;true&quot;</span>));
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>java
+sql
+MARKER
+java
+sql
+
+MARKER
+true
+false</code></pre></figure>
+<p><strong>Edges:</strong> File ki ek ant newline kaafi hai ki <code>print</code> ke baad <code>MARKER</code> apni line pe aaye. Khaali file mein note ki koi line nahi hoti, aur <code>&quot;&quot;</code> likhne ke baad bhi <code>exists</code> <code>true</code> ho sakta hai. Screen ka <code>true</code> file ka hissa nahi. Had yeh hai: jo string pehle se newline pe khatam ho, uspe <code>println</code> khaali line de deta hai.</p></div></details>
 <ol start="4"><li><code>writeString</code> reader kyun nahi maangta, aur <code>BufferedReader</code> <code>try-with-resources</code> kyun maangta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>writeString</code>, <code>BufferedReader</code>, <code>try-with-resources</code> se shuru karo. Jab aap line se padhna chahein, aap <code>BufferedReader</code> maangte ho. <code>Files.newBufferedReader(path)</code> reader deta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>writeString</code> reader nahi maangta, kyunki woh file kholta hai, likhta hai, aur return se pehle band kar deta hai. <code>newBufferedReader</code> wala <code>BufferedReader</code> tab tak khula rehta hai jab tak <code>close</code> na ho, isliye <code>try-with-resources</code> chahiye. Block khatam ho ya exception bahar nikle, <code>close</code> chalega.</p>
+<p><code>try-with-resources</code> ka matlab resource <code>try</code> ke bracket mein likha hai. <code>readLine</code> ek line deta hai, newline hata kar, aur line na bache to <code>null</code>.</p>
+<p><code>writeString</code> <code>java\nsql\n</code> rakhta hai, us call pe <code>main</code> ke haath mein reader nahi. <code>try</code> ke andar pehla <code>readLine</code> <code>java</code> likhta hai, doosra <code>sql</code>, teesra <code>null</code> hai isliye teesri line <code>true</code>. Block khatam, reader band. Doosri file <code>&quot;&quot;</code> hai, usme line nahi, pehla <code>readLine</code> <code>null</code>, aakhri line <code>true</code>.</p>
+<figure class="code"><figcaption><span>ReaderCloseAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.io.BufferedReader;
+<span class="tok-k">import</span> java.nio.file.Files;
+<span class="tok-k">import</span> java.nio.file.Path;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> ReaderCloseAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        Path path = Path.of(<span class="tok-s">&quot;lines.txt&quot;</span>);
+        Files.writeString(path, <span class="tok-s">&quot;java\nsql\n&quot;</span>);
+        <span class="tok-k">try</span> (BufferedReader reader = Files.newBufferedReader(path)) {
+            <span class="tok-c">// readLine drops the newline and returns null when the file is finished</span>
+            System.out.println(reader.readLine());
+            System.out.println(reader.readLine());
+            System.out.println(reader.readLine() == <span class="tok-l">null</span>);
+        }
+        Path empty = Path.of(<span class="tok-s">&quot;empty.txt&quot;</span>);
+        Files.writeString(empty, <span class="tok-s">&quot;&quot;</span>);
+        <span class="tok-k">try</span> (BufferedReader reader = Files.newBufferedReader(empty)) {
+            System.out.println(reader.readLine() == <span class="tok-l">null</span>);
+        }
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>java
+sql
+true
+true</code></pre></figure>
+<p><strong>Edges:</strong> Khaali file pe pehla <code>readLine</code> <code>null</code> deta hai. Ek line pehle woh line aayegi, phir <code>null</code>. Yeh run <code>null</code> reader nahi kholta. Had yeh hai: <code>newBufferedReader</code> kholo aur <code>close</code> baad ki line pe chhod do, beech ki exception <code>close</code> ko chhod degi. <code>try</code> wala roop use nahi chhodta.</p></div></details>
 <ol start="5"><li><code>MissingFile</code> exception kyun nahi deta? <code>readString</code> usi missing path pe kya karega?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>MissingFile</code>, <code>readString</code> se shuru karo. <code>readString</code> bytes ko <code>String</code> banata hai. File na ho to yeh method <code>NoSuchFileException</code> deta hai, jo <code>IOException</code> ki family mein hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>MissingFile</code> exception nahi deta, kyunki <code>Files.exists</code> missing path ko ordinary jawab <code>false</code> maanta hai. Usi path pe <code>readString</code> <code>NoSuchFileException</code> deta hai, jo <code>IOException</code> ki family hai, kyunki bytes maange gaye aur wahin nahi the.</p>
+<p><code>exists</code> haan ya na ka sawal hai. <code>readString</code> text ki demand hai. Naam gayab ho to &quot;na&quot; mil sakta hai, bytes phir bhi nahi milte.</p>
+<p><code>Path.of(&quot;no-such-note.txt&quot;)</code> naam rakhta hai. Program use likhta nahi. <code>exists</code> <code>false</code> likhta hai, throw nahi karta. <code>readString</code> fail hota hai, <code>NoSuchFileException</code> wala catch chalta hai, doosri line <code>NoSuchFileException</code>. <code>read-ok</code> print nahi hota.</p>
+<figure class="code"><figcaption><span>MissingExistsAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.nio.file.Files;
+<span class="tok-k">import</span> java.nio.file.NoSuchFileException;
+<span class="tok-k">import</span> java.nio.file.Path;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> MissingExistsAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        Path path = Path.of(<span class="tok-s">&quot;no-such-note.txt&quot;</span>);
+        <span class="tok-c">// exists treats a missing name as false. readString treats it as a failure.</span>
+        System.out.println(Files.exists(path));
+        <span class="tok-k">try</span> {
+            Files.readString(path);
+            System.out.println(<span class="tok-s">&quot;read-ok&quot;</span>);
+        } <span class="tok-k">catch</span> (NoSuchFileException ex) {
+            System.out.println(<span class="tok-s">&quot;NoSuchFileException&quot;</span>);
+        } <span class="tok-k">catch</span> (Exception ex) {
+            System.out.println(ex.getClass().getSimpleName());
+        }
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+NoSuchFileException</code></pre></figure>
+<p><strong>Edges:</strong> Missing path <code>exists</code> ke liye <code>false</code> hai, exception nahi. Usi naam ki ek file bana doge to <code>exists</code> <code>true</code> hoga. Yahan <code>null</code> path nahi diya. Had <code>readString</code> hai jab text zaroori ho: gayab hona <code>NoSuchFileException</code> ban jaata hai, aur khaali <code>catch</code> us failure ko chhupaye nahi.</p></div></details>
 <ol start="6"><li>Khaali <code>catch</code> note save ko jhoot kaise banata hai? <code>throws Exception</code> lesson ki <code>main</code> pe theek kyun hai aur service method pe dhyaan kyun maangta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>catch</code>, <code>throws Exception</code>, <code>main</code> se shuru karo. Lesson ka <code>main</code> <code>throws Exception</code> rakhta hai. Compiler khush, aur fail hone pe JVM stack trace chhap deta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Khaali <code>catch</code> note save ko jhoot bana deta hai, kyunki write throw karne ke baad bhi word <code>saved</code> wahi pada rehta hai. Caller success sunta hai. Disk pe note nahi hota. Lesson ki <code>main</code> pe <code>throws Exception</code> theek hai, kyunki wahi poora program hai aur fail hone pe stack trace dikhta hai. Service method ko zyada dhyaan chahiye: <code>throws IOException</code> likho, ya wahi catch karo jahan wajah log ho aur user ko pata chale save nahi hua.</p>
+<p>Khaali <code>catch</code> woh handler hai jo exception dekh kar kuch karta hi nahi.</p>
+<p><code>createDirectory</code> <code>not-a-file</code> ko folder banata hai. Folder pe <code>writeString</code> <code>IOException</code> deta hai. Pehla <code>catch</code> khaali hai, <code>status</code> <code>&quot;saved&quot;</code> rehta hai. Pehli do lines <code>saved</code> aur <code>false</code> hain, kyunki directory pe <code>isRegularFile</code> false hai. Doosri koshish <code>catch</code> ke andar <code>honest</code> ko <code>not-saved</code> karti hai, teesri line sach bolti hai.</p>
+<figure class="code"><figcaption><span>EmptyCatchAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.io.IOException;
+<span class="tok-k">import</span> java.nio.file.Files;
+<span class="tok-k">import</span> java.nio.file.Path;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> EmptyCatchAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        Path path = Path.of(<span class="tok-s">&quot;not-a-file&quot;</span>);
+        Files.createDirectory(path);
+        String status = <span class="tok-s">&quot;saved&quot;</span>;
+        <span class="tok-k">try</span> {
+            Files.writeString(path, <span class="tok-s">&quot;note&quot;</span>);
+        } <span class="tok-k">catch</span> (IOException ex) {
+            <span class="tok-c">// Empty catch keeps the success word even though the write failed</span>
+        }
+        System.out.println(status);
+        System.out.println(Files.isRegularFile(path));
+        String honest = <span class="tok-s">&quot;saved&quot;</span>;
+        <span class="tok-k">try</span> {
+            Files.writeString(path, <span class="tok-s">&quot;note&quot;</span>);
+        } <span class="tok-k">catch</span> (IOException ex) {
+            honest = <span class="tok-s">&quot;not-saved&quot;</span>;
+        }
+        System.out.println(honest);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>saved
+false
+not-saved</code></pre></figure>
+<p><strong>Edges:</strong> Ek fail write success nahi keh sakti. Jo file sach mein likh gayi, woh saved keh sakti hai. Catch ke andar <code>null</code> log ho aur agli line saved kahe, to woh bhi jhoot hai. <code>throws Exception</code> ki had service method hai: caller ko pata nahi chalta kaun si checked failure sambhalni hai. Lesson ki <code>main</code> pe yahi chauda <code>throws</code> sirf shortcut hai taaki stack trace dikhe.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Ek chhota note likho, do lines, apne do topics ke naam. <code>Path.of</code> se relative naam do, <code>writeString</code> se likho, <code>readString</code> se padho, aur <code>print</code> se wahi text screen pe do taaki extra khaali line na aaye. Uske baad <code>exists</code> print karo. <code>main</code> pe <code>throws Exception</code> rakh sakte ho. File us folder mein dekho jahan se <code>java</code> command chali. Doosri baar chala kar dekho text overwrite hota hai, screen phir wahi rehti hai.</p>
 <p>Doosri file mein ek aisa naam lo jo aapne banaya na ho. Sirf <code>exists</code> print karo. <code>false</code> aana chahiye. Us missing naam pe <code>readString</code> tabhi lagana jab aap exception dekhna chahte ho. Assignment ki final file mein woh call mat chhodo agar aap <code>false</code> wali line chahte ho. <code>try-with-resources</code> ko ek alag trial mein try karo: ek line <code>readLine</code> se padho aur <code>try</code> ke bracket mein reader rakho. Jo trial output badal de use final file mein mat rakhna jab tak aap expected lines khud na likh lo.</p>
@@ -198,7 +350,7 @@ java NoteFile</code></pre></figure>
       <p class="kicker"><a href="../">Java Core</a> · Chapter 20 of 27</p>
       <p class="lede">Path and Files, writing a small text file, and a missing file check.</p>
       <ul class="meta">
-        <li>20 min read</li>
+        <li>26 min read</li>
         <li><a class="tag" href="../../../search/?tag=files">files</a> <a class="tag" href="../../../search/?tag=nio">nio</a> <a class="tag" href="../../../search/?tag=io">io</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-path-and-files">1. Path and Files</a><ol><li><a href="#en-11-modern-nio2">1.1 Modern NIO.2</a></li><li><a href="#en-12-a-path-is-not-the-bytes">1.2 A path is not the bytes</a></li></ol></li><li><a href="#en-2-write-and-read">2. Write and read</a><ol><li><a href="#en-21-writestring-and-readstring">2.1 writeString and readString</a></li><li><a href="#en-22-try-with-resources-for-a-reader">2.2 try-with-resources for a Reader</a></li></ol></li><li><a href="#en-3-missing-files">3. Missing files</a><ol><li><a href="#en-31-exists">3.1 exists</a></li><li><a href="#en-32-do-not-hide-ioexception">3.2 Do not hide IOException</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -295,17 +447,169 @@ java NoteFile</code></pre></figure>
 <ul><li><strong>1. Path and Files.</strong> The package <code>java.nio.file</code> is called NIO.2.</li><li><strong>2. Write and read.</strong> <code>Files.writeString(path, &quot;java\nsql\n&quot;)</code> writes the whole string to disk.</li><li><strong>3. Missing files.</strong> <code>Files.exists(path)</code> asks whether this path is an existing file right now.</li><li>a Path is only an address, and the bytes come from a write. Do not hide IOException in an empty catch. A lesson main may declare throws. A real app catches the error and reports it.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>When does <code>Path.of(&quot;note.txt&quot;)</code> create a file, and when does it not? What does the working directory mean?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>Path.of(&quot;note.txt&quot;)</code>. It is only an object that holds the relative name. Relative means the name is joined to the current working directory. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>Path.of(&quot;note.txt&quot;)</code> does not create a file. It builds a <code>Path</code> that stores the name. Bytes appear only when something writes them, such as <code>Files.writeString</code>. The working directory is the folder the JVM was started in. A relative path is resolved from that folder.</p>
+<p>A <code>Path</code> is an address. <code>Files.exists</code> asks whether a file sits at that address right now.</p>
+<p>Walk the prints. <code>Path.of(&quot;scratch-note.txt&quot;)</code> stores a relative name and writes nothing. The first line is <code>false</code> from <code>exists</code>. The second line is <code>false</code> from <code>isAbsolute()</code>, so the name hangs off the working directory rather than a root. The third line is the file name <code>scratch-note.txt</code>. <code>writeString</code> then stores <code>hi</code> and a newline, and the fourth line is <code>true</code>.</p>
+<figure class="code"><figcaption><span>PathOnlyAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.nio.file.Files;
+<span class="tok-k">import</span> java.nio.file.Path;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PathOnlyAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        Path path = Path.of(<span class="tok-s">&quot;scratch-note.txt&quot;</span>);
+        <span class="tok-c">// Path.of only stores the name. The file appears at writeString.</span>
+        System.out.println(Files.exists(path));
+        System.out.println(path.isAbsolute());
+        System.out.println(path.getFileName());
+        Files.writeString(path, <span class="tok-s">&quot;hi\n&quot;</span>);
+        System.out.println(Files.exists(path));
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+false
+scratch-note.txt
+true</code></pre></figure>
+<p><strong>Edges:</strong> Before the write, the path is a name with no bytes. One <code>writeString</code> creates one file. This call does not pass a <code>null</code> name; <code>Path.of</code> needs a real string. The limit of <code>exists</code> is the next instant: a later <code>readString</code> can still fail if something deletes the file in between.</p></div></details>
 <ol start="2"><li>How does <code>writeString</code> keep new text when an old file is already there? What does the trailing newline in the string do in the output?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>writeString</code>. <code>Files.writeString(path, &quot;java\nsql\n&quot;)</code> writes the whole string to disk. If the file already exists, it removes the old text and keeps this new text. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>writeString</code> keeps the new text by replacing the whole file. The previous bytes are discarded, not appended. The trailing newline inside <code>&quot;java\nsql\n&quot;</code> is a real character, so the next print starts on the following line instead of sticking to <code>sql</code>.</p>
+<p>Overwrite means the new string becomes the entire contents.</p>
+<p>Walk the prints. The first <code>writeString</code> stores <code>old</code> plus a newline. The second <code>writeString</code> stores <code>java</code>, a newline, <code>sql</code>, and a newline. <code>readString</code> returns that second string only. <code>print</code> writes it, and because it already ends with a newline, <code>END</code> lands on its own line. The screen is <code>java</code>, then <code>sql</code>, then <code>END</code>. The file does not contain <code>END</code>.</p>
+<figure class="code"><figcaption><span>WriteReplaceAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.nio.file.Files;
+<span class="tok-k">import</span> java.nio.file.Path;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> WriteReplaceAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        Path path = Path.of(<span class="tok-s">&quot;twice.txt&quot;</span>);
+        Files.writeString(path, <span class="tok-s">&quot;old\n&quot;</span>);
+        Files.writeString(path, <span class="tok-s">&quot;java\nsql\n&quot;</span>);
+        <span class="tok-c">// The second write replaces the whole file. The string ends with a newline.</span>
+        System.out.print(Files.readString(path));
+        System.out.println(<span class="tok-s">&quot;END&quot;</span>);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>java
+sql
+END</code></pre></figure>
+<p><strong>Edges:</strong> A missing file is created by the first write. One existing file is replaced, not extended. An empty-string write would leave an empty file, and <code>END</code> would sit on the first line. The limit is that trailing newline: remove it and <code>END</code> would be glued to <code>sql</code>.</p></div></details>
 <ol start="3"><li>Why do <code>print(text)</code> and <code>println(text)</code> give different screens for this note? Does <code>true</code> get written inside the file, or on the screen?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>print(text)</code>, <code>println(text)</code>, <code>true</code>. Use a read, when you need the text and the file must exist. The missing-file program asks only the first question. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>print(text)</code> writes the characters and stops. <code>println(text)</code> writes those same characters and then one extra newline. This note already ends with a newline, so <code>println</code> produces a blank line. <code>true</code> is the screen answer from <code>Files.exists</code>. It is not a character stored in the file.</p>
+<p><code>text</code> is the string read back from disk: <code>java</code>, newline, <code>sql</code>, newline.</p>
+<p>Walk the prints. <code>print(text)</code> writes <code>java</code>, a newline, <code>sql</code>, and a newline, so the cursor is already on the next line when <code>println(&quot;MARKER&quot;)</code> writes the first <code>MARKER</code>. <code>println(text)</code> writes the note again and then another newline, so a blank line appears before the second <code>MARKER</code>. <code>exists</code> prints <code>true</code> because the write has happened. <code>contains(&quot;true&quot;)</code> prints <code>false</code> because the file bytes are only the note.</p>
+<figure class="code"><figcaption><span>PrintVsPrintlnAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.nio.file.Files;
+<span class="tok-k">import</span> java.nio.file.Path;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PrintVsPrintlnAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        Path path = Path.of(<span class="tok-s">&quot;screen-note.txt&quot;</span>);
+        Files.writeString(path, <span class="tok-s">&quot;java\nsql\n&quot;</span>);
+        String text = Files.readString(path);
+        System.out.print(text);
+        System.out.println(<span class="tok-s">&quot;MARKER&quot;</span>);
+        System.out.println(text);
+        System.out.println(<span class="tok-s">&quot;MARKER&quot;</span>);
+        <span class="tok-c">// exists is a screen answer. The letters t-r-u-e are not in the file.</span>
+        System.out.println(Files.exists(path));
+        System.out.println(Files.readString(path).contains(<span class="tok-s">&quot;true&quot;</span>));
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>java
+sql
+MARKER
+java
+sql
+
+MARKER
+true
+false</code></pre></figure>
+<p><strong>Edges:</strong> One trailing newline in the file is enough to put <code>MARKER</code> on its own line after <code>print</code>. An empty file would show no note lines and, after a write of <code>&quot;&quot;</code>, <code>exists</code> would still be <code>true</code>. The word <code>true</code> on the screen is not file content. The limit is <code>println</code> on a string that already ends in a newline: you get a blank line.</p></div></details>
 <ol start="4"><li>Why does <code>writeString</code> not ask you for a reader, and why does <code>BufferedReader</code> ask for <code>try-with-resources</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>writeString</code>, <code>BufferedReader</code>, <code>try-with-resources</code>. When you want to read line by line, you ask for a <code>BufferedReader</code>. <code>Files.newBufferedReader(path)</code> returns a reader. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>writeString</code> does not ask you for a reader because it opens the file, writes, and closes before it returns. A <code>BufferedReader</code> from <code>newBufferedReader</code> stays open until <code>close</code>, so it belongs in <code>try-with-resources</code>. That form calls <code>close</code> when the block ends and also when an exception leaves the block.</p>
+<p><code>try-with-resources</code> means the resource is declared in the parentheses of <code>try</code>. <code>readLine</code> returns one line with the newline removed, or <code>null</code> when no line is left.</p>
+<p>Walk the prints. <code>writeString</code> stores <code>java\nsql\n</code> and <code>main</code> never holds a reader for that call. Inside the <code>try</code>, the first <code>readLine</code> prints <code>java</code>, the second prints <code>sql</code>, and the third is <code>null</code>, so the third line is <code>true</code>. The reader closes as the block ends. A second file written as <code>&quot;&quot;</code> has no line, its first <code>readLine</code> is <code>null</code>, and the last line is <code>true</code>.</p>
+<figure class="code"><figcaption><span>ReaderCloseAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.io.BufferedReader;
+<span class="tok-k">import</span> java.nio.file.Files;
+<span class="tok-k">import</span> java.nio.file.Path;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> ReaderCloseAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        Path path = Path.of(<span class="tok-s">&quot;lines.txt&quot;</span>);
+        Files.writeString(path, <span class="tok-s">&quot;java\nsql\n&quot;</span>);
+        <span class="tok-k">try</span> (BufferedReader reader = Files.newBufferedReader(path)) {
+            <span class="tok-c">// readLine drops the newline and returns null when the file is finished</span>
+            System.out.println(reader.readLine());
+            System.out.println(reader.readLine());
+            System.out.println(reader.readLine() == <span class="tok-l">null</span>);
+        }
+        Path empty = Path.of(<span class="tok-s">&quot;empty.txt&quot;</span>);
+        Files.writeString(empty, <span class="tok-s">&quot;&quot;</span>);
+        <span class="tok-k">try</span> (BufferedReader reader = Files.newBufferedReader(empty)) {
+            System.out.println(reader.readLine() == <span class="tok-l">null</span>);
+        }
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>java
+sql
+true
+true</code></pre></figure>
+<p><strong>Edges:</strong> An empty file makes the first <code>readLine</code> return <code>null</code>. One line would print that line and then <code>null</code>. This run does not open a <code>null</code> reader. The limit is a bare <code>newBufferedReader</code> whose <code>close</code> sits on a later line: an exception before that line skips <code>close</code>. The <code>try</code> form does not skip it.</p></div></details>
 <ol start="5"><li>Why does <code>MissingFile</code> not throw? What will <code>readString</code> do on that same missing path?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>MissingFile</code>, <code>readString</code>. <code>Files.exists(path)</code> asks whether this path is an existing file right now. This program never wrote <code>no-such-note.txt</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>MissingFile</code> does not throw because <code>Files.exists</code> treats a missing path as the ordinary answer <code>false</code>. <code>readString</code> on that same path throws <code>NoSuchFileException</code>, a kind of <code>IOException</code>, because it was asked for bytes that are not there.</p>
+<p><code>exists</code> is a yes-or-no question. <code>readString</code> is a demand for the text. A missing name can answer &quot;no&quot; and still be unable to supply bytes.</p>
+<p>Walk the prints. <code>Path.of(&quot;no-such-note.txt&quot;)</code> stores the name. This program never writes it. <code>exists</code> prints <code>false</code> and does not throw. <code>readString</code> then fails, the <code>NoSuchFileException</code> catch runs, and the second line is <code>NoSuchFileException</code>. <code>read-ok</code> is not printed.</p>
+<figure class="code"><figcaption><span>MissingExistsAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.nio.file.Files;
+<span class="tok-k">import</span> java.nio.file.NoSuchFileException;
+<span class="tok-k">import</span> java.nio.file.Path;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> MissingExistsAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        Path path = Path.of(<span class="tok-s">&quot;no-such-note.txt&quot;</span>);
+        <span class="tok-c">// exists treats a missing name as false. readString treats it as a failure.</span>
+        System.out.println(Files.exists(path));
+        <span class="tok-k">try</span> {
+            Files.readString(path);
+            System.out.println(<span class="tok-s">&quot;read-ok&quot;</span>);
+        } <span class="tok-k">catch</span> (NoSuchFileException ex) {
+            System.out.println(<span class="tok-s">&quot;NoSuchFileException&quot;</span>);
+        } <span class="tok-k">catch</span> (Exception ex) {
+            System.out.println(ex.getClass().getSimpleName());
+        }
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+NoSuchFileException</code></pre></figure>
+<p><strong>Edges:</strong> A missing path is <code>false</code> for <code>exists</code>, not an exception. One created file at that name would make <code>exists</code> print <code>true</code>. A <code>null</code> path is not passed here. The limit is <code>readString</code> when the text is required: absence becomes <code>NoSuchFileException</code>, and an empty <code>catch</code> must not hide that failure.</p></div></details>
 <ol start="6"><li>How does an empty <code>catch</code> turn a note save into a lie? Why is <code>throws Exception</code> fine on a lesson <code>main</code>, and why does a service method need more care?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>catch</code>, <code>throws Exception</code>, <code>main</code>. Every checked exception can hide in it, not only <code>IOException</code>. On a small <code>main</code> that is fine, because the whole program is that method. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An empty <code>catch</code> turns a failed save into a lie because the word <code>saved</code> stays in place after the write threw. The caller hears success. The disk has no note. <code>throws Exception</code> is acceptable on a lesson <code>main</code> because that method is the whole program and a failure still prints a stack trace. A service method needs more care: declare <code>throws IOException</code>, or catch it where you can log the reason and tell the user the save failed.</p>
+<p>An empty <code>catch</code> is a handler that sees the exception and does nothing with it.</p>
+<p>Walk the prints. <code>createDirectory</code> makes <code>not-a-file</code> a folder. <code>writeString</code> on a folder throws <code>IOException</code>. The first <code>catch</code> is empty, so <code>status</code> stays <code>&quot;saved&quot;</code>. The first two lines are <code>saved</code> and <code>false</code>, because <code>isRegularFile</code> is false for a directory. The second attempt sets <code>honest</code> to <code>not-saved</code> inside the <code>catch</code>, and the third line tells the truth.</p>
+<figure class="code"><figcaption><span>EmptyCatchAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.io.IOException;
+<span class="tok-k">import</span> java.nio.file.Files;
+<span class="tok-k">import</span> java.nio.file.Path;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> EmptyCatchAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        Path path = Path.of(<span class="tok-s">&quot;not-a-file&quot;</span>);
+        Files.createDirectory(path);
+        String status = <span class="tok-s">&quot;saved&quot;</span>;
+        <span class="tok-k">try</span> {
+            Files.writeString(path, <span class="tok-s">&quot;note&quot;</span>);
+        } <span class="tok-k">catch</span> (IOException ex) {
+            <span class="tok-c">// Empty catch keeps the success word even though the write failed</span>
+        }
+        System.out.println(status);
+        System.out.println(Files.isRegularFile(path));
+        String honest = <span class="tok-s">&quot;saved&quot;</span>;
+        <span class="tok-k">try</span> {
+            Files.writeString(path, <span class="tok-s">&quot;note&quot;</span>);
+        } <span class="tok-k">catch</span> (IOException ex) {
+            honest = <span class="tok-s">&quot;not-saved&quot;</span>;
+        }
+        System.out.println(honest);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>saved
+false
+not-saved</code></pre></figure>
+<p><strong>Edges:</strong> One failed write must not report success. A file that really was written can say saved. A <code>null</code> log message inside the <code>catch</code> is still a lie if the next line says saved. The limit of <code>throws Exception</code> is a service method: it hides which checked failure the caller must handle. On a lesson <code>main</code>, that wide <code>throws</code> is only a shortcut so the stack trace stays visible.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write a short note, two lines, with the names of two topics of your own. Give a relative name with <code>Path.of</code>, write it with <code>writeString</code>, read it with <code>readString</code>, and send that same text to the screen with <code>print</code> so an extra blank line does not appear. After that, print <code>exists</code>. You may keep <code>throws Exception</code> on <code>main</code>. Look for the file in the folder from which the <code>java</code> command ran. Run it a second time and see that the text is overwritten, while the screen stays the same.</p>
 <p>In a second file, pick a name you did not create. Print only <code>exists</code>. You should see <code>false</code>. Call <code>readString</code> on that missing name only when you want to see the exception. Do not leave that call in the final assignment file if you want the line that says <code>false</code>. Try <code>try-with-resources</code> in a separate trial: read one line with <code>readLine</code> and keep the reader in the <code>try</code> parentheses. Do not keep a trial that changes the output in the final file until you have written the expected lines yourself.</p>

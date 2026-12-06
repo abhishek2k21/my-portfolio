@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 8 of 27</p>
       <p class="lede">Abstract classes, interfaces, implements, aur interface inheritance.</p>
       <ul class="meta">
-        <li>22 min read</li>
+        <li>28 min read</li>
         <li><a class="tag" href="../../../search/?tag=abstract">abstract</a> <a class="tag" href="../../../search/?tag=interface">interface</a> <a class="tag" href="../../../search/?tag=implements">implements</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-abstraction">1. Abstraction</a><ol><li><a href="#hi-11-hide-the-how">1.1 Hide the how</a></li><li><a href="#hi-12-abstract-class">1.2 Abstract class</a></li></ol></li><li><a href="#hi-2-interfaces-in-java">2. Interfaces in Java</a><ol><li><a href="#hi-21-interface-methods">2.1 Interface methods</a></li><li><a href="#hi-22-implements">2.2 implements</a></li></ol></li><li><a href="#hi-3-inheritance-in-interfaces">3. Inheritance in interfaces</a><ol><li><a href="#hi-31-interface-extends-interface">3.1 interface extends interface</a></li><li><a href="#hi-32-abstract-class-versus-interface">3.2 Abstract class versus interface</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -236,19 +236,202 @@ print</code></pre></figure>
 <ul><li><strong>1. Abstraction.</strong> Aap decide karte ho ki bahar wale code ko kaun sa naam dikhega, aur kaun sa hisaab andar rahega.</li><li><strong>2. Interfaces in Java.</strong> Usme aap method ka naam, parameters, aur return type likhte ho.</li><li><strong>3. Inheritance in interfaces.</strong> Interface doosre interface ko extend kar sakta hai.</li><li>abstract class ka object nahi banta. Variable us type ka ho sakta hai. Asal object us child ka hota hai jisne adhoore method ka body likha hai.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li><code>ShapeDemo</code> mein <code>Shape shape = new Square(6)</code> allowed hai, aur <code>new Shape()</code> allowed kyun nahi hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>ShapeDemo</code>, <code>Shape shape = new Square(6)</code>, <code>new Shape()</code> se shuru karo. <code>new Shape()</code> is file mein allowed nahi hai. Aap yeh line soch ke dekh sakte ho, compiler rok dega. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>Shape shape = new Square(6)</code> allowed hai kyunki variable abstract type ka ho sakta hai aur object concrete Square ka hai. <code>new Shape()</code> allowed nahi, kyunki <code>Shape</code> ka <code>area</code> adhoora hai aur uska object nahi banta.</p>
+<ol><li>Abstract class ka matlab hai class adhoori hai. <code>area</code> pe body nahi, sirf yeh wada ki ek <code>int</code> return hoga.</li><li><code>new Shape()</code> compiler rok deta hai. JVM ko us method ki body nahi milti, isliye adhoora object chal hi nahi sakta.</li><li><code>new Square(6)</code> Square banata hai. Square ne <code>area</code> likh diya, <code>side * side</code>. Yeh object poora hai.</li><li>Variable ka type <code>Shape</code> hai, to aap <code>area()</code> call kar sakte ho. Run pe body Square ki chalti hai. <code>6 * 6</code> se <code>36</code>.</li></ol>
+<figure class="code"><figcaption><span>AbsShapeAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> AbsShapeAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">abstract</span> <span class="tok-k">class</span> Shape {
+        <span class="tok-k">abstract</span> <span class="tok-k">int</span> area();
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Square <span class="tok-k">extends</span> Shape {
+        <span class="tok-k">int</span> side;
+
+        Square(<span class="tok-k">int</span> side) {
+            <span class="tok-k">this</span>.side = side;
+        }
+
+        <span class="tok-k">int</span> area() {
+            <span class="tok-k">return</span> side * side;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the variable type is Shape, but the object built with new is a Square</span>
+        Shape shape = <span class="tok-k">new</span> Square(<span class="tok-n">6</span>);
+        System.out.println(shape.area());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>36</code></pre></figure>
+<p><strong>Edges:</strong> <code>new Square(0)</code> object banata hai aur <code>area</code> <code>0</code> deta hai. <code>new Square(1)</code> <code>1</code> deta hai. Square bhi <code>area</code> na likhe to Square ko bhi <code>abstract</code> banana padega, aur <code>new Square</code> band ho jayega. <code>shape</code> <code>null</code> ho to <code>area()</code> crash karta hai. Do Square objects, side <code>6</code> aur side <code>6</code>, dono <code>36</code> dete hain, objects alag rehte hain.</p></div></details>
 <ol start="2"><li><code>Square</code> ka <code>area</code> 6 side pe 36 kyun deta hai? Formula kis class ke andar hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>Square</code>, <code>area</code> se shuru karo. Aap decide karte ho ki bahar wale code ko kaun sa naam dikhega, aur kaun sa hisaab andar rahega. Yeh hisaab <code>Square</code> ke andar rehna chahiye. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Side <code>6</code> pe <code>area</code> <code>36</code> hai kyunki Square <code>side * side</code> karta hai. Formula Square ke andar hai. <code>Shape</code> ke paas formula nahi hai.</p>
+<ol><li><code>new Square(6)</code> field <code>side</code> mein <code>6</code> rakhta hai. <code>this.side = side</code> wahi assignment hai.</li><li><code>shape</code> ka type <code>Shape</code> hai. <code>Shape</code> sirf itna kehti hai ki <code>area()</code> ek number dega. Body wahan khali hai.</li><li>Call <code>shape.area()</code> object ki class dekhti hai. Object <code>Square</code> hai, <code>getClass().getSimpleName()</code> wahi naam deta hai.</li><li>Square ki body <code>6 * 6</code> karti hai. <code>36</code> print hota hai. Circle ka formula yahan nahi hai, aur Shape use jaanti bhi nahi.</li></ol>
+<figure class="code"><figcaption><span>AbsAreaAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> AbsAreaAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">abstract</span> <span class="tok-k">class</span> Shape {
+        <span class="tok-k">abstract</span> <span class="tok-k">int</span> area();
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Square <span class="tok-k">extends</span> Shape {
+        <span class="tok-k">int</span> side;
+
+        Square(<span class="tok-k">int</span> side) {
+            <span class="tok-k">this</span>.side = side;
+        }
+
+        <span class="tok-k">int</span> area() {
+            <span class="tok-k">return</span> side * side;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// side times side is written inside Square, not inside Shape</span>
+        Shape shape = <span class="tok-k">new</span> Square(<span class="tok-n">6</span>);
+        System.out.println(shape.getClass().getSimpleName());
+        System.out.println(shape.area());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Square
+36</code></pre></figure>
+<p><strong>Edges:</strong> Side <code>0</code> pe area <code>0</code> hai, formula wahi Square mein. Side <code>1</code> pe area <code>1</code>. Negative side, jaise <code>-6</code>, <code>36</code> hi degi, kyunki minus guna minus plus hota hai. <code>null</code> shape pe <code>area()</code> crash karti hai. Do alag formulas tab aayenge jab doosri child class apni body likhe. Ek hi Square do baar <code>36</code> dega.</p></div></details>
 <ol start="3"><li>Interface ke method pe <code>public</code> aur <code>abstract</code> na likho to compiler unhe kaun sa access aur kaun sa type de deta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>public</code>, <code>abstract</code> se shuru karo. Interface ke method pe aap <code>public</code> aur <code>abstract</code> na bhi likho, compiler unhe laga deta hai. Bina body wala method public hota hai aur abstract hota hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Interface ke method pe <code>public</code> aur <code>abstract</code> na likho to compiler unhe khud laga deta hai. Bina body wala method public hota hai aur abstract hota hai.</p>
+<ol><li>Interface ek contract hai. Contract ka matlab hai method ka naam, parameters, aur return type. Body class likhegi.</li><li><code>int charge(int amount);</code> chhoti likhai hai. Compiler use <code>public abstract int charge(int amount);</code> ki tarah padhta hai.</li><li>Public ka matlab hai method bahar se call ho sake. Abstract ka matlab hai is interface ke paas body nahi, class ko deni hogi.</li><li><code>Upi</code> ne <code>public int charge</code> likha aur <code>amount</code> wapas kiya. <code>method.charge(200)</code> <code>200</code> deta hai. Bina <code>public</code> ke class ka method kamzor ho jaata, compiler rokta hai.</li></ol>
+<figure class="code"><figcaption><span>AbsIfaceAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> AbsIfaceAnswer {
+    <span class="tok-k">interface</span> Payment {
+        <span class="tok-k">int</span> charge(<span class="tok-k">int</span> amount);
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Upi <span class="tok-k">implements</span> Payment {
+        <span class="tok-k">public</span> <span class="tok-k">int</span> charge(<span class="tok-k">int</span> amount) {
+            <span class="tok-k">return</span> amount;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the short declaration is still a public abstract method, so main may call it</span>
+        Payment method = <span class="tok-k">new</span> Upi();
+        System.out.println(method.charge(<span class="tok-n">200</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>200</code></pre></figure>
+<p><strong>Edges:</strong> Amount <code>0</code> pe UPI <code>0</code> deta hai. Amount <code>1</code> pe <code>1</code>. <code>new Payment()</code> compile nahi hota, interface ka object nahi banta. <code>method</code> <code>null</code> ho to <code>charge</code> crash karta hai. Do classes same contract likhen to dono ke methods public hone chahiye, chahe interface pe <code>public</code> dikhe ya na dikhe.</p></div></details>
 <ol start="4"><li>Interface ka field ordinary instance field kyun nahi hota? <code>public static final</code> ka matlab apne shabdon mein likho.</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>public static final</code> se shuru karo. Interface ke field pe bhi default hota hai. Woh ek constant hai, har object ki alag copy nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Interface ka field ordinary instance field nahi hota. Compiler use <code>public static final</code> bana deta hai: ek shared constant, har object ki alag copy nahi, aur baad mein assignment band.</p>
+<ol><li><code>int FEE = 10</code> aur <code>public static final int FEE = 10</code> ka matlab ek hai jab yeh interface ke andar ho.</li><li>Public ka matlab hai naam bahar se dikhe. Static ka matlab hai value class ya interface pe ek baar hai, object pe nahi. Final ka matlab hai doosri assignment compile nahi hogi.</li><li><code>Payment.FEE</code> seedha <code>10</code> padhta hai. Koi <code>new</code> zaroori nahi, kyunki yeh object ka data nahi hai.</li><li><code>Payment.FEE = 11</code> compiler rokta hai. Badalta balance interface pe mat rakho. Balance object ka data hai.</li></ol>
+<figure class="code"><figcaption><span>AbsFieldAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> AbsFieldAnswer {
+    <span class="tok-k">interface</span> Payment {
+        <span class="tok-k">int</span> FEE = <span class="tok-n">10</span>;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// FEE is one shared constant, read through the interface name</span>
+        System.out.println(Payment.FEE);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10</code></pre></figure>
+<p><strong>Edges:</strong> <code>FEE</code> <code>0</code> ho to read <code>0</code> hai, phir bhi badal nahi sakta. Do variables <code>Payment.FEE</code> padhein to dono <code>10</code> dekhte hain, copy do nahi. <code>null</code> object is constant ko nahi mitaata. Instance field chahiye ho to woh class mein rakho, interface mein nahi. Do interfaces same naam ka constant rakh sakte hain, par ek class unhe mix kare to naam clearly <code>Payment.FEE</code> likho.</p></div></details>
 <ol start="5"><li><code>Checkout</code> mein pehla print 200 hai aur doosra 210. Variable ka type dono baar <code>Payment</code> hai, phir result alag kyun hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>Checkout</code>, <code>Payment</code> se shuru karo. Pehli line <code>Upi</code> banati hai aur use <code>Payment</code> variable mein rakhti hai. <code>charge(200)</code> UPI wala body chalta hai, jo amount ko waise ka waisa return karta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Pehla print <code>200</code> hai aur doosra <code>210</code>, kyunki variable ka type dono baar <code>Payment</code> hai par object badal gaya. UPI amount wapas karta hai, Card <code>10</code> jodta hai.</p>
+<ol><li><code>Payment method = new Upi()</code> variable <code>Payment</code> rakhta hai aur object UPI banata hai.</li><li><code>method.charge(200)</code> object ki body chalata hai. UPI <code>return amount</code> karti hai. <code>200</code> print hota hai.</li><li><code>method = new Card()</code> usi variable ko naye object pe le jaata hai. Type ab bhi <code>Payment</code> hai.</li><li><code>method.charge(200)</code> ab Card ki body hai. <code>200 + 10</code> se <code>210</code>. Type nahi badla. Object badla, isliye result badla.</li></ol>
+<figure class="code"><figcaption><span>AbsPayAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> AbsPayAnswer {
+    <span class="tok-k">interface</span> Payment {
+        <span class="tok-k">int</span> charge(<span class="tok-k">int</span> amount);
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Upi <span class="tok-k">implements</span> Payment {
+        <span class="tok-k">public</span> <span class="tok-k">int</span> charge(<span class="tok-k">int</span> amount) {
+            <span class="tok-k">return</span> amount;
+        }
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Card <span class="tok-k">implements</span> Payment {
+        <span class="tok-k">public</span> <span class="tok-k">int</span> charge(<span class="tok-k">int</span> amount) {
+            <span class="tok-k">return</span> amount + <span class="tok-n">10</span>;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// same Payment variable, two objects, two bodies</span>
+        Payment method = <span class="tok-k">new</span> Upi();
+        System.out.println(method.charge(<span class="tok-n">200</span>));
+        method = <span class="tok-k">new</span> Card();
+        System.out.println(method.charge(<span class="tok-n">200</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>200
+210</code></pre></figure>
+<p><strong>Edges:</strong> Amount <code>0</code> pe UPI <code>0</code> deta hai aur Card <code>10</code>. Amount <code>1</code> pe UPI <code>1</code> aur Card <code>11</code>. <code>method</code> <code>null</code> ho to <code>charge</code> crash karta hai. Do baar UPI assign karoge to dono prints <code>200</code> rahenge. Card ki fee <code>10</code> yahan fixed hai. Doosra amount <code>200</code> hi hai, fee alag se amount ko double nahi karti.</p></div></details>
 <ol start="6"><li><code>Note</code> sirf <code>Printable</code> implement karta hai, phir bhi <code>read</code> kyun likhna padta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>Note</code>, <code>Printable</code>, <code>read</code> se shuru karo. <code>Note</code> sirf <code>Printable</code> implement karta hai. Phir bhi uske paas <code>read</code> bhi hai aur <code>print</code> bhi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>Note</code> sirf <code>Printable</code> implement karta hai, phir bhi <code>read</code> likhna padta hai kyunki <code>Printable</code> ne <code>Readable</code> extend kiya hai. <code>read</code> ka wada <code>Printable</code> ke saath aa jaata hai.</p>
+<ol><li><code>Readable</code> ka method <code>read</code> hai. <code>Printable extends Readable</code> ka matlab hai jo Printable hai woh Readable bhi hai.</li><li><code>print</code> naya wada hai. <code>read</code> purana wada hai jo child interface pe chala aata hai.</li><li><code>class Note implements Printable</code> dono methods maangta hai. Sirf <code>print</code> likhoge to compile rukega, <code>read</code> missing hai.</li><li>Note dono bodies deta hai. <code>note.read()</code> <code>&quot;read&quot;</code> aur <code>note.print()</code> <code>&quot;print&quot;</code>.</li></ol>
+<figure class="code"><figcaption><span>AbsNoteAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> AbsNoteAnswer {
+    <span class="tok-k">interface</span> Readable {
+        String read();
+    }
+
+    <span class="tok-k">interface</span> Printable <span class="tok-k">extends</span> Readable {
+        String print();
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Note <span class="tok-k">implements</span> Printable {
+        <span class="tok-k">public</span> String read() {
+            <span class="tok-k">return</span> <span class="tok-s">&quot;read&quot;</span>;
+        }
+
+        <span class="tok-k">public</span> String print() {
+            <span class="tok-k">return</span> <span class="tok-s">&quot;print&quot;</span>;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Printable includes Readable, so Note must supply read as well as print</span>
+        Note note = <span class="tok-k">new</span> Note();
+        System.out.println(note.read());
+        System.out.println(note.print());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>read
+print</code></pre></figure>
+<p><strong>Edges:</strong> <code>read</code> khali string return kare to print <code>&quot;&quot;</code> hoga, method phir bhi likhni padegi. Ek hi method likho aur doosri chhod do to compile fail. <code>note</code> <code>null</code> ho to dono calls crash karti hain. Do Note objects dono methods de sakte hain. <code>Readable</code> ko alag implement karoge to sirf <code>read</code> chahiye, <code>print</code> nahi.</p></div></details>
 <ol start="7"><li>Ek class do classes extend kyun nahi kar sakti, aur do interfaces implement kaise kar sakti hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. | Sawal | Abstract class | Interface | | --- | --- | --- | | Object <code>new</code> se | nahi banta | nahi banta | | Class ka relation | ek class extend | kai interfaces implement | | Interface ka relation | class use implement kar sakti hai | kai interfaces extend | | Fields | instance fields allowed | public static final | | Methods | abstract ya ordinary | bina body wale public abstract | | Constructor | ho sakta hai | nahi hota | Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Ek class do classes extend nahi kar sakti, kyunki Java class pe ek hi parent rakhti hai. Do interfaces implement ho sakti hain, kyunki woh do contracts hain, do parent classes nahi.</p>
+<ol><li><code>class Card extends Upi, Audit</code> compile nahi hoti. Do parents mein same naam ke methods aur alag fields ho sakte hain. Language yeh class inheritance mein allow nahi karti.</li><li><code>class Card implements Payment, Receipt</code> allowed hai. Card ko <code>charge</code> bhi likhna hai aur <code>slip</code> bhi.</li><li><code>charge(200)</code> Card ki body <code>200 + 10</code> se <code>210</code> deti hai. <code>slip()</code> <code>&quot;slip&quot;</code> deti hai.</li><li>Shared state chahiye ho to ek parent class rakho, ya ek object ke andar doosra object rakho. Doosra contract interface se aata hai.</li></ol>
+<figure class="code"><figcaption><span>AbsTwoAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> AbsTwoAnswer {
+    <span class="tok-k">interface</span> Payment {
+        <span class="tok-k">int</span> charge(<span class="tok-k">int</span> amount);
+    }
+
+    <span class="tok-k">interface</span> Receipt {
+        String slip();
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Card <span class="tok-k">implements</span> Payment, Receipt {
+        <span class="tok-k">public</span> <span class="tok-k">int</span> charge(<span class="tok-k">int</span> amount) {
+            <span class="tok-k">return</span> amount + <span class="tok-n">10</span>;
+        }
+
+        <span class="tok-k">public</span> String slip() {
+            <span class="tok-k">return</span> <span class="tok-s">&quot;slip&quot;</span>;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one class may implement two interfaces; it may extend only one class</span>
+        Card card = <span class="tok-k">new</span> Card();
+        System.out.println(card.charge(<span class="tok-n">200</span>));
+        System.out.println(card.slip());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>210
+slip</code></pre></figure>
+<p><strong>Edges:</strong> Sirf <code>Payment</code> implement karoge to <code>slip</code> nahi milta. Dono interfaces same <code>charge(int)</code> rakhen to ek method dono contracts poore kar sakta hai. <code>card</code> <code>null</code> ho to dono calls crash karti hain. Do Card objects alag hain, fee dono pe <code>10</code> hai kyunki body same hai. Ek class ek class extend karke saath mein kai interfaces implement kar sakti hai. Do <code>extends</code> ek saath nahi.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>FeeCheck.java</code> likho. Ek interface <code>Payment</code> rakho jiska method <code>int charge(int amount)</code> ho. Do classes banao, <code>Upi</code> aur <code>Card</code>. Dono <code>Payment</code> implement karein. UPI wala <code>charge</code> amount ko waise ka waisa return kare. Card wala <code>charge</code> amount mein ek flat fee jode. Fee ka number aap choose karo, aur use ek hi jagah rakho.</p>
 <p><code>main</code> mein variable ka type <code>Payment</code> rakho. Pehle usme UPI ka object daalo aur 500 pe <code>charge</code> print karo. Phir usi variable mein Card ka object daalo aur 500 pe <code>charge</code> print karo. Card ki line UPI wali line se fee jitni badi honi chahiye.</p>
@@ -274,7 +457,7 @@ print</code></pre></figure>
       <p class="kicker"><a href="../">Java Core</a> · Chapter 8 of 27</p>
       <p class="lede">Abstract classes, interfaces, implements, and inheritance between interfaces.</p>
       <ul class="meta">
-        <li>22 min read</li>
+        <li>27 min read</li>
         <li><a class="tag" href="../../../search/?tag=abstract">abstract</a> <a class="tag" href="../../../search/?tag=interface">interface</a> <a class="tag" href="../../../search/?tag=implements">implements</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-abstraction">1. Abstraction</a><ol><li><a href="#en-11-hide-the-how">1.1 Hide the how</a></li><li><a href="#en-12-abstract-class">1.2 Abstract class</a></li></ol></li><li><a href="#en-2-interfaces-in-java">2. Interfaces in Java</a><ol><li><a href="#en-21-interface-methods">2.1 Interface methods</a></li><li><a href="#en-22-implements">2.2 implements</a></li></ol></li><li><a href="#en-3-inheritance-in-interfaces">3. Inheritance in interfaces</a><ol><li><a href="#en-31-interface-extends-interface">3.1 interface extends interface</a></li><li><a href="#en-32-abstract-class-versus-interface">3.2 Abstract class versus interface</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -439,19 +622,202 @@ print</code></pre></figure>
 <ul><li><strong>1. Abstraction.</strong> It is a thought first, and a keyword later.</li><li><strong>2. Interfaces in Java.</strong> In it you write the method name, the parameters, and the return type.</li><li><strong>3. Inheritance in interfaces.</strong> An interface can extend another interface.</li><li>Read the trace again, including the empty input and the one-item case.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>In <code>ShapeDemo</code>, why is <code>Shape shape = new Square(6)</code> allowed, and why is <code>new Shape()</code> not allowed?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>ShapeDemo</code>, <code>Shape shape = new Square(6)</code>, <code>new Shape()</code>. public class ShapeDemo { public static void main(String[] args) { // you cannot new Shape(); the variable can still hold a Square Shape shape = new Square(6); System.out.println(shape.area()); } } <code></code>` Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> In <code>ShapeDemo</code>, <code>Shape shape = new Square(6)</code> is allowed because the variable may have the abstract type while the object is a concrete Square. <code>new Shape()</code> is not allowed, because <code>area</code> on <code>Shape</code> is unfinished and that object cannot be built.</p>
+<ol><li>An abstract class means the class is unfinished. <code>area</code> has no body, only a promise that an <code>int</code> will come back.</li><li>The compiler rejects <code>new Shape()</code>. The JVM would have no body for that method, so an unfinished object cannot run.</li><li><code>new Square(6)</code> builds a Square. Square wrote <code>area</code> as <code>side * side</code>. That object is complete.</li><li>The variable's type is <code>Shape</code>, so you may call <code>area()</code>. At run time the body is Square's. <code>6 * 6</code> is <code>36</code>.</li></ol>
+<figure class="code"><figcaption><span>AbsShapeAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> AbsShapeAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">abstract</span> <span class="tok-k">class</span> Shape {
+        <span class="tok-k">abstract</span> <span class="tok-k">int</span> area();
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Square <span class="tok-k">extends</span> Shape {
+        <span class="tok-k">int</span> side;
+
+        Square(<span class="tok-k">int</span> side) {
+            <span class="tok-k">this</span>.side = side;
+        }
+
+        <span class="tok-k">int</span> area() {
+            <span class="tok-k">return</span> side * side;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the variable type is Shape, but the object built with new is a Square</span>
+        Shape shape = <span class="tok-k">new</span> Square(<span class="tok-n">6</span>);
+        System.out.println(shape.area());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>36</code></pre></figure>
+<p><strong>Edges:</strong> <code>new Square(0)</code> builds an object and <code>area</code> returns <code>0</code>. <code>new Square(1)</code> returns <code>1</code>. If Square also skips <code>area</code>, Square must be <code>abstract</code> too, and <code>new Square</code> is blocked. If <code>shape</code> is <code>null</code>, <code>area()</code> crashes. Two Square objects, both with side <code>6</code>, both return <code>36</code>, and the objects stay separate.</p></div></details>
 <ol start="2"><li>Why does <code>Square</code>'s <code>area</code> return 36 for a side of 6? Which class holds the formula?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>Square</code>, <code>area</code>. It is a thought first, and a keyword later. You decide which name the outside code will see, and which calculation will stay inside. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>area</code> is <code>36</code> for a side of <code>6</code> because Square does <code>side * side</code>. The formula lives inside Square. <code>Shape</code> has no formula.</p>
+<ol><li><code>new Square(6)</code> stores <code>6</code> in the field <code>side</code>. <code>this.side = side</code> is that assignment.</li><li>The type of <code>shape</code> is <code>Shape</code>. <code>Shape</code> only says that <code>area()</code> will return a number. The body there is empty.</li><li>The call <code>shape.area()</code> looks at the object's class. The object is a <code>Square</code>, and <code>getClass().getSimpleName()</code> reports that name.</li><li>Square's body does <code>6 * 6</code>. The print is <code>36</code>. A circle's formula is not here, and Shape does not know it.</li></ol>
+<figure class="code"><figcaption><span>AbsAreaAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> AbsAreaAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">abstract</span> <span class="tok-k">class</span> Shape {
+        <span class="tok-k">abstract</span> <span class="tok-k">int</span> area();
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Square <span class="tok-k">extends</span> Shape {
+        <span class="tok-k">int</span> side;
+
+        Square(<span class="tok-k">int</span> side) {
+            <span class="tok-k">this</span>.side = side;
+        }
+
+        <span class="tok-k">int</span> area() {
+            <span class="tok-k">return</span> side * side;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// side times side is written inside Square, not inside Shape</span>
+        Shape shape = <span class="tok-k">new</span> Square(<span class="tok-n">6</span>);
+        System.out.println(shape.getClass().getSimpleName());
+        System.out.println(shape.area());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Square
+36</code></pre></figure>
+<p><strong>Edges:</strong> Side <code>0</code> gives area <code>0</code>, and the formula is still inside Square. Side <code>1</code> gives area <code>1</code>. A negative side such as <code>-6</code> still gives <code>36</code>, because a negative times a negative is positive. <code>area()</code> on a <code>null</code> shape crashes. A second formula appears when another child class writes its own body. One Square returns <code>36</code> every time it is asked.</p></div></details>
 <ol start="3"><li>If you do not write <code>public</code> and <code>abstract</code> on an interface method, which access and which kind does the compiler give it?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>public</code>, <code>abstract</code>. Even if you do not write <code>public</code> and <code>abstract</code> on an interface method, the compiler adds them. A method without a body is public and abstract. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> If you leave <code>public</code> and <code>abstract</code> off an interface method, the compiler adds them. A method with no body is public and abstract.</p>
+<ol><li>An interface is a contract. A contract is the method name, the parameters, and the return type. A class writes the body.</li><li><code>int charge(int amount);</code> is the short form. The compiler reads it as <code>public abstract int charge(int amount);</code>.</li><li>Public means the method can be called from outside. Abstract means this interface has no body, so a class must supply one.</li><li><code>Upi</code> wrote <code>public int charge</code> and returned <code>amount</code>. <code>method.charge(200)</code> returns <code>200</code>. Without <code>public</code>, the class method would be weaker than the contract, and the compiler stops.</li></ol>
+<figure class="code"><figcaption><span>AbsIfaceAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> AbsIfaceAnswer {
+    <span class="tok-k">interface</span> Payment {
+        <span class="tok-k">int</span> charge(<span class="tok-k">int</span> amount);
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Upi <span class="tok-k">implements</span> Payment {
+        <span class="tok-k">public</span> <span class="tok-k">int</span> charge(<span class="tok-k">int</span> amount) {
+            <span class="tok-k">return</span> amount;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the short declaration is still a public abstract method, so main may call it</span>
+        Payment method = <span class="tok-k">new</span> Upi();
+        System.out.println(method.charge(<span class="tok-n">200</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>200</code></pre></figure>
+<p><strong>Edges:</strong> On amount <code>0</code>, UPI returns <code>0</code>. On amount <code>1</code>, it returns <code>1</code>. <code>new Payment()</code> does not compile, because an interface object cannot be built. If <code>method</code> is <code>null</code>, <code>charge</code> crashes. Two classes that take the same contract must both use public methods, whether or not <code>public</code> is written on the interface.</p></div></details>
 <ol start="4"><li>Why is an interface field not an ordinary instance field? Explain <code>public static final</code> in your own words.</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>public static final</code>. | Question | Abstract class | Interface | | --- | --- | --- | | Object from <code>new</code> | not created | not created | | Class relation | one class extends | many interfaces implemented | | Interface relation | a class may implement it | many interfaces extend | | Fields | instance fields allowed | public static final | | Methods | abstract or ordinary | public abstract, no body | | Constructor | allowed | not present | Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An interface field is not an ordinary instance field. The compiler makes it <code>public static final</code>: one shared constant, not a separate copy on every object, and a later assignment is blocked.</p>
+<ol><li>Inside an interface, <code>int FEE = 10</code> and <code>public static final int FEE = 10</code> mean the same thing.</li><li>Public means the name is visible outside. Static means the value exists once on the interface, not on an object. Final means a second assignment does not compile.</li><li><code>Payment.FEE</code> reads <code>10</code> directly. No <code>new</code> is required, because this is not object data.</li><li><code>Payment.FEE = 11</code> is rejected by the compiler. Do not keep a changing balance on an interface. A balance is data on an object.</li></ol>
+<figure class="code"><figcaption><span>AbsFieldAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> AbsFieldAnswer {
+    <span class="tok-k">interface</span> Payment {
+        <span class="tok-k">int</span> FEE = <span class="tok-n">10</span>;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// FEE is one shared constant, read through the interface name</span>
+        System.out.println(Payment.FEE);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10</code></pre></figure>
+<p><strong>Edges:</strong> If <code>FEE</code> is <code>0</code>, the read is <code>0</code>, and it still cannot change. Two variables that read <code>Payment.FEE</code> both see <code>10</code>. There are not two copies. A <code>null</code> object does not erase this constant. An instance field belongs on a class, not on an interface. Two interfaces may each declare a constant with the same name. When one class would mix them, write the name as <code>Payment.FEE</code>.</p></div></details>
 <ol start="5"><li>In <code>Checkout</code> the first print is 200 and the second is 210. The variable's type is <code>Payment</code> both times, so why is the result different?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>Checkout</code>, <code>Payment</code>. The first line creates a <code>Upi</code> and stores it in a <code>Payment</code> variable. <code>charge(200)</code> runs the UPI body, which returns the amount as it is. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> In <code>Checkout</code> the first print is <code>200</code> and the second is <code>210</code>. The variable's type is <code>Payment</code> both times, and the object changed. UPI returns the amount, and Card adds <code>10</code>.</p>
+<ol><li><code>Payment method = new Upi()</code> keeps the variable as <code>Payment</code> and builds a UPI object.</li><li><code>method.charge(200)</code> runs the object's body. UPI does <code>return amount</code>. The print is <code>200</code>.</li><li><code>method = new Card()</code> points that same variable at a new object. The type is still <code>Payment</code>.</li><li><code>method.charge(200)</code> is now Card's body. <code>200 + 10</code> is <code>210</code>. The type did not change. The object changed, so the result changed.</li></ol>
+<figure class="code"><figcaption><span>AbsPayAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> AbsPayAnswer {
+    <span class="tok-k">interface</span> Payment {
+        <span class="tok-k">int</span> charge(<span class="tok-k">int</span> amount);
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Upi <span class="tok-k">implements</span> Payment {
+        <span class="tok-k">public</span> <span class="tok-k">int</span> charge(<span class="tok-k">int</span> amount) {
+            <span class="tok-k">return</span> amount;
+        }
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Card <span class="tok-k">implements</span> Payment {
+        <span class="tok-k">public</span> <span class="tok-k">int</span> charge(<span class="tok-k">int</span> amount) {
+            <span class="tok-k">return</span> amount + <span class="tok-n">10</span>;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// same Payment variable, two objects, two bodies</span>
+        Payment method = <span class="tok-k">new</span> Upi();
+        System.out.println(method.charge(<span class="tok-n">200</span>));
+        method = <span class="tok-k">new</span> Card();
+        System.out.println(method.charge(<span class="tok-n">200</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>200
+210</code></pre></figure>
+<p><strong>Edges:</strong> On amount <code>0</code>, UPI returns <code>0</code> and Card returns <code>10</code>. On amount <code>1</code>, UPI returns <code>1</code> and Card returns <code>11</code>. If <code>method</code> is <code>null</code>, <code>charge</code> crashes. Assigning UPI twice keeps both prints at <code>200</code>. Card's fee is the fixed <code>10</code> here. The second amount is still <code>200</code>. The fee does not double the amount.</p></div></details>
 <ol start="6"><li><code>Note</code> implements only <code>Printable</code>, so why must it still write <code>read</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>Note</code>, <code>Printable</code>, <code>read</code>. Both bodies are in <code>Note</code>, both are public, and both return a short word. The first output line is <code>read</code>, and the second line is <code>print</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>Note</code> only implements <code>Printable</code>, and it still has to write <code>read</code>, because <code>Printable</code> extends <code>Readable</code>. The <code>read</code> promise arrives together with <code>Printable</code>.</p>
+<ol><li><code>Readable</code> has the method <code>read</code>. <code>Printable extends Readable</code> means a Printable is also a Readable.</li><li><code>print</code> is the new promise. <code>read</code> is the older promise that comes along on the child interface.</li><li><code>class Note implements Printable</code> demands both methods. Write only <code>print</code> and the compile stops, because <code>read</code> is missing.</li><li>Note supplies both bodies. <code>note.read()</code> returns <code>&quot;read&quot;</code> and <code>note.print()</code> returns <code>&quot;print&quot;</code>.</li></ol>
+<figure class="code"><figcaption><span>AbsNoteAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> AbsNoteAnswer {
+    <span class="tok-k">interface</span> Readable {
+        String read();
+    }
+
+    <span class="tok-k">interface</span> Printable <span class="tok-k">extends</span> Readable {
+        String print();
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Note <span class="tok-k">implements</span> Printable {
+        <span class="tok-k">public</span> String read() {
+            <span class="tok-k">return</span> <span class="tok-s">&quot;read&quot;</span>;
+        }
+
+        <span class="tok-k">public</span> String print() {
+            <span class="tok-k">return</span> <span class="tok-s">&quot;print&quot;</span>;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Printable includes Readable, so Note must supply read as well as print</span>
+        Note note = <span class="tok-k">new</span> Note();
+        System.out.println(note.read());
+        System.out.println(note.print());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>read
+print</code></pre></figure>
+<p><strong>Edges:</strong> If <code>read</code> returns an empty string, the print is blank, and the method still had to be written. Write one method and skip the other, and the compile fails. If <code>note</code> is <code>null</code>, both calls crash. Two Note objects can each offer both methods. Implementing <code>Readable</code> alone requires <code>read</code> and does not require <code>print</code>.</p></div></details>
 <ol start="7"><li>Why can one class not extend two classes, and how can it implement two interfaces?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. <code>Printable</code> is now the union of three things: its own methods, <code>Readable</code>'s methods, and <code>Sharable</code>'s methods. The class that implements <code>Printable</code> will write the full list. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> One class cannot extend two classes, because Java allows one parent class. It can implement two interfaces, because those are two contracts, not two parent classes.</p>
+<ol><li><code>class Card extends Upi, Audit</code> does not compile. Two parents could hold methods of the same name and different fields. The language does not allow that in class inheritance.</li><li><code>class Card implements Payment, Receipt</code> is allowed. Card must write <code>charge</code> and must write <code>slip</code>.</li><li><code>charge(200)</code> uses Card's body, <code>200 + 10</code>, and returns <code>210</code>. <code>slip()</code> returns <code>&quot;slip&quot;</code>.</li><li>Shared state can live on one parent class, or as one object stored inside another. A second contract comes from an interface.</li></ol>
+<figure class="code"><figcaption><span>AbsTwoAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> AbsTwoAnswer {
+    <span class="tok-k">interface</span> Payment {
+        <span class="tok-k">int</span> charge(<span class="tok-k">int</span> amount);
+    }
+
+    <span class="tok-k">interface</span> Receipt {
+        String slip();
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Card <span class="tok-k">implements</span> Payment, Receipt {
+        <span class="tok-k">public</span> <span class="tok-k">int</span> charge(<span class="tok-k">int</span> amount) {
+            <span class="tok-k">return</span> amount + <span class="tok-n">10</span>;
+        }
+
+        <span class="tok-k">public</span> String slip() {
+            <span class="tok-k">return</span> <span class="tok-s">&quot;slip&quot;</span>;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one class may implement two interfaces; it may extend only one class</span>
+        Card card = <span class="tok-k">new</span> Card();
+        System.out.println(card.charge(<span class="tok-n">200</span>));
+        System.out.println(card.slip());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>210
+slip</code></pre></figure>
+<p><strong>Edges:</strong> Implementing only <code>Payment</code> does not provide <code>slip</code>. If both interfaces declare the same <code>charge(int)</code>, one method can satisfy both contracts. If <code>card</code> is <code>null</code>, both calls crash. Two Card objects are separate, and the fee is <code>10</code> on both because the body is the same. One class may extend one class and implement several interfaces at the same time. Two <code>extends</code> targets together are rejected.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>FeeCheck.java</code>. Keep an interface <code>Payment</code> whose method is <code>int charge(int amount)</code>. Make two classes, <code>Upi</code> and <code>Card</code>. Both should implement <code>Payment</code>. The UPI <code>charge</code> should return the amount as it is. The card <code>charge</code> should add a flat fee to the amount. You choose the fee number, and keep it in one place.</p>
 <p>In <code>main</code>, keep the variable's type as <code>Payment</code>. First put a UPI object in it and print <code>charge</code> on 500. Then put a Card object in the same variable and print <code>charge</code> on 500. The card line should be larger than the UPI line by the fee.</p>

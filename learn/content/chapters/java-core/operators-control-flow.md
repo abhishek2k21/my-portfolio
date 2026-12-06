@@ -329,43 +329,232 @@ Pehli line `for` ki hai. Doosri line `while` ki hai. `sum` aur `count` alag boxe
 1. `5 / 2` ka result `2` kyun hota hai? Round hoke `3` kyun nahi banta?
 
 :::answer
-`5 / 2`, `2`, `3` se shuru karo. 2, paanch ke andar do poori baar aata hai, kyunki `2 * 2 = 4`. Woh ek `int` result ka hissa nahi ban sakta. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `5 / 2` ka result `2` hai, kyunki dono numbers `int` hain. Bacha hua `1` result mein nahi jaata, aur Java use round karke `3` nahi banati.
+
+1. `5 / 2` poochta hai: `2` paanch ke andar kitni poori baar aata hai. `2 * 2 = 4`, isliye do baar.
+2. `5 - 4 = 1` bachta hai. Truncation ka matlab hai yeh bacha hissa `int` result se gir jaata hai. Round ka matlab hota paas wale poore number ki taraf jaana. Yahan round nahi hota.
+3. `3` tab banta jab koi `2.5` ko paas ke poore number pe le jaaye. `int` division `2.5` banata hi nahi. Woh seedha `2` deta hai.
+4. Point chahiye ho to kam se kam ek taraf `double` ho, jaise `5.0 / 2`. Us hisaab ka result `2.5` hai.
+
+```java OpsHalfAnswer.java run
+public class OpsHalfAnswer {
+    public static void main(String[] args) {
+        // both operands are int, so the leftover 1 is dropped
+        System.out.println(5 / 2);
+        System.out.println(5.0 / 2);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+2.5
+```
+
+**Edges:** `0 / 2` ka result `0` hai. `2 / 5` bhi `0` hai, kyunki `5` do ke andar ek poori baar bhi nahi aata. `-5 / 2` ka result `-2` hai, zero ki taraf, `-3` nahi. `5 / 0` crash karta hai, `ArithmeticException` ke saath.
 :::
 
 2. `365 / 10` ko discount maan lo. Kitne rupaye truncate ho jaate hain, aur kyun?
 
 :::answer
-`365 / 10` se shuru karo. Backend code mein yahi lines roz aati hain. Discount ka hisaab, age check, aur retry count, teeno isi chapter ke ideas hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `365 / 10` discount `36` rupaye rakhta hai. `36.5` ka aadha rupaya cut jaata hai, kyunki `int` division fraction nahi rakhti.
+
+1. Dus percent ka matlab bill ko `10` se divide karna. `365 / 10` socho: `10 * 36 = 360`.
+2. `365 - 360 = 5` bachta hai. Remainder ka matlab hai divide ke baad bacha hua poora hissa. Yahan remainder `5` hai.
+3. Woh `5` das ka aadha hai, yaani `0.5` rupaya. `int` result mein `0.5` nahi baithta, isliye discount `36` reh jaata hai, `37` nahi.
+4. Java is aadhe rupaye ko upar round nahi karti. Truncation us hisse ko zero ki taraf gira deti hai.
+
+```java OpsBillAnswer.java run
+public class OpsBillAnswer {
+    public static void main(String[] args) {
+        // 10 percent of 365 is 36.5, and int division keeps only 36
+        int bill = 365;
+        System.out.println(bill / 10);
+        System.out.println(bill % 10);
+    }
+}
+```
+
+**Expected output**
+
+```output
+36
+5
+```
+
+**Edges:** `360 / 10` exact `36` hai, remainder `0`, kuch girta nahi. `10 / 10` discount `1` hai. `9 / 10` discount `0` hai, poora hissa gir jaata hai. `0` bill pe discount `0` hai. Negative bill is chapter ka case nahi. Zero se divide `ArithmeticException` hai.
 :::
 
 3. `17 % 5` kya dega? Even number pakadne mein `%` kaise kaam aata hai?
 
 :::answer
-`17 % 5`, `%` se shuru karo. Arithmetic operator number ko kaise badalta hai, aur integer division fraction ko kahan chhod deti hai? `if` aur `switch` program ko branch kaise karte hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `17 % 5` ka result `2` hai. `%` remainder deta hai, aur even number woh hai jiska `% 2` result `0` ho.
+
+1. Pehle poora divide dekho. `5 * 3 = 15`, aur `17 - 15 = 2`. Remainder woh `2` hai.
+2. `%` wahi bacha hua number deta hai. `/` poora hissa `3` deta. Dono alag sawal hain.
+3. Even check: number ko `2` se divide karo. Kuch na bache to even hai. `8 % 2` isliye `0` hai. `7 % 2` isliye `1` hai, odd.
+
+```java OpsModAnswer.java run
+public class OpsModAnswer {
+    public static void main(String[] args) {
+        // 5*3 is 15, and 17-15 leaves 2; a remainder of 0 means even
+        System.out.println(17 % 5);
+        System.out.println(8 % 2);
+        System.out.println(7 % 2);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+0
+1
+```
+
+**Edges:** `0 % 5` ka result `0` hai. `5 % 5` bhi `0` hai, kyunki kuch bachta nahi. `4 % 5` ka result `4` hai, jab dividend divisor se chhota ho. `%` ke right side `0` ho to `ArithmeticException` aati hai. Do same numbers, jaise `5 % 5` aur `10 % 5`, dono remainder `0` de sakte hain.
 :::
 
 4. `age = 18` ko `if` ki condition mein kyun nahi rakh sakte? `==` wahan kya karta hai?
 
 :::answer
-`age = 18`, `if`, `==` se shuru karo. `while` shuru hone se pehle bhi check karta hai. `n` agar pehle se `0` ho, to body ek baar bhi nahi chalti aur count `0` rehta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `if (age = 18)` compile nahi hota, kyunki `=` number store karta hai aur `if` ko `boolean` chahiye. `==` poochta hai ki do numbers barabar hain ya nahi, store nahi karta.
+
+1. `age = 18` assignment hai. Assignment ka matlab hai box mein naya number rakhna. Is expression ka result `int` hai, `18`.
+2. `if` ki condition sirf `true` ya `false` leti hai. `boolean` ka matlab hai haan ya naa. `int` us jagah fit nahi hota, isliye compiler rukta hai.
+3. `age == 18` comparison hai. `age` abhi `17` hai, to `17 == 18` false hai. `age` box `17` hi rehta hai.
+4. `age >= 18` bhi false hai. Gate nahi khulega.
+
+```java OpsAgeAnswer.java run
+public class OpsAgeAnswer {
+    public static void main(String[] args) {
+        // == asks whether two numbers match; it does not store a new age
+        int age = 17;
+        System.out.println(age == 18);
+        System.out.println(age >= 18);
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+false
+```
+
+**Edges:** `age` pehle se `18` ho to `age == 18` true hota hai, aur box phir bhi `18` hi rehta hai. `age` `0` ho to dono checks false hain. `null` yahan nahi aata, kyunki `age` `int` hai. Ek hi value do baar compare karna, `18 == 18`, true hai.
 :::
 
 5. `&&` short-circuit kab right side ko chhod deta hai? Ek misaal apne shabdon mein do.
 
 :::answer
-`&&` se shuru karo. `&&` aur `||` do conditions ko jodte hain. `&&` tab true hai jab dono taraf true hon. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `&&` right side ko tab chhod deta hai jab left side pehle hi false ho. Dono taraf true hone chahiye, isliye left false ho to result false hai aur right chalne ki zaroorat nahi.
+
+1. Short-circuit ka matlab hai: result pehle hi pakka ho to doosra hissa chalta hi nahi.
+2. Misaal: `count` `0` hai aur `total` `40` hai. Left check `count != 0` false hai.
+3. Right check `total / count > 10` hota to `40 / 0` crash karta, `ArithmeticException`. Woh line chalti hi nahi.
+4. Poora `&&` false hai. Program print karke khatam hota hai.
+
+```java OpsAndAnswer.java run
+public class OpsAndAnswer {
+    public static void main(String[] args) {
+        // left side is false, so the division on the right never runs
+        int count = 0;
+        int total = 40;
+        boolean safe = count != 0 && total / count > 10;
+        System.out.println(safe);
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+```
+
+**Edges:** `count` `1` aur `total` `40` ho to left true hai, right chalta hai, `40 / 1 > 10` true hai, poora result true. `count` `1` aur `total` `5` ho to right chalta hai aur result false, kyunki `5 > 10` nahi. `count` `null` nahi ho sakta, woh `int` hai. Dono taraf same false hon tab bhi sirf left chalta hai.
 :::
 
 6. `for` mein `i <= 5` aur `i < 5` ka chakkar count alag kyun hai jab `i` `1` se shuru ho?
 
 :::answer
-`for`, `i <= 5`, `i < 5`, `i` se shuru karo. `for` tab saaf hai jab aapko shuru, rukna, aur har chakkar ka step pata ho. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `i` `1` se shuru ho to `i <= 5` paanch chakkar chalta hai aur `i < 5` chaar. `<=` paanch ko andar rakhta hai, `<` paanch se pehle ruk jaata hai.
+
+1. `for` ke teen hisse hain. Pehla `i = 1` ek baar. Doosra condition har chakkar se pehle. Teesra `i++` body ke baad.
+2. `i <= 5` pe values `1, 2, 3, 4, 5` hain. Paanch body runs. Phir `i` `6` hota hai aur condition false ho jaati hai.
+3. `i < 5` pe values `1, 2, 3, 4` hain. `5 < 5` false hai, isliye paanchva chakkar nahi hota.
+4. Off-by-one ka matlab hai ek chakkar kam ya zyada. Yahi ek sign ka farak hai.
+
+```java OpsForAnswer.java run
+public class OpsForAnswer {
+    public static void main(String[] args) {
+        // i starts at 1; <= 5 includes 5, and < 5 stops before 5
+        int closed = 0;
+        for (int i = 1; i <= 5; i++) {
+            closed = closed + 1;
+        }
+        int open = 0;
+        for (int i = 1; i < 5; i++) {
+            open = open + 1;
+        }
+        System.out.println(closed);
+        System.out.println(open);
+    }
+}
+```
+
+**Expected output**
+
+```output
+5
+4
+```
+
+**Time and space:** Bound `n` ho to har loop `O(n)` time leta hai aur `O(1)` extra space, kyunki sirf ek counter badalta hai. Yahan `n` `5` hai.
+
+**Edges:** `i` `1` se shuru ho aur condition `i < 1` ho to body zero baar chalti hai. `i <= 1` ek baar chalta hai. Negative start, jaise `i = -1` aur `i <= 5`, zyada chakkar chalata hai. Duplicate `i` nahi hota, kyunki `i++` har baar naya number deta hai.
 :::
 
 7. `while (n > 0)` ke andar `n--` hata do to loop rukta kyun nahi?
 
 :::answer
-`while (n > 0)`, `n--` se shuru karo. Phir `i` `6` hota hai, `6 <= 5` false hai, loop rukta hai. `i` loop ke bahar dikhta nahi, kyunki woh `for` ke andar declare hua hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `n--` hataoge to `n` `3` hi rehta hai. `3 > 0` hamesha true rehta hai, isliye `while` kabhi rukta nahi.
+
+1. `while` har chakkar se pehle condition dekhta hai. Body tabhi chalti hai jab condition true ho.
+2. `n--` ka matlab hai `n` ko ek se ghatana. Yahi line `n` ko `0` ki taraf le jaati hai.
+3. Woh line gayab ho to `n` `3` atka rehta hai. Condition `n > 0` baar baar true milti hai. Infinite loop ka matlab hai aisi loop jo khud false tak nahi pahunchti.
+4. Neeche wale program mein `peeks < 4` sirf demo ko rokta hai. Asli `while (n > 0)` bina `n--` ke print tak pahunchta hi nahi. Chaar jhaankon ke baad bhi `n` `3` hai.
+
+```java OpsStuckAnswer.java run
+public class OpsStuckAnswer {
+    public static void main(String[] args) {
+        // n never changes, so n > 0 stays true; the peeks cap only lets this demo finish
+        int n = 3;
+        int peeks = 0;
+        while (n > 0 && peeks < 4) {
+            peeks = peeks + 1;
+        }
+        System.out.println(n);
+        System.out.println(peeks);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+4
+```
+
+**Time and space:** `n--` ke saath countdown `O(n)` time aur `O(1)` space hai. Bina `n--` ke loop khatam nahi hoti, isliye time finite nahi hai.
+
+**Edges:** `n` pehle se `0` ho aur `n--` maujood ho to body zero baar chalti hai. `n` `1` ho to ek chakkar, phir `n` `0` hota hai aur loop rukti hai. `n` negative ho to `n > 0` shuru se false hai. Ek hi `n` baar baar true rehta hai jab update missing ho.
 :::
 
 ## Assignment

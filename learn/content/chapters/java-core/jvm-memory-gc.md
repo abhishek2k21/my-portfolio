@@ -259,43 +259,237 @@ Heap ka maximum number print karke seekhna is chapter ka raasta nahi. Woh number
 1. `depth(4)` chaar kyun return karti hai, aur har call ka `left` alag kyun hai?
 
 :::answer
-`depth(4)`, `left` se shuru karo. `depth` isi dher ko chhoti si ginti se dikhati hai. `depth(4)` ek frame banata hai jisme `left` ki value `4` hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `depth(4)` 4 isliye return karti hai kyunki har call `1 + depth(left - 1)` deti hai, aur `depth(0)` 0 deti hai. 1 ki chaar jod 4 banati hain. Har call ka `left` alag hai, kyunki har call ka apna stack frame hai aur parameter usi frame mein rehta hai.
+
+Stack frame ek call ka private hissa hai. Us call ke parameters aur locals wahin rehte hain. `left` heap pe ek shared variable nahi hai.
+
+`depth(4)` 4 dekhti hai, `depth(3)` bulati hai. Us frame ka `left` 3 hai, phir 2, phir 1, phir `depth(0)` jo 0 de kar rukti hai. Jis frame ka left 1 hai woh `1 + 0` deta hai. Left 2 wala `1 + 1`. Phir `1 + 2`, phir `1 + 3`, jo 4 hai. Pehli line `4`. `depth(0)` `0` likhti hai. `depth(1)` `1` likhti hai.
+
+```java StackDepthAnswer.java run
+public class StackDepthAnswer {
+    static int depth(int left) {
+        if (left == 0) {
+            return 0;
+        }
+        return 1 + depth(left - 1);
+    }
+
+    public static void main(String[] args) {
+        // Each call keeps its own left. depth(4) adds one four times.
+        System.out.println(depth(4));
+        System.out.println(depth(0));
+        System.out.println(depth(1));
+    }
+}
+```
+
+```output
+4
+0
+1
+```
+
+**Edges:** Zero rukawat hai: ek frame 0 deta hai, aage call nahi. Ek step, `depth(1)`, 1 deta hai. `left` `int` hai, `null` argument ho hi nahi sakta. Had `left == 0` hata dena hai. Frames rukte nahi, us thread ki stack `StackOverflowError` deti hai. Yeh program rukawat rakhta hai.
 :::
 
 2. `String name` ka variable kahan rehta hai, aur `String` object kahan rehta hai?
 
 :::answer
-`String name`, `String` se shuru karo. `main` ke andar `String name` bhi ek local variable hai. Variable khud us frame mein hai jo `main` ka hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Variable `String name` `main` ke stack frame mein rehta hai aur ek reference pakde rehta hai. `String` object, `"Abhishek"` ke characters, heap pe rehte hain.
+
+Reference chhota value hai jo batata hai object kahan hai. `main` return kare to frame chala jaata hai. Object tab tak rehta hai jab tak koi reference use pahunch sake. String literal pool mein bhi reh sakta hai, aur pool bhi heap ki duniya hai.
+
+`name` `"Abhishek"` pe set hai. Pehli line wahi text hai. `length()` heap object padhti hai aur `8` likhti hai. Khaali string `""` bhi object hai, uski length `0`. Phir `name` ko `null` diya jaata hai: variable frame mein rehta hai, kisi object pe nahi. Aakhri line `true`.
+
+```java NameHeapAnswer.java run
+public class NameHeapAnswer {
+    public static void main(String[] args) {
+        String name = "Abhishek";
+        // The variable sits in the frame. The characters sit on the heap.
+        System.out.println(name);
+        System.out.println(name.length());
+        System.out.println("".length());
+        name = null;
+        System.out.println(name == null);
+    }
+}
+```
+
+```output
+Abhishek
+8
+0
+true
+```
+
+**Edges:** `null` ka matlab variable hai, object nahi, isliye uspe `length` mat bulao. Khaali string length 0 ka ek object hai, null nahi. Ek character bhi heap object hai, reference frame mein. Had yeh sochna hai ki characters local variable ke andar baithe hain. Sirf reference baithe hain.
 :::
 
 3. Unreachable ka matlab kya hai, aur `System.gc` use guarantee kyun nahi banata?
 
 :::answer
-`System.gc` se shuru karo. Collector unreachable object ko kaise dhundhta hai, aur young aur old ka simple matlab kya hai? Memory ki dikkat `OutOfMemoryError` aur `StackOverflowError` mein kaise banti hai, aur ek list jo sirf badhti hai leak kyun kehlaati hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Unreachable ka matlab koi root references ke peeche object tak nahi pahunchta. Roots mein zinda stack locals aur static fields aate hain. `System.gc` ise guarantee nahi banata. Woh hint hai, runtime use nazarandaaz kar sakta hai.
+
+Collector unreachable objects baad mein apne time pe hata sakta hai. Aakhri reference chhootne ka matlab yeh nahi ki agle line pe bytes wapas aa gaye.
+
+`new String("order-1")` object banata hai, local `order` root hai jo use point karta hai. Pehli line `order-1`. `order = null` woh root chhodta hai. Aur koi point na kare to object unreachable hai. `System.gc()` collection maangta hai, wada nahi karta. Aakhri line `true` hai kyunki variable null hai, collection chali ho ya na chali ho.
+
+```java UnreachableHintAnswer.java run
+public class UnreachableHintAnswer {
+    public static void main(String[] args) {
+        String order = new String("order-1");
+        System.out.println(order);
+        order = null;
+        System.gc();
+        // gc is a hint. The reference is already null either way.
+        System.out.println(order == null);
+    }
+}
+```
+
+```output
+order-1
+true
+```
+
+**Edges:** Ek extra reference, jaise list jo string ab bhi pakde, object ko reachable rakhti hai. Khaali local jo kabhi set nahi hua, sirf null hai, collect karne ko object nahi. `System.gc` us object pe kuch nahi badalta jo ab bhi referenced ho. Had yeh padhna hai ki is line pe memory wapas aa gayi. Nahi aayi.
 :::
 
 4. Young area aur old area ka farak simple words mein kya hai?
 
 :::answer
-Sawal ke sample se shuru karo. Collector unreachable object ko kaise dhundhta hai, aur young aur old ka simple matlab kya hai? Memory ki dikkat `OutOfMemoryError` aur `StackOverflowError` mein kaise banti hai, aur ek list jo sirf badhti hai leak kyun kehlaati hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Young area woh jagah hai jahan naye objects allocate hote hain, aur zyadatar agle minor collection pe mar jaate hain. Old area un objects ko rakhta hai jo kai collections se bach gaye, aur use kam baar collect kiya jaata hai.
+
+Minor collection young objects ko dekhti hai. Promotion survivor ko old area mein le jaata hai. Yeh program generation number print nahi kar sakta. Woh naya local dikhata hai, aur ek static root jo object ko lambi der pakad sakta hai.
+
+`new String("ticket")` taazi allocation hai, jo young area se shuru hoti hai. Pehli line `ticket`. `main` return kare to woh local root nahi rehta. `kept` static hai, class load rahe tab tak root hai. `kept.add("kept")` us chain pe ek string rakhta hai. Doosri line `1`.
+
+```java YoungOldAnswer.java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class YoungOldAnswer {
+    static List<String> kept = new ArrayList<>();
+
+    public static void main(String[] args) {
+        String ticket = new String("ticket");
+        System.out.println(ticket);
+        // A static list is a long-lived root. The local name dies with main.
+        kept.add("kept");
+        System.out.println(kept.size());
+    }
+}
+```
+
+```output
+ticket
+1
+```
+
+**Edges:** Bilkul naya object young se shuru hota hai. Ek static reference use itni der rakh sakta hai ki baad ki collection use promote kar de. Jiska koi root nahi, woh promote nahi hota; young space se hat sakta hai. Is print ki had yeh hai ki `1` list ka size hai, yeh report nahi ki runtime ne kaun sa area chuna. `System.gc` promotion ka wada nahi karta.
 :::
 
 5. Static list jo sirf `add` karti hai, collector uske objects ko kyun nahi le jaata?
 
 :::answer
-`add` se shuru karo. Java mein leak ka matlab C wala bhoola hua `free` nahi hai. Yahan leak ka matlab hai: aap woh reference pakde hue ho jo ab kaam ka nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Collector un objects ko nahi le jaata, kyunki static list root hai aur `add` chain ko sirf lamba karta hai. Jis object tak root pahunch sake, woh reachable hai, garbage nahi.
+
+Yahan leak bhoola hua `free` nahi hai. Woh reference hai jo aap tab bhi pakde ho jab request khatam ho chuki.
+
+`held` static hai, class load rahe tab tak jeeta hai. `add("order-1")` ek string rakhta hai. `remove` ya `clear` nahi bula. Lines `1` aur `order-1`. Collector static field dekhta hai, phir list, phir string. String wahin rehti hai.
+
+```java StaticHoldAnswer.java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class StaticHoldAnswer {
+    static List<String> held = new ArrayList<>();
+
+    public static void main(String[] args) {
+        held.add("order-1");
+        // The static list is a root, so the collector must leave the string alone
+        System.out.println(held.size());
+        System.out.println(held.get(0));
+    }
+}
+```
+
+```output
+1
+order-1
+```
+
+**Edges:** Khaali static list mein element nahi, list object khud reachable rehta hai. Ek string add ho aur kabhi remove na ho, woh kaafi hai rehne ke liye. Static field ko `null` kar do to poori chain chhoot jaati hai. Had woh cache hai jo sirf `add` karti hai. Class ka naam objects ko unreachable nahi banata.
 :::
 
 6. `LeakSketch` do numbers kyun print karta hai, `2` phir `0`?
 
 :::answer
-`LeakSketch`, `2`, `0` se shuru karo. `main` ke andar `String name` bhi ek local variable hai. Variable khud us frame mein hai jo `main` ka hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `LeakSketch` `2` phir `0` isliye print karta hai kyunki local list mein do strings add hoti hain, size print hota hai, `clear` andar ke references hata deta hai, size dubara print hota hai.
+
+`clear` list ko khaali karta hai. List object ko khatam nahi karta. List `main` se reachable rehti hai jab tak `main` return na kare. Strings unreachable ho jaati hain agar koi aur root unhe point na kare.
+
+`local` `main` ki nayi `ArrayList` hai, static field nahi. Do `add` `"order-1"` aur `"order-2"` rakhte hain. Pehli line `2`. `clear` dono slots hata deta hai. Doosri line `0`. Yeh run heap nahi bharta. Andar ke references jaate hue dikhta hai.
+
+```java LeakClearAnswer.java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class LeakClearAnswer {
+    public static void main(String[] args) {
+        List<String> local = new ArrayList<>();
+        local.add("order-1");
+        local.add("order-2");
+        System.out.println(local.size());
+        local.clear();
+        // clear drops the inner references. The list object itself is still local.
+        System.out.println(local.size());
+    }
+}
+```
+
+```output
+2
+0
+```
+
+**Edges:** Ek `add` phir `clear` `1` phir `0` likhega. Khaali list `0` aur `0`. `null` list clear nahi ho sakti. Had list ko static bana kar sirf `add` karna hai: doosra number 0 se upar rahega, collector strings ko nahi le jaayega.
 :::
 
 7. `OutOfMemoryError` aur `StackOverflowError` alag jagah kyun bharte hain?
 
 :::answer
-`OutOfMemoryError`, `StackOverflowError` se shuru karo. Collector unreachable object ko kaise dhundhta hai, aur young aur old ka simple matlab kya hai? Memory ki dikkat `OutOfMemoryError` aur `StackOverflowError` mein kaise banti hai, aur ek list jo sirf badhti hai leak kyun kehlaati hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `OutOfMemoryError` aur `StackOverflowError` alag jagah bharte hain. Pehla tab aata hai jab heap allocation nahi de paati, aksar isliye ki bahut objects ab bhi reachable hain ya ek array bahut bada hai. Doosra tab aata hai jab ek thread naya stack frame nahi daal paati, aksar isliye ki recursion ki rukawat nahi.
+
+Heap shared object area hai. Har thread ki apni stack hai. Ek bharna doosre ke bharne ka matlab nahi. Dono `Error` hain. Unhe pakad kar aage badhna ilaaj nahi.
+
+`depth(4)` tab rukti hai jab `left` 0 ho, 4 return karti hai, pehli line `4`. Program phir do jagah ke naam likhta hai, `heap` aur `stack`, aur return karta hai. Heap fail hone tak allocate nahi karta, stack fail hone tak recurse nahi karta.
+
+```java TwoErrorsAnswer.java run
+public class TwoErrorsAnswer {
+    static int depth(int left) {
+        if (left == 0) {
+            return 0;
+        }
+        return 1 + depth(left - 1);
+    }
+
+    public static void main(String[] args) {
+        // Stop while the stack and the heap still have room
+        System.out.println(depth(4));
+        System.out.println("heap");
+        System.out.println("stack");
+    }
+}
+```
+
+```output
+4
+heap
+stack
+```
+
+**Edges:** `depth(0)` ek frame use karti hai aur 0 deti hai. Har call ek frame tab tak safe hai jab tak rukawat pahunch sake. Badi list ke andar `null` slot bhi heap leta hai. Had dono errors ko jaan kar paida karna hai. Yeh page dono jagah ka naam leta hai aur unse pehle return karta hai.
 :::
 
 ## Assignment

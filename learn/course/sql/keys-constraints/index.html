@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 7 of 15</p>
       <p class="lede">Super key, primary key, CHECK, DEFAULT, foreign key, aur delete actions ka dry run.</p>
       <ul class="meta">
-        <li>20 min read</li>
+        <li>26 min read</li>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=primary-key">primary-key</a> <a class="tag" href="../../../search/?tag=foreign-key">foreign-key</a> <a class="tag" href="../../../search/?tag=unique">unique</a> <a class="tag" href="../../../search/?tag=check">check</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-super-key-candidate-key-primary-alternate">1. Super key, candidate key, primary, alternate</a><ol><li><a href="#hi-11-super-key-and-candidate-key">1.1 Super key and candidate key</a></li><li><a href="#hi-12-primary-key-and-alternate-key">1.2 Primary key and alternate key</a></li></ol></li><li><a href="#hi-2-not-null-unique-check-and-default">2. NOT NULL, UNIQUE, CHECK, and DEFAULT</a><ol><li><a href="#hi-21-not-null-and-unique">2.1 NOT NULL and UNIQUE</a></li><li><a href="#hi-22-check-and-default">2.2 CHECK and DEFAULT</a></li></ol></li><li><a href="#hi-3-foreign-key-and-on-delete-cascade">3. Foreign key and ON DELETE CASCADE</a><ol><li><a href="#hi-31-the-parent-row-must-exist">3.1 The parent row must exist</a></li><li><a href="#hi-32-cascade-removes-the-matching-children">3.2 CASCADE removes the matching children</a></li></ol></li><li><a href="#hi-4-on-delete-set-null-and-restrict">4. ON DELETE SET NULL and RESTRICT</a><ol><li><a href="#hi-41-set-null-keeps-the-row">4.1 SET NULL keeps the row</a></li><li><a href="#hi-42-restrict-and-no-action-reject-the-delete">4.2 RESTRICT and NO ACTION reject the delete</a></li></ol></li><li><a href="#hi-5-composite-keys-and-violations">5. Composite keys and violations</a><ol><li><a href="#hi-51-a-key-made-of-two-columns">5.1 A key made of two columns</a></li><li><a href="#hi-52-what-a-violation-does">5.2 What a violation does</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -270,17 +270,111 @@ Rahul|SQL|75</code></pre></figure>
 <ul><li><strong>1. Super key, candidate key, primary, alternate.</strong> Super key koi bhi column set hai jo row ko unique banaye.</li><li><strong>2. NOT NULL, UNIQUE, CHECK, and DEFAULT.</strong> <code>NOT NULL</code> ka matlab hai is column mein value honi hi chahiye.</li><li><strong>3. Foreign key and ON DELETE CASCADE.</strong> Foreign key ka matlab hai child ka column parent ki key ko point kare.</li><li><strong>4. ON DELETE SET NULL and RESTRICT.</strong> <code>ON DELETE SET NULL</code> parent ke delete pe child ko nahi hataata.</li><li><strong>5. Composite keys and violations.</strong> Composite key ka matlab hai key do ya usse zyada columns ki hai.</li><li>candidate minimal hota hai. Primary chuna hua candidate hai. Alternate baaki candidate hai. <code>NOT IN</code> jaisa NULL trap yahan nahi hai. Yahan NULL <code>UNIQUE</code> mein kai baar ja sakta hai, isliye key ke saath <code>NOT NULL</code> likho. Child bacha ho to <code>RESTRICT</code> parent ko nahi hatata.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li><code>(id)</code> candidate kyun hai, aur <code>(id, code)</code> super key hokar bhi candidate kyun nahi hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>(id)</code>, <code>(id, code)</code> se shuru karo. Key ka matlab hai columns ka aisa set jo ek row ko baaki rows se alag pehchane. Constraint ka matlab hai woh rule jo engine likh kar rakhta hai, application ke code se pehle. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>(id)</code> candidate key hai, kyunki id akela har row ko pehchanta hai. <code>(id, code)</code> super key hai, candidate nahi, kyunki <code>code</code> hataane ke baad bhi id row ko pehchanta hai. Is sample mein code <code>A</code> do rows pe hai.</p>
+<ol><li>Super key koi bhi column set hai jo row ko alag pehchane. Candidate key sabse chhota super key hai. Usme se ek bhi column hatao to pehchaan toot jaaye.</li><li><code>id</code> primary key hai. Primary key woh candidate hai jo table ne chuna. Id <code>1</code> aur id <code>2</code> alag rows hain, chahe dono ka code <code>A</code> ho.</li><li><code>(id, code)</code> bhi unique hai, sirf isliye kyunki <code>id</code> unique hai. Extra column <code>code</code> pehchaan ke liye zaroori nahi. Isliye yeh super key hai aur candidate nahi.</li><li><code>code</code> akela candidate nahi, kyunki <code>A</code> do baar aaya. Do rows ek hi code rakh sakti hain.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE parent (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE,
+  code TEXT
+);
+INSERT INTO parent (id, name, code) VALUES (1, 'Asha', 'A'), (2, 'Rahul', 'A');
+SELECT id, name, code FROM parent ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|code
+1|Asha|A
+2|Rahul|A</code></pre></figure>
+<p><strong>Edges:</strong> Khali table pe koi row nahi, phir bhi <code>id</code> candidate rehta hai. Doosri row id <code>1</code> ke saath insert karoge to <code>UNIQUE constraint failed: parent.id</code> aata hai. <code>code</code> NULL do rows pe allowed hai, isliye code candidate nahi ban sakta. <code>name</code> yahan alag candidate hai, kyunki woh <code>UNIQUE</code> bhi hai aur <code>NOT NULL</code> bhi.</p></div></details>
 <ol start="2"><li><code>name</code> alternate key kyun hai? Sirf <code>UNIQUE</code> candidate ke liye kaafi kyun nahi hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>name</code>, <code>UNIQUE</code> se shuru karo. <code>NOT NULL</code> ka matlab hai is column mein value honi hi chahiye. Woh ek value hai, isliye <code>NOT NULL</code> use rokta nahi. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>name</code> alternate key hai, kyunki woh candidate hai aur primary key nahi. Sirf <code>UNIQUE</code> candidate ke liye kaafi nahi, kyunki do NULL names save ho jaate hain aur un rows ki pehchaan naam se nahi hoti.</p>
+<ol><li>Is table mein primary key <code>id</code> hai. Primary key chuna hua candidate hai. Alternate key baaki candidate hai, jo primary nahi bana.</li><li>Chapter wali <code>name</code> column <code>NOT NULL</code> aur <code>UNIQUE</code> hoti hai. Har row ka naam hota hai aur dohra naam reject hota hai. Woh pehchaan ka kaam kar sakti hai, isliye alternate key hai.</li><li>Neeche wali <code>badge.name</code> sirf <code>UNIQUE</code> hai. NULL unknown hai. SQLite UNIQUE check mein NULL ko doosre NULL ke barabar nahi maanta, isliye id <code>1</code> aur id <code>2</code> dono NULL naam rakhte hain.</li><li>Jin rows ka naam NULL hai, unhe naam se nahi dhoondh sakte. Candidate key har row ko pehchane. Sirf <code>UNIQUE</code> yeh wada nahi karta. Saath mein <code>NOT NULL</code> chahiye.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE badge (
+  id INT PRIMARY KEY,
+  name TEXT UNIQUE
+);
+INSERT INTO badge (id, name) VALUES (1, NULL), (2, NULL);
+SELECT id, name FROM badge ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
+1|NULL
+2|NULL</code></pre></figure>
+<p><strong>Edges:</strong> Teesra NULL naam bhi insert ho jaata hai. Doosri row naam <code>Asha</code> do baar likhoge to <code>UNIQUE constraint failed: badge.name</code> aata hai. Khali table pe koi naam nahi. <code>NOT NULL UNIQUE</code> pe NULL insert <code>NOT NULL constraint failed</code> se rukta hai. Primary key khud NULL nahi ho sakti.</p></div></details>
 <ol start="3"><li>qty na do to kaun si value save hoti hai? qty 0 pe kaun sa message aata hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. <code>CHECK (qty &gt; 0)</code> tab true hona chahiye jab row likhi jaaye. qty 0 ya negative pe message <code>CHECK constraint failed: qty &gt; 0</code> aata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Qty na do to value <code>1</code> save hoti hai. Qty <code>0</code> pe message <code>CHECK constraint failed: qty &gt; 0</code> aata hai, aur woh row save nahi hoti.</p>
+<ol><li><code>DEFAULT 1</code> tab chalta hai jab <code>INSERT</code> column ko chhod de. Id <code>1</code> ki line mein qty nahi di, isliye engine <code>1</code> rakhta hai.</li><li>Id <code>2</code> pe qty <code>3</code> di gayi. Default tab nahi chalta jab value maujood ho. Result <code>3</code> hai.</li><li><code>CHECK (qty &gt; 0)</code> likhte waqt true hona chahiye. <code>0</code> is test pe fail hai. <code>0 &gt; 0</code> false hai. Engine row reject karta hai.</li><li>Jo rows pehle se sahi hain, woh rehti hain. Galat insert unhe nahi mitata. Yeh failing insert script mein nahi hai, kyunki runner error pe ruk jaata hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE item (
+  id INT PRIMARY KEY,
+  qty INT NOT NULL DEFAULT 1 CHECK (qty &gt; 0)
+);
+INSERT INTO item (id) VALUES (1);
+INSERT INTO item VALUES (2, 3);
+SELECT id, qty FROM item ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|qty
+1|1
+2|3</code></pre></figure>
+<p><strong>Edges:</strong> Khali table pe koi qty nahi. Negative qty bhi wahi CHECK message deti hai. <code>UPDATE</code> purani qty ko default se nahi badalta. Default sirf missing insert pe hai. Primary key dohra id <code>UNIQUE constraint failed: item.id</code> deta hai. Primary key woh column hai jo row ko pehchanta hai.</p></div></details>
 <ol start="4"><li>CASCADE se pehle kaun se child Asha pe hain, aur delete ke baad kaun si row bachti hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. Key ka matlab hai columns ka aisa set jo ek row ko baaki rows se alag pehchane. Constraint ka matlab hai woh rule jo engine likh kar rakhta hai, application ke code se pehle. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> CASCADE se pehle Asha (id <code>1</code>) pe child <code>10</code> aur <code>11</code> hain. Delete ke baad sirf child <code>12</code> bachta hai, pid <code>2</code> ke saath.</p>
+<ol><li>Foreign key <code>pid</code> parent ki <code>id</code> ko point karti hai. Foreign key woh column hai jo parent row se match kare, warna likhai reject ho. <code>ON DELETE CASCADE</code> ka matlab hai parent mitao to uske bachche bhi mito.</li><li>Pehli list Asha ke do bachche dikhati hai: qty <code>2</code> aur qty <code>1</code>. Rahul (id <code>2</code>) ka bachcha <code>12</code> is filter mein nahi, kyunki pid <code>1</code> nahi hai.</li><li><code>DELETE FROM parent WHERE id = 1</code> Asha ko hatata hai. Engine child <code>10</code> aur <code>11</code> bhi hata deta hai.</li><li>Aakhri list mein sirf <code>12|2|3</code> hai. Rahul aur uska bachcha is delete se nahi chheda.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>PRAGMA foreign_keys = ON;
+CREATE TABLE parent (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE
+);
+CREATE TABLE child (
+  id INT PRIMARY KEY,
+  pid INT,
+  qty INT NOT NULL DEFAULT 1 CHECK (qty &gt; 0),
+  FOREIGN KEY (pid) REFERENCES parent(id) ON DELETE CASCADE
+);
+INSERT INTO parent (id, name) VALUES (1, 'Asha'), (2, 'Rahul');
+INSERT INTO child (id, pid, qty) VALUES (10, 1, 2), (11, 1, 1), (12, 2, 3);
+SELECT id, pid, qty FROM child WHERE pid = 1 ORDER BY id;
+DELETE FROM parent WHERE id = 1;
+SELECT id, pid, qty FROM child ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|pid|qty
+10|1|2
+11|1|1
+
+id|pid|qty
+12|2|3</code></pre></figure>
+<p><strong>Edges:</strong> Asha ke koi child na hon to delete sirf parent hatata hai. Galat pid, jaise <code>9</code>, insert pe <code>FOREIGN KEY constraint failed</code> deta hai. Khali child table pe cascade karne ko kuch nahi. <code>PRAGMA foreign_keys</code> band ho to yeh rule so jaata hai. Is runner mein pragma on hai.</p></div></details>
 <ol start="5"><li><code>SET NULL</code> ke baad pid kya hai? <code>pid</code> agar <code>NOT NULL</code> ho to delete kyun fail hota hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>SET NULL</code>, <code>pid</code>, <code>NOT NULL</code> se shuru karo. <code>SET NULL</code> tabhi chal sakta hai jab <code>pid</code> NULL allow kare. Agar <code>pid</code> <code>NOT NULL</code> ho, to wahi delete fail hota hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>SET NULL</code> ke baad pid NULL hai. Child row <code>10</code> bachi rehti hai. <code>pid</code> agar <code>NOT NULL</code> ho to delete <code>NOT NULL constraint failed: child.pid</code> se fail hota hai, aur parent reh jaata hai.</p>
+<ol><li><code>ON DELETE SET NULL</code> parent ke delete pe child ko nahi mitata. Woh match column ko NULL kar deta hai. NULL ka matlab hai ab koi parent point nahi ho raha.</li><li>Delete se pehle pid <code>1</code> hai. Asha hatne ke baad query <code>10|NULL</code> deti hai. Row zinda hai, link nahi.</li><li>Foreign key NULL ko allowed maanti hai jab column NULL ho sake. Foreign key woh column hai jo parent se match kare ya NULL ho.</li><li><code>NOT NULL</code> wala <code>pid</code> NULL accept nahi karta. Engine parent delete ko rok deta hai, message <code>NOT NULL constraint failed: child.pid</code>. Parent row us failing case mein rehti hai. Woh statement script mein nahi hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>PRAGMA foreign_keys = ON;
+CREATE TABLE parent (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE child (
+  id INT PRIMARY KEY,
+  pid INT REFERENCES parent(id) ON DELETE SET NULL
+);
+INSERT INTO parent VALUES (1, 'Asha');
+INSERT INTO child VALUES (10, 1);
+DELETE FROM parent WHERE id = 1;
+SELECT id, pid FROM child;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|pid
+10|NULL</code></pre></figure>
+<p><strong>Edges:</strong> Child pehle se NULL pid ho to parent delete us row ko waise hi chhodta hai. Khali child table pe delete sirf parent hatata hai. Do bachche hon to dono ka pid NULL ho jaata hai. Galat action naam SQLite syntax error deta hai, rule chup chaap skip nahi hota.</p></div></details>
 <ol start="6"><li><code>RESTRICT</code> aur <code>NO ACTION</code> ordinary SQLite mein parent delete ko kyun reject karte hain? Parent row rehti hai ya nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>RESTRICT</code>, <code>NO ACTION</code> se shuru karo. <code>RESTRICT</code> turant rokta hai, chahe check baad mein likha ho. <code>NO ACTION</code> check ke waqt dekhta hai, isliye ek hi transaction mein pehle child hat jaaye to baad mein parent delete ho sakta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Ordinary SQLite mein <code>RESTRICT</code> aur <code>NO ACTION</code> dono parent delete ko reject karte hain jab child <code>10</code> ab bhi pid <code>1</code> pe ho. Message <code>FOREIGN KEY constraint failed</code> hai. Parent row rehti hai.</p>
+<ol><li>Neeche wali query dikhati hai ki child <code>10</code> parent <code>1</code> ko point karta hai. Jab tak yeh link hai, parent ko hatana rule todta hai.</li><li><code>ON DELETE RESTRICT</code> turant rokta hai. <code>ON DELETE NO ACTION</code> check ke waqt rokta hai. Ordinary SQLite foreign key ko defer nahi karti, isliye dono ka nateeja yahi hai: delete fail, parent zinda.</li><li>Foreign key ka default action <code>NO ACTION</code> hai. Action likhe bina bhi yahi reject aata hai. Foreign key woh column hai jo parent row se match kare.</li><li>CASCADE bachche ko mitaata. SET NULL pid ko NULL karta. RESTRICT aur NO ACTION in dono mein se kuch nahi karte. Woh likhai ko rok dete hain.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>PRAGMA foreign_keys = ON;
+CREATE TABLE parent (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE child (
+  id INT PRIMARY KEY,
+  pid INT REFERENCES parent(id) ON DELETE RESTRICT
+);
+INSERT INTO parent VALUES (1, 'Asha');
+INSERT INTO child VALUES (10, 1);
+SELECT p.id AS parent_id, c.id AS child_id
+FROM parent p
+JOIN child c ON c.pid = p.id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>parent_id|child_id
+1|10</code></pre></figure>
+<p><strong>Edges:</strong> Child pehle delete ho jaaye to parent delete chalne lagta hai. Khali child table pe restrict kuch nahi rokta. Join ka matlab hai do tables ki rows ko condition pe jodna. Yahan join sirf dikhane ke liye hai. Failing delete script mein nahi hai, kyunki runner <code>FOREIGN KEY constraint failed</code> pe ruk jaata hai. Deferred <code>NO ACTION</code> mein pehle child hatao to baad ka parent delete nikal sakta hai. <code>RESTRICT</code> defer ke baad bhi turant rokta hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>CascadeLine.java</code> likho. Pehli line <code>12|2|3</code> print karo. Yeh woh child hai jo CASCADE ke baad bachta hai. Doosri line <code>NULL</code> print karo. Yeh SET NULL ke baad wala pid hai. Public class aur file ka naam same rakho. <code>System.in</code> mat use karo. Dono SQL scripts chala ke in lines se milao.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>12|2|3
@@ -304,7 +398,7 @@ NULL</code></pre></figure>
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 7 of 15</p>
       <p class="lede">A dry run of super keys, primary keys, CHECK, DEFAULT, foreign keys, and delete actions.</p>
       <ul class="meta">
-        <li>20 min read</li>
+        <li>26 min read</li>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=primary-key">primary-key</a> <a class="tag" href="../../../search/?tag=foreign-key">foreign-key</a> <a class="tag" href="../../../search/?tag=unique">unique</a> <a class="tag" href="../../../search/?tag=check">check</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-super-key-candidate-key-primary-alternate">1. Super key, candidate key, primary, alternate</a><ol><li><a href="#en-11-super-key-and-candidate-key">1.1 Super key and candidate key</a></li><li><a href="#en-12-primary-key-and-alternate-key">1.2 Primary key and alternate key</a></li></ol></li><li><a href="#en-2-not-null-unique-check-and-default">2. NOT NULL, UNIQUE, CHECK, and DEFAULT</a><ol><li><a href="#en-21-not-null-and-unique">2.1 NOT NULL and UNIQUE</a></li><li><a href="#en-22-check-and-default">2.2 CHECK and DEFAULT</a></li></ol></li><li><a href="#en-3-foreign-key-and-on-delete-cascade">3. Foreign key and ON DELETE CASCADE</a><ol><li><a href="#en-31-the-parent-row-must-exist">3.1 The parent row must exist</a></li><li><a href="#en-32-cascade-removes-the-matching-children">3.2 CASCADE removes the matching children</a></li></ol></li><li><a href="#en-4-on-delete-set-null-and-restrict">4. ON DELETE SET NULL and RESTRICT</a><ol><li><a href="#en-41-set-null-keeps-the-row">4.1 SET NULL keeps the row</a></li><li><a href="#en-42-restrict-and-no-action-reject-the-delete">4.2 RESTRICT and NO ACTION reject the delete</a></li></ol></li><li><a href="#en-5-composite-keys-and-violations">5. Composite keys and violations</a><ol><li><a href="#en-51-a-key-made-of-two-columns">5.1 A key made of two columns</a></li><li><a href="#en-52-what-a-violation-does">5.2 What a violation does</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -503,17 +597,111 @@ Rahul|SQL|75</code></pre></figure>
 <ul><li><strong>1. Super key, candidate key, primary, alternate.</strong> A super key is any set of columns that makes a row unique.</li><li><strong>2. NOT NULL, UNIQUE, CHECK, and DEFAULT.</strong> <code>NOT NULL</code> means the column must hold a value.</li><li><strong>3. Foreign key and ON DELETE CASCADE.</strong> A foreign key means a child column points at a parent key.</li><li><strong>4. ON DELETE SET NULL and RESTRICT.</strong> <code>ON DELETE SET NULL</code> does not remove the child when the parent is deleted.</li><li><strong>5. Composite keys and violations.</strong> A composite key is a key made of two or more columns.</li><li>a candidate is minimal. The primary key is the candidate you chose. An alternate key is a remaining candidate. Several NULLs can sit in a <code>UNIQUE</code> column, so write <code>NOT NULL</code> on a key. While a child remains, <code>RESTRICT</code> does not remove the parent.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>Why is <code>(id)</code> a candidate, and why is <code>(id, code)</code> a super key but not a candidate?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>(id)</code>, <code>(id, code)</code>. A key is a set of columns that picks one row out from the others. A constraint is a rule the engine stores, before application code runs. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>(id)</code> is a candidate key, because id alone identifies every row. <code>(id, code)</code> is a super key and not a candidate, because id still identifies the row after <code>code</code> is removed. In this sample the code <code>A</code> sits on two rows.</p>
+<ol><li>A super key is any set of columns that identifies a row. A candidate key is the smallest super key. Remove any one of its columns and the identity breaks.</li><li><code>id</code> is the primary key. A primary key is the candidate the table chose. Id <code>1</code> and id <code>2</code> are different rows, even though both codes are <code>A</code>.</li><li><code>(id, code)</code> is unique only because <code>id</code> is unique. The extra column <code>code</code> is not required for identity. That makes it a super key and not a candidate.</li><li><code>code</code> alone is not a candidate, because <code>A</code> appears twice. Two rows can share one code.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE parent (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE,
+  code TEXT
+);
+INSERT INTO parent (id, name, code) VALUES (1, 'Asha', 'A'), (2, 'Rahul', 'A');
+SELECT id, name, code FROM parent ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|code
+1|Asha|A
+2|Rahul|A</code></pre></figure>
+<p><strong>Edges:</strong> An empty table has no row, and <code>id</code> is still a candidate. Inserting a second row with id <code>1</code> raises <code>UNIQUE constraint failed: parent.id</code>. NULL <code>code</code> is allowed on more than one row, so code cannot become a candidate. <code>name</code> is a separate candidate here, because it is both <code>UNIQUE</code> and <code>NOT NULL</code>.</p></div></details>
 <ol start="2"><li>Why is <code>name</code> an alternate key? Why is <code>UNIQUE</code> alone not enough for a candidate?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>name</code>, <code>UNIQUE</code>. A primary key is the candidate you chose as the identity of the table. <code>name</code> is <code>UNIQUE NOT NULL</code>, so <code>name</code> is a candidate too. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>name</code> is an alternate key because it is a candidate and it is not the primary key. <code>UNIQUE</code> alone is not enough for a candidate, because two NULL names are saved and those rows are not identified by the name.</p>
+<ol><li>In this table the primary key is <code>id</code>. A primary key is the candidate that was chosen. An alternate key is another candidate that was not chosen as primary.</li><li>The chapter's <code>name</code> column is <code>NOT NULL</code> and <code>UNIQUE</code>. Every row has a name, and a repeated name is rejected. That column can identify a row, so it is an alternate key.</li><li><code>badge.name</code> below is only <code>UNIQUE</code>. NULL means unknown. SQLite does not treat one NULL as equal to another NULL inside a UNIQUE check, so id <code>1</code> and id <code>2</code> both keep a NULL name.</li><li>Rows whose name is NULL cannot be found by that name. A candidate key has to identify every row. <code>UNIQUE</code> alone does not make that promise. <code>NOT NULL</code> has to sit beside it.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE badge (
+  id INT PRIMARY KEY,
+  name TEXT UNIQUE
+);
+INSERT INTO badge (id, name) VALUES (1, NULL), (2, NULL);
+SELECT id, name FROM badge ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
+1|NULL
+2|NULL</code></pre></figure>
+<p><strong>Edges:</strong> A third NULL name inserts as well. Writing the name <code>Asha</code> on two rows raises <code>UNIQUE constraint failed: badge.name</code>. An empty table has no name. A NULL insert into <code>NOT NULL UNIQUE</code> stops with <code>NOT NULL constraint failed</code>. A primary key itself cannot be NULL.</p></div></details>
 <ol start="3"><li>Which value is stored when qty is omitted? Which message appears for qty 0?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. A duplicate primary key and a duplicate <code>UNIQUE</code> value both say <code>UNIQUE constraint failed</code>. <code>CHECK</code> and a foreign key use a different line, covered below. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> When qty is omitted, the saved value is <code>1</code>. On qty <code>0</code>, the message is <code>CHECK constraint failed: qty &gt; 0</code>, and that row is not saved.</p>
+<ol><li><code>DEFAULT 1</code> runs when <code>INSERT</code> leaves the column out. The line for id <code>1</code> gives no qty, so the engine stores <code>1</code>.</li><li>Id <code>2</code> was given qty <code>3</code>. The default does not run when a value is present. The result is <code>3</code>.</li><li><code>CHECK (qty &gt; 0)</code> has to be true at write time. <code>0</code> fails that test. <code>0 &gt; 0</code> is false. The engine rejects the row.</li><li>Rows that were already valid stay in place. A bad insert does not remove them. That failing insert is not in the script, because the runner stops on the error.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE item (
+  id INT PRIMARY KEY,
+  qty INT NOT NULL DEFAULT 1 CHECK (qty &gt; 0)
+);
+INSERT INTO item (id) VALUES (1);
+INSERT INTO item VALUES (2, 3);
+SELECT id, qty FROM item ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|qty
+1|1
+2|3</code></pre></figure>
+<p><strong>Edges:</strong> An empty table has no qty. A negative qty raises the same CHECK message. <code>UPDATE</code> does not replace an old qty with the default. The default is only for a missing insert. A repeated primary key raises <code>UNIQUE constraint failed: item.id</code>. A primary key is the column that identifies a row.</p></div></details>
 <ol start="4"><li>Which children point at Asha before CASCADE, and which row remains after the delete?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. Before the delete there are three children. Child 10 has pid 1 and qty 2, which is Asha. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Before CASCADE, Asha (id <code>1</code>) has children <code>10</code> and <code>11</code>. After the delete, only child <code>12</code> remains, with pid <code>2</code>.</p>
+<ol><li>The foreign key <code>pid</code> points at the parent's <code>id</code>. A foreign key is a column that must match a parent row, or the write is rejected. <code>ON DELETE CASCADE</code> means deleting the parent also deletes those children.</li><li>The first list shows Asha's two children: qty <code>2</code> and qty <code>1</code>. Rahul's child <code>12</code> is outside this filter, because its pid is not <code>1</code>.</li><li><code>DELETE FROM parent WHERE id = 1</code> removes Asha. The engine also removes children <code>10</code> and <code>11</code>.</li><li>The last list is only <code>12|2|3</code>. Rahul and that child are untouched by this delete.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>PRAGMA foreign_keys = ON;
+CREATE TABLE parent (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE
+);
+CREATE TABLE child (
+  id INT PRIMARY KEY,
+  pid INT,
+  qty INT NOT NULL DEFAULT 1 CHECK (qty &gt; 0),
+  FOREIGN KEY (pid) REFERENCES parent(id) ON DELETE CASCADE
+);
+INSERT INTO parent (id, name) VALUES (1, 'Asha'), (2, 'Rahul');
+INSERT INTO child (id, pid, qty) VALUES (10, 1, 2), (11, 1, 1), (12, 2, 3);
+SELECT id, pid, qty FROM child WHERE pid = 1 ORDER BY id;
+DELETE FROM parent WHERE id = 1;
+SELECT id, pid, qty FROM child ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|pid|qty
+10|1|2
+11|1|1
+
+id|pid|qty
+12|2|3</code></pre></figure>
+<p><strong>Edges:</strong> If Asha has no child, the delete removes only the parent. A bad pid, such as <code>9</code>, raises <code>FOREIGN KEY constraint failed</code> on insert. An empty child table gives CASCADE nothing to remove. With <code>PRAGMA foreign_keys</code> off, this rule is asleep. In this runner the pragma is on.</p></div></details>
 <ol start="5"><li>What is pid after <code>SET NULL</code>? Why does the delete fail if <code>pid</code> is <code>NOT NULL</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>SET NULL</code>, <code>pid</code>, <code>NOT NULL</code>. A key is a set of columns that picks one row out from the others. A constraint is a rule the engine stores, before application code runs. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> After <code>SET NULL</code>, pid is NULL. Child row <code>10</code> remains. If <code>pid</code> is <code>NOT NULL</code>, the delete fails with <code>NOT NULL constraint failed: child.pid</code>, and the parent stays.</p>
+<ol><li><code>ON DELETE SET NULL</code> does not remove the child when the parent is deleted. It writes NULL into the matching column. NULL means the row no longer points at a parent.</li><li>Before the delete, pid is <code>1</code>. After Asha is removed, the query returns <code>10|NULL</code>. The row is alive. The link is not.</li><li>A foreign key allows NULL when the column may be NULL. A foreign key is a column that matches a parent or is NULL.</li><li>A <code>NOT NULL</code> pid cannot accept NULL. The engine stops the parent delete with <code>NOT NULL constraint failed: child.pid</code>. The parent row stays in that failing case. That statement is not in the script.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>PRAGMA foreign_keys = ON;
+CREATE TABLE parent (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE child (
+  id INT PRIMARY KEY,
+  pid INT REFERENCES parent(id) ON DELETE SET NULL
+);
+INSERT INTO parent VALUES (1, 'Asha');
+INSERT INTO child VALUES (10, 1);
+DELETE FROM parent WHERE id = 1;
+SELECT id, pid FROM child;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|pid
+10|NULL</code></pre></figure>
+<p><strong>Edges:</strong> A child that already has a NULL pid is left as it is when the parent is deleted. An empty child table means the delete only removes the parent. Two children both get a NULL pid. A bad action name is a SQLite syntax error. The rule is not skipped in silence.</p></div></details>
 <ol start="6"><li>Why do <code>RESTRICT</code> and <code>NO ACTION</code> reject a parent delete in ordinary SQLite? Does the parent row stay?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>RESTRICT</code>, <code>NO ACTION</code>. <code>ON DELETE RESTRICT</code> and <code>ON DELETE NO ACTION</code> do not allow a parent delete while a child still points at that parent. With <code>PRAGMA foreign_keys = ON</code>, both reject the delete. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> In ordinary SQLite, <code>RESTRICT</code> and <code>NO ACTION</code> both reject the parent delete while child <code>10</code> still points at pid <code>1</code>. The message is <code>FOREIGN KEY constraint failed</code>. The parent row stays.</p>
+<ol><li>The query below shows child <code>10</code> pointing at parent <code>1</code>. While that link exists, removing the parent breaks the rule.</li><li><code>ON DELETE RESTRICT</code> stops immediately. <code>ON DELETE NO ACTION</code> stops at check time. Ordinary SQLite does not defer a foreign key, so both end the same way: the delete fails and the parent remains.</li><li>The default action of a foreign key is <code>NO ACTION</code>. The same rejection appears when no action is written. A foreign key is a column that must match a parent row.</li><li>CASCADE removes the children. SET NULL writes NULL into pid. RESTRICT and NO ACTION do neither. They refuse the write.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>PRAGMA foreign_keys = ON;
+CREATE TABLE parent (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE child (
+  id INT PRIMARY KEY,
+  pid INT REFERENCES parent(id) ON DELETE RESTRICT
+);
+INSERT INTO parent VALUES (1, 'Asha');
+INSERT INTO child VALUES (10, 1);
+SELECT p.id AS parent_id, c.id AS child_id
+FROM parent p
+JOIN child c ON c.pid = p.id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>parent_id|child_id
+1|10</code></pre></figure>
+<p><strong>Edges:</strong> Once the child is deleted first, the parent delete can succeed. An empty child table gives RESTRICT nothing to block. A join pairs rows from two tables when a condition is true. The join here is only for display. The failing delete is not in the script, because the runner stops on <code>FOREIGN KEY constraint failed</code>. With a deferred <code>NO ACTION</code>, removing the child earlier in the same transaction can let the parent delete through. <code>RESTRICT</code> still stops at once, even when checks are deferred.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>CascadeLine.java</code>. Print <code>12|2|3</code> on the first line. That is the child that remains after CASCADE. Print <code>NULL</code> on the second line. That is the pid after SET NULL. The public class and the file name must match. Do not use <code>System.in</code>. Run both SQL scripts and match these lines.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>12|2|3

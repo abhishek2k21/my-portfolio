@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 9 of 15</p>
       <p class="lede">BEGIN, COMMIT, ROLLBACK, savepoint, ACID, aur isolation ka H2 farak.</p>
       <ul class="meta">
-        <li>19 min read</li>
+        <li>25 min read</li>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=transaction">transaction</a> <a class="tag" href="../../../search/?tag=acid">acid</a> <a class="tag" href="../../../search/?tag=isolation">isolation</a> <a class="tag" href="../../../search/?tag=lock">lock</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-begin-commit-rollback-and-autocommit">1. BEGIN, COMMIT, ROLLBACK, and autocommit</a><ol><li><a href="#hi-11-autocommit-until-begin">1.1 Autocommit until BEGIN</a></li><li><a href="#hi-12-the-transfer-that-must-not-tear">1.2 The transfer that must not tear</a></li></ol></li><li><a href="#hi-2-savepoint">2. SAVEPOINT</a><ol><li><a href="#hi-21-a-bookmark-is-not-a-second-transaction">2.1 A bookmark is not a second transaction</a></li><li><a href="#hi-22-70-stayed-and-10-was-undone">2.2 70 stayed and 10 was undone</a></li></ol></li><li><a href="#hi-3-acid-in-plain-words">3. ACID in plain words</a><ol><li><a href="#hi-31-atomicity-and-consistency">3.1 Atomicity and consistency</a></li><li><a href="#hi-32-isolation-and-durability-with-no-crash-demo">3.2 Isolation and durability, with no crash demo</a></li></ol></li><li><a href="#hi-4-isolation-levels-and-anomalies">4. Isolation levels and anomalies</a><ol><li><a href="#hi-41-four-levels-named-plainly">4.1 Four levels, named plainly</a></li><li><a href="#hi-42-sqlite-does-not-show-the-dirty-read">4.2 SQLite does not show the dirty read</a></li></ol></li><li><a href="#hi-5-locks-and-deadlock">5. Locks and deadlock</a><ol><li><a href="#hi-51-shared-lock-and-exclusive-lock">5.1 Shared lock and exclusive lock</a></li><li><a href="#hi-52-a-deadlock-is-a-circle-of-waits">5.2 A deadlock is a circle of waits</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -254,17 +254,78 @@ wait</code></pre></figure>
 <ul><li><strong>1. BEGIN, COMMIT, ROLLBACK, and autocommit.</strong> Jab tak aap <code>BEGIN</code> nahi likhte, har statement akeli hai.</li><li><strong>2. SAVEPOINT.</strong> <code>SAVEPOINT sp</code> khule transaction ke andar ek naam rakhta hai.</li><li><strong>3. ACID in plain words.</strong> Atomicity: group poora rahe ya poora mite.</li><li><strong>4. Isolation levels and anomalies.</strong> <code>READ UNCOMMITTED</code> doosri transaction ka abhi commit na hua likha hua data dikha sakta hai.</li><li><strong>5. Locks and deadlock.</strong> Kai transactions ek hi row padh sakti hain.</li><li>SQLite boxes dirty read nahi dikhate. H2 box dikhata hai. Rollback 100 aur 40 lautata hai. Savepoint 70 rakhta hai. Commit ke baad crash ka wada hai, demo nahi. Deadlock do waits ka circle hai.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Transfer script ke andar dry run 70 aur 70 kyun hai, aur <code>SELECT</code> 100 aur 40 kyun dikhata hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>SELECT</code> se shuru karo. Transfer 30 ko id 1 se kaat kar id 2 pe jodta hai. Andar, agar <code>SELECT</code> chalta, balances 70 aur 70 hote. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Transfer ke andar balances <code>70</code> aur <code>70</code> hain. <code>ROLLBACK</code> ke baad <code>SELECT</code> <code>100</code> aur <code>40</code> dikhata hai.</p>
+<ol><li>Shuruaat id <code>1</code> pe <code>100</code> hai aur id <code>2</code> pe <code>40</code>. Primary key <code>id</code> hai. Primary key woh column hai jo row ko pehchanta hai.</li><li>Transaction ka matlab hai kai likhai ka ek group. <code>BEGIN</code> group kholta hai. Pehli update <code>30</code> ghataati hai, doosri <code>30</code> jodti hai. Beech ki read <code>70</code> aur <code>70</code> hai. Abhi commit nahi hua.</li><li><code>ROLLBACK</code> group ki saari likhai mita deta hai. Commit hota to <code>70</code> aur <code>70</code> reh jaate.</li><li>Aakhri <code>SELECT</code> transaction ke bahar hai. Woh committed values padhta hai: <code>100</code> phir <code>40</code>. Andar wale <code>70</code> is aakhri result mein nahi hain.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE acc (id INT PRIMARY KEY, bal INT NOT NULL);
+INSERT INTO acc VALUES (1, 100), (2, 40);
+BEGIN;
+UPDATE acc SET bal = bal - 30 WHERE id = 1;
+UPDATE acc SET bal = bal + 30 WHERE id = 2;
+SELECT id, bal FROM acc ORDER BY id;
+ROLLBACK;
+SELECT id, bal FROM acc ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|bal
+1|70
+2|70
+
+id|bal
+1|100
+2|40</code></pre></figure>
+<p><strong>Edges:</strong> Khali table pe updates <code>0</code> rows chhedti hain aur beech ki read sirf header deti hai. <code>WHERE id = 99</code> ek taraf ko chup chhod deta hai, doosri taraf <code>30</code> badal sakti hai, isliye pair toot sakta hai. Doosra connection in <code>70</code> ko tab tak nahi dekhta jab tak pehla commit na kare. Bina <code>BEGIN</code> ke har update khud commit ho sakti hai.</p></div></details>
 <ol start="2"><li><code>ROLLBACK TO sp</code> 10 ko kyun mitaata hai aur 70 ko kyun chhodta hai? Bina <code>TO</code> wala <code>ROLLBACK</code> kya karta?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>ROLLBACK TO sp</code>, <code>TO</code>, <code>ROLLBACK</code> se shuru karo. <code>SAVEPOINT sp</code> khule transaction ke andar ek naam rakhta hai. <code>ROLLBACK TO sp</code> sirf us naam ke baad ka kaam mitaata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>ROLLBACK TO sp</code> sirf <code>10</code> ko mitaata hai aur <code>70</code> chhodta hai. Bina <code>TO</code> wala <code>ROLLBACK</code> poori transaction mitaata hai, isliye doosri table <code>100</code> pe laut ti hai.</p>
+<ol><li>Pehli table <code>100</code> se <code>70</code> hoti hai, phir savepoint <code>sp</code> bookmark rakhta hai. Savepoint transaction ke andar ek nishaan hai, naya transaction nahi.</li><li>Uske baad balance <code>10</code> ho jaata hai. <code>ROLLBACK TO sp</code> sirf bookmark ke baad ki likhai hatata hai. <code>70</code> bookmark se pehle tha, isliye rehta hai. <code>COMMIT</code> us <code>70</code> ko pakka kar deta hai.</li><li>Doosri table phir <code>100</code> se shuru hoti hai. <code>70</code> aur phir <code>10</code> likhe jaate hain. <code>ROLLBACK</code> bina <code>TO</code> ke poora group hatata hai.</li><li>Aakhri read <code>100</code> hai. <code>70</code> bhi nahi bacha, <code>10</code> bhi nahi. Group khulne se pehle wali value laut aayi.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE acc (id INT PRIMARY KEY, bal INT NOT NULL);
+INSERT INTO acc VALUES (1, 100);
+BEGIN;
+UPDATE acc SET bal = 70 WHERE id = 1;
+SAVEPOINT sp;
+UPDATE acc SET bal = 10 WHERE id = 1;
+ROLLBACK TO sp;
+COMMIT;
+SELECT bal AS after_savepoint FROM acc WHERE id = 1;
+CREATE TABLE acc2 (id INT PRIMARY KEY, bal INT NOT NULL);
+INSERT INTO acc2 VALUES (1, 100);
+BEGIN;
+UPDATE acc2 SET bal = 70 WHERE id = 1;
+UPDATE acc2 SET bal = 10 WHERE id = 1;
+ROLLBACK;
+SELECT bal AS after_full_rollback FROM acc2 WHERE id = 1;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>after_savepoint
+70
+
+after_full_rollback
+100</code></pre></figure>
+<p><strong>Edges:</strong> Savepoint ke naam galat hon to SQLite error deti hai aur <code>70</code> apne aap nahi badalta. Khali table pe in updates ke baad bhi koi balance row nahi. Do savepoint hon to <code>ROLLBACK TO</code> beech wale nishaan tak jaata hai, usse pehle ki likhai rehti hai. Commit ke baad <code>ROLLBACK</code> us <code>70</code> ko nahi mitaata.</p></div></details>
 <ol start="3"><li>Atomicity, consistency, isolation, aur durability ko ek ek line mein kya kehte hain? Crash demo kyun nahi hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. Transfer ka rollback 100 aur 40 kyun lautata hai? Savepoint 70 ko kyun rakhta hai aur 10 ko kyun mitaata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Atomicity: dono updates ek saath rahenge ya ek saath wapas. Consistency: rules, jaise <code>NOT NULL</code>, end pe bhi true hon. Isolation: doosra session aadha transfer na dekhe. Durability: commit ke baad crash value na bhool e. Crash demo isliye nahi hai kyunki yeh runner memory database hai aur process ke saath mit jaata hai.</p>
+<ol><li>Atomicity ka matlab hai group aadha commit na ho. <code>30</code> ek account se gaya aur doosre pe nahi pahuncha, yeh end pe nahi dikhega.</li><li>Consistency ka matlab hai transaction ke baad rules toot e nahi. Balance <code>NOT NULL</code> hai to NULL balance save nahi hoga. Primary key dohra id rokegi. Primary key woh column hai jo row ko pehchanta hai.</li><li>Isolation ka matlab hai doosri transaction ko beech ki <code>70</code> tab tak na dikhe jab tak commit na ho, isolation level ke hisaab se.</li><li>Durability ka matlab hai commit ke baad process mar bhi jaaye to value laut aaye. Iska saboot file database, commit, process kill, aur nayi process se read maangta hai. Memory database process ke saath jaati hai, isliye yahan woh demo nahi chalta.</li></ol>
+<p><strong>Edges:</strong> Rule todne wali likhai poora group rollback karwa sakti hai, sirf woh ek line nahi. Read-only transaction phir bhi atomic group hai, chahe likhai zero ho. Isolation level <code>READ UNCOMMITTED</code> durability ko nahi badalta. File commit ke baad bhi disk flush late ho to bahut chhoti window mein loss ho sakta hai. Yeh lesson us window ko measure nahi karta.</p></div></details>
 <ol start="4"><li>SQLite ka rollback box dirty read kyun nahi hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. <code>ORDER BY id</code> pehle 1 dikhata hai, phir 2. Andar wale 70 is output mein nahi hain, kyunki rollback unhe commit se pehle mita chuka hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Yeh SQLite box dirty read nahi hai. <code>SELECT</code> rollback ke baad chalta hai aur <code>100</code> aur <code>40</code> dikhata hai. Kisi doosre session ne uncommitted <code>70</code> nahi padha.</p>
+<ol><li>Dirty read ka matlab hai doosri transaction woh value padhe jo abhi commit nahi hui. Yahan padhne wala wahi connection hai jisne likha.</li><li>Beech mein balance <code>70</code> hota, phir <code>ROLLBACK</code> use mita deta hai. Jo query result mein hai, woh rollback ke baad ki hai.</li><li>Result <code>100</code> aur <code>40</code> committed shuruaat hai. Uncommitted <code>70</code> is output mein kahin nahi.</li><li>Dirty read tab dikhe jab doosra connection <code>READ UNCOMMITTED</code> pe <code>70</code> padhe, aur pehla baad mein rollback kare. Yeh script doosra connection kholti hi nahi.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE acc (id INT PRIMARY KEY, bal INT NOT NULL);
+INSERT INTO acc VALUES (1, 100), (2, 40);
+BEGIN;
+UPDATE acc SET bal = bal - 30 WHERE id = 1;
+UPDATE acc SET bal = bal + 30 WHERE id = 2;
+ROLLBACK;
+SELECT id, bal FROM acc ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|bal
+1|100
+2|40</code></pre></figure>
+<p><strong>Edges:</strong> Khali table pe rollback ke baad bhi sirf header aata hai. Commit kar doge to <code>70</code> aur <code>70</code> dirty nahi, woh committed read hai. Ek hi connection apna bi-ch ka data padhe, use dirty read mat kaho. Doosra connection default pe wait ya purani value dekhta hai, <code>70</code> nahi.</p></div></details>
 <ol start="5"><li>H2 output mein 40 phir 100, 100 phir 70, 1 phir 2, aur ant mein 90 ka kya matlab hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. <code>ORDER BY id</code> pehle 1 dikhata hai, phir 2. Andar wale 70 is output mein nahi hain, kyunki rollback unhe commit se pehle mita chuka hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>40</code> phir <code>100</code> dirty read hai. <code>100</code> phir <code>70</code> non-repeatable read hai. <code>1</code> phir <code>2</code> phantom-style count hai. Aakhri <code>90</code> lost update hai, jismein <code>30</code> wala kaat gayab ho gaya.</p>
+<ol><li>Dirty: A balance <code>40</code> karta hai aur commit nahi karta. B <code>READ UNCOMMITTED</code> pe <code>40</code> dekhta hai. A rollback karta hai. B phir committed <code>100</code> dekhta hai. Beech ki <code>40</code> commit hui hi nahi thi.</li><li>Non-repeatable: dono <code>READ COMMITTED</code> pe hain. A pehle <code>100</code> padhta hai. B <code>70</code> likh kar commit karta hai. A dubara padhta hai aur <code>70</code> dekhta hai. Wahi row, ek transaction, do values.</li><li>Phantom-style: A count <code>1</code> dekhta hai. B nayi row insert karke commit karta hai. A dubara count karta hai aur <code>2</code> dekhta hai. Purani row nahi badli, range mein nayi row aa gayi. Program read committed pe hai.</li><li>Lost: dono <code>100</code> padhte hain. A <code>100 - 30</code> likh kar <code>70</code> commit karta hai. B purane <code>100 - 10</code> se <code>90</code> commit karta hai. Aakhri value <code>90</code> hai. A ka <code>30</code> isliye gaya kyunki B ne <code>70</code> padha hi nahi.</li></ol>
+<p><strong>Edges:</strong> B agar <code>70</code> padh le to lost update <code>60</code> likhega, <code>90</code> nahi. Khali table pe count <code>0</code> se <code>1</code> ho sakta hai, <code>1</code> se <code>2</code> wala sample nahi. Rollback wali dirty value doosri read mein nahi rehni chahiye. Repeatable read purani row ka <code>100</code> tikaa sakta hai aur phir bhi nayi row aane de sakta hai. Is H2 output ne woh level set nahi kiya.</p></div></details>
 <ol start="6"><li>Shared lock aur exclusive lock mein kya farak hai, aur deadlock mein victim kaun ban sakta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. Transfer ka rollback 100 aur 40 kyun lautata hai? Savepoint 70 ko kyun rakhta hai aur 10 ko kyun mitaata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Shared lock kai readers ek saath rakh sakte hain. Exclusive lock ek writer rakhta hai, baaki padhne aur likhne wale wait karte hain. Deadlock mein victim woh transaction hai jise engine ya timeout toda kare. Koi bhi ek wait karne wala victim ban sakta hai.</p>
+<ol><li>Shared lock ka matlab hai row padh rahe ho, doosra reader bhi padh sakta hai. Writer ko exclusive lock chahiye, isliye woh shared locks ke chhutne tak rukta hai.</li><li>Exclusive lock ka matlab hai main likh raha hoon. Doosra exclusive lock aur naya shared lock wait karte hain.</li><li>Deadlock tab banta hai jab A row <code>1</code> pakad kar row <code>2</code> maange, aur B row <code>2</code> pakad kar row <code>1</code> maange. Dono wait karte hain. Circle khud nahi tut-ta.</li><li>Engine ek transaction ko victim chun kar rollback karta hai, ya wait timeout pe tut-ta hai. Doosri transaction aage badh sakti hai. Victim ka kaam wapas ho jaata hai. Kaun victim hoga, yeh pehle se A ya B pakka nahi.</li></ol>
+<p><strong>Edges:</strong> Sirf readers hon to shared locks deadlock nahi banate. Ek hi row pe do writers line mein lagte hain, circle nahi. Khali table pe lock lene ko koi row nahi, jab tak insert khud lock na le. Victim ke baad application ko transaction dobara chalana chahiye. Engine hamesha wahi transaction nahi todta.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>AfterRollback.java</code> likho. Pehli line <code>atomic</code> ho. Phir id 1 ka balance <code>100</code> ho. Phir id 2 ka balance <code>40</code> ho. Yahi woh pair hai jo rollback ke baad bachta hai. Public class aur file ka naam same rakho. Input mat padho. H2 wale 40 ko is output mein mat milao. Woh doosra engine hai.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>atomic
@@ -289,7 +350,7 @@ wait</code></pre></figure>
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 9 of 15</p>
       <p class="lede">BEGIN, COMMIT, ROLLBACK, savepoints, ACID, and why the H2 box differs.</p>
       <ul class="meta">
-        <li>19 min read</li>
+        <li>25 min read</li>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=transaction">transaction</a> <a class="tag" href="../../../search/?tag=acid">acid</a> <a class="tag" href="../../../search/?tag=isolation">isolation</a> <a class="tag" href="../../../search/?tag=lock">lock</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-begin-commit-rollback-and-autocommit">1. BEGIN, COMMIT, ROLLBACK, and autocommit</a><ol><li><a href="#en-11-autocommit-until-begin">1.1 Autocommit until BEGIN</a></li><li><a href="#en-12-the-transfer-that-must-not-tear">1.2 The transfer that must not tear</a></li></ol></li><li><a href="#en-2-savepoint">2. SAVEPOINT</a><ol><li><a href="#en-21-a-bookmark-is-not-a-second-transaction">2.1 A bookmark is not a second transaction</a></li><li><a href="#en-22-70-stayed-and-10-was-undone">2.2 70 stayed and 10 was undone</a></li></ol></li><li><a href="#en-3-acid-in-plain-words">3. ACID in plain words</a><ol><li><a href="#en-31-atomicity-and-consistency">3.1 Atomicity and consistency</a></li><li><a href="#en-32-isolation-and-durability-with-no-crash-demo">3.2 Isolation and durability, with no crash demo</a></li></ol></li><li><a href="#en-4-isolation-levels-and-anomalies">4. Isolation levels and anomalies</a><ol><li><a href="#en-41-four-levels-named-plainly">4.1 Four levels, named plainly</a></li><li><a href="#en-42-sqlite-does-not-show-the-dirty-read">4.2 SQLite does not show the dirty read</a></li></ol></li><li><a href="#en-5-locks-and-deadlock">5. Locks and deadlock</a><ol><li><a href="#en-51-shared-lock-and-exclusive-lock">5.1 Shared lock and exclusive lock</a></li><li><a href="#en-52-a-deadlock-is-a-circle-of-waits">5.2 A deadlock is a circle of waits</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -472,17 +533,78 @@ wait</code></pre></figure>
 <ul><li><strong>1. BEGIN, COMMIT, ROLLBACK, and autocommit.</strong> Until you write <code>BEGIN</code>, each statement stands alone.</li><li><strong>2. SAVEPOINT.</strong> <code>SAVEPOINT sp</code> places a name inside the open transaction.</li><li><strong>3. ACID in plain words.</strong> Atomicity: the group stays whole or disappears whole.</li><li><strong>4. Isolation levels and anomalies.</strong> <code>READ UNCOMMITTED</code> can show another transaction's write before that write is committed.</li><li><strong>5. Locks and deadlock.</strong> A shared lock is also called a read lock.</li><li>the SQLite boxes do not show a dirty read. The H2 box does. Rollback restores 100 and 40. The savepoint keeps 70. After commit, a crash should still show the row, and there is no demo. A deadlock is a circle of two waits.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>Why is the dry run inside the transfer 70 and 70, and why does the <code>SELECT</code> show 100 and 40?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>SELECT</code>. The transfer subtracts 30 from id 1 and adds 30 to id 2. Inside the group, a <code>SELECT</code> would have seen 70 and 70. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Inside the transfer the balances are <code>70</code> and <code>70</code>. After <code>ROLLBACK</code>, the <code>SELECT</code> shows <code>100</code> and <code>40</code>.</p>
+<ol><li>The start is <code>100</code> on id <code>1</code> and <code>40</code> on id <code>2</code>. The primary key is <code>id</code>. A primary key is the column that identifies a row.</li><li>A transaction is a group of writes. <code>BEGIN</code> opens the group. The first update subtracts <code>30</code> and the second adds <code>30</code>. The middle read is <code>70</code> and <code>70</code>. Nothing is committed yet.</li><li><code>ROLLBACK</code> erases every write in the group. A commit would have kept <code>70</code> and <code>70</code>.</li><li>The last <code>SELECT</code> is outside the transaction. It reads the committed values: <code>100</code> then <code>40</code>. The inner <code>70</code> values are not in that last result.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE acc (id INT PRIMARY KEY, bal INT NOT NULL);
+INSERT INTO acc VALUES (1, 100), (2, 40);
+BEGIN;
+UPDATE acc SET bal = bal - 30 WHERE id = 1;
+UPDATE acc SET bal = bal + 30 WHERE id = 2;
+SELECT id, bal FROM acc ORDER BY id;
+ROLLBACK;
+SELECT id, bal FROM acc ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|bal
+1|70
+2|70
+
+id|bal
+1|100
+2|40</code></pre></figure>
+<p><strong>Edges:</strong> On an empty table the updates touch <code>0</code> rows and the middle read prints only a header. <code>WHERE id = 99</code> leaves one side quiet while the other side can still change by <code>30</code>, so the pair can split. A second connection does not see these <code>70</code> values until the first one commits. Without <code>BEGIN</code>, each update can commit on its own.</p></div></details>
 <ol start="2"><li>Why does <code>ROLLBACK TO sp</code> undo 10 and leave 70? What does <code>ROLLBACK</code> without <code>TO</code> do?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>ROLLBACK TO sp</code>, <code>ROLLBACK</code>, <code>TO</code>. Why does the transfer rollback restore 100 and 40? Why does a savepoint keep 70 and undo 10? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>ROLLBACK TO sp</code> undoes only <code>10</code> and leaves <code>70</code>. <code>ROLLBACK</code> without <code>TO</code> undoes the whole transaction, so the second table returns to <code>100</code>.</p>
+<ol><li>The first table moves from <code>100</code> to <code>70</code>, then savepoint <code>sp</code> stores a bookmark. A savepoint is a mark inside a transaction, not a new transaction.</li><li>After that the balance becomes <code>10</code>. <code>ROLLBACK TO sp</code> removes only the writes after the bookmark. <code>70</code> happened before the bookmark, so it stays. <code>COMMIT</code> makes that <code>70</code> final.</li><li>The second table starts again at <code>100</code>. The script writes <code>70</code> and then <code>10</code>. <code>ROLLBACK</code> with no <code>TO</code> removes the whole group.</li><li>The last read is <code>100</code>. Neither <code>70</code> nor <code>10</code> remains. The value from before the group opened is back.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE acc (id INT PRIMARY KEY, bal INT NOT NULL);
+INSERT INTO acc VALUES (1, 100);
+BEGIN;
+UPDATE acc SET bal = 70 WHERE id = 1;
+SAVEPOINT sp;
+UPDATE acc SET bal = 10 WHERE id = 1;
+ROLLBACK TO sp;
+COMMIT;
+SELECT bal AS after_savepoint FROM acc WHERE id = 1;
+CREATE TABLE acc2 (id INT PRIMARY KEY, bal INT NOT NULL);
+INSERT INTO acc2 VALUES (1, 100);
+BEGIN;
+UPDATE acc2 SET bal = 70 WHERE id = 1;
+UPDATE acc2 SET bal = 10 WHERE id = 1;
+ROLLBACK;
+SELECT bal AS after_full_rollback FROM acc2 WHERE id = 1;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>after_savepoint
+70
+
+after_full_rollback
+100</code></pre></figure>
+<p><strong>Edges:</strong> A wrong savepoint name makes SQLite raise an error, and the <code>70</code> does not change by itself. An empty table still has no balance row after these updates. With two savepoints, <code>ROLLBACK TO</code> returns to the named mark and keeps the writes from before it. After commit, <code>ROLLBACK</code> does not erase that <code>70</code>.</p></div></details>
 <ol start="3"><li>What is one line each for atomicity, consistency, isolation, and durability? Why is there no crash demo?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. Why does the transfer rollback restore 100 and 40? Why does a savepoint keep 70 and undo 10? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Atomicity: both updates stay together or go back together. Consistency: rules such as <code>NOT NULL</code> are still true at the end. Isolation: another session does not have to see half of the transfer. Durability: after commit, a crash does not forget the value. There is no crash demo because this runner uses a memory database that disappears with the process.</p>
+<ol><li>Atomicity means the group does not commit halfway. A <code>30</code> that left one account and never arrived in the other does not remain at the end.</li><li>Consistency means the rules still hold after the transaction. If balance is <code>NOT NULL</code>, a NULL balance will not be saved. A primary key will reject a repeated id. A primary key is the column that identifies a row.</li><li>Isolation means another transaction does not have to see the middle <code>70</code> before commit, depending on the isolation level.</li><li>Durability means the value can come back after commit even if the process dies. The proof needs a file database, a commit, a killed process, and a new process that reads the file. A memory database leaves with the process, so that demo does not run here.</li></ol>
+<p><strong>Edges:</strong> A write that breaks a rule can roll the whole group back, not only that one line. A read-only transaction is still an atomic group, even with zero writes. Isolation level <code>READ UNCOMMITTED</code> does not change durability. A committed file can still have a very small loss window if the disk flush is late. This lesson does not measure that window.</p></div></details>
 <ol start="4"><li>Why is the SQLite rollback box not a dirty read?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. 100 is the first row, and 40 is the second. The inner 70 values are not in this output, because rollback removed them before any commit. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> This SQLite box is not a dirty read. The <code>SELECT</code> runs after rollback and shows <code>100</code> and <code>40</code>. No second session read the uncommitted <code>70</code>.</p>
+<ol><li>A dirty read means another transaction reads a value that is not committed yet. The reader here is the same connection that wrote.</li><li>In the middle the balance would be <code>70</code>, and <code>ROLLBACK</code> then erases it. The query result is the one from after that rollback.</li><li>The result is the committed start, <code>100</code> and <code>40</code>. The uncommitted <code>70</code> is nowhere in this output.</li><li>A dirty read would show up if a second connection under <code>READ UNCOMMITTED</code> read <code>70</code>, and the first connection rolled back afterward. This script never opens a second connection.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE acc (id INT PRIMARY KEY, bal INT NOT NULL);
+INSERT INTO acc VALUES (1, 100), (2, 40);
+BEGIN;
+UPDATE acc SET bal = bal - 30 WHERE id = 1;
+UPDATE acc SET bal = bal + 30 WHERE id = 2;
+ROLLBACK;
+SELECT id, bal FROM acc ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|bal
+1|100
+2|40</code></pre></figure>
+<p><strong>Edges:</strong> An empty table still prints only a header after rollback. After a commit, <code>70</code> and <code>70</code> are not dirty. That is a committed read. One connection reading its own middle data is not a dirty read. A second connection under the default sees a wait or the old value, not <code>70</code>.</p></div></details>
 <ol start="5"><li>In the H2 output, what do 40 then 100, 100 then 70, 1 then 2, and a final 90 mean?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. Why does the transfer rollback restore 100 and 40? Why does a savepoint keep 70 and undo 10? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>40</code> then <code>100</code> is a dirty read. <code>100</code> then <code>70</code> is a non-repeatable read. <code>1</code> then <code>2</code> is a phantom-style count. The final <code>90</code> is a lost update, and the subtraction of <code>30</code> disappeared.</p>
+<ol><li>Dirty: A sets the balance to <code>40</code> and does not commit. B, on <code>READ UNCOMMITTED</code>, sees <code>40</code>. A rolls back. B then sees the committed <code>100</code>. The middle <code>40</code> was never committed.</li><li>Non-repeatable: both sessions are on <code>READ COMMITTED</code>. A first reads <code>100</code>. B writes <code>70</code> and commits. A reads again and sees <code>70</code>. Same row, one transaction, two values.</li><li>Phantom-style: A sees count <code>1</code>. B inserts a new row and commits. A counts again and sees <code>2</code>. The old row did not change. A new row arrived in the range. The program is on read committed.</li><li>Lost: both read <code>100</code>. A writes <code>100 - 30</code>, which is <code>70</code>, and commits. B commits <code>90</code> from the old <code>100 - 10</code>. The final value is <code>90</code>. A's <code>30</code> is gone because B never read <code>70</code>.</li></ol>
+<p><strong>Edges:</strong> If B reads <code>70</code>, the lost update writes <code>60</code>, not <code>90</code>. An empty table can move a count from <code>0</code> to <code>1</code>, which is not the <code>1</code> then <code>2</code> sample. A dirty value that was rolled back should not remain on the next read. Repeatable read can keep the old row at <code>100</code> and still allow a new row to appear. This H2 output did not set that level.</p></div></details>
 <ol start="6"><li>What is the difference between a shared lock and an exclusive lock, and who can become the victim in a deadlock?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. Why does the transfer rollback restore 100 and 40? Why does a savepoint keep 70 and undo 10? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Many readers can hold a shared lock at the same time. One writer holds an exclusive lock, and other readers and writers wait. In a deadlock the victim is the transaction the engine or a timeout aborts. Either waiter can become the victim.</p>
+<ol><li>A shared lock means a row is being read, and another reader may read it too. A writer needs an exclusive lock, so it waits until the shared locks are released.</li><li>An exclusive lock means a write is in progress. Another exclusive lock, and a new shared lock, wait.</li><li>A deadlock appears when A holds row <code>1</code> and wants row <code>2</code>, while B holds row <code>2</code> and wants row <code>1</code>. Both wait. The circle does not break by itself.</li><li>The engine picks one transaction as the victim and rolls it back, or the wait hits a timeout. The other transaction can move forward. The victim's work goes back. Which one is the victim is not promised to be A or B in advance.</li></ol>
+<p><strong>Edges:</strong> Readers alone do not build a deadlock out of shared locks. Two writers on one row stand in a line, not in a circle. An empty table has no row to lock until the insert itself takes a lock. After a victim, the application has to run the transaction again. The engine does not always abort the same transaction.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>AfterRollback.java</code>. The first line is <code>atomic</code>. Then the balance of id 1 is <code>100</code>. Then the balance of id 2 is <code>40</code>. That is the pair that remains after rollback. The public class and the file name must match. Do not read input. Do not mix in the H2 value 40 as a dirty read. That is the other engine.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>atomic

@@ -365,43 +365,310 @@ When a compile error says a method is missing, read the full chain of the interf
 1. In `ShapeDemo`, why is `Shape shape = new Square(6)` allowed, and why is `new Shape()` not allowed?
 
 :::answer
-Start from `ShapeDemo`, `Shape shape = new Square(6)`, `new Shape()`. public class ShapeDemo { public static void main(String[] args) { // you cannot new Shape(); the variable can still hold a Square Shape shape = new Square(6); System.out.println(shape.area()); } } ``` Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** In `ShapeDemo`, `Shape shape = new Square(6)` is allowed because the variable may have the abstract type while the object is a concrete Square. `new Shape()` is not allowed, because `area` on `Shape` is unfinished and that object cannot be built.
+
+1. An abstract class means the class is unfinished. `area` has no body, only a promise that an `int` will come back.
+2. The compiler rejects `new Shape()`. The JVM would have no body for that method, so an unfinished object cannot run.
+3. `new Square(6)` builds a Square. Square wrote `area` as `side * side`. That object is complete.
+4. The variable's type is `Shape`, so you may call `area()`. At run time the body is Square's. `6 * 6` is `36`.
+
+```java AbsShapeAnswer.java run
+public class AbsShapeAnswer {
+    static abstract class Shape {
+        abstract int area();
+    }
+
+    static class Square extends Shape {
+        int side;
+
+        Square(int side) {
+            this.side = side;
+        }
+
+        int area() {
+            return side * side;
+        }
+    }
+
+    public static void main(String[] args) {
+        // the variable type is Shape, but the object built with new is a Square
+        Shape shape = new Square(6);
+        System.out.println(shape.area());
+    }
+}
+```
+
+**Expected output**
+
+```output
+36
+```
+
+**Edges:** `new Square(0)` builds an object and `area` returns `0`. `new Square(1)` returns `1`. If Square also skips `area`, Square must be `abstract` too, and `new Square` is blocked. If `shape` is `null`, `area()` crashes. Two Square objects, both with side `6`, both return `36`, and the objects stay separate.
 :::
 
 2. Why does `Square`'s `area` return 36 for a side of 6? Which class holds the formula?
 
 :::answer
-Start from `Square`, `area`. It is a thought first, and a keyword later. You decide which name the outside code will see, and which calculation will stay inside. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `area` is `36` for a side of `6` because Square does `side * side`. The formula lives inside Square. `Shape` has no formula.
+
+1. `new Square(6)` stores `6` in the field `side`. `this.side = side` is that assignment.
+2. The type of `shape` is `Shape`. `Shape` only says that `area()` will return a number. The body there is empty.
+3. The call `shape.area()` looks at the object's class. The object is a `Square`, and `getClass().getSimpleName()` reports that name.
+4. Square's body does `6 * 6`. The print is `36`. A circle's formula is not here, and Shape does not know it.
+
+```java AbsAreaAnswer.java run
+public class AbsAreaAnswer {
+    static abstract class Shape {
+        abstract int area();
+    }
+
+    static class Square extends Shape {
+        int side;
+
+        Square(int side) {
+            this.side = side;
+        }
+
+        int area() {
+            return side * side;
+        }
+    }
+
+    public static void main(String[] args) {
+        // side times side is written inside Square, not inside Shape
+        Shape shape = new Square(6);
+        System.out.println(shape.getClass().getSimpleName());
+        System.out.println(shape.area());
+    }
+}
+```
+
+**Expected output**
+
+```output
+Square
+36
+```
+
+**Edges:** Side `0` gives area `0`, and the formula is still inside Square. Side `1` gives area `1`. A negative side such as `-6` still gives `36`, because a negative times a negative is positive. `area()` on a `null` shape crashes. A second formula appears when another child class writes its own body. One Square returns `36` every time it is asked.
 :::
 
 3. If you do not write `public` and `abstract` on an interface method, which access and which kind does the compiler give it?
 
 :::answer
-Start from `public`, `abstract`. Even if you do not write `public` and `abstract` on an interface method, the compiler adds them. A method without a body is public and abstract. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** If you leave `public` and `abstract` off an interface method, the compiler adds them. A method with no body is public and abstract.
+
+1. An interface is a contract. A contract is the method name, the parameters, and the return type. A class writes the body.
+2. `int charge(int amount);` is the short form. The compiler reads it as `public abstract int charge(int amount);`.
+3. Public means the method can be called from outside. Abstract means this interface has no body, so a class must supply one.
+4. `Upi` wrote `public int charge` and returned `amount`. `method.charge(200)` returns `200`. Without `public`, the class method would be weaker than the contract, and the compiler stops.
+
+```java AbsIfaceAnswer.java run
+public class AbsIfaceAnswer {
+    interface Payment {
+        int charge(int amount);
+    }
+
+    static class Upi implements Payment {
+        public int charge(int amount) {
+            return amount;
+        }
+    }
+
+    public static void main(String[] args) {
+        // the short declaration is still a public abstract method, so main may call it
+        Payment method = new Upi();
+        System.out.println(method.charge(200));
+    }
+}
+```
+
+**Expected output**
+
+```output
+200
+```
+
+**Edges:** On amount `0`, UPI returns `0`. On amount `1`, it returns `1`. `new Payment()` does not compile, because an interface object cannot be built. If `method` is `null`, `charge` crashes. Two classes that take the same contract must both use public methods, whether or not `public` is written on the interface.
 :::
 
 4. Why is an interface field not an ordinary instance field? Explain `public static final` in your own words.
 
 :::answer
-Start from `public static final`. | Question | Abstract class | Interface | | --- | --- | --- | | Object from `new` | not created | not created | | Class relation | one class extends | many interfaces implemented | | Interface relation | a class may implement it | many interfaces extend | | Fields | instance fields allowed | public static final | | Methods | abstract or ordinary | public abstract, no body | | Constructor | allowed | not present | Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** An interface field is not an ordinary instance field. The compiler makes it `public static final`: one shared constant, not a separate copy on every object, and a later assignment is blocked.
+
+1. Inside an interface, `int FEE = 10` and `public static final int FEE = 10` mean the same thing.
+2. Public means the name is visible outside. Static means the value exists once on the interface, not on an object. Final means a second assignment does not compile.
+3. `Payment.FEE` reads `10` directly. No `new` is required, because this is not object data.
+4. `Payment.FEE = 11` is rejected by the compiler. Do not keep a changing balance on an interface. A balance is data on an object.
+
+```java AbsFieldAnswer.java run
+public class AbsFieldAnswer {
+    interface Payment {
+        int FEE = 10;
+    }
+
+    public static void main(String[] args) {
+        // FEE is one shared constant, read through the interface name
+        System.out.println(Payment.FEE);
+    }
+}
+```
+
+**Expected output**
+
+```output
+10
+```
+
+**Edges:** If `FEE` is `0`, the read is `0`, and it still cannot change. Two variables that read `Payment.FEE` both see `10`. There are not two copies. A `null` object does not erase this constant. An instance field belongs on a class, not on an interface. Two interfaces may each declare a constant with the same name. When one class would mix them, write the name as `Payment.FEE`.
 :::
 
 5. In `Checkout` the first print is 200 and the second is 210. The variable's type is `Payment` both times, so why is the result different?
 
 :::answer
-Start from `Checkout`, `Payment`. The first line creates a `Upi` and stores it in a `Payment` variable. `charge(200)` runs the UPI body, which returns the amount as it is. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** In `Checkout` the first print is `200` and the second is `210`. The variable's type is `Payment` both times, and the object changed. UPI returns the amount, and Card adds `10`.
+
+1. `Payment method = new Upi()` keeps the variable as `Payment` and builds a UPI object.
+2. `method.charge(200)` runs the object's body. UPI does `return amount`. The print is `200`.
+3. `method = new Card()` points that same variable at a new object. The type is still `Payment`.
+4. `method.charge(200)` is now Card's body. `200 + 10` is `210`. The type did not change. The object changed, so the result changed.
+
+```java AbsPayAnswer.java run
+public class AbsPayAnswer {
+    interface Payment {
+        int charge(int amount);
+    }
+
+    static class Upi implements Payment {
+        public int charge(int amount) {
+            return amount;
+        }
+    }
+
+    static class Card implements Payment {
+        public int charge(int amount) {
+            return amount + 10;
+        }
+    }
+
+    public static void main(String[] args) {
+        // same Payment variable, two objects, two bodies
+        Payment method = new Upi();
+        System.out.println(method.charge(200));
+        method = new Card();
+        System.out.println(method.charge(200));
+    }
+}
+```
+
+**Expected output**
+
+```output
+200
+210
+```
+
+**Edges:** On amount `0`, UPI returns `0` and Card returns `10`. On amount `1`, UPI returns `1` and Card returns `11`. If `method` is `null`, `charge` crashes. Assigning UPI twice keeps both prints at `200`. Card's fee is the fixed `10` here. The second amount is still `200`. The fee does not double the amount.
 :::
 
 6. `Note` implements only `Printable`, so why must it still write `read`?
 
 :::answer
-Start from `Note`, `Printable`, `read`. Both bodies are in `Note`, both are public, and both return a short word. The first output line is `read`, and the second line is `print`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `Note` only implements `Printable`, and it still has to write `read`, because `Printable` extends `Readable`. The `read` promise arrives together with `Printable`.
+
+1. `Readable` has the method `read`. `Printable extends Readable` means a Printable is also a Readable.
+2. `print` is the new promise. `read` is the older promise that comes along on the child interface.
+3. `class Note implements Printable` demands both methods. Write only `print` and the compile stops, because `read` is missing.
+4. Note supplies both bodies. `note.read()` returns `"read"` and `note.print()` returns `"print"`.
+
+```java AbsNoteAnswer.java run
+public class AbsNoteAnswer {
+    interface Readable {
+        String read();
+    }
+
+    interface Printable extends Readable {
+        String print();
+    }
+
+    static class Note implements Printable {
+        public String read() {
+            return "read";
+        }
+
+        public String print() {
+            return "print";
+        }
+    }
+
+    public static void main(String[] args) {
+        // Printable includes Readable, so Note must supply read as well as print
+        Note note = new Note();
+        System.out.println(note.read());
+        System.out.println(note.print());
+    }
+}
+```
+
+**Expected output**
+
+```output
+read
+print
+```
+
+**Edges:** If `read` returns an empty string, the print is blank, and the method still had to be written. Write one method and skip the other, and the compile fails. If `note` is `null`, both calls crash. Two Note objects can each offer both methods. Implementing `Readable` alone requires `read` and does not require `print`.
 :::
 
 7. Why can one class not extend two classes, and how can it implement two interfaces?
 
 :::answer
-Start from the sample in the question. `Printable` is now the union of three things: its own methods, `Readable`'s methods, and `Sharable`'s methods. The class that implements `Printable` will write the full list. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** One class cannot extend two classes, because Java allows one parent class. It can implement two interfaces, because those are two contracts, not two parent classes.
+
+1. `class Card extends Upi, Audit` does not compile. Two parents could hold methods of the same name and different fields. The language does not allow that in class inheritance.
+2. `class Card implements Payment, Receipt` is allowed. Card must write `charge` and must write `slip`.
+3. `charge(200)` uses Card's body, `200 + 10`, and returns `210`. `slip()` returns `"slip"`.
+4. Shared state can live on one parent class, or as one object stored inside another. A second contract comes from an interface.
+
+```java AbsTwoAnswer.java run
+public class AbsTwoAnswer {
+    interface Payment {
+        int charge(int amount);
+    }
+
+    interface Receipt {
+        String slip();
+    }
+
+    static class Card implements Payment, Receipt {
+        public int charge(int amount) {
+            return amount + 10;
+        }
+
+        public String slip() {
+            return "slip";
+        }
+    }
+
+    public static void main(String[] args) {
+        // one class may implement two interfaces; it may extend only one class
+        Card card = new Card();
+        System.out.println(card.charge(200));
+        System.out.println(card.slip());
+    }
+}
+```
+
+**Expected output**
+
+```output
+210
+slip
+```
+
+**Edges:** Implementing only `Payment` does not provide `slip`. If both interfaces declare the same `charge(int)`, one method can satisfy both contracts. If `card` is `null`, both calls crash. Two Card objects are separate, and the fee is `10` on both because the body is the same. One class may extend one class and implement several interfaces at the same time. Two `extends` targets together are rejected.
 :::
 
 ## Assignment

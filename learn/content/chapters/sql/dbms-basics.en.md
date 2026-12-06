@@ -497,37 +497,191 @@ A boolean on MySQL often shows up as `TINYINT` 0 or 1. Postgres has a real `BOOL
 1. What is the difference between a database, a DBMS, and SQL? What extra promise does an RDBMS make?
 
 :::answer
-Start from the sample in the question. A DBMS (database management system) is the software that writes that data, reads it, and protects it. An RDBMS (relational DBMS) stores the data in tables. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** A database is the stored data, a DBMS is the software that reads and writes that data, and SQL is the language you send to that software. An RDBMS adds the promise that the data lives in tables and each row can be identified by a key.
+
+1. The database is the saved facts. A train code, a name, and a seat count are data. The program that holds them is separate.
+2. A DBMS (database management system) is the program that keeps the data, lets several readers in, and can refuse a write that breaks a rule.
+3. SQL (structured query language) is the text you send. `SELECT` is a question. The DBMS runs that question.
+4. An RDBMS (relational DBMS) promises tables. Every row of one table has the same columns. A primary key is the column that tells one row from the others, so a repeated code can be rejected.
+
+**Edges:** An empty database can hold a table with zero rows and still be a database. SQL with no DBMS is only text. A store that does not keep a shared column shape is outside this RDBMS promise.
 :::
 
 2. Why are schema and instance different? What do degree and cardinality count?
 
 :::answer
-Start from the sample in the question. An instance is the rows that are in the table today. Two trains and three columns means degree 3 and cardinality 2. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The schema is the shape of the table, and the instance is the rows stored today. This train table has degree `3` and cardinality `2`.
+
+1. The schema is the decision written before any row arrives: each column name and its type. `code`, `name`, and `seats` are that shape.
+2. The instance is the rows sitting in the table now. Two trains are stored, so the cardinality is `2`. Cardinality means the count of rows. The header line is not a row.
+3. Degree means the count of columns. `pragma_table_info` returns one line per column, and `COUNT(*)` counts those lines. Three columns give degree `3`.
+4. The primary key is `code`. A primary key is the column that tells one row from another. Inserting a train changes the cardinality. The degree stays until a column is added.
+
+```sql
+CREATE TABLE train (
+  code TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  seats INT
+);
+INSERT INTO train VALUES ('12301', 'Howrah Rajdhani', 512);
+INSERT INTO train VALUES ('12951', 'Mumbai Rajdhani', NULL);
+SELECT COUNT(*) AS cardinality FROM train;
+SELECT COUNT(*) AS degree FROM pragma_table_info('train');
+```
+
+**Expected output**
+
+```output
+cardinality
+2
+
+degree
+3
+```
+
+**Edges:** Zero rows leave the cardinality at `0` while the degree stays `3`, because the shape is still there. A row whose seats are NULL still counts in the cardinality. Adding a column raises the degree, and older rows often get NULL in that new column.
 :::
 
 3. If two clerks subtract `30` and `10` from a file balance of `100`, why can the final value become `90`?
 
 :::answer
-Start from `30`, `10`, `100`, `90`. The first subtracts `30` and writes `70`. The second subtracts `10` from the old `100` and writes `90`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The final balance can become `90` because the second clerk writes `100 - 10` from a stale read, and the first clerk's `70` is covered by that later write.
+
+1. Both clerks read `100` from the file. The first wants to subtract `30`. The second wants to subtract `10`.
+2. The first write stores `100 - 30`, which is `70`. The honest next step would be `70 - 10 = 60`.
+3. The second clerk still uses the old reading. That write stores `100 - 10`, which is `90`. The file now says `90`. The subtraction of `30` is gone.
+4. A plain file does not hold a lock. The later write wins. A DBMS can stop the second write from landing on top of the first when both lock the same row inside a transaction. A transaction is a group of writes that commit together or roll back together.
+
+```sql
+CREATE TABLE ledger (
+  id INT PRIMARY KEY,
+  bal INT NOT NULL
+);
+INSERT INTO ledger VALUES (1, 100);
+UPDATE ledger SET bal = 100 - 30 WHERE id = 1;
+UPDATE ledger SET bal = 100 - 10 WHERE id = 1;
+SELECT bal FROM ledger WHERE id = 1;
+```
+
+**Expected output**
+
+```output
+bal
+90
+```
+
+**Edges:** If the second clerk reads `70` first, the stored result is `60`. An empty table has no balance, so this race never starts. The primary key keeps a single row, so the second write replaces the value instead of adding a row. A primary key is the column that identifies one row.
 :::
 
 4. Why does `seats = NULL` return no row, even though train `12951` has unknown seats?
 
 :::answer
-Start from `seats = NULL`, `12951`. `PRIMARY KEY` means `code` is different on every row and cannot be empty. `seats` does not have that rule, so the second row can store NULL. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `seats = NULL` returns no data row. Train `12951` has unknown seats, and that row appears only with `IS NULL`.
+
+1. The table holds two rows. `12301` has `512` seats. `12951` has NULL seats. NULL means the value is unknown. It is not zero.
+2. `WHERE seats = NULL` is a comparison. In SQL, `NULL = NULL` is not true. The result is unknown. `WHERE` keeps only true rows, so the first result is the header `code` and no train.
+3. `IS NULL` is the test written for this unknown. The second query returns `12951`. The value `512` fails that test because it is known.
+4. The primary key is `code`, not the seat count. A primary key is the column that identifies the row. Unknown seats do not remove the row.
+
+```sql
+CREATE TABLE train (
+  code TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  seats INT
+);
+INSERT INTO train (code, name, seats) VALUES ('12301', 'Howrah Rajdhani', 512);
+INSERT INTO train (code, name, seats) VALUES ('12951', 'Mumbai Rajdhani', NULL);
+SELECT code FROM train WHERE seats = NULL;
+SELECT code FROM train WHERE seats IS NULL;
+```
+
+**Expected output**
+
+```output
+code
+
+code
+12951
+```
+
+**Edges:** On an empty table both queries print only the header. A stored `0` is not chosen by `IS NULL`, because zero is known. `IS NOT NULL` keeps only `12301`. In Java, `null == null` is true. The SQL comparison stays unknown.
 :::
 
 5. Why are NULL, `0`, and `''` three different facts? What is `length('')`?
 
 :::answer
-Start from `0`, `''`, `length('')`. Zero seats means the train is empty, and that fact is known. NULL seats means the fact is not known yet. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** NULL is unknown, `0` is a known number, and `''` is empty text. `length('')` is `0`.
+
+1. Row `1` stores NULL in `city`. `IS NULL` selects that row. NULL means the value is unknown, or the fact does not apply to this row.
+2. Row `2` stores `''`. That is a real text value with zero characters. `length('')` returns the number `0`. `IS NULL` does not select this row.
+3. Row `3` stores the text `'0'`. `length` is `1` here, because one character is present. That is not the number zero.
+4. Do not treat the three as one test. `WHERE city = ''` matches the blank text. It does not match NULL. A numeric `0` belongs in a number column, not in this text.
+
+```sql
+CREATE TABLE note (
+  id INT PRIMARY KEY,
+  city TEXT
+);
+INSERT INTO note VALUES (1, NULL);
+INSERT INTO note VALUES (2, '');
+INSERT INTO note VALUES (3, '0');
+SELECT id, city FROM note WHERE city IS NULL;
+SELECT id, length(city) AS len FROM note WHERE city = '';
+SELECT id, length(city) AS len FROM note WHERE city = '0';
+```
+
+**Expected output**
+
+```output
+id|city
+1|NULL
+
+id|len
+2|0
+
+id|len
+3|1
+```
+
+**Edges:** An empty table makes all three queries print only a header. A city of one space is not `''`, and its length is `1`. Two NULL rows both match `IS NULL`. `COUNT(city)` skips NULL and still counts `''`.
 :::
 
 6. Which of DDL and DML changes shape, and which changes rows? Which of `DROP` and `DELETE` leaves the table in place?
 
 :::answer
-Start from `DROP`, `DELETE`. DDL (data definition language) changes shape: `CREATE TABLE`, `ALTER TABLE`, `DROP TABLE`. DML (data manipulation language) changes or reads rows: `INSERT`, `UPDATE`, `DELETE`, `SELECT`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** DDL changes the shape, and DML changes rows. `DELETE` leaves the table in place and `COUNT(*)` becomes `0`. `DROP` removes the table from the catalog.
+
+1. DDL (data definition language) is the language of shape: `CREATE TABLE`, `ALTER TABLE`, `DROP TABLE`. DML (data manipulation language) is the language of rows: `INSERT`, `UPDATE`, `DELETE`, `SELECT`.
+2. `DELETE FROM dish` with no `WHERE` removes every row. After that, `COUNT(*)` is `0`. `sqlite_master` still lists the name `dish`, so the table is alive and empty.
+3. `DROP TABLE dish` removes the shape. The same catalog query then prints only the header `name`. There is no data line, because the name is gone.
+4. `SELECT` is still DML when it changes nothing. It reads. `DROP` does not read the rows. It removes the object.
+
+```sql
+CREATE TABLE dish (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL
+);
+INSERT INTO dish VALUES (1, 'Dosa');
+DELETE FROM dish;
+SELECT COUNT(*) AS n FROM dish;
+SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'dish';
+DROP TABLE dish;
+SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'dish';
+```
+
+**Expected output**
+
+```output
+n
+0
+
+name
+dish
+
+name
+```
+
+**Edges:** A `DELETE` that matches no row leaves the table as it is and raises no error. A second `DROP` fails because the name is already gone. `TRUNCATE` is not a SQLite command. The message is `near "TRUNCATE": syntax error`, so this script does not run it.
 :::
 
 ## Assignment

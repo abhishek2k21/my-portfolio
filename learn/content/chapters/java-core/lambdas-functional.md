@@ -256,37 +256,244 @@ Agar `greet` checked exception throw karta aur `hello` use handle na kare, to re
 1. Lambda poori class ki jagah kab leta hai, aur kab class behtar rehti hai?
 
 :::answer
-Sawal ke sample se shuru karo. Arrow wala syntax compiler ko type kahan se milta hai? Method reference usi lambda ka chhota naam kab hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Lambda poori class ki jagah tab leta hai jab behaviour ek chhota sawal ya ek chhota badlav ho, jaise `price > 100`, aur koi doosra method woh rule object maange. Class tab behtar rehti hai jab kaam ko fields, kai methods, ya ek aisa naam chahiye jo kai files share karein. Lambda class ka replacement nahi hai. Woh chhoti behaviour ka form hai.
+
+1. `Predicate<Integer> costly` bolta hai: input `Integer`, result boolean.
+2. `price -> price > 100` us ek abstract method ka body hai. Nayi class ka naam nahi sochna pada.
+3. `test(150)` mein `150 > 100` true hai. Pehli line `true`.
+4. `test(80)` mein `80 > 100` false hai. Doosri line `false`.
+5. `test(100)` kinare pe false hai, kyunki operator `>` hai, `>=` nahi. Teesri line `false`.
+
+Sort comparator maange ya stream filter maange, wahi chhota rule lambda mein diya ja sakta hai.
+
+```java TinyRuleAnswer.java run
+import java.util.function.Predicate;
+
+public class TinyRuleAnswer {
+    public static void main(String[] args) {
+        // one comparison is small enough for a lambda
+        Predicate<Integer> costly = price -> price > 100;
+        System.out.println(costly.test(150));
+        System.out.println(costly.test(80));
+        System.out.println(costly.test(100));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+false
+false
+```
+
+**Edges:** `null` price unbox pe girta hai, kyunki `price > 100` null `Integer` ko `int` banata hai. Ek hi price `150` hamesha true hai. Khali lambda, `() -> "Hello"`, tab hota hai jab parameter zero ho. Local `limit` jo lambda pakde, use baad mein assign mat karo. Woh effectively final rehna chahiye.
 :::
 
 2. Functional interface ki pehchan kya hai? Default method us ginati mein aata hai ya nahi?
 
 :::answer
-Sawal ke sample se shuru karo. Lambda tabhi kisi type mein baithta hai jab us type ka ek hi abstract method ho. Us type ko functional interface kehte hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Functional interface ki pehchan yeh hai ki usme abstract method ek hi ho. Abstract method woh hai jiska body interface mein nahi hai. Default method us ginati mein nahi aata, kyunki uska body pehle se likha hota hai. Kai default methods ho sakti hain, abstract phir bhi ek ho, to lambda baithta hai.
+
+1. `PriceRule` mein `test` ka koi body nahi. Yahi ek abstract method hai.
+2. `floor` `default` hai aur `100` return karta hai. Yeh ginati ke bahar hai.
+3. Lambda `price -> price > 100` sirf `test` bharta hai.
+4. `test(150)` true hai. Pehli line `true`.
+5. `floor()` lambda se nahi aata. Woh interface ka default hai. Doosri line `100`.
+
+Do abstract methods hon to compiler poochta hai: yeh lambda kaun sa bhare? Woh decide nahi kar sakta.
+
+```java DefaultMethodAnswer.java run
+@FunctionalInterface
+interface PriceRule {
+    boolean test(int price);
+
+    default int floor() {
+        return 100;
+    }
+}
+
+public class DefaultMethodAnswer {
+    public static void main(String[] args) {
+        // the default method stays out of the abstract-method count
+        PriceRule costly = price -> price > 100;
+        System.out.println(costly.test(150));
+        System.out.println(costly.floor());
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+100
+```
+
+**Edges:** Annotation hatao aur abstract method ek hi rehne do, to output wahi rehta hai. Doosra abstract method jodte hi lambda compile pe rukta hai. Zero abstract methods pe `@FunctionalInterface` bhi rukta hai. Ek hi price `100` pe `test` false hai, `floor` phir bhi `100` deta hai. Static method bhi is ginati mein nahi aata.
 :::
 
 3. `costly.test(150)` true kyun hai aur `costly.test(80)` false kyun? `test` naam kahan se aaya?
 
 :::answer
-`costly.test(150)`, `costly.test(80)`, `test` se shuru karo. `Predicate<T>` ka ek method hai: `boolean test(T value)`. `costly.test(150)` poochta hai kya 150 bada hai 100 se. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `costly.test(150)` true hai kyunki `150 > 100`. `costly.test(80)` false hai kyunki `80 > 100` nahi hai. `test` naam `Predicate` ke abstract method se aaya hai. Lambda ka arrow khud method ka naam nahi hai. Aap `test` hi call karte ho, aur lambda us method ka body hai.
+
+1. `Predicate<Integer>` ka contract `boolean test(T value)` hai. `T` yahan `Integer` hai.
+2. `price -> price > 100` padho: price lo, `100` se compare karo, boolean do.
+3. `150` box hokar `test` mein jaata hai, phir compare ke liye unbox hota hai. `150 > 100` true. Pehli line `true`.
+4. `80` usi body mein jaata hai. `80 > 100` false. Doosri line `false`.
+5. Variable ka type yeh check karta hai ki body boolean de. Number return karoge to yeh `Predicate` compile nahi hoga.
+
+`Function` ka naam `apply` hai. `test` uska naam nahi hai.
+
+```java CostlyTestAnswer.java run
+import java.util.function.Predicate;
+
+public class CostlyTestAnswer {
+    public static void main(String[] args) {
+        // test is Predicate's abstract method; the lambda is only the body
+        Predicate<Integer> costly = price -> price > 100;
+        System.out.println(costly.test(150));
+        System.out.println(costly.test(80));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+false
+```
+
+**Edges:** `100` pe `test` false hai, kyunki sign `>` hai. Ek hi call `test(150)` hamesha true hai. `null` argument unbox pe `NullPointerException` deta hai. Khali predicate, jo hamesha false de, `price -> false` likh sakte ho. Doosra abstract method is interface pe nahi hai, isliye lambda baithta hai.
 :::
 
 4. `tenOff.apply(50)` 40 kyun deta hai? `apply` aur `test` ek doosre ki jagah kyun nahi chal sakte?
 
 :::answer
-`tenOff.apply(50)`, `apply`, `test` se shuru karo. 150 bada hai 100 se, isliye pehli line `true` hai. 50 minus 10 barabar 40 hai, teesri line wahi hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `tenOff.apply(50)` `40` deta hai kyunki body `price - 10` hai aur `50 - 10` hai `40`. `apply` aur `test` ek doosre ki jagah nahi chal sakte, kyunki `apply` `Function` ka method hai aur number return karta hai, jabki `test` `Predicate` ka method hai aur boolean return karta hai. Target type alag hai.
+
+1. `Function<Integer, Integer>` input bhi `Integer` hai aur output bhi `Integer`.
+2. `apply(50)` lambda ko `50` deta hai. `50 - 10` hai `40`. Pehli line `40`.
+3. Yeh purani variable ko badalta nahi. Naya number return hota hai. `50` kahin store hokar `40` nahi bani.
+4. `costly.test(50)` sawal poochta hai: kya `50 > 100`? Nahi. Doosri line `false`.
+5. `apply(0)` hai `0 - 10`, matlab `-10`. Teesri line `-10`.
+
+`tenOff` ko `Predicate` variable mein daaloge to compile rukega. Boolean aur number exchange nahi hote.
+
+```java TenOffApplyAnswer.java run
+import java.util.function.Function;
+import java.util.function.Predicate;
+
+public class TenOffApplyAnswer {
+    public static void main(String[] args) {
+        // apply returns a number; test returns a boolean
+        Function<Integer, Integer> tenOff = price -> price - 10;
+        Predicate<Integer> costly = price -> price > 100;
+        System.out.println(tenOff.apply(50));
+        System.out.println(costly.test(50));
+        System.out.println(tenOff.apply(0));
+    }
+}
+```
+
+**Expected output**
+
+```output
+40
+false
+-10
+```
+
+**Edges:** `apply(10)` kinare pe `0` deta hai. Ek hi call `apply(50)` hamesha `40` hai. `null` pe `price - 10` unbox crash karta hai. Khali `Function` jo input wapas de, `price -> price`, number ko nahi badalta. `test(50)` kabhi `40` nahi dega, chahe aap dono ko discount bolo.
 :::
 
 5. `GreeterDemo::hello` lambdas se chhota kab hai? Method ke parameter match na karein to kya hoga?
 
 :::answer
-`GreeterDemo::hello` se shuru karo. Kabhi lambda sirf ek maujood method ko call karta hai, aur kuch nahi jodta. `GreeterDemo::hello` ka matlab hai: `GreeterDemo` class ka static method `hello` use karo. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `GreeterDemo::hello` lambdas se chhota tab hai jab lambda sirf us method ko call karta hai aur kuch nahi jodta. `(name) -> HelloRefAnswer.hello(name)` aur `HelloRefAnswer::hello` same kaam hain. Method ke parameter match na karein to reference baithta nahi. `greet` `String` leta hai aur `String` deta hai. `hello` bhi wahi shape hai. `hello` agar `int` leta, to compiler yeh `Hello` nahi banne deta.
+
+1. Lambda `(name) -> "Hello " + name` space ke saath jodta hai.
+2. `greet("Abhishek")` pehli line `Hello Abhishek` banata hai.
+3. `HelloRefAnswer::hello` static method ka reference hai. Object banane ki zaroorat nahi, kyunki `hello` static hai.
+4. `shorter.greet("Riya")` asal mein `hello("Riya")` chalata hai. Doosri line `Hello Riya`.
+5. `greet(null)` concatenation null ko word `null` bana deta hai. `"Hello "` ke end pe space pehle se hai, isliye teesri line `Hello null` hai.
+
+Shape na mile to `::` galat method chhipa nahi sakta. Compile rukta hai.
+
+```java HelloRefAnswer.java run
+@FunctionalInterface
+interface Hello {
+    String greet(String name);
+}
+
+public class HelloRefAnswer {
+    static String hello(String name) {
+        return "Hello " + name;
+    }
+
+    public static void main(String[] args) {
+        // the reference is the lambda that only calls hello
+        Hello greeter = (name) -> "Hello " + name;
+        Hello shorter = HelloRefAnswer::hello;
+        System.out.println(greeter.greet("Abhishek"));
+        System.out.println(shorter.greet("Riya"));
+        System.out.println(shorter.greet(null));
+    }
+}
+```
+
+**Expected output**
+
+```output
+Hello Abhishek
+Hello Riya
+Hello null
+```
+
+**Edges:** Khali naam `""` result `Hello ` banata hai, length `6`, kyunki space bacha rehta hai. Ek character `"A"` `Hello A` banata hai. Doosra abstract method `Hello` pe aa jaye to reference bhi ruk jayega, lambda ki tarah. Checked exception `hello` pe ho aur `greet` use declare na kare, to reference nahi baithta.
 :::
 
 6. `@FunctionalInterface` hatane se greeting ka output badalta hai ya compile-time check hatt jaata hai? Do abstract methods hone pe lambda kyun rukta hai?
 
 :::answer
-`@FunctionalInterface` se shuru karo. Default methods aur static methods is ginati mein nahi aate. Interface mein kai default methods ho sakti hain, aur abstract phir bhi ek ho, to lambda chalega. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `@FunctionalInterface` hatane se greeting ka output nahi badalta. Annotation behaviour nahi banata. Woh compile-time check hai: abstract method ek hi rehna chahiye. Output `greet` ke body se aata hai. Do abstract methods hone pe lambda rukta hai, kyunki compiler decide nahi kar sakta ki arrow kaun sa method bhar raha hai.
+
+1. `Welcome` mein abstract method sirf `greet` hai. Annotation yeh baat compiler se check karwata hai.
+2. Lambda `(name) -> "Hello " + name` usi `greet` ka body hai.
+3. `greet("Abhishek")` pehli line `Hello Abhishek` chapta hai.
+4. Doosri line wahi text seedha concatenation se hai. Dono `Hello Abhishek` hain. Annotation beech mein nahi aaya.
+5. Annotation ki line hatao aur `greet` akela rehne do. Compile chalega, print wahi rahega.
+6. Doosra abstract method jod do. Annotation ho to error seedha hai. Annotation na ho tab bhi lambda nahi baithta, bas error ka sentence kam saaf hota hai.
+
+Check aur output alag cheezein hain.
+
+```java AnnotationCheckAnswer.java run
+@FunctionalInterface
+interface Welcome {
+    String greet(String name);
+}
+
+public class AnnotationCheckAnswer {
+    public static void main(String[] args) {
+        // the annotation is a compile check; the text comes from greet
+        Welcome greeter = (name) -> "Hello " + name;
+        System.out.println(greeter.greet("Abhishek"));
+        System.out.println("Hello " + "Abhishek");
+    }
+}
+```
+
+**Expected output**
+
+```output
+Hello Abhishek
+Hello Abhishek
+```
+
+**Edges:** Khali naam pe line `Hello ` hoti hai, annotation use nahi badalta. Ek hi method bina annotation ke bhi functional rehta hai. Doosri default method output nahi badalti, kyunki woh abstract count mein nahi aati. `null` naam `Hello null` banata hai, annotation ke rehte hue bhi.
 :::
 
 ## Assignment

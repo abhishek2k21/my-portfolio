@@ -497,37 +497,191 @@ Boolean MySQL mein aksar `TINYINT 0/1` dikhta hai. Postgres mein asli `BOOLEAN` 
 1. Database, DBMS, aur SQL mein farak kya hai? RDBMS ka extra wada kya hai?
 
 :::answer
-Sawal ke sample se shuru karo. DBMS (database management system) woh software hai jo us data ko likhta hai, padhta hai, aur uski hifazat karta hai. RDBMS (relational DBMS) data ko tables mein rakhta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Database rakha hua data hai, DBMS woh software hai jo data ko padhta aur likhta hai, aur SQL us software ki bhasha hai. RDBMS ka extra wada yeh hai ki data tables mein rahega aur har row ek key se alag pehchani ja sakti hai.
+
+1. Database ka matlab hai jo facts save hain. Train ka code, naam, aur seats isi data ke hain. Software alag cheez hai.
+2. DBMS (database management system) woh program hai jo data ko disk pe rakhta hai, kai readers ko ek saath aane deta hai, aur galat likhai rok sakta hai.
+3. SQL (structured query language) woh text hai jo aap DBMS ko bhejte ho. `SELECT` ek sawal hai. DBMS us sawal ko chalaata hai.
+4. RDBMS (relational DBMS) tables ka wada jodta hai. Har row ka column shape same hota hai. Primary key woh column hai jo ek row ko baaki rows se alag pehchanta hai, isliye dohra code reject ho sakta hai.
+
+**Edges:** Khali database mein table ho sakti hai aur usme zero rows. Woh phir bhi database hai. SQL bina DBMS ke sirf text hai, woh khud nahi chalta. Jo store tables ka shape na maane, woh is RDBMS wade mein nahi aata.
 :::
 
 2. Schema aur instance alag kyun hain? Degree aur cardinality kis cheez ko ginte hain?
 
 :::answer
-Sawal ke sample se shuru karo. Instance woh rows hain jo aaj table mein hain. Do trains aur teen columns ka matlab hai degree 3, cardinality 2. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Schema table ka shape hai, instance aaj ki rows hain. Is train table ki degree `3` hai aur cardinality `2` hai.
+
+1. Schema woh faisla hai jo rows aane se pehle likha jaata hai: column ka naam aur uska type. `code`, `name`, aur `seats` schema hain.
+2. Instance woh rows hain jo abhi table mein pari hain. Do trains hain, isliye cardinality `2` hai. Cardinality ka matlab hai rows ki ginnti. Header row is ginnti mein nahi aata.
+3. Degree ka matlab hai columns ki ginnti. `pragma_table_info` har column ki ek line deta hai, aur `COUNT(*)` un lines ko ginnta hai. Teen columns hain, isliye degree `3` hai.
+4. Primary key `code` pe hai. Primary key woh column hai jo ek row ko doosri row se alag pehchanta hai. Nayi train insert karoge to cardinality badlegi, degree tab tak nahi badlegi jab tak column na jode.
+
+```sql
+CREATE TABLE train (
+  code TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  seats INT
+);
+INSERT INTO train VALUES ('12301', 'Howrah Rajdhani', 512);
+INSERT INTO train VALUES ('12951', 'Mumbai Rajdhani', NULL);
+SELECT COUNT(*) AS cardinality FROM train;
+SELECT COUNT(*) AS degree FROM pragma_table_info('train');
+```
+
+**Expected output**
+
+```output
+cardinality
+2
+
+degree
+3
+```
+
+**Edges:** Zero rows pe cardinality `0` hoti hai aur degree `3` rehti hai, kyunki shape ab bhi wahi hai. NULL seats wali row cardinality mein ginnti hai. Column add karoge to degree badhegi, purani rows us naye column pe aksar NULL leke aati hain.
 :::
 
 3. Do clerks ek file mein balance `100` se `30` aur `10` alag alag kaatein to aakhri value `90` kyun ban sakti hai?
 
 :::answer
-`100`, `30`, `10`, `90` se shuru karo. Database aur DBMS alag cheezein kyun hain? Table, row, aur column ka matlab kya hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Aakhri balance `90` isliye ban sakta hai kyunki doosra clerk purane `100` se `10` kaat kar likhta hai, aur pehle clerk ka `70` us likhai ke neeche dab jaata hai.
+
+1. Dono clerks file mein `100` padhte hain. Pehla `30` kaatna chahta hai. Doosra `10` kaatna chahta hai.
+2. Pehli likhai `100 - 30` karke `70` rakh deti hai. Sahi agla kadam `70 - 10 = 60` hota.
+3. Doosra clerk apni purani reading use karta hai. Woh `100 - 10` likhta hai, jo `90` hai. File mein ab `90` hai. `30` wala kaat gayab hai.
+4. File lock nahi rakhti. Jo baad mein likhe, uski value jeet jaati hai. DBMS transaction se yeh doosri likhai ko pehli ke upar chup chaap nahi baithne deta, agar dono ek hi row ko lock karein.
+
+```sql
+CREATE TABLE ledger (
+  id INT PRIMARY KEY,
+  bal INT NOT NULL
+);
+INSERT INTO ledger VALUES (1, 100);
+UPDATE ledger SET bal = 100 - 30 WHERE id = 1;
+UPDATE ledger SET bal = 100 - 10 WHERE id = 1;
+SELECT bal FROM ledger WHERE id = 1;
+```
+
+**Expected output**
+
+```output
+bal
+90
+```
+
+**Edges:** Agar doosra clerk pehle `70` padh le, to woh `60` likhega. Khali table pe koi balance nahi hota, isliye yeh race shuru hi nahi hoti. Primary key ek hi row rakhti hai, isliye doosri likhai nayi row nahi banati, purani value ko replace karti hai. Primary key woh column hai jo ek row ko alag pehchanta hai.
 :::
 
 4. `seats = NULL` koi row kyun nahi deta, jabki `12951` ki seats unknown hain?
 
 :::answer
-`seats = NULL`, `12951` se shuru karo. "Jin trains ke seats unknown hain" file pe aap poori file padhoge aur khud if likhoge. SQL mein wahi sawal ek `WHERE seats IS NULL` hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `seats = NULL` koi data row nahi deta. `12951` ki seats unknown hain, aur woh row sirf `IS NULL` se aati hai.
+
+1. Table mein do rows hain. `12301` ki seats `512` hain. `12951` ki seats NULL hain. NULL ka matlab hai value unknown hai, zero nahi.
+2. `WHERE seats = NULL` comparison hai. SQL mein `NULL = NULL` true nahi hota. Woh unknown hota hai. `WHERE` sirf true rows rakhta hai, isliye pehli query ka header `code` aata hai aur koi train nahi.
+3. `IS NULL` isi unknown ke liye bana test hai. Doosri query `12951` deti hai. `512` is test mein nahi aata, kyunki woh jaani hui value hai.
+4. Primary key `code` pe hai, seats pe nahi. Primary key woh column hai jo row ko pehchanta hai. Unknown seats row ko mitati nahi.
+
+```sql
+CREATE TABLE train (
+  code TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  seats INT
+);
+INSERT INTO train (code, name, seats) VALUES ('12301', 'Howrah Rajdhani', 512);
+INSERT INTO train (code, name, seats) VALUES ('12951', 'Mumbai Rajdhani', NULL);
+SELECT code FROM train WHERE seats = NULL;
+SELECT code FROM train WHERE seats IS NULL;
+```
+
+**Expected output**
+
+```output
+code
+
+code
+12951
+```
+
+**Edges:** Khali table pe dono queries sirf header deti hain. Seats `0` ho to `IS NULL` us row ko nahi chunta, kyunki zero pata hai. `IS NOT NULL` sirf `12301` rakhta hai. Java mein `null == null` true hota hai. SQL ka comparison wahan unknown hai.
 :::
 
 5. NULL, `0`, aur `''` teen alag facts kyun hain? `length('')` kya hai?
 
 :::answer
-`0`, `''`, `length('')` se shuru karo. NULL ka matlab unknown ya not applicable hai. Zero seats ka matlab hai train khali hai, pata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** NULL unknown hai, `0` jaani hui sankhya hai, aur `''` khali text hai. `length('')` ka result `0` hai.
+
+1. Row `1` ki city NULL hai. `IS NULL` usi row ko chunta hai. NULL ka matlab hai pata nahi, ya yeh fact is row pe lagu nahi.
+2. Row `2` ki city `''` hai. Yeh asli text hai jiske andar zero characters hain. `length('')` number `0` deta hai. `IS NULL` is row ko nahi chunta.
+3. Row `3` ki city text `'0'` hai. `length` yahan `1` hai, kyunki ek character hai. Yeh number zero nahi hai.
+4. Teenon ko ek `WHERE city = ''` mein mat milaao. Khali text match hota hai. NULL match nahi hota. Number `0` alag column ka fact hota, text ka nahi.
+
+```sql
+CREATE TABLE note (
+  id INT PRIMARY KEY,
+  city TEXT
+);
+INSERT INTO note VALUES (1, NULL);
+INSERT INTO note VALUES (2, '');
+INSERT INTO note VALUES (3, '0');
+SELECT id, city FROM note WHERE city IS NULL;
+SELECT id, length(city) AS len FROM note WHERE city = '';
+SELECT id, length(city) AS len FROM note WHERE city = '0';
+```
+
+**Expected output**
+
+```output
+id|city
+1|NULL
+
+id|len
+2|0
+
+id|len
+3|1
+```
+
+**Edges:** Khali table pe teeno queries sirf header deti hain. Sirf space wali city `''` nahi hai, uski length `1` hai. Do NULL rows dono `IS NULL` mein aati hain. `COUNT(city)` NULL ko chhod deta hai, `''` ko ginnta hai.
 :::
 
 6. DDL aur DML mein se kaun shape badalta hai, aur kaun rows badalta hai? `DROP` aur `DELETE` mein se kaun table ko rehne deta hai?
 
 :::answer
-`DROP`, `DELETE` se shuru karo. DDL (data definition language) shape badalta hai: `CREATE TABLE`, `ALTER TABLE`, `DROP TABLE`. DML (data manipulation language) rows badalta ya padhta hai: `INSERT`, `UPDATE`, `DELETE`, `SELECT`. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** DDL shape badalta hai, DML rows badalta hai. `DELETE` table ko rehne deta hai aur `COUNT(*)` `0` hota hai. `DROP` table ko catalog se hata deta hai.
+
+1. DDL (data definition language) shape ki bhasha hai: `CREATE TABLE`, `ALTER TABLE`, `DROP TABLE`. DML (data manipulation language) rows ki bhasha hai: `INSERT`, `UPDATE`, `DELETE`, `SELECT`.
+2. `DELETE FROM dish` bina `WHERE` ke har row hataata hai. Uske baad `COUNT(*)` `0` hai. `sqlite_master` mein naam `dish` ab bhi hai, isliye table zinda hai, khali hai.
+3. `DROP TABLE dish` shape ko hataata hai. Uske baad wahi catalog query sirf header `name` deti hai. Koi data line nahi, kyunki naam bacha hi nahi.
+4. `SELECT` DML hai, chahe woh row na badle. Woh padhta hai. `DROP` padhta nahi, woh object mitaata hai.
+
+```sql
+CREATE TABLE dish (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL
+);
+INSERT INTO dish VALUES (1, 'Dosa');
+DELETE FROM dish;
+SELECT COUNT(*) AS n FROM dish;
+SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'dish';
+DROP TABLE dish;
+SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'dish';
+```
+
+**Expected output**
+
+```output
+n
+0
+
+name
+dish
+
+name
+```
+
+**Edges:** `DELETE` jismein koi row match na ho, table ko waise hi chhodta hai aur error nahi deta. Doosri baar `DROP` karoge to error aata hai, kyunki naam pehle hi gayab hai. `TRUNCATE` SQLite ka command nahi hai. Message `near "TRUNCATE": syntax error` hota hai, isliye yeh script use chalaati nahi.
 :::
 
 ## Assignment

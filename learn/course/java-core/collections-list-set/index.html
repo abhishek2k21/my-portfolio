@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 14 of 27</p>
       <p class="lede">ArrayList, a little LinkedList, HashSet, aur why duplicates disappear.</p>
       <ul class="meta">
-        <li>20 min read</li>
+        <li>27 min read</li>
         <li><a class="tag" href="../../../search/?tag=arraylist">arraylist</a> <a class="tag" href="../../../search/?tag=hashset">hashset</a> <a class="tag" href="../../../search/?tag=collections">collections</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-the-collection-idea">1. The collection idea</a><ol><li><a href="#hi-11-list-keeps-order-and-duplicates">1.1 List keeps order and duplicates</a></li><li><a href="#hi-12-set-keeps-unique-items">1.2 Set keeps unique items</a></li></ol></li><li><a href="#hi-2-list">2. List</a><ol><li><a href="#hi-21-arraylist-add-get-remove">2.1 ArrayList add get remove</a></li><li><a href="#hi-22-when-linkedlist-is-the-wrong-default">2.2 When LinkedList is the wrong default</a></li></ol></li><li><a href="#hi-3-set">3. Set</a><ol><li><a href="#hi-31-hashset">3.1 HashSet</a></li><li><a href="#hi-32-linkedhashset-order">3.2 LinkedHashSet order</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -170,19 +170,216 @@ java,sql</code></pre></figure>
 <ul><li><strong>1. The collection idea.</strong> Jo pehle <code>add</code> hua, woh chhote index pe rehta hai, jab tak aap beech mein hataao ya daalo nahi.</li><li><strong>2. List.</strong> <code>ArrayList</code> andar ek array rakhti hai jo bharne pe badi array mein copy ho jaata hai.</li><li><strong>3. Set.</strong> <code>add</code> value ka <code>hashCode</code> se bucket chunta hai, phir us bucket mein <code>equals</code> se dekhta hai ki wahi value pehle se hai ya nahi.</li><li>List order aur duplicate rakhti hai. Set duplicate hata deti hai. HashSet ka order wada nahi hai. LinkedHashSet pehli add ka order rakhti hai. Apne object ka set equals aur hashCode ke bina identity se chalta hai.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li><code>Playlist</code> size 3 kyun hai jab <code>&quot;Asha&quot;</code> do baar hai? <code>List</code> duplicate ko kyun nahi hatati?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>Playlist</code>, <code>&quot;Asha&quot;</code>, <code>List</code> se shuru karo. Jo pehle <code>add</code> hua, woh chhote index pe rehta hai, jab tak aap beech mein hataao ya daalo nahi. Wahi value do baar add ho to list do baar rakhti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>Playlist</code> ka size <code>3</code> hai chahe <code>&quot;Asha&quot;</code> do baar hai, kyunki <code>List</code> duplicate nahi hatati. List order aur har add ko alag slot mein rakhti hai. <code>equals</code> yahan size nahi ghatata. Do <code>&quot;Asha&quot;</code> do jagah hain.</p>
+<ol><li>Pehla <code>add(&quot;Asha&quot;)</code> index <code>0</code> bharta hai.</li><li><code>add(&quot;Raga&quot;)</code> index <code>1</code> bharta hai.</li><li>Doosra <code>add(&quot;Asha&quot;)</code> index <code>2</code> bharta hai. Purani <code>Asha</code> hat-ti nahi.</li><li><code>size()</code> teen slots ginta hai. Pehli line <code>3</code>.</li><li><code>get(0)</code> pehli <code>Asha</code> hai. <code>get(2)</code> doosri <code>Asha</code> hai. Dono lines <code>Asha</code> hain, alag index pe.</li></ol>
+<p>Set hota to doosri <code>Asha</code> size nahi badhati. Yahan dabba list hai, isliye teesra add ginti mein aata hai.</p>
+<figure class="code"><figcaption><span>PlaylistSizeAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PlaylistSizeAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a list keeps both Asha entries</span>
+        List&lt;String&gt; songs = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        songs.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        songs.add(<span class="tok-s">&quot;Raga&quot;</span>);
+        songs.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        System.out.println(songs.size());
+        System.out.println(songs.get(<span class="tok-n">0</span>));
+        System.out.println(songs.get(<span class="tok-n">2</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+Asha
+Asha</code></pre></figure>
+<p><strong>Edges:</strong> Khali list ka size <code>0</code> hai, <code>get(0)</code> uspe girta hai. Ek hi <code>add(&quot;Asha&quot;)</code> size <code>1</code> karta hai. Teesri baar wahi naam size <code>4</code> kar dega. <code>null</code> bhi list mein ek slot le sakta hai, aur do <code>null</code> do slots hain. Duplicate hatana set ka kaam hai.</p></div></details>
 <ol start="2"><li><code>get(1)</code> <code>Raga</code> kyun hai? <code>remove(0)</code> ke baad <code>get(0)</code> phir <code>Raga</code> kyun hai, doosri <code>Asha</code> kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>get(1)</code>, <code>Raga</code>, <code>remove(0)</code>, <code>get(0)</code> se shuru karo. Teen <code>add</code> ke baad andar <code>Asha</code>, <code>Raga</code>, <code>Asha</code> hai. Log yeh soch ke atak jaate hain ki remove kaam nahi kara, kyunki <code>Raga</code> phir se dikha. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>get(1)</code> <code>Raga</code> hai kyunki add ka order <code>0</code> pe <code>Asha</code>, <code>1</code> pe <code>Raga</code>, <code>2</code> pe doosri <code>Asha</code> hai. <code>remove(0)</code> ke baad <code>get(0)</code> phir <code>Raga</code> hai kyunki pehli <code>Asha</code> hat-ti hai aur baaki items ek index left khisak jaate hain. Doosri <code>Asha</code> gayab nahi hoti. Woh agle index <code>1</code> pe chali jaati hai.</p>
+<ol><li>Teen add ke baad size <code>3</code> hai. Pehli line <code>3</code>.</li><li>Index <code>1</code> seedha beech ki value hai. Doosri line <code>Raga</code>.</li><li><code>remove(0)</code> index <code>0</code> ki <code>Asha</code> hataata hai. Yeh value <code>&quot;0&quot;</code> nahi dhoondhta.</li><li>Shift ke baad list <code>Raga</code>, <code>Asha</code> hai. Naya index <code>0</code> <code>Raga</code> hai. Teesri line <code>Raga</code>.</li><li>Doosri <code>Asha</code> ab index <code>1</code> pe hai. Chauthi line <code>Asha</code>.</li></ol>
+<p>Log soch lete hain remove kaam nahi kara, kyunki <code>Raga</code> phir se dikha. Asal mein index <code>0</code> ka naya malik aa gaya.</p>
+<figure class="code"><figcaption><span>RemoveShiftAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> RemoveShiftAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// remove(0) shifts Raga into index 0 and the second Asha into index 1</span>
+        List&lt;String&gt; songs = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        songs.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        songs.add(<span class="tok-s">&quot;Raga&quot;</span>);
+        songs.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        System.out.println(songs.size());
+        System.out.println(songs.get(<span class="tok-n">1</span>));
+        songs.remove(<span class="tok-n">0</span>);
+        System.out.println(songs.get(<span class="tok-n">0</span>));
+        System.out.println(songs.get(<span class="tok-n">1</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+Raga
+Raga
+Asha</code></pre></figure>
+<p><strong>Edges:</strong> Khali list pe <code>remove(0)</code> <code>IndexOutOfBoundsException</code> deta hai. Ek hi item pe <code>remove(0)</code> list khaali kar deta hai, aur uske baad <code>get(0)</code> girta hai. Do same naam ho aur beech wala hat jaaye to dono kinare wale apni jagah shift karte hain. <code>remove(&quot;Asha&quot;)</code> index nahi, pehli matching value hatata hai.</p></div></details>
 <ol start="3"><li><code>remove(0)</code> index hataata hai ya value <code>&quot;0&quot;</code>? <code>List&lt;Integer&gt;</code> pe yeh farak kyun aur bada hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>remove(0)</code>, <code>&quot;0&quot;</code>, <code>List&lt;Integer&gt;</code> se shuru karo. <code>remove(&quot;Asha&quot;)</code> object hai, isliye pehli matching value hatt jaati hai. <code>songs.remove(0)</code> gaane ka naam <code>&quot;0&quot;</code> nahi dhoondhta. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>remove(0)</code> index hatata hai, value <code>&quot;0&quot;</code> nahi. Argument <code>int</code> hai, isliye overload index wala hai. <code>List&lt;Integer&gt;</code> pe yeh farak aur bada hai kyunki <code>0</code> number bhi ho sakta hai aur index bhi. <code>remove(0)</code> value <code>0</code> ko nahi dhoondhta. Woh slot <code>0</code> hataata hai.</p>
+<ol><li>Shuruaat <code>10</code>, <code>0</code>, <code>30</code> hai. Index <code>0</code> ki value <code>10</code> hai. Index <code>1</code> ki value number <code>0</code> hai.</li><li><code>nums.remove(0)</code> int literal hai. Index <code>0</code> se <code>10</code> nikalta hai. List ab <code>0</code>, <code>30</code> hai.</li><li><code>get(0)</code> ab number <code>0</code> hai. Pehli line <code>0</code>. Yeh woh zero hai jo pehle index <code>1</code> pe tha.</li><li>Value <code>0</code> hatani ho to <code>remove(Integer.valueOf(0))</code> likho. Yeh <code>Object</code> overload hai.</li><li>Number <code>0</code> hatta, <code>30</code> index <code>0</code> pe aa gaya. Doosri line <code>30</code>.</li></ol>
+<p><code>Playlist</code> ki list <code>String</code> ki thi, isliye <code>remove(0)</code> saaf index tha. Integer list pe wahi line dhokha de sakti hai.</p>
+<figure class="code"><figcaption><span>RemoveIndexAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> RemoveIndexAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// remove(0) deletes index 0; valueOf(0) deletes the number 0</span>
+        List&lt;Integer&gt; nums = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        nums.add(<span class="tok-n">10</span>);
+        nums.add(<span class="tok-n">0</span>);
+        nums.add(<span class="tok-n">30</span>);
+        nums.remove(<span class="tok-n">0</span>);
+        System.out.println(nums.get(<span class="tok-n">0</span>));
+        nums.remove(Integer.valueOf(<span class="tok-n">0</span>));
+        System.out.println(nums.get(<span class="tok-n">0</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
+30</code></pre></figure>
+<p><strong>Edges:</strong> Khali list pe index remove girta hai. Ek hi item <code>0</code> ho to <code>remove(0)</code> use index samajh kar hata deta hai, chahe aap value samajh rahe ho. <code>remove(Integer.valueOf(0))</code> khali list pe kuch nahi hatata aur false deta hai. Duplicate <code>0</code> ho to value wala remove pehla match hatata hai, baaki reh jaate hain.</p></div></details>
 <ol start="4"><li><code>LinkedList</code> ko roz ki playlist ya order list ka default kyun nahi banana chahiye?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>LinkedList</code> se shuru karo. Pehle <code>List</code> aur <code>Set</code> ka idea, bina kisi lambi class ke. Phir <code>ArrayList</code>: <code>add</code>, <code>get</code>, <code>remove</code>, aur yeh baat ki <code>LinkedList</code> roz ki list ka default kyun nahi hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Roz ki playlist ya order list ka default <code>LinkedList</code> nahi hona chahiye, kyunki wahan kaam index se padhna aur ant mein add karna hai. <code>ArrayList</code> ka <code>get(i)</code> seedha slot hai. <code>LinkedList</code> ka <code>get(i)</code> pehle node se <code>i</code> kadam chalti hai. Result same ho sakta hai. Mehnat same nahi hoti.</p>
+<ol><li>Teen naam dono lists mein same hain: <code>Asha</code>, <code>Raga</code>, <code>Asha</code>. Size <code>3</code>.</li><li><code>ArrayList.get(1)</code> index <code>1</code> seedha padhta hai. Pehli line <code>Raga</code>.</li><li><code>LinkedList.get(1)</code> head se ek link aage jaati hai, phir <code>Raga</code> padhti hai. Doosri line bhi <code>Raga</code>.</li><li>Chhoti list pe farak dikhta nahi. Index <code>500</code> pe <code>ArrayList</code> ek jump hai aur <code>LinkedList</code> <code>500</code> nodes chalti hai.</li><li>Har linked node value ke saath do links rakhti hai. Extra memory bhi hai. Ant mein <code>add</code> <code>ArrayList</code> pe aam taur pe sasta hai.</li></ol>
+<p>Dono kinare ki queue chahiye ho to pehla naam <code>ArrayDeque</code> rakho, <code>LinkedList</code> nahi. Interface <code>List</code> same hone ka matlab cost same hona nahi hai.</p>
+<figure class="code"><figcaption><span>ArrayListPickAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.LinkedList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> ArrayListPickAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// both lists return Raga; the cost of get is what differs</span>
+        List&lt;String&gt; songs = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        songs.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        songs.add(<span class="tok-s">&quot;Raga&quot;</span>);
+        songs.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        List&lt;String&gt; chain = <span class="tok-k">new</span> LinkedList&lt;&gt;();
+        chain.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        chain.add(<span class="tok-s">&quot;Raga&quot;</span>);
+        chain.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        System.out.println(songs.get(<span class="tok-n">1</span>));
+        System.out.println(chain.get(<span class="tok-n">1</span>));
+        System.out.println(songs.size());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Raga
+Raga
+3</code></pre></figure>
+<p><strong>Edges:</strong> Khali <code>LinkedList</code> pe <code>get(0)</code> girta hai, bilkul <code>ArrayList</code> ki tarah. Ek hi item pe dono <code>get(0)</code> wahi item dete hain, aur linked list ka walk shunya kadam hai. Duplicate <code>Asha</code> dono mein rehti hai, kyunki dono <code>List</code> hain. Set chahiye ho to list ki implementation mat badlo. Dabba hi badlo.</p></div></details>
 <ol start="5"><li><code>Tags</code> mein <code>add(&quot;java&quot;)</code> do baar hai aur size 2 kyun hai? <code>contains(&quot;sql&quot;)</code> kya poochhta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>Tags</code>, <code>add(&quot;java&quot;)</code>, <code>contains(&quot;sql&quot;)</code> se shuru karo. Doosri baar wahi value <code>add</code> karo to set waise ka waisa rehta hai, aur <code>add</code> false return karta hai. <code>Tags</code> mein <code>&quot;java&quot;</code> do baar aata hai aur size 2 hai, kyunki doosri <code>&quot;java&quot;</code> new item nahi bani. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>add(&quot;java&quot;)</code> do baar hone pe size <code>2</code> isliye rehti hai kyunki <code>Set</code> duplicate nahi rakhti. Doosri <code>&quot;java&quot;</code> pehle se maujood value ke <code>equals</code> se milti hai, isliye naya item nahi banta. <code>contains(&quot;sql&quot;)</code> yeh poochta hai: kya yeh value set mein hai? Index nahi poochta.</p>
+<ol><li>Pehli <code>&quot;java&quot;</code> set mein aati hai. Size <code>1</code>.</li><li><code>&quot;sql&quot;</code> nayi value hai. Size <code>2</code>.</li><li>Doosri <code>&quot;java&quot;</code> match hai. Size <code>2</code> pe hi rehti hai. Pehli line <code>2</code>.</li><li><code>contains(&quot;sql&quot;)</code> true hai. Doosri line <code>true</code>. <code>&quot;sql&quot;</code> pehli add se maujood hai.</li><li><code>LinkedHashSet</code> pehli add ka order rakhti hai: <code>java</code>, phir <code>sql</code>. <code>String.join</code> beech mein comma lagata hai, space nahi. Teesri line <code>java,sql</code>.</li><li><code>&quot;mongo&quot;</code> kabhi add nahi hui. Chauthi line <code>false</code>.</li></ol>
+<p><code>String</code> ka <code>equals</code> aur <code>hashCode</code> pehle se text pe jude hain. Isliye doosri copy kat-ti hai.</p>
+<figure class="code"><figcaption><span>TagSetAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.LinkedHashSet;
+<span class="tok-k">import</span> java.util.Set;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> TagSetAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the second java is a duplicate, so the size stays 2</span>
+        Set&lt;String&gt; tags = <span class="tok-k">new</span> LinkedHashSet&lt;&gt;();
+        tags.add(<span class="tok-s">&quot;java&quot;</span>);
+        tags.add(<span class="tok-s">&quot;sql&quot;</span>);
+        tags.add(<span class="tok-s">&quot;java&quot;</span>);
+        System.out.println(tags.size());
+        System.out.println(tags.contains(<span class="tok-s">&quot;sql&quot;</span>));
+        System.out.println(String.join(<span class="tok-s">&quot;,&quot;</span>, tags));
+        System.out.println(tags.contains(<span class="tok-s">&quot;mongo&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+true
+java,sql
+false</code></pre></figure>
+<p><strong>Edges:</strong> Khali set ka size <code>0</code> hai aur <code>contains</code> false hai. Ek hi <code>&quot;java&quot;</code> size <code>1</code> rakhti hai, join ki line sirf <code>java</code> hoti hai, comma nahi. Doosri <code>null</code> <code>HashSet</code> aur <code>LinkedHashSet</code> mein naya item nahi banti. Pehli <code>null</code> ek item hai. <code>contains</code> missing pe false hai, exception nahi.</p></div></details>
 <ol start="6"><li><code>HashSet</code> hota to size aur <code>contains</code> kya rehte, aur <code>String.join</code> ki line ka order kyun wada nahi hota?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>HashSet</code>, <code>contains</code>, <code>String.join</code> se shuru karo. Teesri line order dikhati hai: pehle <code>java</code>, phir <code>sql</code>. <code>HashSet</code> hota to pehli do lines yahi rehti, teesri line ka order wada nahi hota. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>HashSet</code> hota to size aur <code>contains</code> wahi rehte. Size <code>2</code> hai, <code>contains(&quot;sql&quot;)</code> true hai, <code>contains(&quot;java&quot;)</code> true hai. <code>String.join</code> ki line ka order wada nahi hota. <code>HashSet</code> hash table hai. Walk ka order insertion order nahi hai, aur har run pe wahi rahe, yeh bhi wada nahi hai. Isliye yeh program join print nahi karta.</p>
+<ol><li>Pehli <code>&quot;java&quot;</code> ek bucket mein jaati hai.</li><li><code>&quot;sql&quot;</code> apne hash se bucket chunti hai. Size <code>2</code>.</li><li>Doosri <code>&quot;java&quot;</code> same hash aur <code>equals</code> true paati hai. Size nahi badhti. Pehli line <code>2</code>.</li><li><code>contains</code> wahi hash aur <code>equals</code> se dhoondhta hai. <code>&quot;sql&quot;</code> milti hai. Doosri line <code>true</code>.</li><li><code>&quot;java&quot;</code> bhi milti hai. Teesri line <code>true</code>.</li><li>Join <code>java,sql</code> bhi ho sakta hai aur <code>sql,java</code> bhi. Jo line stable honi ho, uspe yeh order mat likho.</li></ol>
+<p><code>LinkedHashSet</code> tab lo jab pehli add ka order screen pe chahiye.</p>
+<figure class="code"><figcaption><span>HashSetOrderAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashSet;
+<span class="tok-k">import</span> java.util.Set;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> HashSetOrderAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// size and contains stay stable; join order would not</span>
+        Set&lt;String&gt; tags = <span class="tok-k">new</span> HashSet&lt;&gt;();
+        tags.add(<span class="tok-s">&quot;java&quot;</span>);
+        tags.add(<span class="tok-s">&quot;sql&quot;</span>);
+        tags.add(<span class="tok-s">&quot;java&quot;</span>);
+        System.out.println(tags.size());
+        System.out.println(tags.contains(<span class="tok-s">&quot;sql&quot;</span>));
+        System.out.println(tags.contains(<span class="tok-s">&quot;java&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+true
+true</code></pre></figure>
+<p><strong>Edges:</strong> Khali <code>HashSet</code> pe <code>contains</code> false hai aur size <code>0</code> hai. Ek hi tag size <code>1</code> rakhti hai. Doosri <code>null</code> size nahi badhati. Pehli <code>null</code> ek item hai. Missing <code>&quot;mongo&quot;</code> false hai. Order ka koi edge print mat karo, kyunki wahi cheez wada nahi hai.</p></div></details>
 <ol start="7"><li><code>UpiHandle</code> bina <code>equals</code> aur <code>hashCode</code> ke same text pe set size 2 kyun rakhegi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>UpiHandle</code>, <code>equals</code>, <code>hashCode</code> se shuru karo. Khud ka class is contract ke bina identity se chalta hai. Socho ek <code>UpiHandle</code> jisme sirf <code>String value</code> hai, aur aap <code>equals</code> aur <code>hashCode</code> nahi likhte. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>UpiHandle</code> bina <code>equals</code> aur <code>hashCode</code> ke same text pe size <code>2</code> rakhegi, kyunki default identity hai. Do <code>new</code> do objects hain. Text same hone ka set ko pata hi nahi. <code>equals</code> true ho to <code>hashCode</code> bhi same hona chahiye. Dono text se likho, tab doosra <code>add</code> size nahi badalta.</p>
+<ol><li><code>PlainHandle</code> methods override nahi karta. Pehla <code>abhi@upi</code> ek object hai. Doosra <code>new</code> doosra object hai.</li><li>Identity alag hai, isliye set dono rakhti hai. Pehli line <code>2</code>.</li><li><code>KeyedHandle</code> <code>equals</code> ko <code>value</code> se likhta hai aur <code>hashCode</code> ko usi <code>value</code> se.</li><li>Doosra <code>abhi@upi</code> pehle wale ke barabar hai. Size <code>1</code> rehti hai. Doosri line <code>1</code>.</li><li>Wahi <code>PlainHandle</code> reference do baar add karo to identity match karti hai. Teesri line <code>1</code>. Bina <code>equals</code> ke bhi same object duplicate nahi banta.</li></ol>
+<p>Text same hai aur object naya hai, yahi asli dhokha hai.</p>
+<figure class="code"><figcaption><span>HandleEqualsAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashSet;
+<span class="tok-k">import</span> java.util.Set;
+
+<span class="tok-k">class</span> PlainHandle {
+    <span class="tok-k">final</span> String value;
+
+    PlainHandle(String value) {
+        <span class="tok-k">this</span>.value = value;
+    }
+}
+
+<span class="tok-k">class</span> KeyedHandle {
+    <span class="tok-k">final</span> String value;
+
+    KeyedHandle(String value) {
+        <span class="tok-k">this</span>.value = value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">boolean</span> equals(Object other) {
+        <span class="tok-k">if</span> (!(other <span class="tok-k">instanceof</span> KeyedHandle)) {
+            <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        }
+        <span class="tok-k">return</span> value.equals(((KeyedHandle) other).value);
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">int</span> hashCode() {
+        <span class="tok-k">return</span> value.hashCode();
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> HandleEqualsAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// identity keeps two objects; text equality keeps one</span>
+        Set&lt;PlainHandle&gt; plain = <span class="tok-k">new</span> HashSet&lt;&gt;();
+        plain.add(<span class="tok-k">new</span> PlainHandle(<span class="tok-s">&quot;abhi@upi&quot;</span>));
+        plain.add(<span class="tok-k">new</span> PlainHandle(<span class="tok-s">&quot;abhi@upi&quot;</span>));
+        Set&lt;KeyedHandle&gt; keyed = <span class="tok-k">new</span> HashSet&lt;&gt;();
+        keyed.add(<span class="tok-k">new</span> KeyedHandle(<span class="tok-s">&quot;abhi@upi&quot;</span>));
+        keyed.add(<span class="tok-k">new</span> KeyedHandle(<span class="tok-s">&quot;abhi@upi&quot;</span>));
+        Set&lt;PlainHandle&gt; same = <span class="tok-k">new</span> HashSet&lt;&gt;();
+        PlainHandle one = <span class="tok-k">new</span> PlainHandle(<span class="tok-s">&quot;abhi@upi&quot;</span>);
+        same.add(one);
+        same.add(one);
+        System.out.println(plain.size());
+        System.out.println(keyed.size());
+        System.out.println(same.size());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+1
+1</code></pre></figure>
+<p><strong>Edges:</strong> Do alag text, <code>abhi@upi</code> aur <code>riya@upi</code>, <code>KeyedHandle</code> pe bhi size <code>2</code> rakhte hain. Khali set size <code>0</code> hai. <code>value</code> null ho to <code>hashCode</code> aur <code>equals</code> dono ko null sambhalna chahiye, warna <code>add</code> gir sakta hai. Set mein daalne ke baad <code>value</code> badalna mat, warna object galat bucket mein atak jaata hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>Labels.java</code> likho. Ek <code>List&lt;String&gt;</code> banao aur usme yeh labels is order mein daalo: <code>&quot;upi&quot;</code>, <code>&quot;card&quot;</code>, <code>&quot;upi&quot;</code>, <code>&quot;card&quot;</code>, <code>&quot;upi&quot;</code>. Size print karo. Woh 5 hona chahiye, kyunki list duplicate rakhti hai.</p>
 <p>Phir ek <code>LinkedHashSet&lt;String&gt;</code> banao aur list ki har value usme <code>add</code> karo. Set ka size print karo. Woh 2 hona chahiye. <code>String.join(&quot;,&quot;, set)</code> print karo. Line <code>upi,card</code> honi chahiye, kyunki pehli baar <code>upi</code> pehle aaya aur <code>card</code> uske baad, aur doosri copies set mein nahi aati.</p>
@@ -208,7 +405,7 @@ java,sql</code></pre></figure>
       <p class="kicker"><a href="../">Java Core</a> · Chapter 14 of 27</p>
       <p class="lede">ArrayList, a little LinkedList, HashSet, and why duplicates disappear.</p>
       <ul class="meta">
-        <li>21 min read</li>
+        <li>29 min read</li>
         <li><a class="tag" href="../../../search/?tag=arraylist">arraylist</a> <a class="tag" href="../../../search/?tag=hashset">hashset</a> <a class="tag" href="../../../search/?tag=collections">collections</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-the-collection-idea">1. The collection idea</a><ol><li><a href="#en-11-list-keeps-order-and-duplicates">1.1 List keeps order and duplicates</a></li><li><a href="#en-12-set-keeps-unique-items">1.2 Set keeps unique items</a></li></ol></li><li><a href="#en-2-list">2. List</a><ol><li><a href="#en-21-arraylist-add-get-remove">2.1 ArrayList add get remove</a></li><li><a href="#en-22-when-linkedlist-is-the-wrong-default">2.2 When LinkedList is the wrong default</a></li></ol></li><li><a href="#en-3-set">3. Set</a><ol><li><a href="#en-31-hashset">3.1 HashSet</a></li><li><a href="#en-32-linkedhashset-order">3.2 LinkedHashSet order</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -307,19 +504,216 @@ java,sql</code></pre></figure>
 <ul><li><strong>1. The collection idea.</strong> Whatever was <code>add</code>ed first stays at the smaller index, until you remove or insert in the middle.</li><li><strong>2. List.</strong> An <code>ArrayList</code> keeps an array inside, and when that array fills it is copied into a larger array.</li><li><strong>3. Set.</strong> <code>add</code> picks a bucket from the value's <code>hashCode</code>, then uses <code>equals</code> inside that bucket to see whether the same value is already there.</li><li>a list keeps order and a duplicate. A set removes a duplicate. HashSet makes no promise about order. LinkedHashSet keeps the order of the first add. A set of your own object runs on identity until equals and hashCode exist.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>Why is the <code>Playlist</code> size 3 when <code>&quot;Asha&quot;</code> appears twice? Why does a <code>List</code> leave a duplicate in place?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>Playlist</code>, <code>&quot;Asha&quot;</code>, <code>List</code>. Whatever was <code>add</code>ed first stays at the smaller index, until you remove or insert in the middle. Add the same value twice and the list keeps it twice. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The <code>Playlist</code> size is <code>3</code> even though <code>&quot;Asha&quot;</code> appears twice, because a <code>List</code> leaves duplicates in place. A list keeps order and gives every <code>add</code> its own slot. <code>equals</code> does not shrink the size here. The two <code>&quot;Asha&quot;</code> values occupy two positions.</p>
+<ol><li>The first <code>add(&quot;Asha&quot;)</code> fills index <code>0</code>.</li><li><code>add(&quot;Raga&quot;)</code> fills index <code>1</code>.</li><li>The second <code>add(&quot;Asha&quot;)</code> fills index <code>2</code>. The earlier <code>Asha</code> stays.</li><li><code>size()</code> counts three slots. The first line is <code>3</code>.</li><li><code>get(0)</code> is the first <code>Asha</code>. <code>get(2)</code> is the second <code>Asha</code>. Both lines are <code>Asha</code>, at different indexes.</li></ol>
+<p>A set would refuse to grow on the second <code>Asha</code>. This container is a list, so the third add counts.</p>
+<figure class="code"><figcaption><span>PlaylistSizeAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PlaylistSizeAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a list keeps both Asha entries</span>
+        List&lt;String&gt; songs = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        songs.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        songs.add(<span class="tok-s">&quot;Raga&quot;</span>);
+        songs.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        System.out.println(songs.size());
+        System.out.println(songs.get(<span class="tok-n">0</span>));
+        System.out.println(songs.get(<span class="tok-n">2</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+Asha
+Asha</code></pre></figure>
+<p><strong>Edges:</strong> An empty list has size <code>0</code>, and <code>get(0)</code> throws on it. One <code>add(&quot;Asha&quot;)</code> makes the size <code>1</code>. A third copy of the same name would make the size <code>4</code>. <code>null</code> can take a slot too, and two nulls are two slots. Removing a duplicate is the set's job.</p></div></details>
 <ol start="2"><li>Why is <code>get(1)</code> equal to <code>Raga</code>? After <code>remove(0)</code>, why is <code>get(0)</code> <code>Raga</code> again, and why is it the second <code>Asha</code> only at the next index?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>get(1)</code>, <code>Raga</code>, <code>remove(0)</code>, <code>get(0)</code>. After three <code>add</code> calls the inside is <code>Asha</code>, <code>Raga</code>, <code>Asha</code>. That is the first remaining song, and it is the second <code>Asha</code> only after you move one index further. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>get(1)</code> is <code>Raga</code> because the add order is <code>Asha</code> at <code>0</code>, <code>Raga</code> at <code>1</code>, and the second <code>Asha</code> at <code>2</code>. After <code>remove(0)</code>, <code>get(0)</code> is <code>Raga</code> again because the first <code>Asha</code> leaves and the later items shift one index left. The second <code>Asha</code> does not vanish. It moves to the next index, <code>1</code>.</p>
+<ol><li>After three adds the size is <code>3</code>. The first line is <code>3</code>.</li><li>Index <code>1</code> is the middle value. The second line is <code>Raga</code>.</li><li><code>remove(0)</code> deletes the <code>Asha</code> at index <code>0</code>. It does not search for the text <code>&quot;0&quot;</code>.</li><li>After the shift the list is <code>Raga</code>, then <code>Asha</code>. The new index <code>0</code> is <code>Raga</code>. The third line is <code>Raga</code>.</li><li>The second <code>Asha</code> is now at index <code>1</code>. The fourth line is <code>Asha</code>.</li></ol>
+<p>It is easy to think the remove did nothing, because <code>Raga</code> shows up again. What happened is that index <code>0</code> has a new owner.</p>
+<figure class="code"><figcaption><span>RemoveShiftAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> RemoveShiftAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// remove(0) shifts Raga into index 0 and the second Asha into index 1</span>
+        List&lt;String&gt; songs = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        songs.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        songs.add(<span class="tok-s">&quot;Raga&quot;</span>);
+        songs.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        System.out.println(songs.size());
+        System.out.println(songs.get(<span class="tok-n">1</span>));
+        songs.remove(<span class="tok-n">0</span>);
+        System.out.println(songs.get(<span class="tok-n">0</span>));
+        System.out.println(songs.get(<span class="tok-n">1</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+Raga
+Raga
+Asha</code></pre></figure>
+<p><strong>Edges:</strong> On an empty list, <code>remove(0)</code> throws <code>IndexOutOfBoundsException</code>. With one item, <code>remove(0)</code> leaves the list empty, and the next <code>get(0)</code> throws. If two copies share a name and the middle item leaves, the two ends shift into their new indexes. <code>remove(&quot;Asha&quot;)</code> is not an index delete. It removes the first matching value.</p></div></details>
 <ol start="3"><li>Does <code>remove(0)</code> remove an index or the value <code>&quot;0&quot;</code>? Why is this difference larger on a <code>List&lt;Integer&gt;</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>remove(0)</code>, <code>&quot;0&quot;</code>, <code>List&lt;Integer&gt;</code>. <code>remove(0)</code> is an int, so it is an index. <code>remove(&quot;Asha&quot;)</code> is an object, so the first matching value is removed. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>remove(0)</code> removes an index, not the value <code>&quot;0&quot;</code>. The argument is an <code>int</code>, so the overload is the index one. On a <code>List&lt;Integer&gt;</code> the difference is larger because <code>0</code> can be a stored number and an index at the same time. <code>remove(0)</code> does not search for the number <code>0</code>. It deletes slot <code>0</code>.</p>
+<ol><li>The list starts as <code>10</code>, <code>0</code>, <code>30</code>. Index <code>0</code> holds <code>10</code>. Index <code>1</code> holds the number <code>0</code>.</li><li><code>nums.remove(0)</code> is an int literal. It pulls <code>10</code> out of index <code>0</code>. The list is now <code>0</code>, <code>30</code>.</li><li><code>get(0)</code> is now the number <code>0</code>. The first line is <code>0</code>. That zero used to sit at index <code>1</code>.</li><li>To delete the value <code>0</code>, write <code>remove(Integer.valueOf(0))</code>. That is the <code>Object</code> overload.</li><li>The number <code>0</code> leaves, and <code>30</code> moves to index <code>0</code>. The second line is <code>30</code>.</li></ol>
+<p>The <code>Playlist</code> list held <code>String</code>, so <code>remove(0)</code> was clearly an index. On an integer list that same call can fool you.</p>
+<figure class="code"><figcaption><span>RemoveIndexAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> RemoveIndexAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// remove(0) deletes index 0; valueOf(0) deletes the number 0</span>
+        List&lt;Integer&gt; nums = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        nums.add(<span class="tok-n">10</span>);
+        nums.add(<span class="tok-n">0</span>);
+        nums.add(<span class="tok-n">30</span>);
+        nums.remove(<span class="tok-n">0</span>);
+        System.out.println(nums.get(<span class="tok-n">0</span>));
+        nums.remove(Integer.valueOf(<span class="tok-n">0</span>));
+        System.out.println(nums.get(<span class="tok-n">0</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
+30</code></pre></figure>
+<p><strong>Edges:</strong> An index remove on an empty list throws. If the only item is <code>0</code>, <code>remove(0)</code> deletes it as an index, even when the caller meant the value. <code>remove(Integer.valueOf(0))</code> on an empty list removes nothing and returns false. With duplicate zeros, the value overload removes the first match and leaves the rest.</p></div></details>
 <ol start="4"><li>Why should <code>LinkedList</code> stay off the default path for an everyday playlist or an order list?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>LinkedList</code>. First the idea of <code>List</code> and <code>Set</code>, without a long class. Then <code>ArrayList</code>: <code>add</code>, <code>get</code>, <code>remove</code>, and the reason <code>LinkedList</code> is the wrong default for an everyday list. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>LinkedList</code> should stay off the default path for an everyday playlist or an order list, because that work is index reads plus add at the end. <code>ArrayList.get(i)</code> is a direct slot. <code>LinkedList.get(i)</code> walks <code>i</code> steps from the first node. The result can match. The work does not.</p>
+<ol><li>Both lists hold the same three names: <code>Asha</code>, <code>Raga</code>, <code>Asha</code>. The size is <code>3</code>.</li><li><code>ArrayList.get(1)</code> reads index <code>1</code> directly. The first line is <code>Raga</code>.</li><li><code>LinkedList.get(1)</code> follows one link from the head and then reads <code>Raga</code>. The second line is <code>Raga</code> too.</li><li>On a tiny list the gap is invisible. At index <code>500</code>, <code>ArrayList</code> is one jump and <code>LinkedList</code> walks <code>500</code> nodes.</li><li>Each linked node stores the value plus two links. That is extra memory too. Add at the end is usually cheap on <code>ArrayList</code>.</li></ol>
+<p>When the work is a queue at both ends, reach for <code>ArrayDeque</code> before <code>LinkedList</code>. The same <code>List</code> interface does not mean the same cost.</p>
+<figure class="code"><figcaption><span>ArrayListPickAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.LinkedList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> ArrayListPickAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// both lists return Raga; the cost of get is what differs</span>
+        List&lt;String&gt; songs = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        songs.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        songs.add(<span class="tok-s">&quot;Raga&quot;</span>);
+        songs.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        List&lt;String&gt; chain = <span class="tok-k">new</span> LinkedList&lt;&gt;();
+        chain.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        chain.add(<span class="tok-s">&quot;Raga&quot;</span>);
+        chain.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        System.out.println(songs.get(<span class="tok-n">1</span>));
+        System.out.println(chain.get(<span class="tok-n">1</span>));
+        System.out.println(songs.size());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Raga
+Raga
+3</code></pre></figure>
+<p><strong>Edges:</strong> <code>get(0)</code> on an empty <code>LinkedList</code> throws, the same way it throws on an empty <code>ArrayList</code>. With one item, both <code>get(0)</code> calls return that item, and the linked walk is zero steps. A duplicate <code>Asha</code> stays in both, because both are lists. If the need is a set, do not swap the list implementation. Swap the container.</p></div></details>
 <ol start="5"><li>In <code>Tags</code>, <code>add(&quot;java&quot;)</code> happens twice and the size is 2. Why? What does <code>contains(&quot;sql&quot;)</code> ask?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>Tags</code>, <code>add(&quot;java&quot;)</code>, <code>contains(&quot;sql&quot;)</code>. Add the same value a second time and the set stays as it was, and <code>add</code> returns false. In <code>Tags</code>, <code>&quot;java&quot;</code> arrives twice and the size is 2, because the second <code>&quot;java&quot;</code> never became a new item. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The size stays <code>2</code> when <code>add(&quot;java&quot;)</code> happens twice because a <code>Set</code> does not keep a duplicate. The second <code>&quot;java&quot;</code> matches the value already stored, through <code>equals</code>, so no new item is added. <code>contains(&quot;sql&quot;)</code> asks whether that value is in the set. It does not ask for an index.</p>
+<ol><li>The first <code>&quot;java&quot;</code> enters the set. The size is <code>1</code>.</li><li><code>&quot;sql&quot;</code> is a new value. The size is <code>2</code>.</li><li>The second <code>&quot;java&quot;</code> matches. The size stays <code>2</code>. The first line is <code>2</code>.</li><li><code>contains(&quot;sql&quot;)</code> is true. The second line is <code>true</code>. <code>&quot;sql&quot;</code> has been present since its add.</li><li><code>LinkedHashSet</code> keeps the order of the first add: <code>java</code>, then <code>sql</code>. <code>String.join</code> puts a comma between them and no space. The third line is <code>java,sql</code>.</li><li><code>&quot;mongo&quot;</code> was never added. The fourth line is <code>false</code>.</li></ol>
+<p><code>String</code> already ties <code>equals</code> and <code>hashCode</code> to the text. That is why the second copy is dropped.</p>
+<figure class="code"><figcaption><span>TagSetAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.LinkedHashSet;
+<span class="tok-k">import</span> java.util.Set;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> TagSetAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the second java is a duplicate, so the size stays 2</span>
+        Set&lt;String&gt; tags = <span class="tok-k">new</span> LinkedHashSet&lt;&gt;();
+        tags.add(<span class="tok-s">&quot;java&quot;</span>);
+        tags.add(<span class="tok-s">&quot;sql&quot;</span>);
+        tags.add(<span class="tok-s">&quot;java&quot;</span>);
+        System.out.println(tags.size());
+        System.out.println(tags.contains(<span class="tok-s">&quot;sql&quot;</span>));
+        System.out.println(String.join(<span class="tok-s">&quot;,&quot;</span>, tags));
+        System.out.println(tags.contains(<span class="tok-s">&quot;mongo&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+true
+java,sql
+false</code></pre></figure>
+<p><strong>Edges:</strong> An empty set has size <code>0</code> and <code>contains</code> is false. One <code>&quot;java&quot;</code> keeps the size at <code>1</code>, and the join line is only <code>java</code>, with no comma. A second <code>null</code> is not a new item in <code>HashSet</code> or <code>LinkedHashSet</code>. The first <code>null</code> is one item. <code>contains</code> on a missing value is false, not an exception.</p></div></details>
 <ol start="6"><li>If this were a <code>HashSet</code>, what would stay the same for size and <code>contains</code>, and why would the order of the <code>String.join</code> line have no promise?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>HashSet</code>, <code>contains</code>, <code>String.join</code>. The third line shows the order: <code>java</code> first, then <code>sql</code>. With a <code>HashSet</code> the first two lines would stay the same, and the order of the third line would have no promise. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> With a <code>HashSet</code>, size and <code>contains</code> stay as they are. The size is <code>2</code>, <code>contains(&quot;sql&quot;)</code> is true, and <code>contains(&quot;java&quot;)</code> is true. The order of a <code>String.join</code> line has no promise. A <code>HashSet</code> is a hash table. Its walk is not insertion order, and it does not promise the same order on every run. That is why this program does not print a join.</p>
+<ol><li>The first <code>&quot;java&quot;</code> lands in a bucket.</li><li><code>&quot;sql&quot;</code> picks a bucket from its hash. The size is <code>2</code>.</li><li>The second <code>&quot;java&quot;</code> finds the same hash and <code>equals</code> true. The size does not grow. The first line is <code>2</code>.</li><li><code>contains</code> searches with that same hash and <code>equals</code>. <code>&quot;sql&quot;</code> is found. The second line is <code>true</code>.</li><li><code>&quot;java&quot;</code> is found too. The third line is <code>true</code>.</li><li>A join might come out as <code>java,sql</code> or as <code>sql,java</code>. If a line must be stable, do not write that order down.</li></ol>
+<p>Choose <code>LinkedHashSet</code> when the screen needs the order of the first add.</p>
+<figure class="code"><figcaption><span>HashSetOrderAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashSet;
+<span class="tok-k">import</span> java.util.Set;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> HashSetOrderAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// size and contains stay stable; join order would not</span>
+        Set&lt;String&gt; tags = <span class="tok-k">new</span> HashSet&lt;&gt;();
+        tags.add(<span class="tok-s">&quot;java&quot;</span>);
+        tags.add(<span class="tok-s">&quot;sql&quot;</span>);
+        tags.add(<span class="tok-s">&quot;java&quot;</span>);
+        System.out.println(tags.size());
+        System.out.println(tags.contains(<span class="tok-s">&quot;sql&quot;</span>));
+        System.out.println(tags.contains(<span class="tok-s">&quot;java&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+true
+true</code></pre></figure>
+<p><strong>Edges:</strong> On an empty <code>HashSet</code>, <code>contains</code> is false and the size is <code>0</code>. One tag keeps the size at <code>1</code>. A second <code>null</code> does not grow the size. The first <code>null</code> is one item. A missing <code>&quot;mongo&quot;</code> is false. Do not print an order edge, because that is the part with no promise.</p></div></details>
 <ol start="7"><li>Why would a <code>UpiHandle</code> without <code>equals</code> and <code>hashCode</code> keep size 2 for the same text?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>UpiHandle</code>, <code>equals</code>, <code>hashCode</code>. Your own class runs on identity until it has this contract. Picture a <code>UpiHandle</code> that holds only a <code>String value</code>, and you never write <code>equals</code> and <code>hashCode</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A <code>UpiHandle</code> without <code>equals</code> and <code>hashCode</code> keeps size <code>2</code> for the same text, because the default is identity. Two <code>new</code> calls are two objects. The set never learns that the text matches. If <code>equals</code> is true, <code>hashCode</code> has to match too. Write both from the text, and the second <code>add</code> does not grow the size.</p>
+<ol><li><code>PlainHandle</code> overrides neither method. The first <code>abhi@upi</code> is one object. The second <code>new</code> is another object.</li><li>The identities differ, so the set keeps both. The first line is <code>2</code>.</li><li><code>KeyedHandle</code> writes <code>equals</code> from <code>value</code> and <code>hashCode</code> from that same <code>value</code>.</li><li>The second <code>abhi@upi</code> matches the first. The size stays <code>1</code>. The second line is <code>1</code>.</li><li>Add the same <code>PlainHandle</code> reference twice and identity matches. The third line is <code>1</code>. Even without <code>equals</code>, the same object is not a second item.</li></ol>
+<p>The trap is same text with a new object.</p>
+<figure class="code"><figcaption><span>HandleEqualsAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashSet;
+<span class="tok-k">import</span> java.util.Set;
+
+<span class="tok-k">class</span> PlainHandle {
+    <span class="tok-k">final</span> String value;
+
+    PlainHandle(String value) {
+        <span class="tok-k">this</span>.value = value;
+    }
+}
+
+<span class="tok-k">class</span> KeyedHandle {
+    <span class="tok-k">final</span> String value;
+
+    KeyedHandle(String value) {
+        <span class="tok-k">this</span>.value = value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">boolean</span> equals(Object other) {
+        <span class="tok-k">if</span> (!(other <span class="tok-k">instanceof</span> KeyedHandle)) {
+            <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        }
+        <span class="tok-k">return</span> value.equals(((KeyedHandle) other).value);
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">int</span> hashCode() {
+        <span class="tok-k">return</span> value.hashCode();
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> HandleEqualsAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// identity keeps two objects; text equality keeps one</span>
+        Set&lt;PlainHandle&gt; plain = <span class="tok-k">new</span> HashSet&lt;&gt;();
+        plain.add(<span class="tok-k">new</span> PlainHandle(<span class="tok-s">&quot;abhi@upi&quot;</span>));
+        plain.add(<span class="tok-k">new</span> PlainHandle(<span class="tok-s">&quot;abhi@upi&quot;</span>));
+        Set&lt;KeyedHandle&gt; keyed = <span class="tok-k">new</span> HashSet&lt;&gt;();
+        keyed.add(<span class="tok-k">new</span> KeyedHandle(<span class="tok-s">&quot;abhi@upi&quot;</span>));
+        keyed.add(<span class="tok-k">new</span> KeyedHandle(<span class="tok-s">&quot;abhi@upi&quot;</span>));
+        Set&lt;PlainHandle&gt; same = <span class="tok-k">new</span> HashSet&lt;&gt;();
+        PlainHandle one = <span class="tok-k">new</span> PlainHandle(<span class="tok-s">&quot;abhi@upi&quot;</span>);
+        same.add(one);
+        same.add(one);
+        System.out.println(plain.size());
+        System.out.println(keyed.size());
+        System.out.println(same.size());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+1
+1</code></pre></figure>
+<p><strong>Edges:</strong> Two different texts, <code>abhi@upi</code> and <code>riya@upi</code>, stay at size <code>2</code> even on <code>KeyedHandle</code>. An empty set has size <code>0</code>. If <code>value</code> can be null, both <code>hashCode</code> and <code>equals</code> have to handle null, or <code>add</code> can throw. Do not change <code>value</code> after the object is in the set, or the object sticks in the wrong bucket.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>Labels.java</code>. Build a <code>List&lt;String&gt;</code> and put these labels in this order: <code>&quot;upi&quot;</code>, <code>&quot;card&quot;</code>, <code>&quot;upi&quot;</code>, <code>&quot;card&quot;</code>, <code>&quot;upi&quot;</code>. Print the size. It should be 5, because a list keeps a duplicate.</p>
 <p>Then build a <code>LinkedHashSet&lt;String&gt;</code> and <code>add</code> every value from the list into it. Print the size of the set. It should be 2. Print <code>String.join(&quot;,&quot;, set)</code>. The line should be <code>upi,card</code>, because the first time <code>upi</code> arrived before <code>card</code>, and the later copies do not enter the set.</p>

@@ -487,43 +487,276 @@ When a group condition sits in `WHERE`, the error is `misuse of aggregate: SUM()
 1. `pay` has four rows. Why is `COUNT(*)` 4, and why is `COUNT(amount)` 3? Which row makes the gap?
 
 :::answer
-Start from `pay`, `COUNT(*)`, `COUNT(amount)`. Why are `COUNT(*)`, `COUNT(amount)`, and `COUNT(DISTINCT user_name)` different on one table? Why do `SUM`, `AVG`, `MIN`, and `MAX` skip NULL, and why does dividing 200 by 3 show 66.67 after `ROUND`? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `COUNT(*)` is `4` and `COUNT(amount)` is `3`. Rahul's row makes the difference, because his amount is NULL.
+
+1. Four rows are stored: Asha `100`, Rahul NULL, Asha `40`, Neha `60`. `COUNT(*)` counts rows, not a column value. A row with a NULL amount is still a row, so the count is `4`.
+2. `COUNT(amount)` counts only rows whose amount is not NULL. Rahul's amount is unknown. NULL means the value is not known. It is not zero. That row stays out of this count, so the result is `3`.
+3. On the empty table `empty_pay`, both counts are `0`. There is no row at all, so there is nothing for the NULL skip to remove.
+4. `SUM` on the empty table is NULL. The sum of zero rows is not written as `0`. There was no known amount.
+
+```sql
+CREATE TABLE pay (
+  id INT PRIMARY KEY,
+  user_name TEXT NOT NULL,
+  city TEXT,
+  amount INT
+);
+INSERT INTO pay VALUES
+  (1, 'Asha', 'Delhi', 100),
+  (2, 'Rahul', 'Delhi', NULL),
+  (3, 'Asha', 'Pune', 40),
+  (4, 'Neha', 'Pune', 60);
+SELECT COUNT(*) AS rows, COUNT(amount) AS with_amount FROM pay;
+CREATE TABLE empty_pay (id INT PRIMARY KEY, amount INT);
+SELECT COUNT(*) AS rows, COUNT(amount) AS with_amount, SUM(amount) AS total FROM empty_pay;
+```
+
+**Expected output**
+
+```output
+rows|with_amount
+4|3
+
+rows|with_amount|total
+0|0|NULL
+```
+
+**Edges:** A stored amount of `0` is counted by `COUNT(amount)`, because zero is known. Two NULL amounts add `2` to `COUNT(*)` and `0` to `COUNT(amount)`. `COUNT(DISTINCT user_name)` counts Asha once, even with two rows. The primary key `id` keeps every row distinct. A primary key is the column that identifies one row.
 :::
 
 2. Why is `SUM(amount)` 200? Why is `AVG` not 50, and why does `ROUND` show 66.67?
 
 :::answer
-Start from `SUM(amount)`, `AVG`, `ROUND`. Why are `COUNT(*)`, `COUNT(amount)`, and `COUNT(DISTINCT user_name)` different on one table? Why do `SUM`, `AVG`, `MIN`, and `MAX` skip NULL, and why does dividing 200 by 3 show 66.67 after `ROUND`? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `SUM(amount)` is `200`. `AVG` is not `50` because the NULL row is not part of the division. `ROUND` prints `66.67`.
+
+1. The known amounts are `100`, `40`, and `60`. `100 + 40 + 60 = 200`. Rahul's NULL amount does not enter the sum. If NULL were zero, the sum would still be `200`, but the count would change.
+2. `AVG` divides the known sum by the known count. That count is `COUNT(amount)`, which is `3`, not `4`. `200 / 3` is a long decimal.
+3. `ROUND(AVG(amount), 2)` turns that decimal to two places. The result is `66.67`. `50` appears only if `200` is divided by `4`, which pretends the NULL row is a counted amount. That is the wrong question.
+4. The second line prints that wrong division as `50`, so the gap is visible. The right rounded average is `66.67` on the first line.
+
+```sql
+CREATE TABLE pay (
+  id INT PRIMARY KEY,
+  user_name TEXT NOT NULL,
+  city TEXT,
+  amount INT
+);
+INSERT INTO pay VALUES
+  (1, 'Asha', 'Delhi', 100),
+  (2, 'Rahul', 'Delhi', NULL),
+  (3, 'Asha', 'Pune', 40),
+  (4, 'Neha', 'Pune', 60);
+SELECT SUM(amount) AS total, ROUND(AVG(amount), 2) AS rounded
+FROM pay;
+SELECT ROUND(SUM(amount) * 1.0 / COUNT(*), 2) AS if_null_row_counted FROM pay;
+```
+
+**Expected output**
+
+```output
+total|rounded
+200|66.67
+
+if_null_row_counted
+50
+```
+
+**Edges:** On an empty table, `SUM` and `AVG` are both NULL. A table of only NULL amounts also makes `AVG` NULL, because there is no number to divide. A stored `0` does not change the sum and does pull the average down. `ROUND` is a separate step from `AVG`.
 :::
 
 3. Why is `MIN(amount)` 40 rather than NULL? Why is `MAX` 100?
 
 :::answer
-Start from `MIN(amount)`, `MAX`. Why are `COUNT(*)`, `COUNT(amount)`, and `COUNT(DISTINCT user_name)` different on one table? Why do `SUM`, `AVG`, `MIN`, and `MAX` skip NULL, and why does dividing 200 by 3 show 66.67 after `ROUND`? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `MIN(amount)` is `40`, not NULL. `MAX(amount)` is `100`.
+
+1. The known amounts are `100`, `40`, and `60`. The smallest known number is `40`. The largest is `100`.
+2. Rahul's amount is NULL. NULL is unknown. It is not the smallest number. `MIN` does not enter unknown into the race, so the result is not NULL.
+3. `MAX` skips unknown as well. `100` is the largest known value. NULL is not "the largest" either.
+4. If Rahul's amount were `0`, `MIN` would become `0`. It is `40` now because zero was never stored.
+
+```sql
+CREATE TABLE pay (
+  id INT PRIMARY KEY,
+  user_name TEXT NOT NULL,
+  city TEXT,
+  amount INT
+);
+INSERT INTO pay VALUES
+  (1, 'Asha', 'Delhi', 100),
+  (2, 'Rahul', 'Delhi', NULL),
+  (3, 'Asha', 'Pune', 40),
+  (4, 'Neha', 'Pune', 60);
+SELECT MIN(amount) AS low, MAX(amount) AS high FROM pay;
+```
+
+**Expected output**
+
+```output
+low|high
+40|100
+```
+
+**Edges:** On an empty table, `MIN` and `MAX` are NULL. With one known amount, `MIN` and `MAX` are that same number. Two NULL rows still leave the minimum NULL. A negative amount, such as `-5`, is smaller than `40` and becomes `MIN`.
 :::
 
 4. In the first grouped query Delhi's `n` is 2. Why does Delhi's `n` become 1 after `WHERE amount >= 50`?
 
 :::answer
-Start from `n`, `n`, `WHERE amount >= 50`. Why are `COUNT(*)`, `COUNT(amount)`, and `COUNT(DISTINCT user_name)` different on one table? Why do `SUM`, `AVG`, `MIN`, and `MAX` skip NULL, and why does dividing 200 by 3 show 66.67 after `ROUND`? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Delhi's `n` is `2` first. After `WHERE amount >= 50`, Delhi's `n` becomes `1`, because Rahul's NULL amount drops before the group is built.
+
+1. With no filter, Delhi has two rows, Asha and Rahul. Pune has Asha and Neha. `GROUP BY city` builds a separate total for each city. `COUNT(*)` counts those rows, so Delhi is `2` and Pune is `2`.
+2. `WHERE` runs before the group. `amount >= 50` is true only for `100` and `60`. `40` is smaller. `NULL >= 50` is unknown, so Rahul drops.
+3. The groups are built again from what remains. Delhi now has only Asha's `100`, so `n` is `1`. Pune now has only Neha's `60`, so `n` is `1`.
+4. NULL is not zero. A stored zero would also drop, because it is below `50`. Here the reason is the unknown comparison.
+
+```sql
+CREATE TABLE pay (
+  id INT PRIMARY KEY,
+  user_name TEXT NOT NULL,
+  city TEXT,
+  amount INT
+);
+INSERT INTO pay VALUES
+  (1, 'Asha', 'Delhi', 100),
+  (2, 'Rahul', 'Delhi', NULL),
+  (3, 'Asha', 'Pune', 40),
+  (4, 'Neha', 'Pune', 60);
+SELECT city, COUNT(*) AS n FROM pay GROUP BY city ORDER BY city;
+SELECT city, COUNT(*) AS n FROM pay WHERE amount >= 50 GROUP BY city ORDER BY city;
+```
+
+**Expected output**
+
+```output
+city|n
+Delhi|2
+Pune|2
+
+city|n
+Delhi|1
+Pune|1
+```
+
+**Edges:** An empty table returns no group row, only the header. If every amount is below `50`, the second query also prints only a header. Rows with a NULL city form their own NULL group. `HAVING` cuts groups afterward. `WHERE` cuts rows first.
 :::
 
 5. Both cities have `SUM` 100. Why does `HAVING SUM(amount) >= 100` keep both?
 
 :::answer
-Start from `SUM`, `HAVING SUM(amount) >= 100`. In `SUM(amount) AS total`, `total` is the name of a heading. In the logical order, `HAVING` comes before `SELECT`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Both cities have `SUM` `100`, so `HAVING SUM(amount) >= 100` keeps Delhi and Pune.
+
+1. Delhi's only known amount is `100`. Rahul's NULL does not enter the sum. Delhi's total is `100`.
+2. Pune's amounts are `40` and `60`. `40 + 60 = 100`. Pune's total is also `100`.
+3. `GROUP BY` builds the groups first. `HAVING` tests those groups afterward. `100 >= 100` is true for both, so both lines stay.
+4. `ORDER BY city` places Delhi before Pune. Equal totals do not drop either city.
+
+```sql
+CREATE TABLE pay (
+  id INT PRIMARY KEY,
+  user_name TEXT NOT NULL,
+  city TEXT,
+  amount INT
+);
+INSERT INTO pay VALUES
+  (1, 'Asha', 'Delhi', 100),
+  (2, 'Rahul', 'Delhi', NULL),
+  (3, 'Asha', 'Pune', 40),
+  (4, 'Neha', 'Pune', 60);
+SELECT city, SUM(amount) AS total
+FROM pay
+GROUP BY city
+HAVING SUM(amount) >= 100
+ORDER BY city;
+```
+
+**Expected output**
+
+```output
+city|total
+Delhi|100
+Pune|100
+```
+
+**Edges:** An empty table builds no group, so `HAVING` has nothing to keep. A total of `99` drops that city. `HAVING SUM(amount) > 100` drops both cities in this sample, because `100 > 100` is false. A NULL city is its own group, and its sum is tested on its own.
 :::
 
 6. Why is `WHERE SUM(amount) >= 100` absent from the success script? What is the SQLite error text?
 
 :::answer
-Start from `WHERE SUM(amount) >= 100`. `WHERE SUM(amount) >= 100` puts the test in the wrong place. `WHERE` runs when the groups do not exist yet. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `WHERE SUM(amount) >= 100` is absent from the success script because SQLite stops with an error. The error text is `misuse of aggregate: SUM()`.
+
+1. `WHERE` runs on one row at a time, before any group exists. `SUM` does not exist until every row of the group has been collected.
+2. Asking for a group total inside a row filter is the wrong place. The engine calls that a misuse of the aggregate and abandons the statement. No result table is produced.
+3. The test that belongs here is `HAVING`. The query below runs that test on the groups. Delhi `100` and Pune `100` both stay.
+4. The failing `WHERE` is not placed in the checked script, because the runner stops at the first error. The message stays in the prose, and the query that runs is the `HAVING` form.
+
+```sql
+CREATE TABLE pay (
+  id INT PRIMARY KEY,
+  user_name TEXT NOT NULL,
+  city TEXT,
+  amount INT
+);
+INSERT INTO pay VALUES
+  (1, 'Asha', 'Delhi', 100),
+  (2, 'Rahul', 'Delhi', NULL),
+  (3, 'Asha', 'Pune', 40),
+  (4, 'Neha', 'Pune', 60);
+SELECT city, SUM(amount) AS total
+FROM pay
+GROUP BY city
+HAVING SUM(amount) >= 100
+ORDER BY city;
+```
+
+**Expected output**
+
+```output
+city|total
+Delhi|100
+Pune|100
+```
+
+**Edges:** On an empty table, `HAVING` prints only a header and raises no error. `SUM` in the `SELECT` list is legal. `SUM` in `WHERE` still fails when the table has a single row. `WHERE amount >= 100` is a different question. That one is a row filter, and it runs.
 :::
 
 7. Why is `user_name` dangerous in the `SELECT` list beside `GROUP BY city`, even when SQLite shows one name?
 
 :::answer
-Start from `user_name`, `SELECT`, `GROUP BY city`. Why are `COUNT(*)`, `COUNT(amount)`, and `COUNT(DISTINCT user_name)` different on one table? Why do `SUM`, `AVG`, `MIN`, and `MAX` skip NULL, and why does dividing 200 by 3 show 66.67 after `ROUND`? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `user_name` is not a fact of the city group. This run prints `Asha` for both Delhi and Pune, even though Neha is also in Pune. That name is not a promise.
+
+1. `GROUP BY city` folds many rows of one city into one line. Delhi contains Asha and Rahul. Pune contains Asha and Neha.
+2. `SUM(amount)` is one number for the group. `user_name` is not one number for the group. One city can hold two names.
+3. SQLite does not reject the query. It keeps a name from some row in the group. With this insert order, both lines show `Asha`. Pune's total `100` is right, but `Asha` does not say that Pune contains only Asha.
+4. A safe select list uses the `GROUP BY` column or an aggregate such as `SUM`. To keep names, do not leave the name bare. Write `GROUP BY city, user_name`, or drop the name from the query.
+
+```sql
+CREATE TABLE pay (
+  id INT PRIMARY KEY,
+  user_name TEXT NOT NULL,
+  city TEXT,
+  amount INT
+);
+INSERT INTO pay VALUES
+  (1, 'Asha', 'Delhi', 100),
+  (2, 'Rahul', 'Delhi', NULL),
+  (3, 'Asha', 'Pune', 40),
+  (4, 'Neha', 'Pune', 60);
+SELECT city, user_name, SUM(amount) AS total
+FROM pay
+GROUP BY city
+ORDER BY city;
+```
+
+**Expected output**
+
+```output
+city|user_name|total
+Delhi|Asha|100
+Pune|Asha|100
+```
+
+**Edges:** Reverse the insert order, Neha first and Rahul later, and the same query can print `Rahul` and `Neha`. The totals stay the same. An empty table prints only the header. A strict mode rejects this query. Two users with the same name still have their amounts added by `SUM`. The name is not unique. The primary key is `id`, not the name. A primary key is the column that identifies a row.
 :::
 
 ## Assignment

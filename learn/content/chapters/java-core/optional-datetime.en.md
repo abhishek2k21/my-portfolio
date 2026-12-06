@@ -262,37 +262,256 @@ A system like IRCTC could measure the gap between a booking day and a journey da
 1. Why does `cityOf("XXX")` not return `null`? What is the difference, for the caller, between an empty optional and `null`?
 
 :::answer
-Start from `cityOf("XXX")`, `null`, `null`. Optional is not a replacement for every null. A local variable you just created with `new` does not need the extra paper of an optional. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `cityOf("XXX")` returns an empty `Optional`, not `null`. The caller can open that box with `orElse`. A `null` return points at no object, so the next method call throws `NullPointerException`.
+
+An `Optional` is a small container with two shapes: a value inside, or empty. Empty is still an object. `null` means the reference itself is missing.
+
+Walk the prints. `"BLR".equals("XXX")` is false, so the method takes `Optional.empty()`. The first line asks whether that result is `null`, and it prints `false` because a box came back. The second line opens the empty box with `orElse("unknown")` and prints `unknown`. The third line is the known code `"BLR"`: the box holds `"Bengaluru"`, so `orElse` keeps that city. The fourth line passes a `null` code. The constant sits on the left of `equals`, the comparison is false, and the method still returns empty, printed as `unknown`. The fifth line is the empty string, which is not `"BLR"`, so it is `unknown` too.
+
+```java OptEmptyAnswer.java run
+import java.util.Optional;
+
+public class OptEmptyAnswer {
+    static Optional<String> cityOf(String code) {
+        if ("BLR".equals(code)) {
+            return Optional.of("Bengaluru");
+        }
+        return Optional.empty();
+    }
+
+    public static void main(String[] args) {
+        // XXX is unknown, so the box is empty rather than a null reference
+        System.out.println(cityOf("XXX") == null);
+        System.out.println(cityOf("XXX").orElse("unknown"));
+        System.out.println(cityOf("BLR").orElse("unknown"));
+        System.out.println(cityOf(null).orElse("unknown"));
+        System.out.println(cityOf("").orElse("unknown"));
+    }
+}
+```
+
+```output
+false
+unknown
+Bengaluru
+unknown
+unknown
+```
+
+**Edges:** A `null` code stays on the empty path and does not crash. One known code, `"BLR"`, is the only full box in this method. An empty string is one more missing code, same screen as `"XXX"`.
 :::
 
 2. What does `Optional.of(null)` do? Why is `empty()` different? When is `ofNullable` the middle path?
 
 :::answer
-Start from `Optional.of(null)`, `empty()`, `ofNullable`. An empty box and `of(null)` are not the same thing. `Optional.ofNullable(name)` is the middle form: if the name is null the result is empty, otherwise it is a box. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `Optional.of(null)` throws `NullPointerException` before any box exists. `empty()` is a real empty box and does not throw. `ofNullable` is the middle path: a `null` argument becomes empty, and any other reference is boxed the way `of` would box it.
+
+`of` means "this value is already real." `empty` means "absence is the result." `ofNullable` means "this variable might be null; box it only when it is not."
+
+Walk the prints. The `try` calls `Optional.of(null)`. The call fails at once, and the catch prints `of-null:NullPointerException`. `Optional.empty().isPresent()` prints `false`: the box is there, the value is not. `Optional.ofNullable(null).isPresent()` also prints `false`, and it got there without throwing. `Optional.ofNullable("Bengaluru").orElse("unknown")` finds a value, so the last line is `Bengaluru` rather than the default.
+
+```java OptOfNullAnswer.java run
+import java.util.Optional;
+
+public class OptOfNullAnswer {
+    public static void main(String[] args) {
+        try {
+            Optional.of(null);
+            System.out.println("of-null:ok");
+        } catch (NullPointerException ex) {
+            // of rejects null immediately
+            System.out.println("of-null:NullPointerException");
+        }
+        System.out.println(Optional.empty().isPresent());
+        System.out.println(Optional.ofNullable(null).isPresent());
+        System.out.println(Optional.ofNullable("Bengaluru").orElse("unknown"));
+    }
+}
+```
+
+```output
+of-null:NullPointerException
+false
+false
+Bengaluru
+```
+
+**Edges:** `of(null)` is the crash. `empty()` is the supported way to say nothing was found. One non-null name becomes a full box. `ofNullable(null)` is the limit that accepts a nullable variable and turns it into empty instead of throwing.
 :::
 
 3. Why does `orElse("unknown")` return Bengaluru for BLR and unknown for XXX? What does `get()` do on an empty box?
 
 :::answer
-Start from `orElse("unknown")`, `get()`. Debug text such as `Optional[Bengaluru]` is not in this program, because the box was opened with `orElse`. A third code would also print unknown, the same way `XXX` does, until you add it to the `if`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `orElse("unknown")` returns the inner value when the box is full and the default when the box is empty, so BLR prints `Bengaluru` and XXX prints `unknown`. `get()` on an empty box throws `NoSuchElementException` because it has no default to give back.
+
+`orElse` unwraps the box into an ordinary `String`. `get` unwraps too, but an empty box is then a failure instead of a normal answer.
+
+Walk the prints. `cityOf("BLR")` boxes `"Bengaluru"`, and `orElse` returns that string, so the first line is `Bengaluru`. `cityOf("XXX")` returns empty, so `orElse` supplies `"unknown"`. The `try` calls `get` on a fresh empty box from `cityOf("XXX")`. There is no element, the catch runs, and the third line is `get:NoSuchElementException`. The process still ends normally because the exception was caught.
+
+```java OptOrElseAnswer.java run
+import java.util.NoSuchElementException;
+import java.util.Optional;
+
+public class OptOrElseAnswer {
+    static Optional<String> cityOf(String code) {
+        if ("BLR".equals(code)) {
+            return Optional.of("Bengaluru");
+        }
+        return Optional.empty();
+    }
+
+    public static void main(String[] args) {
+        System.out.println(cityOf("BLR").orElse("unknown"));
+        System.out.println(cityOf("XXX").orElse("unknown"));
+        try {
+            // get on an empty box has no value to return
+            cityOf("XXX").get();
+            System.out.println("get:ok");
+        } catch (NoSuchElementException ex) {
+            System.out.println("get:NoSuchElementException");
+        }
+    }
+}
+```
+
+```output
+Bengaluru
+unknown
+get:NoSuchElementException
+```
+
+**Edges:** One full box returns its city and ignores the default. An empty box with `orElse` prints `unknown`. `get` on empty is the limit that throws. Passing `null` as the default would hand `null` back to the caller, which this run does not do.
 :::
 
 4. Why is storing `Optional` in a field considered a poor fit? What do two missing states mean?
 
 :::answer
-Start from `Optional`. If a class holds `Optional<String> city`, absence appears in two ways. The field itself can be `null`, and the optional inside the field can be empty. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Storing `Optional` in a field is a poor fit because one missing city then has two shapes. The field reference can be `null`, and the box inside the field can be empty. A reader has to test both, and one of the tests gets forgotten.
+
+`Optional` is a return type: a method says the result might be absent. A field is storage. Storage can already be null, so a second empty shape adds a second check for the same fact.
+
+Walk the prints. `blank.city` was never assigned, so the first line is `true`: the field itself is `null`. `emptyBox.city` is a real `Optional.empty()`, so `isPresent()` is legal and prints `false`. That is the second kind of missing. `filled.city` holds `"BLR"`, and `orElse` prints `BLR`. Calling `isPresent` on `blank.city` would throw, because there is no box yet, only a null field.
+
+```java OptFieldAnswer.java run
+import java.util.Optional;
+
+public class OptFieldAnswer {
+    static final class Ticket {
+        Optional<String> city;
+    }
+
+    public static void main(String[] args) {
+        Ticket blank = new Ticket();
+        Ticket emptyBox = new Ticket();
+        emptyBox.city = Optional.empty();
+        Ticket filled = new Ticket();
+        filled.city = Optional.of("BLR");
+        // A null field and an empty box are two different absences
+        System.out.println(blank.city == null);
+        System.out.println(emptyBox.city.isPresent());
+        System.out.println(filled.city.orElse("missing"));
+    }
+}
+```
+
+```output
+true
+false
+BLR
+```
+
+**Edges:** A `null` field and an empty box are both "no city." One filled box prints `BLR`. An empty box is safe to open. The limit is a method call on the null field: that is a `NullPointerException`, which is the mess a return-type `Optional` was meant to keep at the boundary of the method.
 :::
 
 5. Why can `orElse(slowLookup())` run the lookup even when a value is already present? How does `orElseGet` avoid that?
 
 :::answer
-Start from `orElse(slowLookup())`, `orElseGet`. Both methods give a backup when the box is empty. The difference is when the backup is built. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `orElse(slowLookup())` can run the lookup while a value is already present, because Java builds every argument before it enters the method. `orElseGet` takes a supplier and calls it only when the box is empty, so a full box never starts that work.
+
+A supplier here is a lambda that builds the backup at the moment it is asked. `orElse` wants the backup value already built. A cheap literal such as `"unknown"` is fine in `orElse`. A database call is not.
+
+Walk the prints. `calls` starts at 0 and `full` holds `"Bengaluru"`. `full.orElse(lookup(calls))` must evaluate `lookup` first, so `calls` becomes 1 and the argument is `"slow"`. The box is full, `orElse` drops `"slow"`, and the first line is `Bengaluru`. `orElseGet(() -> lookup(calls))` does not run the lambda. The second line is `Bengaluru` again, and the third line is still `1`. The empty box then uses `orElseGet`, the lambda runs, the fourth line is `slow`, and `calls` prints `2`.
+
+```java OptOrElseGetAnswer.java run
+import java.util.Optional;
+
+public class OptOrElseGetAnswer {
+    static String lookup(int[] calls) {
+        calls[0] = calls[0] + 1;
+        return "slow";
+    }
+
+    public static void main(String[] args) {
+        int[] calls = {0};
+        Optional<String> full = Optional.of("Bengaluru");
+        // The argument of orElse is built before orElse runs
+        String fromOrElse = full.orElse(lookup(calls));
+        String fromGet = full.orElseGet(() -> lookup(calls));
+        System.out.println(fromOrElse);
+        System.out.println(fromGet);
+        System.out.println(calls[0]);
+        Optional<String> empty = Optional.empty();
+        System.out.println(empty.orElseGet(() -> lookup(calls)));
+        System.out.println(calls[0]);
+    }
+}
+```
+
+```output
+Bengaluru
+Bengaluru
+1
+slow
+2
+```
+
+**Edges:** One full box still pays for an `orElse` argument and skips the `orElseGet` lambda. An empty box is the only time that lambda runs. A `null` backup would put `null` back in the caller's hands, so the supplier must return a real string. The limit is an expensive lookup: leave it in `orElse` and it runs on every call, including the calls that already have a city.
 :::
 
 6. Why is month 12 December in `LocalDate.of`? Why are the `Period` lines 1 and 0? Why does new code avoid `java.util.Date`?
 
 :::answer
-Start from `LocalDate.of`, `Period`, `java.util.Date`. `LocalDate.of(2026, 12, 5)` is 5 December 2026. That is the difference that gave people off-by-one bugs in the old `Date` and `Calendar`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Month 12 in `LocalDate.of` is December because `java.time` numbers months from 1 to 12. The `Period` lines are 1 and 0 because 5 December 2026 to 5 January 2027 is one month field and zero leftover days. New code avoids `java.util.Date` because that object can be mutated in place and its months ran from 0 to 11, so December was 11.
+
+A `Period` is a calendar gap stored as separate year, month, and day fields. `getMonths()` is only the month field. It does not add the years back in as extra months. `getDays()` is the leftover days, not the whole gap converted into a day count.
+
+Walk the prints. `start` is `LocalDate.of(2026, 12, 5)`, so `getMonthValue()` prints `12`. `exam` is 5 January 2027. `Period.between(start, exam)` has month field 1 and day field 0, which are the next two lines. `ISO_LOCAL_DATE` formats `start` as `2026-12-05`. The same day measured against itself prints `0` and then `0`. `exam.plusDays(1)` is 6 January, and the day field of that gap prints `1`. This file never constructs `java.util.Date`. A setter on an old `Date` would change the object every other variable still holds. `LocalDate` has no such setter. `plusDays` returns a new date and leaves `start` where it was.
+
+```java DatePeriodAnswer.java run
+import java.time.LocalDate;
+import java.time.Period;
+import java.time.format.DateTimeFormatter;
+
+public class DatePeriodAnswer {
+    public static void main(String[] args) {
+        LocalDate start = LocalDate.of(2026, 12, 5);
+        LocalDate exam = LocalDate.of(2027, 1, 5);
+        Period gap = Period.between(start, exam);
+        // Month 12 is December. The period fields are months then leftover days.
+        System.out.println(start.getMonthValue());
+        System.out.println(gap.getMonths());
+        System.out.println(gap.getDays());
+        System.out.println(start.format(DateTimeFormatter.ISO_LOCAL_DATE));
+        Period sameDay = Period.between(start, start);
+        System.out.println(sameDay.getMonths());
+        System.out.println(sameDay.getDays());
+        Period oneDay = Period.between(start, exam.plusDays(1));
+        System.out.println(oneDay.getDays());
+    }
+}
+```
+
+```output
+12
+1
+0
+2026-12-05
+0
+0
+1
+```
+
+**Edges:** The same day is a zero period: months 0, days 0. One extra day moves the day field to 1. A `null` date cannot be passed to `between`. The limit of `getMonths()` is that a gap of one year plus one month still reports the month field as 1. A lesson that must print the same lines tomorrow should pass fixed dates to `of`, not call `now()`.
 :::
 
 ## Assignment

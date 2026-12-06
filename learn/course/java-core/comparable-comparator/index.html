@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 16 of 27</p>
       <p class="lede">Natural order with Comparable, and other orders with Comparator.</p>
       <ul class="meta">
-        <li>18 min read</li>
+        <li>25 min read</li>
         <li><a class="tag" href="../../../search/?tag=comparable">comparable</a> <a class="tag" href="../../../search/?tag=comparator">comparator</a> <a class="tag" href="../../../search/?tag=sort">sort</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-comparable">1. Comparable</a><ol><li><a href="#hi-11-compareto-contract">1.1 compareTo contract</a></li><li><a href="#hi-12-sort-by-price">1.2 Sort by price</a></li></ol></li><li><a href="#hi-2-comparator">2. Comparator</a><ol><li><a href="#hi-21-another-order-without-changing-the-class">2.1 Another order without changing the class</a></li><li><a href="#hi-22-comparing-helper">2.2 comparing helper</a></li></ol></li><li><a href="#hi-3-sorted-sets">3. Sorted sets</a><ol><li><a href="#hi-31-treeset">3.1 TreeSet</a></li><li><a href="#hi-32-the-comparator-must-agree-with-equals">3.2 The comparator must agree with equals</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -187,17 +187,221 @@ java SortProducts</code></pre></figure>
 <ul><li><strong>1. Comparable.</strong> <code>Comparable&lt;Product&gt;</code> ka matlab hai: is class ka ek natural order hai, aur woh <code>compareTo</code> mein likha hai.</li><li><strong>2. Comparator.</strong> Kal teesra screen weight se sort maange, to teesra comparator likhoge.</li><li><strong>3. Sorted sets.</strong> <code>TreeSet</code> ek set hai jo items ko sorted rakhta hai.</li><li>Comparable class ke andar ek natural order hai. Comparator bahar se doosra order hai. TreeSet zero compare ko duplicate maanta hai.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li><code>compareTo</code> negative, zero, aur positive hone ka matlab kya hai? Book aur pen ki price pe sign kya hoga?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>compareTo</code> se shuru karo. Price wale order mein book 10 aur pen 20 hain. Book se pen ko compare karo to negative aana chahiye, kyunki 10 chhota hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>compareTo</code> negative hota hai jab baayi value chhoti ho, zero jab dono barabar hon, aur positive jab baayi value badi ho. Book ki price <code>10</code> hai aur pen ki <code>20</code>. Book se pen ki taraf sign negative hai, kyunki <code>10</code> <code>20</code> se chhota hai.</p>
+<p><code>Integer.compare</code> yahi sign <code>-1</code>, <code>0</code>, ya <code>1</code> mein deta hai.</p>
+<ol><li><code>book.compareTo(pen)</code> andar <code>Integer.compare(10, 20)</code> hai. <code>10 &lt; 20</code>, result <code>-1</code>. Pehli line <code>-1</code>.</li><li><code>pen.compareTo(book)</code> ulta hai: <code>Integer.compare(20, 10)</code> result <code>1</code>. Doosri line <code>1</code>.</li><li>Naam is compare mein aate hi nahi. Sirf price aati hai.</li><li>Barabar price <code>10</code> aur <code>10</code> pe result <code>0</code> hai, chahe naam <code>book</code> aur <code>pen</code> alag hon. Teesri line <code>0</code>.</li><li>Sort is sign se chhoti price ko pehle rakhta hai. Zero ka matlab hai: is order mein yeh do items ek jaise hain.</li></ol>
+<p>Price compare ka zero, naam alag hone pe bhi, <code>TreeSet</code> ko duplicate samajh sakta hai. Woh aakhri sawal hai.</p>
+<figure class="code"><figcaption><span>CompareSignAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> Priced <span class="tok-k">implements</span> Comparable&lt;Priced&gt; {
+    <span class="tok-k">final</span> String name;
+    <span class="tok-k">final</span> <span class="tok-k">int</span> price;
+
+    Priced(String name, <span class="tok-k">int</span> price) {
+        <span class="tok-k">this</span>.name = name;
+        <span class="tok-k">this</span>.price = price;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">int</span> compareTo(Priced other) {
+        <span class="tok-k">return</span> Integer.compare(<span class="tok-k">this</span>.price, other.price);
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> CompareSignAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// book at 10 versus pen at 20 is negative</span>
+        Priced book = <span class="tok-k">new</span> Priced(<span class="tok-s">&quot;book&quot;</span>, <span class="tok-n">10</span>);
+        Priced pen = <span class="tok-k">new</span> Priced(<span class="tok-s">&quot;pen&quot;</span>, <span class="tok-n">20</span>);
+        System.out.println(book.compareTo(pen));
+        System.out.println(pen.compareTo(book));
+        System.out.println(book.compareTo(<span class="tok-k">new</span> Priced(<span class="tok-s">&quot;pen&quot;</span>, <span class="tok-n">10</span>)));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-1
+1
+0</code></pre></figure>
+<p><strong>Edges:</strong> Dono prices <code>0</code> hon to sign zero hai. Ek hi object khud se compare kare to bhi zero aata hai. <code>null</code> other pe <code>compareTo</code> girta hai, kyunki <code>other.price</code> padhna null pe nahi chalega... yahan price field other pe hai, <code>other</code> null ho to <code>other.price</code> se pehle hi crash. Khali naam order nahi badalta.</p></div></details>
 <ol start="2"><li><code>Integer.compare</code> ko minus se better kyun maana gaya, jab sample ki prices chhoti hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>Integer.compare</code> se shuru karo. <code>Integer.compare(this.price, other.price)</code> yeh sign sahi deta hai. <code>this.price - other.price</code> chhoti prices pe aksar chal jaata hai, lekin bade <code>int</code> pe subtraction overflow kar sakta hai aur sign ulta ho sakta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>Integer.compare</code> minus se behtar isliye maana gaya kyunki <code>this.price - other.price</code> overflow pe sign ulta kar sakta hai. Sample ki prices chhoti hain, <code>10 - 20</code> sahi negative <code>-10</code> deta hai, isliye bug chhupta hai. Badi values pe wahi minus jhoot bolta hai.</p>
+<ol><li>Book <code>10</code>, pen <code>20</code>. <code>10 - 20</code> hai <code>-10</code>. Pehli line <code>-10</code>. Sign sahi hai, baayi chhota hai.</li><li><code>Integer.compare(10, 20)</code> bhi negative hai, <code>-1</code>. Doosri line <code>-1</code>. Chhoti prices pe dono raaste same faisla dete hain.</li><li><code>Integer.MAX_VALUE</code> hai <code>2147483647</code>. Usme se <code>-1</code> ghatao to asal hisaab <code>2147483648</code> hai, jo <code>int</code> mein nahi samaata.</li><li><code>int</code> wrap karke <code>-2147483648</code> ban jaata hai. Teesri line wahi negative number hai. Baayi value badi thi, par minus ne use chhota bata diya.</li><li><code>Integer.compare(Integer.MAX_VALUE, -1)</code> <code>1</code> deta hai. Chauthi line <code>1</code>. Sign sahi rehta hai, subtraction ke bina.</li></ol>
+<p>Chhoti sample pe chal jaane ka matlab har price pe minus safe hai, aisa nahi.</p>
+<figure class="code"><figcaption><span>CompareOverflowAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CompareOverflowAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// subtraction overflows; Integer.compare keeps the true sign</span>
+        <span class="tok-k">int</span> sample = <span class="tok-n">10</span> - <span class="tok-n">20</span>;
+        <span class="tok-k">int</span> overflow = Integer.MAX_VALUE - (-<span class="tok-n">1</span>);
+        System.out.println(sample);
+        System.out.println(Integer.compare(<span class="tok-n">10</span>, <span class="tok-n">20</span>));
+        System.out.println(overflow);
+        System.out.println(Integer.compare(Integer.MAX_VALUE, -<span class="tok-n">1</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-10
+-1
+-2147483648
+1</code></pre></figure>
+<p><strong>Edges:</strong> Barabar prices pe minus <code>0</code> deta hai aur <code>Integer.compare</code> bhi <code>0</code>. Ek hi price <code>10</code> minus se theek hai. <code>Integer.MIN_VALUE</code> se <code>1</code> ghatao to bhi wrap hota hai. Overflow wala case duplicate nahi hai, woh ek hi subtraction ka jhoot hai. Sort mein yahi ulta sign galat item ko aage le aata hai.</p></div></details>
 <ol start="3"><li>Pehli output line <code>book</code> kyun hai? Doosri line <code>apple</code> kyun hai? List nayi banti hai ya wahi reorder hoti hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>book</code>, <code>apple</code> se shuru karo. <code>Collections.sort</code> list ko usi jagah reorder karta hai. Pen wahi object rehta hai, uski jagah badalti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Pehli output line <code>book</code> hai kyunki natural order price hai aur <code>10</code> sabse chhoti price hai. <code>book</code> ki price <code>10</code>, <code>pen</code> ki <code>20</code>, <code>apple</code> ki <code>30</code>. Doosri line <code>apple</code> hai kyunki doosra sort naam se hai, aur <code>apple</code> spelling mein <code>book</code> aur <code>pen</code> se pehle aata hai. Nayi list nahi banti. Wahi <code>items</code> reorder hoti hai.</p>
+<ol><li>Teen <code>add</code> ke baad size <code>3</code> hai. Pehli line <code>3</code>. Objects <code>pen</code>, <code>apple</code>, <code>book</code> hain.</li><li><code>Collections.sort(items)</code> <code>compareTo</code> padhta hai. Prices <code>20</code>, <code>30</code>, <code>10</code> sort hokar <code>10</code>, <code>20</code>, <code>30</code> bante hain.</li><li>Index <code>0</code> ab <code>book</code> hai. Doosri line <code>book</code>.</li><li><code>items.sort</code> naam ka comparator lagata hai. <code>apple</code>, <code>book</code>, <code>pen</code>. Index <code>0</code> <code>apple</code> hai. Teesri line <code>apple</code>.</li><li>Size phir <code>3</code> hai. Chauthi line <code>3</code>. Koi naya <code>ArrayList</code> nahi bana. Doosra sort pehle wale order ko mita deta hai.</li></ol>
+<p>Beech wala naam, price order mein <code>pen</code>, output mein nahi aata kyunki hum sirf index <code>0</code> chapte hain.</p>
+<figure class="code"><figcaption><span>PriceThenNameAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.Collections;
+<span class="tok-k">import</span> java.util.Comparator;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">class</span> ShelfItem <span class="tok-k">implements</span> Comparable&lt;ShelfItem&gt; {
+    <span class="tok-k">final</span> String name;
+    <span class="tok-k">final</span> <span class="tok-k">int</span> price;
+
+    ShelfItem(String name, <span class="tok-k">int</span> price) {
+        <span class="tok-k">this</span>.name = name;
+        <span class="tok-k">this</span>.price = price;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">int</span> compareTo(ShelfItem other) {
+        <span class="tok-k">return</span> Integer.compare(<span class="tok-k">this</span>.price, other.price);
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PriceThenNameAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one list, price order first, then name order</span>
+        List&lt;ShelfItem&gt; items = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        items.add(<span class="tok-k">new</span> ShelfItem(<span class="tok-s">&quot;pen&quot;</span>, <span class="tok-n">20</span>));
+        items.add(<span class="tok-k">new</span> ShelfItem(<span class="tok-s">&quot;apple&quot;</span>, <span class="tok-n">30</span>));
+        items.add(<span class="tok-k">new</span> ShelfItem(<span class="tok-s">&quot;book&quot;</span>, <span class="tok-n">10</span>));
+        System.out.println(items.size());
+        Collections.sort(items);
+        System.out.println(items.get(<span class="tok-n">0</span>).name);
+        items.sort(Comparator.comparing(item -&gt; item.name));
+        System.out.println(items.get(<span class="tok-n">0</span>).name);
+        System.out.println(items.size());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+book
+apple
+3</code></pre></figure>
+<p><strong>Edges:</strong> Khali list pe <code>sort</code> kuch nahi karta, <code>get(0)</code> girta hai. Ek hi item ho to dono orders ka pehla naam wahi rehta hai, size <code>1</code>. Do items ki price barabar ho to list dono rakhti hai. Apple ki price <code>5</code> kar do to pehli line <code>apple</code> ho sakti hai, naam wali line phir bhi <code>apple</code> rehti hai.</p></div></details>
 <ol start="4"><li><code>Collections.sort(items)</code> comparator kyun nahi maangta, aur <code>items.sort(...)</code> kyun maangta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>Collections.sort(items)</code>, <code>items.sort(...)</code> se shuru karo. <code>Collections.sort(items)</code> bina comparator ke natural order maangta hai, isliye <code>Product</code> ko <code>Comparable</code> hona pada. Doosra sort pehle wale order ko mita deta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>Collections.sort(items)</code> comparator nahi maangta kyunki us ek-argument wale overload ka natural order <code>Comparable.compareTo</code> hai. <code>Product</code> ne <code>compareTo</code> price pe likha hai, isliye yeh call price se sort karta hai. <code>items.sort(...)</code> <code>Comparator</code> maangta hai kyunki <code>List.sort</code> ka signature bahar ka rule leta hai. Class ke andar doosra <code>compareTo</code> ho hi nahi sakta.</p>
+<ol><li>Items <code>pen</code> <code>20</code>, <code>apple</code> <code>30</code>, <code>book</code> <code>10</code> hain.</li><li><code>Collections.sort(items)</code> har pair pe <code>compareTo</code> chalata hai. Sabse chhoti price <code>10</code> aage aa jaati hai.</li><li>Index <code>0</code> ka naam <code>book</code> hai. Pehli line <code>book</code>. Uski price <code>10</code> hai. Doosri line <code>10</code>.</li><li><code>items.sort(Comparator.comparing(item -&gt; item.name))</code> naam nikalta hai aur <code>String</code> ke order se milata hai.</li><li><code>apple</code> pehle aata hai. Teesri line <code>apple</code>. Class <code>Tagged</code> ka <code>compareTo</code> nahi badla.</li></ol>
+<p>Kal teesra order chahiye ho to teesra comparator likho. Natural order ek hi rehta hai.</p>
+<figure class="code"><figcaption><span>SortOverloadAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.Collections;
+<span class="tok-k">import</span> java.util.Comparator;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">class</span> Tagged <span class="tok-k">implements</span> Comparable&lt;Tagged&gt; {
+    <span class="tok-k">final</span> String name;
+    <span class="tok-k">final</span> <span class="tok-k">int</span> price;
+
+    Tagged(String name, <span class="tok-k">int</span> price) {
+        <span class="tok-k">this</span>.name = name;
+        <span class="tok-k">this</span>.price = price;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">int</span> compareTo(Tagged other) {
+        <span class="tok-k">return</span> Integer.compare(<span class="tok-k">this</span>.price, other.price);
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> SortOverloadAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Collections.sort uses compareTo; List.sort takes a comparator</span>
+        List&lt;Tagged&gt; items = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        items.add(<span class="tok-k">new</span> Tagged(<span class="tok-s">&quot;pen&quot;</span>, <span class="tok-n">20</span>));
+        items.add(<span class="tok-k">new</span> Tagged(<span class="tok-s">&quot;apple&quot;</span>, <span class="tok-n">30</span>));
+        items.add(<span class="tok-k">new</span> Tagged(<span class="tok-s">&quot;book&quot;</span>, <span class="tok-n">10</span>));
+        Collections.sort(items);
+        System.out.println(items.get(<span class="tok-n">0</span>).name);
+        System.out.println(items.get(<span class="tok-n">0</span>).price);
+        items.sort(Comparator.comparing(item -&gt; item.name));
+        System.out.println(items.get(<span class="tok-n">0</span>).name);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>book
+10
+apple</code></pre></figure>
+<p><strong>Edges:</strong> Khali list pe dono calls chal jaate hain, <code>get(0)</code> nahi chalta. Ek hi item pe comparator ho ya na ho, pehla naam wahi rehta hai. Comparator null doge to <code>items.sort</code> <code>NullPointerException</code> de sakta hai. <code>Collections.sort(list, comparator)</code> doosra overload hai jo comparator leta hai. Bina comparator wala call alag hai.</p></div></details>
 <ol start="5"><li><code>ScoreSet</code> mein <code>add(40)</code> do baar hai aur <code>size</code> 2 kyun hai? <code>first</code> 10 kyun hai jab 40 pehle add hua?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>ScoreSet</code>, <code>add(40)</code>, <code>size</code>, <code>first</code> se shuru karo. Integer ka natural order number line hai. <code>add(40)</code> pehli baar set mein 40 rakhta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>add(40)</code> do baar hone pe size <code>2</code> hai kyunki <code>TreeSet</code> duplicate ko compare se pehchanta hai. Doosri <code>40</code> pe <code>Integer.compareTo</code> zero deta hai, isliye naya item nahi jaata. <code>first</code> <code>10</code> hai chahe <code>40</code> pehle add hui, kyunki <code>TreeSet</code> insertion order nahi rakhta. Woh sorted order rakhta hai. <code>10</code> <code>40</code> se chhota hai, isliye <code>first</code> chhoti value hai.</p>
+<ol><li>Pehli <code>add(40)</code> set mein <code>40</code> rakhti hai. Size <code>1</code>.</li><li><code>add(10)</code> <code>10</code> rakhti hai. <code>10</code> chhota hai, sorted order mein aage aata hai. Size <code>2</code>.</li><li>Doosri <code>add(40)</code> zero compare deti hai. Size <code>2</code> rehti hai. Pehli line <code>2</code>.</li><li><code>first()</code> sabse chhoti value hai, <code>10</code>. Doosri line <code>10</code>. Daalne ka order yahan nahi dikhta.</li><li><code>last()</code> sabse badi value hai, <code>40</code>. Teesri line <code>40</code>.</li><li>Ek hi <code>40</code> wale set ka size <code>1</code> hai aur <code>first</code> bhi <code>40</code> hai.</li></ol>
+<p><code>Integer</code> pe zero compare aur <code>equals</code> dono same baat kehte hain. Isliye size sach hai: do alag scores, ek duplicate hata.</p>
+<figure class="code"><figcaption><span>ScoreTreeAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.TreeSet;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> ScoreTreeAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// compare says the second 40 is already present, so size stays 2</span>
+        TreeSet&lt;Integer&gt; scores = <span class="tok-k">new</span> TreeSet&lt;&gt;();
+        scores.add(<span class="tok-n">40</span>);
+        scores.add(<span class="tok-n">10</span>);
+        scores.add(<span class="tok-n">40</span>);
+        System.out.println(scores.size());
+        System.out.println(scores.first());
+        System.out.println(scores.last());
+        TreeSet&lt;Integer&gt; one = <span class="tok-k">new</span> TreeSet&lt;&gt;();
+        one.add(<span class="tok-n">40</span>);
+        System.out.println(one.size());
+        System.out.println(one.first());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+10
+40
+1
+40</code></pre></figure>
+<p><strong>Edges:</strong> Khali <code>TreeSet</code> pe <code>first()</code> aur <code>last()</code> <code>NoSuchElementException</code> dete hain. Is program mein pehle add ho chuka hai, isliye dono safe hain. <code>null</code> add <code>TreeSet</code> pe girta hai. Do alag numbers, <code>10</code> aur <code>40</code>, size <code>2</code> rakhte hain. List chahiye ho jisme <code>40</code> do baar dikhe, to <code>TreeSet</code> galat dabba hai.</p></div></details>
 <ol start="6"><li>Do products ki price same ho aur naam alag, to list sort aur <code>TreeSet</code> alag vyavhaar kyun karte hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>TreeSet</code> se shuru karo. <code>compareTo</code> zero de to <code>equals</code> bhi true ho, aur <code>equals</code> true ho to <code>compareTo</code> zero ho. Ise lightly samjho: order ka &quot;same&quot; aur object ka &quot;same&quot; ek baat hon. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Price same ho aur naam alag ho to list sort aur <code>TreeSet</code> alag vyavhaar karte hain, kyunki list duplicate se nahi darti aur <code>TreeSet</code> zero compare ko duplicate maanta hai. <code>compareTo</code> sirf price dekhta hai. <code>pen</code> aur <code>book</code> dono <code>10</code> pe <code>compareTo</code> zero hai. <code>equals</code> override nahi hua, isliye default equals unhe alag objects maanta hai. Set equals se nahi, compare se faisla karta hai.</p>
+<ol><li>List mein do <code>add</code> hote hain. List compare se size nahi ghatati. Pehli line <code>2</code>.</li><li><code>TreeSet</code> pe pehli <code>pen</code> <code>10</code> store hoti hai.</li><li><code>book</code> <code>10</code> ka <code>compareTo</code> zero hai. Set use nahi leti. Doosri line <code>1</code>.</li><li>Jo item reh gaya woh pehle wala <code>pen</code> hai. Teesri line <code>pen</code>.</li><li>Prices <code>10</code> aur <code>20</code> hon to compare zero nahi hai. Dono set mein rehte hain. Chauthi line <code>2</code>.</li></ol>
+<p>List dono products dikhayegi. Set ek ko chhod chuka hoga, aur bug shant rahega jab tak size na dekho.</p>
+<figure class="code"><figcaption><span>PriceTieAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+<span class="tok-k">import</span> java.util.TreeSet;
+
+<span class="tok-k">class</span> TieProduct <span class="tok-k">implements</span> Comparable&lt;TieProduct&gt; {
+    <span class="tok-k">final</span> String name;
+    <span class="tok-k">final</span> <span class="tok-k">int</span> price;
+
+    TieProduct(String name, <span class="tok-k">int</span> price) {
+        <span class="tok-k">this</span>.name = name;
+        <span class="tok-k">this</span>.price = price;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">int</span> compareTo(TieProduct other) {
+        <span class="tok-k">return</span> Integer.compare(<span class="tok-k">this</span>.price, other.price);
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PriceTieAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// compareTo is 0 on price, so the set keeps one and the list keeps both</span>
+        List&lt;TieProduct&gt; items = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        items.add(<span class="tok-k">new</span> TieProduct(<span class="tok-s">&quot;pen&quot;</span>, <span class="tok-n">10</span>));
+        items.add(<span class="tok-k">new</span> TieProduct(<span class="tok-s">&quot;book&quot;</span>, <span class="tok-n">10</span>));
+        TreeSet&lt;TieProduct&gt; shelf = <span class="tok-k">new</span> TreeSet&lt;&gt;();
+        shelf.add(<span class="tok-k">new</span> TieProduct(<span class="tok-s">&quot;pen&quot;</span>, <span class="tok-n">10</span>));
+        shelf.add(<span class="tok-k">new</span> TieProduct(<span class="tok-s">&quot;book&quot;</span>, <span class="tok-n">10</span>));
+        TreeSet&lt;TieProduct&gt; varied = <span class="tok-k">new</span> TreeSet&lt;&gt;();
+        varied.add(<span class="tok-k">new</span> TieProduct(<span class="tok-s">&quot;pen&quot;</span>, <span class="tok-n">10</span>));
+        varied.add(<span class="tok-k">new</span> TieProduct(<span class="tok-s">&quot;book&quot;</span>, <span class="tok-n">20</span>));
+        System.out.println(items.size());
+        System.out.println(shelf.size());
+        System.out.println(shelf.first().name);
+        System.out.println(varied.size());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+1
+pen
+2</code></pre></figure>
+<p><strong>Edges:</strong> Khali set pe <code>first()</code> girta hai. Ek hi product size <code>1</code> rakhta hai, list mein bhi aur set mein bhi. Naam same ho aur price alag ho to set dono rakhta hai, kyunki compare price pe hai. <code>equals</code> aur <code>hashCode</code> ko usi field pe likho jispe compare hai, warna sorted set ka &quot;same&quot; aur aapka &quot;same&quot; alag reh jaate hain.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Ek class <code>RankCard</code> banao, file ke hisaab se public class alag rakhna agar aap sort wala <code>main</code> doosri file mein rakhte ho. Simple raasta yeh hai: helper class bina <code>public</code> ke, aur public class wahi ho jisme <code>main</code> ho, jaise <code>SortProducts</code>. Card pe do fields hon: <code>subject</code> naam aur <code>marks</code> number. Dono <code>final</code> rakhna. Natural order marks se ho, chhote se bade ki taraf, <code>Integer.compare</code> se.</p>
 <p><code>main</code> mein teen cards daalo, marks alag rakho taaki pehla naam clear ho. <code>Collections.sort</code> ke baad index 0 ka subject print karo. Phir <code>Comparator.comparing</code> se subject ke naam pe sort karo aur phir se index 0 print karo. Pehle paper pe dono naam likho, phir output se milao.</p>
@@ -221,7 +425,7 @@ java SortProducts</code></pre></figure>
       <p class="kicker"><a href="../">Java Core</a> · Chapter 16 of 27</p>
       <p class="lede">Natural order with Comparable, and other orders with Comparator.</p>
       <ul class="meta">
-        <li>19 min read</li>
+        <li>26 min read</li>
         <li><a class="tag" href="../../../search/?tag=comparable">comparable</a> <a class="tag" href="../../../search/?tag=comparator">comparator</a> <a class="tag" href="../../../search/?tag=sort">sort</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-comparable">1. Comparable</a><ol><li><a href="#en-11-compareto-contract">1.1 compareTo contract</a></li><li><a href="#en-12-sort-by-price">1.2 Sort by price</a></li></ol></li><li><a href="#en-2-comparator">2. Comparator</a><ol><li><a href="#en-21-another-order-without-changing-the-class">2.1 Another order without changing the class</a></li><li><a href="#en-22-comparing-helper">2.2 comparing helper</a></li></ol></li><li><a href="#en-3-sorted-sets">3. Sorted sets</a><ol><li><a href="#en-31-treeset">3.1 TreeSet</a></li><li><a href="#en-32-the-comparator-must-agree-with-equals">3.2 The comparator must agree with equals</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -337,17 +541,221 @@ java SortProducts</code></pre></figure>
 <ul><li><strong>1. Comparable.</strong> <code>Comparable&lt;Product&gt;</code> means: this class has one natural order, and that order is written in <code>compareTo</code>.</li><li><strong>2. Comparator.</strong> The name order does not live inside the class.</li><li><strong>3. Sorted sets.</strong> A <code>TreeSet</code> is a set that keeps items sorted.</li><li>Comparable is one natural order inside the class. Comparator is a second order from outside. TreeSet treats a zero compare as a duplicate.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What do a negative, a zero, and a positive <code>compareTo</code> mean? What sign appears on the prices of the book and the pen?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>compareTo</code>. Why is the number from <code>compareTo</code> negative, zero, or positive? How does a <code>Comparator</code> apply a second order? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A negative <code>compareTo</code> means the left value is smaller, zero means the two values are equal in this order, and a positive result means the left value is greater. The book costs <code>10</code> and the pen costs <code>20</code>. The sign from the book toward the pen is negative, because <code>10</code> is below <code>20</code>.</p>
+<p><code>Integer.compare</code> reports that sign as <code>-1</code>, <code>0</code>, or <code>1</code>.</p>
+<ol><li><code>book.compareTo(pen)</code> is <code>Integer.compare(10, 20)</code> inside. <code>10 &lt; 20</code>, so the result is <code>-1</code>. The first line is <code>-1</code>.</li><li><code>pen.compareTo(book)</code> is the reverse: <code>Integer.compare(20, 10)</code> is <code>1</code>. The second line is <code>1</code>.</li><li>Names never enter this compare. Only the price does.</li><li>Equal prices <code>10</code> and <code>10</code> produce <code>0</code>, even though the names <code>book</code> and <code>pen</code> differ. The third line is <code>0</code>.</li><li>A sort uses this sign to put the smaller price first. Zero means the two items are the same in this order.</li></ol>
+<p>A compare result of zero, even when the names differ, can still look like a duplicate to a <code>TreeSet</code>. That is the last question.</p>
+<figure class="code"><figcaption><span>CompareSignAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> Priced <span class="tok-k">implements</span> Comparable&lt;Priced&gt; {
+    <span class="tok-k">final</span> String name;
+    <span class="tok-k">final</span> <span class="tok-k">int</span> price;
+
+    Priced(String name, <span class="tok-k">int</span> price) {
+        <span class="tok-k">this</span>.name = name;
+        <span class="tok-k">this</span>.price = price;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">int</span> compareTo(Priced other) {
+        <span class="tok-k">return</span> Integer.compare(<span class="tok-k">this</span>.price, other.price);
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> CompareSignAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// book at 10 versus pen at 20 is negative</span>
+        Priced book = <span class="tok-k">new</span> Priced(<span class="tok-s">&quot;book&quot;</span>, <span class="tok-n">10</span>);
+        Priced pen = <span class="tok-k">new</span> Priced(<span class="tok-s">&quot;pen&quot;</span>, <span class="tok-n">20</span>);
+        System.out.println(book.compareTo(pen));
+        System.out.println(pen.compareTo(book));
+        System.out.println(book.compareTo(<span class="tok-k">new</span> Priced(<span class="tok-s">&quot;pen&quot;</span>, <span class="tok-n">10</span>)));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-1
+1
+0</code></pre></figure>
+<p><strong>Edges:</strong> Two prices of <code>0</code> still produce a zero sign. One object compared with itself is zero too. A null <code>other</code> crashes <code>compareTo</code>, because reading <code>other.price</code> cannot run on null. An empty name does not change this order.</p></div></details>
 <ol start="2"><li>Why was <code>Integer.compare</code> treated as better than a minus, even when the sample prices are small?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>Integer.compare</code>. <code>Integer.compare(this.price, other.price)</code> gives this sign correctly. <code>this.price - other.price</code> often works on small prices, and on a large <code>int</code> the subtraction can overflow and the sign can flip. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>Integer.compare</code> was treated as better than a minus because <code>this.price - other.price</code> can flip the sign when the subtraction overflows. The sample prices are small, so <code>10 - 20</code> gives a correct negative <code>-10</code> and the bug stays hidden. On large values that same minus lies.</p>
+<ol><li>The book is <code>10</code> and the pen is <code>20</code>. <code>10 - 20</code> is <code>-10</code>. The first line is <code>-10</code>. The sign is right: the left value is smaller.</li><li><code>Integer.compare(10, 20)</code> is negative too, <code>-1</code>. The second line is <code>-1</code>. On these small prices both paths make the same decision.</li><li><code>Integer.MAX_VALUE</code> is <code>2147483647</code>. Subtracting <code>-1</code> wants the real total <code>2147483648</code>, which does not fit in an <code>int</code>.</li><li>The <code>int</code> wraps to <code>-2147483648</code>. The third line is that negative number. The left value was greater, and the minus reported it as smaller.</li><li><code>Integer.compare(Integer.MAX_VALUE, -1)</code> returns <code>1</code>. The fourth line is <code>1</code>. The sign stays true, with no subtraction.</li></ol>
+<p>A sample that works while the prices are small does not make minus safe for every price.</p>
+<figure class="code"><figcaption><span>CompareOverflowAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CompareOverflowAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// subtraction overflows; Integer.compare keeps the true sign</span>
+        <span class="tok-k">int</span> sample = <span class="tok-n">10</span> - <span class="tok-n">20</span>;
+        <span class="tok-k">int</span> overflow = Integer.MAX_VALUE - (-<span class="tok-n">1</span>);
+        System.out.println(sample);
+        System.out.println(Integer.compare(<span class="tok-n">10</span>, <span class="tok-n">20</span>));
+        System.out.println(overflow);
+        System.out.println(Integer.compare(Integer.MAX_VALUE, -<span class="tok-n">1</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-10
+-1
+-2147483648
+1</code></pre></figure>
+<p><strong>Edges:</strong> Equal prices make the minus return <code>0</code>, and <code>Integer.compare</code> returns <code>0</code> too. One price of <code>10</code> is fine under minus. Subtracting <code>1</code> from <code>Integer.MIN_VALUE</code> wraps as well. The overflow case is not a duplicate item. It is one subtraction telling a lie. In a sort, that flipped sign pulls the wrong item forward.</p></div></details>
 <ol start="3"><li>Why is the first output line <code>book</code>? Why is the second line <code>apple</code>? Is a new list built, or is the same list reordered?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>book</code>, <code>apple</code>. The first line is the first name of the price order. 10 is the smallest price, and its name is book. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The first output line is <code>book</code> because the natural order is price and <code>10</code> is the smallest price. The book costs <code>10</code>, the pen costs <code>20</code>, and the apple costs <code>30</code>. The second line is <code>apple</code> because the second sort is by name, and <code>apple</code> comes before <code>book</code> and <code>pen</code> in spelling. No new list is built. The same <code>items</code> list is reordered.</p>
+<ol><li>After three adds the size is <code>3</code>. The first line is <code>3</code>. The objects are <code>pen</code>, <code>apple</code>, and <code>book</code>.</li><li><code>Collections.sort(items)</code> reads <code>compareTo</code>. The prices <code>20</code>, <code>30</code>, and <code>10</code> become <code>10</code>, <code>20</code>, <code>30</code>.</li><li>Index <code>0</code> is now <code>book</code>. The second line is <code>book</code>.</li><li><code>items.sort</code> applies the name comparator. The names run <code>apple</code>, <code>book</code>, <code>pen</code>. Index <code>0</code> is <code>apple</code>. The third line is <code>apple</code>.</li><li>The size is <code>3</code> again. The fourth line is <code>3</code>. No new <code>ArrayList</code> was built. The second sort erases the earlier order.</li></ol>
+<p>The middle name, <code>pen</code> in price order, stays off the output because only index <code>0</code> is printed.</p>
+<figure class="code"><figcaption><span>PriceThenNameAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.Collections;
+<span class="tok-k">import</span> java.util.Comparator;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">class</span> ShelfItem <span class="tok-k">implements</span> Comparable&lt;ShelfItem&gt; {
+    <span class="tok-k">final</span> String name;
+    <span class="tok-k">final</span> <span class="tok-k">int</span> price;
+
+    ShelfItem(String name, <span class="tok-k">int</span> price) {
+        <span class="tok-k">this</span>.name = name;
+        <span class="tok-k">this</span>.price = price;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">int</span> compareTo(ShelfItem other) {
+        <span class="tok-k">return</span> Integer.compare(<span class="tok-k">this</span>.price, other.price);
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PriceThenNameAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one list, price order first, then name order</span>
+        List&lt;ShelfItem&gt; items = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        items.add(<span class="tok-k">new</span> ShelfItem(<span class="tok-s">&quot;pen&quot;</span>, <span class="tok-n">20</span>));
+        items.add(<span class="tok-k">new</span> ShelfItem(<span class="tok-s">&quot;apple&quot;</span>, <span class="tok-n">30</span>));
+        items.add(<span class="tok-k">new</span> ShelfItem(<span class="tok-s">&quot;book&quot;</span>, <span class="tok-n">10</span>));
+        System.out.println(items.size());
+        Collections.sort(items);
+        System.out.println(items.get(<span class="tok-n">0</span>).name);
+        items.sort(Comparator.comparing(item -&gt; item.name));
+        System.out.println(items.get(<span class="tok-n">0</span>).name);
+        System.out.println(items.size());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+book
+apple
+3</code></pre></figure>
+<p><strong>Edges:</strong> On an empty list, <code>sort</code> changes nothing and <code>get(0)</code> throws. With one item, both orders keep that same first name and the size is <code>1</code>. Two items with the same price both stay in the list. Change the apple's price to <code>5</code> and the first line can become <code>apple</code>, while the name line is still <code>apple</code>.</p></div></details>
 <ol start="4"><li>Why does <code>Collections.sort(items)</code> ask for no comparator, and why does <code>items.sort(...)</code> ask for one?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>Collections.sort(items)</code>, <code>items.sort(...)</code>. Natural order does the work when you write <code>Collections.sort(items)</code> and you pass no second rule. The smaller price comes first because <code>Integer.compare</code> places the smaller number first. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>Collections.sort(items)</code> asks for no comparator because that one-argument overload uses the natural order, <code>Comparable.compareTo</code>. <code>Product</code> wrote <code>compareTo</code> on price, so this call sorts by price. <code>items.sort(...)</code> asks for a <code>Comparator</code> because the signature of <code>List.sort</code> takes an outside rule. A class cannot grow a second <code>compareTo</code>.</p>
+<ol><li>The items are <code>pen</code> at <code>20</code>, <code>apple</code> at <code>30</code>, and <code>book</code> at <code>10</code>.</li><li><code>Collections.sort(items)</code> runs <code>compareTo</code> on the pairs. The smallest price, <code>10</code>, moves to the front.</li><li>The name at index <code>0</code> is <code>book</code>. The first line is <code>book</code>. Its price is <code>10</code>. The second line is <code>10</code>.</li><li><code>items.sort(Comparator.comparing(item -&gt; item.name))</code> pulls the name out and compares it with <code>String</code> order.</li><li><code>apple</code> comes first. The third line is <code>apple</code>. <code>compareTo</code> on <code>Tagged</code> did not change.</li></ol>
+<p>When a third order shows up later, write a third comparator. The natural order stays one.</p>
+<figure class="code"><figcaption><span>SortOverloadAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.Collections;
+<span class="tok-k">import</span> java.util.Comparator;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">class</span> Tagged <span class="tok-k">implements</span> Comparable&lt;Tagged&gt; {
+    <span class="tok-k">final</span> String name;
+    <span class="tok-k">final</span> <span class="tok-k">int</span> price;
+
+    Tagged(String name, <span class="tok-k">int</span> price) {
+        <span class="tok-k">this</span>.name = name;
+        <span class="tok-k">this</span>.price = price;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">int</span> compareTo(Tagged other) {
+        <span class="tok-k">return</span> Integer.compare(<span class="tok-k">this</span>.price, other.price);
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> SortOverloadAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Collections.sort uses compareTo; List.sort takes a comparator</span>
+        List&lt;Tagged&gt; items = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        items.add(<span class="tok-k">new</span> Tagged(<span class="tok-s">&quot;pen&quot;</span>, <span class="tok-n">20</span>));
+        items.add(<span class="tok-k">new</span> Tagged(<span class="tok-s">&quot;apple&quot;</span>, <span class="tok-n">30</span>));
+        items.add(<span class="tok-k">new</span> Tagged(<span class="tok-s">&quot;book&quot;</span>, <span class="tok-n">10</span>));
+        Collections.sort(items);
+        System.out.println(items.get(<span class="tok-n">0</span>).name);
+        System.out.println(items.get(<span class="tok-n">0</span>).price);
+        items.sort(Comparator.comparing(item -&gt; item.name));
+        System.out.println(items.get(<span class="tok-n">0</span>).name);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>book
+10
+apple</code></pre></figure>
+<p><strong>Edges:</strong> On an empty list both calls succeed, and <code>get(0)</code> does not. With one item, the first name stays whether a comparator is present or not. Pass a null comparator and <code>items.sort</code> can throw <code>NullPointerException</code>. <code>Collections.sort(list, comparator)</code> is a second overload that does take a comparator. The call with no comparator is the other one.</p></div></details>
 <ol start="5"><li>In <code>ScoreSet</code>, <code>add(40)</code> happens twice and <code>size</code> is 2. Why? Why is <code>first</code> equal to 10 when 40 was added first?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>ScoreSet</code>, <code>add(40)</code>, <code>size</code>, <code>first</code>. public class ScoreSet { public static void main(String[] args) { TreeSet&lt;Integer&gt; scores = new TreeSet&lt;&gt;(); scores.add(40); scores.add(10); // 40 is already in the set scores.add(40); System.out.println(scores.size()); System.out.println(scores.first()); System.out.println(scores.last()); } } <code></code>` Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The size is <code>2</code> when <code>add(40)</code> happens twice because a <code>TreeSet</code> treats a duplicate through compare. The second <code>40</code> makes <code>Integer.compareTo</code> return zero, so no new item enters. <code>first</code> is <code>10</code> even though <code>40</code> was added first, because a <code>TreeSet</code> does not keep insertion order. It keeps sorted order. <code>10</code> is below <code>40</code>, so <code>first</code> is the smaller value.</p>
+<ol><li>The first <code>add(40)</code> stores <code>40</code>. The size is <code>1</code>.</li><li><code>add(10)</code> stores <code>10</code>. <code>10</code> is smaller, so it sits earlier in sorted order. The size is <code>2</code>.</li><li>The second <code>add(40)</code> compares as zero. The size stays <code>2</code>. The first line is <code>2</code>.</li><li><code>first()</code> is the smallest value, <code>10</code>. The second line is <code>10</code>. The add order is not what you see.</li><li><code>last()</code> is the greatest value, <code>40</code>. The third line is <code>40</code>.</li><li>A set with only <code>40</code> has size <code>1</code>, and <code>first</code> is <code>40</code> too.</li></ol>
+<p>On <code>Integer</code>, a zero compare and <code>equals</code> say the same thing. The size is truthful: two different scores, one duplicate removed.</p>
+<figure class="code"><figcaption><span>ScoreTreeAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.TreeSet;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> ScoreTreeAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// compare says the second 40 is already present, so size stays 2</span>
+        TreeSet&lt;Integer&gt; scores = <span class="tok-k">new</span> TreeSet&lt;&gt;();
+        scores.add(<span class="tok-n">40</span>);
+        scores.add(<span class="tok-n">10</span>);
+        scores.add(<span class="tok-n">40</span>);
+        System.out.println(scores.size());
+        System.out.println(scores.first());
+        System.out.println(scores.last());
+        TreeSet&lt;Integer&gt; one = <span class="tok-k">new</span> TreeSet&lt;&gt;();
+        one.add(<span class="tok-n">40</span>);
+        System.out.println(one.size());
+        System.out.println(one.first());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+10
+40
+1
+40</code></pre></figure>
+<p><strong>Edges:</strong> On an empty <code>TreeSet</code>, <code>first()</code> and <code>last()</code> throw <code>NoSuchElementException</code>. This program adds before those calls, so both are safe. Adding null throws on a <code>TreeSet</code>. Two different numbers, <code>10</code> and <code>40</code>, keep the size at <code>2</code>. If the screen needs <code>40</code> twice, a <code>TreeSet</code> is the wrong container.</p></div></details>
 <ol start="6"><li>If two products share a price and the names differ, why do a list sort and a <code>TreeSet</code> behave differently?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>TreeSet</code>. If the pen and the book both cost 10, <code>compareTo</code> is zero. <code>equals</code> is the default, so it does not call the two objects equal. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> When two products share a price and the names differ, a list sort and a <code>TreeSet</code> behave differently because a list is comfortable with duplicates and a <code>TreeSet</code> treats a zero compare as a duplicate. <code>compareTo</code> looks only at price. <code>pen</code> and <code>book</code> at <code>10</code> make <code>compareTo</code> return zero. <code>equals</code> was not overridden, so the default equals treats them as different objects. The set decides from compare, not from equals.</p>
+<ol><li>The list receives two adds. A list does not shrink its size from compare. The first line is <code>2</code>.</li><li>The <code>TreeSet</code> stores the first <code>pen</code> at <code>10</code>.</li><li><code>book</code> at <code>10</code> compares as zero. The set does not take it. The second line is <code>1</code>.</li><li>The item that remains is the earlier <code>pen</code>. The third line is <code>pen</code>.</li><li>Prices <code>10</code> and <code>20</code> do not compare as zero. Both stay in the set. The fourth line is <code>2</code>.</li></ol>
+<p>The list will show both products. The set will already have dropped one, and the bug stays quiet until you read the size.</p>
+<figure class="code"><figcaption><span>PriceTieAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+<span class="tok-k">import</span> java.util.TreeSet;
+
+<span class="tok-k">class</span> TieProduct <span class="tok-k">implements</span> Comparable&lt;TieProduct&gt; {
+    <span class="tok-k">final</span> String name;
+    <span class="tok-k">final</span> <span class="tok-k">int</span> price;
+
+    TieProduct(String name, <span class="tok-k">int</span> price) {
+        <span class="tok-k">this</span>.name = name;
+        <span class="tok-k">this</span>.price = price;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">int</span> compareTo(TieProduct other) {
+        <span class="tok-k">return</span> Integer.compare(<span class="tok-k">this</span>.price, other.price);
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PriceTieAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// compareTo is 0 on price, so the set keeps one and the list keeps both</span>
+        List&lt;TieProduct&gt; items = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        items.add(<span class="tok-k">new</span> TieProduct(<span class="tok-s">&quot;pen&quot;</span>, <span class="tok-n">10</span>));
+        items.add(<span class="tok-k">new</span> TieProduct(<span class="tok-s">&quot;book&quot;</span>, <span class="tok-n">10</span>));
+        TreeSet&lt;TieProduct&gt; shelf = <span class="tok-k">new</span> TreeSet&lt;&gt;();
+        shelf.add(<span class="tok-k">new</span> TieProduct(<span class="tok-s">&quot;pen&quot;</span>, <span class="tok-n">10</span>));
+        shelf.add(<span class="tok-k">new</span> TieProduct(<span class="tok-s">&quot;book&quot;</span>, <span class="tok-n">10</span>));
+        TreeSet&lt;TieProduct&gt; varied = <span class="tok-k">new</span> TreeSet&lt;&gt;();
+        varied.add(<span class="tok-k">new</span> TieProduct(<span class="tok-s">&quot;pen&quot;</span>, <span class="tok-n">10</span>));
+        varied.add(<span class="tok-k">new</span> TieProduct(<span class="tok-s">&quot;book&quot;</span>, <span class="tok-n">20</span>));
+        System.out.println(items.size());
+        System.out.println(shelf.size());
+        System.out.println(shelf.first().name);
+        System.out.println(varied.size());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+1
+pen
+2</code></pre></figure>
+<p><strong>Edges:</strong> On an empty set, <code>first()</code> throws. One product keeps size <code>1</code> in both the list and the set. The same name with different prices stays as two items in the set, because compare is on price. Write <code>equals</code> and <code>hashCode</code> from the same fields as compare, or the sorted set's idea of &quot;same&quot; and yours stay apart.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Build a class <code>RankCard</code>. If you keep the sort <code>main</code> in a second file, keep the public class matched to that file. The simple path is this: a helper class without <code>public</code>, and the public class is the one that holds <code>main</code>, the way <code>SortProducts</code> does. The card has two fields: a <code>subject</code> name and a <code>marks</code> number. Keep both <code>final</code>. The natural order is by marks, from small toward large, with <code>Integer.compare</code>.</p>
 <p>In <code>main</code>, add three cards, and keep the marks different so the first name is clear. After <code>Collections.sort</code>, print the subject at index 0. Then sort by the subject name with <code>Comparator.comparing</code>, and print index 0 again. Write both names on paper first, then match them to the output.</p>

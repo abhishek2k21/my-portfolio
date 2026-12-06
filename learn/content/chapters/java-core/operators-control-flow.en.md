@@ -334,43 +334,232 @@ A system like Swiggy's could walk a line of orders with `for` when the count is 
 1. Why does `5 / 2` give `2`? Why does it refuse to round up to `3`?
 
 :::answer
-Start from `5 / 2`, `2`, `3`. Two fits into five two whole times, because `2 * 2 = 4`. That one cannot become part of an `int` result. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `5 / 2` is `2` because both numbers are `int` values. The leftover `1` never enters the result, and Java does not round it up to `3`.
+
+1. `5 / 2` asks how many whole times `2` fits into five. `2 * 2 = 4`, so the answer is two times.
+2. `5 - 4 = 1` is left over. Truncation means that leftover is dropped from an `int` result. Rounding would move toward a nearby whole number. This division does not round.
+3. `3` would appear only if `2.5` were moved to the next whole number. `int` division never builds `2.5`. It produces `2` directly.
+4. A fraction needs a `double` on at least one side, as in `5.0 / 2`. That result is `2.5`.
+
+```java OpsHalfAnswer.java run
+public class OpsHalfAnswer {
+    public static void main(String[] args) {
+        // both operands are int, so the leftover 1 is dropped
+        System.out.println(5 / 2);
+        System.out.println(5.0 / 2);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+2.5
+```
+
+**Edges:** `0 / 2` is `0`. `2 / 5` is also `0`, because `5` does not fit into two even once. `-5 / 2` is `-2`, toward zero, not `-3`. `5 / 0` throws `ArithmeticException`.
 :::
 
 2. Treat `365 / 10` as a discount. How many rupees are truncated, and why?
 
 :::answer
-Start from `365 / 10`. Backend code meets these lines every day. A discount calculation, an age check, and a retry count are all ideas from this chapter. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `365 / 10` keeps a discount of `36` rupees. The extra half rupee inside `36.5` is cut off, because `int` division does not keep a fraction.
+
+1. Ten percent means dividing the bill by `10`. For `365 / 10`, `10 * 36 = 360`.
+2. `365 - 360 = 5` remains. A remainder is the whole part left after division. Here the remainder is `5`.
+3. That `5` is half of ten, so it is `0.5` rupee. An `int` result cannot store `0.5`, so the discount stays `36`, not `37`.
+4. Java does not round that half rupee upward. Truncation cuts toward zero.
+
+```java OpsBillAnswer.java run
+public class OpsBillAnswer {
+    public static void main(String[] args) {
+        // 10 percent of 365 is 36.5, and int division keeps only 36
+        int bill = 365;
+        System.out.println(bill / 10);
+        System.out.println(bill % 10);
+    }
+}
+```
+
+**Expected output**
+
+```output
+36
+5
+```
+
+**Edges:** `360 / 10` is exactly `36`, with remainder `0`, so nothing is lost. `10 / 10` is a discount of `1`. `9 / 10` is a discount of `0`, so the whole fraction disappears. A bill of `0` gives a discount of `0`. Division by zero throws `ArithmeticException`.
 :::
 
 3. What does `17 % 5` give? How does `%` help you catch an even number?
 
 :::answer
-Start from `17 % 5`, `%`. How does an arithmetic operator change a number, and where does integer division drop the fraction? How do `if` and `switch` send the program down a branch? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `17 % 5` gives `2`. `%` returns the remainder, and a number is even when `% 2` gives `0`.
+
+1. Look at the whole division first. `5 * 3 = 15`, and `17 - 15 = 2`. That `2` is the remainder.
+2. `%` returns the leftover number. `/` returns the whole count `3`. They answer different questions.
+3. Even check: divide by `2`. Nothing left means even. `8 % 2` is `0`. `7 % 2` is `1`, so `7` is odd.
+
+```java OpsModAnswer.java run
+public class OpsModAnswer {
+    public static void main(String[] args) {
+        // 5*3 is 15, and 17-15 leaves 2; a remainder of 0 means even
+        System.out.println(17 % 5);
+        System.out.println(8 % 2);
+        System.out.println(7 % 2);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+0
+1
+```
+
+**Edges:** `0 % 5` is `0`. `5 % 5` is also `0`, because nothing is left. `4 % 5` is `4` when the dividend is smaller than the divisor. A zero on the right of `%` throws `ArithmeticException`. Two different multiples, such as `5 % 5` and `10 % 5`, can both leave remainder `0`.
 :::
 
 4. Why can you not put `age = 18` in the condition of an `if`? What does `==` do there?
 
 :::answer
-Start from `age = 18`, `if`, `==`. `if` is a good fit when the condition is a range, such as an age under `18`. When one number has several exact cases, `switch` goes straight to those cases. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `if (age = 18)` does not compile, because `=` stores a number and `if` needs a `boolean`. `==` asks whether two numbers match, and it does not store a new value.
+
+1. `age = 18` is an assignment. An assignment puts a new number into a box. The result of that expression is the `int` `18`.
+2. The condition of an `if` accepts only `true` or `false`. A `boolean` is a yes-or-no value. An `int` does not fit there, so the compiler stops.
+3. `age == 18` is a comparison. `age` is `17` now, so `17 == 18` is false. The box `age` stays `17`.
+4. `age >= 18` is also false. The gate stays shut.
+
+```java OpsAgeAnswer.java run
+public class OpsAgeAnswer {
+    public static void main(String[] args) {
+        // == asks whether two numbers match; it does not store a new age
+        int age = 17;
+        System.out.println(age == 18);
+        System.out.println(age >= 18);
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+false
+```
+
+**Edges:** If `age` is already `18`, then `age == 18` is true, and the box still holds `18`. If `age` is `0`, both checks are false. `null` does not apply, because `age` is an `int`. Comparing one value with itself, `18 == 18`, is true.
 :::
 
 5. When does `&&` short-circuit and skip the right side? Give one example in your own words.
 
 :::answer
-Start from `&&`. `||` is true when at least one side is true. In `&&`, a false left side means the right side never runs. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `&&` skips the right side when the left side is already false. Both sides must be true, so a false left side makes the whole result false and the right side is not needed.
+
+1. Short-circuit means the second part never runs once the result is already settled.
+2. Example: `count` is `0` and `total` is `40`. The left check `count != 0` is false.
+3. The right check `total / count > 10` would be `40 / 0`, which throws `ArithmeticException`. That line does not run.
+4. The whole `&&` is false. The program prints and finishes.
+
+```java OpsAndAnswer.java run
+public class OpsAndAnswer {
+    public static void main(String[] args) {
+        // left side is false, so the division on the right never runs
+        int count = 0;
+        int total = 40;
+        boolean safe = count != 0 && total / count > 10;
+        System.out.println(safe);
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+```
+
+**Edges:** With `count` at `1` and `total` at `40`, the left side is true, the right side runs, `40 / 1 > 10` is true, and the whole result is true. With `count` at `1` and `total` at `5`, the right side runs and the result is false, because `5 > 10` is false. `count` cannot be `null`, because it is an `int`. If both sides would be false, only the left side runs.
 :::
 
 6. In a `for` that starts `i` at `1`, why do `i <= 5` and `i < 5` run a different number of passes?
 
 :::answer
-Start from `for`, `i`, `1`, `i <= 5`. Two fits into five two whole times, because `2 * 2 = 4`. That one cannot become part of an `int` result. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** When `i` starts at `1`, `i <= 5` runs five passes and `i < 5` runs four. `<=` includes five, and `<` stops before five.
+
+1. A `for` has three parts. The first, `i = 1`, runs once. The second, the condition, is checked before every pass. The third, `i++`, runs after the body.
+2. Under `i <= 5` the values are `1, 2, 3, 4, 5`. That is five body runs. Then `i` becomes `6` and the condition is false.
+3. Under `i < 5` the values are `1, 2, 3, 4`. `5 < 5` is false, so there is no fifth pass.
+4. Off-by-one means one pass too few or one pass too many. That is the whole difference in the sign.
+
+```java OpsForAnswer.java run
+public class OpsForAnswer {
+    public static void main(String[] args) {
+        // i starts at 1; <= 5 includes 5, and < 5 stops before 5
+        int closed = 0;
+        for (int i = 1; i <= 5; i++) {
+            closed = closed + 1;
+        }
+        int open = 0;
+        for (int i = 1; i < 5; i++) {
+            open = open + 1;
+        }
+        System.out.println(closed);
+        System.out.println(open);
+    }
+}
+```
+
+**Expected output**
+
+```output
+5
+4
+```
+
+**Time and space:** If the bound is `n`, each loop takes `O(n)` time and `O(1)` extra space, because only one counter changes. Here `n` is `5`.
+
+**Edges:** If `i` starts at `1` and the condition is `i < 1`, the body runs zero times. `i <= 1` runs once. A negative start, such as `i = -1` with `i <= 5`, runs extra passes. `i` does not repeat, because `i++` produces a new number each time.
 :::
 
 7. Remove `n--` from inside `while (n > 0)`. Why does the loop refuse to stop?
 
 :::answer
-Start from `n--`, `while (n > 0)`. How does an arithmetic operator change a number, and where does integer division drop the fraction? How do `if` and `switch` send the program down a branch? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Remove `n--` and `n` stays `3`. `3 > 0` is always true, so the `while` never stops.
+
+1. A `while` checks its condition before every pass. The body runs only while the condition is true.
+2. `n--` means subtract one from `n`. That is the line that walks `n` toward `0`.
+3. Without that line, `n` stays stuck at `3`. The condition `n > 0` keeps coming back true. An infinite loop is a loop that never reaches a false condition by itself.
+4. In the program below, `peeks < 4` exists only so the demo can finish. A real `while (n > 0)` with no `n--` never reaches a later print. After four peeks, `n` is still `3`.
+
+```java OpsStuckAnswer.java run
+public class OpsStuckAnswer {
+    public static void main(String[] args) {
+        // n never changes, so n > 0 stays true; the peeks cap only lets this demo finish
+        int n = 3;
+        int peeks = 0;
+        while (n > 0 && peeks < 4) {
+            peeks = peeks + 1;
+        }
+        System.out.println(n);
+        System.out.println(peeks);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+4
+```
+
+**Time and space:** A countdown that includes `n--` is `O(n)` time and `O(1)` space. Without `n--` the loop does not finish, so the time is not finite.
+
+**Edges:** If `n` is already `0` and `n--` is present, the body runs zero times. If `n` is `1`, there is one pass, then `n` becomes `0` and the loop stops. If `n` is negative, `n > 0` is false from the start. The same `n` stays true on every check when the update is missing.
 :::
 
 ## Assignment

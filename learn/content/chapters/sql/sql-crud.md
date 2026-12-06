@@ -545,37 +545,189 @@ id|name|price
 1. `INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40)` city NULL kyun hai?
 
 :::answer
-`INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40)` se shuru karo. Column list likhne se aap order khud chunte ho, aur chhodi hui nullable column NULL ban jaati hai. `INSERT INTO dish (id, name, price)` city ko nahi bhejta, isliye Idli ki city NULL hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** City NULL hai kyunki `INSERT` ne column list mein `city` likha hi nahi. Idli ki row `2|Idli|40|NULL` hai.
+
+1. Table mein `city` hai, aur uspe default nahi. Jo column insert ki list mein na ho, aur default na ho, woh NULL rehta hai. NULL ka matlab hai value nahi di gayi, khali string nahi.
+2. Statement `(id, name, price)` likhta hai aur values `(2, 'Idli', 40)`. Teen values teen columns mein jaati hain. City us mapping mein nahi.
+3. `NOT NULL` name aur price pe hai, city pe nahi. Isliye missing city allowed hai. Primary key `id` hai. Primary key woh column hai jo row ko pehchanta hai.
+4. Result ki doosri line yahi Idli hai. Dosa ki city Delhi hai, kyunki us insert ne city di thi. Chai ki city Pune hai, kyunki `VALUES` ne chaaron columns bhare.
+
+```sql
+CREATE TABLE dish (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INT NOT NULL,
+  city TEXT
+);
+INSERT INTO dish (id, name, price, city) VALUES (1, 'Dosa', 80, 'Delhi');
+INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40);
+INSERT INTO dish VALUES (3, 'Chai', 20, 'Pune');
+SELECT id, name, price, city FROM dish ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|name|price|city
+1|Dosa|80|Delhi
+2|Idli|40|NULL
+3|Chai|20|Pune
+```
+
+**Edges:** `city` ko `''` doge to NULL nahi, khali text save hota hai. Column `NOT NULL` ho aur use chhod do, to `NOT NULL constraint failed` aata hai. Default `Delhi` ho to missing city NULL nahi, Delhi hoti hai. Doosri Idli same id pe `UNIQUE constraint failed` deti hai.
 :::
 
 2. `price AS rupees` table ke column ka naam badalta hai ya sirf result ki heading?
 
 :::answer
-`price AS rupees` se shuru karo. `price AS rupees` ki value ab bhi 80 hai. Table ka column ab bhi `price` kehlata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `price AS rupees` sirf result ki heading badalta hai. Table ka column `price` rehta hai, aur value `80` dono queries mein wahi hai.
+
+1. `AS` result ke column ko naya naam deta hai. Pehli query ki heading `rupees` hai. Yeh table ki definition nahi badalta.
+2. Doosri query bina `AS` ke `price` heading dikhati hai. Value phir `80` hai. Disk pe column ka naam `price` hai.
+3. `price + 10` naya hisaab hai, `90`, aur woh bhi sirf result mein hai. `UPDATE` nahi hua.
+4. `WHERE id = 1` Dosa chunta hai. Idli is result mein nahi. Primary key `id` hai. Primary key woh column hai jo row ko pehchanta hai.
+
+```sql
+CREATE TABLE dish (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INT NOT NULL,
+  city TEXT
+);
+INSERT INTO dish (id, name, price, city) VALUES (1, 'Dosa', 80, 'Delhi');
+SELECT name AS dish_name, price AS rupees, price + 10 AS with_tip
+FROM dish
+WHERE id = 1;
+SELECT price FROM dish WHERE id = 1;
+```
+
+**Expected output**
+
+```output
+dish_name|rupees|with_tip
+Dosa|80|90
+
+price
+80
+```
+
+**Edges:** Khali table pe dono queries sirf header deti hain, heading `rupees` phir bhi usi query ki hoti hai. `AS` ke baad `UPDATE dish SET rupees = 1` fail hota hai, kyunki table mein `rupees` naam ka column nahi. NULL price is table mein allowed nahi. Do rows pe `AS` har result row ki heading same rakhta hai.
 :::
 
 3. `UPDATE dish SET price = 90 WHERE id = 1` ke baad Idli ki price kya rehti hai, agar woh pehle 40 thi?
 
 :::answer
-`UPDATE dish SET price = 90 WHERE id = 1` se shuru karo. Agar `WHERE` kisi row se na miley, statement chup chaap 0 rows badalti hai. Id 99 pe update ke baad id 1 ki price 80 hi rehti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Idli ki price `40` rehti hai. `UPDATE` sirf id `1` ko `90` karta hai, jo Dosa hai.
+
+1. Shuruaat mein id `1` ki price `80` hai aur id `2` ki `40`. Id `2` Idli hai.
+2. `UPDATE dish SET price = 90 WHERE id = 1` un rows ko chhedta hai jinka id `1` hai. Sirf Dosa match karti hai.
+3. Idli ka id `2` hai. `WHERE` use chunta hi nahi, isliye `40` waisi hi rehti hai.
+4. Result `1|90` aur `2|40` hai. Primary key `id` ek row tak update ko simat-ti hai. Primary key woh column hai jo row ko pehchanta hai.
+
+```sql
+CREATE TABLE dish (id INT PRIMARY KEY, name TEXT NOT NULL, price INT NOT NULL);
+INSERT INTO dish VALUES (1, 'Dosa', 80), (2, 'Idli', 40);
+UPDATE dish SET price = 90 WHERE id = 1;
+SELECT id, name, price FROM dish ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|name|price
+1|Dosa|90
+2|Idli|40
+```
+
+**Edges:** `WHERE` hata do to Idli bhi `90` ho jaati hai. Khali table pe update `0` rows chhedta hai. Id `1` do baar `90` karo to doosri baar value wahi rehti hai. `price` NULL set karoge to `NOT NULL constraint failed` aata hai aur purani `40` rehti hai.
 :::
 
 4. `WHERE id = 99` kisi row se na miley to update error deta hai ya chup rehta hai?
 
 :::answer
-`WHERE id = 99` se shuru karo. Agar `WHERE` kisi row se na miley, statement chup chaap 0 rows badalti hai. Id 99 pe update ke baad id 1 ki price 80 hi rehti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Update chup rehta hai. Error nahi aata. `rows_changed` `0` hai aur price `80` rehti hai.
+
+1. Table mein sirf id `1` hai, price `80`. `WHERE id = 99` kisi row se nahi milta.
+2. `UPDATE` match na hone pe exception nahi phenkta. Woh zero rows likhta hai. `changes()` us statement ki ginnti `0` batata hai.
+3. Baad ki `SELECT` wahi `1|80` dikhati hai. Koi nayi row `99` nahi bani.
+4. Chup rehna success hai, "row mil gayi" ka signal nahi. Kitni rows badlin, yeh alag se ginna padta hai.
+
+```sql
+CREATE TABLE dish (id INT PRIMARY KEY, price INT NOT NULL);
+INSERT INTO dish VALUES (1, 80);
+UPDATE dish SET price = 1 WHERE id = 99;
+SELECT changes() AS rows_changed;
+SELECT id, price FROM dish ORDER BY id;
+```
+
+**Expected output**
+
+```output
+rows_changed
+0
+
+id|price
+1|80
+```
+
+**Edges:** Khali table pe bhi `rows_changed` `0` hai aur koi error nahi. Id `1` pe update `1` dikhata hai. `CHECK` todne wala update chup nahi rehta, woh error deta hai aur purani price rehti hai. Do rows id `99` se na milen to phir bhi `0` hai.
 :::
 
 5. Bina `WHERE` ke `DELETE FROM dish` ke baad `COUNT(*)` kya hai, aur table kahan hai?
 
 :::answer
-`WHERE`, `DELETE FROM dish`, `COUNT(*)` se shuru karo. Bina `WHERE` ke `DELETE FROM dish` har row hata deta hai. Yahi "empty the table, keep the shape" hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `COUNT(*)` `0` hai. Table `sqlite_master` mein ab bhi `dish` naam se maujood hai. Rows gayi, shape raha.
+
+1. `DELETE FROM dish` bina `WHERE` ke har row hataata hai. Dosa aur Idli dono jaate hain.
+2. `COUNT(*)` bachi rows ginnta hai. Zero rows hain, isliye `0`. Khali table ka count `0` hai, NULL nahi.
+3. `sqlite_master` catalog hai. `type = 'table'` aur naam `dish` ki line ab bhi aati hai. `DROP` nahi hua.
+4. Agli `INSERT` isi table mein chal sakti hai. Nayi table banana zaroori nahi.
+
+```sql
+CREATE TABLE dish (id INT PRIMARY KEY, name TEXT);
+INSERT INTO dish VALUES (1, 'Dosa'), (2, 'Idli');
+DELETE FROM dish;
+SELECT COUNT(*) AS n FROM dish;
+SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'dish';
+```
+
+**Expected output**
+
+```output
+n
+0
+
+name
+dish
+```
+
+**Edges:** `WHERE id = 99` wali delete bhi chup rehti hai aur count `2` rehta hai. Doosri baar bina `WHERE` ke delete phir `0` deta hai, error nahi. Primary key ki gayi id dubara insert ho sakti hai, jab tak auto-increment ka alag rule na ho. Primary key woh column hai jo row ko pehchanta hai. `DROP` ke baad yahi catalog query sirf header deti hai.
 :::
 
 6. `DROP TABLE` ke baad `sqlite_master` mein `dish` kyun nahi dikhti? `TRUNCATE` SQLite mein kyun nahi chala?
 
 :::answer
-`DROP TABLE`, `sqlite_master`, `dish`, `TRUNCATE` se shuru karo. Insert mein column list aur chhodi hui value ka kya hota hai? `UPDATE` bina `WHERE` ke saari rows kyun likh deta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `DROP TABLE` ke baad `sqlite_master` mein `dish` nahi dikhti. Query sirf header `name` deti hai. `TRUNCATE` SQLite mein nahi chala, kyunki message `near "TRUNCATE": syntax error` aata hai.
+
+1. `DROP TABLE` object ko catalog se hataata hai. Rows ke saath shape bhi jaati hai.
+2. `SELECT name FROM sqlite_master ...` tab chalti hai jab table ja chuki ho. Koi data line nahi. Naam match nahi hua.
+3. `DELETE` sirf rows hatata hai aur naam catalog mein chhodta hai. `DROP` naam bhi le jaata hai. Isliye dono alag hain.
+4. `TRUNCATE TABLE` MySQL aur PostgreSQL ka khali karne wala command hai. SQLite is shabd ko jaanti nahi, isliye syntax error pe rukti hai. Yeh failing statement checked script mein nahi hai. SQLite pe khali karne ka chalta hua roop `DELETE FROM dish` hai.
+
+```sql
+CREATE TABLE dish (id INT PRIMARY KEY, name TEXT);
+INSERT INTO dish VALUES (1, 'Dosa');
+DROP TABLE dish;
+SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'dish';
+```
+
+**Expected output**
+
+```output
+name
+```
+
+**Edges:** Doosri baar `DROP TABLE dish` `no such table` deta hai. `DROP TABLE IF EXISTS dish` doosri baar chup rehta hai. Khali table ko drop karoge to bhi catalog se naam jaata hai. View ka naam `type = 'table'` filter mein nahi aata. `DELETE` ke baad yahi query `dish` dikhati hai.
 :::
 
 ## Assignment

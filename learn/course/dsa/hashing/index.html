@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 9 of 23</p>
       <p class="lede">Two sum with a map, the first unique character, aur hash collisions.</p>
       <ul class="meta">
-        <li>29 min read</li>
+        <li>44 min read</li>
         <li><a class="tag" href="../../../search/?tag=hashmap">hashmap</a> <a class="tag" href="../../../search/?tag=two-sum">two-sum</a> <a class="tag" href="../../../search/?tag=frequency">frequency</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-remember-what-you-saw">1. Remember what you saw</a><ol><li><a href="#hi-11-key-to-index">1.1 Key to index</a></li><li><a href="#hi-12-two-sum">1.2 Two sum</a></li></ol></li><li><a href="#hi-2-count-then-scan">2. Count then scan</a><ol><li><a href="#hi-21-frequency">2.1 Frequency</a></li><li><a href="#hi-22-first-unique">2.2 First unique</a></li></ol></li><li><a href="#hi-3-the-trade">3. The trade</a><ol><li><a href="#hi-31-fast-lookup">3.1 Fast lookup</a></li><li><a href="#hi-32-extra-memory">3.2 Extra memory</a></li></ol></li><li><a href="#hi-4-collisions-load-factor-and-resize">4. Collisions, load factor, and resize</a><ol><li><a href="#hi-41-chaining-and-open-addressing">4.1 Chaining and open addressing</a></li><li><a href="#hi-42-load-factor-and-how-javas-hashmap-resizes">4.2 Load factor and how Java's HashMap resizes</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -219,24 +219,496 @@ none</code></pre></figure>
 <table><thead><tr><th>Kaam</th><th>Time</th><th>Space</th><th>Kyun</th></tr></thead><tbody><tr><td>Two sum with a map</td><td><code>O(n) average</code></td><td><code>O(n)</code></td><td>Ek scan. Worst hash <code>O(n)</code> per lookup.</td></tr><tr><td>Two sum with loops</td><td><code>O(n^2)</code></td><td><code>O(1)</code></td><td>Har jodi. Extra map nahi.</td></tr><tr><td>Frequency, then scan</td><td><code>O(n)</code></td><td><code>O(k)</code></td><td>Do walks. <code>k</code> alag keys. Print map ko seedha mat dena.</td></tr><tr><td>Chaining lookup</td><td><code>O(1) average, O(n) worst</code></td><td><code>O(n)</code></td><td>List ke nodes. Load control mein ho to list chhoti.</td></tr><tr><td>Open addressing</td><td><code>O(1) average, O(n) worst</code></td><td><code>O(n)</code></td><td>Probe. Delete pe tombstone, warna aage ki key toot ti hai.</td></tr><tr><td>Resize at 0.75</td><td><code>O(n), amortized O(1)</code></td><td><code>O(n)</code></td><td>Capacity double. Purane buckets dobara nikalte hain.</td></tr></tbody></table>
 <h2 id="hi-interview-practice"><a href="#hi-interview-practice">Interview practice</a></h2>
 <p>Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.</p>
-<ol><li><a href="https://leetcode.com/problems/two-sum/" rel="noopener noreferrer" target="_blank">Two Sum</a>. Map average <code>O(n)</code>. Same index ko pair mat banana. Do copies of one value allowed hain.</li><li><a href="https://leetcode.com/problems/group-anagrams/" rel="noopener noreferrer" target="_blank">Group Anagrams</a>. Count key <code>O(nk)</code>. Sort key <code>O(nk log k)</code>. Khali string apna group.</li><li><a href="https://leetcode.com/problems/top-k-frequent-elements/" rel="noopener noreferrer" target="_blank">Top K Frequent Elements</a>. Counts <code>O(n)</code>, phir heap <code>O(n log k)</code>. Order of ties alag ho sakta hai.</li><li><a href="https://leetcode.com/problems/longest-consecutive-sequence/" rel="noopener noreferrer" target="_blank">Longest Consecutive Sequence</a>. Set average <code>O(n)</code>. Sirf us number se shuru karo jiska <code>x - 1</code> missing ho.</li><li><a href="https://leetcode.com/problems/subarray-sum-equals-k/" rel="noopener noreferrer" target="_blank">Subarray Sum Equals K</a>. Prefix sum ki frequency <code>O(n)</code>. Zero aur negative prefix ko bhoolna galat count deta hai.</li><li><a href="https://leetcode.com/problems/first-unique-character-in-a-string/" rel="noopener noreferrer" target="_blank">First Unique Character</a>. Do scans <code>O(n)</code>. Koi unique na ho to <code>-1</code>.</li><li><a href="https://leetcode.com/problems/contains-duplicate/" rel="noopener noreferrer" target="_blank">Contains Duplicate</a>. Set average <code>O(n)</code> time <code>O(n)</code> space. Sort <code>O(n log n)</code> time <code>O(1)</code> extra ho sakta hai.</li><li><a href="https://leetcode.com/problems/design-hashmap/" rel="noopener noreferrer" target="_blank">Design HashMap</a>. Chaining khud likho. Collision aur resize ka bill bolo.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/two-sum/" rel="noopener noreferrer" target="_blank">Two Sum</a>. Map average <code>O(n)</code>. Same index ko pair mat banana. Do copies of one value allowed hain.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> indexes <code>0,1</code> hain.</p>
+<p><code>2, 7, 11, 15</code>, target <code>9</code>. Index <code>0</code> pe <code>2</code> ka partner <code>7</code> map mein nahi. <code>2</code> ko <code>0</code> ke saath rakh lo. Index <code>1</code> pe <code>7</code> ka partner <code>2</code> milta hai, purana index <code>0</code>. Return <code>0,1</code>. <code>11</code> aur <code>15</code> is call mein store nahi hote. Same index tab banta jab <code>put</code> check se pehle ho. Do alag <code>5</code> allowed hain, kyunki pehla pehle se pada hota hai.</p>
+<figure class="code"><figcaption><span>Dsa09I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09I1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// ask for the partner before storing the current index</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">7</span>, <span class="tok-n">11</span>, <span class="tok-n">15</span>};
+        <span class="tok-k">int</span> target = <span class="tok-n">9</span>;
+        Map&lt;Integer, Integer&gt; seen = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        String answer = <span class="tok-s">&quot;none&quot;</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">int</span> need = target - a[i];
+            <span class="tok-k">if</span> (seen.containsKey(need)) {
+                answer = seen.get(need) + <span class="tok-s">&quot;,&quot;</span> + i;
+                <span class="tok-k">break</span>;
+            }
+            seen.put(a[i], i);
+        }
+        System.out.println(answer);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0,1</code></pre></figure>
+<p><strong>Time and space:</strong> Ek scan average <code>O(n)</code> time aur map <code>O(n)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali array <code>none</code>. Ek number pair nahi banata. Do copies of <code>5</code> target <code>10</code> pe alag indexes hain. Same index ko pair mat banana.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/group-anagrams/" rel="noopener noreferrer" target="_blank">Group Anagrams</a>. Count key <code>O(nk)</code>. Sort key <code>O(nk log k)</code>. Khali string apna group.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> teen groups <code>eat tea ate</code>, <code>tan nat</code>, aur <code>bat</code>.</p>
+<p><code>eat</code> ki count key <code>a:1 e:1 t:1</code> hai. <code>tea</code> aur <code>ate</code> wahi key banate hain, isliye usi list mein judte hain. <code>tan</code> aur <code>nat</code> doosri key hain. <code>bat</code> akela rehta hai. Count key har word pe <code>O(k)</code> hai, poora <code>O(nk)</code>. Sort key <code>O(k log k)</code> per word hai. Khali string ki key sab zeros hai, woh apna group hai.</p>
+<figure class="code"><figcaption><span>Dsa09I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.LinkedHashMap;
+<span class="tok-k">import</span> java.util.List;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09I2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 26 counts are the key, first-seen order keeps the groups stable</span>
+        String[] words = {<span class="tok-s">&quot;eat&quot;</span>, <span class="tok-s">&quot;tea&quot;</span>, <span class="tok-s">&quot;tan&quot;</span>, <span class="tok-s">&quot;ate&quot;</span>, <span class="tok-s">&quot;nat&quot;</span>, <span class="tok-s">&quot;bat&quot;</span>};
+        Map&lt;String, List&lt;String&gt;&gt; groups = <span class="tok-k">new</span> LinkedHashMap&lt;&gt;();
+        <span class="tok-k">for</span> (String w : words) {
+            <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; w.length(); i++) count[w.charAt(i) - <span class="tok-s">'a'</span>]++;
+            StringBuilder key = <span class="tok-k">new</span> StringBuilder();
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> c : count) key.append(c).append(<span class="tok-s">'#'</span>);
+            groups.computeIfAbsent(key.toString(), k -&gt; <span class="tok-k">new</span> ArrayList&lt;&gt;()).add(w);
+        }
+        <span class="tok-k">for</span> (List&lt;String&gt; g : groups.values()) System.out.println(String.join(<span class="tok-s">&quot; &quot;</span>, g));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>eat tea ate
+tan nat
+bat</code></pre></figure>
+<p><strong>Time and space:</strong> Count key <code>O(nk)</code> time hai aur groups <code>O(nk)</code> space hain.</p>
+<p><strong>Edges:</strong> Khali string apna group hai. Do khali strings ek group hain. Ek word akela group hai. Case ya digit aaye to <code>26</code> slots chhote padte hain.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/top-k-frequent-elements/" rel="noopener noreferrer" target="_blank">Top K Frequent Elements</a>. Counts <code>O(n)</code>, phir heap <code>O(n log k)</code>. Order of ties alag ho sakta hai.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1</code> aur <code>2</code>.</p>
+<p><code>1, 1, 1, 2, 2, 3</code> pe counts <code>1 → 3</code>, <code>2 → 2</code>, <code>3 → 1</code> hain. Min-heap size <code>k = 2</code> frequency se chalti hai. <code>3</code> sabse kamzor hai, poll ho kar nikal jaata hai. Bachte hain <code>2</code> (freq <code>2</code>) aur <code>1</code> (freq <code>3</code>). Counts <code>O(n)</code>. Heap <code>O(n log k)</code>. Barabar frequency pe order alag ho sakta hai.</p>
+<figure class="code"><figcaption><span>Dsa09I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09I3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// min-heap of size k drops the smallest frequency</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span> k = <span class="tok-n">2</span>;
+        Map&lt;Integer, Integer&gt; count = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : a) count.put(v, count.getOrDefault(v, <span class="tok-n">0</span>) + <span class="tok-n">1</span>);
+        PriorityQueue&lt;Integer&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;((x, y) -&gt; count.get(x) - count.get(y));
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : count.keySet()) {
+            heap.add(v);
+            <span class="tok-k">if</span> (heap.size() &gt; k) heap.poll();
+        }
+        <span class="tok-k">int</span>[] out = <span class="tok-k">new</span> <span class="tok-k">int</span>[k];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = k - <span class="tok-n">1</span>; i &gt;= <span class="tok-n">0</span>; i--) out[i] = heap.poll();
+        System.out.println(out[<span class="tok-n">0</span>]);
+        System.out.println(out[<span class="tok-n">1</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2</code></pre></figure>
+<p><strong>Time and space:</strong> Counts <code>O(n)</code> time hain, heap <code>O(n log k)</code> time hai, space <code>O(n)</code> hai.</p>
+<p><strong>Edges:</strong> <code>k = 1</code> pe sabse frequent ek number. Khali array pe koi answer nahi. Sab frequency <code>1</code> ho to koi bhi <code>k</code> numbers chalenge. Tie ka order fixed nahi.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/longest-consecutive-sequence/" rel="noopener noreferrer" target="_blank">Longest Consecutive Sequence</a>. Set average <code>O(n)</code>. Sirf us number se shuru karo jiska <code>x - 1</code> missing ho.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> lambai <code>4</code> hai. Sequence <code>1, 2, 3, 4</code> hai.</p>
+<p><code>100, 4, 200, 1, 3, 2</code> set mein hain. <code>1</code> ka <code>0</code> missing hai, isliye yahin se ginti shuru: <code>1</code> hai, <code>2</code> hai, <code>3</code> hai, <code>4</code> hai, <code>5</code> nahi. Lambai <code>4</code>. <code>2</code> se shuru nahi karte, kyunki <code>1</code> maujood hai. <code>100</code> akela <code>1</code> hai. <code>200</code> akela <code>1</code> hai. Best <code>4</code>. Set average <code>O(n)</code>, kyunki har number sirf ek streak ke andar aage badhta hai.</p>
+<figure class="code"><figcaption><span>Dsa09I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashSet;
+<span class="tok-k">import</span> java.util.Set;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09I4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// start a streak only when x - 1 is missing</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">100</span>, <span class="tok-n">4</span>, <span class="tok-n">200</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">2</span>};
+        Set&lt;Integer&gt; set = <span class="tok-k">new</span> HashSet&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : a) set.add(v);
+        <span class="tok-k">int</span> best = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : set) {
+            <span class="tok-k">if</span> (set.contains(v - <span class="tok-n">1</span>)) <span class="tok-k">continue</span>;
+            <span class="tok-k">int</span> len = <span class="tok-n">1</span>;
+            <span class="tok-k">while</span> (set.contains(v + len)) len++;
+            <span class="tok-k">if</span> (len &gt; best) best = len;
+        }
+        System.out.println(best);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4</code></pre></figure>
+<p><strong>Time and space:</strong> Set walk average <code>O(n)</code> time aur <code>O(n)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali array <code>0</code>. Ek number <code>1</code>. Duplicates set mein ek hi baar baithte hain, streak nahi badhti. Har number se streak shuru karoge to wahi jawab, par time <code>O(n^2)</code> ho sakta hai.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/subarray-sum-equals-k/" rel="noopener noreferrer" target="_blank">Subarray Sum Equals K</a>. Prefix sum ki frequency <code>O(n)</code>. Zero aur negative prefix ko bhoolna galat count deta hai.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> count <code>2</code> hai.</p>
+<p><code>1, 1, 1</code>, <code>k = 2</code>. Prefix <code>0</code> ki frequency <code>1</code> se shuru karo. Pehla <code>1</code> prefix <code>1</code> banata hai, <code>1 - 2 = -1</code> map mein nahi. Doosra <code>1</code> prefix <code>2</code> banata hai, <code>2 - 2 = 0</code> ek baar pada hai, count <code>1</code>. Teesra <code>1</code> prefix <code>3</code> banata hai, <code>3 - 2 = 1</code> ek baar pada hai, count <code>2</code>. Woh do subarrays indexes <code>0..1</code> aur <code>1..2</code> hain. Zero prefix bhoolne se pehli window ki ginti <code>1</code> reh jaati. Negative prefix bhi asli key hai.</p>
+<figure class="code"><figcaption><span>Dsa09I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09I5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// prefix frequency, including the starting 0</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>};
+        <span class="tok-k">int</span> k = <span class="tok-n">2</span>;
+        Map&lt;Integer, Integer&gt; freq = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        freq.put(<span class="tok-n">0</span>, <span class="tok-n">1</span>);
+        <span class="tok-k">int</span> prefix = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> count = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : a) {
+            prefix += v;
+            count += freq.getOrDefault(prefix - k, <span class="tok-n">0</span>);
+            freq.put(prefix, freq.getOrDefault(prefix, <span class="tok-n">0</span>) + <span class="tok-n">1</span>);
+        }
+        System.out.println(count);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure>
+<p><strong>Time and space:</strong> Prefix frequency <code>O(n)</code> time aur <code>O(n)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali array <code>0</code>. Ek element <code>k</code> ke barabar ho to <code>1</code>, warna <code>0</code>. <code>k = 0</code> pe zero-sum windows ginni padti hain. Negative prefix ko skip karoge to count galat ho jaata hai.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/first-unique-character-in-a-string/" rel="noopener noreferrer" target="_blank">First Unique Character</a>. Do scans <code>O(n)</code>. Koi unique na ho to <code>-1</code>.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> index <code>0</code> hai. Letter <code>l</code> hai.</p>
+<p><code>leetcode</code>. Pehli scan: <code>l</code> ek, <code>e</code> teen, <code>t</code> ek, <code>c</code> ek, <code>o</code> ek, <code>d</code> ek. Doosri scan left se: index <code>0</code> pe <code>l</code> ka count <code>1</code>. Wahin ruk jao. <code>aabb</code> pe koi count <code>1</code> nahi, jawab <code>-1</code>. Do scans <code>O(n)</code>.</p>
+<figure class="code"><figcaption><span>Dsa09I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09I6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// count first, then the leftmost index whose count is 1</span>
+        String s = <span class="tok-s">&quot;leetcode&quot;</span>;
+        Map&lt;Character, Integer&gt; count = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">char</span> c = s.charAt(i);
+            count.put(c, count.getOrDefault(c, <span class="tok-n">0</span>) + <span class="tok-n">1</span>);
+        }
+        <span class="tok-k">int</span> answer = -<span class="tok-n">1</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">if</span> (count.get(s.charAt(i)) == <span class="tok-n">1</span>) {
+                answer = i;
+                <span class="tok-k">break</span>;
+            }
+        }
+        System.out.println(answer);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0</code></pre></figure>
+<p><strong>Time and space:</strong> Do scans <code>O(n)</code> time hain aur map <code>O(k)</code> space hai, <code>k</code> alag letters.</p>
+<p><strong>Edges:</strong> Khali string <code>-1</code>. Ek letter index <code>0</code>. <code>aabb</code> jaisa har letter repeat ho to <code>-1</code>. Pehla unique baad mein bhi ho sakta hai, jaise <code>aabbc</code> pe index <code>4</code>.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/contains-duplicate/" rel="noopener noreferrer" target="_blank">Contains Duplicate</a>. Set average <code>O(n)</code> time <code>O(n)</code> space. Sort <code>O(n log n)</code> time <code>O(1)</code> extra ho sakta hai.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>true</code>.</p>
+<p><code>1, 2, 3, 1</code>. <code>1</code> set mein pehli baar jaata hai. <code>2</code> aur <code>3</code> naye hain. Doosra <code>1</code> pehle se pada hai, isliye <code>true</code>. Set average <code>O(n)</code> time aur <code>O(n)</code> space. Sort karke padosi compare <code>O(n log n)</code> time hai aur extra space <code>O(1)</code> ho sakta hai, array ko badalne ki keemat pe.</p>
+<figure class="code"><figcaption><span>Dsa09I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashSet;
+<span class="tok-k">import</span> java.util.Set;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09I7 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a repeated add means the value was already seen</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>};
+        Set&lt;Integer&gt; seen = <span class="tok-k">new</span> HashSet&lt;&gt;();
+        <span class="tok-k">boolean</span> dup = <span class="tok-l">false</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : a) {
+            <span class="tok-k">if</span> (!seen.add(v)) dup = <span class="tok-l">true</span>;
+        }
+        System.out.println(dup);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true</code></pre></figure>
+<p><strong>Time and space:</strong> Set average <code>O(n)</code> time aur <code>O(n)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali array <code>false</code>. Ek number <code>false</code>. Sab alag ho to <code>false</code>. Sort wala raasta order badal deta hai, set order nahi chhedta.</p></div></details>
+<ol start="8"><li><a href="https://leetcode.com/problems/design-hashmap/" rel="noopener noreferrer" target="_blank">Design HashMap</a>. Chaining khud likho. Collision aur resize ka bill bolo.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>get</code> lines <code>1</code>, <code>-1</code>, <code>1</code>, <code>-1</code> hain.</p>
+<p><code>put(1, 1)</code> aur <code>put(2, 2)</code>. <code>get(1)</code> <code>1</code> deta hai. <code>get(3)</code> missing hai, <code>-1</code>. <code>put(2, 1)</code> value overwrite karta hai, <code>get(2)</code> <code>1</code>. <code>remove(2)</code> ke baad <code>get(2)</code> <code>-1</code>. Chaining: key <code>1</code> aur <code>5</code> dono <code>capacity 4</code> pe bucket <code>1</code> mein ek list banate hain. Lookup us list ki lambai hai, worst <code>O(n)</code>. Load <code>0.75</code> pe capacity <code>4</code> se <code>8</code> hoti hai, resize <code>O(n)</code>, kai puts pe amortized <code>O(1)</code>.</p>
+<figure class="code"><figcaption><span>Dsa09I8.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09I8 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Map {
+        <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+            <span class="tok-k">int</span> key, val;
+            Node next;
+            Node(<span class="tok-k">int</span> key, <span class="tok-k">int</span> val) { <span class="tok-k">this</span>.key = key; <span class="tok-k">this</span>.val = val; }
+        }
+        Node[] buckets = <span class="tok-k">new</span> Node[<span class="tok-n">4</span>];
+        <span class="tok-k">int</span> size;
+        <span class="tok-k">void</span> insert(<span class="tok-k">int</span> key, <span class="tok-k">int</span> val) {
+            <span class="tok-k">int</span> i = Math.floorMod(key, buckets.length);
+            <span class="tok-k">for</span> (Node n = buckets[i]; n != <span class="tok-l">null</span>; n = n.next) {
+                <span class="tok-k">if</span> (n.key == key) { n.val = val; <span class="tok-k">return</span>; }
+            }
+            Node n = <span class="tok-k">new</span> Node(key, val);
+            n.next = buckets[i];
+            buckets[i] = n;
+            size++;
+        }
+        <span class="tok-k">void</span> put(<span class="tok-k">int</span> key, <span class="tok-k">int</span> val) {
+            insert(key, val);
+            <span class="tok-k">if</span> (size &gt; buckets.length * <span class="tok-n">0.75</span>) {
+                Node[] old = buckets;
+                buckets = <span class="tok-k">new</span> Node[old.length * <span class="tok-n">2</span>];
+                size = <span class="tok-n">0</span>;
+                <span class="tok-k">for</span> (Node head : old) <span class="tok-k">for</span> (Node n = head; n != <span class="tok-l">null</span>; n = n.next) insert(n.key, n.val);
+            }
+        }
+        <span class="tok-k">int</span> get(<span class="tok-k">int</span> key) {
+            <span class="tok-k">int</span> i = Math.floorMod(key, buckets.length);
+            <span class="tok-k">for</span> (Node n = buckets[i]; n != <span class="tok-l">null</span>; n = n.next) <span class="tok-k">if</span> (n.key == key) <span class="tok-k">return</span> n.val;
+            <span class="tok-k">return</span> -<span class="tok-n">1</span>;
+        }
+        <span class="tok-k">void</span> remove(<span class="tok-k">int</span> key) {
+            <span class="tok-k">int</span> i = Math.floorMod(key, buckets.length);
+            Node prev = <span class="tok-l">null</span>;
+            <span class="tok-k">for</span> (Node n = buckets[i]; n != <span class="tok-l">null</span>; n = n.next) {
+                <span class="tok-k">if</span> (n.key == key) {
+                    <span class="tok-k">if</span> (prev == <span class="tok-l">null</span>) buckets[i] = n.next;
+                    <span class="tok-k">else</span> prev.next = n.next;
+                    size--;
+                    <span class="tok-k">return</span>;
+                }
+                prev = n;
+            }
+        }
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// chaining: update replaces a value, a missing key is -1</span>
+        Map map = <span class="tok-k">new</span> Map();
+        map.put(<span class="tok-n">1</span>, <span class="tok-n">1</span>);
+        map.put(<span class="tok-n">2</span>, <span class="tok-n">2</span>);
+        System.out.println(map.get(<span class="tok-n">1</span>));
+        System.out.println(map.get(<span class="tok-n">3</span>));
+        map.put(<span class="tok-n">2</span>, <span class="tok-n">1</span>);
+        System.out.println(map.get(<span class="tok-n">2</span>));
+        map.remove(<span class="tok-n">2</span>);
+        System.out.println(map.get(<span class="tok-n">2</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+-1
+1
+-1</code></pre></figure>
+<p><strong>Time and space:</strong> Average put aur get <code>O(1)</code> hain, space <code>O(n)</code>. Worst chain <code>O(n)</code>. Resize <code>O(n)</code>, amortized <code>O(1)</code>.</p>
+<p><strong>Edges:</strong> Khali map pe <code>get</code> <code>-1</code>. Same key dobara <code>put</code> naya node nahi banati. <code>remove</code> missing key pe kuch nahi girta. Capacity <code>0</code> se shuru mat karna, bucket index toot jaata hai.</p></div></details>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
 <ul><li><strong>1. Remember what you saw.</strong> Two sum ka sawal yeh hai: do alag indexes dhoondo jinpe numbers ka sum target ho.</li><li><strong>2. Count then scan.</strong> Unique character ka sawal two sum se alag hai.</li><li><strong>3. The trade.</strong> Map tez isliye lagta hai kyunki aap poori list dubara nahi chalte.</li><li><strong>4. Collisions, load factor, and resize.</strong> Hash ka wada yeh nahi hai ki har key ka bucket alag hoga.</li><li>HashMap ko seedha print mat karna, order stable nahi hota. Two sum pehle partner dhoondhta hai, phir current number store karta hai, aur indexes <code>0,1</code> ki tarah print karta hai. First unique pehle ginti poori karta hai, phir string ke order mein pehla count <code>1</code> chunta hai.</li><li>collision do keys ka ek bucket hai. Chaining list rakhti hai. Open addressing agla khali slot dhundhti hai, aur delete pe tombstone chahiye. Load factor <code>0.75</code> pe table double hota hai. Average <code>O(1)</code>, worst <code>O(n)</code>, resize amortized.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li><code>2, 7, 11, 15</code> aur target <code>9</code> pe <code>need</code> pehle kiska <code>7</code> banta hai, aur answer <code>0,1</code> kab return hota hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>2, 7, 11, 15</code>, <code>9</code>, <code>need</code>, <code>7</code> se shuru karo. Pehle poocho, phir current number ko map mein daalo. Ulta karoge to current number khud ko dhoondh lega. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> pehla <code>need</code> <code>7</code> hai, number <code>2</code> ka. Answer <code>0,1</code> tab return hota hai jab index <code>1</code> pe <code>7</code> aata hai.</p>
+<p><code>2, 7, 11, 15</code>, target <code>9</code>. <code>i = 0</code>, <code>9 - 2 = 7</code>. Map khali hai, <code>7</code> nahi milta, <code>2</code> index <code>0</code> pe store hota hai. <code>i = 1</code>, <code>9 - 7 = 2</code>. <code>2</code> map mein hai, index <code>0</code>. Yahi return hai. <code>11</code> ka <code>need</code> <code> -2</code> is call tak aata hi nahi.</p>
+<figure class="code"><figcaption><span>Dsa09Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09Q1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// first need is 7, the hit is the pair 0,1</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">7</span>, <span class="tok-n">11</span>, <span class="tok-n">15</span>};
+        <span class="tok-k">int</span> target = <span class="tok-n">9</span>;
+        Map&lt;Integer, Integer&gt; seen = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        <span class="tok-k">int</span> firstNeed = target - a[<span class="tok-n">0</span>];
+        String answer = <span class="tok-s">&quot;none&quot;</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">int</span> need = target - a[i];
+            <span class="tok-k">if</span> (seen.containsKey(need)) {
+                answer = seen.get(need) + <span class="tok-s">&quot;,&quot;</span> + i;
+                <span class="tok-k">break</span>;
+            }
+            seen.put(a[i], i);
+        }
+        System.out.println(firstNeed);
+        System.out.println(answer);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>7
+0,1</code></pre></figure>
+<p><strong>Time and space:</strong> Scan average <code>O(n)</code> time aur map <code>O(n)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali array pe <code>need</code> nikalta hi nahi. Ek element store hokar <code>none</code> chhodta hai. Target ka partner missing ho to loop ant tak <code>none</code> hai.</p></div></details>
 <ol start="2"><li><code>put</code> se pehle <code>containsKey</code> kyun hai? Sirf <code>5</code> aur target <code>10</code> pe ulta order same index ko pair kyun bana deta?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>put</code>, <code>containsKey</code>, <code>5</code>, <code>10</code> se shuru karo. Pehle poocho, phir current number ko map mein daalo. Ulta karoge to current number khud ko dhoondh lega. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> check pehle isliye hai taaki current number khud ko partner na maan le. Ulta order akela <code>5</code> target <code>10</code> pe index <code>0,0</code> bana deta hai.</p>
+<p>Sahi order: <code>need</code> <code>5</code> poocho jab map khali hai, phir <code>5</code> store karo. Doosra <code>5</code> hai hi nahi, jawab <code>none</code>. Ulta: pehle <code>put(5, 0)</code>, phir <code>containsKey(5)</code> haan, aur dono indexes <code>0</code> hain. Wahi jhootha pair hai.</p>
+<figure class="code"><figcaption><span>Dsa09Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09Q2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// put first lets the only 5 find itself</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">5</span>};
+        <span class="tok-k">int</span> target = <span class="tok-n">10</span>;
+        Map&lt;Integer, Integer&gt; early = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        early.put(a[<span class="tok-n">0</span>], <span class="tok-n">0</span>);
+        String reversed = early.containsKey(target - a[<span class="tok-n">0</span>]) ? early.get(target - a[<span class="tok-n">0</span>]) + <span class="tok-s">&quot;,0&quot;</span> : <span class="tok-s">&quot;none&quot;</span>;
+        Map&lt;Integer, Integer&gt; seen = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        String correct = <span class="tok-s">&quot;none&quot;</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">int</span> need = target - a[i];
+            <span class="tok-k">if</span> (seen.containsKey(need)) correct = seen.get(need) + <span class="tok-s">&quot;,&quot;</span> + i;
+            seen.put(a[i], i);
+        }
+        System.out.println(correct);
+        System.out.println(reversed);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>none
+0,0</code></pre></figure>
+<p><strong>Time and space:</strong> Check aur put <code>O(1)</code> average hain, space ek entry <code>O(1)</code> hai.</p>
+<p><strong>Edges:</strong> Khali array pe <code>put</code> hota hi nahi. Do alag <code>5</code> pe pehle wala store reh chuka hota hai, doosra use sachchi jagah se dhoondhta hai. Ek hi index wala pair missing case hai, crash nahi.</p></div></details>
 <ol start="3"><li><code>1, 2, 3</code> aur target <code>7</code> <code>none</code> kyun hai? Teenon ka sum <code>6</code> is sawal ka answer kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>1, 2, 3</code>, <code>7</code>, <code>none</code>, <code>6</code> se shuru karo. Pehle poocho, phir current number ko map mein daalo. Ulta karoge to current number khud ko dhoondh lega. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>none</code>, kyunki koi do indexes <code>7</code> nahi banate. Teenon ka sum <code>6</code> do numbers ka pair nahi hai.</p>
+<p><code>i = 0</code>, <code>1</code>, need <code>6</code>, miss, store. <code>i = 1</code>, <code>2</code>, need <code>5</code>, miss, store. <code>i = 2</code>, <code>3</code>, need <code>4</code>, miss, store. Pairs: <code>1+2=3</code>, <code>1+3=4</code>, <code>2+3=5</code>. <code>6</code> teen numbers ka jod hai, sawal do indexes ka hai.</p>
+<figure class="code"><figcaption><span>Dsa09Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09Q3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// every pair misses 7, and 6 is three numbers</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span> target = <span class="tok-n">7</span>;
+        Map&lt;Integer, Integer&gt; seen = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        String answer = <span class="tok-s">&quot;none&quot;</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">int</span> need = target - a[i];
+            <span class="tok-k">if</span> (seen.containsKey(need)) answer = seen.get(need) + <span class="tok-s">&quot;,&quot;</span> + i;
+            seen.put(a[i], i);
+        }
+        System.out.println(answer);
+        System.out.println(a[<span class="tok-n">0</span>] + a[<span class="tok-n">1</span>] + a[<span class="tok-n">2</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>none
+6</code></pre></figure>
+<p><strong>Time and space:</strong> Scan average <code>O(n)</code> time aur teen keys <code>O(n)</code> space hain.</p>
+<p><strong>Edges:</strong> Khali array <code>none</code>. Ek number <code>none</code>. Do numbers ka sum target ho to indexes milte hain, teesra number us pair ko nahi badalta.</p></div></details>
 <ol start="4"><li><code>aabbc</code> ki pehli scan mein <code>a</code> ki value <code>1</code> se <code>2</code> kaise banti hai, aur <code>getOrDefault</code> <code>0</code> kyun deta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>aabbc</code>, <code>a</code>, <code>1</code>, <code>2</code> se shuru karo. <code>count</code> ek <code>Map&lt;Character, Integer&gt;</code> hai. <code>getOrDefault(c, 0)</code> missing key pe <code>0</code> deta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> pehla <code>a</code> missing key se <code>0 + 1 = 1</code> banata hai. Doosra <code>a</code> purana <code>1</code> padh kar <code>2</code> likhta hai. <code>getOrDefault</code> <code>0</code> isliye deta hai kyunki pehli baar key hai hi nahi.</p>
+<p><code>get</code> missing pe <code>null</code> deta. <code>null + 1</code> crash hai. Default <code>0</code> pehli ginti ko number bana deta hai. <code>b</code> bhi <code>1</code> se <code>2</code> hota hai. <code>c</code> <code>1</code> pe rukta hai.</p>
+<figure class="code"><figcaption><span>Dsa09Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09Q4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// missing a starts at 0, the second a overwrites 1 with 2</span>
+        String s = <span class="tok-s">&quot;aabbc&quot;</span>;
+        Map&lt;Character, Integer&gt; count = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        <span class="tok-k">int</span> first = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> second = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> seenA = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">char</span> c = s.charAt(i);
+            <span class="tok-k">int</span> old = count.getOrDefault(c, <span class="tok-n">0</span>);
+            count.put(c, old + <span class="tok-n">1</span>);
+            <span class="tok-k">if</span> (c == <span class="tok-s">'a'</span>) {
+                seenA++;
+                <span class="tok-k">if</span> (seenA == <span class="tok-n">1</span>) first = count.get(c);
+                <span class="tok-k">if</span> (seenA == <span class="tok-n">2</span>) second = count.get(c);
+            }
+        }
+        System.out.println(first);
+        System.out.println(second);
+        System.out.println(count.getOrDefault(<span class="tok-s">'z'</span>, <span class="tok-n">0</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2
+0</code></pre></figure>
+<p><strong>Time and space:</strong> Ek scan <code>O(n)</code> time hai aur teen keys <code>O(k)</code> space hain.</p>
+<p><strong>Edges:</strong> Khali string pe koi put nahi, missing key phir bhi <code>0</code>. Ek letter count <code>1</code> pe rukta hai. <code>get</code> bina default ke <code>null</code> dega, usme jodna crash hai.</p></div></details>
 <ol start="5"><li>Doosra loop map ki keys pe kyun nahi chalta? String ke order se pehla unique kaise pakka hota hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. Doosra loop phir string pe left se chalta hai, map ki keys pe nahi. Index <code>1</code> pe phir <code>a</code>, count <code>2</code>, chhodo. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> doosra loop string pe chalta hai, keys pe nahi. <code>aabbc</code> mein pehla count <code>1</code> index <code>4</code> ka <code>c</code> hai.</p>
+<p>Indexes <code>0</code> aur <code>1</code> <code>a</code> count <code>2</code>. Indexes <code>2</code> aur <code>3</code> <code>b</code> count <code>2</code>. Index <code>4</code> <code>c</code> count <code>1</code>, break. Map ki keys ke paas index nahi hota. <code>ab</code> pe left scan <code>a</code> deta hai. Keys ko ulta sort karke pehla count <code>1</code> uthaoge to <code>b</code> milta hai, jo pehla nahi hai.</p>
+<figure class="code"><figcaption><span>Dsa09Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09Q5 {
+    <span class="tok-k">static</span> <span class="tok-k">char</span> firstInString(String s, Map&lt;Character, Integer&gt; count) {
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">if</span> (count.get(s.charAt(i)) == <span class="tok-n">1</span>) <span class="tok-k">return</span> s.charAt(i);
+        }
+        <span class="tok-k">return</span> <span class="tok-s">'?'</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// string order picks c at index 4; key order can pick the wrong unique</span>
+        String s = <span class="tok-s">&quot;aabbc&quot;</span>;
+        Map&lt;Character, Integer&gt; count = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">char</span> c = s.charAt(i);
+            count.put(c, count.getOrDefault(c, <span class="tok-n">0</span>) + <span class="tok-n">1</span>);
+        }
+        <span class="tok-k">int</span> index = -<span class="tok-n">1</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">if</span> (count.get(s.charAt(i)) == <span class="tok-n">1</span>) { index = i; <span class="tok-k">break</span>; }
+        }
+        String ab = <span class="tok-s">&quot;ab&quot;</span>;
+        Map&lt;Character, Integer&gt; both = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        both.put(<span class="tok-s">'a'</span>, <span class="tok-n">1</span>);
+        both.put(<span class="tok-s">'b'</span>, <span class="tok-n">1</span>);
+        <span class="tok-k">char</span> byKeyDesc = <span class="tok-s">'a'</span> &gt; <span class="tok-s">'b'</span> ? <span class="tok-s">'a'</span> : <span class="tok-s">'b'</span>;
+        System.out.println(s.charAt(index));
+        System.out.println(index);
+        System.out.println(firstInString(ab, both));
+        System.out.println(byKeyDesc);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>c
+4
+a
+b</code></pre></figure>
+<p><strong>Time and space:</strong> Do scans <code>O(n)</code> time hain aur map <code>O(k)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali string pe loop kuch nahi chunta. Ek unique letter usi index pe milta hai. Do uniques hon to left wala jeetta hai, chahe key iteration use baad mein dikhaye.</p></div></details>
 <ol start="6"><li><code>'?'</code> output mein kab aata, aur <code>aabbc</code> mein woh print kyun nahi hota?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>'?'</code>, <code>aabbc</code> se shuru karo. <code>count</code> ek <code>Map&lt;Character, Integer&gt;</code> hai. <code>getOrDefault(c, 0)</code> missing key pe <code>0</code> deta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>'?'</code> tab aata hai jab koi count <code>1</code> na ho. <code>aabbc</code> mein <code>c</code> mil jaata hai, isliye <code>?</code> print nahi hota.</p>
+<p><code>answer</code> shuru mein <code>'?'</code> hai. <code>aabb</code> pe <code>a</code> aur <code>b</code> dono <code>2</code> hain, loop <code>answer</code> ko chhuta nahi, print <code>?</code>. <code>aabbc</code> pe index <code>4</code> count <code>1</code> hai, <code>answer</code> <code>c</code> ban kar break ho jaata hai.</p>
+<figure class="code"><figcaption><span>Dsa09Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09Q6 {
+    <span class="tok-k">static</span> <span class="tok-k">char</span> first(String s) {
+        Map&lt;Character, Integer&gt; count = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">char</span> c = s.charAt(i);
+            count.put(c, count.getOrDefault(c, <span class="tok-n">0</span>) + <span class="tok-n">1</span>);
+        }
+        <span class="tok-k">char</span> answer = <span class="tok-s">'?'</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">if</span> (count.get(s.charAt(i)) == <span class="tok-n">1</span>) {
+                answer = s.charAt(i);
+                <span class="tok-k">break</span>;
+            }
+        }
+        <span class="tok-k">return</span> answer;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// aabb never replaces the placeholder, aabbc replaces it with c</span>
+        System.out.println(first(<span class="tok-s">&quot;aabb&quot;</span>));
+        System.out.println(first(<span class="tok-s">&quot;aabbc&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>?
+c</code></pre></figure>
+<p><strong>Time and space:</strong> Do scans <code>O(n)</code> time hain aur map <code>O(k)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali string <code>?</code> rehti hai. Ek letter usi letter se placeholder hatata hai. Sab repeats hon to <code>?</code> hi rehta hai, crash nahi.</p></div></details>
 <ol start="7"><li>Map tez lookup ke badle kaun si extra cheez leta hai, aur use seedha print karna answer ko kyun hila deta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. Two sum mein number ko index se kaise yaad rakhte hain, aur partner pehle aa chuka hai ya nahi, yeh kaise poochte hain? Ek string mein har character ki frequency ginne ke baad pehla unique character kaise milta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> map extra entries leta hai. Seedha print order ko hila deta hai, kyunki <code>HashMap</code> key order ka wada nahi karta.</p>
+<p><code>2, 7</code> wale hit tak sirf <code>2</code> store hua hai, ek entry, jawab string <code>0,1</code> hai. <code>1, 2, 3</code> target <code>7</code> pe teen entries rehti hain aur jawab <code>none</code> hai. <code>aabbc</code> teen counts rakhta hai aur print <code>c</code> hai. Map ko <code>println</code> karoge to line <code>0,1</code> ki jagah <code>{2=0}</code> jaisi dump ban sakti hai, aur agle run mein key ka order badal sakta hai.</p>
+<figure class="code"><figcaption><span>Dsa09Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09Q7 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// print the built answer, not the map</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">7</span>, <span class="tok-n">11</span>, <span class="tok-n">15</span>};
+        Map&lt;Integer, Integer&gt; seen = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        String pair = <span class="tok-s">&quot;none&quot;</span>;
+        <span class="tok-k">int</span> stored = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">int</span> need = <span class="tok-n">9</span> - a[i];
+            <span class="tok-k">if</span> (seen.containsKey(need)) { pair = seen.get(need) + <span class="tok-s">&quot;,&quot;</span> + i; stored = seen.size(); <span class="tok-k">break</span>; }
+            seen.put(a[i], i);
+        }
+        Map&lt;Character, Integer&gt; count = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        String s = <span class="tok-s">&quot;aabbc&quot;</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">char</span> c = s.charAt(i);
+            count.put(c, count.getOrDefault(c, <span class="tok-n">0</span>) + <span class="tok-n">1</span>);
+        }
+        <span class="tok-k">char</span> unique = <span class="tok-s">'?'</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">if</span> (count.get(s.charAt(i)) == <span class="tok-n">1</span>) { unique = s.charAt(i); <span class="tok-k">break</span>; }
+        }
+        System.out.println(pair);
+        System.out.println(stored);
+        System.out.println(unique);
+        System.out.println(count.size());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0,1
+1
+c
+3</code></pre></figure>
+<p><strong>Time and space:</strong> Dono scans average <code>O(n)</code> time hain. Two sum <code>O(n)</code> entries le sakta hai, frequency <code>O(k)</code> entries leti hai.</p>
+<p><strong>Edges:</strong> Khali input pe map khali rehta hai aur pair <code>none</code> hai. Ek item ek entry ban sakta hai, pair nahi. Duplicate keys nayi entry nahi, purani value overwrite hoti hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>HashPractice.java</code> likho. Public class file ke naam se milao. Pehla method two sum hai. Array <code>3, 1, 4</code> rakho aur target <code>5</code> rakho. <code>3</code> pehle store hoga, index <code>0</code>. <code>1</code> uske baad store hoga, index <code>1</code>. <code>4</code> aayega to <code>need</code> <code>1</code> hai, jo index <code>1</code> pe pada hai. Method <code>1,2</code> return kare, space ke bina. Ek aur call <code>1, 2, 3</code> target <code>10</code> pe <code>none</code> de, kyunki <code>1 + 2</code>, <code>1 + 3</code>, aur <code>2 + 3</code> mein se koi <code>10</code> nahi. <code>put</code> hamesha check ke baad karna. Map ko print mat karna.</p>
 <p>Doosra hissa first unique ka hai. String <code>swiss</code> rakho. <code>s</code> teen baar hai, <code>w</code> ek baar hai, <code>i</code> ek baar hai. Left se pehla unique <code>w</code> hai, kyunki pehla <code>s</code> repeat ho chuka hai aur <code>w</code> usse pehle aata hai <code>i</code> se. Pehle poori ginti banao, phir string ko left se dekho. <code>main</code> teen lines print kare: <code>1,2</code>, phir <code>none</code>, phir <code>w</code>. Character pe quotes mat lagana. <code>println</code> khud ek character likh dega.</p>
@@ -259,7 +731,7 @@ none</code></pre></figure>
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 9 of 23</p>
       <p class="lede">Two sum with a map, the first unique character, and hash collisions.</p>
       <ul class="meta">
-        <li>30 min read</li>
+        <li>46 min read</li>
         <li><a class="tag" href="../../../search/?tag=hashmap">hashmap</a> <a class="tag" href="../../../search/?tag=two-sum">two-sum</a> <a class="tag" href="../../../search/?tag=frequency">frequency</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-remember-what-you-saw">1. Remember what you saw</a><ol><li><a href="#en-11-key-to-index">1.1 Key to index</a></li><li><a href="#en-12-two-sum">1.2 Two sum</a></li></ol></li><li><a href="#en-2-count-then-scan">2. Count then scan</a><ol><li><a href="#en-21-frequency">2.1 Frequency</a></li><li><a href="#en-22-first-unique">2.2 First unique</a></li></ol></li><li><a href="#en-3-the-trade">3. The trade</a><ol><li><a href="#en-31-fast-lookup">3.1 Fast lookup</a></li><li><a href="#en-32-extra-memory">3.2 Extra memory</a></li></ol></li><li><a href="#en-4-collisions-load-factor-and-resize">4. Collisions, load factor, and resize</a><ol><li><a href="#en-41-chaining-and-open-addressing">4.1 Chaining and open addressing</a></li><li><a href="#en-42-load-factor-and-how-javas-hashmap-resizes">4.2 Load factor and how Java's HashMap resizes</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -407,24 +879,496 @@ none</code></pre></figure>
 <table><thead><tr><th>Operation</th><th>Time</th><th>Space</th><th>Why</th></tr></thead><tbody><tr><td>Two sum with a map</td><td><code>O(n) average</code></td><td><code>O(n)</code></td><td>One scan. A worst hash is <code>O(n)</code> per lookup.</td></tr><tr><td>Two sum with loops</td><td><code>O(n^2)</code></td><td><code>O(1)</code></td><td>Every pair. No extra map.</td></tr><tr><td>Frequency, then scan</td><td><code>O(n)</code></td><td><code>O(k)</code></td><td>Two walks. <code>k</code> distinct keys. Do not print the map directly.</td></tr><tr><td>Chaining lookup</td><td><code>O(1) average, O(n) worst</code></td><td><code>O(n)</code></td><td>The list nodes. The list stays short when the load is under control.</td></tr><tr><td>Open addressing</td><td><code>O(1) average, O(n) worst</code></td><td><code>O(n)</code></td><td>The probe. A delete needs a tombstone, or a later key breaks.</td></tr><tr><td>Resize at 0.75</td><td><code>O(n), amortized O(1)</code></td><td><code>O(n)</code></td><td>The capacity doubles. Old buckets are computed again.</td></tr></tbody></table>
 <h2 id="en-interview-practice"><a href="#en-interview-practice">Interview practice</a></h2>
 <p>The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.</p>
-<ol><li><a href="https://leetcode.com/problems/two-sum/" rel="noopener noreferrer" target="_blank">Two Sum</a>. A map is average <code>O(n)</code>. Do not pair an index with itself. Two copies of one value are allowed.</li><li><a href="https://leetcode.com/problems/group-anagrams/" rel="noopener noreferrer" target="_blank">Group Anagrams</a>. A count key is <code>O(nk)</code>. A sort key is <code>O(nk log k)</code>. An empty string is its own group.</li><li><a href="https://leetcode.com/problems/top-k-frequent-elements/" rel="noopener noreferrer" target="_blank">Top K Frequent Elements</a>. Counts are <code>O(n)</code>, then a heap is <code>O(n log k)</code>. The order of ties can differ.</li><li><a href="https://leetcode.com/problems/longest-consecutive-sequence/" rel="noopener noreferrer" target="_blank">Longest Consecutive Sequence</a>. A set is average <code>O(n)</code>. Start only at a number whose <code>x - 1</code> is missing.</li><li><a href="https://leetcode.com/problems/subarray-sum-equals-k/" rel="noopener noreferrer" target="_blank">Subarray Sum Equals K</a>. The frequency of a prefix sum is <code>O(n)</code>. Forgetting a zero or a negative prefix gives a wrong count.</li><li><a href="https://leetcode.com/problems/first-unique-character-in-a-string/" rel="noopener noreferrer" target="_blank">First Unique Character</a>. Two scans are <code>O(n)</code>. When no character is unique, return <code>-1</code>.</li><li><a href="https://leetcode.com/problems/contains-duplicate/" rel="noopener noreferrer" target="_blank">Contains Duplicate</a>. A set is average <code>O(n)</code> time and <code>O(n)</code> space. A sort is <code>O(n log n)</code> time and can be <code>O(1)</code> extra.</li><li><a href="https://leetcode.com/problems/design-hashmap/" rel="noopener noreferrer" target="_blank">Design HashMap</a>. Write the chaining yourself. Say the bill for a collision and a resize.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/two-sum/" rel="noopener noreferrer" target="_blank">Two Sum</a>. A map is average <code>O(n)</code>. Do not pair an index with itself. Two copies of one value are allowed.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The indexes are <code>0,1</code>.</p>
+<p>On <code>2, 7, 11, 15</code> with target <code>9</code>, index <code>0</code> holds <code>2</code> and the partner <code>7</code> is missing, so store <code>2</code> at <code>0</code>. Index <code>1</code> holds <code>7</code> and the partner <code>2</code> is already stored at <code>0</code>. Return <code>0,1</code>. <code>11</code> and <code>15</code> are never stored on this call. An index pairs with itself only when <code>put</code> runs before the check. Two separate copies of <code>5</code> are allowed, because the first copy is already stored.</p>
+<figure class="code"><figcaption><span>Dsa09I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09I1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// ask for the partner before storing the current index</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">7</span>, <span class="tok-n">11</span>, <span class="tok-n">15</span>};
+        <span class="tok-k">int</span> target = <span class="tok-n">9</span>;
+        Map&lt;Integer, Integer&gt; seen = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        String answer = <span class="tok-s">&quot;none&quot;</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">int</span> need = target - a[i];
+            <span class="tok-k">if</span> (seen.containsKey(need)) {
+                answer = seen.get(need) + <span class="tok-s">&quot;,&quot;</span> + i;
+                <span class="tok-k">break</span>;
+            }
+            seen.put(a[i], i);
+        }
+        System.out.println(answer);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0,1</code></pre></figure>
+<p><strong>Time and space:</strong> One scan is average <code>O(n)</code> time and the map is <code>O(n)</code> space.</p>
+<p><strong>Edges:</strong> An empty array is <code>none</code>. One number cannot build a pair. Two copies of <code>5</code> with target <code>10</code> are two indexes. Do not pair an index with itself.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/group-anagrams/" rel="noopener noreferrer" target="_blank">Group Anagrams</a>. A count key is <code>O(nk)</code>. A sort key is <code>O(nk log k)</code>. An empty string is its own group.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The three groups are <code>eat tea ate</code>, <code>tan nat</code>, and <code>bat</code>.</p>
+<p><code>eat</code> builds the count key <code>a:1 e:1 t:1</code>. <code>tea</code> and <code>ate</code> build that same key, so they join the same list. <code>tan</code> and <code>nat</code> share the second key. <code>bat</code> stays alone. A count key is <code>O(k)</code> per word, so the whole pass is <code>O(nk)</code>. A sort key is <code>O(k log k)</code> per word. An empty string has an all-zero key and its own group.</p>
+<figure class="code"><figcaption><span>Dsa09I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.LinkedHashMap;
+<span class="tok-k">import</span> java.util.List;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09I2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 26 counts are the key, first-seen order keeps the groups stable</span>
+        String[] words = {<span class="tok-s">&quot;eat&quot;</span>, <span class="tok-s">&quot;tea&quot;</span>, <span class="tok-s">&quot;tan&quot;</span>, <span class="tok-s">&quot;ate&quot;</span>, <span class="tok-s">&quot;nat&quot;</span>, <span class="tok-s">&quot;bat&quot;</span>};
+        Map&lt;String, List&lt;String&gt;&gt; groups = <span class="tok-k">new</span> LinkedHashMap&lt;&gt;();
+        <span class="tok-k">for</span> (String w : words) {
+            <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; w.length(); i++) count[w.charAt(i) - <span class="tok-s">'a'</span>]++;
+            StringBuilder key = <span class="tok-k">new</span> StringBuilder();
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> c : count) key.append(c).append(<span class="tok-s">'#'</span>);
+            groups.computeIfAbsent(key.toString(), k -&gt; <span class="tok-k">new</span> ArrayList&lt;&gt;()).add(w);
+        }
+        <span class="tok-k">for</span> (List&lt;String&gt; g : groups.values()) System.out.println(String.join(<span class="tok-s">&quot; &quot;</span>, g));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>eat tea ate
+tan nat
+bat</code></pre></figure>
+<p><strong>Time and space:</strong> The count key is <code>O(nk)</code> time and the groups are <code>O(nk)</code> space.</p>
+<p><strong>Edges:</strong> An empty string is its own group. Two empty strings share one group. One word is a group of one. A digit or an uppercase letter overflows the <code>26</code> slots.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/top-k-frequent-elements/" rel="noopener noreferrer" target="_blank">Top K Frequent Elements</a>. Counts are <code>O(n)</code>, then a heap is <code>O(n log k)</code>. The order of ties can differ.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>1</code> and <code>2</code>.</p>
+<p>On <code>1, 1, 1, 2, 2, 3</code> the counts are <code>1 → 3</code>, <code>2 → 2</code>, and <code>3 → 1</code>. A min-heap of size <code>k = 2</code> is ordered by frequency. <code>3</code> is the weakest and gets polled out. What remains is <code>2</code> at frequency <code>2</code> and <code>1</code> at frequency <code>3</code>. The counts are <code>O(n)</code>. The heap is <code>O(n log k)</code>. Equal frequencies can come out in either order.</p>
+<figure class="code"><figcaption><span>Dsa09I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">import</span> java.util.PriorityQueue;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09I3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// min-heap of size k drops the smallest frequency</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span> k = <span class="tok-n">2</span>;
+        Map&lt;Integer, Integer&gt; count = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : a) count.put(v, count.getOrDefault(v, <span class="tok-n">0</span>) + <span class="tok-n">1</span>);
+        PriorityQueue&lt;Integer&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;((x, y) -&gt; count.get(x) - count.get(y));
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : count.keySet()) {
+            heap.add(v);
+            <span class="tok-k">if</span> (heap.size() &gt; k) heap.poll();
+        }
+        <span class="tok-k">int</span>[] out = <span class="tok-k">new</span> <span class="tok-k">int</span>[k];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = k - <span class="tok-n">1</span>; i &gt;= <span class="tok-n">0</span>; i--) out[i] = heap.poll();
+        System.out.println(out[<span class="tok-n">0</span>]);
+        System.out.println(out[<span class="tok-n">1</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2</code></pre></figure>
+<p><strong>Time and space:</strong> The counts are <code>O(n)</code> time, the heap is <code>O(n log k)</code> time, and the space is <code>O(n)</code>.</p>
+<p><strong>Edges:</strong> <code>k = 1</code> keeps the single most frequent number. An empty array has no answer. If every frequency is <code>1</code>, any <code>k</code> numbers are valid. A tie does not have one fixed order.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/longest-consecutive-sequence/" rel="noopener noreferrer" target="_blank">Longest Consecutive Sequence</a>. A set is average <code>O(n)</code>. Start only at a number whose <code>x - 1</code> is missing.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The length is <code>4</code>. The sequence is <code>1, 2, 3, 4</code>.</p>
+<p><code>100, 4, 200, 1, 3, 2</code> sit in a set. <code>0</code> is missing, so the streak starts at <code>1</code>: <code>1</code> is present, <code>2</code> is present, <code>3</code> is present, <code>4</code> is present, <code>5</code> is absent. The length is <code>4</code>. Do not start at <code>2</code>, because <code>1</code> is present. <code>100</code> is a streak of <code>1</code>. <code>200</code> is a streak of <code>1</code>. The best is <code>4</code>. The set is average <code>O(n)</code>, because each number steps forward inside only one streak.</p>
+<figure class="code"><figcaption><span>Dsa09I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashSet;
+<span class="tok-k">import</span> java.util.Set;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09I4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// start a streak only when x - 1 is missing</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">100</span>, <span class="tok-n">4</span>, <span class="tok-n">200</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">2</span>};
+        Set&lt;Integer&gt; set = <span class="tok-k">new</span> HashSet&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : a) set.add(v);
+        <span class="tok-k">int</span> best = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : set) {
+            <span class="tok-k">if</span> (set.contains(v - <span class="tok-n">1</span>)) <span class="tok-k">continue</span>;
+            <span class="tok-k">int</span> len = <span class="tok-n">1</span>;
+            <span class="tok-k">while</span> (set.contains(v + len)) len++;
+            <span class="tok-k">if</span> (len &gt; best) best = len;
+        }
+        System.out.println(best);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4</code></pre></figure>
+<p><strong>Time and space:</strong> The set walk is average <code>O(n)</code> time and <code>O(n)</code> space.</p>
+<p><strong>Edges:</strong> An empty array is <code>0</code>. One number is <code>1</code>. Duplicates collapse to one set entry, so the streak does not grow. Starting a streak at every number can still find <code>4</code>, but the time can become <code>O(n^2)</code>.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/subarray-sum-equals-k/" rel="noopener noreferrer" target="_blank">Subarray Sum Equals K</a>. The frequency of a prefix sum is <code>O(n)</code>. Forgetting a zero or a negative prefix gives a wrong count.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The count is <code>2</code>.</p>
+<p>On <code>1, 1, 1</code> with <code>k = 2</code>, start the frequency of prefix <code>0</code> at <code>1</code>. The first <code>1</code> makes prefix <code>1</code>, and <code>1 - 2 = -1</code> is missing. The second <code>1</code> makes prefix <code>2</code>, and <code>2 - 2 = 0</code> has been seen once, so the count is <code>1</code>. The third <code>1</code> makes prefix <code>3</code>, and <code>3 - 2 = 1</code> has been seen once, so the count is <code>2</code>. Those subarrays are indexes <code>0..1</code> and <code>1..2</code>. Dropping the zero prefix leaves the count at <code>1</code>. A negative prefix is a real key too.</p>
+<figure class="code"><figcaption><span>Dsa09I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09I5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// prefix frequency, including the starting 0</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>};
+        <span class="tok-k">int</span> k = <span class="tok-n">2</span>;
+        Map&lt;Integer, Integer&gt; freq = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        freq.put(<span class="tok-n">0</span>, <span class="tok-n">1</span>);
+        <span class="tok-k">int</span> prefix = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> count = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : a) {
+            prefix += v;
+            count += freq.getOrDefault(prefix - k, <span class="tok-n">0</span>);
+            freq.put(prefix, freq.getOrDefault(prefix, <span class="tok-n">0</span>) + <span class="tok-n">1</span>);
+        }
+        System.out.println(count);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure>
+<p><strong>Time and space:</strong> The prefix frequency is <code>O(n)</code> time and <code>O(n)</code> space.</p>
+<p><strong>Edges:</strong> An empty array is <code>0</code>. One element equal to <code>k</code> is <code>1</code>, otherwise <code>0</code>. <code>k = 0</code> still has to count the zero-sum windows. Skipping a negative prefix makes the count wrong.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/first-unique-character-in-a-string/" rel="noopener noreferrer" target="_blank">First Unique Character</a>. Two scans are <code>O(n)</code>. When no character is unique, return <code>-1</code>.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The index is <code>0</code>. The letter is <code>l</code>.</p>
+<p>On <code>leetcode</code> the first scan stores <code>l</code> once, <code>e</code> three times, and <code>t</code>, <code>c</code>, <code>o</code>, <code>d</code> once each. The second scan reads from the left and stops at index <code>0</code>, where <code>l</code> has count <code>1</code>. On <code>aabb</code> no count is <code>1</code>, so the answer is <code>-1</code>. Both scans are <code>O(n)</code>.</p>
+<figure class="code"><figcaption><span>Dsa09I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09I6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// count first, then the leftmost index whose count is 1</span>
+        String s = <span class="tok-s">&quot;leetcode&quot;</span>;
+        Map&lt;Character, Integer&gt; count = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">char</span> c = s.charAt(i);
+            count.put(c, count.getOrDefault(c, <span class="tok-n">0</span>) + <span class="tok-n">1</span>);
+        }
+        <span class="tok-k">int</span> answer = -<span class="tok-n">1</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">if</span> (count.get(s.charAt(i)) == <span class="tok-n">1</span>) {
+                answer = i;
+                <span class="tok-k">break</span>;
+            }
+        }
+        System.out.println(answer);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0</code></pre></figure>
+<p><strong>Time and space:</strong> The two scans are <code>O(n)</code> time and the map is <code>O(k)</code> space, where <code>k</code> is the number of distinct letters.</p>
+<p><strong>Edges:</strong> An empty string is <code>-1</code>. One letter is index <code>0</code>. When every letter repeats, as in <code>aabb</code>, the answer is <code>-1</code>. The first unique letter can sit later, as index <code>4</code> in <code>aabbc</code>.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/contains-duplicate/" rel="noopener noreferrer" target="_blank">Contains Duplicate</a>. A set is average <code>O(n)</code> time and <code>O(n)</code> space. A sort is <code>O(n log n)</code> time and can be <code>O(1)</code> extra.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>true</code>.</p>
+<p>On <code>1, 2, 3, 1</code>, the first <code>1</code> enters the set. <code>2</code> and <code>3</code> are new. The second <code>1</code> is already present, so the result is <code>true</code>. A set is average <code>O(n)</code> time and <code>O(n)</code> space. Sorting and comparing neighbours is <code>O(n log n)</code> time and can be <code>O(1)</code> extra space, at the cost of rewriting the array.</p>
+<figure class="code"><figcaption><span>Dsa09I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashSet;
+<span class="tok-k">import</span> java.util.Set;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09I7 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a repeated add means the value was already seen</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>};
+        Set&lt;Integer&gt; seen = <span class="tok-k">new</span> HashSet&lt;&gt;();
+        <span class="tok-k">boolean</span> dup = <span class="tok-l">false</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : a) {
+            <span class="tok-k">if</span> (!seen.add(v)) dup = <span class="tok-l">true</span>;
+        }
+        System.out.println(dup);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true</code></pre></figure>
+<p><strong>Time and space:</strong> The set is average <code>O(n)</code> time and <code>O(n)</code> space.</p>
+<p><strong>Edges:</strong> An empty array is <code>false</code>. One number is <code>false</code>. All distinct values are <code>false</code>. The sort path rewrites the order. The set does not.</p></div></details>
+<ol start="8"><li><a href="https://leetcode.com/problems/design-hashmap/" rel="noopener noreferrer" target="_blank">Design HashMap</a>. Write the chaining yourself. Say the bill for a collision and a resize.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The <code>get</code> lines are <code>1</code>, <code>-1</code>, <code>1</code>, <code>-1</code>.</p>
+<p><code>put(1, 1)</code> and <code>put(2, 2)</code>. <code>get(1)</code> returns <code>1</code>. <code>get(3)</code> is missing, so <code>-1</code>. <code>put(2, 1)</code> overwrites the value, and <code>get(2)</code> returns <code>1</code>. After <code>remove(2)</code>, <code>get(2)</code> returns <code>-1</code>. Chaining puts key <code>1</code> and key <code>5</code> in bucket <code>1</code> when the capacity is <code>4</code>, as one list. A lookup walks that list, worst case <code>O(n)</code>. At load <code>0.75</code> the capacity grows from <code>4</code> to <code>8</code>. One resize is <code>O(n)</code>, and across many puts it is amortized <code>O(1)</code>.</p>
+<figure class="code"><figcaption><span>Dsa09I8.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09I8 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Map {
+        <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+            <span class="tok-k">int</span> key, val;
+            Node next;
+            Node(<span class="tok-k">int</span> key, <span class="tok-k">int</span> val) { <span class="tok-k">this</span>.key = key; <span class="tok-k">this</span>.val = val; }
+        }
+        Node[] buckets = <span class="tok-k">new</span> Node[<span class="tok-n">4</span>];
+        <span class="tok-k">int</span> size;
+        <span class="tok-k">void</span> insert(<span class="tok-k">int</span> key, <span class="tok-k">int</span> val) {
+            <span class="tok-k">int</span> i = Math.floorMod(key, buckets.length);
+            <span class="tok-k">for</span> (Node n = buckets[i]; n != <span class="tok-l">null</span>; n = n.next) {
+                <span class="tok-k">if</span> (n.key == key) { n.val = val; <span class="tok-k">return</span>; }
+            }
+            Node n = <span class="tok-k">new</span> Node(key, val);
+            n.next = buckets[i];
+            buckets[i] = n;
+            size++;
+        }
+        <span class="tok-k">void</span> put(<span class="tok-k">int</span> key, <span class="tok-k">int</span> val) {
+            insert(key, val);
+            <span class="tok-k">if</span> (size &gt; buckets.length * <span class="tok-n">0.75</span>) {
+                Node[] old = buckets;
+                buckets = <span class="tok-k">new</span> Node[old.length * <span class="tok-n">2</span>];
+                size = <span class="tok-n">0</span>;
+                <span class="tok-k">for</span> (Node head : old) <span class="tok-k">for</span> (Node n = head; n != <span class="tok-l">null</span>; n = n.next) insert(n.key, n.val);
+            }
+        }
+        <span class="tok-k">int</span> get(<span class="tok-k">int</span> key) {
+            <span class="tok-k">int</span> i = Math.floorMod(key, buckets.length);
+            <span class="tok-k">for</span> (Node n = buckets[i]; n != <span class="tok-l">null</span>; n = n.next) <span class="tok-k">if</span> (n.key == key) <span class="tok-k">return</span> n.val;
+            <span class="tok-k">return</span> -<span class="tok-n">1</span>;
+        }
+        <span class="tok-k">void</span> remove(<span class="tok-k">int</span> key) {
+            <span class="tok-k">int</span> i = Math.floorMod(key, buckets.length);
+            Node prev = <span class="tok-l">null</span>;
+            <span class="tok-k">for</span> (Node n = buckets[i]; n != <span class="tok-l">null</span>; n = n.next) {
+                <span class="tok-k">if</span> (n.key == key) {
+                    <span class="tok-k">if</span> (prev == <span class="tok-l">null</span>) buckets[i] = n.next;
+                    <span class="tok-k">else</span> prev.next = n.next;
+                    size--;
+                    <span class="tok-k">return</span>;
+                }
+                prev = n;
+            }
+        }
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// chaining: update replaces a value, a missing key is -1</span>
+        Map map = <span class="tok-k">new</span> Map();
+        map.put(<span class="tok-n">1</span>, <span class="tok-n">1</span>);
+        map.put(<span class="tok-n">2</span>, <span class="tok-n">2</span>);
+        System.out.println(map.get(<span class="tok-n">1</span>));
+        System.out.println(map.get(<span class="tok-n">3</span>));
+        map.put(<span class="tok-n">2</span>, <span class="tok-n">1</span>);
+        System.out.println(map.get(<span class="tok-n">2</span>));
+        map.remove(<span class="tok-n">2</span>);
+        System.out.println(map.get(<span class="tok-n">2</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+-1
+1
+-1</code></pre></figure>
+<p><strong>Time and space:</strong> Average put and get are <code>O(1)</code>, and the space is <code>O(n)</code>. A worst chain is <code>O(n)</code>. A resize is <code>O(n)</code>, amortized <code>O(1)</code>.</p>
+<p><strong>Edges:</strong> <code>get</code> on an empty map is <code>-1</code>. A second <code>put</code> of the same key does not create a new node. <code>remove</code> of a missing key does not throw. Do not start the capacity at <code>0</code>, or the bucket index breaks.</p></div></details>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
 <ul><li><strong>1. Remember what you saw.</strong> The two-sum question is this: find two different indexes whose numbers add up to the target.</li><li><strong>2. Count then scan.</strong> The unique-character question is different from two sum.</li><li><strong>3. The trade.</strong> A map feels fast because you do not walk the whole list again.</li><li><strong>4. Collisions, load factor, and resize.</strong> A hash does not promise that every key gets its own bucket.</li><li>a collision is two keys asking for one bucket. Chaining keeps a list. Open addressing looks for the next free slot, and a delete needs a tombstone. At a load factor of <code>0.75</code> the table doubles. Average <code>O(1)</code>, worst <code>O(n)</code>, and the resize is amortized.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>On <code>2, 7, 11, 15</code> and target <code>9</code>, whose <code>need</code> becomes <code>7</code> first, and when is the answer <code>0,1</code> returned?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>2, 7, 11, 15</code>, <code>9</code>, <code>need</code>, <code>7</code>. Ask first, then put the current number into the map. Reverse that and the current number will find itself. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The first <code>need</code> is <code>7</code>, for the number <code>2</code>. The answer <code>0,1</code> is returned when <code>7</code> arrives at index <code>1</code>.</p>
+<p>On <code>2, 7, 11, 15</code> with target <code>9</code>, <code>i = 0</code> and <code>9 - 2 = 7</code>. The map is empty, <code>7</code> is missing, and <code>2</code> is stored at index <code>0</code>. <code>i = 1</code> and <code>9 - 7 = 2</code>. <code>2</code> is in the map at index <code>0</code>. That is the return. The <code>need</code> of <code>11</code>, which is <code>-2</code>, never arrives on this call.</p>
+<figure class="code"><figcaption><span>Dsa09Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09Q1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// first need is 7, the hit is the pair 0,1</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">7</span>, <span class="tok-n">11</span>, <span class="tok-n">15</span>};
+        <span class="tok-k">int</span> target = <span class="tok-n">9</span>;
+        Map&lt;Integer, Integer&gt; seen = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        <span class="tok-k">int</span> firstNeed = target - a[<span class="tok-n">0</span>];
+        String answer = <span class="tok-s">&quot;none&quot;</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">int</span> need = target - a[i];
+            <span class="tok-k">if</span> (seen.containsKey(need)) {
+                answer = seen.get(need) + <span class="tok-s">&quot;,&quot;</span> + i;
+                <span class="tok-k">break</span>;
+            }
+            seen.put(a[i], i);
+        }
+        System.out.println(firstNeed);
+        System.out.println(answer);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>7
+0,1</code></pre></figure>
+<p><strong>Time and space:</strong> The scan is average <code>O(n)</code> time and the map is <code>O(n)</code> space.</p>
+<p><strong>Edges:</strong> An empty array never computes a <code>need</code>. One element is stored and the result stays <code>none</code>. A missing partner walks to the end and stays <code>none</code>.</p></div></details>
 <ol start="2"><li>Why is <code>containsKey</code> before <code>put</code>? On a lone <code>5</code> and target <code>10</code>, why does the reverse order turn the same index into a pair?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>containsKey</code>, <code>put</code>, <code>5</code>, <code>10</code>. Ask first, then put the current number into the map. Reverse that and the current number will find itself. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The check comes first so the current number does not accept itself as the partner. The reverse order turns a lone <code>5</code> with target <code>10</code> into the indexes <code>0,0</code>.</p>
+<p>Correct order: ask for <code>need</code> <code>5</code> while the map is empty, then store <code>5</code>. There is no second <code>5</code>, so the result is <code>none</code>. Reversed: <code>put(5, 0)</code> first, then <code>containsKey(5)</code> says yes, and both indexes are <code>0</code>. That is the false pair.</p>
+<figure class="code"><figcaption><span>Dsa09Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09Q2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// put first lets the only 5 find itself</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">5</span>};
+        <span class="tok-k">int</span> target = <span class="tok-n">10</span>;
+        Map&lt;Integer, Integer&gt; early = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        early.put(a[<span class="tok-n">0</span>], <span class="tok-n">0</span>);
+        String reversed = early.containsKey(target - a[<span class="tok-n">0</span>]) ? early.get(target - a[<span class="tok-n">0</span>]) + <span class="tok-s">&quot;,0&quot;</span> : <span class="tok-s">&quot;none&quot;</span>;
+        Map&lt;Integer, Integer&gt; seen = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        String correct = <span class="tok-s">&quot;none&quot;</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">int</span> need = target - a[i];
+            <span class="tok-k">if</span> (seen.containsKey(need)) correct = seen.get(need) + <span class="tok-s">&quot;,&quot;</span> + i;
+            seen.put(a[i], i);
+        }
+        System.out.println(correct);
+        System.out.println(reversed);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>none
+0,0</code></pre></figure>
+<p><strong>Time and space:</strong> The check and the put are average <code>O(1)</code>, and one entry is <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> An empty array never calls <code>put</code>. With two separate copies of <code>5</code>, the first one is already stored and the second one finds a real index. A same-index pair is a normal missing case, not a crash.</p></div></details>
 <ol start="3"><li>Why is <code>1, 2, 3</code> with target <code>7</code> equal to <code>none</code>? Why is the sum of all three, <code>6</code>, not the answer to this question?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>1, 2, 3</code>, <code>7</code>, <code>none</code>, <code>6</code>. Ask first, then put the current number into the map. Reverse that and the current number will find itself. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>none</code>, because no two indexes add up to <code>7</code>. The sum of all three, <code>6</code>, is not a pair.</p>
+<p><code>i = 0</code>, value <code>1</code>, need <code>6</code>, miss, store. <code>i = 1</code>, value <code>2</code>, need <code>5</code>, miss, store. <code>i = 2</code>, value <code>3</code>, need <code>4</code>, miss, store. The pairs are <code>1+2=3</code>, <code>1+3=4</code>, and <code>2+3=5</code>. <code>6</code> adds three numbers. The question asks for two indexes.</p>
+<figure class="code"><figcaption><span>Dsa09Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09Q3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// every pair misses 7, and 6 is three numbers</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span> target = <span class="tok-n">7</span>;
+        Map&lt;Integer, Integer&gt; seen = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        String answer = <span class="tok-s">&quot;none&quot;</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">int</span> need = target - a[i];
+            <span class="tok-k">if</span> (seen.containsKey(need)) answer = seen.get(need) + <span class="tok-s">&quot;,&quot;</span> + i;
+            seen.put(a[i], i);
+        }
+        System.out.println(answer);
+        System.out.println(a[<span class="tok-n">0</span>] + a[<span class="tok-n">1</span>] + a[<span class="tok-n">2</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>none
+6</code></pre></figure>
+<p><strong>Time and space:</strong> The scan is average <code>O(n)</code> time and the three keys are <code>O(n)</code> space.</p>
+<p><strong>Edges:</strong> An empty array is <code>none</code>. One number is <code>none</code>. When two numbers already sum to the target, a third number does not erase that pair.</p></div></details>
 <ol start="4"><li>In the first scan of <code>aabbc</code>, how does the value of <code>a</code> go from <code>1</code> to <code>2</code>, and why does <code>getOrDefault</code> return <code>0</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>aabbc</code>, <code>a</code>, <code>1</code>, <code>2</code>. The value is the count of that character. <code>getOrDefault(c, 0)</code> returns <code>0</code> for a missing key. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The first <code>a</code> is a missing key, so <code>0 + 1 = 1</code>. The second <code>a</code> reads the old <code>1</code> and writes <code>2</code>. <code>getOrDefault</code> returns <code>0</code> because the key is absent the first time.</p>
+<p><code>get</code> returns <code>null</code> for a missing key. <code>null + 1</code> crashes. The default <code>0</code> turns the first count into a number. <code>b</code> also moves from <code>1</code> to <code>2</code>. <code>c</code> stops at <code>1</code>.</p>
+<figure class="code"><figcaption><span>Dsa09Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09Q4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// missing a starts at 0, the second a overwrites 1 with 2</span>
+        String s = <span class="tok-s">&quot;aabbc&quot;</span>;
+        Map&lt;Character, Integer&gt; count = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        <span class="tok-k">int</span> first = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> second = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> seenA = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">char</span> c = s.charAt(i);
+            <span class="tok-k">int</span> old = count.getOrDefault(c, <span class="tok-n">0</span>);
+            count.put(c, old + <span class="tok-n">1</span>);
+            <span class="tok-k">if</span> (c == <span class="tok-s">'a'</span>) {
+                seenA++;
+                <span class="tok-k">if</span> (seenA == <span class="tok-n">1</span>) first = count.get(c);
+                <span class="tok-k">if</span> (seenA == <span class="tok-n">2</span>) second = count.get(c);
+            }
+        }
+        System.out.println(first);
+        System.out.println(second);
+        System.out.println(count.getOrDefault(<span class="tok-s">'z'</span>, <span class="tok-n">0</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2
+0</code></pre></figure>
+<p><strong>Time and space:</strong> One scan is <code>O(n)</code> time and the three keys are <code>O(k)</code> space.</p>
+<p><strong>Edges:</strong> An empty string does no put, and a missing key is still <code>0</code>. One letter stops at count <code>1</code>. <code>get</code> without the default returns <code>null</code>, and adding to that crashes.</p></div></details>
 <ol start="5"><li>Why does the second loop not walk the keys of the map? How does the order of the string make the first unique certain?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. Do not choose &quot;first&quot; by iterating the map. A <code>HashMap</code> does not walk its keys in the order of the string. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The second loop walks the string, not the keys. In <code>aabbc</code> the first count of <code>1</code> is <code>c</code> at index <code>4</code>.</p>
+<p>Indexes <code>0</code> and <code>1</code> are <code>a</code> with count <code>2</code>. Indexes <code>2</code> and <code>3</code> are <code>b</code> with count <code>2</code>. Index <code>4</code> is <code>c</code> with count <code>1</code>, then the loop breaks. Keys in the map have no index. On <code>ab</code> a left scan returns <code>a</code>. Taking the later letter among the keys with count <code>1</code> returns <code>b</code>, which is not first.</p>
+<figure class="code"><figcaption><span>Dsa09Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09Q5 {
+    <span class="tok-k">static</span> <span class="tok-k">char</span> firstInString(String s, Map&lt;Character, Integer&gt; count) {
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">if</span> (count.get(s.charAt(i)) == <span class="tok-n">1</span>) <span class="tok-k">return</span> s.charAt(i);
+        }
+        <span class="tok-k">return</span> <span class="tok-s">'?'</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// string order picks c at index 4; key order can pick the wrong unique</span>
+        String s = <span class="tok-s">&quot;aabbc&quot;</span>;
+        Map&lt;Character, Integer&gt; count = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">char</span> c = s.charAt(i);
+            count.put(c, count.getOrDefault(c, <span class="tok-n">0</span>) + <span class="tok-n">1</span>);
+        }
+        <span class="tok-k">int</span> index = -<span class="tok-n">1</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">if</span> (count.get(s.charAt(i)) == <span class="tok-n">1</span>) { index = i; <span class="tok-k">break</span>; }
+        }
+        String ab = <span class="tok-s">&quot;ab&quot;</span>;
+        Map&lt;Character, Integer&gt; both = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        both.put(<span class="tok-s">'a'</span>, <span class="tok-n">1</span>);
+        both.put(<span class="tok-s">'b'</span>, <span class="tok-n">1</span>);
+        <span class="tok-k">char</span> byKeyDesc = <span class="tok-s">'a'</span> &gt; <span class="tok-s">'b'</span> ? <span class="tok-s">'a'</span> : <span class="tok-s">'b'</span>;
+        System.out.println(s.charAt(index));
+        System.out.println(index);
+        System.out.println(firstInString(ab, both));
+        System.out.println(byKeyDesc);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>c
+4
+a
+b</code></pre></figure>
+<p><strong>Time and space:</strong> The two scans are <code>O(n)</code> time and the map is <code>O(k)</code> space.</p>
+<p><strong>Edges:</strong> An empty string selects nothing. One unique letter is found at its own index. With two uniques, the left one wins even when a key walk would show the other one first.</p></div></details>
 <ol start="6"><li>When would <code>'?'</code> appear in the output, and why is it not printed for <code>aabbc</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>'?'</code>, <code>aabbc</code>. If every letter in the whole string appeared two or more times, the second loop never changes <code>answer</code>, and <code>println</code> writes <code>?</code>. The string in this file is <code>aabbc</code>, so <code>c</code> is found and <code>?</code> does not appear in the output. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>'?'</code> appears when no count is <code>1</code>. In <code>aabbc</code>, <code>c</code> is found, so <code>?</code> is not printed.</p>
+<p><code>answer</code> starts as <code>'?'</code>. On <code>aabb</code>, both <code>a</code> and <code>b</code> have count <code>2</code>, the loop never changes <code>answer</code>, and the print is <code>?</code>. On <code>aabbc</code>, index <code>4</code> has count <code>1</code>, so <code>answer</code> becomes <code>c</code> and the loop breaks.</p>
+<figure class="code"><figcaption><span>Dsa09Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09Q6 {
+    <span class="tok-k">static</span> <span class="tok-k">char</span> first(String s) {
+        Map&lt;Character, Integer&gt; count = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">char</span> c = s.charAt(i);
+            count.put(c, count.getOrDefault(c, <span class="tok-n">0</span>) + <span class="tok-n">1</span>);
+        }
+        <span class="tok-k">char</span> answer = <span class="tok-s">'?'</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">if</span> (count.get(s.charAt(i)) == <span class="tok-n">1</span>) {
+                answer = s.charAt(i);
+                <span class="tok-k">break</span>;
+            }
+        }
+        <span class="tok-k">return</span> answer;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// aabb never replaces the placeholder, aabbc replaces it with c</span>
+        System.out.println(first(<span class="tok-s">&quot;aabb&quot;</span>));
+        System.out.println(first(<span class="tok-s">&quot;aabbc&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>?
+c</code></pre></figure>
+<p><strong>Time and space:</strong> The two scans are <code>O(n)</code> time and the map is <code>O(k)</code> space.</p>
+<p><strong>Edges:</strong> An empty string stays <code>?</code>. One letter replaces the placeholder with that letter. All repeats leave <code>?</code> in place, with no crash.</p></div></details>
 <ol start="7"><li>What extra thing does a map take in exchange for a fast lookup, and why does printing it directly shake the answer?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. In two sum, how do you remember a number by its index, and how do you ask whether the partner has already appeared? After counting the frequency of every character in a string, how do you find the first unique character? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The map takes extra entries. Printing it directly shakes the order, because a <code>HashMap</code> does not promise a key order.</p>
+<p>By the time <code>2, 7</code> hits, only <code>2</code> has been stored, one entry, and the answer string is <code>0,1</code>. On <code>1, 2, 3</code> with target <code>7</code>, three entries remain and the answer is <code>none</code>. <code>aabbc</code> keeps three counts and the print is <code>c</code>. A <code>println</code> of the map can dump <code>{2=0}</code> instead of the line <code>0,1</code>, and the next run can walk the keys in a different order.</p>
+<figure class="code"><figcaption><span>Dsa09Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09Q7 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// print the built answer, not the map</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">7</span>, <span class="tok-n">11</span>, <span class="tok-n">15</span>};
+        Map&lt;Integer, Integer&gt; seen = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        String pair = <span class="tok-s">&quot;none&quot;</span>;
+        <span class="tok-k">int</span> stored = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">int</span> need = <span class="tok-n">9</span> - a[i];
+            <span class="tok-k">if</span> (seen.containsKey(need)) { pair = seen.get(need) + <span class="tok-s">&quot;,&quot;</span> + i; stored = seen.size(); <span class="tok-k">break</span>; }
+            seen.put(a[i], i);
+        }
+        Map&lt;Character, Integer&gt; count = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        String s = <span class="tok-s">&quot;aabbc&quot;</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">char</span> c = s.charAt(i);
+            count.put(c, count.getOrDefault(c, <span class="tok-n">0</span>) + <span class="tok-n">1</span>);
+        }
+        <span class="tok-k">char</span> unique = <span class="tok-s">'?'</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">if</span> (count.get(s.charAt(i)) == <span class="tok-n">1</span>) { unique = s.charAt(i); <span class="tok-k">break</span>; }
+        }
+        System.out.println(pair);
+        System.out.println(stored);
+        System.out.println(unique);
+        System.out.println(count.size());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0,1
+1
+c
+3</code></pre></figure>
+<p><strong>Time and space:</strong> Both scans are average <code>O(n)</code> time. Two sum can take <code>O(n)</code> entries, and the frequency map takes <code>O(k)</code> entries.</p>
+<p><strong>Edges:</strong> An empty input leaves the map empty and the pair at <code>none</code>. One item can become one entry and still not a pair. A duplicate key does not add an entry. It overwrites the old value.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>HashPractice.java</code>. Match the public class to the file name. The first method is two sum. Keep the array <code>3, 1, 4</code> and the target <code>5</code>. <code>3</code> will be stored first, at index <code>0</code>. <code>1</code> will be stored after that, at index <code>1</code>. When <code>4</code> arrives, <code>need</code> is <code>1</code>, which sits at index <code>1</code>. The method should return <code>1,2</code>, with no space. Another call, <code>1, 2, 3</code> with target <code>10</code>, should return <code>none</code>, because none of <code>1 + 2</code>, <code>1 + 3</code>, and <code>2 + 3</code> is <code>10</code>. Always <code>put</code> after the check. Do not print the map.</p>
 <p>The second part is first unique. Keep the string <code>swiss</code>. <code>s</code> appears three times, <code>w</code> appears once, and <code>i</code> appears once. The first unique from the left is <code>w</code>, because the first <code>s</code> has already repeated and <code>w</code> comes before <code>i</code>. Build the full count first, then look at the string from the left. <code>main</code> should print three lines: <code>1,2</code>, then <code>none</code>, then <code>w</code>. Do not put quotes on the character. <code>println</code> will write one character by itself.</p>

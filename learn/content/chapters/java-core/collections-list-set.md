@@ -254,43 +254,340 @@ Variable `Set<String>` hai. `main` `LinkedHashSet` ke khaas methods pe depend na
 1. `Playlist` size 3 kyun hai jab `"Asha"` do baar hai? `List` duplicate ko kyun nahi hatati?
 
 :::answer
-`Playlist`, `"Asha"`, `List` se shuru karo. Jo pehle `add` hua, woh chhote index pe rehta hai, jab tak aap beech mein hataao ya daalo nahi. Wahi value do baar add ho to list do baar rakhti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `Playlist` ka size `3` hai chahe `"Asha"` do baar hai, kyunki `List` duplicate nahi hatati. List order aur har add ko alag slot mein rakhti hai. `equals` yahan size nahi ghatata. Do `"Asha"` do jagah hain.
+
+1. Pehla `add("Asha")` index `0` bharta hai.
+2. `add("Raga")` index `1` bharta hai.
+3. Doosra `add("Asha")` index `2` bharta hai. Purani `Asha` hat-ti nahi.
+4. `size()` teen slots ginta hai. Pehli line `3`.
+5. `get(0)` pehli `Asha` hai. `get(2)` doosri `Asha` hai. Dono lines `Asha` hain, alag index pe.
+
+Set hota to doosri `Asha` size nahi badhati. Yahan dabba list hai, isliye teesra add ginti mein aata hai.
+
+```java PlaylistSizeAnswer.java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class PlaylistSizeAnswer {
+    public static void main(String[] args) {
+        // a list keeps both Asha entries
+        List<String> songs = new ArrayList<>();
+        songs.add("Asha");
+        songs.add("Raga");
+        songs.add("Asha");
+        System.out.println(songs.size());
+        System.out.println(songs.get(0));
+        System.out.println(songs.get(2));
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+Asha
+Asha
+```
+
+**Edges:** Khali list ka size `0` hai, `get(0)` uspe girta hai. Ek hi `add("Asha")` size `1` karta hai. Teesri baar wahi naam size `4` kar dega. `null` bhi list mein ek slot le sakta hai, aur do `null` do slots hain. Duplicate hatana set ka kaam hai.
 :::
 
 2. `get(1)` `Raga` kyun hai? `remove(0)` ke baad `get(0)` phir `Raga` kyun hai, doosri `Asha` kyun nahi?
 
 :::answer
-`get(1)`, `Raga`, `remove(0)`, `get(0)` se shuru karo. Teen `add` ke baad andar `Asha`, `Raga`, `Asha` hai. Log yeh soch ke atak jaate hain ki remove kaam nahi kara, kyunki `Raga` phir se dikha. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `get(1)` `Raga` hai kyunki add ka order `0` pe `Asha`, `1` pe `Raga`, `2` pe doosri `Asha` hai. `remove(0)` ke baad `get(0)` phir `Raga` hai kyunki pehli `Asha` hat-ti hai aur baaki items ek index left khisak jaate hain. Doosri `Asha` gayab nahi hoti. Woh agle index `1` pe chali jaati hai.
+
+1. Teen add ke baad size `3` hai. Pehli line `3`.
+2. Index `1` seedha beech ki value hai. Doosri line `Raga`.
+3. `remove(0)` index `0` ki `Asha` hataata hai. Yeh value `"0"` nahi dhoondhta.
+4. Shift ke baad list `Raga`, `Asha` hai. Naya index `0` `Raga` hai. Teesri line `Raga`.
+5. Doosri `Asha` ab index `1` pe hai. Chauthi line `Asha`.
+
+Log soch lete hain remove kaam nahi kara, kyunki `Raga` phir se dikha. Asal mein index `0` ka naya malik aa gaya.
+
+```java RemoveShiftAnswer.java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class RemoveShiftAnswer {
+    public static void main(String[] args) {
+        // remove(0) shifts Raga into index 0 and the second Asha into index 1
+        List<String> songs = new ArrayList<>();
+        songs.add("Asha");
+        songs.add("Raga");
+        songs.add("Asha");
+        System.out.println(songs.size());
+        System.out.println(songs.get(1));
+        songs.remove(0);
+        System.out.println(songs.get(0));
+        System.out.println(songs.get(1));
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+Raga
+Raga
+Asha
+```
+
+**Edges:** Khali list pe `remove(0)` `IndexOutOfBoundsException` deta hai. Ek hi item pe `remove(0)` list khaali kar deta hai, aur uske baad `get(0)` girta hai. Do same naam ho aur beech wala hat jaaye to dono kinare wale apni jagah shift karte hain. `remove("Asha")` index nahi, pehli matching value hatata hai.
 :::
 
 3. `remove(0)` index hataata hai ya value `"0"`? `List<Integer>` pe yeh farak kyun aur bada hai?
 
 :::answer
-`remove(0)`, `"0"`, `List<Integer>` se shuru karo. `remove("Asha")` object hai, isliye pehli matching value hatt jaati hai. `songs.remove(0)` gaane ka naam `"0"` nahi dhoondhta. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `remove(0)` index hatata hai, value `"0"` nahi. Argument `int` hai, isliye overload index wala hai. `List<Integer>` pe yeh farak aur bada hai kyunki `0` number bhi ho sakta hai aur index bhi. `remove(0)` value `0` ko nahi dhoondhta. Woh slot `0` hataata hai.
+
+1. Shuruaat `10`, `0`, `30` hai. Index `0` ki value `10` hai. Index `1` ki value number `0` hai.
+2. `nums.remove(0)` int literal hai. Index `0` se `10` nikalta hai. List ab `0`, `30` hai.
+3. `get(0)` ab number `0` hai. Pehli line `0`. Yeh woh zero hai jo pehle index `1` pe tha.
+4. Value `0` hatani ho to `remove(Integer.valueOf(0))` likho. Yeh `Object` overload hai.
+5. Number `0` hatta, `30` index `0` pe aa gaya. Doosri line `30`.
+
+`Playlist` ki list `String` ki thi, isliye `remove(0)` saaf index tha. Integer list pe wahi line dhokha de sakti hai.
+
+```java RemoveIndexAnswer.java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class RemoveIndexAnswer {
+    public static void main(String[] args) {
+        // remove(0) deletes index 0; valueOf(0) deletes the number 0
+        List<Integer> nums = new ArrayList<>();
+        nums.add(10);
+        nums.add(0);
+        nums.add(30);
+        nums.remove(0);
+        System.out.println(nums.get(0));
+        nums.remove(Integer.valueOf(0));
+        System.out.println(nums.get(0));
+    }
+}
+```
+
+**Expected output**
+
+```output
+0
+30
+```
+
+**Edges:** Khali list pe index remove girta hai. Ek hi item `0` ho to `remove(0)` use index samajh kar hata deta hai, chahe aap value samajh rahe ho. `remove(Integer.valueOf(0))` khali list pe kuch nahi hatata aur false deta hai. Duplicate `0` ho to value wala remove pehla match hatata hai, baaki reh jaate hain.
 :::
 
 4. `LinkedList` ko roz ki playlist ya order list ka default kyun nahi banana chahiye?
 
 :::answer
-`LinkedList` se shuru karo. Pehle `List` aur `Set` ka idea, bina kisi lambi class ke. Phir `ArrayList`: `add`, `get`, `remove`, aur yeh baat ki `LinkedList` roz ki list ka default kyun nahi hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** Roz ki playlist ya order list ka default `LinkedList` nahi hona chahiye, kyunki wahan kaam index se padhna aur ant mein add karna hai. `ArrayList` ka `get(i)` seedha slot hai. `LinkedList` ka `get(i)` pehle node se `i` kadam chalti hai. Result same ho sakta hai. Mehnat same nahi hoti.
+
+1. Teen naam dono lists mein same hain: `Asha`, `Raga`, `Asha`. Size `3`.
+2. `ArrayList.get(1)` index `1` seedha padhta hai. Pehli line `Raga`.
+3. `LinkedList.get(1)` head se ek link aage jaati hai, phir `Raga` padhti hai. Doosri line bhi `Raga`.
+4. Chhoti list pe farak dikhta nahi. Index `500` pe `ArrayList` ek jump hai aur `LinkedList` `500` nodes chalti hai.
+5. Har linked node value ke saath do links rakhti hai. Extra memory bhi hai. Ant mein `add` `ArrayList` pe aam taur pe sasta hai.
+
+Dono kinare ki queue chahiye ho to pehla naam `ArrayDeque` rakho, `LinkedList` nahi. Interface `List` same hone ka matlab cost same hona nahi hai.
+
+```java ArrayListPickAnswer.java run
+import java.util.ArrayList;
+import java.util.LinkedList;
+import java.util.List;
+
+public class ArrayListPickAnswer {
+    public static void main(String[] args) {
+        // both lists return Raga; the cost of get is what differs
+        List<String> songs = new ArrayList<>();
+        songs.add("Asha");
+        songs.add("Raga");
+        songs.add("Asha");
+        List<String> chain = new LinkedList<>();
+        chain.add("Asha");
+        chain.add("Raga");
+        chain.add("Asha");
+        System.out.println(songs.get(1));
+        System.out.println(chain.get(1));
+        System.out.println(songs.size());
+    }
+}
+```
+
+**Expected output**
+
+```output
+Raga
+Raga
+3
+```
+
+**Edges:** Khali `LinkedList` pe `get(0)` girta hai, bilkul `ArrayList` ki tarah. Ek hi item pe dono `get(0)` wahi item dete hain, aur linked list ka walk shunya kadam hai. Duplicate `Asha` dono mein rehti hai, kyunki dono `List` hain. Set chahiye ho to list ki implementation mat badlo. Dabba hi badlo.
 :::
 
 5. `Tags` mein `add("java")` do baar hai aur size 2 kyun hai? `contains("sql")` kya poochhta hai?
 
 :::answer
-`Tags`, `add("java")`, `contains("sql")` se shuru karo. Doosri baar wahi value `add` karo to set waise ka waisa rehta hai, aur `add` false return karta hai. `Tags` mein `"java"` do baar aata hai aur size 2 hai, kyunki doosri `"java"` new item nahi bani. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `add("java")` do baar hone pe size `2` isliye rehti hai kyunki `Set` duplicate nahi rakhti. Doosri `"java"` pehle se maujood value ke `equals` se milti hai, isliye naya item nahi banta. `contains("sql")` yeh poochta hai: kya yeh value set mein hai? Index nahi poochta.
+
+1. Pehli `"java"` set mein aati hai. Size `1`.
+2. `"sql"` nayi value hai. Size `2`.
+3. Doosri `"java"` match hai. Size `2` pe hi rehti hai. Pehli line `2`.
+4. `contains("sql")` true hai. Doosri line `true`. `"sql"` pehli add se maujood hai.
+5. `LinkedHashSet` pehli add ka order rakhti hai: `java`, phir `sql`. `String.join` beech mein comma lagata hai, space nahi. Teesri line `java,sql`.
+6. `"mongo"` kabhi add nahi hui. Chauthi line `false`.
+
+`String` ka `equals` aur `hashCode` pehle se text pe jude hain. Isliye doosri copy kat-ti hai.
+
+```java TagSetAnswer.java run
+import java.util.LinkedHashSet;
+import java.util.Set;
+
+public class TagSetAnswer {
+    public static void main(String[] args) {
+        // the second java is a duplicate, so the size stays 2
+        Set<String> tags = new LinkedHashSet<>();
+        tags.add("java");
+        tags.add("sql");
+        tags.add("java");
+        System.out.println(tags.size());
+        System.out.println(tags.contains("sql"));
+        System.out.println(String.join(",", tags));
+        System.out.println(tags.contains("mongo"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+true
+java,sql
+false
+```
+
+**Edges:** Khali set ka size `0` hai aur `contains` false hai. Ek hi `"java"` size `1` rakhti hai, join ki line sirf `java` hoti hai, comma nahi. Doosri `null` `HashSet` aur `LinkedHashSet` mein naya item nahi banti. Pehli `null` ek item hai. `contains` missing pe false hai, exception nahi.
 :::
 
 6. `HashSet` hota to size aur `contains` kya rehte, aur `String.join` ki line ka order kyun wada nahi hota?
 
 :::answer
-`HashSet`, `contains`, `String.join` se shuru karo. Teesri line order dikhati hai: pehle `java`, phir `sql`. `HashSet` hota to pehli do lines yahi rehti, teesri line ka order wada nahi hota. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `HashSet` hota to size aur `contains` wahi rehte. Size `2` hai, `contains("sql")` true hai, `contains("java")` true hai. `String.join` ki line ka order wada nahi hota. `HashSet` hash table hai. Walk ka order insertion order nahi hai, aur har run pe wahi rahe, yeh bhi wada nahi hai. Isliye yeh program join print nahi karta.
+
+1. Pehli `"java"` ek bucket mein jaati hai.
+2. `"sql"` apne hash se bucket chunti hai. Size `2`.
+3. Doosri `"java"` same hash aur `equals` true paati hai. Size nahi badhti. Pehli line `2`.
+4. `contains` wahi hash aur `equals` se dhoondhta hai. `"sql"` milti hai. Doosri line `true`.
+5. `"java"` bhi milti hai. Teesri line `true`.
+6. Join `java,sql` bhi ho sakta hai aur `sql,java` bhi. Jo line stable honi ho, uspe yeh order mat likho.
+
+`LinkedHashSet` tab lo jab pehli add ka order screen pe chahiye.
+
+```java HashSetOrderAnswer.java run
+import java.util.HashSet;
+import java.util.Set;
+
+public class HashSetOrderAnswer {
+    public static void main(String[] args) {
+        // size and contains stay stable; join order would not
+        Set<String> tags = new HashSet<>();
+        tags.add("java");
+        tags.add("sql");
+        tags.add("java");
+        System.out.println(tags.size());
+        System.out.println(tags.contains("sql"));
+        System.out.println(tags.contains("java"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+true
+true
+```
+
+**Edges:** Khali `HashSet` pe `contains` false hai aur size `0` hai. Ek hi tag size `1` rakhti hai. Doosri `null` size nahi badhati. Pehli `null` ek item hai. Missing `"mongo"` false hai. Order ka koi edge print mat karo, kyunki wahi cheez wada nahi hai.
 :::
 
 7. `UpiHandle` bina `equals` aur `hashCode` ke same text pe set size 2 kyun rakhegi?
 
 :::answer
-`UpiHandle`, `equals`, `hashCode` se shuru karo. Khud ka class is contract ke bina identity se chalta hai. Socho ek `UpiHandle` jisme sirf `String value` hai, aur aap `equals` aur `hashCode` nahi likhte. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `UpiHandle` bina `equals` aur `hashCode` ke same text pe size `2` rakhegi, kyunki default identity hai. Do `new` do objects hain. Text same hone ka set ko pata hi nahi. `equals` true ho to `hashCode` bhi same hona chahiye. Dono text se likho, tab doosra `add` size nahi badalta.
+
+1. `PlainHandle` methods override nahi karta. Pehla `abhi@upi` ek object hai. Doosra `new` doosra object hai.
+2. Identity alag hai, isliye set dono rakhti hai. Pehli line `2`.
+3. `KeyedHandle` `equals` ko `value` se likhta hai aur `hashCode` ko usi `value` se.
+4. Doosra `abhi@upi` pehle wale ke barabar hai. Size `1` rehti hai. Doosri line `1`.
+5. Wahi `PlainHandle` reference do baar add karo to identity match karti hai. Teesri line `1`. Bina `equals` ke bhi same object duplicate nahi banta.
+
+Text same hai aur object naya hai, yahi asli dhokha hai.
+
+```java HandleEqualsAnswer.java run
+import java.util.HashSet;
+import java.util.Set;
+
+class PlainHandle {
+    final String value;
+
+    PlainHandle(String value) {
+        this.value = value;
+    }
+}
+
+class KeyedHandle {
+    final String value;
+
+    KeyedHandle(String value) {
+        this.value = value;
+    }
+
+    public boolean equals(Object other) {
+        if (!(other instanceof KeyedHandle)) {
+            return false;
+        }
+        return value.equals(((KeyedHandle) other).value);
+    }
+
+    public int hashCode() {
+        return value.hashCode();
+    }
+}
+
+public class HandleEqualsAnswer {
+    public static void main(String[] args) {
+        // identity keeps two objects; text equality keeps one
+        Set<PlainHandle> plain = new HashSet<>();
+        plain.add(new PlainHandle("abhi@upi"));
+        plain.add(new PlainHandle("abhi@upi"));
+        Set<KeyedHandle> keyed = new HashSet<>();
+        keyed.add(new KeyedHandle("abhi@upi"));
+        keyed.add(new KeyedHandle("abhi@upi"));
+        Set<PlainHandle> same = new HashSet<>();
+        PlainHandle one = new PlainHandle("abhi@upi");
+        same.add(one);
+        same.add(one);
+        System.out.println(plain.size());
+        System.out.println(keyed.size());
+        System.out.println(same.size());
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+1
+1
+```
+
+**Edges:** Do alag text, `abhi@upi` aur `riya@upi`, `KeyedHandle` pe bhi size `2` rakhte hain. Khali set size `0` hai. `value` null ho to `hashCode` aur `equals` dono ko null sambhalna chahiye, warna `add` gir sakta hai. Set mein daalne ke baad `value` badalna mat, warna object galat bucket mein atak jaata hai.
 :::
 
 ## Assignment

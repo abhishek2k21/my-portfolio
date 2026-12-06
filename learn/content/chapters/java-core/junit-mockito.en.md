@@ -306,43 +306,366 @@ class NotifyTest {
 1. Why does `main` in `PriceCalculator` print `100` and `0`, and not an exception?
 
 :::answer
-Start from `main`, `PriceCalculator`, `100`, `0`. A network, a database, and today's date make a test slow and false. Give it a price and a quantity, and a result comes out. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `main` prints `100` and `0` because `total(25, 4)` is `25 * 4` and `total(10, 0)` is `10 * 0`. Neither quantity is negative, so the `qty < 0` branch never throws and there is no stack trace.
+
+`total` returns an `int` for a legal quantity. It throws `IllegalArgumentException` only when `qty` is below 0. `main` is the path that stays on the legal side.
+
+Walk the prints. `total(25, 4)` tests `4 < 0`, which is false, multiplies, and the first line is `100`. `total(10, 0)` tests `0 < 0`, which is false, multiplies, and the second line is `0`. Zero is allowed. The message `"qty"` is never built on this path.
+
+```java PriceMainAnswer.java run
+public class PriceMainAnswer {
+    static int total(int price, int qty) {
+        if (qty < 0) {
+            throw new IllegalArgumentException("qty");
+        }
+        return price * qty;
+    }
+
+    public static void main(String[] args) {
+        // Both quantities are allowed, so main prints products and does not throw
+        System.out.println(total(25, 4));
+        System.out.println(total(10, 0));
+    }
+}
+```
+
+```output
+100
+0
+```
+
+**Edges:** One item, `total(25, 1)`, would print `25`. An empty bill is the zero quantity, and it prints `0` rather than an exception. An `int` quantity cannot be `null`. The limit is `qty < 0`, and `main` does not cross it.
 :::
 
 2. How is the intention of a zero quantity different from a negative quantity?
 
 :::answer
-Start from the sample in the question. A negative quantity is a different intention: it is not a number, it is a mistake. The message of `IllegalArgumentException` is `"qty"`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Zero quantity means "bill nothing," and the result is the number 0. Negative quantity means "this call is invalid," and the result is `IllegalArgumentException` with message `qty`. The two intentions must not share one `if`, or a legal empty bill becomes an error.
+
+A check that locks both intentions in one method hides which rule broke. Zero is a product. Negative is a rejection.
+
+Walk the prints. `total(10, 0)` returns 0, and that is the first line. `total(25, -1)` enters `qty < 0` and throws. The catch prints `IllegalArgumentException` and then `qty`. `no-throw` is not printed. Zero did not enter the guard. Negative did not return a product.
+
+```java QtyIntentAnswer.java run
+public class QtyIntentAnswer {
+    static int total(int price, int qty) {
+        if (qty < 0) {
+            throw new IllegalArgumentException("qty");
+        }
+        return price * qty;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(total(10, 0));
+        try {
+            total(25, -1);
+            System.out.println("no-throw");
+        } catch (IllegalArgumentException ex) {
+            // Negative qty is rejected. Zero qty is a real bill of nothing.
+            System.out.println(ex.getClass().getSimpleName());
+            System.out.println(ex.getMessage());
+        }
+    }
+}
+```
+
+```output
+0
+IllegalArgumentException
+qty
+```
+
+The next fence is the same split written as two tests. It is not executed here. This page compiles plain Java, and JUnit is a test dependency.
+
+```junit
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+class QtyIntentSnippet {
+    @org.junit.jupiter.api.Test
+    void zeroIsANumber() {
+        assertEquals(0, PriceCalculator.total(10, 0));
+    }
+
+    @org.junit.jupiter.api.Test
+    void negativeIsRejected() {
+        assertThrows(IllegalArgumentException.class, () -> PriceCalculator.total(25, -1));
+    }
+}
+```
+
+**Edges:** One ordinary item stays a product. Zero is the empty quantity and stays 0. There is no `null` `int`. The limit is `qty < 0`. Folding zero into that same branch would turn a legal bill into an exception.
 :::
 
 3. Why does a test hold behaviour instead of a private line?
 
 :::answer
-Start from the sample in the question. Why does a test hold the behaviour, and not a private line? What do JUnit's `@Test`, `assertEquals`, and `assertThrows` say? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** A test holds behaviour because behaviour is what a caller can see: 25 times 4 is 100. A private line is how this version gets there. Lock the line, and a cleanup that switches from a loop to a multiply turns the test red while the bill stays correct.
+
+The contract is the visible result. The private formula is one way to meet it. Callers and tests share the contract, not the formula.
+
+Walk the prints. `byMultiply(25, 4)` is `25 * 4` and prints `100`. `byAdd(25, 4)` adds 25 four times and prints `100`. The formulas differ. The visible result does not. `byMultiply(10, 0)` prints `0`. `byAdd(10, 1)` prints `10`. A test on 100 stays green for both formulas. A test that counted loop trips would fail on `byMultiply` with no change in the bill.
+
+```java BehaviourHoldAnswer.java run
+public class BehaviourHoldAnswer {
+    static int byMultiply(int price, int qty) {
+        return price * qty;
+    }
+
+    static int byAdd(int price, int qty) {
+        int sum = 0;
+        for (int i = 0; i < qty; i++) {
+            sum = sum + price;
+        }
+        return sum;
+    }
+
+    public static void main(String[] args) {
+        // Two private formulas, one visible result
+        System.out.println(byMultiply(25, 4));
+        System.out.println(byAdd(25, 4));
+        System.out.println(byMultiply(10, 0));
+        System.out.println(byAdd(10, 1));
+    }
+}
+```
+
+```output
+100
+100
+0
+10
+```
+
+The next fence locks 100 and does not mention the loop. It is not executed here.
+
+```junit
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class BehaviourSnippet {
+    @org.junit.jupiter.api.Test
+    void priceTimesQty() {
+        // Lock the result, not the private formula
+        assertEquals(100, PriceCalculator.total(25, 4));
+    }
+}
+```
+
+**Edges:** Zero quantity is part of the contract and returns 0 from both formulas. One item returns the price, which is why `byAdd(10, 1)` prints `10`. This method has no `null` collaborator. The limit is asserting a private helper's line count: the next rename makes a true result look broken.
 :::
 
 4. Why is the first argument of `assertEquals` called expected?
 
 :::answer
-Start from `assertEquals`. The first is expected, and the second is actual. Read `assertEquals(100, PriceCalculator.total(25, 4))` as: the hope is `100`, and what the function gave is the actual. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The first argument of `assertEquals` is called expected because it is the value you wanted. The second argument is the actual value the code produced. Failure text is written as expected versus actual. Swap the numbers and that sentence blames the wrong side.
+
+The positions are what the runner uses. The names `expected` and `actual` are only a reading aid if you keep them in that order.
+
+Walk the prints. `expected` is 100. `actual` is `25 * 4`, also 100. The lines are `100`, `100`, and `true`. `wrong` is 99. `expected == wrong` prints `false`. In a JUnit failure those positions become the message: wanted 100, got 99. Written backwards, a real bug would be described as if the code had produced the number you wanted.
+
+```java ExpectedFirstAnswer.java run
+public class ExpectedFirstAnswer {
+    public static void main(String[] args) {
+        int expected = 100;
+        int actual = 25 * 4;
+        // The wanted value is named first so a failure can say expected versus actual
+        System.out.println(expected);
+        System.out.println(actual);
+        System.out.println(expected == actual);
+        int wrong = 99;
+        System.out.println(expected == wrong);
+    }
+}
+```
+
+```output
+100
+100
+true
+false
+```
+
+The next fence puts 100 in the first slot. It is not executed here.
+
+```junit
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class ExpectedFirstSnippet {
+    @org.junit.jupiter.api.Test
+    void wantedThenActual() {
+        assertEquals(100, PriceCalculator.total(25, 4));
+    }
+}
+```
+
+**Edges:** Equal values pass, including a wanted 0 and an actual 0. One-off actual 99 fails. Two `null` references use a different overload and are not this `int` case. The limit is swapping the arguments: the test can still fail for a real bug and describe it backwards.
 :::
 
 5. When does `assertThrows` fail if the function returns a number?
 
 :::answer
-Start from `assertThrows`. If the function does not throw and returns some number, the test goes red. If a different exception arrives, such as `NullPointerException`, the test goes red. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `assertThrows` fails when the function returns a number because the assertion passes only when the lambda throws the named type. A normal return means that exception never happened, so the test goes red.
+
+`assertThrows(type, lambda)` runs the lambda, catches an exception, and checks the type. No exception is a failure. A different exception type is also a failure.
+
+Walk the prints. `total(25, 4)` returns 100. The lines are `100` and `returned-number`. `total(10, 0)` returns 0, which is also a return, so an `assertThrows` wrapped around zero would fail the same way. The negative call is the one that throws `IllegalArgumentException`. A `NullPointerException` from some other bug would not satisfy an assertion that named `IllegalArgumentException`.
+
+```java ThrowsFailAnswer.java run
+public class ThrowsFailAnswer {
+    static int total(int price, int qty) {
+        if (qty < 0) {
+            throw new IllegalArgumentException("qty");
+        }
+        return price * qty;
+    }
+
+    public static void main(String[] args) {
+        int value = total(25, 4);
+        // A returned number means the exception never happened
+        System.out.println(value);
+        System.out.println("returned-number");
+        System.out.println(total(10, 0));
+    }
+}
+```
+
+```output
+100
+returned-number
+0
+```
+
+The next fence is the assertion that goes red, because the call returns 100. It is not executed here.
+
+```junit
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+class ThrowsFailSnippet {
+    @org.junit.jupiter.api.Test
+    void returnIsNotAThrow() {
+        // Fails on purpose: total(25, 4) returns 100
+        assertThrows(IllegalArgumentException.class, () -> PriceCalculator.total(25, 4));
+    }
+}
+```
+
+**Edges:** The matching throw, `total(25, -1)`, is the case that passes. A returned 0 is the empty quantity and still fails `assertThrows`. A `null` lambda is not a test. The limit is a different exception type: something was thrown, and the test still fails because the type does not match.
 :::
 
 6. `ConsoleNotifier` and `Mockito.mock` are both a `Notifier`. Why does a test choose the fake instead of the print?
 
 :::answer
-Start from `ConsoleNotifier`, `Mockito.mock`, `Notifier`. In a test you can give a different implementation. You can also write a fake by hand: a class that keeps the last message in a field. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** A test chooses the fake instead of `ConsoleNotifier` because the fake stores the message where an assertion can read it. A console print is a side effect a person can read and a later assertion cannot see without scraping the screen. Both can be a `Notifier`, so the code under test does not care which object it holds.
+
+A fake is a test double with the same interface that keeps the facts the test will check. `Mockito.mock` builds that double. A hand-written recorder does the same small job.
+
+Walk the prints. `RecordingNotifier.send` stores `last` and does not print. `send("saved")` sets `last`. The lines are `saved` and `console-lines:0`. A console notifier would have written `saved` to the screen and left nothing for an equality check to read back.
+
+```java FakeNotifierAnswer.java run
+public class FakeNotifierAnswer {
+    interface Notifier {
+        void send(String message);
+    }
+
+    static final class RecordingNotifier implements Notifier {
+        String last;
+
+        public void send(String message) {
+            last = message;
+        }
+    }
+
+    public static void main(String[] args) {
+        RecordingNotifier fake = new RecordingNotifier();
+        // The fake stores the message. It does not print it.
+        fake.send("saved");
+        System.out.println(fake.last);
+        System.out.println("console-lines:0");
+    }
+}
+```
+
+```output
+saved
+console-lines:0
+```
+
+The next fence is the Mockito shape of that fake. It is not executed here. Mockito is a test dependency, same as JUnit.
+
+```junit
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+
+class FakeNotifierSnippet {
+    @org.junit.jupiter.api.Test
+    void fakeRecordsTheSend() {
+        Notifier notifier = mock(Notifier.class);
+        notifier.send("saved");
+        verify(notifier).send("saved");
+    }
+}
+```
+
+**Edges:** No `send` leaves `last` as `null`, the empty case. One `send` stores one string. A second `send` overwrites `last` unless you also count calls. The limit is asserting against the real console: the test becomes a reading of a side effect instead of a check of the message.
 :::
 
 7. `send` is void, so why is `when(...).thenReturn` not needed, and what does `verify` catch?
 
 :::answer
-Start from `send`, `when(...).thenReturn`, `verify`. `when(...).thenReturn(...)` is needed when a method returns a value and you want that value from the fake. On a void method the fake already does nothing. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `when(...).thenReturn` is not needed because `send` is void and there is no value to fake. `verify` catches whether `send` was called with the argument you name. A mock already does nothing on a void method, so you do not stub a return.
+
+`thenReturn` supplies a value for a method that returns one. `doNothing().when(notifier).send("saved")` only writes down that default. `verify(notifier).send("saved")` fails the test unless that call happened with that text.
+
+Walk the prints. The recorder's `send` adds 1 to `calls` and stores `last`. One `send("saved")` runs. The lines are `1` and `saved`. There is no return to stub. A check for `"saved"` matches this call. A check for `"ok"`, or a save that never called `send`, would fail.
+
+```java VerifyVoidAnswer.java run
+public class VerifyVoidAnswer {
+    interface Notifier {
+        void send(String message);
+    }
+
+    static final class RecordingNotifier implements Notifier {
+        int calls;
+        String last;
+
+        public void send(String message) {
+            calls = calls + 1;
+            last = message;
+        }
+    }
+
+    public static void main(String[] args) {
+        RecordingNotifier fake = new RecordingNotifier();
+        fake.send("saved");
+        // send returns nothing, so the check is the recorded call, not a return value
+        System.out.println(fake.calls);
+        System.out.println(fake.last);
+    }
+}
+```
+
+```output
+1
+saved
+```
+
+The next fence is `verify` on a void `send`. There is no `thenReturn`. It is not executed here.
+
+```junit
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+
+class VerifyVoidSnippet {
+    @org.junit.jupiter.api.Test
+    void voidSendIsVerified() {
+        Notifier notifier = mock(Notifier.class);
+        notifier.send("saved");
+        verify(notifier).send("saved");
+    }
+}
+```
+
+**Edges:** Zero calls fails `verify`. One wrong message fails it too. A `null` message is a different argument and does not match `"saved"`. The limit is a method that returns a value: that is when `thenReturn` belongs. On `void`, `verify` is the check.
 :::
 
 ## Assignment

@@ -262,12 +262,298 @@ The palindrome `level` does about half as many comparisons, time `O(n)`, space `
 The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
 
 1. [Two Sum II](https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/). It is sorted, so the ends can move. Return 1-based indexes. One element and an empty input give no pair.
+
+:::answer
+**Answer:** The 1-based indexes are `1` and `2`.
+
+On `2, 7, 11, 15` with target `9`, `2 + 15 = 17` moves the right end back. `2 + 11 = 13` moves it back again. `2 + 7 = 9`, so stop. Print `i + 1` and `j + 1`, which are `1` and `2`. The array is sorted, so the ends can move. The 0-based pair `0` and `1` is not the format this question wants.
+
+```java Dsa07I1.java run
+public class Dsa07I1 {
+    public static void main(String[] args) {
+        // ends move inward, then add 1 for the 1-based answer
+        int[] a = {2, 7, 11, 15};
+        int target = 9;
+        int i = 0;
+        int j = a.length - 1;
+        while (i < j) {
+            int sum = a[i] + a[j];
+            if (sum == target) break;
+            if (sum < target) i++;
+            else j--;
+        }
+        System.out.println(i + 1);
+        System.out.println(j + 1);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+```
+
+**Time and space:** The walk is `O(n)` time and `O(1)` space.
+
+**Edges:** One element and an empty input give no pair. Two equal numbers work only from different indexes. If the row is unsorted, sort first, and then the original 1-based index has to be saved separately.
+:::
+
 2. [Valid Palindrome](https://leetcode.com/problems/valid-palindrome/). Skip anything that is not a letter or a digit. An empty string is true. Fold the case.
+
+:::answer
+**Answer:** `true`.
+
+The ends of `A man, a plan, a canal: Panama` are `A` and `a`. After folding case, both are `a`. Commas, spaces, and the colon are skipped, so each pointer stops only on a letter or a digit. The letters that remain are `amanaplanacanalpanama`, and every pair matches. An empty string has no pair that can fail, so it is `true`. Treating the commas as letters makes the first unequal character return `false`.
+
+```java Dsa07I2.java run
+public class Dsa07I2 {
+    public static void main(String[] args) {
+        // skip anything that is not a letter or a digit, then fold case
+        String s = "A man, a plan, a canal: Panama";
+        int i = 0;
+        int j = s.length() - 1;
+        boolean ok = true;
+        while (i < j) {
+            while (i < j && !Character.isLetterOrDigit(s.charAt(i))) i++;
+            while (i < j && !Character.isLetterOrDigit(s.charAt(j))) j--;
+            if (Character.toLowerCase(s.charAt(i)) != Character.toLowerCase(s.charAt(j))) ok = false;
+            i++;
+            j--;
+        }
+        System.out.println(ok);
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+```
+
+**Time and space:** The walk is `O(n)` time and `O(1)` space.
+
+**Edges:** An empty string is `true`. One letter is `true`. Punctuation alone is `true`. Different case can be `false` if you skip the fold.
+:::
+
 3. [Container With Most Water](https://leetcode.com/problems/container-with-most-water/). Drop the pointer at the shorter height. The time is `O(n)`. Every pair is `O(n^2)`.
+
+:::answer
+**Answer:** The area is `49`.
+
+Heights are `1, 8, 6, 2, 5, 4, 8, 3, 7`. The start is `min(1, 7) * 8 = 8`. The shorter height is on the left, so `i` moves. `min(8, 7) * 7 = 49`. The right side is shorter now, so `j` moves back. No later width rebuilds that area. Every pair is `O(n^2)`. Dropping the shorter side is an `O(n)` walk, because a smaller width needs a taller side to keep the area.
+
+```java Dsa07I3.java run
+public class Dsa07I3 {
+    public static void main(String[] args) {
+        // drop the pointer on the shorter side
+        int[] h = {1, 8, 6, 2, 5, 4, 8, 3, 7};
+        int i = 0;
+        int j = h.length - 1;
+        int best = 0;
+        while (i < j) {
+            int area = Math.min(h[i], h[j]) * (j - i);
+            if (area > best) best = area;
+            if (h[i] < h[j]) i++;
+            else j--;
+        }
+        System.out.println(best);
+    }
+}
+```
+
+**Expected output**
+
+```output
+49
+```
+
+**Time and space:** The walk is `O(n)` time and `O(1)` space.
+
+**Edges:** Fewer than two heights give area `0`. Equal heights can drop either side. The heights are unsorted on purpose. Do not sort them, because the index gap is the width.
+:::
+
 4. [3Sum](https://leetcode.com/problems/3sum/). Sort is `O(n log n)`, then a pair scan per index. Skip duplicates or the same triple returns again.
+
+:::answer
+**Answer:** `-1 -1 2` and `-1 0 1`.
+
+After the sort the row is `-4, -1, -1, 0, 1, 2`. At `i` on `-1`, the ends `-1` and `2` sum to `0`. Then `0` and `1` sum to `0`. Skip a duplicate `-1` at `i`, or the same triple comes back. The sort is `O(n log n)`, and each index runs a pair scan, for `O(n^2)` overall.
+
+```java Dsa07I4.java run
+public class Dsa07I4 {
+    public static void main(String[] args) {
+        // sort, then a pair scan that skips duplicate values
+        int[] a = {-1, 0, 1, 2, -1, -4};
+        java.util.Arrays.sort(a);
+        for (int i = 0; i < a.length; i++) {
+            if (i > 0 && a[i] == a[i - 1]) continue;
+            int l = i + 1;
+            int r = a.length - 1;
+            while (l < r) {
+                int sum = a[i] + a[l] + a[r];
+                if (sum == 0) {
+                    System.out.println(a[i] + " " + a[l] + " " + a[r]);
+                    l++;
+                    r--;
+                    while (l < r && a[l] == a[l - 1]) l++;
+                    while (l < r && a[r] == a[r + 1]) r--;
+                } else if (sum < 0) {
+                    l++;
+                } else {
+                    r--;
+                }
+            }
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+-1 -1 2
+-1 0 1
+```
+
+**Time and space:** Time is `O(n^2)` and extra space besides the sort is `O(1)`, with the output separate.
+
+**Edges:** Fewer than three elements give no triple. All zeros emit `0 0 0` once. Skip nothing and the same triple returns twice. Unsorted input is sorted first.
+:::
+
 5. [Remove Duplicates from Sorted Array](https://leetcode.com/problems/remove-duplicates-from-sorted-array/). One slow pointer is `O(n)` time and `O(1)` space. On unsorted input the sort is a separate bill.
+
+:::answer
+**Answer:** The length is `2`, and the values are `1, 2`.
+
+On `1, 1, 2` the slow pointer `w` starts at `1`, because the first number is already a unique prefix. The second `1` matches the previous write, so skip it. `2` is different, so write it at index `1`. The new length is `2`. On unsorted input this neighbour test is wrong, and a sort is a separate bill.
+
+```java Dsa07I5.java run
+public class Dsa07I5 {
+    public static void main(String[] args) {
+        // slow pointer writes the next new value
+        int[] a = {1, 1, 2};
+        int w = 1;
+        for (int i = 1; i < a.length; i++) {
+            if (a[i] != a[w - 1]) a[w++] = a[i];
+        }
+        System.out.println(w);
+        System.out.println(a[0]);
+        System.out.println(a[1]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+1
+2
+```
+
+**Time and space:** On sorted input this is `O(n)` time and `O(1)` space.
+
+**Edges:** An empty array has length `0`. One element has length `1`. An all-unique row keeps its full length. A unique value between duplicates still needs the row to be sorted.
+:::
+
 6. [Trapping Rain Water](https://leetcode.com/problems/trapping-rain-water/). Two pointers or two prefix maximums are `O(n)`. Every pair is `O(n^2)`.
+
+:::answer
+**Answer:** The water is `6`.
+
+Two pointers keep the max seen on each side. The shorter side decides the water on that column, because the other side is at least that tall. Checking every pair is `O(n^2)`. Two prefix-max arrays are also `O(n)` time and cost `O(n)` space. This walk does not build those arrays.
+
+```java Dsa07I6.java run
+public class Dsa07I6 {
+    public static void main(String[] args) {
+        // the shorter side decides how much water this column can hold
+        int[] h = {0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1};
+        int lo = 0;
+        int hi = h.length - 1;
+        int leftMax = 0;
+        int rightMax = 0;
+        int water = 0;
+        while (lo < hi) {
+            if (h[lo] < h[hi]) {
+                if (h[lo] >= leftMax) leftMax = h[lo];
+                else water += leftMax - h[lo];
+                lo++;
+            } else {
+                if (h[hi] >= rightMax) rightMax = h[hi];
+                else water += rightMax - h[hi];
+                hi--;
+            }
+        }
+        System.out.println(water);
+    }
+}
+```
+
+**Expected output**
+
+```output
+6
+```
+
+**Time and space:** The walk is `O(n)` time and `O(1)` extra space.
+
+**Edges:** Empty and one column hold `0` water. Two columns have no gap in this formula. Unsorted heights are normal. A negative height is outside the promise.
+:::
+
 7. [Sort Colors](https://leetcode.com/problems/sort-colors/). Three pointers, one walk, `O(n)` and `O(1)`. Only three values.
+
+:::answer
+**Answer:** `0, 0, 1, 1, 2, 2`.
+
+`lo` is the next zero, `hi` is the next two, and `mid` scans. A `2` swaps with `hi` and `mid` stays. A `0` swaps with `lo` and both move forward. A `1` only moves `mid`. The promise is three values. Four values would need more than these three buckets.
+
+```java Dsa07I7.java run
+public class Dsa07I7 {
+    public static void main(String[] args) {
+        // three pointers, one walk, only 0 1 2
+        int[] a = {2, 0, 2, 1, 1, 0};
+        int lo = 0;
+        int mid = 0;
+        int hi = a.length - 1;
+        while (mid <= hi) {
+            if (a[mid] == 0) {
+                int t = a[lo];
+                a[lo] = a[mid];
+                a[mid] = t;
+                lo++;
+                mid++;
+            } else if (a[mid] == 1) {
+                mid++;
+            } else {
+                int t = a[hi];
+                a[hi] = a[mid];
+                a[mid] = t;
+                hi--;
+            }
+        }
+        for (int x : a) System.out.println(x);
+    }
+}
+```
+
+**Expected output**
+
+```output
+0
+0
+1
+1
+2
+2
+```
+
+**Time and space:** One walk is `O(n)` time and `O(1)` space.
+
+**Edges:** An empty array writes nothing. One value stays itself. A row of only `1`s only moves `mid`. The input order of `0` and `2` can vary, and the output order does not.
+:::
 ## Summary
 
 - **1. Both ends.** In a pair sum both pointers start at the two ends of the array.
@@ -280,43 +566,239 @@ The problems below are public, and they have this chapter's shape. The link open
 1. On the array `1, 2, 4, 7` and target `6`, which values meet, and how do the pointers reach them?
 
 :::answer
-Start from `1, 2, 4, 7`, `6`. Take the array `7, 1, 4, 2` and the target `6`. It contains `4 + 2`, at indexes `2` and `3`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The values are `2` and `4`. Their sum is `6`.
+
+`i` starts on `1` and `j` starts on `7`. `1 + 7 = 8`, which is above target `6`, so `j` moves to `4`. `1 + 4 = 5`, which is below the target, so `i` moves to `2`. `2 + 4 = 6`. That is the pair. `7` had already left because it was too large with `1`. `1` left later because it was too small with `4`.
+
+```java Dsa07Q1.java run
+public class Dsa07Q1 {
+    public static void main(String[] args) {
+        // 1+7 is too big, 1+4 is too small, 2+4 hits
+        int[] a = {1, 2, 4, 7};
+        int target = 6;
+        int i = 0;
+        int j = a.length - 1;
+        System.out.println(a[i] + a[j]);
+        j--;
+        System.out.println(a[i] + a[j]);
+        i++;
+        System.out.println(a[i] + a[j]);
+        System.out.println(a[i]);
+        System.out.println(a[j]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+8
+5
+6
+2
+4
+```
+
+**Time and space:** Sorted ends are `O(n)` time and `O(1)` space.
+
+**Edges:** An empty array and one element make `i < j` false, so there is no pair. Duplicate `3, 3` hits target `6` only when the two indexes differ. Unsorted input can drop the wrong number.
 :::
 
 2. On target `10`, why is `1` left behind after the first step, even though `1 + 7` is still only `8`?
 
 :::answer
-Start from `10`, `1`, `1 + 7`, `8`. Leaving `1` behind is safe because the largest partner of `1` was `7`, and that sum had already become `8`. The partners that remain with `1` are smaller than `7`, so their sums are smaller than `8` as well. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `1` is left behind because its largest partner is `7`, and `1 + 7 = 8` is still short of `10`.
+
+The first sum is `8`. The left pointer moves forward and `1` stays behind. The next sum is `2 + 7 = 9`, still under `10`. Every partner of `1` that sits left of `7` is smaller than `7`, so that sum is even smaller than `8`. `8` is already short. Keeping `1` cannot build `10`.
+
+```java Dsa07Q2.java run
+public class Dsa07Q2 {
+    public static void main(String[] args) {
+        // 1+7 is 8, still short of 10, so 1 is retired
+        int[] a = {1, 2, 4, 7};
+        int i = 0;
+        int j = 3;
+        System.out.println(a[i] + a[j]);
+        i++;
+        System.out.println(a[0]);
+        System.out.println(a[i] + a[j]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+8
+1
+9
+```
+
+**Time and space:** The walk is `O(n)` time and `O(1)` space.
+
+**Edges:** If the target is small enough that the first ends already match, the left pointer does not move. One element has no partner. Sorted duplicates move `i` forward only while the sum is still short.
 :::
 
 3. When the sum is larger than the target, why does `j` shrink? If the array is sorted, what happens to that sum if you grow `i` instead?
 
 :::answer
-Start from `j`, `i`. Sorted means the next number is larger than the previous one, or at least equal to it. Because of that order you can decide without opening every pair. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `j` shrinks because the right end is the large number. Growing `i` makes the sum larger.
+
+On target `6`, `1 + 7 = 8`, which is too big. Move `j` to `4` and `1 + 4 = 5`, so the sum falls. Grow `i` instead and `2 + 7 = 9`, which is even higher than `8`. On a sorted line the new left is larger than the old left, and the new right is smaller than the old right. Bringing a too-large sum down is the right pointer's job.
+
+```java Dsa07Q3.java run
+public class Dsa07Q3 {
+    public static void main(String[] args) {
+        // growing i makes 9, shrinking j makes 5
+        int[] a = {1, 2, 4, 7};
+        System.out.println(a[0] + a[3]);
+        System.out.println(a[1] + a[3]);
+        System.out.println(a[0] + a[2]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+8
+9
+5
+```
+
+**Time and space:** The choice is `O(1)` time and `O(1)` space. The full walk is `O(n)` time.
+
+**Edges:** An equal sum moves a pointer only after the pair is recorded. An unsorted row breaks the promise that the right end is the large one. One element has no second index to shrink.
 :::
 
 4. On the unsorted array `7, 1, 4, 2` and target `6`, why does the end rule remove `2`, even though `4 + 2` is present?
 
 :::answer
-Start from `7, 1, 4, 2`, `6`, `2`, `4 + 2`. On a sorted array, how does a pair sum get checked from both ends, and which pointer moves? On a palindrome, how do those same two ends land on characters? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The ends make `7 + 2 = 9`, and the rule removes `2`. The real pair `4 + 2 = 6` depends on that same `2`.
+
+The sorted assumption says the right end should be the largest value still in play. Here `2` is the last slot, not the largest value. Seeing `9 > 6` moves `j` backward and `2` disappears. `4` sits in the middle, and its partner is now outside the window. The rule is safe only when the numbers grow from left to right.
+
+```java Dsa07Q4.java run
+public class Dsa07Q4 {
+    public static void main(String[] args) {
+        // ends sum to 9, while 4+2 is the real pair
+        int[] a = {7, 1, 4, 2};
+        System.out.println(a[0] + a[3]);
+        System.out.println(a[2] + a[3]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+9
+6
+```
+
+**Time and space:** The walk is still `O(n)` time and `O(1)` space on the wrong row, and the answer is unreliable. A map for unsorted data is `O(n)` time and `O(n)` space.
+
+**Edges:** Empty and one element have no pair. Sorted duplicates can form a pair from two different indexes. Unsorted duplicates can still lose a partner under the end rule.
 :::
 
 5. In `"level"`, why is the middle `v` compared with nobody, and why is `"java"` false on the first check?
 
 :::answer
-Start from `"level"`, `v`, `"java"`. The length of `java` is `4`, so `j` starts at `3`. Index `0` holds `j` and index `3` holds `a`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `v` has no partner because the pointers meet at index `2`. `"java"` is `false` on the first check because `j` and `a` differ.
+
+`level` has length `5`. Indexes `0` and `4` are both `l`. Indexes `1` and `3` are both `e`. Then `i` and `j` are both `2`. `2 < 2` is false, so the loop stops. The middle `v` is alone. `"java"` has length `4`. Index `0` is `j` and index `3` is `a`. They are not equal, so the result is `false` immediately. The middle letters are never compared on this call.
+
+```java Dsa07Q5.java run
+public class Dsa07Q5 {
+    public static void main(String[] args) {
+        // v is the meeting point, j and a fail at once
+        System.out.println("level".charAt(2));
+        System.out.println(2 < 2);
+        System.out.println("java".charAt(0));
+        System.out.println("java".charAt(3));
+        System.out.println("java".charAt(0) == "java".charAt(3));
+    }
+}
+```
+
+**Expected output**
+
+```output
+v
+false
+j
+a
+false
+```
+
+**Time and space:** The palindrome walk is `O(n)` time and `O(1)` space.
+
+**Edges:** An empty string and one character are `true`, because the loop never runs. Two characters get one check. A space or a capital is a different character under this direct compare.
 :::
 
 6. Why is the loop `i < j`? Why is one index added to itself not treated as a pair?
 
 :::answer
-Start from `i < j`. `hasPair` starts by placing `i` at `0` and `j` at `a.length - 1`. There are four slots, so `j` starts at `3`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The loop is `i < j` so the two indexes stay different. Adding one index to itself is not a pair.
+
+On `{7}`, `i` and `j` are both `0`. `0 < 0` is false, so the loop does not run. `7 + 7 = 14` is a pair only when two different `7`s exist. `i <= j` could let this lone `7` match itself and report a fake hit. Two slots are required.
+
+```java Dsa07Q6.java run
+public class Dsa07Q6 {
+    public static void main(String[] args) {
+        // equal indexes are not a pair, even if 7+7 is 14
+        int[] a = {7};
+        int i = 0;
+        int j = 0;
+        System.out.println(i < j);
+        System.out.println(a[0] + a[0]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+14
+```
+
+**Time and space:** The condition is `O(1)` time and `O(1)` space. The full pair walk is `O(n)` time.
+
+**Edges:** An empty array, even with a start like `j = -1`, does not enter the loop. Two equal values at different indexes can be a real pair. Being unsorted does not change `i < j`. It changes which side is allowed to move.
 :::
 
 7. When only yes or no is required, two pointers after a sort are fine. When the original index is required, why is a sort by itself not enough?
 
 :::answer
-Start from the sample in the question. If the question only asks yes or no, you can sort first and then run these same pointers. After the sort these numbers become `1, 2, 4, 7`, and target `6` returns `true`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** A sort changes the order of the values and does not keep the original index. `7` moves from index `0` to index `3`.
+
+`7, 1, 4, 2` becomes `1, 2, 4, 7`. A yes or no question only needs the values, and a pair can be found on that sorted line. When the original index is required, save the index before the sort, or keep a map from value to index. The sort alone says where the number ended up. It does not say where the number began.
+
+```java Dsa07Q7.java run
+public class Dsa07Q7 {
+    public static void main(String[] args) {
+        // 7 starts at index 0 and lands at index 3 after the sort
+        int[] a = {7, 1, 4, 2};
+        java.util.Arrays.sort(a);
+        int at = -1;
+        for (int i = 0; i < a.length; i++) if (a[i] == 7) at = i;
+        System.out.println(0);
+        System.out.println(at);
+    }
+}
+```
+
+**Expected output**
+
+```output
+0
+3
+```
+
+**Time and space:** The sort is `O(n log n)` time. An index map is `O(n)` extra space. Yes-or-no two pointers after that are `O(n)` time and `O(1)` extra space.
+
+**Edges:** Empty and one element have no pair whose index you would need to save. Duplicates need a list of indexes if the map would keep only one. An already sorted input can still move an index when equal values trade places.
 :::
 
 ## Assignment

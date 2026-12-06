@@ -446,12 +446,361 @@ Inorder har node ek baar likhta hai, time `O(n)`, space `O(h)`. Minimum leftmost
 Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
 
 1. [Validate Binary Search Tree](https://leetcode.com/problems/validate-binary-search-tree/). Sirf parent se compare kam hai. Range chahiye. Equal keys is problem mein false hain.
+
+:::answer
+**Jawab:** `false`.
+
+`5` ka left `1` hai aur right `4` hai. `4` ke left `3` aur right `6` hain. Parent-only check `3 < 4 < 6` dekh kar `4` ko theek maan sakta hai. Range `4` ko `5` se bada maangti hai, kyunki woh `5` ke right mein hai. `4 <= 5`, fail. Barabar key bhi `false` hai, strict range.
+
+```java Dsa14I1.java run
+public class Dsa14I1 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static boolean ok(Node n, long lo, long hi) {
+        if (n == null) return true;
+        if (n.value <= lo || n.value >= hi) return false;
+        return ok(n.left, lo, n.value) && ok(n.right, n.value, hi);
+    }
+    public static void main(String[] args) {
+        // 4 sits in the right of 5 but 4 is not greater than 5
+        Node root = new Node(5);
+        root.left = new Node(1);
+        root.right = new Node(4);
+        root.right.left = new Node(3);
+        root.right.right = new Node(6);
+        System.out.println(ok(root, Long.MIN_VALUE, Long.MAX_VALUE));
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+```
+
+**Time and space:** Range walk `O(n)` time hai aur stack `O(h)` space hai.
+
+**Edges:** Khali tree `true`. Ek node `true`. Barabar key `false`, `<=` aur `>=` use rokte hain. Sirf parent se compare `3` ko `5` ke right mein chhupa sakta hai.
+:::
+
 2. [Search in a Binary Search Tree](https://leetcode.com/problems/search-in-a-binary-search-tree/). `O(h)`. Na mile to null. Khali tree null.
+
+:::answer
+**Jawab:** node `8` milta hai.
+
+Insert `5, 2, 8, 1`. Root `5`. `8 > 5`, right. `8 == 8`, wahi node. Height jitne kadam, `O(h)`. `9` right of `8` pe `null` milta. Khali tree `null`.
+
+```java Dsa14I2.java run
+public class Dsa14I2 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static Node insert(Node n, int v) {
+        if (n == null) return new Node(v);
+        if (v < n.value) n.left = insert(n.left, v);
+        else n.right = insert(n.right, v);
+        return n;
+    }
+    static Node search(Node n, int v) {
+        if (n == null) return null;
+        if (n.value == v) return n;
+        if (v < n.value) return search(n.left, v);
+        return search(n.right, v);
+    }
+    public static void main(String[] args) {
+        // 8 is the right child of 5
+        Node root = null;
+        for (int v : new int[]{5, 2, 8, 1}) root = insert(root, v);
+        Node found = search(root, 8);
+        System.out.println(found == null ? "null" : found.value);
+    }
+}
+```
+
+**Expected output**
+
+```output
+8
+```
+
+**Time and space:** Search `O(h)` time hai aur stack `O(h)` space hai.
+
+**Edges:** Khali tree `null`. Missing key `null`, crash nahi. Ek node pe match usi pe, warna `null`. Chain pe `h = n`.
+:::
+
 3. [Insert into a Binary Search Tree](https://leetcode.com/problems/insert-into-a-binary-search-tree/). `O(h)`. Duplicate ka rule problem padho. Yahan usually right ya ignore.
+
+:::answer
+**Jawab:** inorder `1 2 3 4 5 7`. `5` `7` ka left hai.
+
+Tree `4`, left `2` (`1` aur `3`), right `7`. `5 > 4`, right. `5 < 7`, left `null` pe naya node. Inorder sorted rehti hai. `O(h)`. Barabar key is code mein right jaati hai, kyunki test `<` hai.
+
+```java Dsa14I3.java run
+public class Dsa14I3 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static Node insert(Node n, int v) {
+        if (n == null) return new Node(v);
+        if (v < n.value) n.left = insert(n.left, v);
+        else n.right = insert(n.right, v);
+        return n;
+    }
+    static void in(Node n, StringBuilder sb) {
+        if (n == null) return;
+        in(n.left, sb);
+        if (sb.length() > 0) sb.append(' ');
+        sb.append(n.value);
+        in(n.right, sb);
+    }
+    public static void main(String[] args) {
+        // 5 is greater than 4 and smaller than 7, so it hangs left of 7
+        Node root = null;
+        for (int v : new int[]{4, 2, 7, 1, 3, 5}) root = insert(root, v);
+        StringBuilder sb = new StringBuilder();
+        in(root, sb);
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 2 3 4 5 7
+```
+
+**Time and space:** Insert `O(h)` time hai aur stack `O(h)` space hai.
+
+**Edges:** Khali tree pe naya node root ban jaata hai. Duplicate right jaata hai is `<` test se. Chain `1, 2, 3` pe `h = n`.
+:::
+
 4. [Delete Node in a BST](https://leetcode.com/problems/delete-node-in-a-bst/). Teen cases `O(h)`. Successor ya predecessor dono chalenge. Missing key root same rehta hai.
+
+:::answer
+**Jawab:** delete `3` ke baad inorder `2 4 5 6`.
+
+Tree `5, 3, 6, 2, 4`. `3` ke do children hain, `2` aur `4`. Successor right ka minimum `4` hai. `3` ki value `4` ban jaati hai, purana leaf `4` hat-ta hai. Inorder `2 4 5 6`. Predecessor left ka max bhi chalega. Missing key root ko nahi chhed-ti. Teen cases `O(h)`.
+
+```java Dsa14I4.java run
+public class Dsa14I4 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static Node insert(Node n, int v) {
+        if (n == null) return new Node(v);
+        if (v < n.value) n.left = insert(n.left, v);
+        else n.right = insert(n.right, v);
+        return n;
+    }
+    static Node minNode(Node n) {
+        while (n.left != null) n = n.left;
+        return n;
+    }
+    static Node delete(Node n, int v) {
+        if (n == null) return null;
+        if (v < n.value) n.left = delete(n.left, v);
+        else if (v > n.value) n.right = delete(n.right, v);
+        else {
+            if (n.left == null) return n.right;
+            if (n.right == null) return n.left;
+            Node next = minNode(n.right);
+            n.value = next.value;
+            n.right = delete(n.right, next.value);
+        }
+        return n;
+    }
+    static void in(Node n, StringBuilder sb) {
+        if (n == null) return;
+        in(n.left, sb);
+        if (sb.length() > 0) sb.append(' ');
+        sb.append(n.value);
+        in(n.right, sb);
+    }
+    public static void main(String[] args) {
+        // 3 has two children, so the successor 4 takes its place
+        Node root = null;
+        for (int v : new int[]{5, 3, 6, 2, 4}) root = insert(root, v);
+        root = delete(root, 3);
+        StringBuilder sb = new StringBuilder();
+        in(root, sb);
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2 4 5 6
+```
+
+**Time and space:** Delete `O(h)` time hai aur stack `O(h)` space hai.
+
+**Edges:** Leaf ki jagah `null`. Ek child upar aa jaata hai. Missing key line nahi badalti. Root delete ho to naya root return hota hai. Khali tree `null`.
+:::
+
 5. [Kth Smallest Element in a BST](https://leetcode.com/problems/kth-smallest-element-in-a-bst/). Inorder `O(h + k)` ruk sakta hai. Poora walk `O(n)`.
+
+:::answer
+**Jawab:** `k = 3` pe value `4` hai.
+
+Tree `5, 3, 6, 2, 4`. Inorder `2, 3, 4, 5, 6`. Teesra `4` hai. Left khatam karke count badhao, `k` milte hi right mat jao. Rukna `O(h + k)` ho sakta hai. Poora walk `O(n)`.
+
+```java Dsa14I5.java run
+public class Dsa14I5 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static Node insert(Node n, int v) {
+        if (n == null) return new Node(v);
+        if (v < n.value) n.left = insert(n.left, v);
+        else n.right = insert(n.right, v);
+        return n;
+    }
+    static int seen;
+    static int ans;
+    static void walk(Node n, int k) {
+        if (n == null || seen >= k) return;
+        walk(n.left, k);
+        if (seen >= k) return;
+        seen++;
+        if (seen == k) ans = n.value;
+        if (seen < k) walk(n.right, k);
+    }
+    public static void main(String[] args) {
+        // inorder is 2 3 4 5 6, so the third is 4
+        Node root = null;
+        for (int v : new int[]{5, 3, 6, 2, 4}) root = insert(root, v);
+        walk(root, 3);
+        System.out.println(ans);
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+```
+
+**Time and space:** Ruka hua inorder `O(h + k)` time ho sakta hai, stack `O(h)`. Poora walk `O(n)`.
+
+**Edges:** `k = 1` leftmost hai. `k = n` rightmost hai. Khali tree pe koi answer nahi. Ek node `k = 1` wahi value hai.
+:::
+
 6. [Lowest Common Ancestor of a BST](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/). Split point `O(h)`. Dono left hon to left jao. Ek left ek right hon to yahi node.
+
+:::answer
+**Jawab:** `1` aur `8` ka ancestor `5` hai.
+
+Tree `5`, left `2`, `2` ka left `1`, right `8`. `1 < 5` aur `8 > 5`. Split yahin hai. Dono left hote to left jaate. `O(h)`.
+
+```java Dsa14I6.java run
+public class Dsa14I6 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static Node insert(Node n, int v) {
+        if (n == null) return new Node(v);
+        if (v < n.value) n.left = insert(n.left, v);
+        else n.right = insert(n.right, v);
+        return n;
+    }
+    static int lca(Node n, int p, int q) {
+        while (n != null) {
+            if (p < n.value && q < n.value) n = n.left;
+            else if (p > n.value && q > n.value) n = n.right;
+            else return n.value;
+        }
+        return -1;
+    }
+    public static void main(String[] args) {
+        // 1 and 8 split at the root 5
+        Node root = null;
+        for (int v : new int[]{5, 2, 8, 1}) root = insert(root, v);
+        System.out.println(lca(root, 1, 8));
+    }
+}
+```
+
+**Expected output**
+
+```output
+5
+```
+
+**Time and space:** Split walk `O(h)` time aur `O(1)` extra space hai is loop mein.
+
+**Edges:** Ek node khud ancestor ho sakta hai, jaise `1` aur `2` ka jawab `2`. Khali tree pe loop nahi chalti. Dono same node pe wahi node. Chain pe `h = n`.
+:::
+
 7. [Convert Sorted Array to Binary Search Tree](https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree/). Beech ko root banao. Time `O(n)`, height `O(log n)`.
+
+:::answer
+**Jawab:** root `0` hai. Inorder `-10 -3 0 5 9`.
+
+Array `-10, -3, 0, 5, 9`. Beech index `2`, value `0`, root. Left `-10, -3` ka beech `-3`, uska left `-10`. Right `5, 9` ka beech `9`, uska left `5`. Har element ek node, `O(n)`. Height `O(log n)`, kyunki har baar aadha array bachta hai.
+
+```java Dsa14I7.java run
+public class Dsa14I7 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static Node build(int[] a, int lo, int hi) {
+        if (lo > hi) return null;
+        int mid = (lo + hi) / 2;
+        Node n = new Node(a[mid]);
+        n.left = build(a, lo, mid - 1);
+        n.right = build(a, mid + 1, hi);
+        return n;
+    }
+    static void in(Node n, StringBuilder sb) {
+        if (n == null) return;
+        in(n.left, sb);
+        if (sb.length() > 0) sb.append(' ');
+        sb.append(n.value);
+        in(n.right, sb);
+    }
+    public static void main(String[] args) {
+        // the middle value 0 becomes the root
+        int[] a = {-10, -3, 0, 5, 9};
+        Node root = build(a, 0, a.length - 1);
+        StringBuilder sb = new StringBuilder();
+        in(root, sb);
+        System.out.println(root.value);
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+0
+-10 -3 0 5 9
+```
+
+**Time and space:** Build `O(n)` time hai, stack `O(log n)`, height `O(log n)`.
+
+**Edges:** Khali array `null`. Ek element wahi root, height `1` node. Do elements pe pehla left ya right mid ke hisaab se. Sorted na ho to yeh BST ka wada toot jaata hai.
+:::
 ## Summary
 
 - **1. The order rule.** Har node pe wahi rule hota hai, sirf root pe nahi.
@@ -465,43 +814,341 @@ Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai.
 1. `5, 2, 8, 1` insert ke baad 8 kis node ka child hai, aur kyun?
 
 :::answer
-`5, 2, 8, 1` se shuru karo. Order rule left aur right ko kaise baantta hai? Insert aur search us rule pe neeche kaise chalte hain, aur missing key pe false kahan se aata hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `8` node `5` ka right child hai. `8 > 5`, aur `5` ka right khali tha.
+
+Insert `5` root banata hai. `2 < 5`, left. `8 > 5`, right. `1 < 5`, left `2` pe, `1 < 2`, `2` ka left. `8` kisi aur ke neeche nahi jaata.
+
+```java Dsa14Q1.java run
+public class Dsa14Q1 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static Node insert(Node n, int v) {
+        if (n == null) return new Node(v);
+        if (v < n.value) n.left = insert(n.left, v);
+        else n.right = insert(n.right, v);
+        return n;
+    }
+    public static void main(String[] args) {
+        // 8 is greater than the root 5, so it becomes the right child
+        Node root = null;
+        for (int v : new int[]{5, 2, 8, 1}) root = insert(root, v);
+        System.out.println(root.value);
+        System.out.println(root.right.value);
+    }
+}
+```
+
+**Expected output**
+
+```output
+5
+8
+```
+
+**Time and space:** Char inserts `O(h)` each hain. Is chhote tree pe space `O(1)` extra hai recursion ke ilawa nodes ke.
+
+**Edges:** Khali tree pe pehla number root hai. Ek number ka koi child nahi. Duplicate `8` is code mein usi `8` ke right jaata hai.
 :::
 
 2. Search 3 false deta hai. Walk kaun se nodes ko dekhti hai, aur kahan rukti hai?
 
 :::answer
-Sawal ke sample se shuru karo. Is chapter mein do chhote trees hain, dono insert se bante hain. Pehla tree keys `5, 2, 8, 1` se banta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `false`. Walk `5` phir `2` dekhti hai, aur `2` ke right `null` pe rukti hai.
+
+`3 < 5`, left `2`. `3 > 2`, right. `2` ka right `null` hai, search `false` return karti hai. `8` aur `1` is walk mein nahi aate.
+
+```java Dsa14Q2.java run
+public class Dsa14Q2 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static Node insert(Node n, int v) {
+        if (n == null) return new Node(v);
+        if (v < n.value) n.left = insert(n.left, v);
+        else n.right = insert(n.right, v);
+        return n;
+    }
+    public static void main(String[] args) {
+        // 3 goes left of 5, right of 2, then the child is null
+        Node root = null;
+        for (int v : new int[]{5, 2, 8, 1}) root = insert(root, v);
+        Node n = root;
+        StringBuilder seen = new StringBuilder();
+        int target = 3;
+        boolean found = false;
+        while (n != null) {
+            if (seen.length() > 0) seen.append(' ');
+            seen.append(n.value);
+            if (n.value == target) { found = true; break; }
+            n = target < n.value ? n.left : n.right;
+        }
+        System.out.println(found);
+        System.out.println(seen);
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+5 2
+```
+
+**Time and space:** Search `O(h)` time aur `O(1)` extra space is loop mein.
+
+**Edges:** Khali tree pe walk shuru nahi hoti, `false`. Ek node `5` pe `3` seedha `null` pe girta hai. `2` milta to `true` hota, yahan `3` missing hai.
 :::
 
 3. Search 5 true kis node pe milta hai? Kya walk 1 tak jaati hai?
 
 :::answer
-Sawal ke sample se shuru karo. Search bhi neeche chalti hai, lekin naya node nahi banati. `search(root, 8)` root 5 pe 8 ko chhota nahi paati, right jaati hai, 8 milta hai, true. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** `true` root `5` pe milta hai. Walk `1` tak nahi jaati.
+
+Pehli line `n.value == 5` match hai. Left call hoti hi nahi. `1` left ke left mein pada rehta hai.
+
+```java Dsa14Q3.java run
+public class Dsa14Q3 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static Node insert(Node n, int v) {
+        if (n == null) return new Node(v);
+        if (v < n.value) n.left = insert(n.left, v);
+        else n.right = insert(n.right, v);
+        return n;
+    }
+    public static void main(String[] args) {
+        // 5 matches the root, so the left child 1 is never visited
+        Node root = null;
+        for (int v : new int[]{5, 2, 8, 1}) root = insert(root, v);
+        boolean reachedOne = false;
+        Node n = root;
+        boolean found = false;
+        while (n != null) {
+            if (n.value == 1) reachedOne = true;
+            if (n.value == 5) { found = true; break; }
+            n = 5 < n.value ? n.left : n.right;
+        }
+        System.out.println(found);
+        System.out.println(reachedOne);
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+false
+```
+
+**Time and space:** Match root pe `O(1)` time hai. Worst search `O(h)` hai.
+
+**Edges:** Khali tree `false`, `1` hai hi nahi. Sirf node `5` ho to bhi `true`, left `null`. `1` dhoondoge to walk `5` aur `2` se `1` tak jaati hai.
 :::
 
 4. Agar insert order `1, 2, 5, 8` ho, to root kaun hoga, aur inorder kya hoga?
 
 :::answer
-`1, 2, 5, 8` se shuru karo. Root pehle insert se banta hai aur baad ke insert use hataate nahi. Pehli file mein pehla number 5 hai, isliye root 5 rehta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** root `1` hai. Inorder `1 2 5 8` hai.
+
+Pehla insert root rehta hai. `2 > 1` right. `5 > 2` right. `8 > 5` right. Shape ek right chain hai. Inorder phir bhi chhote se bada hai, kyunki har left `null` hai aur node right se pehle likha jaata hai.
+
+```java Dsa14Q4.java run
+public class Dsa14Q4 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static Node insert(Node n, int v) {
+        if (n == null) return new Node(v);
+        if (v < n.value) n.left = insert(n.left, v);
+        else n.right = insert(n.right, v);
+        return n;
+    }
+    static void in(Node n, StringBuilder sb) {
+        if (n == null) return;
+        in(n.left, sb);
+        if (sb.length() > 0) sb.append(' ');
+        sb.append(n.value);
+        in(n.right, sb);
+    }
+    public static void main(String[] args) {
+        // first insert stays the root, inorder is still sorted
+        Node root = null;
+        for (int v : new int[]{1, 2, 5, 8}) root = insert(root, v);
+        StringBuilder sb = new StringBuilder();
+        in(root, sb);
+        System.out.println(root.value);
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+1 2 5 8
+```
+
+**Time and space:** Chain pe har insert `O(h)` hai aur `h = n`. Inorder `O(n)` time, stack `O(n)`.
+
+**Edges:** Ek insert pe root wahi hai, inorder wahi number. Ulta order `8, 5, 2, 1` root `8` banata hai, inorder phir bhi `1 2 5 8`. Khali array pe root `null`.
 :::
 
 5. `BstMin` ki pehli line 1 kyun hai jab root 7 hai?
 
 :::answer
-`BstMin` se shuru karo. Root pehle insert se banta hai aur baad ke insert use hataate nahi. Pehli file mein pehla number 5 hai, isliye root 5 rehta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** pehli line `1` hai kyunki leftmost `1` hai. Root `7` rehta hai, min use badalta nahi.
+
+Insert `7, 3, 9, 1`. `7` root. `3` left. `1` `3` ka left. `min` left chalta hai jab tak left `null` na ho. Return `1`. `n = n.left` local copy hai, `root.value` `7` rehta hai.
+
+```java Dsa14Q5.java run
+public class Dsa14Q5 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static Node insert(Node n, int v) {
+        if (n == null) return new Node(v);
+        if (v < n.value) n.left = insert(n.left, v);
+        else n.right = insert(n.right, v);
+        return n;
+    }
+    static int min(Node n) {
+        while (n.left != null) n = n.left;
+        return n.value;
+    }
+    public static void main(String[] args) {
+        // leftmost key is 1, and the root variable stays 7
+        Node root = null;
+        for (int v : new int[]{7, 3, 9, 1}) root = insert(root, v);
+        System.out.println(min(root));
+        System.out.println(root.value);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+7
+```
+
+**Time and space:** Left walk `O(h)` time aur `O(1)` extra space hai.
+
+**Edges:** Ek node pe min wahi root hai. Khali tree pe `n.left` crash hai, `min` null pe mat chalana. Right chain pe min root hi hai, left `null`.
 :::
 
 6. Is code mein barabar key left jayegi ya right? Kaun si line yeh faisla karti hai?
 
 :::answer
-Sawal ke sample se shuru karo. Backend mein yahi idea index ka cousin hai. Chhota id left partition mein, bada id right partition mein. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** barabar key right jaati hai. Faisla `if (v < n.value)` hai. Barabar `<` nahi hai, isliye `else` right hai.
+
+Pehla `5` root. Doosra `5` chhota nahi, right child `5`. Left `null` rehta hai.
+
+```java Dsa14Q6.java run
+public class Dsa14Q6 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static Node insert(Node n, int v) {
+        if (n == null) return new Node(v);
+        if (v < n.value) n.left = insert(n.left, v);
+        else n.right = insert(n.right, v);
+        return n;
+    }
+    public static void main(String[] args) {
+        // v < node goes left, so an equal key takes the else branch
+        Node root = insert(null, 5);
+        root = insert(root, 5);
+        System.out.println(root.left == null);
+        System.out.println(root.right.value);
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+5
+```
+
+**Time and space:** Do inserts `O(h)` time aur `O(h)` stack hain.
+
+**Edges:** Ek key pe left aur right dono `null`. `4` left jaata hai, `6` right. Validate BST barabar ko `false` maanti hai, yeh insert use right mein rakh deta hai.
 :::
 
 7. Inorder BST pe sorted kyun hota hai, jab pichhle chapter mein sorted nahi tha?
 
 :::answer
-Sawal ke sample se shuru karo. Agar tree BST na ho, yahi method sorted line nahi deti. Interview mein jab koi kahe "inorder sorted hota hai", us sawal ka poora jawab yeh hai: BST pe hota hai, kyunki chhota left mein hai aur bada right mein. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.
+**Jawab:** BST inorder `1 2 5 8` sorted hai. Pichhle chapter ka tree inorder `4 2 1 3` sorted nahi, kyunki chhota left ka wada nahi tha.
+
+BST pe left hissa current se chhota pehle likha jaata hai, phir node, phir bada right. Wahi method bina BST ke `4` ko `1` se pehle likh deti hai. Method galat nahi thi. Tree ka rule alag tha.
+
+```java Dsa14Q7.java run
+public class Dsa14Q7 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static Node insert(Node n, int v) {
+        if (n == null) return new Node(v);
+        if (v < n.value) n.left = insert(n.left, v);
+        else n.right = insert(n.right, v);
+        return n;
+    }
+    static void in(Node n, StringBuilder sb) {
+        if (n == null) return;
+        in(n.left, sb);
+        if (sb.length() > 0) sb.append(' ');
+        sb.append(n.value);
+        in(n.right, sb);
+    }
+    public static void main(String[] args) {
+        // the same inorder walk is sorted only when smaller keys sit on the left
+        Node bst = null;
+        for (int v : new int[]{5, 2, 8, 1}) bst = insert(bst, v);
+        Node plain = new Node(1);
+        plain.left = new Node(2);
+        plain.right = new Node(3);
+        plain.left.left = new Node(4);
+        StringBuilder a = new StringBuilder();
+        StringBuilder b = new StringBuilder();
+        in(bst, a);
+        in(plain, b);
+        System.out.println(a);
+        System.out.println(b);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 2 5 8
+4 2 1 3
+```
+
+**Time and space:** Dono walks `O(n)` time hain aur stack `O(h)` space hai.
+
+**Edges:** Khali tree khali line, sorted kehne ko kuch nahi. Ek node dono trees mein sorted hai. BST chain bhi inorder sorted rakhti hai, height `n` ho sakti hai.
 :::
 
 ## Assignment

@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 25 of 27</p>
       <p class="lede">Strategy, Builder, and a tiny eager Singleton, plus when not to use a pattern.</p>
       <ul class="meta">
-        <li>20 min read</li>
+        <li>26 min read</li>
         <li><a class="tag" href="../../../search/?tag=patterns">patterns</a> <a class="tag" href="../../../search/?tag=strategy">strategy</a> <a class="tag" href="../../../search/?tag=builder">builder</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-why-patterns">1. Why patterns</a><ol><li><a href="#hi-11-a-shared-name">1.1 A shared name</a></li><li><a href="#hi-12-do-not-force-them">1.2 Do not force them</a></li></ol></li><li><a href="#hi-2-strategy">2. Strategy</a><ol><li><a href="#hi-21-swap-the-rule">2.1 Swap the rule</a></li><li><a href="#hi-22-an-interface-is-the-strategy">2.2 An interface is the strategy</a></li></ol></li><li><a href="#hi-3-builder-and-singleton">3. Builder and Singleton</a><ol><li><a href="#hi-31-builder-for-many-fields">3.1 Builder for many fields</a></li><li><a href="#hi-32-eager-singleton-and-its-cost">3.2 Eager singleton and its cost</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -221,19 +221,226 @@ order.save();</code></pre></figure>
 <ul><li><strong>1. Why patterns.</strong> Doosra kehta hai &quot;wohi cheez jo price ke aakhir mein lagti hai&quot;.</li><li><strong>2. Strategy.</strong> Rule badalta hai, price wala method nahi badalta.</li><li><strong>3. Builder and Singleton.</strong> Constructor <code>new Pizza(&quot;large&quot;, true)</code> chhota hai aur is file mein samajh aa jaata hai.</li><li>Strategy rule badalta hai, Builder naam wale steps se object banata hai, eager Singleton ek object jaldi bana kar global rakh deta hai. Factory chunti hai, Observer batata hai. Ek hi shape ho to seedha code likho. Pattern naam hai, jabardasti nahi.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Pattern ka naam team ko kaise madad karta hai, agar JDK mein koi <code>Pattern</code> class import nahi hoti?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>Pattern</code> se shuru karo. Backend mein pattern tab kaam aata hai jab team same word use karti hai. Pattern tab nuksan karta hai jab ek simple method ke upar chaar classes chadha di jaati hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Pattern ka naam team ko ek design ke liye ek word deta hai, jaise <code>Discount</code> us rule ke liye jo price pe lagta hai. JDK mein is kaam ki koi <code>Pattern</code> class import karne ko nahi hai. Naam shared vocabulary hai, <code>java.util</code> ka type nahi.</p>
+<p>Pattern woh shape hai jo log pehle use kar chuke aur uska chhota naam rakh chuke. Import na ho to bhi us word ki keemat rehti hai. Jo subtraction kabhi nahi badlegi, uske upar chaar classes chadhana word ko bekaar kharch karna hai.</p>
+<p>File <code>Discount</code> interface rakhti hai, pattern library import nahi karti. Pehli line word <code>Discount</code> hai. Lambda <code>apply</code> ko <code>price - 15</code> banata hai. <code>apply(100)</code> <code>85</code> likhta hai. Do log &quot;discount strategy&quot; keh kar usi slot ki taraf ishara kar sakte hain. Unhe <code>Pattern</code> naam ki class nahi chahiye.</p>
+<figure class="code"><figcaption><span>PatternNameAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PatternNameAnswer {
+    <span class="tok-k">interface</span> Discount {
+        <span class="tok-k">int</span> apply(<span class="tok-k">int</span> price);
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// The shared word is Discount. There is no java.util class named Pattern to import.</span>
+        System.out.println(<span class="tok-s">&quot;Discount&quot;</span>);
+        Discount rule = price -&gt; price - <span class="tok-n">15</span>;
+        System.out.println(rule.apply(<span class="tok-n">100</span>));
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Discount
+85</code></pre></figure>
+<p><strong>Edges:</strong> Ek shared word ek idea ke liye kaafi hai. Khaali vocabulary ka matlab har review idea ko shuru se bayaan kare. <code>null</code> rule apply nahi ho sakta. Had ek aisi subtraction ke gird classes ka dher hai jo kabhi swap nahi hogi. Tab naam bachat se zyada kharcha hai.</p></div></details>
 <ol start="2"><li>Ek hi discount hamesha rehna ho to Strategy kyun zyada ho sakti hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. Rule badalta hai, price wala method nahi badalta. Aap <code>discount</code> variable mein kabhi <code>FlatDiscount</code> rakhte ho, kabhi <code>NoDiscount</code>. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Jab ek hi discount hamesha rehna ho, Strategy zyada ho sakti hai, kyunki Strategy woh slot hai jisme doosra rule object rakh sakte ho. Jo rule kabhi nahi badalta, woh method hai.</p>
+<p>Strategy ka caller <code>Discount</code> pakde rehta hai aur call ko dobara likhe bina object badal sakta hai. Ek permanent rule mein badalne ko kuch nahi, interface aur extra classes bojh hain.</p>
+<p><code>alwaysFifteenOff(100)</code> 15 ghata kar <code>85</code> likhta hai. <code>alwaysFifteenOff(15)</code> <code>0</code> likhta hai. Interface nahi, doosri class nahi, swap karne ko variable nahi. Method hi poora design hai.</p>
+<figure class="code"><figcaption><span>OneRuleAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OneRuleAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> alwaysFifteenOff(<span class="tok-k">int</span> price) {
+        <span class="tok-k">return</span> price - <span class="tok-n">15</span>;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// One rule that never changes is just a method</span>
+        System.out.println(alwaysFifteenOff(<span class="tok-n">100</span>));
+        System.out.println(alwaysFifteenOff(<span class="tok-n">15</span>));
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>85
+0</code></pre></figure>
+<p><strong>Edges:</strong> Price 0 is hisaab se <code>-15</code> likhega, asli price list floor tay karegi. Ek rule method rehta hai. Argument <code>int</code> hai, <code>null</code> nahi ho sakta. Had doosra rule hai jo caller ko chunna pade. Tab interface apni jagah kamana shuru karta hai.</p></div></details>
 <ol start="3"><li><code>StrategyDemo</code> dono baar <code>apply(100)</code> karta hai, phir output <code>85</code> aur <code>100</code> alag kyun hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>StrategyDemo</code>, <code>apply(100)</code>, <code>85</code>, <code>100</code> se shuru karo. Pehla program ek hi price pe do rules lagata hai. Doosra program pizza ka size aur cheese builder se set karta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Dono baar <code>apply(100)</code> hai, output alag isliye hain kyunki <code>discount</code> ke andar ka object badalta hai. <code>FlatOff</code> <code>100 - 15</code> deta hai, jo 85 hai. <code>FullPrice</code> price ko waise hi deta hai, jo 100 hai. Call ka text wahi rehta hai.</p>
+<p>Variable ka type dono baar interface <code>Discount</code> hai. Strategy object hai, number 100 nahi.</p>
+<p><code>discount</code> <code>new FlatOff()</code> se shuru hota hai. <code>apply(100)</code> <code>85</code> likhta hai. Phir variable <code>new FullPrice()</code> pe set hota hai. Doosra <code>apply(100)</code> <code>100</code> likhta hai. <code>main</code> ne print line nahi badli. Usne yeh badla ki variable kis object pe hai.</p>
+<figure class="code"><figcaption><span>TwoRulesAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> TwoRulesAnswer {
+    <span class="tok-k">interface</span> Discount {
+        <span class="tok-k">int</span> apply(<span class="tok-k">int</span> price);
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">class</span> FlatOff <span class="tok-k">implements</span> Discount {
+        <span class="tok-k">public</span> <span class="tok-k">int</span> apply(<span class="tok-k">int</span> price) {
+            <span class="tok-k">return</span> price - <span class="tok-n">15</span>;
+        }
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">class</span> FullPrice <span class="tok-k">implements</span> Discount {
+        <span class="tok-k">public</span> <span class="tok-k">int</span> apply(<span class="tok-k">int</span> price) {
+            <span class="tok-k">return</span> price;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        Discount discount = <span class="tok-k">new</span> FlatOff();
+        System.out.println(discount.apply(<span class="tok-n">100</span>));
+        discount = <span class="tok-k">new</span> FullPrice();
+        <span class="tok-c">// Same call, second object, so 100 stays 100</span>
+        System.out.println(discount.apply(<span class="tok-n">100</span>));
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>85
+100</code></pre></figure>
+<p><strong>Edges:</strong> Ek rule object in lines mein se ek banata hai. <code>FlatOff</code> pe price 0 <code>-15</code> likhega. <code>null</code> <code>discount</code> pe <code>apply</code> throw karega. Had yeh ummeed hai ki input 100 result tay kare. Result object ke peeche chalta hai. Teesra rule <code>Discount</code> implement karti teesri class hai, call site reh sakti hai.</p></div></details>
 <ol start="4"><li>Builder <code>return this</code> se call site pe kaun si madad milti hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>return this</code> se shuru karo. Constructor <code>new Pizza(&quot;large&quot;, true)</code> chhota hai aur is file mein samajh aa jaata hai. Jaise hi fields badhti hain, call site pe boolean ki line andhi ho jaati hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>return this</code> call site ko wahi builder wapas deta hai, isliye agla method us result pe chalta hai. Line named steps ki tarah padhi jaati hai. Return na ho to har step alag statement hoga, ya caller unlabeled booleans wale constructor pe wapas aa jaayega.</p>
+<p><code>this</code> woh object hai jispe method call hua. Use return karna hi <code>new Pizza().size(&quot;large&quot;).cheese(true)</code> ko ek expression banata hai.</p>
+<p><code>new Pizza()</code> size <code>&quot;small&quot;</code> aur cheese false se shuru hota hai. <code>size(&quot;large&quot;)</code> <code>&quot;large&quot;</code> rakhta hai aur wahi object return karta hai. <code>cheese(true)</code> true rakhta hai aur use phir return karta hai. Lines <code>large</code> aur <code>true</code>. <code>size</code> <code>void</code> return kare to chain compile nahi hogi.</p>
+<figure class="code"><figcaption><span>BuilderChainAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BuilderChainAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">final</span> <span class="tok-k">class</span> Pizza {
+        String size = <span class="tok-s">&quot;small&quot;</span>;
+        <span class="tok-k">boolean</span> cheese;
+
+        Pizza size(String value) {
+            <span class="tok-k">this</span>.size = value;
+            <span class="tok-k">return</span> <span class="tok-k">this</span>;
+        }
+
+        Pizza cheese(<span class="tok-k">boolean</span> value) {
+            <span class="tok-k">this</span>.cheese = value;
+            <span class="tok-k">return</span> <span class="tok-k">this</span>;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// return this hands the same object back, so the next call can chain</span>
+        Pizza pizza = <span class="tok-k">new</span> Pizza().size(<span class="tok-s">&quot;large&quot;</span>).cheese(<span class="tok-l">true</span>);
+        System.out.println(pizza.size);
+        System.out.println(pizza.cheese);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>large
+true</code></pre></figure>
+<p><strong>Edges:</strong> Koi setter na bulao to <code>small</code> aur <code>false</code> rehte hain. Ek call, sirf <code>size(&quot;large&quot;)</code>, sirf size badalti hai. <code>null</code> size pass karoge to store ho jaayega; yeh call <code>&quot;large&quot;</code> deti hai. Had <code>void</code> setter hai: chain chali jaati hai, aur nange booleans wala lamba constructor wahi uljhan hai jise naam hatane aaye the.</p></div></details>
 <ol start="5"><li><code>Pizza.Builder</code> ke defaults kya hain, aur <code>PizzaDemo</code> unhe kaise badalta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>Pizza.Builder</code>, <code>PizzaDemo</code> se shuru karo. Pattern ka naam useful kab hai, aur use jabardasti kab mat lagana? Strategy ek interface se rule ko kaise badalta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>Pizza.Builder</code> ke defaults size <code>&quot;small&quot;</code> aur cheese <code>false</code> hain, kyunki wahi field initializers hain. Demo unhe <code>build</code> se pehle <code>size(&quot;large&quot;)</code> aur <code>cheese(true)</code> se badalta hai.</p>
+<p>Default woh value hai jo chhoda hua step peeche chhod jaata hai. <code>build</code> builder ki fields nayi <code>Pizza</code> mein copy karta hai. Teesra set khud se nahi banata.</p>
+<p><code>new Pizza.Builder().build()</code> koi setter nahi bulata. Pehli line <code>small</code>. Doosri <code>false</code>. Agle builder dono setters bulata hai, phir <code>build</code>. Teesri line <code>large</code>. Chauthi <code>true</code>. Jo pizza steps chhod kar bani, woh null nahi bani. Initializer values uske paas rahi.</p>
+<figure class="code"><figcaption><span>PizzaDefaultsAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PizzaDefaultsAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">final</span> <span class="tok-k">class</span> Pizza {
+        <span class="tok-k">final</span> String size;
+        <span class="tok-k">final</span> <span class="tok-k">boolean</span> cheese;
+
+        <span class="tok-k">private</span> Pizza(String size, <span class="tok-k">boolean</span> cheese) {
+            <span class="tok-k">this</span>.size = size;
+            <span class="tok-k">this</span>.cheese = cheese;
+        }
+
+        <span class="tok-k">static</span> <span class="tok-k">final</span> <span class="tok-k">class</span> Builder {
+            String size = <span class="tok-s">&quot;small&quot;</span>;
+            <span class="tok-k">boolean</span> cheese = <span class="tok-l">false</span>;
+
+            Builder size(String value) {
+                <span class="tok-k">this</span>.size = value;
+                <span class="tok-k">return</span> <span class="tok-k">this</span>;
+            }
+
+            Builder cheese(<span class="tok-k">boolean</span> value) {
+                <span class="tok-k">this</span>.cheese = value;
+                <span class="tok-k">return</span> <span class="tok-k">this</span>;
+            }
+
+            Pizza build() {
+                <span class="tok-k">return</span> <span class="tok-k">new</span> Pizza(size, cheese);
+            }
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        Pizza plain = <span class="tok-k">new</span> Pizza.Builder().build();
+        Pizza changed = <span class="tok-k">new</span> Pizza.Builder().size(<span class="tok-s">&quot;large&quot;</span>).cheese(<span class="tok-l">true</span>).build();
+        <span class="tok-c">// Skipped steps keep the builder field initializers</span>
+        System.out.println(plain.size);
+        System.out.println(plain.cheese);
+        System.out.println(changed.size);
+        System.out.println(changed.cheese);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>small
+false
+large
+true</code></pre></figure>
+<p><strong>Edges:</strong> Khaali chain dono defaults rakhti hai. Ek step, sirf size, cheese ko <code>false</code> chhod dega. <code>null</code> size default nahi hai; <code>&quot;small&quot;</code> hai. Had laparwah initializer hai: har bhoola step chupchap wahi value bhej deta hai, isliye default asli product choice hona chahiye.</p></div></details>
 <ol start="6"><li>Eager Singleton constructor kab chalta hai, aur test mein yeh global kyun atakta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. Har caller seedha <code>Config.getInstance()</code> likhta hai. Aap test mein doosri config dena chahte ho, lekin call sites parameter nahi leti. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Eager Singleton ka constructor tab chalta hai jab class initialize hoti hai, <code>getInstance</code> se pehle, jaise hi class ka koi use use load kare. Test mein yeh global isliye atakta hai kyunki callers pehle se <code>Config.getInstance()</code> likh chuke hote hain. Test ke paas parameter nahi jahan woh doosra object de.</p>
+<p>Eager ka matlab ek instance class load pe banta hai, pehli request ka wait nahi karta. Constructor private hai taaki doosri class <code>new</code> na kare. Static field usi ek instance ko pakde rehti hai.</p>
+<p><code>Config.created</code> padhna class initialize karta hai. <code>INSTANCE = new Config()</code> chalta hai, constructor 1 jodta hai, <code>id</code> 1 hota hai. Pehli line <code>1</code> hai, <code>getInstance</code> se pehle. Do <code>getInstance</code> calls wahi object deti hain, doosri line <code>true</code>. Teesri line <code>1</code> hai, construction pe rakha hua id. Test jo stand-in chahe, use rakhne ki jagah nahi.</p>
+<figure class="code"><figcaption><span>EagerLoadAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> EagerLoadAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Config {
+        <span class="tok-k">static</span> <span class="tok-k">int</span> created;
+        <span class="tok-k">static</span> <span class="tok-k">final</span> Config INSTANCE = <span class="tok-k">new</span> Config();
+        <span class="tok-k">final</span> <span class="tok-k">int</span> id;
+
+        <span class="tok-k">private</span> Config() {
+            created = created + <span class="tok-n">1</span>;
+            id = created;
+        }
+
+        <span class="tok-k">static</span> Config getInstance() {
+            <span class="tok-k">return</span> INSTANCE;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Class initialization builds INSTANCE before getInstance is called</span>
+        System.out.println(Config.created);
+        Config first = Config.getInstance();
+        Config second = Config.getInstance();
+        System.out.println(first == second);
+        System.out.println(first.id);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+true
+1</code></pre></figure>
+<p><strong>Edges:</strong> Ek instance hi maqsad hai, isliye <code>==</code> true rehta hai. <code>getInstance</code> kabhi na bulao, phir bhi constructor chalega agar class ka koi aur static member use ho. <code>getInstance</code> <code>null</code> nahi deta. Had woh constructor hai jo file padhe ya network khole: kharcha class load pe chukta hai, us test mein bhi jo shaanti chahta tha.</p></div></details>
 <ol start="7"><li>Factory aur Observer mein se kaun object chunta hai, kaun event batata hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sawal ke sample se shuru karo. Pattern ka naam useful kab hai, aur use jabardasti kab mat lagana? Strategy ek interface se rule ko kaise badalta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Factory aur Observer mein se Factory object chunta hai, Observer event batata hai. <code>make</code> tay karta hai kaun sa notifier naam dena hai. <code>save</code> listener list pe ek fact jodta hai. List class nahi chunti, factory kisi ko batata nahi.</p>
+<p>Factory method choice ko ek jagah chhupata hai. Observer woh hai jisne event sunne ke liye naam likhaya, isliye subject ke andar listener ki detail nahi hoti.</p>
+<p><code>make(&quot;console&quot;)</code> milta hai aur <code>console-notifier</code> likhta hai. <code>make(&quot;other&quot;)</code> nahi milta aur <code>mail-notifier</code> likhta hai. Yahi choice hai. <code>hub.heard</code> khaali shuru hota hai, agli line <code>0</code>. <code>save</code> <code>&quot;saved&quot;</code> jodta hai. Size ki line <code>1</code> hai, aakhri line <code>saved</code>.</p>
+<figure class="code"><figcaption><span>FactoryObserverAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> FactoryObserverAnswer {
+    <span class="tok-k">static</span> String make(String kind) {
+        <span class="tok-k">if</span> (<span class="tok-s">&quot;console&quot;</span>.equals(kind)) {
+            <span class="tok-k">return</span> <span class="tok-s">&quot;console-notifier&quot;</span>;
+        }
+        <span class="tok-k">return</span> <span class="tok-s">&quot;mail-notifier&quot;</span>;
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">final</span> <span class="tok-k">class</span> Hub {
+        <span class="tok-k">final</span> List&lt;String&gt; heard = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+
+        <span class="tok-k">void</span> save() {
+            heard.add(<span class="tok-s">&quot;saved&quot;</span>);
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// make chooses an object. save reports an event to the listener list.</span>
+        System.out.println(make(<span class="tok-s">&quot;console&quot;</span>));
+        System.out.println(make(<span class="tok-s">&quot;other&quot;</span>));
+        Hub hub = <span class="tok-k">new</span> Hub();
+        System.out.println(hub.heard.size());
+        hub.save();
+        System.out.println(hub.heard.size());
+        System.out.println(hub.heard.get(<span class="tok-n">0</span>));
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>console-notifier
+mail-notifier
+0
+1
+saved</code></pre></figure>
+<p><strong>Edges:</strong> Anjaan kind is chhote factory mein mail naam hi deta hai. Khaali listener list <code>save</code> se pehle <code>0</code> likhti hai. Ek event ek string jodta hai. <code>null</code> kind <code>&quot;console&quot;</code> check pe fail hota hai, kyunki constant <code>equals</code> ke left pe hai, aur mail path leta hai. Factory ki had ek aisi concrete class hai jo kabhi na badle: method extra hai. Observer ki had ek aisa listener hai jo kabhi na badle: seedha call list se saaf hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>TeaBill.java</code> likho. Ek interface <code>Fare</code> ho jisme <code>int apply(int price)</code> ho. Do classes hon: <code>FullFare</code> price wapas de, <code>StudentFare</code> price mein se <code>10</code> ghataye. <code>main</code> mein price <code>50</code> pe pehle student rule lagaao, phir full rule. Dono results print karo.</p>
 <p>Example shape:</p>
@@ -261,7 +468,7 @@ order.save();</code></pre></figure>
       <p class="kicker"><a href="../">Java Core</a> · Chapter 25 of 27</p>
       <p class="lede">Strategy, Builder, and a tiny eager Singleton, plus when not to use a pattern.</p>
       <ul class="meta">
-        <li>21 min read</li>
+        <li>28 min read</li>
         <li><a class="tag" href="../../../search/?tag=patterns">patterns</a> <a class="tag" href="../../../search/?tag=strategy">strategy</a> <a class="tag" href="../../../search/?tag=builder">builder</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-why-patterns">1. Why patterns</a><ol><li><a href="#en-11-a-shared-name">1.1 A shared name</a></li><li><a href="#en-12-do-not-force-them">1.2 Do not force them</a></li></ol></li><li><a href="#en-2-strategy">2. Strategy</a><ol><li><a href="#en-21-swap-the-rule">2.1 Swap the rule</a></li><li><a href="#en-22-an-interface-is-the-strategy">2.2 An interface is the strategy</a></li></ol></li><li><a href="#en-3-builder-and-singleton">3. Builder and Singleton</a><ol><li><a href="#en-31-builder-for-many-fields">3.1 Builder for many fields</a></li><li><a href="#en-32-eager-singleton-and-its-cost">3.2 Eager singleton and its cost</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -415,19 +622,226 @@ order.save();</code></pre></figure>
 <ul><li><strong>1. Why patterns.</strong> The other says &quot;that thing that applies at the end of the price&quot;.</li><li><strong>2. Strategy.</strong> The rule changes, and the method that holds the price does not.</li><li><strong>3. Builder and Singleton.</strong> The constructor <code>new Pizza(&quot;large&quot;, true)</code> is short, and in this file it is easy to understand.</li><li>Strategy swaps a rule, Builder builds an object with named steps, and an eager Singleton builds one object early and keeps it global. A factory chooses, and an observer tells. If there is only one shape, write the direct code. A pattern is a name, not a force.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>How does a pattern's name help a team, if the JDK has no <code>Pattern</code> class to import?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>Pattern</code>. When is a pattern's name useful, and when should you not force it? How does Strategy swap a rule through an interface? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A pattern's name helps a team use one word for one design, such as <code>Discount</code> for &quot;the rule applied to a price.&quot; The JDK has no <code>Pattern</code> class to import for this. The name is shared vocabulary, not a type in <code>java.util</code>.</p>
+<p>A pattern is a shape people have used before and given a short name. Nothing to import does not remove the value of that word. Wrapping four classes around a subtraction that will never change spends the word for nothing.</p>
+<p>Walk the prints. The file declares a <code>Discount</code> interface and imports no pattern library. The first line is the word <code>Discount</code>. A lambda implements <code>apply</code> as <code>price - 15</code>. <code>apply(100)</code> prints <code>85</code>. Two people can say &quot;the discount strategy&quot; and point at that slot. They do not need a class named <code>Pattern</code>.</p>
+<figure class="code"><figcaption><span>PatternNameAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PatternNameAnswer {
+    <span class="tok-k">interface</span> Discount {
+        <span class="tok-k">int</span> apply(<span class="tok-k">int</span> price);
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// The shared word is Discount. There is no java.util class named Pattern to import.</span>
+        System.out.println(<span class="tok-s">&quot;Discount&quot;</span>);
+        Discount rule = price -&gt; price - <span class="tok-n">15</span>;
+        System.out.println(rule.apply(<span class="tok-n">100</span>));
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Discount
+85</code></pre></figure>
+<p><strong>Edges:</strong> One shared word is enough for one idea. An empty vocabulary means every review describes the idea from scratch. A <code>null</code> rule cannot be applied. The limit is a pile of classes around a single subtraction that will never be swapped. Then the name costs more than it saves.</p></div></details>
 <ol start="2"><li>Why can Strategy be too much when one discount will always stay?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. A pattern helps in a backend when the team uses the same word. A pattern hurts when four classes are piled on top of one simple method. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Strategy is too much when one discount will always stay, because Strategy is a slot you can refill with a different rule object. A rule that never changes is a method.</p>
+<p>The caller of a strategy holds a <code>Discount</code> and can replace the object without rewriting the call. With one permanent rule there is nothing to replace, so the interface and the extra classes are weight.</p>
+<p>Walk the prints. <code>alwaysFifteenOff(100)</code> subtracts 15 and prints <code>85</code>. <code>alwaysFifteenOff(15)</code> prints <code>0</code>. There is no interface, no second class, and no variable to swap. The method is the whole design.</p>
+<figure class="code"><figcaption><span>OneRuleAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OneRuleAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> alwaysFifteenOff(<span class="tok-k">int</span> price) {
+        <span class="tok-k">return</span> price - <span class="tok-n">15</span>;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// One rule that never changes is just a method</span>
+        System.out.println(alwaysFifteenOff(<span class="tok-n">100</span>));
+        System.out.println(alwaysFifteenOff(<span class="tok-n">15</span>));
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>85
+0</code></pre></figure>
+<p><strong>Edges:</strong> A price of 0 would print <code>-15</code> with this arithmetic, so a real price list would decide a floor. One rule stays a method. The argument is an <code>int</code>, so it cannot be <code>null</code>. The limit is a second rule the caller must choose. That is when the interface starts to earn its place.</p></div></details>
 <ol start="3"><li><code>StrategyDemo</code> calls <code>apply(100)</code> both times. Why are the outputs <code>85</code> and <code>100</code> different?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>StrategyDemo</code>, <code>apply(100)</code>, <code>85</code>, <code>100</code>. The person who makes the bill does not rub the stamp. That person tells the stamp: apply your rule to this price. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Both calls are <code>apply(100)</code>, and the outputs differ because the object in <code>discount</code> changes. <code>FlatOff</code> returns <code>100 - 15</code>, which is 85. <code>FullPrice</code> returns the price unchanged, which is 100. The call text stays the same.</p>
+<p>The variable's type is the interface <code>Discount</code> both times. The strategy is the object, not the number 100.</p>
+<p>Walk the prints. <code>discount</code> starts as <code>new FlatOff()</code>. <code>apply(100)</code> prints <code>85</code>. The variable is then assigned <code>new FullPrice()</code>. The second <code>apply(100)</code> prints <code>100</code>. <code>main</code> did not edit the print line. It changed which object the variable points at.</p>
+<figure class="code"><figcaption><span>TwoRulesAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> TwoRulesAnswer {
+    <span class="tok-k">interface</span> Discount {
+        <span class="tok-k">int</span> apply(<span class="tok-k">int</span> price);
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">class</span> FlatOff <span class="tok-k">implements</span> Discount {
+        <span class="tok-k">public</span> <span class="tok-k">int</span> apply(<span class="tok-k">int</span> price) {
+            <span class="tok-k">return</span> price - <span class="tok-n">15</span>;
+        }
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">class</span> FullPrice <span class="tok-k">implements</span> Discount {
+        <span class="tok-k">public</span> <span class="tok-k">int</span> apply(<span class="tok-k">int</span> price) {
+            <span class="tok-k">return</span> price;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        Discount discount = <span class="tok-k">new</span> FlatOff();
+        System.out.println(discount.apply(<span class="tok-n">100</span>));
+        discount = <span class="tok-k">new</span> FullPrice();
+        <span class="tok-c">// Same call, second object, so 100 stays 100</span>
+        System.out.println(discount.apply(<span class="tok-n">100</span>));
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>85
+100</code></pre></figure>
+<p><strong>Edges:</strong> One rule object produces one of these lines. A price of 0 on <code>FlatOff</code> would print <code>-15</code>. A <code>null</code> <code>discount</code> throws when <code>apply</code> is called. The limit is expecting the input 100 to decide the result. The result follows the object. A third rule is a third class that implements <code>Discount</code>, and the call site can stay.</p></div></details>
 <ol start="4"><li>What help does Builder <code>return this</code> give at the call site?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>return this</code>. When is a pattern's name useful, and when should you not force it? How does Strategy swap a rule through an interface? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>return this</code> gives the call site the same builder back, so the next method is called on that result. The line reads as named steps. Without the return, each step would be a separate statement, or the caller would be back to a constructor full of unlabeled booleans.</p>
+<p><code>this</code> is the object the method was called on. Returning it is what makes <code>new Pizza().size(&quot;large&quot;).cheese(true)</code> one expression.</p>
+<p>Walk the prints. <code>new Pizza()</code> starts with size <code>&quot;small&quot;</code> and cheese false. <code>size(&quot;large&quot;)</code> stores <code>&quot;large&quot;</code> and returns that same object. <code>cheese(true)</code> stores true and returns it again. The lines are <code>large</code> and <code>true</code>. If <code>size</code> returned <code>void</code>, the chain would not compile.</p>
+<figure class="code"><figcaption><span>BuilderChainAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BuilderChainAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">final</span> <span class="tok-k">class</span> Pizza {
+        String size = <span class="tok-s">&quot;small&quot;</span>;
+        <span class="tok-k">boolean</span> cheese;
+
+        Pizza size(String value) {
+            <span class="tok-k">this</span>.size = value;
+            <span class="tok-k">return</span> <span class="tok-k">this</span>;
+        }
+
+        Pizza cheese(<span class="tok-k">boolean</span> value) {
+            <span class="tok-k">this</span>.cheese = value;
+            <span class="tok-k">return</span> <span class="tok-k">this</span>;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// return this hands the same object back, so the next call can chain</span>
+        Pizza pizza = <span class="tok-k">new</span> Pizza().size(<span class="tok-s">&quot;large&quot;</span>).cheese(<span class="tok-l">true</span>);
+        System.out.println(pizza.size);
+        System.out.println(pizza.cheese);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>large
+true</code></pre></figure>
+<p><strong>Edges:</strong> No setter calls leave <code>small</code> and <code>false</code>. One call, <code>size(&quot;large&quot;)</code> alone, changes only the size. A <code>null</code> size would be stored if you passed it; this call passes <code>&quot;large&quot;</code>. The limit is a <code>void</code> setter: the chain is gone, and a long constructor of bare booleans is the confusion the names were there to remove.</p></div></details>
 <ol start="5"><li>What are the defaults of <code>Pizza.Builder</code>, and how does <code>PizzaDemo</code> change them?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>Pizza.Builder</code>, <code>PizzaDemo</code>. The builder gathers values inside and gives the real <code>Pizza</code> at <code>build</code>. A half pizza does not escape in the middle. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>Pizza.Builder</code> defaults to size <code>&quot;small&quot;</code> and cheese <code>false</code>, because those are the field initializers. The demo changes them by calling <code>size(&quot;large&quot;)</code> and <code>cheese(true)</code> before <code>build</code>.</p>
+<p>A default is the value a skipped step leaves behind. <code>build</code> copies the builder fields into a new <code>Pizza</code>. It does not invent a third set of values.</p>
+<p>Walk the prints. <code>new Pizza.Builder().build()</code> calls no setters. The first line is <code>small</code>. The second is <code>false</code>. The next builder calls both setters, then <code>build</code>. The third line is <code>large</code>. The fourth is <code>true</code>. The skipped-step pizza did not become null. It kept the initializer values.</p>
+<figure class="code"><figcaption><span>PizzaDefaultsAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PizzaDefaultsAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">final</span> <span class="tok-k">class</span> Pizza {
+        <span class="tok-k">final</span> String size;
+        <span class="tok-k">final</span> <span class="tok-k">boolean</span> cheese;
+
+        <span class="tok-k">private</span> Pizza(String size, <span class="tok-k">boolean</span> cheese) {
+            <span class="tok-k">this</span>.size = size;
+            <span class="tok-k">this</span>.cheese = cheese;
+        }
+
+        <span class="tok-k">static</span> <span class="tok-k">final</span> <span class="tok-k">class</span> Builder {
+            String size = <span class="tok-s">&quot;small&quot;</span>;
+            <span class="tok-k">boolean</span> cheese = <span class="tok-l">false</span>;
+
+            Builder size(String value) {
+                <span class="tok-k">this</span>.size = value;
+                <span class="tok-k">return</span> <span class="tok-k">this</span>;
+            }
+
+            Builder cheese(<span class="tok-k">boolean</span> value) {
+                <span class="tok-k">this</span>.cheese = value;
+                <span class="tok-k">return</span> <span class="tok-k">this</span>;
+            }
+
+            Pizza build() {
+                <span class="tok-k">return</span> <span class="tok-k">new</span> Pizza(size, cheese);
+            }
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        Pizza plain = <span class="tok-k">new</span> Pizza.Builder().build();
+        Pizza changed = <span class="tok-k">new</span> Pizza.Builder().size(<span class="tok-s">&quot;large&quot;</span>).cheese(<span class="tok-l">true</span>).build();
+        <span class="tok-c">// Skipped steps keep the builder field initializers</span>
+        System.out.println(plain.size);
+        System.out.println(plain.cheese);
+        System.out.println(changed.size);
+        System.out.println(changed.cheese);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>small
+false
+large
+true</code></pre></figure>
+<p><strong>Edges:</strong> An empty chain keeps both defaults. One step, size only, would leave cheese <code>false</code>. A <code>null</code> size is not the default; <code>&quot;small&quot;</code> is. The limit is a careless initializer: every forgotten step silently ships that value, so the default has to be a real product choice.</p></div></details>
 <ol start="6"><li>When does an eager Singleton constructor run, and why does this global get in the way of a test?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. When is a pattern's name useful, and when should you not force it? How does Strategy swap a rule through an interface? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An eager singleton constructor runs when the class is initialized, which is before <code>getInstance</code>, as soon as any use of the class loads it. It gets in the way of a test because callers already wrote <code>Config.getInstance()</code>, so the test has no parameter where it can pass a different object.</p>
+<p>Eager means the one instance is built at class load, not on the first request. The constructor is private so other classes cannot call <code>new</code>. The static field holds that single instance.</p>
+<p>Walk the prints. Reading <code>Config.created</code> initializes the class. <code>INSTANCE = new Config()</code> runs, the constructor adds 1, and <code>id</code> becomes 1. The first line is <code>1</code>, before <code>getInstance</code>. Two <code>getInstance</code> calls return the same object, so the second line is <code>true</code>. The third line is <code>1</code>, the id stored at construction. A test that wanted a stand-in has nowhere to put it.</p>
+<figure class="code"><figcaption><span>EagerLoadAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> EagerLoadAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Config {
+        <span class="tok-k">static</span> <span class="tok-k">int</span> created;
+        <span class="tok-k">static</span> <span class="tok-k">final</span> Config INSTANCE = <span class="tok-k">new</span> Config();
+        <span class="tok-k">final</span> <span class="tok-k">int</span> id;
+
+        <span class="tok-k">private</span> Config() {
+            created = created + <span class="tok-n">1</span>;
+            id = created;
+        }
+
+        <span class="tok-k">static</span> Config getInstance() {
+            <span class="tok-k">return</span> INSTANCE;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Class initialization builds INSTANCE before getInstance is called</span>
+        System.out.println(Config.created);
+        Config first = Config.getInstance();
+        Config second = Config.getInstance();
+        System.out.println(first == second);
+        System.out.println(first.id);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+true
+1</code></pre></figure>
+<p><strong>Edges:</strong> One instance is the point, so <code>==</code> stays true. Never calling <code>getInstance</code> still runs the constructor if any other static member of the class is used. <code>getInstance</code> does not return <code>null</code>. The limit is a constructor that reads a file or opens a network connection: that cost is paid at class load, including in a test that wanted quiet.</p></div></details>
 <ol start="7"><li>Of Factory and Observer, which one chooses an object, and which one reports an event?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from the sample in the question. When is a pattern's name useful, and when should you not force it? How does Strategy swap a rule through an interface? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Of the two, Factory chooses the object and Observer reports the event. <code>make</code> decides which notifier name to return. <code>save</code> appends a fact onto the listener list. The list does not pick a class, and the factory does not notify anyone.</p>
+<p>A factory method hides the choice in one place. An observer is something that signed up to hear an event, so the subject does not contain the listener's details.</p>
+<p>Walk the prints. <code>make(&quot;console&quot;)</code> matches and prints <code>console-notifier</code>. <code>make(&quot;other&quot;)</code> misses and prints <code>mail-notifier</code>. That is the choice. <code>hub.heard</code> starts empty, so the next line is <code>0</code>. <code>save</code> appends <code>&quot;saved&quot;</code>. The size line is <code>1</code>, and the last line is <code>saved</code>.</p>
+<figure class="code"><figcaption><span>FactoryObserverAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> FactoryObserverAnswer {
+    <span class="tok-k">static</span> String make(String kind) {
+        <span class="tok-k">if</span> (<span class="tok-s">&quot;console&quot;</span>.equals(kind)) {
+            <span class="tok-k">return</span> <span class="tok-s">&quot;console-notifier&quot;</span>;
+        }
+        <span class="tok-k">return</span> <span class="tok-s">&quot;mail-notifier&quot;</span>;
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">final</span> <span class="tok-k">class</span> Hub {
+        <span class="tok-k">final</span> List&lt;String&gt; heard = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+
+        <span class="tok-k">void</span> save() {
+            heard.add(<span class="tok-s">&quot;saved&quot;</span>);
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// make chooses an object. save reports an event to the listener list.</span>
+        System.out.println(make(<span class="tok-s">&quot;console&quot;</span>));
+        System.out.println(make(<span class="tok-s">&quot;other&quot;</span>));
+        Hub hub = <span class="tok-k">new</span> Hub();
+        System.out.println(hub.heard.size());
+        hub.save();
+        System.out.println(hub.heard.size());
+        System.out.println(hub.heard.get(<span class="tok-n">0</span>));
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>console-notifier
+mail-notifier
+0
+1
+saved</code></pre></figure>
+<p><strong>Edges:</strong> An unknown kind still returns the mail name in this small factory. An empty listener list prints <code>0</code> before <code>save</code>. One event appends one string. A <code>null</code> kind fails the <code>&quot;console&quot;</code> check, because the constant is on the left of <code>equals</code>, and takes the mail path. The limit of Factory is a single concrete class that never changes: the method is extra. The limit of Observer is one listener that never changes: a direct call is clearer than a list.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>TeaBill.java</code>. Give it an interface <code>Fare</code> with <code>int apply(int price)</code>. Two classes: <code>FullFare</code> returns the price, and <code>StudentFare</code> subtracts <code>10</code> from the price. In <code>main</code>, apply the student rule first on price <code>50</code>, then the full rule. Print both results.</p>
 <p>Example shape:</p>

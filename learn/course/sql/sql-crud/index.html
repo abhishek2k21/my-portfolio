@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 2 of 15</p>
       <p class="lede">CREATE, INSERT, SELECT, UPDATE, DELETE, aur DROP ka row-by-row dry run.</p>
       <ul class="meta">
-        <li>17 min read</li>
+        <li>22 min read</li>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=crud">crud</a> <a class="tag" href="../../../search/?tag=insert">insert</a> <a class="tag" href="../../../search/?tag=update">update</a> <a class="tag" href="../../../search/?tag=delete">delete</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-create-and-insert">1. CREATE and INSERT</a><ol><li><a href="#hi-11-shape-first">1.1 Shape first</a></li><li><a href="#hi-12-column-list-full-row-and-returning">1.2 Column list, full row, and RETURNING</a></li></ol></li><li><a href="#hi-2-select-and-aliases">2. SELECT and aliases</a><ol><li><a href="#hi-21-a-list-not-a-star">2.1 A list, not a star</a></li><li><a href="#hi-22-expression-in-the-list">2.2 Expression in the list</a></li></ol></li><li><a href="#hi-3-update-and-the-missing-where">3. UPDATE and the missing WHERE</a><ol><li><a href="#hi-31-a-precise-update">3.1 A precise update</a></li><li><a href="#hi-32-the-disaster">3.2 The disaster</a></li></ol></li><li><a href="#hi-4-delete-drop-and-truncate">4. DELETE, DROP, and TRUNCATE</a><ol><li><a href="#hi-41-delete-is-a-row-filter">4.1 Delete is a row filter</a></li><li><a href="#hi-42-drop-and-the-word-truncate">4.2 DROP and the word TRUNCATE</a></li></ol></li><li><a href="#hi-5-a-full-crud-story">5. A full CRUD story</a><ol><li><a href="#hi-51-before-and-after-on-paper">5.1 Before and after on paper</a></li><li><a href="#hi-52-what-this-chapter-did-not-do">5.2 What this chapter did not do</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -330,17 +330,97 @@ SELECT id, name, price FROM sku ORDER BY id;</code></pre></figure>
 <ul><li><strong>1. CREATE and INSERT.</strong> <code>CREATE TABLE</code> columns, types, aur rules likhta hai.</li><li><strong>2. SELECT and aliases.</strong> <code>SELECT name, price</code> sirf woh do columns laata hai.</li><li><strong>3. UPDATE and the missing WHERE.</strong> <code>UPDATE dish SET price = 90 WHERE id = 1</code> sirf id 1 ko chhuta hai.</li><li><strong>4. DELETE, DROP, and TRUNCATE.</strong> <code>DELETE FROM dish WHERE id = 3</code> sirf Chai hatati hai.</li><li><strong>5. A full CRUD story.</strong> Insert ke baad do rows: Kurta 500, Shirt 700.</li><li><code>UPDATE</code> bina <code>WHERE</code> ke poori table hai. Pehle wahi filter <code>SELECT</code> se gino.</li><li>INSERT row banata hai, SELECT padhta hai, UPDATE badalta hai, DELETE row hatata hai, DROP table hatata hai. Bina WHERE ke update aur delete sab par lagte hain.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li><code>INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40)</code> city NULL kyun hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40)</code> se shuru karo. Column list likhne se aap order khud chunte ho, aur chhodi hui nullable column NULL ban jaati hai. <code>INSERT INTO dish (id, name, price)</code> city ko nahi bhejta, isliye Idli ki city NULL hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> City NULL hai kyunki <code>INSERT</code> ne column list mein <code>city</code> likha hi nahi. Idli ki row <code>2|Idli|40|NULL</code> hai.</p>
+<ol><li>Table mein <code>city</code> hai, aur uspe default nahi. Jo column insert ki list mein na ho, aur default na ho, woh NULL rehta hai. NULL ka matlab hai value nahi di gayi, khali string nahi.</li><li>Statement <code>(id, name, price)</code> likhta hai aur values <code>(2, 'Idli', 40)</code>. Teen values teen columns mein jaati hain. City us mapping mein nahi.</li><li><code>NOT NULL</code> name aur price pe hai, city pe nahi. Isliye missing city allowed hai. Primary key <code>id</code> hai. Primary key woh column hai jo row ko pehchanta hai.</li><li>Result ki doosri line yahi Idli hai. Dosa ki city Delhi hai, kyunki us insert ne city di thi. Chai ki city Pune hai, kyunki <code>VALUES</code> ne chaaron columns bhare.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INT NOT NULL,
+  city TEXT
+);
+INSERT INTO dish (id, name, price, city) VALUES (1, 'Dosa', 80, 'Delhi');
+INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40);
+INSERT INTO dish VALUES (3, 'Chai', 20, 'Pune');
+SELECT id, name, price, city FROM dish ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|price|city
+1|Dosa|80|Delhi
+2|Idli|40|NULL
+3|Chai|20|Pune</code></pre></figure>
+<p><strong>Edges:</strong> <code>city</code> ko <code>''</code> doge to NULL nahi, khali text save hota hai. Column <code>NOT NULL</code> ho aur use chhod do, to <code>NOT NULL constraint failed</code> aata hai. Default <code>Delhi</code> ho to missing city NULL nahi, Delhi hoti hai. Doosri Idli same id pe <code>UNIQUE constraint failed</code> deti hai.</p></div></details>
 <ol start="2"><li><code>price AS rupees</code> table ke column ka naam badalta hai ya sirf result ki heading?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>price AS rupees</code> se shuru karo. <code>price AS rupees</code> ki value ab bhi 80 hai. Table ka column ab bhi <code>price</code> kehlata hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>price AS rupees</code> sirf result ki heading badalta hai. Table ka column <code>price</code> rehta hai, aur value <code>80</code> dono queries mein wahi hai.</p>
+<ol><li><code>AS</code> result ke column ko naya naam deta hai. Pehli query ki heading <code>rupees</code> hai. Yeh table ki definition nahi badalta.</li><li>Doosri query bina <code>AS</code> ke <code>price</code> heading dikhati hai. Value phir <code>80</code> hai. Disk pe column ka naam <code>price</code> hai.</li><li><code>price + 10</code> naya hisaab hai, <code>90</code>, aur woh bhi sirf result mein hai. <code>UPDATE</code> nahi hua.</li><li><code>WHERE id = 1</code> Dosa chunta hai. Idli is result mein nahi. Primary key <code>id</code> hai. Primary key woh column hai jo row ko pehchanta hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INT NOT NULL,
+  city TEXT
+);
+INSERT INTO dish (id, name, price, city) VALUES (1, 'Dosa', 80, 'Delhi');
+SELECT name AS dish_name, price AS rupees, price + 10 AS with_tip
+FROM dish
+WHERE id = 1;
+SELECT price FROM dish WHERE id = 1;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>dish_name|rupees|with_tip
+Dosa|80|90
+
+price
+80</code></pre></figure>
+<p><strong>Edges:</strong> Khali table pe dono queries sirf header deti hain, heading <code>rupees</code> phir bhi usi query ki hoti hai. <code>AS</code> ke baad <code>UPDATE dish SET rupees = 1</code> fail hota hai, kyunki table mein <code>rupees</code> naam ka column nahi. NULL price is table mein allowed nahi. Do rows pe <code>AS</code> har result row ki heading same rakhta hai.</p></div></details>
 <ol start="3"><li><code>UPDATE dish SET price = 90 WHERE id = 1</code> ke baad Idli ki price kya rehti hai, agar woh pehle 40 thi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>UPDATE dish SET price = 90 WHERE id = 1</code> se shuru karo. Agar <code>WHERE</code> kisi row se na miley, statement chup chaap 0 rows badalti hai. Id 99 pe update ke baad id 1 ki price 80 hi rehti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Idli ki price <code>40</code> rehti hai. <code>UPDATE</code> sirf id <code>1</code> ko <code>90</code> karta hai, jo Dosa hai.</p>
+<ol><li>Shuruaat mein id <code>1</code> ki price <code>80</code> hai aur id <code>2</code> ki <code>40</code>. Id <code>2</code> Idli hai.</li><li><code>UPDATE dish SET price = 90 WHERE id = 1</code> un rows ko chhedta hai jinka id <code>1</code> hai. Sirf Dosa match karti hai.</li><li>Idli ka id <code>2</code> hai. <code>WHERE</code> use chunta hi nahi, isliye <code>40</code> waisi hi rehti hai.</li><li>Result <code>1|90</code> aur <code>2|40</code> hai. Primary key <code>id</code> ek row tak update ko simat-ti hai. Primary key woh column hai jo row ko pehchanta hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INT PRIMARY KEY, name TEXT NOT NULL, price INT NOT NULL);
+INSERT INTO dish VALUES (1, 'Dosa', 80), (2, 'Idli', 40);
+UPDATE dish SET price = 90 WHERE id = 1;
+SELECT id, name, price FROM dish ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|price
+1|Dosa|90
+2|Idli|40</code></pre></figure>
+<p><strong>Edges:</strong> <code>WHERE</code> hata do to Idli bhi <code>90</code> ho jaati hai. Khali table pe update <code>0</code> rows chhedta hai. Id <code>1</code> do baar <code>90</code> karo to doosri baar value wahi rehti hai. <code>price</code> NULL set karoge to <code>NOT NULL constraint failed</code> aata hai aur purani <code>40</code> rehti hai.</p></div></details>
 <ol start="4"><li><code>WHERE id = 99</code> kisi row se na miley to update error deta hai ya chup rehta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>WHERE id = 99</code> se shuru karo. Agar <code>WHERE</code> kisi row se na miley, statement chup chaap 0 rows badalti hai. Id 99 pe update ke baad id 1 ki price 80 hi rehti hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Update chup rehta hai. Error nahi aata. <code>rows_changed</code> <code>0</code> hai aur price <code>80</code> rehti hai.</p>
+<ol><li>Table mein sirf id <code>1</code> hai, price <code>80</code>. <code>WHERE id = 99</code> kisi row se nahi milta.</li><li><code>UPDATE</code> match na hone pe exception nahi phenkta. Woh zero rows likhta hai. <code>changes()</code> us statement ki ginnti <code>0</code> batata hai.</li><li>Baad ki <code>SELECT</code> wahi <code>1|80</code> dikhati hai. Koi nayi row <code>99</code> nahi bani.</li><li>Chup rehna success hai, &quot;row mil gayi&quot; ka signal nahi. Kitni rows badlin, yeh alag se ginna padta hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INT PRIMARY KEY, price INT NOT NULL);
+INSERT INTO dish VALUES (1, 80);
+UPDATE dish SET price = 1 WHERE id = 99;
+SELECT changes() AS rows_changed;
+SELECT id, price FROM dish ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>rows_changed
+0
+
+id|price
+1|80</code></pre></figure>
+<p><strong>Edges:</strong> Khali table pe bhi <code>rows_changed</code> <code>0</code> hai aur koi error nahi. Id <code>1</code> pe update <code>1</code> dikhata hai. <code>CHECK</code> todne wala update chup nahi rehta, woh error deta hai aur purani price rehti hai. Do rows id <code>99</code> se na milen to phir bhi <code>0</code> hai.</p></div></details>
 <ol start="5"><li>Bina <code>WHERE</code> ke <code>DELETE FROM dish</code> ke baad <code>COUNT(*)</code> kya hai, aur table kahan hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>WHERE</code>, <code>DELETE FROM dish</code>, <code>COUNT(*)</code> se shuru karo. Bina <code>WHERE</code> ke <code>DELETE FROM dish</code> har row hata deta hai. Yahi &quot;empty the table, keep the shape&quot; hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>COUNT(*)</code> <code>0</code> hai. Table <code>sqlite_master</code> mein ab bhi <code>dish</code> naam se maujood hai. Rows gayi, shape raha.</p>
+<ol><li><code>DELETE FROM dish</code> bina <code>WHERE</code> ke har row hataata hai. Dosa aur Idli dono jaate hain.</li><li><code>COUNT(*)</code> bachi rows ginnta hai. Zero rows hain, isliye <code>0</code>. Khali table ka count <code>0</code> hai, NULL nahi.</li><li><code>sqlite_master</code> catalog hai. <code>type = 'table'</code> aur naam <code>dish</code> ki line ab bhi aati hai. <code>DROP</code> nahi hua.</li><li>Agli <code>INSERT</code> isi table mein chal sakti hai. Nayi table banana zaroori nahi.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INT PRIMARY KEY, name TEXT);
+INSERT INTO dish VALUES (1, 'Dosa'), (2, 'Idli');
+DELETE FROM dish;
+SELECT COUNT(*) AS n FROM dish;
+SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'dish';</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>n
+0
+
+name
+dish</code></pre></figure>
+<p><strong>Edges:</strong> <code>WHERE id = 99</code> wali delete bhi chup rehti hai aur count <code>2</code> rehta hai. Doosri baar bina <code>WHERE</code> ke delete phir <code>0</code> deta hai, error nahi. Primary key ki gayi id dubara insert ho sakti hai, jab tak auto-increment ka alag rule na ho. Primary key woh column hai jo row ko pehchanta hai. <code>DROP</code> ke baad yahi catalog query sirf header deti hai.</p></div></details>
 <ol start="6"><li><code>DROP TABLE</code> ke baad <code>sqlite_master</code> mein <code>dish</code> kyun nahi dikhti? <code>TRUNCATE</code> SQLite mein kyun nahi chala?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>DROP TABLE</code>, <code>sqlite_master</code>, <code>dish</code>, <code>TRUNCATE</code> se shuru karo. Insert mein column list aur chhodi hui value ka kya hota hai? <code>UPDATE</code> bina <code>WHERE</code> ke saari rows kyun likh deta hai? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>DROP TABLE</code> ke baad <code>sqlite_master</code> mein <code>dish</code> nahi dikhti. Query sirf header <code>name</code> deti hai. <code>TRUNCATE</code> SQLite mein nahi chala, kyunki message <code>near &quot;TRUNCATE&quot;: syntax error</code> aata hai.</p>
+<ol><li><code>DROP TABLE</code> object ko catalog se hataata hai. Rows ke saath shape bhi jaati hai.</li><li><code>SELECT name FROM sqlite_master ...</code> tab chalti hai jab table ja chuki ho. Koi data line nahi. Naam match nahi hua.</li><li><code>DELETE</code> sirf rows hatata hai aur naam catalog mein chhodta hai. <code>DROP</code> naam bhi le jaata hai. Isliye dono alag hain.</li><li><code>TRUNCATE TABLE</code> MySQL aur PostgreSQL ka khali karne wala command hai. SQLite is shabd ko jaanti nahi, isliye syntax error pe rukti hai. Yeh failing statement checked script mein nahi hai. SQLite pe khali karne ka chalta hua roop <code>DELETE FROM dish</code> hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INT PRIMARY KEY, name TEXT);
+INSERT INTO dish VALUES (1, 'Dosa');
+DROP TABLE dish;
+SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'dish';</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name</code></pre></figure>
+<p><strong>Edges:</strong> Doosri baar <code>DROP TABLE dish</code> <code>no such table</code> deta hai. <code>DROP TABLE IF EXISTS dish</code> doosri baar chup rehta hai. Khali table ko drop karoge to bhi catalog se naam jaata hai. View ka naam <code>type = 'table'</code> filter mein nahi aata. <code>DELETE</code> ke baad yahi query <code>dish</code> dikhati hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>SkuStory.java</code> likho. Paper pe teen states likho, phir code sirf aakhri state print kare. Insert: id 1 Kurta 500, id 2 Shirt 700. Update: id 1 ki price 450. Delete: id 2. Output mein sirf bachi hui row ho, phir ek line <code>rows</code> aur <code>1</code>. Public class aur file ka naam same rakho.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|price
@@ -366,7 +446,7 @@ rows
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 2 of 15</p>
       <p class="lede">A row-by-row dry run of CREATE, INSERT, SELECT, UPDATE, DELETE, and DROP.</p>
       <ul class="meta">
-        <li>17 min read</li>
+        <li>22 min read</li>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=crud">crud</a> <a class="tag" href="../../../search/?tag=insert">insert</a> <a class="tag" href="../../../search/?tag=update">update</a> <a class="tag" href="../../../search/?tag=delete">delete</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-create-and-insert">1. CREATE and INSERT</a><ol><li><a href="#en-11-shape-first">1.1 Shape first</a></li><li><a href="#en-12-column-list-full-row-and-returning">1.2 Column list, full row, and RETURNING</a></li></ol></li><li><a href="#en-2-select-and-aliases">2. SELECT and aliases</a><ol><li><a href="#en-21-a-list-not-a-star">2.1 A list, not a star</a></li><li><a href="#en-22-expression-in-the-list">2.2 Expression in the list</a></li></ol></li><li><a href="#en-3-update-and-the-missing-where">3. UPDATE and the missing WHERE</a><ol><li><a href="#en-31-a-precise-update">3.1 A precise update</a></li><li><a href="#en-32-the-disaster">3.2 The disaster</a></li></ol></li><li><a href="#en-4-delete-drop-and-truncate">4. DELETE, DROP, and TRUNCATE</a><ol><li><a href="#en-41-delete-is-a-row-filter">4.1 Delete is a row filter</a></li><li><a href="#en-42-drop-and-the-word-truncate">4.2 DROP and the word TRUNCATE</a></li></ol></li><li><a href="#en-5-a-full-crud-story">5. A full CRUD story</a><ol><li><a href="#en-51-before-and-after-on-paper">5.1 Before and after on paper</a></li><li><a href="#en-52-what-this-chapter-did-not-do">5.2 What this chapter did not do</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -625,17 +705,97 @@ SELECT id, name, price FROM sku ORDER BY id;</code></pre></figure>
 <ul><li><strong>1. CREATE and INSERT.</strong> <code>CREATE TABLE</code> writes the columns, the types, and the rules.</li><li><strong>2. SELECT and aliases.</strong> <code>SELECT name, price</code> brings only those two columns.</li><li><strong>3. UPDATE and the missing WHERE.</strong> <code>UPDATE dish SET price = 90 WHERE id = 1</code> touches only id 1.</li><li><strong>4. DELETE, DROP, and TRUNCATE.</strong> <code>DELETE FROM dish WHERE id = 3</code> removes only Chai.</li><li><strong>5. A full CRUD story.</strong> After the insert there are two rows: Kurta at 500 and Shirt at 700.</li><li><code>UPDATE</code> without <code>WHERE</code> is the whole table. First count that same filter with <code>SELECT</code>.</li><li>INSERT creates a row, SELECT reads, UPDATE changes, DELETE removes a row, and DROP removes the table. Update and delete without WHERE apply to every row.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>Why is city NULL in <code>INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40)</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40)</code>. A column list lets you choose the order yourself, and a nullable column you skip becomes NULL. <code>INSERT INTO dish (id, name, price)</code> does not send city, so Idli's city is NULL. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> City is NULL because the <code>INSERT</code> never listed the <code>city</code> column. Idli's row is <code>2|Idli|40|NULL</code>.</p>
+<ol><li>The table has <code>city</code>, and that column has no default. A column left out of the insert list, with no default, stays NULL. NULL means no value was given. It is not an empty string.</li><li>The statement writes <code>(id, name, price)</code> and the values <code>(2, 'Idli', 40)</code>. Three values go into three columns. City is not in that mapping.</li><li><code>NOT NULL</code> is on name and price, not on city. A missing city is allowed. The primary key is <code>id</code>. A primary key is the column that identifies a row.</li><li>The second result line is this Idli. Dosa's city is Delhi because that insert supplied a city. Chai's city is Pune because <code>VALUES</code> filled all four columns.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INT NOT NULL,
+  city TEXT
+);
+INSERT INTO dish (id, name, price, city) VALUES (1, 'Dosa', 80, 'Delhi');
+INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40);
+INSERT INTO dish VALUES (3, 'Chai', 20, 'Pune');
+SELECT id, name, price, city FROM dish ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|price|city
+1|Dosa|80|Delhi
+2|Idli|40|NULL
+3|Chai|20|Pune</code></pre></figure>
+<p><strong>Edges:</strong> Supplying <code>''</code> for city stores empty text, not NULL. Leaving out a <code>NOT NULL</code> column raises <code>NOT NULL constraint failed</code>. A default of <code>Delhi</code> makes a missing city Delhi, not NULL. A second Idli with the same id raises <code>UNIQUE constraint failed</code>.</p></div></details>
 <ol start="2"><li>Does <code>price AS rupees</code> change the table column name, or only the result heading?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>price AS rupees</code>. The value of <code>price AS rupees</code> is still 80. The table column is still called <code>price</code>. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>price AS rupees</code> changes only the result heading. The table column stays <code>price</code>, and the value <code>80</code> is the same in both queries.</p>
+<ol><li><code>AS</code> gives the result column a new name. The first query's heading is <code>rupees</code>. That does not edit the table definition.</li><li>The second query, with no <code>AS</code>, shows the heading <code>price</code>. The value is <code>80</code> again. The name on disk is <code>price</code>.</li><li><code>price + 10</code> is a new figure, <code>90</code>, and it exists only in the result. There was no <code>UPDATE</code>.</li><li><code>WHERE id = 1</code> selects Dosa. Idli is not in this result. The primary key is <code>id</code>. A primary key is the column that identifies a row.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INT NOT NULL,
+  city TEXT
+);
+INSERT INTO dish (id, name, price, city) VALUES (1, 'Dosa', 80, 'Delhi');
+SELECT name AS dish_name, price AS rupees, price + 10 AS with_tip
+FROM dish
+WHERE id = 1;
+SELECT price FROM dish WHERE id = 1;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>dish_name|rupees|with_tip
+Dosa|80|90
+
+price
+80</code></pre></figure>
+<p><strong>Edges:</strong> An empty table prints only headers for both queries, and the heading <code>rupees</code> still belongs to that query. <code>UPDATE dish SET rupees = 1</code> after <code>AS</code> fails, because the table has no column named <code>rupees</code>. A NULL price is not allowed in this table. On two rows, <code>AS</code> keeps the same heading for every result row.</p></div></details>
 <ol start="3"><li>After <code>UPDATE dish SET price = 90 WHERE id = 1</code>, what price does Idli keep if it was 40 before?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>UPDATE dish SET price = 90 WHERE id = 1</code>. <code>UPDATE dish SET price = 90 WHERE id = 1</code> touches only id 1. <code>SET price = 90</code> means &quot;make it 90&quot;, not &quot;check that it is 90&quot;. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Idli's price stays <code>40</code>. The <code>UPDATE</code> sets only id <code>1</code> to <code>90</code>, and that row is Dosa.</p>
+<ol><li>At the start, id <code>1</code> has price <code>80</code> and id <code>2</code> has price <code>40</code>. Id <code>2</code> is Idli.</li><li><code>UPDATE dish SET price = 90 WHERE id = 1</code> touches rows whose id is <code>1</code>. Only Dosa matches.</li><li>Idli's id is <code>2</code>. The <code>WHERE</code> never selects her, so <code>40</code> stays as it was.</li><li>The result is <code>1|90</code> and <code>2|40</code>. The primary key <code>id</code> keeps the update on one row. A primary key is the column that identifies a row.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INT PRIMARY KEY, name TEXT NOT NULL, price INT NOT NULL);
+INSERT INTO dish VALUES (1, 'Dosa', 80), (2, 'Idli', 40);
+UPDATE dish SET price = 90 WHERE id = 1;
+SELECT id, name, price FROM dish ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|price
+1|Dosa|90
+2|Idli|40</code></pre></figure>
+<p><strong>Edges:</strong> Remove the <code>WHERE</code> and Idli becomes <code>90</code> too. On an empty table the update touches <code>0</code> rows. Setting id <code>1</code> to <code>90</code> a second time leaves the value as it is. Setting <code>price</code> to NULL raises <code>NOT NULL constraint failed</code> and leaves the old <code>40</code> in place.</p></div></details>
 <ol start="4"><li>If <code>WHERE id = 99</code> matches no row, does the update raise an error or stay quiet?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>WHERE id = 99</code>. If <code>WHERE</code> matches no row, the statement quietly changes 0 rows. After an update aimed at id 99, the price of id 1 is still 80. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The update stays quiet. There is no error. <code>rows_changed</code> is <code>0</code> and the price stays <code>80</code>.</p>
+<ol><li>The table holds only id <code>1</code>, price <code>80</code>. <code>WHERE id = 99</code> matches no row.</li><li><code>UPDATE</code> does not throw when nothing matches. It writes zero rows. <code>changes()</code> reports that statement's count as <code>0</code>.</li><li>The later <code>SELECT</code> still shows <code>1|80</code>. No new row <code>99</code> was created.</li><li>Staying quiet is success, not a signal that a row was found. The count of changed rows has to be read separately.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INT PRIMARY KEY, price INT NOT NULL);
+INSERT INTO dish VALUES (1, 80);
+UPDATE dish SET price = 1 WHERE id = 99;
+SELECT changes() AS rows_changed;
+SELECT id, price FROM dish ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>rows_changed
+0
+
+id|price
+1|80</code></pre></figure>
+<p><strong>Edges:</strong> An empty table also reports <code>rows_changed</code> <code>0</code> and no error. An update of id <code>1</code> reports <code>1</code>. An update that breaks a <code>CHECK</code> does not stay quiet. It raises an error and leaves the old price. Two rows that both miss id <code>99</code> still report <code>0</code>.</p></div></details>
 <ol start="5"><li>After <code>DELETE FROM dish</code> with no <code>WHERE</code>, what is <code>COUNT(*)</code>, and where is the table?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>DELETE FROM dish</code>, <code>WHERE</code>, <code>COUNT(*)</code>. <code>DELETE FROM dish</code> without <code>WHERE</code> removes every row. That is &quot;empty the table, keep the shape&quot;. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>COUNT(*)</code> is <code>0</code>. The table is still present in <code>sqlite_master</code> under the name <code>dish</code>. The rows are gone and the shape remains.</p>
+<ol><li><code>DELETE FROM dish</code> with no <code>WHERE</code> removes every row. Both Dosa and Idli go.</li><li><code>COUNT(*)</code> counts the rows that remain. There are zero rows, so the count is <code>0</code>. An empty table's count is <code>0</code>, not NULL.</li><li><code>sqlite_master</code> is the catalog. A line with <code>type = 'table'</code> and name <code>dish</code> is still there. This was not a <code>DROP</code>.</li><li>A later <code>INSERT</code> can use this same table. Building a new table is not required.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INT PRIMARY KEY, name TEXT);
+INSERT INTO dish VALUES (1, 'Dosa'), (2, 'Idli');
+DELETE FROM dish;
+SELECT COUNT(*) AS n FROM dish;
+SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'dish';</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>n
+0
+
+name
+dish</code></pre></figure>
+<p><strong>Edges:</strong> A delete with <code>WHERE id = 99</code> also stays quiet, and the count stays <code>2</code>. A second <code>DELETE</code> with no <code>WHERE</code> returns <code>0</code> again and no error. An id removed from a primary key can be inserted again, unless a separate auto-increment rule says otherwise. A primary key is the column that identifies a row. After <code>DROP</code>, this same catalog query prints only a header.</p></div></details>
 <ol start="6"><li>Why does <code>dish</code> not show in <code>sqlite_master</code> after <code>DROP TABLE</code>? Why does <code>TRUNCATE</code> not run in SQLite?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>dish</code>, <code>sqlite_master</code>, <code>DROP TABLE</code>, <code>TRUNCATE</code>. <code>DROP TABLE dish</code> removes the shape from the catalog. After that, <code>SELECT</code> on that table fails. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> After <code>DROP TABLE</code>, <code>dish</code> does not show in <code>sqlite_master</code>. The query prints only the header <code>name</code>. <code>TRUNCATE</code> does not run in SQLite, because the message is <code>near &quot;TRUNCATE&quot;: syntax error</code>.</p>
+<ol><li><code>DROP TABLE</code> removes the object from the catalog. The shape goes with the rows.</li><li><code>SELECT name FROM sqlite_master ...</code> still runs after the table is gone. There is no data line. The name did not match.</li><li><code>DELETE</code> removes only rows and leaves the name in the catalog. <code>DROP</code> takes the name as well. That is why the two are different.</li><li><code>TRUNCATE TABLE</code> is the emptying command in MySQL and PostgreSQL. SQLite does not know that word, so it stops with a syntax error. That failing statement is not in the checked script. The form that runs in SQLite is <code>DELETE FROM dish</code>.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INT PRIMARY KEY, name TEXT);
+INSERT INTO dish VALUES (1, 'Dosa');
+DROP TABLE dish;
+SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'dish';</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name</code></pre></figure>
+<p><strong>Edges:</strong> A second <code>DROP TABLE dish</code> says <code>no such table</code>. <code>DROP TABLE IF EXISTS dish</code> stays quiet the second time. Dropping an empty table still removes the name from the catalog. A view name does not pass the <code>type = 'table'</code> filter. After <code>DELETE</code>, this same query still shows <code>dish</code>.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>SkuStory.java</code>. Write the three states on paper, then let the code print only the final state. Insert: id 1 Kurta 500, id 2 Shirt 700. Update: the price of id 1 becomes 450. Delete: id 2. The output should hold only the remaining row, then a line <code>rows</code> and <code>1</code>. Keep the public class name and the file name the same.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|price

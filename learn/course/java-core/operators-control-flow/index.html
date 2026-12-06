@@ -71,7 +71,7 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 2 of 27</p>
       <p class="lede">Arithmetic, integer division, if, switch, aur loops.</p>
       <ul class="meta">
-        <li>19 min read</li>
+        <li>25 min read</li>
         <li><a class="tag" href="../../../search/?tag=operators">operators</a> <a class="tag" href="../../../search/?tag=if">if</a> <a class="tag" href="../../../search/?tag=switch">switch</a> <a class="tag" href="../../../search/?tag=loops">loops</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-arithmetic-operators">1. Arithmetic operators</a><ol><li><a href="#hi-11-plus-minus-multiply">1.1 Plus minus multiply</a></li><li><a href="#hi-12-integer-division">1.2 Integer division</a></li></ol></li><li><a href="#hi-2-decisions">2. Decisions</a><ol><li><a href="#hi-21-if-else">2.1 if else</a></li><li><a href="#hi-22-switch-expression">2.2 switch expression</a></li></ol></li><li><a href="#hi-3-loops">3. Loops</a><ol><li><a href="#hi-31-for">3.1 for</a></li><li><a href="#hi-32-while">3.2 while</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -214,19 +214,123 @@ Wednesday</code></pre></figure>
 <ul><li><strong>1. Arithmetic operators.</strong> Number pe kaam karne wale operator yahin se shuru hote hain.</li><li><strong>2. Decisions.</strong> Decision program ko alag line pe le jaata hai.</li><li><strong>3. Loops.</strong> Loop wahi kaam dohrata hai jab tak condition true hai.</li><li><code>int</code> ko <code>int</code> se divide karoge to fraction result mein nahi aata. <code>5 / 2</code> ka result <code>2</code> hota hai.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li><code>5 / 2</code> ka result <code>2</code> kyun hota hai? Round hoke <code>3</code> kyun nahi banta?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>5 / 2</code>, <code>2</code>, <code>3</code> se shuru karo. 2, paanch ke andar do poori baar aata hai, kyunki <code>2 * 2 = 4</code>. Woh ek <code>int</code> result ka hissa nahi ban sakta. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>5 / 2</code> ka result <code>2</code> hai, kyunki dono numbers <code>int</code> hain. Bacha hua <code>1</code> result mein nahi jaata, aur Java use round karke <code>3</code> nahi banati.</p>
+<ol><li><code>5 / 2</code> poochta hai: <code>2</code> paanch ke andar kitni poori baar aata hai. <code>2 * 2 = 4</code>, isliye do baar.</li><li><code>5 - 4 = 1</code> bachta hai. Truncation ka matlab hai yeh bacha hissa <code>int</code> result se gir jaata hai. Round ka matlab hota paas wale poore number ki taraf jaana. Yahan round nahi hota.</li><li><code>3</code> tab banta jab koi <code>2.5</code> ko paas ke poore number pe le jaaye. <code>int</code> division <code>2.5</code> banata hi nahi. Woh seedha <code>2</code> deta hai.</li><li>Point chahiye ho to kam se kam ek taraf <code>double</code> ho, jaise <code>5.0 / 2</code>. Us hisaab ka result <code>2.5</code> hai.</li></ol>
+<figure class="code"><figcaption><span>OpsHalfAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OpsHalfAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// both operands are int, so the leftover 1 is dropped</span>
+        System.out.println(<span class="tok-n">5</span> / <span class="tok-n">2</span>);
+        System.out.println(<span class="tok-n">5.0</span> / <span class="tok-n">2</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+2.5</code></pre></figure>
+<p><strong>Edges:</strong> <code>0 / 2</code> ka result <code>0</code> hai. <code>2 / 5</code> bhi <code>0</code> hai, kyunki <code>5</code> do ke andar ek poori baar bhi nahi aata. <code>-5 / 2</code> ka result <code>-2</code> hai, zero ki taraf, <code>-3</code> nahi. <code>5 / 0</code> crash karta hai, <code>ArithmeticException</code> ke saath.</p></div></details>
 <ol start="2"><li><code>365 / 10</code> ko discount maan lo. Kitne rupaye truncate ho jaate hain, aur kyun?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>365 / 10</code> se shuru karo. Backend code mein yahi lines roz aati hain. Discount ka hisaab, age check, aur retry count, teeno isi chapter ke ideas hain. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>365 / 10</code> discount <code>36</code> rupaye rakhta hai. <code>36.5</code> ka aadha rupaya cut jaata hai, kyunki <code>int</code> division fraction nahi rakhti.</p>
+<ol><li>Dus percent ka matlab bill ko <code>10</code> se divide karna. <code>365 / 10</code> socho: <code>10 * 36 = 360</code>.</li><li><code>365 - 360 = 5</code> bachta hai. Remainder ka matlab hai divide ke baad bacha hua poora hissa. Yahan remainder <code>5</code> hai.</li><li>Woh <code>5</code> das ka aadha hai, yaani <code>0.5</code> rupaya. <code>int</code> result mein <code>0.5</code> nahi baithta, isliye discount <code>36</code> reh jaata hai, <code>37</code> nahi.</li><li>Java is aadhe rupaye ko upar round nahi karti. Truncation us hisse ko zero ki taraf gira deti hai.</li></ol>
+<figure class="code"><figcaption><span>OpsBillAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OpsBillAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 10 percent of 365 is 36.5, and int division keeps only 36</span>
+        <span class="tok-k">int</span> bill = <span class="tok-n">365</span>;
+        System.out.println(bill / <span class="tok-n">10</span>);
+        System.out.println(bill % <span class="tok-n">10</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>36
+5</code></pre></figure>
+<p><strong>Edges:</strong> <code>360 / 10</code> exact <code>36</code> hai, remainder <code>0</code>, kuch girta nahi. <code>10 / 10</code> discount <code>1</code> hai. <code>9 / 10</code> discount <code>0</code> hai, poora hissa gir jaata hai. <code>0</code> bill pe discount <code>0</code> hai. Negative bill is chapter ka case nahi. Zero se divide <code>ArithmeticException</code> hai.</p></div></details>
 <ol start="3"><li><code>17 % 5</code> kya dega? Even number pakadne mein <code>%</code> kaise kaam aata hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>17 % 5</code>, <code>%</code> se shuru karo. Arithmetic operator number ko kaise badalta hai, aur integer division fraction ko kahan chhod deti hai? <code>if</code> aur <code>switch</code> program ko branch kaise karte hain? Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>17 % 5</code> ka result <code>2</code> hai. <code>%</code> remainder deta hai, aur even number woh hai jiska <code>% 2</code> result <code>0</code> ho.</p>
+<ol><li>Pehle poora divide dekho. <code>5 * 3 = 15</code>, aur <code>17 - 15 = 2</code>. Remainder woh <code>2</code> hai.</li><li><code>%</code> wahi bacha hua number deta hai. <code>/</code> poora hissa <code>3</code> deta. Dono alag sawal hain.</li><li>Even check: number ko <code>2</code> se divide karo. Kuch na bache to even hai. <code>8 % 2</code> isliye <code>0</code> hai. <code>7 % 2</code> isliye <code>1</code> hai, odd.</li></ol>
+<figure class="code"><figcaption><span>OpsModAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OpsModAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 5*3 is 15, and 17-15 leaves 2; a remainder of 0 means even</span>
+        System.out.println(<span class="tok-n">17</span> % <span class="tok-n">5</span>);
+        System.out.println(<span class="tok-n">8</span> % <span class="tok-n">2</span>);
+        System.out.println(<span class="tok-n">7</span> % <span class="tok-n">2</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+0
+1</code></pre></figure>
+<p><strong>Edges:</strong> <code>0 % 5</code> ka result <code>0</code> hai. <code>5 % 5</code> bhi <code>0</code> hai, kyunki kuch bachta nahi. <code>4 % 5</code> ka result <code>4</code> hai, jab dividend divisor se chhota ho. <code>%</code> ke right side <code>0</code> ho to <code>ArithmeticException</code> aati hai. Do same numbers, jaise <code>5 % 5</code> aur <code>10 % 5</code>, dono remainder <code>0</code> de sakte hain.</p></div></details>
 <ol start="4"><li><code>age = 18</code> ko <code>if</code> ki condition mein kyun nahi rakh sakte? <code>==</code> wahan kya karta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>age = 18</code>, <code>if</code>, <code>==</code> se shuru karo. <code>while</code> shuru hone se pehle bhi check karta hai. <code>n</code> agar pehle se <code>0</code> ho, to body ek baar bhi nahi chalti aur count <code>0</code> rehta hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>if (age = 18)</code> compile nahi hota, kyunki <code>=</code> number store karta hai aur <code>if</code> ko <code>boolean</code> chahiye. <code>==</code> poochta hai ki do numbers barabar hain ya nahi, store nahi karta.</p>
+<ol><li><code>age = 18</code> assignment hai. Assignment ka matlab hai box mein naya number rakhna. Is expression ka result <code>int</code> hai, <code>18</code>.</li><li><code>if</code> ki condition sirf <code>true</code> ya <code>false</code> leti hai. <code>boolean</code> ka matlab hai haan ya naa. <code>int</code> us jagah fit nahi hota, isliye compiler rukta hai.</li><li><code>age == 18</code> comparison hai. <code>age</code> abhi <code>17</code> hai, to <code>17 == 18</code> false hai. <code>age</code> box <code>17</code> hi rehta hai.</li><li><code>age &gt;= 18</code> bhi false hai. Gate nahi khulega.</li></ol>
+<figure class="code"><figcaption><span>OpsAgeAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OpsAgeAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// == asks whether two numbers match; it does not store a new age</span>
+        <span class="tok-k">int</span> age = <span class="tok-n">17</span>;
+        System.out.println(age == <span class="tok-n">18</span>);
+        System.out.println(age &gt;= <span class="tok-n">18</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+false</code></pre></figure>
+<p><strong>Edges:</strong> <code>age</code> pehle se <code>18</code> ho to <code>age == 18</code> true hota hai, aur box phir bhi <code>18</code> hi rehta hai. <code>age</code> <code>0</code> ho to dono checks false hain. <code>null</code> yahan nahi aata, kyunki <code>age</code> <code>int</code> hai. Ek hi value do baar compare karna, <code>18 == 18</code>, true hai.</p></div></details>
 <ol start="5"><li><code>&amp;&amp;</code> short-circuit kab right side ko chhod deta hai? Ek misaal apne shabdon mein do.</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>&amp;&amp;</code> se shuru karo. <code>&amp;&amp;</code> aur <code>||</code> do conditions ko jodte hain. <code>&amp;&amp;</code> tab true hai jab dono taraf true hon. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>&amp;&amp;</code> right side ko tab chhod deta hai jab left side pehle hi false ho. Dono taraf true hone chahiye, isliye left false ho to result false hai aur right chalne ki zaroorat nahi.</p>
+<ol><li>Short-circuit ka matlab hai: result pehle hi pakka ho to doosra hissa chalta hi nahi.</li><li>Misaal: <code>count</code> <code>0</code> hai aur <code>total</code> <code>40</code> hai. Left check <code>count != 0</code> false hai.</li><li>Right check <code>total / count &gt; 10</code> hota to <code>40 / 0</code> crash karta, <code>ArithmeticException</code>. Woh line chalti hi nahi.</li><li>Poora <code>&amp;&amp;</code> false hai. Program print karke khatam hota hai.</li></ol>
+<figure class="code"><figcaption><span>OpsAndAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OpsAndAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// left side is false, so the division on the right never runs</span>
+        <span class="tok-k">int</span> count = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> total = <span class="tok-n">40</span>;
+        <span class="tok-k">boolean</span> safe = count != <span class="tok-n">0</span> &amp;&amp; total / count &gt; <span class="tok-n">10</span>;
+        System.out.println(safe);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false</code></pre></figure>
+<p><strong>Edges:</strong> <code>count</code> <code>1</code> aur <code>total</code> <code>40</code> ho to left true hai, right chalta hai, <code>40 / 1 &gt; 10</code> true hai, poora result true. <code>count</code> <code>1</code> aur <code>total</code> <code>5</code> ho to right chalta hai aur result false, kyunki <code>5 &gt; 10</code> nahi. <code>count</code> <code>null</code> nahi ho sakta, woh <code>int</code> hai. Dono taraf same false hon tab bhi sirf left chalta hai.</p></div></details>
 <ol start="6"><li><code>for</code> mein <code>i &lt;= 5</code> aur <code>i &lt; 5</code> ka chakkar count alag kyun hai jab <code>i</code> <code>1</code> se shuru ho?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>for</code>, <code>i &lt;= 5</code>, <code>i &lt; 5</code>, <code>i</code> se shuru karo. <code>for</code> tab saaf hai jab aapko shuru, rukna, aur har chakkar ka step pata ho. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>i</code> <code>1</code> se shuru ho to <code>i &lt;= 5</code> paanch chakkar chalta hai aur <code>i &lt; 5</code> chaar. <code>&lt;=</code> paanch ko andar rakhta hai, <code>&lt;</code> paanch se pehle ruk jaata hai.</p>
+<ol><li><code>for</code> ke teen hisse hain. Pehla <code>i = 1</code> ek baar. Doosra condition har chakkar se pehle. Teesra <code>i++</code> body ke baad.</li><li><code>i &lt;= 5</code> pe values <code>1, 2, 3, 4, 5</code> hain. Paanch body runs. Phir <code>i</code> <code>6</code> hota hai aur condition false ho jaati hai.</li><li><code>i &lt; 5</code> pe values <code>1, 2, 3, 4</code> hain. <code>5 &lt; 5</code> false hai, isliye paanchva chakkar nahi hota.</li><li>Off-by-one ka matlab hai ek chakkar kam ya zyada. Yahi ek sign ka farak hai.</li></ol>
+<figure class="code"><figcaption><span>OpsForAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OpsForAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// i starts at 1; &lt;= 5 includes 5, and &lt; 5 stops before 5</span>
+        <span class="tok-k">int</span> closed = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt;= <span class="tok-n">5</span>; i++) {
+            closed = closed + <span class="tok-n">1</span>;
+        }
+        <span class="tok-k">int</span> open = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; <span class="tok-n">5</span>; i++) {
+            open = open + <span class="tok-n">1</span>;
+        }
+        System.out.println(closed);
+        System.out.println(open);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>5
+4</code></pre></figure>
+<p><strong>Time and space:</strong> Bound <code>n</code> ho to har loop <code>O(n)</code> time leta hai aur <code>O(1)</code> extra space, kyunki sirf ek counter badalta hai. Yahan <code>n</code> <code>5</code> hai.</p>
+<p><strong>Edges:</strong> <code>i</code> <code>1</code> se shuru ho aur condition <code>i &lt; 1</code> ho to body zero baar chalti hai. <code>i &lt;= 1</code> ek baar chalta hai. Negative start, jaise <code>i = -1</code> aur <code>i &lt;= 5</code>, zyada chakkar chalata hai. Duplicate <code>i</code> nahi hota, kyunki <code>i++</code> har baar naya number deta hai.</p></div></details>
 <ol start="7"><li><code>while (n &gt; 0)</code> ke andar <code>n--</code> hata do to loop rukta kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>while (n &gt; 0)</code>, <code>n--</code> se shuru karo. Phir <code>i</code> <code>6</code> hota hai, <code>6 &lt;= 5</code> false hai, loop rukta hai. <code>i</code> loop ke bahar dikhta nahi, kyunki woh <code>for</code> ke andar declare hua hai. Khali input, ek item, aur missing value bhi check karo. Method crash kiye bina khatam honi chahiye, aur missing case normal jawab hona chahiye.</p></div></details>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>n--</code> hataoge to <code>n</code> <code>3</code> hi rehta hai. <code>3 &gt; 0</code> hamesha true rehta hai, isliye <code>while</code> kabhi rukta nahi.</p>
+<ol><li><code>while</code> har chakkar se pehle condition dekhta hai. Body tabhi chalti hai jab condition true ho.</li><li><code>n--</code> ka matlab hai <code>n</code> ko ek se ghatana. Yahi line <code>n</code> ko <code>0</code> ki taraf le jaati hai.</li><li>Woh line gayab ho to <code>n</code> <code>3</code> atka rehta hai. Condition <code>n &gt; 0</code> baar baar true milti hai. Infinite loop ka matlab hai aisi loop jo khud false tak nahi pahunchti.</li><li>Neeche wale program mein <code>peeks &lt; 4</code> sirf demo ko rokta hai. Asli <code>while (n &gt; 0)</code> bina <code>n--</code> ke print tak pahunchta hi nahi. Chaar jhaankon ke baad bhi <code>n</code> <code>3</code> hai.</li></ol>
+<figure class="code"><figcaption><span>OpsStuckAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OpsStuckAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// n never changes, so n &gt; 0 stays true; the peeks cap only lets this demo finish</span>
+        <span class="tok-k">int</span> n = <span class="tok-n">3</span>;
+        <span class="tok-k">int</span> peeks = <span class="tok-n">0</span>;
+        <span class="tok-k">while</span> (n &gt; <span class="tok-n">0</span> &amp;&amp; peeks &lt; <span class="tok-n">4</span>) {
+            peeks = peeks + <span class="tok-n">1</span>;
+        }
+        System.out.println(n);
+        System.out.println(peeks);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+4</code></pre></figure>
+<p><strong>Time and space:</strong> <code>n--</code> ke saath countdown <code>O(n)</code> time aur <code>O(1)</code> space hai. Bina <code>n--</code> ke loop khatam nahi hoti, isliye time finite nahi hai.</p>
+<p><strong>Edges:</strong> <code>n</code> pehle se <code>0</code> ho aur <code>n--</code> maujood ho to body zero baar chalti hai. <code>n</code> <code>1</code> ho to ek chakkar, phir <code>n</code> <code>0</code> hota hai aur loop rukti hai. <code>n</code> negative ho to <code>n &gt; 0</code> shuru se false hai. Ek hi <code>n</code> baar baar true rehta hai jab update missing ho.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>Canteen.java</code> likho. <code>main</code> mein do <code>int</code> rakho: <code>plates = 4</code> aur <code>rate = 80</code>. Total <code>plates * rate</code> hoga. Paanch percent discount integer division se nikaalo. Paanch percent ka matlab total ko <code>20</code> se divide karna, kyunki <code>5/100</code> wahi <code>1/20</code> hai. Payable total minus discount hoga.</p>
 <p>Phir ek <code>if</code> likho. Payable <code>300</code> se kam ho to <code>small</code> print karo. Warna <code>regular</code> print karo. Braces dono branches pe lagao.</p>
@@ -259,7 +363,7 @@ regular
       <p class="kicker"><a href="../">Java Core</a> · Chapter 2 of 27</p>
       <p class="lede">Arithmetic, integer division, if, switch, and loops.</p>
       <ul class="meta">
-        <li>20 min read</li>
+        <li>26 min read</li>
         <li><a class="tag" href="../../../search/?tag=operators">operators</a> <a class="tag" href="../../../search/?tag=if">if</a> <a class="tag" href="../../../search/?tag=switch">switch</a> <a class="tag" href="../../../search/?tag=loops">loops</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-arithmetic-operators">1. Arithmetic operators</a><ol><li><a href="#en-11-plus-minus-and-multiply">1.1 Plus, minus, and multiply</a></li><li><a href="#en-12-integer-division">1.2 Integer division</a></li></ol></li><li><a href="#en-2-decisions">2. Decisions</a><ol><li><a href="#en-21-if-and-else">2.1 if and else</a></li><li><a href="#en-22-a-switch-expression">2.2 A switch expression</a></li></ol></li><li><a href="#en-3-loops">3. Loops</a><ol><li><a href="#en-31-for">3.1 for</a></li><li><a href="#en-32-while">3.2 while</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
@@ -405,19 +509,123 @@ Wednesday</code></pre></figure>
 <ul><li><strong>1. Arithmetic operators.</strong> The operators that work on numbers start here.</li><li><strong>2. Decisions.</strong> A decision sends the program to a different line.</li><li><strong>3. Loops.</strong> A loop repeats the same work while a condition is true.</li><li>Read the trace again, including the empty input and the one-item case.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>Why does <code>5 / 2</code> give <code>2</code>? Why does it refuse to round up to <code>3</code>?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>5 / 2</code>, <code>2</code>, <code>3</code>. Two fits into five two whole times, because <code>2 * 2 = 4</code>. That one cannot become part of an <code>int</code> result. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>5 / 2</code> is <code>2</code> because both numbers are <code>int</code> values. The leftover <code>1</code> never enters the result, and Java does not round it up to <code>3</code>.</p>
+<ol><li><code>5 / 2</code> asks how many whole times <code>2</code> fits into five. <code>2 * 2 = 4</code>, so the answer is two times.</li><li><code>5 - 4 = 1</code> is left over. Truncation means that leftover is dropped from an <code>int</code> result. Rounding would move toward a nearby whole number. This division does not round.</li><li><code>3</code> would appear only if <code>2.5</code> were moved to the next whole number. <code>int</code> division never builds <code>2.5</code>. It produces <code>2</code> directly.</li><li>A fraction needs a <code>double</code> on at least one side, as in <code>5.0 / 2</code>. That result is <code>2.5</code>.</li></ol>
+<figure class="code"><figcaption><span>OpsHalfAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OpsHalfAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// both operands are int, so the leftover 1 is dropped</span>
+        System.out.println(<span class="tok-n">5</span> / <span class="tok-n">2</span>);
+        System.out.println(<span class="tok-n">5.0</span> / <span class="tok-n">2</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+2.5</code></pre></figure>
+<p><strong>Edges:</strong> <code>0 / 2</code> is <code>0</code>. <code>2 / 5</code> is also <code>0</code>, because <code>5</code> does not fit into two even once. <code>-5 / 2</code> is <code>-2</code>, toward zero, not <code>-3</code>. <code>5 / 0</code> throws <code>ArithmeticException</code>.</p></div></details>
 <ol start="2"><li>Treat <code>365 / 10</code> as a discount. How many rupees are truncated, and why?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>365 / 10</code>. Backend code meets these lines every day. A discount calculation, an age check, and a retry count are all ideas from this chapter. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>365 / 10</code> keeps a discount of <code>36</code> rupees. The extra half rupee inside <code>36.5</code> is cut off, because <code>int</code> division does not keep a fraction.</p>
+<ol><li>Ten percent means dividing the bill by <code>10</code>. For <code>365 / 10</code>, <code>10 * 36 = 360</code>.</li><li><code>365 - 360 = 5</code> remains. A remainder is the whole part left after division. Here the remainder is <code>5</code>.</li><li>That <code>5</code> is half of ten, so it is <code>0.5</code> rupee. An <code>int</code> result cannot store <code>0.5</code>, so the discount stays <code>36</code>, not <code>37</code>.</li><li>Java does not round that half rupee upward. Truncation cuts toward zero.</li></ol>
+<figure class="code"><figcaption><span>OpsBillAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OpsBillAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 10 percent of 365 is 36.5, and int division keeps only 36</span>
+        <span class="tok-k">int</span> bill = <span class="tok-n">365</span>;
+        System.out.println(bill / <span class="tok-n">10</span>);
+        System.out.println(bill % <span class="tok-n">10</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>36
+5</code></pre></figure>
+<p><strong>Edges:</strong> <code>360 / 10</code> is exactly <code>36</code>, with remainder <code>0</code>, so nothing is lost. <code>10 / 10</code> is a discount of <code>1</code>. <code>9 / 10</code> is a discount of <code>0</code>, so the whole fraction disappears. A bill of <code>0</code> gives a discount of <code>0</code>. Division by zero throws <code>ArithmeticException</code>.</p></div></details>
 <ol start="3"><li>What does <code>17 % 5</code> give? How does <code>%</code> help you catch an even number?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>17 % 5</code>, <code>%</code>. How does an arithmetic operator change a number, and where does integer division drop the fraction? How do <code>if</code> and <code>switch</code> send the program down a branch? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>17 % 5</code> gives <code>2</code>. <code>%</code> returns the remainder, and a number is even when <code>% 2</code> gives <code>0</code>.</p>
+<ol><li>Look at the whole division first. <code>5 * 3 = 15</code>, and <code>17 - 15 = 2</code>. That <code>2</code> is the remainder.</li><li><code>%</code> returns the leftover number. <code>/</code> returns the whole count <code>3</code>. They answer different questions.</li><li>Even check: divide by <code>2</code>. Nothing left means even. <code>8 % 2</code> is <code>0</code>. <code>7 % 2</code> is <code>1</code>, so <code>7</code> is odd.</li></ol>
+<figure class="code"><figcaption><span>OpsModAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OpsModAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 5*3 is 15, and 17-15 leaves 2; a remainder of 0 means even</span>
+        System.out.println(<span class="tok-n">17</span> % <span class="tok-n">5</span>);
+        System.out.println(<span class="tok-n">8</span> % <span class="tok-n">2</span>);
+        System.out.println(<span class="tok-n">7</span> % <span class="tok-n">2</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+0
+1</code></pre></figure>
+<p><strong>Edges:</strong> <code>0 % 5</code> is <code>0</code>. <code>5 % 5</code> is also <code>0</code>, because nothing is left. <code>4 % 5</code> is <code>4</code> when the dividend is smaller than the divisor. A zero on the right of <code>%</code> throws <code>ArithmeticException</code>. Two different multiples, such as <code>5 % 5</code> and <code>10 % 5</code>, can both leave remainder <code>0</code>.</p></div></details>
 <ol start="4"><li>Why can you not put <code>age = 18</code> in the condition of an <code>if</code>? What does <code>==</code> do there?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>age = 18</code>, <code>if</code>, <code>==</code>. <code>if</code> is a good fit when the condition is a range, such as an age under <code>18</code>. When one number has several exact cases, <code>switch</code> goes straight to those cases. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>if (age = 18)</code> does not compile, because <code>=</code> stores a number and <code>if</code> needs a <code>boolean</code>. <code>==</code> asks whether two numbers match, and it does not store a new value.</p>
+<ol><li><code>age = 18</code> is an assignment. An assignment puts a new number into a box. The result of that expression is the <code>int</code> <code>18</code>.</li><li>The condition of an <code>if</code> accepts only <code>true</code> or <code>false</code>. A <code>boolean</code> is a yes-or-no value. An <code>int</code> does not fit there, so the compiler stops.</li><li><code>age == 18</code> is a comparison. <code>age</code> is <code>17</code> now, so <code>17 == 18</code> is false. The box <code>age</code> stays <code>17</code>.</li><li><code>age &gt;= 18</code> is also false. The gate stays shut.</li></ol>
+<figure class="code"><figcaption><span>OpsAgeAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OpsAgeAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// == asks whether two numbers match; it does not store a new age</span>
+        <span class="tok-k">int</span> age = <span class="tok-n">17</span>;
+        System.out.println(age == <span class="tok-n">18</span>);
+        System.out.println(age &gt;= <span class="tok-n">18</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+false</code></pre></figure>
+<p><strong>Edges:</strong> If <code>age</code> is already <code>18</code>, then <code>age == 18</code> is true, and the box still holds <code>18</code>. If <code>age</code> is <code>0</code>, both checks are false. <code>null</code> does not apply, because <code>age</code> is an <code>int</code>. Comparing one value with itself, <code>18 == 18</code>, is true.</p></div></details>
 <ol start="5"><li>When does <code>&amp;&amp;</code> short-circuit and skip the right side? Give one example in your own words.</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>&amp;&amp;</code>. <code>||</code> is true when at least one side is true. In <code>&amp;&amp;</code>, a false left side means the right side never runs. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>&amp;&amp;</code> skips the right side when the left side is already false. Both sides must be true, so a false left side makes the whole result false and the right side is not needed.</p>
+<ol><li>Short-circuit means the second part never runs once the result is already settled.</li><li>Example: <code>count</code> is <code>0</code> and <code>total</code> is <code>40</code>. The left check <code>count != 0</code> is false.</li><li>The right check <code>total / count &gt; 10</code> would be <code>40 / 0</code>, which throws <code>ArithmeticException</code>. That line does not run.</li><li>The whole <code>&amp;&amp;</code> is false. The program prints and finishes.</li></ol>
+<figure class="code"><figcaption><span>OpsAndAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OpsAndAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// left side is false, so the division on the right never runs</span>
+        <span class="tok-k">int</span> count = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> total = <span class="tok-n">40</span>;
+        <span class="tok-k">boolean</span> safe = count != <span class="tok-n">0</span> &amp;&amp; total / count &gt; <span class="tok-n">10</span>;
+        System.out.println(safe);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false</code></pre></figure>
+<p><strong>Edges:</strong> With <code>count</code> at <code>1</code> and <code>total</code> at <code>40</code>, the left side is true, the right side runs, <code>40 / 1 &gt; 10</code> is true, and the whole result is true. With <code>count</code> at <code>1</code> and <code>total</code> at <code>5</code>, the right side runs and the result is false, because <code>5 &gt; 10</code> is false. <code>count</code> cannot be <code>null</code>, because it is an <code>int</code>. If both sides would be false, only the left side runs.</p></div></details>
 <ol start="6"><li>In a <code>for</code> that starts <code>i</code> at <code>1</code>, why do <code>i &lt;= 5</code> and <code>i &lt; 5</code> run a different number of passes?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>for</code>, <code>i</code>, <code>1</code>, <code>i &lt;= 5</code>. Two fits into five two whole times, because <code>2 * 2 = 4</code>. That one cannot become part of an <code>int</code> result. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> When <code>i</code> starts at <code>1</code>, <code>i &lt;= 5</code> runs five passes and <code>i &lt; 5</code> runs four. <code>&lt;=</code> includes five, and <code>&lt;</code> stops before five.</p>
+<ol><li>A <code>for</code> has three parts. The first, <code>i = 1</code>, runs once. The second, the condition, is checked before every pass. The third, <code>i++</code>, runs after the body.</li><li>Under <code>i &lt;= 5</code> the values are <code>1, 2, 3, 4, 5</code>. That is five body runs. Then <code>i</code> becomes <code>6</code> and the condition is false.</li><li>Under <code>i &lt; 5</code> the values are <code>1, 2, 3, 4</code>. <code>5 &lt; 5</code> is false, so there is no fifth pass.</li><li>Off-by-one means one pass too few or one pass too many. That is the whole difference in the sign.</li></ol>
+<figure class="code"><figcaption><span>OpsForAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OpsForAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// i starts at 1; &lt;= 5 includes 5, and &lt; 5 stops before 5</span>
+        <span class="tok-k">int</span> closed = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt;= <span class="tok-n">5</span>; i++) {
+            closed = closed + <span class="tok-n">1</span>;
+        }
+        <span class="tok-k">int</span> open = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; <span class="tok-n">5</span>; i++) {
+            open = open + <span class="tok-n">1</span>;
+        }
+        System.out.println(closed);
+        System.out.println(open);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>5
+4</code></pre></figure>
+<p><strong>Time and space:</strong> If the bound is <code>n</code>, each loop takes <code>O(n)</code> time and <code>O(1)</code> extra space, because only one counter changes. Here <code>n</code> is <code>5</code>.</p>
+<p><strong>Edges:</strong> If <code>i</code> starts at <code>1</code> and the condition is <code>i &lt; 1</code>, the body runs zero times. <code>i &lt;= 1</code> runs once. A negative start, such as <code>i = -1</code> with <code>i &lt;= 5</code>, runs extra passes. <code>i</code> does not repeat, because <code>i++</code> produces a new number each time.</p></div></details>
 <ol start="7"><li>Remove <code>n--</code> from inside <code>while (n &gt; 0)</code>. Why does the loop refuse to stop?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p>Start from <code>n--</code>, <code>while (n &gt; 0)</code>. How does an arithmetic operator change a number, and where does integer division drop the fraction? How do <code>if</code> and <code>switch</code> send the program down a branch? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.</p></div></details>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Remove <code>n--</code> and <code>n</code> stays <code>3</code>. <code>3 &gt; 0</code> is always true, so the <code>while</code> never stops.</p>
+<ol><li>A <code>while</code> checks its condition before every pass. The body runs only while the condition is true.</li><li><code>n--</code> means subtract one from <code>n</code>. That is the line that walks <code>n</code> toward <code>0</code>.</li><li>Without that line, <code>n</code> stays stuck at <code>3</code>. The condition <code>n &gt; 0</code> keeps coming back true. An infinite loop is a loop that never reaches a false condition by itself.</li><li>In the program below, <code>peeks &lt; 4</code> exists only so the demo can finish. A real <code>while (n &gt; 0)</code> with no <code>n--</code> never reaches a later print. After four peeks, <code>n</code> is still <code>3</code>.</li></ol>
+<figure class="code"><figcaption><span>OpsStuckAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OpsStuckAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// n never changes, so n &gt; 0 stays true; the peeks cap only lets this demo finish</span>
+        <span class="tok-k">int</span> n = <span class="tok-n">3</span>;
+        <span class="tok-k">int</span> peeks = <span class="tok-n">0</span>;
+        <span class="tok-k">while</span> (n &gt; <span class="tok-n">0</span> &amp;&amp; peeks &lt; <span class="tok-n">4</span>) {
+            peeks = peeks + <span class="tok-n">1</span>;
+        }
+        System.out.println(n);
+        System.out.println(peeks);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+4</code></pre></figure>
+<p><strong>Time and space:</strong> A countdown that includes <code>n--</code> is <code>O(n)</code> time and <code>O(1)</code> space. Without <code>n--</code> the loop does not finish, so the time is not finite.</p>
+<p><strong>Edges:</strong> If <code>n</code> is already <code>0</code> and <code>n--</code> is present, the body runs zero times. If <code>n</code> is <code>1</code>, there is one pass, then <code>n</code> becomes <code>0</code> and the loop stops. If <code>n</code> is negative, <code>n &gt; 0</code> is false from the start. The same <code>n</code> stays true on every check when the update is missing.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>Canteen.java</code>. In <code>main</code>, keep two <code>int</code> values: <code>plates = 4</code> and <code>rate = 80</code>. The total is <code>plates * rate</code>. Take a five percent discount with integer division. Five percent means dividing the total by <code>20</code>, because <code>5/100</code> is the same ratio as <code>1/20</code>. Payable is total minus discount.</p>
 <p>Then write an <code>if</code>. When payable is under <code>300</code>, print <code>small</code>. Otherwise print <code>regular</code>. Put braces on both branches.</p>

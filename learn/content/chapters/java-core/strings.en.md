@@ -267,43 +267,238 @@ A system like Zomato's could grow a dish line in one buffer: a short start, then
 1. Call `raw.trim()` and then print `raw`. Why do the spaces remain? Where did the result go?
 
 :::answer
-Start from `raw.trim()`, `raw`. That is why `raw.trim()` followed by a print of `raw` still shows the spaces. You never stored the result of `trim` in a variable. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The spaces stay on `raw` because `trim` does not edit the old text. The result is a new String, and that call never stored it in a variable.
+
+1. `raw` holds `"  Abhishek  "`. There are two spaces on each side. Immutable means the letters inside an object do not change after it is built.
+2. `raw.trim()` builds a new String, `"Abhishek"`. The old object stays as it was.
+3. A bare call does not change the reference in `raw`. A reference is the object a variable points at. `raw` still points at the old object, so the print still shows the spaces.
+4. `String clean = raw.trim();` keeps the new reference. Printing `clean` shows no side spaces. `raw` still has them.
+
+```java StrTrimAnswer.java run
+public class StrTrimAnswer {
+    public static void main(String[] args) {
+        // trim returns a new String; raw still points at the old text
+        String raw = "  Abhishek  ";
+        raw.trim();
+        System.out.println(raw);
+        String clean = raw.trim();
+        System.out.println(clean);
+    }
+}
+```
+
+**Expected output**
+
+```output
+  Abhishek  
+Abhishek
+```
+
+**Edges:** `trim` on `""` still returns blank text. A string of only spaces becomes `""` after `trim`. A space in the middle, as in `"Abhi shek"`, stays. `trim()` on `null` throws `NullPointerException`. Two calls can make two new results while the original `raw` stays one object.
 :::
 
 2. On `"Abhishek"`, why is `substring(0, 3)` equal to `"Abh"`? Why is index `3` left out?
 
 :::answer
-Start from `"Abhishek"`, `substring(0, 3)`, `"Abh"`, `3`. `substring(0, 8)` gives the whole `"Abhishek"`, because the end is allowed to equal the length. `substring(0, 9)` crashes with `StringIndexOutOfBoundsException`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** On `"Abhishek"`, `substring(0, 3)` is `"Abh"` because the end index `3` is not inside the range. The indexes that are copied are `0`, `1`, and `2`: `A`, `b`, and `h`.
+
+1. Characters are counted from zero. `A` is index `0`, `b` is `1`, `h` is `2`, and `i` is `3`.
+2. In `substring`, the start is included and the end is excluded. An exclusive end means the end index is not copied. The copy stops before it.
+3. Index `3` holds `i`, so the result is not `"Abhi"`. The result is the three-character String `"Abh"`.
+4. `charAt(3)` shows `i` on its own. That character was left out of this range. It was not deleted from the name.
+
+```java StrSubAnswer.java run
+public class StrSubAnswer {
+    public static void main(String[] args) {
+        // end index 3 is excluded, so only indexes 0, 1, and 2 are copied
+        String name = "Abhishek";
+        System.out.println(name.substring(0, 3));
+        System.out.println(name.charAt(3));
+    }
+}
+```
+
+**Expected output**
+
+```output
+Abh
+i
+```
+
+**Edges:** `substring(0, 0)` returns an empty string. `substring(0, 8)` returns the whole `"Abhishek"`, because the end may equal the length. `substring(0, 9)` throws `StringIndexOutOfBoundsException`. On a one-character string `"A"`, `substring(0, 1)` is `"A"` and `substring(0, 2)` crashes. `substring` on `null` crashes.
 :::
 
 3. `length()` wants parentheses, and an array's `length` leaves them off. What is the difference?
 
 :::answer
-Start from `length()`, `length`. `length()` is a method, so it has parentheses. A space counts only when it is inside the string. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `length()` needs parentheses because it is a method on a String. An array's `length` is a field, so `steps.length` is written without parentheses.
+
+1. A method call means: ask the object to do work and return a result. `"Abhishek".length()` counts eight characters and returns `8`.
+2. A field means: read a number stored on the object. The `length` field of a seven-step array is `7`.
+3. `name.length` does not compile, because a String has no field by that name. `steps.length()` does not compile, because an array has no method by that name.
+4. Both report a length. One is a call, and the other is a direct read.
+
+```java StrLenAnswer.java run
+public class StrLenAnswer {
+    public static void main(String[] args) {
+        // length() is a method on the String; length on an array is a field
+        String name = "Abhishek";
+        int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};
+        System.out.println(name.length());
+        System.out.println(steps.length);
+    }
+}
+```
+
+**Expected output**
+
+```output
+8
+7
+```
+
+**Edges:** `length()` on `""` is `0`. On one character `"A"`, `length()` is `1`. A space counts, so `"  Abhishek  "` has length `12`, not `8`. `length()` on `null` crashes. An empty array's field is `0`, still with no parentheses.
 :::
 
 4. Build `new String("java")` twice. Why is `==` false, and why is `equals` true?
 
 :::answer
-Start from `new String("java")`, `==`, `equals`. Same characters, same order, and same length give `true`. When you want to ignore case, take a new string from `toLowerCase()` first, then call `equals`. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** Building `new String("java")` twice makes two different objects, so `==` is false. The letters match, so `equals` is true.
+
+1. `new` builds a fresh object on the heap each time. `a` is one object and `b` is another. A reference comparison asks: do both variables point at one object?
+2. `a == b` asks that question. The objects differ, so the result is false.
+3. `equals` looks at the letters, their order, and the length. Both sides are `j`, `a`, `v`, `a`, with length `4`, so the result is true.
+4. Decide text with `equals`. `==` only asks "same object?".
+
+```java StrEqAnswer.java run
+public class StrEqAnswer {
+    public static void main(String[] args) {
+        // new builds a fresh object each time, so the references differ
+        String a = new String("java");
+        String b = new String("java");
+        System.out.println(a == b);
+        System.out.println(a.equals(b));
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+true
+```
+
+**Edges:** `new String("")` twice can still make `==` false and `equals` true. If the receiver is `null`, `a.equals(b)` crashes. `"java".equals(null)` returns false and does not crash. A different case, `"Java"` and `"java"`, makes `equals` false. Matching letters on two objects do not make `==` true.
 :::
 
 5. Why should the string pool stay out of your comparison rule?
 
 :::answer
-Start from the sample in the question. The idea of a pool arrives here, lightly. When you write `String x = "java";` without `new`, Java can keep that literal in a pool. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** The string pool should not be your comparison rule, because `==` can be true for one shared literal and false after `new`. The letter check is `equals`, not the pool.
+
+1. The pool means the JVM may share one object for the same literal text, so a second use does not build another object.
+2. `String x = "java"` and `String y = "java"`, written without `new`, often point at that one pooled object, so `x == y` can be true.
+3. `String z = new String("java")` deliberately builds a separate object. The letters match, `x == z` is false, and `x.equals(z)` is true.
+4. A login or city check that depends on `==` will pass on some runs and fail on others. Keep the rule as `equals`.
+
+```java StrPoolAnswer.java run
+public class StrPoolAnswer {
+    public static void main(String[] args) {
+        // the same literal may share one object; new refuses that share
+        String x = "java";
+        String y = "java";
+        String z = new String("java");
+        System.out.println(x == y);
+        System.out.println(x == z);
+        System.out.println(x.equals(z));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+false
+true
+```
+
+**Edges:** The empty literal `""` may also be shared, and the text check is still `equals`. `new String("java")` twice is always two objects. `==` is true for two `null` references, and that says nothing about letters. Two different literals, `"java"` and `"Java"`, stay apart in the pool, and `equals` is false.
 :::
 
 6. Why does `line = line + i` inside a loop build a new object on every pass?
 
 :::answer
-Start from `line = line + i`. Writing `first + " " + last` once is fine. Three pieces, a few small objects, and the work is done. Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** `line = line + i` builds a new object on every pass because a String is immutable. `+` copies the old letters into a new String. It does not stretch the old `line`.
+
+1. `line` starts as `""`. On the first pass `i` is `0`. `"" + 0` builds a new String `"0"`. The old `""` and the new `"0"` are different objects, so `==` is false.
+2. On the second pass the old `"0"` is copied and `1` is added. The new object is `"01"`. The old `"0"` is left behind.
+3. On the third pass `"01"` is copied into `"012"`. Each time, `line` stores a new reference.
+4. Three small passes are enough to see it. A thousand passes repeat that copy as `1 + 2 + 3 + ...` characters.
+
+```java StrPlusAnswer.java run
+public class StrPlusAnswer {
+    public static void main(String[] args) {
+        // each + copies the old letters into a brand new String
+        String line = "";
+        for (int i = 0; i < 3; i++) {
+            String before = line;
+            line = line + i;
+            System.out.println(before == line);
+            System.out.println(line);
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+0
+false
+01
+false
+012
+```
+
+**Time and space:** Joining `n` pieces is `O(n^2)` time, because each new String copies every earlier letter again. The final String takes `O(n)` space. The old objects in the middle become garbage later.
+
+**Edges:** Zero passes leave `line` as `""`, with no join. One pass builds a single new String. If `line` is `null`, `null + i` joins the word `null` and does not crash, so the result can look like `"null0"`. The same digit twice is copied twice, and the first object is still not edited.
 :::
 
 7. How is `StringBuilder` mutable, and why does `append` leave the old `String` unedited?
 
 :::answer
-Start from `StringBuilder`, `append`, `String`. Why is a `String` immutable, and why does `trim` leave the old text untouched? Why do `equals` and `==` ask different questions? Also check an empty input, a single item, and a missing value. The method should finish without a crash, and the missing case should be a normal answer.
+**Answer:** A `StringBuilder` is mutable because its buffer can change. `append` adds letters into that same buffer. The old `String` is a separate object, so it is not edited.
+
+1. Mutable means the data inside the object can change later. A `String` does not work that way. A `StringBuilder` does.
+2. `start` is `"Ben"`, a String. The builder keeps a copy of that text in its buffer. A buffer is the place where the builder stores letters.
+3. `append("galuru")` adds those letters at the end of the buffer. It does not copy all of `"Ben"` into a new String on every add.
+4. Printing `start` still shows `Ben`. Printing the builder shows `Bengaluru`. They are two different objects.
+
+```java StrBuildAnswer.java run
+public class StrBuildAnswer {
+    public static void main(String[] args) {
+        // append edits the builder buffer and leaves the old String alone
+        String start = "Ben";
+        StringBuilder city = new StringBuilder(start);
+        city.append("galuru");
+        System.out.println(start);
+        System.out.println(city);
+    }
+}
+```
+
+**Expected output**
+
+```output
+Ben
+Bengaluru
+```
+
+**Edges:** `append("Ben")` on an empty builder stores only those letters. Appending one character still changes that same buffer. Appending a `null` String inserts the word `null`. Appending `"ga"` twice shows `"ga"` twice in the buffer. If the builder itself is `null`, `append` crashes.
 :::
 
 ## Assignment
