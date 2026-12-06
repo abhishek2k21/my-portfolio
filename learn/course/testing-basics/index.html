@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Software Testing Fundamentals — Course" data-title-en="Software Testing Fundamentals — Course" data-desc-hi="Manual testing ka base: SDLC, STLC, levels, types, boundary, equivalence, bugs, aur case quality." data-desc-en="Manual testing ka base: SDLC, STLC, levels, types, boundary, equivalence, bugs, aur case quality.">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+    })();
+  </script>
+  <title>Software Testing Fundamentals — Course</title>
+  <meta name="description" content="Manual testing ka base: SDLC, STLC, levels, types, boundary, equivalence, bugs, aur case quality.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../">Home</a><a href="../../blog/">Blog</a><a href="../../course/" aria-current="page">Course</a><a href="../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../">Home</a></li><li><a href="../../blog/">Blog</a></li><li><a href="../../course/" aria-current="page">Course</a></li><li><a href="../../search/">Search</a></li></ul>
+      <p class="side-label">Software Testing Fundamentals</p><ol class="chapter-nav"><li><a href="../../course/testing-basics/sdlc-stlc/"><span class="num">01</span>SDLC and STLC</a></li><li><a href="../../course/testing-basics/test-levels/"><span class="num">02</span>Test Levels</a></li><li><a href="../../course/testing-basics/test-types/"><span class="num">03</span>Test Types</a></li><li><a href="../../course/testing-basics/boundary-values/"><span class="num">04</span>Boundary Value Analysis</a></li><li><a href="../../course/testing-basics/equivalence-partition/"><span class="num">05</span>Equivalence Partitioning</a></li><li><a href="../../course/testing-basics/decision-table/"><span class="num">06</span>Decision Tables</a></li><li><a href="../../course/testing-basics/bug-lifecycle/"><span class="num">07</span>Bug Life Cycle</a></li><li><a href="../../course/testing-basics/test-plan/"><span class="num">08</span>Test Plan</a></li><li><a href="../../course/testing-basics/manual-testing/"><span class="num">09</span>Manual Testing</a></li><li><a href="../../course/testing-basics/test-case-quality/"><span class="num">10</span>Test Case Quality</a></li></ol>
+    </aside>
+    <main id="main">
+      <header class="page-head">
+      <p class="kicker">SDET</p>
+      <h1>Software Testing Fundamentals</h1>
+      <p class="lede"><span class="lang-hi">Manual testing ka base: SDLC, STLC, levels, types, boundary, equivalence, bugs, aur case quality.</span><span class="lang-en">The base of manual testing: SDLC, STLC, levels, types, boundaries, equivalence, bugs, and case quality.</span></p>
+    </header>
+    <ol class="chapter-list"><li><a href="sdlc-stlc/"><span class="num">01</span><span><strong><span class="lang-hi">SDLC and STLC</span><span class="lang-en">SDLC and STLC</span></strong><span class="summary"><span class="lang-hi">SDLC aur STLC ka farq, phases, aur entry exit criteria.</span><span class="lang-en">SDLC builds the product and STLC checks it. A fresher SDET should be able to name the phases, the entry, and the exit in one pass.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="test-levels/"><span class="num">02</span><span><strong><span class="lang-hi">Test Levels</span><span class="lang-en">Test Levels</span></strong><span class="summary"><span class="lang-hi">Char test levels aur ek bug ke liye sahi level ka faisla.</span><span class="lang-en">Unit, integration, system, and acceptance ask different questions. A fresher should be able to choose a level on purpose.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="test-types/"><span class="num">03</span><span><strong><span class="lang-hi">Test Types</span><span class="lang-en">Test Types</span></strong><span class="summary"><span class="lang-hi">Functional checks, smoke, sanity, regression, aur baad ke type names.</span><span class="lang-en">Functional, smoke, sanity, and regression each have a different purpose. Type is a different label from level.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="boundary-values/"><span class="num">04</span><span><strong><span class="lang-hi">Boundary Value Analysis</span><span class="lang-en">Boundary Value Analysis</span></strong><span class="summary"><span class="lang-hi">Range ke edge pe included aur excluded values, off-by-one ke saath.</span><span class="lang-en">A boundary is the edge of an allowed range. A small program prints the included and excluded values.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="equivalence-partition/"><span class="num">05</span><span><strong><span class="lang-hi">Equivalence Partitioning</span><span class="lang-en">Equivalence Partitioning</span></strong><span class="summary"><span class="lang-hi">Valid aur invalid classes, ek representative, aur boundary ke saath jod.</span><span class="lang-en">An equivalence class is a set of inputs the rule should treat the same way. One representative is enough for that set.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="decision-table/"><span class="num">06</span><span><strong><span class="lang-hi">Decision Tables</span><span class="lang-en">Decision Tables</span></strong><span class="summary"><span class="lang-hi">Conditions, actions, login table, aur refund table ka lesson.</span><span class="lang-en">Several conditions together choose one action. A table shows each important combination.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="bug-lifecycle/"><span class="num">07</span><span><strong><span class="lang-hi">Bug Life Cycle</span><span class="lang-en">Bug Life Cycle</span></strong><span class="summary"><span class="lang-hi">States, ek fixed path, aur severity versus priority.</span><span class="lang-en">A bug moves from New to Assigned, Open, and Fixed, then to Closed or Reopened. Severity is impact and priority is order.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="test-plan/"><span class="num">08</span><span><strong><span class="lang-hi">Test Plan</span><span class="lang-en">Test Plan</span></strong><span class="summary"><span class="lang-hi">Ek page ka plan: scope, risk, environment, aur exit.</span><span class="lang-en">A test plan keeps scope, risks, environment, schedule, and entry and exit on one page.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="manual-testing/"><span class="num">09</span><span><strong><span class="lang-hi">Manual Testing</span><span class="lang-en">Manual Testing</span></strong><span class="summary"><span class="lang-hi">Scripted aur exploratory manual testing, notes, aur automation se pehle ka faisla.</span><span class="lang-en">Scripted cases and an exploratory session are both manual. The session has a time box and written notes.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="test-case-quality/"><span class="num">10</span><span><strong><span class="lang-hi">Test Case Quality</span><span class="lang-en">Test Case Quality</span></strong><span class="summary"><span class="lang-hi">Case ke parts, atomic steps, aur plain Java se pass fail.</span><span class="lang-en">A strong case has a title, steps, and an expected result. Too many steps make it weak. A program prints pass or fail.</span></span></span><span class="badge badge--ready">Ready</span></a></li></ol>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../">Portfolio</a> · <a href="../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../assets/site.js" defer></script>
+</body>
+</html>

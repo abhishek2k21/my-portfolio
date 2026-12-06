@@ -165,6 +165,67 @@
     });
   });
 
+  var speakRate = 1;
+
+  function speakSupported() {
+    return typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance !== "undefined";
+  }
+
+  function pickVoice(lang) {
+    var voices = window.speechSynthesis.getVoices() || [];
+    var want = String(lang || "en-US").toLowerCase();
+    var exact = null;
+    var loose = null;
+    voices.forEach(function (voice) {
+      var name = String(voice.lang || "").toLowerCase();
+      if (name === want) exact = voice;
+      else if (!loose && name.indexOf(want.split("-")[0]) === 0) loose = voice;
+    });
+    return exact || loose;
+  }
+
+  document.querySelectorAll("[data-speak-box]").forEach(function (box) {
+    var note = box.querySelector("[data-speak-note]");
+    if (!speakSupported()) {
+      box.setAttribute("data-speak-unsupported", "true");
+      if (note) note.hidden = false;
+      box.querySelectorAll("button").forEach(function (button) {
+        button.disabled = true;
+      });
+      return;
+    }
+    box.querySelectorAll("[data-speak-rate]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        speakRate = Number(button.getAttribute("data-speak-rate")) || 1;
+        box.querySelectorAll("[data-speak-rate]").forEach(function (other) {
+          other.setAttribute("aria-pressed", other === button ? "true" : "false");
+        });
+      });
+    });
+    box.querySelectorAll("[data-speak]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var text = button.getAttribute("data-text") || "";
+        if (!text) return;
+        window.speechSynthesis.cancel();
+        var utter = new window.SpeechSynthesisUtterance(text);
+        var lang = button.getAttribute("data-voice") || "en-US";
+        utter.lang = lang;
+        utter.rate = speakRate;
+        var voice = pickVoice(lang);
+        if (voice) utter.voice = voice;
+        button.setAttribute("aria-pressed", "true");
+        utter.onend = function () {
+          button.setAttribute("aria-pressed", "false");
+        };
+        utter.onerror = function () {
+          button.setAttribute("aria-pressed", "false");
+          if (note) note.hidden = false;
+        };
+        window.speechSynthesis.speak(utter);
+      });
+    });
+  });
+
   var form = document.querySelector("[data-search]");
   if (!form) return;
 

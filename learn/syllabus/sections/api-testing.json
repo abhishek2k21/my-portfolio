@@ -1,0 +1,58 @@
+{
+  "id": "api-testing",
+  "track": "sdet",
+  "order": 30,
+  "title": "API Testing with Postman & REST Assured",
+  "blurb": "HTTP status, Postman collection, REST Assured ka model, headers, negative cases, aur contract. Network call nahi hoti.",
+  "blurbEn": "HTTP status, a Postman collection, a REST Assured model, headers, negative cases, and a contract. No network call is made.",
+  "chapters": [
+    {
+      "slug": "http-for-testers",
+      "title": "HTTP for Testers",
+      "summary": "Status family aur request line, socket ke bina.",
+      "summaryEn": "A status family and a request line, with no socket."
+    },
+    {
+      "slug": "postman-collections",
+      "title": "Postman Collections",
+      "summary": "Collection, folder order, aur teen request names ka concept-model.",
+      "summaryEn": "A concept model of a collection, folder order, and three request names."
+    },
+    {
+      "slug": "postman-tests",
+      "title": "Postman Tests",
+      "summary": "Status aur body ke do concept-model checks, collection ke naam pe.",
+      "summaryEn": "Two concept-model checks for status and body, on a collection name."
+    },
+    {
+      "slug": "rest-assured",
+      "title": "REST Assured as a Model",
+      "summary": "REST Assured ka concept-model: status aur field, bina jar ke.",
+      "summaryEn": "A concept model of REST Assured: status and field, with no jar."
+    },
+    {
+      "slug": "status-and-body",
+      "title": "Status and Body",
+      "summary": "Body se id aur state nikalna, aur expected status se compare.",
+      "summaryEn": "Pull id and state from a body, and compare the status to what was expected."
+    },
+    {
+      "slug": "auth-headers",
+      "title": "Auth Headers",
+      "summary": "Header ka naam, lesson token, aur missing pe 401.",
+      "summaryEn": "The header name, a lesson token, and 401 when it is missing."
+    },
+    {
+      "slug": "negative-cases",
+      "title": "Negative API Cases",
+      "summary": "Teen negative rows aur missing versus empty amount.",
+      "summaryEn": "Three negative rows and missing versus an empty amount."
+    },
+    {
+      "slug": "contracts",
+      "title": "API Contracts",
+      "summary": "Missing keys ka naam aur allowed states.",
+      "summaryEn": "The names of missing keys and the allowed states."
+    }
+  ]
+}

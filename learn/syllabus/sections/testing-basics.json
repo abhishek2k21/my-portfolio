@@ -1,0 +1,70 @@
+{
+  "id": "testing-basics",
+  "track": "sdet",
+  "order": 10,
+  "title": "Software Testing Fundamentals",
+  "blurb": "Manual testing ka base: SDLC, STLC, levels, types, boundary, equivalence, bugs, aur case quality.",
+  "blurbEn": "The base of manual testing: SDLC, STLC, levels, types, boundaries, equivalence, bugs, and case quality.",
+  "chapters": [
+    {
+      "slug": "sdlc-stlc",
+      "title": "SDLC and STLC",
+      "summary": "SDLC aur STLC ka farq, phases, aur entry exit criteria.",
+      "summaryEn": "How SDLC and STLC differ, plus phases and entry and exit criteria."
+    },
+    {
+      "slug": "test-levels",
+      "title": "Test Levels",
+      "summary": "Char test levels aur ek bug ke liye sahi level ka faisla.",
+      "summaryEn": "Four test levels and how to pick one for a bug."
+    },
+    {
+      "slug": "test-types",
+      "title": "Test Types",
+      "summary": "Functional checks, smoke, sanity, regression, aur baad ke type names.",
+      "summaryEn": "Functional checks, smoke, sanity, regression, and the type names that come later."
+    },
+    {
+      "slug": "boundary-values",
+      "title": "Boundary Value Analysis",
+      "summary": "Range ke edge pe included aur excluded values, off-by-one ke saath.",
+      "summaryEn": "Included and excluded values at the edge of a range, including off-by-one mistakes."
+    },
+    {
+      "slug": "equivalence-partition",
+      "title": "Equivalence Partitioning",
+      "summary": "Valid aur invalid classes, ek representative, aur boundary ke saath jod.",
+      "summaryEn": "Valid and invalid classes, one representative, and the join with boundaries."
+    },
+    {
+      "slug": "decision-table",
+      "title": "Decision Tables",
+      "summary": "Conditions, actions, login table, aur refund table ka lesson.",
+      "summaryEn": "Conditions, actions, a login table, and a lesson refund table."
+    },
+    {
+      "slug": "bug-lifecycle",
+      "title": "Bug Life Cycle",
+      "summary": "States, ek fixed path, aur severity versus priority.",
+      "summaryEn": "States, one fixed path, and severity versus priority."
+    },
+    {
+      "slug": "test-plan",
+      "title": "Test Plan",
+      "summary": "Ek page ka plan: scope, risk, environment, aur exit.",
+      "summaryEn": "A one-page plan: scope, risk, environment, and exit."
+    },
+    {
+      "slug": "manual-testing",
+      "title": "Manual Testing",
+      "summary": "Scripted aur exploratory manual testing, notes, aur automation se pehle ka faisla.",
+      "summaryEn": "Scripted and exploratory manual testing, notes, and the choice before automation."
+    },
+    {
+      "slug": "test-case-quality",
+      "title": "Test Case Quality",
+      "summary": "Case ke parts, atomic steps, aur plain Java se pass fail.",
+      "summaryEn": "The parts of a case, atomic steps, and pass or fail from plain Java."
+    }
+  ]
+}
