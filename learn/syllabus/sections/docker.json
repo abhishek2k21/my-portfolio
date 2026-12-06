@@ -1,0 +1,58 @@
+{
+  "id": "docker",
+  "track": "devops",
+  "order": 20,
+  "title": "Docker",
+  "blurb": "Image aur container se lekar Dockerfile, layers, volumes, networks, Compose, multi-stage, aur debug.",
+  "blurbEn": "From image and container through Dockerfile, layers, volumes, networks, Compose, multi-stage builds, and debug.",
+  "chapters": [
+    {
+      "slug": "images-and-containers",
+      "title": "Images and Containers",
+      "summary": "Image, container, pull, run, aur ps.",
+      "summaryEn": "Image, container, pull, run, and ps."
+    },
+    {
+      "slug": "dockerfile-practices",
+      "title": "Dockerfile Practices",
+      "summary": "FROM, COPY, USER, ENTRYPOINT, aur dockerignore.",
+      "summaryEn": "FROM, COPY, USER, ENTRYPOINT, and dockerignore."
+    },
+    {
+      "slug": "layers",
+      "title": "Layers and Cache",
+      "summary": "Layers, cache invalidation, aur docker history.",
+      "summaryEn": "Layers, cache invalidation, and docker history."
+    },
+    {
+      "slug": "volumes",
+      "title": "Volumes",
+      "summary": "Writable layer, named volume, bind mount.",
+      "summaryEn": "Writable layer, named volume, and bind mount."
+    },
+    {
+      "slug": "networks",
+      "title": "Networks",
+      "summary": "Bridge, DNS name, publish, host aur none.",
+      "summaryEn": "Bridge, DNS by name, publish, host, and none."
+    },
+    {
+      "slug": "compose",
+      "title": "Compose",
+      "summary": "services, up, depends_on, aur project name.",
+      "summaryEn": "services, up, depends_on, and the project name."
+    },
+    {
+      "slug": "multi-stage",
+      "title": "Multi-stage Builds",
+      "summary": "Do FROM, COPY --from, aur chhoti final image.",
+      "summaryEn": "Two FROM lines, COPY --from, and a smaller final image."
+    },
+    {
+      "slug": "debugging",
+      "title": "Debugging Containers",
+      "summary": "logs, ExitCode, OOMKilled, aur exec.",
+      "summaryEn": "logs, ExitCode, OOMKilled, and exec."
+    }
+  ]
+}

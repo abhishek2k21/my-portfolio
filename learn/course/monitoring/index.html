@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Monitoring &amp; Alerting — Course" data-title-en="Monitoring &amp; Alerting — Course" data-desc-hi="Metric types, Prometheus, Grafana, Micrometer, SLI, SLO, aur alerts. Numbers lesson lines hain." data-desc-en="Metric types, Prometheus, Grafana, Micrometer, SLI, SLO, aur alerts. Numbers lesson lines hain.">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+    })();
+  </script>
+  <title>Monitoring &amp; Alerting — Course</title>
+  <meta name="description" content="Metric types, Prometheus, Grafana, Micrometer, SLI, SLO, aur alerts. Numbers lesson lines hain.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../">Home</a><a href="../../blog/">Blog</a><a href="../../course/" aria-current="page">Course</a><a href="../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../">Home</a></li><li><a href="../../blog/">Blog</a></li><li><a href="../../course/" aria-current="page">Course</a></li><li><a href="../../search/">Search</a></li></ul>
+      <p class="side-label">Monitoring &amp; Alerting</p><ol class="chapter-nav"><li><a href="../../course/monitoring/metric-types/"><span class="num">01</span>Metric types</a></li><li><a href="../../course/monitoring/prometheus/"><span class="num">02</span>Prometheus</a></li><li><a href="../../course/monitoring/grafana/"><span class="num">03</span>Grafana</a></li><li><a href="../../course/monitoring/micrometer/"><span class="num">04</span>Micrometer</a></li><li><a href="../../course/monitoring/sli-slo-sla/"><span class="num">05</span>SLI, SLO, and SLA</a></li><li><a href="../../course/monitoring/alert-design/"><span class="num">06</span>Alert design</a></li><li><a href="../../course/monitoring/golden-signals/"><span class="num">07</span>Golden signals</a></li><li><a href="../../course/monitoring/starter-dashboard/"><span class="num">08</span>A starter dashboard</a></li></ol>
+    </aside>
+    <main id="main">
+      <header class="page-head">
+      <p class="kicker">Production &amp; DevOps</p>
+      <h1>Monitoring &amp; Alerting</h1>
+      <p class="lede"><span class="lang-hi">Metric types, Prometheus, Grafana, Micrometer, SLI, SLO, aur alerts. Numbers lesson lines hain.</span><span class="lang-en">Metric types, Prometheus, Grafana, Micrometer, SLIs, SLOs, and alerts. Numbers are lesson lines.</span></p>
+    </header>
+    <ol class="chapter-list"><li><a href="metric-types/"><span class="num">01</span><span><strong><span class="lang-hi">Metric types</span><span class="lang-en">Metric types</span></strong><span class="summary"><span class="lang-hi">Teen types: counter, gauge, histogram. Sample numbers lesson lines hain, live scrape nahi.</span><span class="lang-en">A counter only goes up, a gauge goes up and down, and a histogram keeps time in buckets.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="prometheus/"><span class="num">02</span><span><strong><span class="lang-hi">Prometheus</span><span class="lang-en">Prometheus</span></strong><span class="summary"><span class="lang-hi">Scrape config job aur target batati hai. 15s lesson interval hai, live lag nahi.</span><span class="lang-en">Prometheus scrapes text exposition from targets. localhost:9464 is an example.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="grafana/"><span class="num">03</span><span><strong><span class="lang-hi">Grafana</span><span class="lang-en">Grafana</span></strong><span class="summary"><span class="lang-hi">Dashboard JSON hai. Empty panels ka matlab hai koi series value invent nahi hui.</span><span class="lang-en">Grafana shows dashboards. The sample panels are empty, so there is no live number.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="micrometer/"><span class="num">04</span><span><strong><span class="lang-hi">Micrometer</span><span class="lang-en">Micrometer</span></strong><span class="summary"><span class="lang-hi">Counter badhta hai. Programs total 2 aur ek 40 ms sample print karte hain. Live metric nahi.</span><span class="lang-en">Micrometer records metrics inside an app. Here a plain Java concept model stands in, with no jar.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="sli-slo-sla/"><span class="num">05</span><span><strong><span class="lang-hi">SLI, SLO, and SLA</span><span class="lang-en">SLI, SLO, and SLA</span></strong><span class="summary"><span class="lang-hi">SLI number hai jo aap naapte ho. SLO us number ka target hai. 99.9 yahan assumption hai.</span><span class="lang-en">An SLI is a measurement, an SLO is a target, and an SLA is a customer promise. 99.9 is a lesson assumption.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="alert-design/"><span class="num">06</span><span><strong><span class="lang-hi">Alert design</span><span class="lang-en">Alert design</span></strong><span class="summary"><span class="lang-hi">Page tab jab insaan kuch kar sake. Threshold 5 aur 10m lesson choices hain.</span><span class="lang-en">An alert rings on a symptom, and for 10m reduces flap. 5 is a lesson threshold.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="golden-signals/"><span class="num">07</span><span><strong><span class="lang-hi">Golden signals</span><span class="lang-en">Golden signals</span></strong><span class="summary"><span class="lang-hi">Char signals user ki sehat dikhate hain. Koi request rate yahan measured nahi.</span><span class="lang-en">Latency, traffic, errors, and saturation. The sample lines are a lesson, not live SRE numbers.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="starter-dashboard/"><span class="num">08</span><span><strong><span class="lang-hi">A starter dashboard</span><span class="lang-en">A starter dashboard</span></strong><span class="summary"><span class="lang-hi">Starter panel query dikhata hai, number nahi. 5m window lesson choice hai.</span><span class="lang-en">One panel holds only a PromQL query. There is no series value, so there is no live rate.</span></span></span><span class="badge badge--ready">Ready</span></a></li></ol>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../">Portfolio</a> · <a href="../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../assets/site.js" defer></script>
+</body>
+</html>

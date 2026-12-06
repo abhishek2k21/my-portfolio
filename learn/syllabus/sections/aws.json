@@ -1,0 +1,58 @@
+{
+  "id": "aws",
+  "track": "devops",
+  "order": 50,
+  "title": "Cloud Basics with AWS",
+  "blurb": "EC2, S3, RDS, IAM, VPC, load balancer, autoscaling, aur Lambda. Account id invent nahi hoti.",
+  "blurbEn": "EC2, S3, RDS, IAM, VPC, a load balancer, autoscaling, and Lambda. Account ids are not invented.",
+  "chapters": [
+    {
+      "slug": "ec2",
+      "title": "EC2",
+      "summary": "EC2 virtual server hai. ami-placeholder asli id nahi hai, aur account id yahan nahi hai.",
+      "summaryEn": "EC2 is a virtual server. ami-placeholder is not a real id, and no account id is written here."
+    },
+    {
+      "slug": "s3",
+      "title": "S3",
+      "summary": "S3 bucket mein objects hote hain. example-orders-bucket-placeholder asli bucket nahi hai.",
+      "summaryEn": "An S3 bucket holds objects. example-orders-bucket-placeholder is not a real bucket."
+    },
+    {
+      "slug": "rds",
+      "title": "RDS",
+      "summary": "RDS engine AWS sambhalta hai. Master password is sample mein Secrets Manager pe jaata hai.",
+      "summaryEn": "RDS is a database whose engine host AWS manages. The master password in this sample goes to Secrets Manager."
+    },
+    {
+      "slug": "iam",
+      "title": "IAM",
+      "summary": "IAM permission decide karta hai. Sample sirf s3:ListAllMyBuckets allow karta hai, account id ke bina.",
+      "summaryEn": "IAM decides permission. The sample allows only s3:ListAllMyBuckets, with no account id."
+    },
+    {
+      "slug": "vpc",
+      "title": "VPC",
+      "summary": "VPC aapka private network hai. 10.0.0.0/16 example range hai, kisi company ka network nahi.",
+      "summaryEn": "A VPC is your private network. 10.0.0.0/16 is an example range, not a company's network."
+    },
+    {
+      "slug": "load-balancer",
+      "title": "Load balancer",
+      "summary": "Users ek balancer se baat karte hain, ek instance IP se nahi. /health par 200 expect hota hai.",
+      "summaryEn": "Users talk to one balancer, not one instance IP. A 200 is expected on /health."
+    },
+    {
+      "slug": "autoscaling",
+      "title": "Autoscaling",
+      "summary": "ASG machines ki count sambhalta hai. Sample ke 1 aur 2 measured load nahi hain.",
+      "summaryEn": "An ASG keeps a count of machines. The sample 1 and 2 are not a measured load."
+    },
+    {
+      "slug": "lambda",
+      "title": "Lambda",
+      "summary": "Lambda server aap manage nahi karte. Sample mein account id nahi, role ARN nahi.",
+      "summaryEn": "With Lambda you do not manage the server. The sample has no account id and no role ARN."
+    }
+  ]
+}
