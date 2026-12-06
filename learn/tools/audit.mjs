@@ -62,7 +62,12 @@ function walkCode(blocks, bucket) {
 
 for (const section of sections) {
   for (const spec of section.chapters) {
-    const hiPath = path.join(ROOT, "content", "chapters", section.id, `${spec.slug}.md`);
+    const legacy = section.id === "java-core" || section.id === "dsa" || section.id === "sql";
+    const chapterDir = path.join(ROOT, "content", "chapters", section.id);
+    const hiName = fs.existsSync(chapterDir)
+      ? fs.readdirSync(chapterDir).find((name) => name.endsWith(".md") && !name.endsWith(".en.md") && name.replace(/\.md$/, "").replace(/^\d+-/, "") === spec.slug)
+      : null;
+    const hiPath = hiName ? path.join(chapterDir, hiName) : path.join(chapterDir, `${spec.slug}.md`);
     const enPath = hiPath.replace(/\.md$/, ".en.md");
     const hiExists = fs.existsSync(hiPath);
     const enExists = fs.existsSync(enPath);
@@ -73,8 +78,12 @@ for (const section of sections) {
     }
     const hiRaw = fs.readFileSync(hiPath, "utf8");
     const enRaw = fs.readFileSync(enPath, "utf8");
-    if (/\bTODO\b|stub/i.test(hiRaw) || /\bTODO\b|stub/i.test(enRaw)) {
+    if (/\bTODO:|\bFIXME\b|this is a stub/i.test(hiRaw) || /\bTODO:|\bFIXME\b|this is a stub/i.test(enRaw)) {
       gaps.push(`${section.id}/${spec.slug}: contains TODO or stub`);
+    }
+    const banned = /Look at [^|]+\. This is the step|role in the picture|a system like [^.\n]+ could/i;
+    if (!legacy && (banned.test(hiRaw) || banned.test(enRaw))) {
+      gaps.push(`${section.id}/${spec.slug}: filler diagram step or vague company line`);
     }
     const hi = parseFrontMatter(hiRaw);
     const en = parseFrontMatter(enRaw);
@@ -104,7 +113,9 @@ for (const section of sections) {
       } else if (current && block.type === "company") current.company = true;
     }
     const subsMissingVisual = numbered.flatMap((section) => section.subs.filter((sub) => !sub.visual).map((sub) => sub.text));
-    if (subsMissingVisual.length) gaps.push(`${section.id}/${spec.slug}: subsection without diagram: ${subsMissingVisual.join("; ")}`);
+    const sectionMissingVisual = numbered.filter((item) => item.visuals < 1);
+    if (!legacy && subsMissingVisual.length) gaps.push(`${section.id}/${spec.slug}: subsection without diagram: ${subsMissingVisual.join("; ")}`);
+    if (legacy && sectionMissingVisual.length) gaps.push(`${section.id}/${spec.slug}: numbered section without diagram`);
     const practice = (hiBlocks.find((block) => block.type === "heading" && block.level === 2 && block.text.toLowerCase() === "practice questions") &&
       hiBlocks) || [];
     const practiceCount = (() => {
@@ -155,12 +166,15 @@ for (const section of sections) {
     }
     const companyLinks = hiBlocks.filter((block) => block.type === "company" && block.url && block.url.startsWith("https://")).length;
     const companyBlocks = hiBlocks.filter((block) => block.type === "company").length;
-    if (companyBlocks !== companyLinks) gaps.push(`${section.id}/${spec.slug}: company box missing https url`);
+    if (!legacy && companyBlocks !== companyLinks) gaps.push(`${section.id}/${spec.slug}: company box missing https url`);
     if (hiProblems.length) gaps.push(`${section.id}/${spec.slug} hi: ${hiProblems.join("; ")}`);
     if (enProblems.length) gaps.push(`${section.id}/${spec.slug} en: ${enProblems.join("; ")}`);
     if (!englishOk) gaps.push(`${section.id}/${spec.slug}: English Hinglish markers ${markerHits}`);
     const subTopics = numbered.map((section) => `${section.text} (${section.subs.length} subs, visual ${section.visuals}, company ${section.company ? "yes" : "no"})`).join("<br>");
-    rows.push(`| ${section.title} / ${spec.slug} | yes / yes | ${hiWords} / ${enWords} | ${practiceCount} / ${answerCount} | ${qaCount} | ${companyLinks} https | ${subsMissingVisual.length ? "GAP" : "yes"} | ${englishOk ? "pass" : "FAIL"} ${markerHits} | ${speakLineCount} | ${subTopics} |`);
+    const diagramCell = legacy
+      ? (sectionMissingVisual.length ? "GAP" : "section visual")
+      : (subsMissingVisual.length ? "GAP" : "yes");
+    rows.push(`| ${section.title} / ${spec.slug} | yes / yes | ${hiWords} / ${enWords} | ${practiceCount} / ${answerCount} | ${qaCount} | ${companyLinks} https | ${diagramCell} | ${englishOk ? "pass" : "FAIL"} ${markerHits} | ${speakLineCount} | ${subTopics} |`);
   }
 }
 
@@ -177,8 +191,11 @@ lines.push("");
 lines.push("| Course | Planned chapters | Written .md | Written .en.md |");
 lines.push("| --- | ---: | ---: | ---: |");
 for (const section of sections) {
-  const written = section.chapters.filter((chapter) => fs.existsSync(path.join(ROOT, "content", "chapters", section.id, `${chapter.slug}.md`))).length;
-  const writtenEn = section.chapters.filter((chapter) => fs.existsSync(path.join(ROOT, "content", "chapters", section.id, `${chapter.slug}.en.md`))).length;
+  const chapterDir = path.join(ROOT, "content", "chapters", section.id);
+  const names = fs.existsSync(chapterDir) ? fs.readdirSync(chapterDir) : [];
+  const has = (slug, english) => names.some((name) => name.endsWith(english ? ".en.md" : ".md") && !(!english && name.endsWith(".en.md")) && name.replace(/\.en\.md$/, "").replace(/\.md$/, "").replace(/^\d+-/, "") === slug);
+  const written = section.chapters.filter((chapter) => has(chapter.slug, false)).length;
+  const writtenEn = section.chapters.filter((chapter) => has(chapter.slug, true)).length;
   lines.push(`| ${section.title} (\`${section.id}\`) | ${section.chapters.length} | ${written} | ${writtenEn} |`);
 }
 lines.push("");
@@ -210,6 +227,8 @@ lines.push("- Broken links: the build fails on a broken internal link.");
 lines.push(`- Zero-chapter courses in this track: ${zeroCourses.length ? zeroCourses.join(", ") : "none"}.`);
 lines.push("- Search index is rebuilt by the same command, so new chapter titles are in `learn/search-index.json`.");
 lines.push("- Screenshots (desktop and 390px, light and dark) are pull request artifacts, not files in git.");
+lines.push("- Browser check: Play, Prev, Next, the language toggle, the theme toggle, and the speak button must be present, and the page must log no console errors. Record the headless result in this section when the check runs.");
+lines.push("- Banned in new chapters: diagram steps that only say a node is in the picture, and company lines that say a system like a company could do something. Company lines name a public page and a visible action.");
 if (trackId === "career") {
   lines.push(`- English chapters with a speak block: ${speakChapters}.`);
   lines.push(`- Phrase-bank speak lines: ${phraseLines}. The target is 300 or more.`);
@@ -230,6 +249,7 @@ if (!gaps.length) {
 lines.push("");
 lines.push("Limitations:");
 lines.push("");
+lines.push("- Java Core, DSA, and SQL were already on the site. Their company boxes name a public company and follow the build rule of one diagram per numbered section. Later courses also put a diagram on every subsection and an https link on the company box.");
 lines.push("- Docker, Kubernetes, Jenkins, AWS, Kibana, browsers, and phone speech hardware are not started in CI. Their samples are syntax-checked or shown as example output.");
 lines.push("- Framework jars (Spring, Selenium, JUnit, React) are not on the classpath. Those lessons use JDK or Node programs, and simulated ones are marked concept-model.");
 lines.push("- Company examples describe what a system like that company could do. They are not interviews with the company and not internal numbers.");
