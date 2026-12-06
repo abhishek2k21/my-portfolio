@@ -1,0 +1,34 @@
+{
+  "tracks": [
+    {
+      "id": "sde",
+      "title": "SDE",
+      "blurb": "Backend engineer path: Java, DSA, SQL, Spring, system design, aur interviews ke CS fundamentals.",
+      "blurbEn": "The backend engineer path: Java, DSA, SQL, Spring, system design, and the CS fundamentals interviews ask for."
+    },
+    {
+      "id": "sdet",
+      "title": "SDET",
+      "blurb": "Testing path: manual se automation, API, performance, aur CI mein quality gates.",
+      "blurbEn": "The testing path: from manual cases to automation, APIs, performance, and quality gates in CI."
+    },
+    {
+      "id": "frontend",
+      "title": "Frontend",
+      "blurb": "Browser path: HTML, CSS, JavaScript, TypeScript, React, Next.js, aur accessibility.",
+      "blurbEn": "The browser path: HTML, CSS, JavaScript, TypeScript, React, Next.js, and accessibility."
+    },
+    {
+      "id": "devops",
+      "title": "Production & DevOps",
+      "blurb": "Production path: Git, Linux, Docker, Kubernetes, CI, AWS, logs, aur monitoring.",
+      "blurbEn": "The production path: Git, Linux, Docker, Kubernetes, CI, AWS, logs, and monitoring."
+    },
+    {
+      "id": "career",
+      "title": "Career & Non-tech",
+      "blurb": "Roz bolna, interview, resume, Agile, aur clear likhai. English yahan zero se expert tak hai.",
+      "blurbEn": "Daily speaking, interviews, a resume, Agile, and clear writing. English here goes from zero to expert."
+    }
+  ]
+}

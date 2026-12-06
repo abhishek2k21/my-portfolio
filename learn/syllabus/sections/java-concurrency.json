@@ -1,0 +1,70 @@
+{
+  "id": "java-concurrency",
+  "track": "sde",
+  "order": 80,
+  "title": "Java Concurrency & Multithreading",
+  "blurb": "Java concurrency ka interview path hai: process, thread, lock, atomic, pool, aur virtual threads, order 12 aur amount 100 ke saath.",
+  "blurbEn": "The Java concurrency interview path: process, thread, lock, atomic, pool, and virtual threads, walked with order 12 and amount 100.",
+  "chapters": [
+    {
+      "slug": "process-vs-thread",
+      "title": "Process aur thread",
+      "summary": "Process ki apni memory hoti hai. Threads usi process ka heap share karte hain aur apna stack rakhte hain.",
+      "summaryEn": "A process has its own memory. Threads share that process heap and keep their own stacks."
+    },
+    {
+      "slug": "thread-and-runnable",
+      "title": "Thread aur Runnable",
+      "summary": "Runnable task hai. Thread worker hai. start schedule karta hai, run seedha current thread pe chalta hai, aur join wait karta hai.",
+      "summaryEn": "Runnable is the task. Thread is the worker. start schedules it, run executes on the current thread, and join waits."
+    },
+    {
+      "slug": "race-and-synchronized",
+      "title": "Race aur synchronized",
+      "summary": "Race mein do threads ek hi purana number padh kar ek update kho dete hain. synchronized same lock pe ek thread ko andar aane deta hai.",
+      "summaryEn": "In a race two threads read the same old number and one update is lost. synchronized lets one thread inside the same lock."
+    },
+    {
+      "slug": "wait-notify",
+      "title": "wait aur notify",
+      "summary": "wait lock chhod kar sota hai. notify jagata hai. Condition ko while loop aur flag ke saath check karo.",
+      "summaryEn": "wait releases the lock and sleeps. notify wakes a waiter. Check the condition with a flag and a while loop."
+    },
+    {
+      "slug": "locks",
+      "title": "Locks",
+      "summary": "ReentrantLock lock aur unlock maangta hai. finally unlock bhoolne se bachata hai. Same thread do baar lock kare to do baar unlock chahiye.",
+      "summaryEn": "ReentrantLock asks for lock and unlock. finally keeps you from forgetting unlock. The same thread must unlock once per lock."
+    },
+    {
+      "slug": "atomics",
+      "title": "Atomics",
+      "summary": "Atomic update ek step mein hota hai. volatile latest value dikhata hai lekin increment ko atomic nahi banata.",
+      "summaryEn": "An atomic update happens in one step. volatile shows the latest value but does not make an increment atomic."
+    },
+    {
+      "slug": "executor-service",
+      "title": "ExecutorService",
+      "summary": "Pool task leta hai, Future result deta hai, aur shutdown nayi task rok kar process ko khatam hone deta hai.",
+      "summaryEn": "A pool accepts a task, a Future carries the result, and shutdown stops new tasks so the process can end."
+    },
+    {
+      "slug": "concurrent-collections",
+      "title": "Concurrent collections",
+      "summary": "HashMap concurrent put ke liye safe nahi. ConcurrentHashMap put aur merge atomic rakhta hai, lekin check then act phir bhi race hai.",
+      "summaryEn": "HashMap is not safe for concurrent put. ConcurrentHashMap keeps put and merge atomic, but check then act is still a race."
+    },
+    {
+      "slug": "deadlock-and-livelock",
+      "title": "Deadlock aur livelock",
+      "summary": "Deadlock wait ka circle hai. Ek lock order use todta hai. Livelock mein threads chalte rehte hain lekin kaam aage nahi badhta.",
+      "summaryEn": "Deadlock is a circle of waits. One lock order breaks it. In livelock the threads keep moving and the work does not move forward."
+    },
+    {
+      "slug": "virtual-threads-and-futures",
+      "title": "Virtual threads aur CompletableFuture",
+      "summary": "Virtual thread sasta worker hai blocking IO ke liye. CompletableFuture result ko aage ki calculation se jodta hai. Dono mein wait ya join bhoolna print ko race bana deta hai.",
+      "summaryEn": "A virtual thread is a cheap worker for blocking IO. CompletableFuture connects a result to the next calculation. Forgetting join or a wait makes the print a race."
+    }
+  ]
+}

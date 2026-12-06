@@ -15,7 +15,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const CONTENT = path.join(ROOT, "content");
@@ -88,6 +88,7 @@ function isBlockStart(line) {
     line.trim() === ":::qa" ||
     line.trim() === ":::steps" ||
     line.trim() === ":::company" ||
+    line.trim() === ":::speak" ||
     line.trim() === ":::answer" ||
     /^#{1,4}\s+/.test(line) ||
     /^---+$/.test(line.trim()) ||
@@ -168,6 +169,33 @@ function parseBlocks(markdown) {
       continue;
     }
 
+    if (line.trim() === ":::speak") {
+      const buf = [];
+      i += 1;
+      while (i < lines.length && lines[i].trim() !== ":::") {
+        buf.push(lines[i]);
+        i += 1;
+      }
+      if (i >= lines.length) throw new Error("a :::speak block is not closed with :::");
+      i += 1;
+      let voice = "en-US";
+      const linesOut = [];
+      for (const row of buf) {
+        const voiceMatch = row.match(/^voice:\s*(.*)$/);
+        const lineMatch = row.match(/^line:\s*(.*)$/);
+        if (voiceMatch) voice = voiceMatch[1].trim() || "en-US";
+        else if (lineMatch) {
+          const parts = lineMatch[1].split("|");
+          const say = (parts[0] || "").trim();
+          const gloss = parts.slice(1).join("|").trim();
+          if (say) linesOut.push({ say, gloss });
+        }
+      }
+      if (!linesOut.length) throw new Error("a :::speak block needs at least one line:");
+      blocks.push({ type: "speak", voice, lines: linesOut });
+      continue;
+    }
+
     if (line.trim() === ":::steps" || line.trim() === ":::company") {
       const kind = line.trim() === ":::steps" ? "steps" : "company";
       const buf = [];
@@ -181,7 +209,7 @@ function parseBlocks(markdown) {
       const fields = {};
       const steps = [];
       for (const row of buf) {
-        const match = row.match(/^(title|subtitle|nodes|captions|pill|step|name|hi|en):\s*(.*)$/);
+        const match = row.match(/^(title|subtitle|nodes|captions|pill|step|name|hi|en|url):\s*(.*)$/);
         if (!match) continue;
         const key = match[1];
         const value = match[2].trim();
@@ -221,6 +249,7 @@ function parseBlocks(markdown) {
           name: fields.name || "",
           hi: fields.hi || "",
           en: fields.en || "",
+          url: fields.url || "",
         });
       }
       continue;
@@ -542,6 +571,16 @@ function codeCaption(lang, meta) {
     xml: "XML",
     gradle: "Gradle",
     bash: "Shell",
+    sh: "Shell",
+    js: "JavaScript",
+    javascript: "JavaScript",
+    ts: "TypeScript",
+    yaml: "YAML",
+    yml: "YAML",
+    json: "JSON",
+    groovy: "Groovy",
+    jenkins: "Jenkinsfile",
+    dockerfile: "Dockerfile",
     output: "Output",
     text: "Text",
   };
@@ -558,7 +597,7 @@ function renderCode(block) {
     ? highlightJava(block.text)
     : esc(block.text);
   const klass = block.lang === "output" || block.lang === "text" ? "code code--out" : "code";
-  const concept = (block.lang === "java" || block.lang === "junit") && /\/\/\s*concept-model\b/.test(block.text);
+  const concept = (block.lang === "java" || block.lang === "junit" || block.lang === "js" || block.lang === "javascript" || block.lang === "ts") && /\/\/\s*concept-model\b/.test(block.text);
   const conceptLabel = concept ? `<span class="code__concept">Concept model</span>` : "";
   const title = filename
     ? `<span>${esc(filename)}</span><span class="code__lang">${esc(label)}</span>${conceptLabel}`
@@ -574,7 +613,29 @@ const COMPANIES = [
 const NODE_COLORS = ["green", "blue", "purple", "amber", "red"];
 
 function renderCompany(block) {
-  return `<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">${esc(block.name)}</p><p class="company__line lang-hi">${esc(block.hi)}</p><p class="company__line lang-en">${esc(block.en)}</p></aside>`;
+  const url = /^https:\/\/[^\s]+$/.test(block.url || "")
+    ? `<p class="company__link"><a href="${esc(block.url)}">${esc(block.url)}</a></p>`
+    : "";
+  return `<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">${esc(block.name)}</p><p class="company__line lang-hi">${esc(block.hi)}</p><p class="company__line lang-en">${esc(block.en)}</p>${url}</aside>`;
+}
+
+function renderSpeak(block) {
+  const voice = block.voice || "en-US";
+  const items = block.lines
+    .map((row) => {
+      const gloss = row.gloss ? `<span class="speak__gloss">${esc(row.gloss)}</span>` : "";
+      return `<li><button type="button" class="speak__btn" data-speak data-voice="${esc(voice)}" data-text="${esc(row.say)}" aria-label="Play: ${esc(row.say)}">🔊</button><span class="speak__say">${esc(row.say)}</span>${gloss}</li>`;
+    })
+    .join("");
+  return `<div class="speak" data-speak-box>
+    <div class="speak__bar">
+      <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
+      <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
+      <button type="button" class="speak__rate" data-speak-rate="1" aria-pressed="true">1×</button>
+      <span class="speak__note" data-speak-note hidden><span class="lang-hi">Is browser mein awaaz nahi hai. Line padh kar khud bolo.</span><span class="lang-en">This browser has no speech voice. Read the line and say it yourself.</span></span>
+    </div>
+    <ul class="speak__list">${items}</ul>
+  </div>`;
 }
 
 function renderSteps(block, lang) {
@@ -643,6 +704,7 @@ function renderBlocks(blocks, options = {}) {
         return `<details class="qa" id="${lang}-${id}"><summary>${renderInline(block.question)}</summary><div class="qa__a prose">${answer}</div></details>`;
       }
       if (block.type === "company") return renderCompany(block);
+      if (block.type === "speak") return renderSpeak(block);
       if (block.type === "steps") return renderSteps(block, lang);
       return "";
     })
@@ -663,6 +725,7 @@ function plainText(blocks, options = {}) {
     else if (block.type === "answer") parts.push(block.text);
     else if (block.type === "steps") parts.push([block.title, block.subtitle, ...block.steps.map((step) => `${step.title} ${step.line}`)].join(" "));
     else if (block.type === "company") parts.push(options.skipCompanyHi ? `${block.name} ${block.en}` : `${block.name} ${block.hi} ${block.en}`);
+    else if (block.type === "speak") parts.push(block.lines.map((row) => `${row.say} ${row.gloss}`).join(" "));
     else if (block.type === "table") parts.push([...block.header, ...block.rows.flat()].join(" "));
     else if (block.type === "code" && block.lang !== "java" && block.lang !== "junit") parts.push(block.text);
   }
@@ -840,7 +903,13 @@ function validateDiagramFocus(blocks) {
   return errors;
 }
 
-function validateChapter(file, blocks, exercises, lang = "hi") {
+function codeKindOf(data) {
+  if (data && (data.code === "java" || data.code === "js" || data.code === "none")) return data.code;
+  if (data && data.kind === "exercises") return "none";
+  return "java";
+}
+
+function validateChapter(file, blocks, codeKind, lang = "hi") {
   const errors = [];
   const need = ["introduction", "practice questions", "assignment", "q&a"];
   for (const title of need) {
@@ -892,15 +961,15 @@ function validateChapter(file, blocks, exercises, lang = "hi") {
     }
   });
 
-  if (!exercises) {
-    const markers = prose.match(/\b(hai|hain|mein|hum|yeh|isliye|kyunki|nahi|nahin|matlab|jaise|chahiye|dekho|yaad|samajh|karo|hota|hoti|hote)\b/gi);
-    if (lang === "en") {
-      const english = prose.match(/\b(the|and|this|that|with|from|when|each|because|which|into|their)\b/gi);
-      if (!english || english.length < 40) errors.push("English chapter does not read as full English");
-      if (markers && markers.length > 8) errors.push("English chapter still has too much Hinglish");
-    } else if (!markers || markers.length < 20) {
-      errors.push("explanations should be simple Hinglish (not enough Hinglish markers)");
-    }
+  const markers = prose.match(/\b(hai|hain|mein|hum|yeh|isliye|kyunki|nahi|nahin|matlab|jaise|chahiye|dekho|yaad|samajh|karo|hota|hoti|hote)\b/gi);
+  if (lang === "en") {
+    const english = prose.match(/\b(the|and|this|that|with|from|when|each|because|which|into|their)\b/gi);
+    if (!english || english.length < 40) errors.push("English chapter does not read as full English");
+    if (markers && markers.length > 8) errors.push("English chapter still has too much Hinglish");
+  } else if (!markers || markers.length < 20) {
+    errors.push("explanations should be simple Hinglish (not enough Hinglish markers)");
+  }
+  if (codeKind === "java") {
     const jobs = javaJobsFrom(blocks);
     if (jobs.length < 2) errors.push("need at least 2 ```java File.java examples");
     const runnable = jobs.filter((job) => job.run);
@@ -914,6 +983,20 @@ function validateChapter(file, blocks, exercises, lang = "hi") {
       const typeName = publicTypeName(job.code);
       const base = job.filename.replace(/\.java$/, "");
       if (typeName !== base) errors.push(`${job.filename} must declare public class/interface/enum/record ${base}`);
+      if (job.run && job.expected == null) errors.push(`${job.filename} is marked run but has no output fence after it`);
+    }
+  }
+  if (codeKind === "js") {
+    const jobs = jsJobsFrom(blocks);
+    if (jobs.length < 2) errors.push("need at least 2 ```js or ```ts examples");
+    const runnable = jobs.filter((job) => job.run);
+    if (runnable.length < 2) errors.push("need at least 2 runnable examples marked ```js File.js run");
+    for (const job of jobs) {
+      if (!/^[A-Za-z_][A-Za-z0-9_-]*\.(js|mjs|ts)$/.test(job.filename || "")) {
+        errors.push("every js/ts fence needs a filename, like ```js Order.js");
+        continue;
+      }
+      if (!/\/\/|\/\*/.test(job.code)) errors.push(`${job.filename} needs a comment`);
       if (job.run && job.expected == null) errors.push(`${job.filename} is marked run but has no output fence after it`);
     }
   }
@@ -1018,6 +1101,260 @@ async function checkJava(jobs) {
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+}
+
+function isScriptLang(lang) {
+  return lang === "js" || lang === "javascript" || lang === "mjs" || lang === "ts";
+}
+
+function jsJobsFrom(blocks) {
+  const jobs = [];
+  function walk(list) {
+    list.forEach((block, index) => {
+      if (block.type === "code" && isScriptLang(block.lang)) {
+        const info = codeCaption(block.lang, block.meta);
+        const output = info.run ? attachedOutput(list, index) : null;
+        jobs.push({
+          filename: info.filename,
+          run: info.run,
+          code: block.text,
+          expected: output ? output.text : null,
+          lang: block.lang,
+        });
+      }
+      if (block.type === "qa" && block.answer) walk(parseBlocks(block.answer));
+      if (block.type === "answer" && block.text) walk(parseBlocks(block.text));
+    });
+  }
+  walk(blocks);
+  return jobs;
+}
+
+async function checkJs(jobs) {
+  if (!jobs.length) return [];
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "learn-js-"));
+  try {
+    const failures = await pool(jobs, 4, async (job) => {
+      if (!job.run) return "";
+      const filePath = path.join(tmp, `${Math.random().toString(16).slice(2)}-${job.filename}`);
+      fs.writeFileSync(filePath, job.code.endsWith("\n") ? job.code : `${job.code}\n`);
+      const args = job.filename.endsWith(".ts") ? ["--experimental-strip-types", filePath] : [filePath];
+      const ran = await runCmd("node", args, tmp, 15000);
+      if (ran.code !== 0) {
+        return `${job.where} :: ${job.filename} exited ${ran.code}\n${ran.stderr}${ran.stdout}`;
+      }
+      const actual = ran.stdout.replace(/\r\n/g, "\n").trimEnd();
+      const expected = (job.expected || "").replace(/\r\n/g, "\n").trimEnd();
+      if (actual !== expected) {
+        return `${job.where} :: ${job.filename} output mismatch\nexpected: ${JSON.stringify(expected)}\nactual:   ${JSON.stringify(actual)}`;
+      }
+      return "";
+    });
+    return failures.filter(Boolean);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+function syntaxJobsFrom(blocks) {
+  const jobs = [];
+  function walk(list) {
+    for (const block of list) {
+      if (block.type !== "code") {
+        if (block.type === "qa" && block.answer) walk(parseBlocks(block.answer));
+        if (block.type === "answer" && block.text) walk(parseBlocks(block.text));
+        continue;
+      }
+      if (block.lang === "yaml" || block.lang === "yml") jobs.push({ kind: "yaml", text: block.text });
+      else if (block.lang === "json") jobs.push({ kind: "json", text: block.text });
+      else if (block.lang === "groovy" || block.lang === "jenkins") jobs.push({ kind: "groovy", text: block.text });
+      else if (block.lang === "dockerfile" || block.lang === "docker") jobs.push({ kind: "docker", text: block.text });
+    }
+  }
+  walk(blocks);
+  return jobs;
+}
+
+function stripYamlComment(line) {
+  let out = "";
+  let quote = "";
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i];
+    if (quote) {
+      out += ch;
+      if (ch === quote && line[i - 1] !== "\\") quote = "";
+      continue;
+    }
+    if (ch === "'" || ch === '"') {
+      quote = ch;
+      out += ch;
+      continue;
+    }
+    if (ch === "#") break;
+    out += ch;
+  }
+  return out.trimEnd();
+}
+
+function parseSimpleYaml(text) {
+  const lines = [];
+  text.replace(/\r\n/g, "\n").split("\n").forEach((line, index) => {
+    if (line.includes("\t")) throw new Error(`line ${index + 1}: tabs are not allowed`);
+    const stripped = stripYamlComment(line);
+    if (!stripped.trim()) return;
+    const indent = stripped.match(/^ */)[0].length;
+    lines.push({ indent, body: stripped.trim(), line: index + 1 });
+  });
+  if (!lines.length) throw new Error("empty YAML");
+
+  function parseBlock(start, indent) {
+    if (lines[start].body.startsWith("- ") || lines[start].body === "-") return parseList(start, indent);
+    return parseMap(start, indent);
+  }
+
+  function parseMap(start, indent) {
+    const obj = {};
+    let i = start;
+    while (i < lines.length && lines[i].indent === indent && !lines[i].body.startsWith("- ")) {
+      const row = lines[i];
+      const colon = row.body.indexOf(":");
+      if (colon <= 0) throw new Error(`line ${row.line}: expected key:`);
+      const key = row.body.slice(0, colon).trim();
+      const rest = row.body.slice(colon + 1).trim();
+      if (rest === "|" || rest === ">") {
+        const buf = [];
+        i += 1;
+        while (i < lines.length && lines[i].indent > indent) {
+          buf.push(lines[i].body);
+          i += 1;
+        }
+        obj[key] = buf.join("\n");
+        continue;
+      }
+      if (rest === "") {
+        if (i + 1 >= lines.length || lines[i + 1].indent <= indent) {
+          obj[key] = "";
+          i += 1;
+          continue;
+        }
+        const parsed = parseBlock(i + 1, lines[i + 1].indent);
+        obj[key] = parsed.value;
+        i = parsed.next;
+        continue;
+      }
+      obj[key] = rest;
+      i += 1;
+    }
+    return { value: obj, next: i };
+  }
+
+  function parseList(start, indent) {
+    const arr = [];
+    let i = start;
+    while (i < lines.length && lines[i].indent === indent && (lines[i].body.startsWith("- ") || lines[i].body === "-")) {
+      const row = lines[i];
+      const rest = row.body === "-" ? "" : row.body.slice(2).trim();
+      if (rest === "") {
+        if (i + 1 < lines.length && lines[i + 1].indent > indent) {
+          const parsed = parseBlock(i + 1, lines[i + 1].indent);
+          arr.push(parsed.value);
+          i = parsed.next;
+        } else {
+          arr.push("");
+          i += 1;
+        }
+        continue;
+      }
+      const inlineKey = rest.match(/^([A-Za-z0-9_.-]+):\s*(.*)$/);
+      if (inlineKey) {
+        const obj = {};
+        const value = inlineKey[2].trim();
+        if (value === "") {
+          if (i + 1 < lines.length && lines[i + 1].indent > indent) {
+            const parsed = parseBlock(i + 1, lines[i + 1].indent);
+            obj[inlineKey[1]] = parsed.value;
+            i = parsed.next;
+          } else {
+            obj[inlineKey[1]] = "";
+            i += 1;
+          }
+        } else {
+          obj[inlineKey[1]] = value;
+          i += 1;
+        }
+        while (i < lines.length && lines[i].indent > indent && !(lines[i].body.startsWith("- ") && lines[i].indent === indent)) {
+          if (lines[i].indent === indent) break;
+          if (lines[i].body.startsWith("- ") && lines[i].indent !== indent) {
+            break;
+          }
+          const child = lines[i];
+          const c = child.body.indexOf(":");
+          if (c <= 0) throw new Error(`line ${child.line}: expected key`);
+          const ck = child.body.slice(0, c).trim();
+          const cv = child.body.slice(c + 1).trim();
+          if (cv === "") {
+            if (i + 1 < lines.length && lines[i + 1].indent > child.indent) {
+              const parsed = parseBlock(i + 1, lines[i + 1].indent);
+              obj[ck] = parsed.value;
+              i = parsed.next;
+              continue;
+            }
+            obj[ck] = "";
+            i += 1;
+            continue;
+          }
+          obj[ck] = cv;
+          i += 1;
+        }
+        arr.push(obj);
+        continue;
+      }
+      arr.push(rest);
+      i += 1;
+    }
+    return { value: arr, next: i };
+  }
+
+  const parsed = parseBlock(0, lines[0].indent);
+  if (parsed.next < lines.length) throw new Error(`line ${lines[parsed.next].line}: could not place this line`);
+  return parsed.value;
+}
+
+function checkBraces(text) {
+  const cleaned = text
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\/\/.*$/gm, "")
+    .replace(/"(?:\\.|[^"\\])*"/g, "\"\"")
+    .replace(/'(?:\\.|[^'\\])'/g, "''");
+  const pairs = { "{": "}", "(": ")", "[": "]" };
+  const stack = [];
+  for (const ch of cleaned) {
+    if (pairs[ch]) stack.push(pairs[ch]);
+    else if (ch === "}" || ch === ")" || ch === "]") {
+      if (stack.pop() !== ch) return "unbalanced bracket";
+    }
+  }
+  if (stack.length) return "unbalanced bracket";
+  return "";
+}
+
+function checkSyntax(jobs) {
+  const errors = [];
+  for (const job of jobs) {
+    try {
+      if (job.kind === "json") JSON.parse(job.text);
+      else if (job.kind === "yaml") parseSimpleYaml(job.text);
+      else if (job.kind === "groovy") {
+        const problem = checkBraces(job.text);
+        if (problem) throw new Error(problem);
+      } else if (job.kind === "docker" && !/^FROM\s+\S+/m.test(job.text)) {
+        throw new Error("Dockerfile needs a FROM line");
+      }
+    } catch (error) {
+      errors.push(`${job.where} :: ${job.kind} syntax\n${error.message}`);
+    }
+  }
+  return errors;
 }
 
 function sqlJobsFrom(blocks) {
@@ -1370,14 +1707,18 @@ function writePage(relPath, html) {
 }
 
 function sectionLinks(sections, depth, currentId) {
-  const items = sections
-    .map((section) => {
-      const ready = section.chapters.filter((chapter) => chapter.written).length;
-      const current = section.id === currentId ? ' aria-current="page"' : "";
-      return `<li><a href="${esc(rel(depth, `course/${section.id}/`))}"${current}>${esc(section.title)} <span class="num">${ready}/${section.chapters.length}</span></a></li>`;
+  return groupByTrack(sections)
+    .map((track) => {
+      const items = track.sections
+        .map((section) => {
+          const ready = section.chapters.filter((chapter) => chapter.written).length;
+          const current = section.id === currentId ? ' aria-current="page"' : "";
+          return `<li><a href="${esc(rel(depth, `course/${section.id}/`))}"${current}>${esc(section.title)} <span class="num">${ready}/${section.chapters.length}</span></a></li>`;
+        })
+        .join("");
+      return `<p class="side-label">${esc(track.title)}</p><ul class="chapter-nav">${items}</ul>`;
     })
     .join("");
-  return `<p class="side-label">Course</p><ul class="chapter-nav">${items}</ul>`;
 }
 
 function chapterSidebar(sections, depth, current) {
@@ -1421,17 +1762,26 @@ function renderHome(sections, posts) {
           <span><strong><span class="lang-hi">${esc(posts[0].title)}</span><span class="lang-en">${esc(posts[0].enTitle || posts[0].title)}</span></strong><span><span class="lang-hi">${esc(posts[0].description)}</span><span class="lang-en">${esc(posts[0].enDescription || posts[0].description)}</span></span></span>
         </a></li></ul></article>`
     : "";
-  const grid = sections
-    .map((section) => {
-      const ready = section.chapters.filter((chapter) => chapter.written).length;
-      const total = section.chapters.length;
-      const pct = total ? Math.round((ready / total) * 100) : 0;
-      return `<a class="section-card" href="course/${esc(section.id)}/">
+  const grid = groupByTrack(sections)
+    .map((track) => {
+      const cards = track.sections
+        .map((section) => {
+          const ready = section.chapters.filter((chapter) => chapter.written).length;
+          const total = section.chapters.length;
+          const pct = total ? Math.round((ready / total) * 100) : 0;
+          return `<a class="section-card" href="course/${esc(section.id)}/">
         <p class="kicker">${ready} / ${total}</p>
         <h2>${esc(section.title)}</h2>
         <p><span class="lang-hi">${esc(section.blurb)}</span><span class="lang-en">${esc(section.blurbEn || section.blurb)}</span></p>
         <div class="meter" aria-hidden="true"><span style="width:${pct}%"></span></div>
       </a>`;
+        })
+        .join("");
+      return `<section class="track-block">
+        <h3>${esc(track.title)}</h3>
+        <p class="muted"><span class="lang-hi">${esc(track.blurb)}</span><span class="lang-en">${esc(track.blurbEn || track.blurb)}</span></p>
+        <div class="section-grid">${cards}</div>
+      </section>`;
     })
     .join("");
   const main = `<section class="hero">
@@ -1446,9 +1796,9 @@ function renderHome(sections, posts) {
     ${cards}
     ${latest}
     <section class="block">
-      <h2>Course</h2>
-      <p class="muted"><span class="lang-hi">Jis chapter ki file likhi ja chuki hai, us par Ready likha hai. Jis chapter ki file abhi nahi hai, us par Coming soon likha hai.</span><span class="lang-en">A chapter whose file is written says Ready. A chapter that is not written yet says Coming soon.</span></p>
-      <div class="section-grid">${grid}</div>
+      <h2><span class="lang-hi">Role ke hisaab se path</span><span class="lang-en">Paths by role</span></h2>
+      <p class="muted"><span class="lang-hi">SDE, SDET, Frontend, Production aur DevOps, aur Career. Jis chapter ki file likhi ja chuki hai, us par Ready likha hai.</span><span class="lang-en">SDE, SDET, Frontend, Production and DevOps, and Career. A chapter whose file is written says Ready.</span></p>
+      ${grid}
     </section>`;
   const sidebar = sectionLinks(sections, 0, "");
   return withSidebar(
@@ -1553,25 +1903,32 @@ ${items}
 }
 
 function renderCourseIndex(sections) {
-  const cards = sections
-    .map((section, index) => {
-      const ready = section.chapters.filter((chapter) => chapter.written).length;
-      return `<a class="section-card" href="${esc(section.id)}/">
+  const blocks = groupByTrack(sections)
+    .map((track) => {
+      const cards = track.sections
+        .map((section, index) => {
+          const ready = section.chapters.filter((chapter) => chapter.written).length;
+          return `<a class="section-card" href="${esc(section.id)}/">
         <p class="kicker">${index + 1}. ${ready} / ${section.chapters.length} ready</p>
         <h2>${esc(section.title)}</h2>
         <p><span class="lang-hi">${esc(section.blurb)}</span><span class="lang-en">${esc(section.blurbEn || section.blurb)}</span></p>
       </a>`;
+        })
+        .join("");
+      return `<section class="track-block"><h2>${esc(track.title)}</h2><p class="muted"><span class="lang-hi">${esc(track.blurb)}</span><span class="lang-en">${esc(track.blurbEn || track.blurb)}</span></p><div class="section-grid">${cards}</div></section>`;
     })
     .join("");
   const main = `<header class="page-head">
       <p class="kicker">Course</p>
-      <h1><span class="lang-hi">Java backend path</span><span class="lang-en">Java backend path</span></h1>
-      <p class="lede"><span class="lang-hi">Pehle Java Core. Phir DSA, SQL, Spring Boot, system design, Git, aur English. Jo chapter abhi nahi likha, uspe Coming soon likha hai.</span><span class="lang-en">Start with Java Core, then DSA, SQL, Spring Boot, system design, Git, and English. Chapters that are not written yet say Coming soon.</span></p>
+      <h1><span class="lang-hi">Role ke hisaab se path</span><span class="lang-en">Paths by role</span></h1>
+      <p class="lede"><span class="lang-hi">SDE, SDET, Frontend, Production aur DevOps, aur Career. Pehle Java Core, DSA, aur SQL. Jo chapter abhi nahi likha, uspe Coming soon likha hai.</span><span class="lang-en">SDE, SDET, Frontend, Production and DevOps, and Career. Java Core, DSA, and SQL are already written. A chapter that is not written yet says Coming soon.</span></p>
     </header>
-    <div class="section-grid">${cards}</div>`;
+    ${blocks}`;
   return layout({
     title: "Course — Learn",
-    description: "Java backend course notes: Java Core, DSA, SQL, Spring Boot, system design, DevOps, and English.",
+    description: "Role paths for SDE, SDET, frontend, production, and career. Java Core, DSA, and SQL are the written base.",
+    titleEn: "Course — Learn",
+    descriptionEn: "Role paths for SDE, SDET, frontend, production, and career. Java Core, DSA, and SQL are the written base.",
     depth: 1,
     active: "course",
     main,
@@ -1579,22 +1936,39 @@ function renderCourseIndex(sections) {
 }
 
 function renderSection(section, depth = 2) {
-  const items = section.chapters
-    .map((chapter, index) => {
-      const num = String(index + 1).padStart(2, "0");
-      const summary = `<span class="summary"><span class="lang-hi">${esc(chapter.summary)}</span><span class="lang-en">${esc(chapter.enDescription || chapter.summaryEn || chapter.summary)}</span></span>`;
-      if (!chapter.written) {
-        return `<li><div class="row"><span class="num">${num}</span><span><strong>${esc(chapter.title)}</strong>${summary}</span><span class="badge">Coming soon</span></div></li>`;
-      }
-      return `<li><a href="${esc(chapter.slug)}/"><span class="num">${num}</span><span><strong><span class="lang-hi">${esc(chapter.title)}</span><span class="lang-en">${esc(chapter.enTitle || chapter.title)}</span></strong>${summary}</span><span class="badge badge--ready">Ready</span></a></li>`;
+  const groups = [];
+  section.chapters.forEach((chapter, index) => {
+    const name = chapter.group || "";
+    let group = groups.find((item) => item.name === name);
+    if (!group) {
+      group = { name, chapters: [] };
+      groups.push(group);
+    }
+    group.chapters.push({ chapter, index });
+  });
+  const lists = groups
+    .map((group) => {
+      const items = group.chapters
+        .map(({ chapter, index }) => {
+          const num = String(index + 1).padStart(2, "0");
+          const summary = `<span class="summary"><span class="lang-hi">${esc(chapter.summary)}</span><span class="lang-en">${esc(chapter.enDescription || chapter.summaryEn || chapter.summary)}</span></span>`;
+          if (!chapter.written) {
+            return `<li><div class="row"><span class="num">${num}</span><span><strong>${esc(chapter.title)}</strong>${summary}</span><span class="badge">Coming soon</span></div></li>`;
+          }
+          return `<li><a href="${esc(chapter.slug)}/"><span class="num">${num}</span><span><strong><span class="lang-hi">${esc(chapter.title)}</span><span class="lang-en">${esc(chapter.enTitle || chapter.title)}</span></strong>${summary}</span><span class="badge badge--ready">Ready</span></a></li>`;
+        })
+        .join("");
+      const heading = group.name ? `<h2 class="level-label">${esc(group.name)}</h2>` : "";
+      return `${heading}<ol class="chapter-list">${items}</ol>`;
     })
     .join("");
+  const track = section.trackTitle ? `<p class="kicker">${esc(section.trackTitle)}</p>` : `<p class="kicker">Course</p>`;
   const main = `<header class="page-head">
-      <p class="kicker">Course</p>
+      ${track}
       <h1>${esc(section.title)}</h1>
       <p class="lede"><span class="lang-hi">${esc(section.blurb)}</span><span class="lang-en">${esc(section.blurbEn || section.blurb)}</span></p>
     </header>
-    <ol class="chapter-list">${items}</ol>`;
+    ${lists}`;
   return layout({
     title: `${section.title} — Course`,
     description: section.blurb,
@@ -1680,8 +2054,55 @@ function cleanGenerated() {
   }
 }
 
+function loadSyllabus() {
+  const dir = path.join(ROOT, "syllabus", "sections");
+  const tracksPath = path.join(ROOT, "syllabus", "tracks.json");
+  if (!fs.existsSync(dir) || !fs.existsSync(tracksPath)) {
+    return JSON.parse(fs.readFileSync(path.join(ROOT, "syllabus.json"), "utf8"));
+  }
+  const tracks = JSON.parse(fs.readFileSync(tracksPath, "utf8")).tracks;
+  const trackById = new Map(tracks.map((track, index) => [track.id, { ...track, order: index }]));
+  const sections = fs
+    .readdirSync(dir)
+    .filter((name) => name.endsWith(".json"))
+    .map((name) => {
+      const section = JSON.parse(fs.readFileSync(path.join(dir, name), "utf8"));
+      const track = trackById.get(section.track) || { id: section.track || "sde", title: section.track || "SDE", blurb: "", blurbEn: "", order: 99 };
+      return {
+        ...section,
+        trackId: track.id,
+        trackTitle: track.title,
+        trackBlurb: track.blurb || "",
+        trackBlurbEn: track.blurbEn || track.blurb || "",
+        trackOrder: track.order,
+      };
+    })
+    .sort((a, b) => a.trackOrder - b.trackOrder || (a.order || 0) - (b.order || 0) || a.id.localeCompare(b.id));
+  return { tracks, sections };
+}
+
+function groupByTrack(sections) {
+  const groups = [];
+  for (const section of sections) {
+    const id = section.trackId || "sde";
+    let group = groups.find((item) => item.id === id);
+    if (!group) {
+      group = {
+        id,
+        title: section.trackTitle || "SDE",
+        blurb: section.trackBlurb || "",
+        blurbEn: section.trackBlurbEn || "",
+        sections: [],
+      };
+      groups.push(group);
+    }
+    group.sections.push(section);
+  }
+  return groups;
+}
+
 async function main() {
-  const syllabus = JSON.parse(fs.readFileSync(path.join(ROOT, "syllabus.json"), "utf8"));
+  const syllabus = loadSyllabus();
   const errors = [];
   const sections = syllabus.sections.map((section) => {
     const chapters = section.chapters.map((spec) => {
@@ -1712,14 +2133,14 @@ async function main() {
       } catch (error) {
         errors.push(`${where}: ${error.message}`);
       }
-      const exercises = loaded.data.kind === "exercises";
-      for (const problem of validateChapter(where, blocks, exercises, "hi")) errors.push(`${where}: ${problem}`);
+      const codeKind = codeKindOf(loaded.data);
+      for (const problem of validateChapter(where, blocks, codeKind, "hi")) errors.push(`${where}: ${problem}`);
       const enFull = loaded.full.replace(/\.md$/, ".en.md");
       let enTitle = spec.title;
       let enDescription = spec.summaryEn || spec.summary;
       let enBlocks = null;
       let enWords = 0;
-      const needsEnglish = section.id === "java-core" || section.id === "dsa" || section.id === "sql";
+      const needsEnglish = !DRAFT;
       if (!fs.existsSync(enFull)) {
         if (needsEnglish && !DRAFT) errors.push(`${where}: missing English file ${path.basename(enFull)}`);
       } else {
@@ -1741,7 +2162,7 @@ async function main() {
           enTitle = String(enParsed.data.title || spec.title);
           enDescription = String(enParsed.data.description || enDescription);
           if (enBlocks) {
-            for (const problem of validateChapter(path.relative(ROOT, enFull), enBlocks, exercises, "en")) {
+            for (const problem of validateChapter(path.relative(ROOT, enFull), enBlocks, codeKind, "en")) {
               errors.push(`${path.relative(ROOT, enFull)}: ${problem}`);
             }
             enWords = wordCount(plainText(enBlocks.filter((block) => block.type !== "code"), { skipCompanyHi: true }));
@@ -1764,7 +2185,7 @@ async function main() {
         where,
         url: `course/${section.id}/${spec.slug}/`,
         slug: spec.slug,
-        exercises,
+        codeKind,
       };
     });
     return { ...section, chapters };
@@ -1787,7 +2208,7 @@ async function main() {
   const jobs = [];
   for (const section of sections) {
     for (const chapter of section.chapters) {
-      if (!chapter.written || chapter.exercises) continue;
+      if (!chapter.written || chapter.codeKind !== "java") continue;
       const seenJob = new Set();
       for (const source of [chapter.blocks, chapter.enBlocks]) {
         if (!source) continue;
@@ -1818,12 +2239,42 @@ async function main() {
     }
   }
 
+  const scriptJobs = [];
+  const syntaxJobs = [];
+  for (const section of sections) {
+    for (const chapter of section.chapters) {
+      if (!chapter.written) continue;
+      const seenJs = new Set();
+      const seenSyntax = new Set();
+      for (const source of [chapter.blocks, chapter.enBlocks]) {
+        if (!source) continue;
+        if (chapter.codeKind === "js") {
+          for (const job of jsJobsFrom(source)) {
+            const key = `${job.filename}\0${job.code}\0${job.run}\0${job.expected || ""}`;
+            if (seenJs.has(key)) continue;
+            seenJs.add(key);
+            scriptJobs.push({ ...job, where: chapter.where });
+          }
+        }
+        for (const job of syntaxJobsFrom(source)) {
+          const key = `${job.kind}\0${job.text}`;
+          if (seenSyntax.has(key)) continue;
+          seenSyntax.add(key);
+          syntaxJobs.push({ ...job, where: chapter.where });
+        }
+      }
+    }
+  }
+
   if (!errors.length && !SKIP_JAVA) {
     await ensureH2();
     const javaErrors = await checkJava(jobs);
     errors.push(...javaErrors);
     const sqlErrors = await checkSql(sqlJobs);
     errors.push(...sqlErrors);
+    const jsErrors = await checkJs(scriptJobs);
+    errors.push(...jsErrors);
+    errors.push(...checkSyntax(syntaxJobs));
   }
 
   if (errors.length) {
@@ -1928,10 +2379,27 @@ async function main() {
   const conceptJobs = jobs.filter((job) => concept(job.code));
   const verifiedJobs = jobs.filter((job) => job.run && !concept(job.code));
   const ran = jobs.filter((job) => job.run).length;
-  console.log(`Built learn site: ${posts.length} post(s), ${ready}/${total} chapters, ${jobs.length} Java files (${ran} ran), ${verifiedJobs.length} verified, ${conceptJobs.length} concept-model, ${sqlJobs.length} SQL scripts.`);
+  const jsConcept = scriptJobs.filter((job) => concept(job.code));
+  const jsVerified = scriptJobs.filter((job) => job.run && !concept(job.code));
+  const yamlCount = syntaxJobs.filter((job) => job.kind === "yaml").length;
+  const jsonCount = syntaxJobs.filter((job) => job.kind === "json").length;
+  console.log(`Built learn site: ${posts.length} post(s), ${ready}/${total} chapters, ${jobs.length} Java files (${ran} ran), ${verifiedJobs.length} verified, ${conceptJobs.length} concept-model, ${sqlJobs.length} SQL scripts, ${scriptJobs.length} JS files (${jsVerified.length} verified, ${jsConcept.length} concept-model), ${yamlCount} YAML, ${jsonCount} JSON.`);
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+const invokedDirectly = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+if (invokedDirectly) {
+  main().catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+}
+
+export {
+  parseBlocks,
+  parseFrontMatter,
+  validateChapter,
+  codeKindOf,
+  wordCount,
+  plainText,
+  parseSimpleYaml,
+};

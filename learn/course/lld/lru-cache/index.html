@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="hi" data-title-hi="LRU cache — Low Level Design &amp; Design Patterns" data-title-en="LRU cache — Low Level Design &amp; Design Patterns" data-desc-hi="Capacity 2 pe get 1 key ko recent banata hai, isliye put 3 key 2 ko nikalta hai. Miss insert nahi karta." data-desc-en="At capacity 2, get 1 makes that key recent, so put 3 evicts key 2. A miss does not insert.">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+    })();
+  </script>
+  <title>LRU cache — Low Level Design &amp; Design Patterns</title>
+  <meta name="description" content="Capacity 2 pe get 1 key ko recent banata hai, isliye put 3 key 2 ko nikalta hai. Miss insert nahi karta.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">Low Level Design &amp; Design Patterns</p><ol class="chapter-nav"><li><a href="../../../course/lld/oop-recap/"><span class="num">01</span>Class, object, aur teen ideas</a></li><li><a href="../../../course/lld/solid/"><span class="num">02</span>SOLID ke paanch letters</a></li><li><a href="../../../course/lld/uml-basics/"><span class="num">03</span>Class box, association, multiplicity</a></li><li><a href="../../../course/lld/creational-patterns/"><span class="num">04</span>Factory aur builder</a></li><li><a href="../../../course/lld/structural-patterns/"><span class="num">05</span>Adapter aur decorator</a></li><li><a href="../../../course/lld/behavioral-patterns/"><span class="num">06</span>Strategy aur observer</a></li><li><a href="../../../course/lld/requirements-to-classes/"><span class="num">07</span>Requirement se classes</a></li><li><a href="../../../course/lld/parking-lot/"><span class="num">08</span>Parking lot</a></li><li><a href="../../../course/lld/bookmyshow/"><span class="num">09</span>Ek seat book karna</a></li><li><a href="../../../course/lld/elevator/"><span class="num">10</span>Ek lift, ek shaft</a></li><li><a href="../../../course/lld/splitwise/"><span class="num">11</span>300 ko teen logon mein</a></li><li><a href="../../../course/lld/lru-cache/" aria-current="page"><span class="num">12</span>LRU cache</a></li><li><a href="../../../course/lld/snake-ladder/"><span class="num">13</span>Saanp token ko wapas bhejta hai</a></li><li><a href="../../../course/lld/vending-machine/"><span class="num">14</span>Vending machine refund</a></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <h1><span class="lang-hi">LRU cache</span><span class="lang-en">LRU cache</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">Low Level Design &amp; Design Patterns</a> · Chapter 12 of 14</p>
+      <p class="lede">Capacity 2 pe get 1 key ko recent banata hai, isliye put 3 key 2 ko nikalta hai. Miss insert nahi karta.</p>
+      <ul class="meta">
+        <li>18 min read</li>
+        <li><a class="tag" href="../../../search/?tag=lru">lru</a> <a class="tag" href="../../../search/?tag=cache">cache</a> <a class="tag" href="../../../search/?tag=lld">lld</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-recent-kya-hai">1. Recent kya hai</a><ol><li><a href="#hi-11-order">1.1 Order</a></li><li><a href="#hi-12-cap">1.2 Cap</a></li></ol></li><li><a href="#hi-2-get-aur-put">2. Get aur put</a><ol><li><a href="#hi-21-chhe-lines">2.1 Chhe lines</a></li><li><a href="#hi-22-refresh">2.2 Refresh</a></li></ol></li><li><a href="#hi-3-miss">3. Miss</a><ol><li><a href="#hi-31-khaali-get">3.1 Khaali get</a></li><li><a href="#hi-32-null-value">3.2 Null value</a></li></ol></li><li><a href="#hi-4-ttl-nahi">4. TTL nahi</a><ol><li><a href="#hi-41-touch-clock-nahi">4.1 Touch, clock nahi</a></li><li><a href="#hi-42-close">4.2 Close</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+<p>LRU ka matlab least recently used hai. Jo key sabse purani use hui, woh pehle nikalti hai jab capacity full ho. Is lesson ki capacity 2 hai. put 1 A, put 2 B, get 1 A, phir put 3 C key 2 ko evict karta hai kyunki get ne 1 ko recent bana diya. get 2 miss hai. get 3 C hai. Doosra program capacity 1 pe dikhata hai ki get 9 miss insert nahi karta, aur put 5 key 4 ko nikalta hai. Yeh Uber ka live cache nahi hai. Keys lesson ke hain.</p>
+<p>Structure LinkedHashMap hai access order true ke saath, taaki get aur put key ko end pe le jayein. Oldest iterator ki pehli key hai. Size cap se bada ho to us key ko hatao. Edge miss hai jo map mein row nahi banata. Edge doosra existing key ka refresh hai: put 1 dubara 1 ko recent karta hai, isliye agla naya key 2 ko nikalega, 1 ko nahi. Program woh refresh alag file mein nahi chalata. Paper pe woh trace likho. Null value ko miss se alag rakho, kyunki miss ka shabd tab bhi aata hai jab key absent ho.</p>
+<h2 id="hi-1-recent-kya-hai"><a href="#hi-1-recent-kya-hai">1. Recent kya hai</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Uber</p><p class="company__line lang-hi">Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.</p><p class="company__line lang-en">Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.</p><p class="company__link"><a href="https://www.uber.com">https://www.uber.com</a></p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Recent kya hai</p><p class="diagram__sub">Jaise Uber jo key abhi chhui dikhaye</p><p class="diagram__pill diagram__pill--ok">focus</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Old</strong><span>front</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Touch</strong><span>get</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>New</strong><span>end</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Old","line":"Front sabse purani key hai.","focus":0},{"title":"2. Touch","line":"get us key ko end pe le jata hai.","focus":1},{"title":"3. New","line":"put bhi nayi key ko end pe rakhta hai.","focus":2}]</script></figure>
+<p>Cache chhoti memory hai jo baar baar wahi key jaldi de. Capacity fixed hai, list nahi badhti. LRU nikalne ka rule hai, random nahi. Yeh Uber ke trip cache ka size nahi hai. Capacity 2 isliye hai taaki teesra put kisi ko nikale. Capacity 100 pe eviction dry run mein nahi dikhegi.</p>
+<h3 id="hi-11-order"><a href="#hi-11-order">1.1 Order</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Order</p><p class="diagram__sub">Jaise Uber aur Order</p><p class="diagram__pill diagram__pill--ok">focus</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Old</strong><span>front</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Touch</strong><span>get</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>New</strong><span>end</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Old","line":"Front sabse purani key hai.","focus":0},{"title":"2. Touch","line":"get us key ko end pe le jata hai.","focus":1},{"title":"3. New","line":"put bhi nayi key ko end pe rakhta hai.","focus":2}]</script></figure>
+<p>Dry run order: put 1 ke baad list sirf 1 hai. put 2 ke baad list 1, 2 hai, 1 older hai. get 1 list ko 2, 1 bana deta hai, 2 older ho gayi. put 3 list 2, 1, 3 banati hai phir size 3 hai, cap 2 hai, front 2 nikalta hai. Bacha 1, 3. Edge get ke bina put 3. Tab order 1, 2 rehta, front 1 nikalta, 2 bacha. Program get karta hai isliye 2 nikalta hai, 1 nahi. Uber jaisi app recent trip rakhna chahegi. Lesson keys 1, 2, 3 hain.</p>
+<p>Front aur end ko ulta mat socho. Dry run evict 2 isliye hai kyunki 2 front pe thi get ke baad. Edge end ko oldest maan lena. Phir aap 1 ya 3 ko nikaloge aur output evict 2 se match nahi karega. Interview mein line draw karo: left oldest, right newest. get aur put right side pe le jaate hain. Remove left side se hota hai. Uber ka real cache left-right na ho, idea wahi hai.</p>
+<h3 id="hi-12-cap"><a href="#hi-12-cap">1.2 Cap</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Cap</p><p class="diagram__sub">Jaise Uber aur Cap</p><p class="diagram__pill diagram__pill--ok">focus</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Size</strong><span>3</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Cap</strong><span>2</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Drop</strong><span>evict</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Size","line":"put ke baad size dekho.","focus":0},{"title":"2. Cap","line":"Cap 2 hai.","focus":1},{"title":"3. Drop","line":"Size bada ho to ek key hatao.","focus":2}]</script></figure>
+<p>Evict put ke baad hota hai, get pe nahi. Dry run get 1 size nahi badhata. put 3 size 3 karta hai, phir ek hata kar 2 karta hai. Edge get pe evict kar dena. Get sirf order badalta hai. Capacity check put ka kaam hai. Uber jaisi app memory limit put pe sochti hai. Lesson bhi wahi karta hai. Line put 3 evict 2 isi order ko kehti hai: pehle put, phir evict.</p>
+<p>Cap 0 ya negative version one mein nahi hai. Dry run cap 2 aur cap 1 positive hain. Edge cap 0. Har put turant evict karega aur cache hamesha khali rahegi. Bolo reject a non-positive cap before any put. Program assume karta hai cap kam se kam 1 hai. Uber ka real cap yahan guess nahi hai. 2 lesson ka choice hai taaki teesra put dikhe.</p>
+<h2 id="hi-2-get-aur-put"><a href="#hi-2-get-aur-put">2. Get aur put</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Uber</p><p class="company__line lang-hi">Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.</p><p class="company__line lang-en">Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.</p><p class="company__link"><a href="https://www.uber.com">https://www.uber.com</a></p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Get aur put</p><p class="diagram__sub">Jaise Uber evict 2 after get 1 dikhaye</p><p class="diagram__pill diagram__pill--ok">focus</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Put</strong><span>1 and 2</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Get</strong><span>touch 1</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Evict</strong><span>drop 2</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Put","line":"1 aur 2 andar aate hain.","focus":0},{"title":"2. Get","line":"get 1 value A deta hai aur 1 ko recent karta hai.","focus":1},{"title":"3. Evict","line":"put 3 key 2 ko nikalta hai.","focus":2}]</script></figure>
+<p>LruTrace chhe lines print karta hai: put 1, put 2, get 1 A, put 3 evict 2, get 2 miss, get 3 C. Capacity 2 hai. Yeh Uber ka metric dashboard nahi hai, kyunki keys lesson ke hain. Chhe lines poora LRU story hain: insert, touch, evict, miss, hit. Isse chhota trace eviction chhupa deta hai.</p>
+<h3 id="hi-21-chhe-lines"><a href="#hi-21-chhe-lines">2.1 Chhe lines</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Chhe lines</p><p class="diagram__sub">Jaise Uber aur Chhe lines</p><p class="diagram__pill diagram__pill--ok">focus</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Put</strong><span>1 and 2</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Get</strong><span>touch 1</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Evict</strong><span>drop 2</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Put","line":"1 aur 2 andar aate hain.","focus":0},{"title":"2. Get","line":"get 1 value A deta hai aur 1 ko recent karta hai.","focus":1},{"title":"3. Evict","line":"put 3 key 2 ko nikalta hai.","focus":2}]</script></figure>
+<p>Dry run output ke saath order likho. put 1: list 1. put 2: list 1, 2. get 1 A: value A, list 2, 1. put 3 evict 2: list 1, 3. get 2 miss: 2 gayab. get 3 C: 3 ab bhi hai. Edge get 1 ko hata dena. Tab put 3 evict 1 hoga, kyunki 1 front pe hogi. Program get karta hai, isliye expected evict 2 hai. Line change karoge to galat rule prove hoga. Uber jaisi app hit rate alag metric hai. Lesson hit ko value A se dikhata hai.</p>
+<p>Value string hai, key int hai. Dry run A, B, C values hain, keys 1, 2, 3. Edge key aur value ko ulta print karna, jaise put A evict B. Expected keys pe hai. Interview mein bolo key decides order, value is what get returns. Dono ko ek number mat banao. Uber ka real id string ho sakta hai. Lesson int keys isliye hain taaki order chhota dikhe.</p>
+<p>Yeh LRU cache capacity 2 pe get 1 ke baad put 3 se key 2 nikalta hai.</p>
+<figure class="code"><figcaption><span>LruTrace.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> RecentBox {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> <span class="tok-k">int</span> cap;
+    <span class="tok-k">private</span> <span class="tok-k">final</span> java.util.LinkedHashMap&lt;Integer, String&gt; map;
+
+    RecentBox(<span class="tok-k">int</span> cap) {
+        <span class="tok-k">this</span>.cap = cap;
+        <span class="tok-k">this</span>.map = <span class="tok-k">new</span> java.util.LinkedHashMap&lt;&gt;(<span class="tok-n">16</span>, <span class="tok-n">0.75f</span>, <span class="tok-l">true</span>);
+    }
+
+    String get(<span class="tok-k">int</span> key) {
+        String value = map.get(key);
+        <span class="tok-k">if</span> (value == <span class="tok-l">null</span>) {
+            <span class="tok-k">return</span> <span class="tok-s">&quot;miss&quot;</span>;
+        }
+        <span class="tok-k">return</span> value;
+    }
+
+    String put(<span class="tok-k">int</span> key, String value) {
+        map.put(key, value);
+        <span class="tok-k">if</span> (map.size() &lt;= cap) {
+            <span class="tok-k">return</span> <span class="tok-s">&quot;put &quot;</span> + key;
+        }
+        Integer oldest = map.keySet().iterator().next();
+        map.remove(oldest);
+        <span class="tok-k">return</span> <span class="tok-s">&quot;put &quot;</span> + key + <span class="tok-s">&quot; evict &quot;</span> + oldest;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> LruTrace {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Capacity 2. get(1) makes key 1 recent, so put(3) evicts key 2.</span>
+        RecentBox cache = <span class="tok-k">new</span> RecentBox(<span class="tok-n">2</span>);
+        System.out.println(cache.put(<span class="tok-n">1</span>, <span class="tok-s">&quot;A&quot;</span>));
+        System.out.println(cache.put(<span class="tok-n">2</span>, <span class="tok-s">&quot;B&quot;</span>));
+        System.out.println(<span class="tok-s">&quot;get 1 &quot;</span> + cache.get(<span class="tok-n">1</span>));
+        System.out.println(cache.put(<span class="tok-n">3</span>, <span class="tok-s">&quot;C&quot;</span>));
+        System.out.println(<span class="tok-s">&quot;get 2 &quot;</span> + cache.get(<span class="tok-n">2</span>));
+        System.out.println(<span class="tok-s">&quot;get 3 &quot;</span> + cache.get(<span class="tok-n">3</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>put 1
+put 2
+get 1 A
+put 3 evict 2
+get 2 miss
+get 3 C</code></pre></figure>
+<h3 id="hi-22-refresh"><a href="#hi-22-refresh">2.2 Refresh</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Refresh</p><p class="diagram__sub">Jaise Uber aur Refresh</p><p class="diagram__pill diagram__pill--ok">focus</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Again</strong><span>put 1</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Front</strong><span>key 2</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Who</strong><span>not 1</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Again","line":"put 1 dubara 1 ko end pe le jata hai.","focus":0},{"title":"2. Front","line":"2 front pe reh jati hai.","focus":1},{"title":"3. Who","line":"Agla naya key 2 ko nikalega.","focus":2}]</script></figure>
+<p>Paper refresh: capacity 2. put 1, put 2, put 1 again. List 2, 1 hoti hai, size ab bhi 2 hai, evict nahi, kyunki key nayi nahi thi. Phir put 3 evict 2. Dry run program yeh put 1 again nahi karta. Woh get 1 se refresh dikhata hai, jo same move hai. Edge refresh ko naya insert samajhna aur size 3 gina dena. Existing key size nahi badhati. Uber jaisi app same trip id dubara aane pe naya row nahi banati. Lesson bhi update hai, duplicate nahi.</p>
+<p>get missing key ko end pe nahi le jata, kyunki key hai hi nahi. Dry run get 2 miss ke baad list 1, 3 rehti hai, 2 wapas nahi aati. Edge miss pe key insert kar dena value null ke saath. Phir agla put us null ko evict karega aur asli data reh jayega ya nahi, confusion. Miss means absent. Insert sirf put karta hai. Interview mein yeh do verbs alag rakho.</p>
+<h2 id="hi-3-miss"><a href="#hi-3-miss">3. Miss</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Uber</p><p class="company__line lang-hi">Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.</p><p class="company__line lang-en">Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.</p><p class="company__link"><a href="https://www.uber.com">https://www.uber.com</a></p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Miss</p><p class="diagram__sub">Jaise Uber get 9 insert nahi karta dikhaye</p><p class="diagram__pill diagram__pill--ok">focus</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Ask</strong><span>key 9</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Miss</strong><span>no row</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Same</strong><span>size 0</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Ask","line":"get 9 tab hai jab map khali hai.","focus":0},{"title":"2. Miss","line":"Value null hai, shabd miss hai.","focus":1},{"title":"3. Same","line":"Size 0 rehta hai.","focus":2}]</script></figure>
+<p>LruMiss paanch lines print karta hai: get 9 miss, put 4, put 5 evict 4, get 4 miss, get 5 E. Capacity 1 hai. Yeh Uber ka negative test nahi hai. Paanch lines yeh dikhati hain ki miss khali hai aur cap 1 pe doosra put pehle key ko hata deta hai.</p>
+<h3 id="hi-31-khaali-get"><a href="#hi-31-khaali-get">3.1 Khaali get</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Khaali get</p><p class="diagram__sub">Jaise Uber aur Khaali get</p><p class="diagram__pill diagram__pill--ok">focus</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Ask</strong><span>key 9</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Miss</strong><span>no row</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Same</strong><span>size 0</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Ask","line":"get 9 tab hai jab map khali hai.","focus":0},{"title":"2. Miss","line":"Value null hai, shabd miss hai.","focus":1},{"title":"3. Same","line":"Size 0 rehta hai.","focus":2}]</script></figure>
+<p>Dry run ki pehli line get 9 miss hai. Map khali thi, get ne put nahi kiya. Phir put 4 size 1 karta hai, koi evict nahi kyunki size cap ke barabar hai, bada nahi. put 5 size 2 karta hai, cap 1, evict 4. get 4 miss. get 5 E. Edge pehli miss ke baad size 1 gina dena. Galat. Miss size nahi badalti. Uber jaisi app absent trip ko cache mein nahi likhti. Lesson bhi nahi.</p>
+<p>Cap 1 ka matlab ek hi key zinda rehti hai. Dry run put 4 ke baad sirf 4 hai, put 5 ke baad sirf 5. Edge dono ko rakh lena. Phir capacity jhoot hai. Line put 5 evict 4 is jhoot ko rokne ke liye hai. get 4 miss confirm karta hai 4 gayab hai. Sirf evict line kaafi nahi, kyunki print jhoot bol sakta hai aur map mein 4 reh sakti hai. Doosra get proof hai.</p>
+<p>Yeh program dikhata hai ki miss insert nahi karta aur capacity 1 pe doosra put pehli key nikalta hai.</p>
+<figure class="code"><figcaption><span>LruMiss.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> TinyRecent {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> <span class="tok-k">int</span> cap;
+    <span class="tok-k">private</span> <span class="tok-k">final</span> java.util.LinkedHashMap&lt;Integer, String&gt; map;
+
+    TinyRecent(<span class="tok-k">int</span> cap) {
+        <span class="tok-k">this</span>.cap = cap;
+        <span class="tok-k">this</span>.map = <span class="tok-k">new</span> java.util.LinkedHashMap&lt;&gt;(<span class="tok-n">16</span>, <span class="tok-n">0.75f</span>, <span class="tok-l">true</span>);
+    }
+
+    String get(<span class="tok-k">int</span> key) {
+        String value = map.get(key);
+        <span class="tok-k">if</span> (value == <span class="tok-l">null</span>) {
+            <span class="tok-k">return</span> <span class="tok-s">&quot;miss&quot;</span>;
+        }
+        <span class="tok-k">return</span> value;
+    }
+
+    String put(<span class="tok-k">int</span> key, String value) {
+        map.put(key, value);
+        <span class="tok-k">if</span> (map.size() &lt;= cap) {
+            <span class="tok-k">return</span> <span class="tok-s">&quot;put &quot;</span> + key;
+        }
+        Integer oldest = map.keySet().iterator().next();
+        map.remove(oldest);
+        <span class="tok-k">return</span> <span class="tok-s">&quot;put &quot;</span> + key + <span class="tok-s">&quot; evict &quot;</span> + oldest;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> LruMiss {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// A miss does not insert. Capacity 1 evicts the older key on the next put.</span>
+        TinyRecent cache = <span class="tok-k">new</span> TinyRecent(<span class="tok-n">1</span>);
+        System.out.println(<span class="tok-s">&quot;get 9 &quot;</span> + cache.get(<span class="tok-n">9</span>));
+        System.out.println(cache.put(<span class="tok-n">4</span>, <span class="tok-s">&quot;D&quot;</span>));
+        System.out.println(cache.put(<span class="tok-n">5</span>, <span class="tok-s">&quot;E&quot;</span>));
+        System.out.println(<span class="tok-s">&quot;get 4 &quot;</span> + cache.get(<span class="tok-n">4</span>));
+        System.out.println(<span class="tok-s">&quot;get 5 &quot;</span> + cache.get(<span class="tok-n">5</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>get 9 miss
+put 4
+put 5 evict 4
+get 4 miss
+get 5 E</code></pre></figure>
+<h3 id="hi-32-null-value"><a href="#hi-32-null-value">3.2 Null value</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Null value</p><p class="diagram__sub">Jaise Uber aur Null value</p><p class="diagram__pill diagram__pill--ok">focus</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Absent</strong><span>miss</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Stored</strong><span>not used</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Word</strong><span>separate</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Absent","line":"Key na ho to miss.","focus":0},{"title":"2. Stored","line":"Is lesson mein value null store nahi hoti.","focus":1},{"title":"3. Word","line":"Miss sirf absent ke liye hai.","focus":2}]</script></figure>
+<p>Java map get missing pe null deta hai, stored null pe bhi null de sakta hai. Dry run miss tab print hota hai jab get null de. Edge yeh hai ki hum null value allow kar dein. Phir stored null aur absent ek jaise dikhenge. Version one values A, B, C, D, E hain, null nahi. Bolo this cache does not store null. Agar null value chahiye to containsKey alag se use karo. Uber ka payload null ho sakta hai. Lesson strings non-null hain.</p>
+<p>D aur E names hain, capacity se related nahi. Dry run put 4 D aur put 5 E. Edge value ko capacity samajh lena. Capacity field hai, value nahi. Interview mein alag bolo. Uber jaisi app value ko object rakhegi. Lesson ek letter rakhta hai taaki line chhoti rahe. Letter badloge to expected badlega.</p>
+<h2 id="hi-4-ttl-nahi"><a href="#hi-4-ttl-nahi">4. TTL nahi</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Uber</p><p class="company__line lang-hi">Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.</p><p class="company__line lang-en">Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.</p><p class="company__link"><a href="https://www.uber.com">https://www.uber.com</a></p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">TTL nahi</p><p class="diagram__sub">Jaise Uber time version two dikhaye</p><p class="diagram__pill diagram__pill--ok">focus</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Touch</strong><span>get</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Clock</strong><span>not here</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Wait</strong><span>version two</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Touch","line":"get aur put touch hain.","focus":0},{"title":"2. Clock","line":"Wall clock is trace mein nahi.","focus":1},{"title":"3. Wait","line":"TTL ka naam baad mein.","focus":2}]</script></figure>
+<p>Time based expiry version two hai. Dry run mein koi clock nahi, isliye koi second count nahi hai. Evict sirf capacity se hota hai jab size cap se badi ho. Uber jaisi app TTL rakh sakti hai. Lesson clock guess nahi karta. Pehle order sahi hai: oldest by touch, not oldest by wall clock. Touch get aur put se aata hai.</p>
+<h3 id="hi-41-touch-clock-nahi"><a href="#hi-41-touch-clock-nahi">4.1 Touch, clock nahi</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Touch, clock nahi</p><p class="diagram__sub">Jaise Uber aur Touch, clock nahi</p><p class="diagram__pill diagram__pill--ok">focus</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Touch</strong><span>get</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Clock</strong><span>not here</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Wait</strong><span>version two</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Touch","line":"get aur put touch hain.","focus":0},{"title":"2. Clock","line":"Wall clock is trace mein nahi.","focus":1},{"title":"3. Wait","line":"TTL ka naam baad mein.","focus":2}]</script></figure>
+<p>Paper pe socho key 1 paanch minute purani hai aur abhi get hui. LRU use newest maanta hai, time purani hone ke bawajood. Dry run get 1 isi liye 1 ko bachata hai. Edge time se nikal dena kyunki insert purana tha. Woh LRU nahi, FIFO hai. FIFO get se order nahi badalta. Interview mein bolo if get does not change who leaves, it is not LRU. Uber ki real policy mix ho sakti hai. Lesson pure LRU hai.</p>
+<p>Thread safety version two hai. Dry run ek thread hai. Edge do threads ek saath put karein. LinkedHashMap akela safe nahi. Bolo a concurrent cache is a later chapter. Abhi order ki lines match karo. Lock laga kar trace ko complicate mat karo. Uber jaisi app concurrent hai. Lesson sequential hai taaki evict 2 saaf dikhe.</p>
+<h3 id="hi-42-close"><a href="#hi-42-close">4.2 Close</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Close</p><p class="diagram__sub">Jaise Uber aur Close</p><p class="diagram__pill diagram__pill--ok">focus</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Trace</strong><span>evict 2</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Miss</strong><span>get 9</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Later</strong><span>no clock</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Trace","line":"get 1 ke baad evict 2 bolo.","focus":0},{"title":"2. Miss","line":"get 9 miss size nahi badalta.","focus":1},{"title":"3. Later","line":"TTL aur threads version two hain.","focus":2}]</script></figure>
+<p>Close script. put 1, put 2, get 1 A, put 3 evict 2, get 2 miss, get 3 C. Phir get 9 miss, put 4, put 5 evict 4, get 4 miss, get 5 E. Dry run yahi hai. Edge refresh existing key, aur FIFO jahan get order na badle. Uber ka cache size mat guess karo. Capacity 2 aur 1 lesson ke hain.</p>
+<p>Agla chapter board game hai, cache nahi. Key 2 ko square mat bana dena, kyunki yahan 2 ek cache key hai. Evict ka matlab wahan jump nahi hai. Har problem apna verb rakhti hai. Expected lines roughly same nahi hoti. Miss ko snake mat kehna. Naya board, naya trace, purani lines yahan khatam.</p>
+<h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
+<p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
+<div class="speak" data-speak-box>
+    <div class="speak__bar">
+      <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
+      <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
+      <button type="button" class="speak__rate" data-speak-rate="1" aria-pressed="true">1×</button>
+      <span class="speak__note" data-speak-note hidden><span class="lang-hi">Is browser mein awaaz nahi hai. Line padh kar khud bolo.</span><span class="lang-en">This browser has no speech voice. Read the line and say it yourself.</span></span>
+    </div>
+    <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="After get 1, put 3 evicts key 2, not key 1." aria-label="Play: After get 1, put 3 evicts key 2, not key 1.">🔊</button><span class="speak__say">After get 1, put 3 evicts key 2, not key 1.</span><span class="speak__gloss">get 1 ke baad put 3 key 2 nikalta hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="get 2 is a miss, and get 3 still returns C." aria-label="Play: get 2 is a miss, and get 3 still returns C.">🔊</button><span class="speak__say">get 2 is a miss, and get 3 still returns C.</span><span class="speak__gloss">get 2 miss hai, get 3 C hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A miss does not insert. get 9 leaves the size at 0." aria-label="Play: A miss does not insert. get 9 leaves the size at 0.">🔊</button><span class="speak__say">A miss does not insert. get 9 leaves the size at 0.</span><span class="speak__gloss">Miss insert nahi karta. get 9 size 0.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="At capacity 1, put 5 evicts 4, and get 4 is a miss." aria-label="Play: At capacity 1, put 5 evicts 4, and get 4 is a miss.">🔊</button><span class="speak__say">At capacity 1, put 5 evicts 4, and get 4 is a miss.</span><span class="speak__gloss">Cap 1 pe put 5 key 4 nikalta hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Putting an existing key again updates order and does not grow size." aria-label="Play: Putting an existing key again updates order and does not grow size.">🔊</button><span class="speak__say">Putting an existing key again updates order and does not grow size.</span><span class="speak__gloss">Dobara put size nahi badhata.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="If get does not change who leaves, the cache is not LRU." aria-label="Play: If get does not change who leaves, the cache is not LRU.">🔊</button><span class="speak__say">If get does not change who leaves, the cache is not LRU.</span><span class="speak__gloss">get se order na badle to LRU nahi.</span></li></ul>
+  </div>
+<p>Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.</p>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>1. Recent kya hai.</strong> Dry run order: put 1 ke baad list sirf 1 hai. put 2 ke baad list 1, 2 hai, 1 older hai. get 1 list ko 2, 1 bana deta hai, 2 older ho gayi. put 3 list 2, 1, 3 banati hai phir size 3 hai, cap 2 hai, front 2 nikalta hai. Bacha 1, 3. Edge get ke bina put 3. Tab order 1, 2 rehta, front 1 nikalta, 2 bacha. Program get karta hai isliye 2 nikalta hai, 1 nahi. Uber jaisi app recent trip rakhna chahegi. Lesson keys 1, 2, 3 hain.</li><li><strong>2. Get aur put.</strong> Dry run output ke saath order likho. put 1: list 1. put 2: list 1, 2. get 1 A: value A, list 2, 1. put 3 evict 2: list 1, 3. get 2 miss: 2 gayab. get 3 C: 3 ab bhi hai. Edge get 1 ko hata dena. Tab put 3 evict 1 hoga, kyunki 1 front pe hogi. Program get karta hai, isliye expected evict 2 hai. Line change karoge to galat rule prove hoga. Uber jaisi app hit rate alag metric hai. Lesson hit ko value A se dikhata hai.</li><li><strong>3. Miss.</strong> Dry run ki pehli line get 9 miss hai. Map khali thi, get ne put nahi kiya. Phir put 4 size 1 karta hai, koi evict nahi kyunki size cap ke barabar hai, bada nahi. put 5 size 2 karta hai, cap 1, evict 4. get 4 miss. get 5 E. Edge pehli miss ke baad size 1 gina dena. Galat. Miss size nahi badalti. Uber jaisi app absent trip ko cache mein nahi likhti. Lesson bhi nahi.</li><li><strong>4. TTL nahi.</strong> Paper pe socho key 1 paanch minute purani hai aur abhi get hui. LRU use newest maanta hai, time purani hone ke bawajood. Dry run get 1 isi liye 1 ko bachata hai. Edge time se nikal dena kyunki insert purana tha. Woh LRU nahi, FIFO hai. FIFO get se order nahi badalta. Interview mein bolo if get does not change who leaves, it is not LRU. Uber ki real policy mix ho sakti hai. Lesson pure LRU hai.</li></ul>
+<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<ol><li>Capacity 2 pe put 3 kisko nikalta hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Key 2, kyunki get 1 ne 1 ko recent bana diya.</p>
+<ol><li>put 1, put 2 likho.</li><li>get 1 se order 2, 1 karo.</li><li>put 3 pe front 2 hatao.</li><li>get 2 miss aur get 3 C likho.</li></ol>
+<p><strong>Edges:</strong> Bina get ke evict 1 hota.</p></div></details>
+<ol start="2"><li>get 9 miss size ko kya karta hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Kuch nahi. Size 0 rehta hai. Insert sirf put karta hai.</p>
+<ol><li>Khali map pe get 9 karo.</li><li>miss likho.</li><li>Size 0 rakho.</li><li>put 4 se pehli entry banao.</li></ol>
+<p><strong>Edges:</strong> Miss pe null value insert karoge to absent aur stored ek ho jayenge.</p></div></details>
+<ol start="3"><li>Cap 1 pe doosra put kya karta hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> put 5 evict 4. get 4 miss. get 5 E.</p>
+<ol><li>put 4 ke baad size 1.</li><li>put 5 size 2 karta hai.</li><li>Front 4 hatao.</li><li>get 4 se proof lo.</li></ol>
+<p><strong>Edges:</strong> Sirf evict print kaafi nahi, get se gayab confirm karo.</p></div></details>
+<ol start="4"><li>Existing key dubara put pe size kyun nahi badhti?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh update hai. List mein jagah badalti hai, naya row nahi.</p>
+<ol><li>put 1, put 2 karo.</li><li>put 1 again se order 2, 1 karo.</li><li>Size 2 rakho.</li><li>put 3 se 2 nikalega.</li></ol>
+<p><strong>Edges:</strong> Refresh ko naya insert ginnoge to galat evict hoga.</p></div></details>
+<ol start="5"><li>LRU aur FIFO ka farq kya hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> LRU get se order badalta hai. FIFO nahi badalta.</p>
+<ol><li>get 1 ke baad 2 ko older kaho.</li><li>Agar 1 older rahe to woh FIFO hai.</li><li>Evict usi hisaab se bolo.</li><li>Clock ko TTL version two rakho.</li></ol>
+<p><strong>Edges:</strong> Insert time se nikalna LRU nahi hai.</p></div></details>
+<ol start="6"><li>Cap 0 kyun nahi chalate?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Har put turant nikal jayega. Cache khali rahegi. Cap kam se kam 1 hai.</p>
+<ol><li>Cap 2 aur 1 positive hain.</li><li>0 ko reject bolo.</li><li>Put se pehle check karo.</li><li>Lesson cap guess mat karo.</li></ol>
+<p><strong>Edges:</strong> Non-positive cap eviction ko bekaar bana deta hai.</p></div></details>
+<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
+<p>Capacity 2 ki cache likho. put 1, put 2, get 1, put 3 pe evict 2 aaye, get 2 miss ho aur get 3 value de. Alag capacity 1 pe get 9 miss size na badle, aur put 5 key 4 ko nikale. Miss pe insert mat karo. TTL mat lagana. Keyboard se mat padho. Public class file jaisi ho. Yeh Uber ka cache nahi hai.</p>
+<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="hi-q1"><summary>LRU trace capacity 2 pe kya hai?</summary><div class="qa__a prose"><p>put 1, put 2, get 1 A, put 3 evict 2, get 2 miss, get 3 C. get ne 1 ko recent banaya, isliye 2 oldest bani.</p>
+<p>Bina get ke evict 1 hota. Yeh Uber ka dashboard nahi hai. Keys lesson ke hain.</p></div></details>
+<details class="qa" id="hi-q2"><summary>Miss insert kyun nahi karta?</summary><div class="qa__a prose"><p>get 9 khali map pe miss hai aur size 0 rehti hai. Insert put ka kaam hai. Miss pe null value daaloge to absent aur stored ek dikhenge.</p>
+<p>Version one null value store nahi karta. Values A se E tak hain.</p></div></details>
+<details class="qa" id="hi-q3"><summary>Cap 1 ka trace kya hai?</summary><div class="qa__a prose"><p>get 9 miss, put 4, put 5 evict 4, get 4 miss, get 5 E. Doosra get proof hai ki 4 sach mein gayab hai.</p>
+<p>Sirf evict line jhoot ho sakti hai agar map mein key reh jaye. get se confirm karo.</p></div></details>
+<details class="qa" id="hi-q4"><summary>Existing key dubara put karne se kya hota hai?</summary><div class="qa__a prose"><p>Size nahi badhti. Key end pe chali jati hai. put 1, put 2, put 1 again ke baad list 2, 1 hai. put 3 evict 2 karega.</p>
+<p>Program yeh refresh get se dikhata hai. Paper wala put same move hai. Duplicate row mat banao.</p></div></details>
+<details class="qa" id="hi-q5"><summary>FIFO se LRU kaise alag hai?</summary><div class="qa__a prose"><p>FIFO get se order nahi badalta. LRU badalta hai. get 1 ke baad 2 oldest honi chahiye, 1 nahi.</p>
+<p>Agar get ke baad bhi 1 nikle to woh FIFO hai. TTL clock version two hai. Lesson touch se oldest nikalta hai.</p></div></details>
+<details class="qa" id="hi-q6"><summary>Concurrency is chapter mein kyun nahi?</summary><div class="qa__a prose"><p>Do threads put karein to LinkedHashMap akela safe nahi. Dry run ek thread hai taaki evict 2 saaf dikhe.</p>
+<p>Lock laga kar trace mat bigado. Concurrent cache baad ka chapter hai. Uber real mein concurrent hai. Lesson sequential hai.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../splitwise/"><span>Pichla</span><strong>300 ko teen logon mein</strong></a><a class="pager__next" href="../snake-ladder/"><span>Agla</span><strong>Saanp token ko wapas bhejta hai</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">Low Level Design &amp; Design Patterns</a> · Chapter 12 of 14</p>
+      <p class="lede">At capacity 2, get 1 makes that key recent, so put 3 evicts key 2. A miss does not insert.</p>
+      <ul class="meta">
+        <li>19 min read</li>
+        <li><a class="tag" href="../../../search/?tag=lru">lru</a> <a class="tag" href="../../../search/?tag=cache">cache</a> <a class="tag" href="../../../search/?tag=lld">lld</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-what-recent-means">1. What recent means</a><ol><li><a href="#en-11-the-order">1.1 The order</a></li><li><a href="#en-12-the-cap">1.2 The cap</a></li></ol></li><li><a href="#en-2-get-and-put">2. Get and put</a><ol><li><a href="#en-21-six-lines">2.1 Six lines</a></li><li><a href="#en-22-refresh">2.2 Refresh</a></li></ol></li><li><a href="#en-3-a-miss">3. A miss</a><ol><li><a href="#en-31-an-empty-get">3.1 An empty get</a></li><li><a href="#en-32-a-null-value">3.2 A null value</a></li></ol></li><li><a href="#en-4-no-ttl">4. No TTL</a><ol><li><a href="#en-41-touch-not-a-clock">4.1 Touch, not a clock</a></li><li><a href="#en-42-close">4.2 Close</a></li></ol></li><li><a href="#en-speak-it">Speak it</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+<p>LRU means least recently used. The key that was used longest ago leaves first when capacity is full. Capacity in this lesson is 2. put 1 A, put 2 B, get 1 A, then put 3 C evicts key 2 because get made 1 recent. get 2 is a miss. get 3 is C. The second program, at capacity 1, shows that get 9 miss does not insert, and put 5 evicts key 4. This is not a live cache from Uber. The keys belong to the lesson.</p>
+<p>The structure is a LinkedHashMap with access order true, so get and put move a key to the end. The oldest key is the first one from the iterator. When size exceeds cap, remove that key. One edge is a miss, which does not create a row in the map. A second edge is a refresh of an existing key: put 1 again makes 1 recent, so the next new key evicts 2, not 1. The program does not run that refresh in a separate file. Write that trace on paper. Keep a null value apart from a miss, because the word miss is for an absent key.</p>
+<h2 id="en-1-what-recent-means"><a href="#en-1-what-recent-means">1. What recent means</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Uber</p><p class="company__line lang-hi">Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.</p><p class="company__line lang-en">Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.</p><p class="company__link"><a href="https://www.uber.com">https://www.uber.com</a></p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">What recent means</p><p class="diagram__sub">Like Uber showing the key that was just touched</p><p class="diagram__pill diagram__pill--ok">focus</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Old</strong><span>front</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Touch</strong><span>get</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>New</strong><span>end</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Old","line":"The front is the oldest key.","focus":0},{"title":"2. Touch","line":"get moves that key to the end.","focus":1},{"title":"3. New","line":"put also places a new key at the end.","focus":2}]</script></figure>
+<p>A cache is a small memory that returns the same key quickly when it is asked again. Capacity is fixed. The list does not grow forever. LRU is the rule for who leaves, not random. This is not the size of a trip cache at Uber. Capacity is 2 so that a third put removes someone. At capacity 100 the eviction would not show up in the dry run.</p>
+<h3 id="en-11-the-order"><a href="#en-11-the-order">1.1 The order</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">The order</p><p class="diagram__sub">Like Uber and The order</p><p class="diagram__pill diagram__pill--ok">focus</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Old</strong><span>front</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Touch</strong><span>get</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>New</strong><span>end</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Old","line":"The front is the oldest key.","focus":0},{"title":"2. Touch","line":"get moves that key to the end.","focus":1},{"title":"3. New","line":"put also places a new key at the end.","focus":2}]</script></figure>
+<p>Dry run the order. After put 1 the list is only 1. After put 2 the list is 1 then 2, and 1 is older. get 1 turns the list into 2 then 1, so 2 became older. put 3 makes the list 2, 1, 3, size is 3, cap is 2, and the front key 2 leaves. What remains is 1 and 3. The edge is put 3 with no get. Then the order stays 1, 2, the front key 1 leaves, and 2 remains. The program does the get, so 2 leaves and 1 does not. An app like Uber may want to keep a recent trip. The lesson keys are 1, 2, and 3.</p>
+<p>Do not reverse front and end. The dry run evicts 2 because 2 was at the front after get. The edge is treating the end as the oldest. Then you would remove 1 or 3 and the output would not match evict 2. In an interview, draw a line: left is oldest, right is newest. get and put move a key to the right. Remove happens from the left. A real cache at Uber might not be drawn left to right. The idea is the same.</p>
+<h3 id="en-12-the-cap"><a href="#en-12-the-cap">1.2 The cap</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">The cap</p><p class="diagram__sub">Like Uber and The cap</p><p class="diagram__pill diagram__pill--ok">focus</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Size</strong><span>3</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Cap</strong><span>2</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Drop</strong><span>evict</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Size","line":"Look at size after put.","focus":0},{"title":"2. Cap","line":"The cap is 2.","focus":1},{"title":"3. Drop","line":"If size is larger, remove one key.","focus":2}]</script></figure>
+<p>Evict happens after put, not on get. The dry run get 1 does not grow the size. put 3 makes size 3, then one removal brings it back to 2. The edge is evicting on get. get only changes order. The capacity check belongs to put. An app like Uber thinks about a memory limit on put. The lesson does the same. The line put 3 evict 2 says that order: put first, then evict.</p>
+<p>Cap 0 or negative is not in version one. The dry run uses positive caps 2 and 1. The edge is cap 0. Every put would evict immediately and the cache would stay empty. Say reject a non-positive cap before any put. The program assumes cap is at least 1. A real cap at Uber is not a guess here. 2 is the lesson choice so the third put is visible.</p>
+<h2 id="en-2-get-and-put"><a href="#en-2-get-and-put">2. Get and put</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Uber</p><p class="company__line lang-hi">Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.</p><p class="company__line lang-en">Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.</p><p class="company__link"><a href="https://www.uber.com">https://www.uber.com</a></p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Get and put</p><p class="diagram__sub">Like Uber showing evict 2 after get 1</p><p class="diagram__pill diagram__pill--ok">focus</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Put</strong><span>1 and 2</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Get</strong><span>touch 1</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Evict</strong><span>drop 2</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Put","line":"1 and 2 come in.","focus":0},{"title":"2. Get","line":"get 1 returns A and makes 1 recent.","focus":1},{"title":"3. Evict","line":"put 3 removes key 2.","focus":2}]</script></figure>
+<p>LruTrace prints six lines: put 1, put 2, get 1 A, put 3 evict 2, get 2 miss, and get 3 C. Capacity is 2. This is not a metric dashboard from Uber, because the keys belong to the lesson. The six lines are the whole LRU story: insert, touch, evict, miss, and hit. A shorter trace would hide the eviction.</p>
+<h3 id="en-21-six-lines"><a href="#en-21-six-lines">2.1 Six lines</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Six lines</p><p class="diagram__sub">Like Uber and Six lines</p><p class="diagram__pill diagram__pill--ok">focus</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Put</strong><span>1 and 2</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Get</strong><span>touch 1</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Evict</strong><span>drop 2</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Put","line":"1 and 2 come in.","focus":0},{"title":"2. Get","line":"get 1 returns A and makes 1 recent.","focus":1},{"title":"3. Evict","line":"put 3 removes key 2.","focus":2}]</script></figure>
+<p>Write the order beside the dry-run output. put 1: list 1. put 2: list 1, 2. get 1 A: value A, list 2, 1. put 3 evict 2: list 1, 3. get 2 miss: 2 is gone. get 3 C: 3 is still there. The edge is removing the get 1. Then put 3 would evict 1, because 1 would be at the front. The program does the get, so the expected eviction is 2. Change the line and you prove the wrong rule. Hit rate at an app like Uber is a separate metric. The lesson shows a hit as the value A.</p>
+<p>The value is a string and the key is an int. The dry run values are A, B, and C, and the keys are 1, 2, and 3. The edge is printing key and value swapped, such as put A evict B. The expected result is about keys. In an interview, say the key decides order and the value is what get returns. Do not make both the same number. A real id at Uber might be a string. The lesson uses int keys so the order stays small.</p>
+<p>This LRU cache has capacity 2. After get 1, put 3 evicts key 2.</p>
+<figure class="code"><figcaption><span>LruTrace.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> RecentBox {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> <span class="tok-k">int</span> cap;
+    <span class="tok-k">private</span> <span class="tok-k">final</span> java.util.LinkedHashMap&lt;Integer, String&gt; map;
+
+    RecentBox(<span class="tok-k">int</span> cap) {
+        <span class="tok-k">this</span>.cap = cap;
+        <span class="tok-k">this</span>.map = <span class="tok-k">new</span> java.util.LinkedHashMap&lt;&gt;(<span class="tok-n">16</span>, <span class="tok-n">0.75f</span>, <span class="tok-l">true</span>);
+    }
+
+    String get(<span class="tok-k">int</span> key) {
+        String value = map.get(key);
+        <span class="tok-k">if</span> (value == <span class="tok-l">null</span>) {
+            <span class="tok-k">return</span> <span class="tok-s">&quot;miss&quot;</span>;
+        }
+        <span class="tok-k">return</span> value;
+    }
+
+    String put(<span class="tok-k">int</span> key, String value) {
+        map.put(key, value);
+        <span class="tok-k">if</span> (map.size() &lt;= cap) {
+            <span class="tok-k">return</span> <span class="tok-s">&quot;put &quot;</span> + key;
+        }
+        Integer oldest = map.keySet().iterator().next();
+        map.remove(oldest);
+        <span class="tok-k">return</span> <span class="tok-s">&quot;put &quot;</span> + key + <span class="tok-s">&quot; evict &quot;</span> + oldest;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> LruTrace {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Capacity 2. get(1) makes key 1 recent, so put(3) evicts key 2.</span>
+        RecentBox cache = <span class="tok-k">new</span> RecentBox(<span class="tok-n">2</span>);
+        System.out.println(cache.put(<span class="tok-n">1</span>, <span class="tok-s">&quot;A&quot;</span>));
+        System.out.println(cache.put(<span class="tok-n">2</span>, <span class="tok-s">&quot;B&quot;</span>));
+        System.out.println(<span class="tok-s">&quot;get 1 &quot;</span> + cache.get(<span class="tok-n">1</span>));
+        System.out.println(cache.put(<span class="tok-n">3</span>, <span class="tok-s">&quot;C&quot;</span>));
+        System.out.println(<span class="tok-s">&quot;get 2 &quot;</span> + cache.get(<span class="tok-n">2</span>));
+        System.out.println(<span class="tok-s">&quot;get 3 &quot;</span> + cache.get(<span class="tok-n">3</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>put 1
+put 2
+get 1 A
+put 3 evict 2
+get 2 miss
+get 3 C</code></pre></figure>
+<h3 id="en-22-refresh"><a href="#en-22-refresh">2.2 Refresh</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Refresh</p><p class="diagram__sub">Like Uber and Refresh</p><p class="diagram__pill diagram__pill--ok">focus</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Again</strong><span>put 1</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Front</strong><span>key 2</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Who</strong><span>not 1</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Again","line":"put 1 again moves 1 to the end.","focus":0},{"title":"2. Front","line":"2 stays at the front.","focus":1},{"title":"3. Who","line":"The next new key removes 2.","focus":2}]</script></figure>
+<p>Paper refresh: capacity 2. put 1, put 2, put 1 again. The list becomes 2, 1, size is still 2, and there is no evict, because the key was not new. Then put 3 evicts 2. The program dry run does not do put 1 again. It shows the refresh with get 1, which is the same move. The edge is treating a refresh as a new insert and counting size 3. An existing key does not grow the size. An app like Uber does not create a new row when the same trip id arrives again. The lesson is an update, not a duplicate.</p>
+<p>get does not move a missing key to the end, because the key is not there. After the dry run get 2 miss, the list stays 1, 3, and 2 does not come back. The edge is inserting the key on a miss with a null value. Then the next put evicts that null and you will not know whether real data remained. Miss means absent. Only put inserts. In an interview, keep those two verbs apart.</p>
+<h2 id="en-3-a-miss"><a href="#en-3-a-miss">3. A miss</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Uber</p><p class="company__line lang-hi">Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.</p><p class="company__line lang-en">Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.</p><p class="company__link"><a href="https://www.uber.com">https://www.uber.com</a></p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">A miss</p><p class="diagram__sub">Like Uber showing get 9 does not insert</p><p class="diagram__pill diagram__pill--ok">focus</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Ask</strong><span>key 9</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Miss</strong><span>no row</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Same</strong><span>size 0</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Ask","line":"get 9 runs while the map is empty.","focus":0},{"title":"2. Miss","line":"The value is null, and the word is miss.","focus":1},{"title":"3. Same","line":"The size stays 0.","focus":2}]</script></figure>
+<p>LruMiss prints five lines: get 9 miss, put 4, put 5 evict 4, get 4 miss, and get 5 E. Capacity is 1. This is not a negative test from Uber. The five lines show that a miss is empty and that at cap 1 the second put removes the first key.</p>
+<h3 id="en-31-an-empty-get"><a href="#en-31-an-empty-get">3.1 An empty get</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">An empty get</p><p class="diagram__sub">Like Uber and An empty get</p><p class="diagram__pill diagram__pill--ok">focus</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Ask</strong><span>key 9</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Miss</strong><span>no row</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Same</strong><span>size 0</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Ask","line":"get 9 runs while the map is empty.","focus":0},{"title":"2. Miss","line":"The value is null, and the word is miss.","focus":1},{"title":"3. Same","line":"The size stays 0.","focus":2}]</script></figure>
+<p>The first line of the dry run is get 9 miss. The map was empty, and get did not put. Then put 4 makes size 1, with no evict, because size equals cap and is not greater. put 5 makes size 2, cap is 1, evict 4. get 4 is miss. get 5 is E. The edge is counting size 1 after the first miss. That is wrong. A miss does not grow size. An app like Uber does not write an absent trip into the cache. The lesson does not either.</p>
+<p>Cap 1 means only one key stays alive. In the dry run, after put 4 only 4 is present, and after put 5 only 5 is present. The edge is keeping both. Then capacity is a lie. The line put 5 evict 4 exists to stop that lie. get 4 miss confirms that 4 is gone. The evict line alone is not enough, because a print can lie and 4 can still sit in the map. The second get is the proof.</p>
+<p>This program shows that a miss does not insert, and at capacity 1 the second put removes the first key.</p>
+<figure class="code"><figcaption><span>LruMiss.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> TinyRecent {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> <span class="tok-k">int</span> cap;
+    <span class="tok-k">private</span> <span class="tok-k">final</span> java.util.LinkedHashMap&lt;Integer, String&gt; map;
+
+    TinyRecent(<span class="tok-k">int</span> cap) {
+        <span class="tok-k">this</span>.cap = cap;
+        <span class="tok-k">this</span>.map = <span class="tok-k">new</span> java.util.LinkedHashMap&lt;&gt;(<span class="tok-n">16</span>, <span class="tok-n">0.75f</span>, <span class="tok-l">true</span>);
+    }
+
+    String get(<span class="tok-k">int</span> key) {
+        String value = map.get(key);
+        <span class="tok-k">if</span> (value == <span class="tok-l">null</span>) {
+            <span class="tok-k">return</span> <span class="tok-s">&quot;miss&quot;</span>;
+        }
+        <span class="tok-k">return</span> value;
+    }
+
+    String put(<span class="tok-k">int</span> key, String value) {
+        map.put(key, value);
+        <span class="tok-k">if</span> (map.size() &lt;= cap) {
+            <span class="tok-k">return</span> <span class="tok-s">&quot;put &quot;</span> + key;
+        }
+        Integer oldest = map.keySet().iterator().next();
+        map.remove(oldest);
+        <span class="tok-k">return</span> <span class="tok-s">&quot;put &quot;</span> + key + <span class="tok-s">&quot; evict &quot;</span> + oldest;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> LruMiss {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// A miss does not insert. Capacity 1 evicts the older key on the next put.</span>
+        TinyRecent cache = <span class="tok-k">new</span> TinyRecent(<span class="tok-n">1</span>);
+        System.out.println(<span class="tok-s">&quot;get 9 &quot;</span> + cache.get(<span class="tok-n">9</span>));
+        System.out.println(cache.put(<span class="tok-n">4</span>, <span class="tok-s">&quot;D&quot;</span>));
+        System.out.println(cache.put(<span class="tok-n">5</span>, <span class="tok-s">&quot;E&quot;</span>));
+        System.out.println(<span class="tok-s">&quot;get 4 &quot;</span> + cache.get(<span class="tok-n">4</span>));
+        System.out.println(<span class="tok-s">&quot;get 5 &quot;</span> + cache.get(<span class="tok-n">5</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>get 9 miss
+put 4
+put 5 evict 4
+get 4 miss
+get 5 E</code></pre></figure>
+<h3 id="en-32-a-null-value"><a href="#en-32-a-null-value">3.2 A null value</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">A null value</p><p class="diagram__sub">Like Uber and A null value</p><p class="diagram__pill diagram__pill--ok">focus</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Absent</strong><span>miss</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Stored</strong><span>not used</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Word</strong><span>separate</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Absent","line":"If the key is absent, miss.","focus":0},{"title":"2. Stored","line":"This lesson does not store a null value.","focus":1},{"title":"3. Word","line":"Miss is only for absent.","focus":2}]</script></figure>
+<p>Java map get returns null for a missing key, and it can also return null for a stored null. The dry run prints miss when get returns null. The edge is allowing a null value. Then a stored null and an absent key look the same. Version one values are A, B, C, D, and E, not null. Say this cache does not store null. If a null value is required, use containsKey as well. A payload at Uber might be null. The lesson strings are non-null.</p>
+<p>D and E are names, not related to capacity. The dry run is put 4 D and put 5 E. The edge is treating the value as the capacity. Capacity is a field, not the value. In an interview, say them apart. An app like Uber would keep an object as the value. The lesson keeps one letter so the line stays short. Change the letter and the expected result changes.</p>
+<h2 id="en-4-no-ttl"><a href="#en-4-no-ttl">4. No TTL</a></h2>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Uber</p><p class="company__line lang-hi">Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.</p><p class="company__line lang-en">Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.</p><p class="company__link"><a href="https://www.uber.com">https://www.uber.com</a></p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">No TTL</p><p class="diagram__sub">Like Uber showing time is version two</p><p class="diagram__pill diagram__pill--ok">focus</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Touch</strong><span>get</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Clock</strong><span>not here</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Wait</strong><span>version two</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Touch","line":"get and put are touches.","focus":0},{"title":"2. Clock","line":"A wall clock is not in this trace.","focus":1},{"title":"3. Wait","line":"The TTL name comes later.","focus":2}]</script></figure>
+<p>Time based expiry is version two. The dry run has no clock, so there is no count of seconds. Evict happens only because of capacity, when size grows past the cap. An app like Uber might keep a TTL. The lesson does not guess a clock. First the order is right: oldest by touch, not oldest by wall clock. Touch comes from get and put.</p>
+<h3 id="en-41-touch-not-a-clock"><a href="#en-41-touch-not-a-clock">4.1 Touch, not a clock</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Touch, not a clock</p><p class="diagram__sub">Like Uber and Touch, not a clock</p><p class="diagram__pill diagram__pill--ok">focus</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Touch</strong><span>get</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Clock</strong><span>not here</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Wait</strong><span>version two</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Touch","line":"get and put are touches.","focus":0},{"title":"2. Clock","line":"A wall clock is not in this trace.","focus":1},{"title":"3. Wait","line":"The TTL name comes later.","focus":2}]</script></figure>
+<p>On paper, picture key 1 as five minutes old and just touched by get. LRU treats it as newest, even though the time is old. The dry run get 1 saves 1 for that reason. The edge is removing it because the insert was old. That is FIFO, not LRU. FIFO does not change order on get. In an interview, say if get does not change who leaves, it is not LRU. A real policy at Uber might be a mix. The lesson is pure LRU.</p>
+<p>Thread safety is version two. The dry run is one thread. The edge is two threads putting at once. A LinkedHashMap alone is not safe. Say a concurrent cache is a later chapter. Match the order lines for now. Do not add a lock and complicate the trace. An app like Uber is concurrent. The lesson is sequential so evict 2 stays clear.</p>
+<h3 id="en-42-close"><a href="#en-42-close">4.2 Close</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Close</p><p class="diagram__sub">Like Uber and Close</p><p class="diagram__pill diagram__pill--ok">focus</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Trace</strong><span>evict 2</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Miss</strong><span>get 9</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Later</strong><span>no clock</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Trace","line":"Say evict 2 after get 1.","focus":0},{"title":"2. Miss","line":"get 9 miss does not grow size.","focus":1},{"title":"3. Later","line":"TTL and threads are version two.","focus":2}]</script></figure>
+<p>Close with this script. put 1, put 2, get 1 A, put 3 evict 2, get 2 miss, get 3 C. Then get 9 miss, put 4, put 5 evict 4, get 4 miss, get 5 E. That is the dry run. The edges are a refresh of an existing key, and FIFO where get does not change order. Do not guess a cache size from Uber. Capacities 2 and 1 belong to the lesson.</p>
+<p>The next chapter is a board game, not a cache. Do not turn key 2 into a square, because here 2 is a cache key. Evict does not mean a jump there. Each problem keeps its own verb. The expected lines are not roughly the same. Do not call a miss a snake. A new board needs a new trace, and these lines end here.</p>
+<h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
+<p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
+<div class="speak" data-speak-box>
+    <div class="speak__bar">
+      <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
+      <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
+      <button type="button" class="speak__rate" data-speak-rate="1" aria-pressed="true">1×</button>
+      <span class="speak__note" data-speak-note hidden><span class="lang-hi">Is browser mein awaaz nahi hai. Line padh kar khud bolo.</span><span class="lang-en">This browser has no speech voice. Read the line and say it yourself.</span></span>
+    </div>
+    <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="After get 1, put 3 evicts key 2, not key 1." aria-label="Play: After get 1, put 3 evicts key 2, not key 1.">🔊</button><span class="speak__say">After get 1, put 3 evicts key 2, not key 1.</span><span class="speak__gloss">Touch makes 1 recent.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="get 2 is a miss, and get 3 still returns C." aria-label="Play: get 2 is a miss, and get 3 still returns C.">🔊</button><span class="speak__say">get 2 is a miss, and get 3 still returns C.</span><span class="speak__gloss">2 left, 3 stayed.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A miss does not insert. get 9 leaves the size at 0." aria-label="Play: A miss does not insert. get 9 leaves the size at 0.">🔊</button><span class="speak__say">A miss does not insert. get 9 leaves the size at 0.</span><span class="speak__gloss">Only put adds a row.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="At capacity 1, put 5 evicts 4, and get 4 is a miss." aria-label="Play: At capacity 1, put 5 evicts 4, and get 4 is a miss.">🔊</button><span class="speak__say">At capacity 1, put 5 evicts 4, and get 4 is a miss.</span><span class="speak__gloss">Confirm with get, not only the evict line.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Putting an existing key again updates order and does not grow size." aria-label="Play: Putting an existing key again updates order and does not grow size.">🔊</button><span class="speak__say">Putting an existing key again updates order and does not grow size.</span><span class="speak__gloss">It is a refresh.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="If get does not change who leaves, the cache is not LRU." aria-label="Play: If get does not change who leaves, the cache is not LRU.">🔊</button><span class="speak__say">If get does not change who leaves, the cache is not LRU.</span><span class="speak__gloss">That would be FIFO.</span></li></ul>
+  </div>
+<p>Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.</p>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>1. What recent means.</strong> Dry run the order. After put 1 the list is only 1. After put 2 the list is 1 then 2, and 1 is older. get 1 turns the list into 2 then 1, so 2 became older. put 3 makes the list 2, 1, 3, size is 3, cap is 2, and the front key 2 leaves. What remains is 1 and 3. The edge is put 3 with no get. Then the order stays 1, 2, the front key 1 leaves, and 2 remains. The program does the get, so 2 leaves and 1 does not. An app like Uber may want to keep a recent trip. The lesson keys are 1, 2, and 3.</li><li><strong>2. Get and put.</strong> Write the order beside the dry-run output. put 1: list 1. put 2: list 1, 2. get 1 A: value A, list 2, 1. put 3 evict 2: list 1, 3. get 2 miss: 2 is gone. get 3 C: 3 is still there. The edge is removing the get 1. Then put 3 would evict 1, because 1 would be at the front. The program does the get, so the expected eviction is 2. Change the line and you prove the wrong rule. Hit rate at an app like Uber is a separate metric. The lesson shows a hit as the value A.</li><li><strong>3. A miss.</strong> The first line of the dry run is get 9 miss. The map was empty, and get did not put. Then put 4 makes size 1, with no evict, because size equals cap and is not greater. put 5 makes size 2, cap is 1, evict 4. get 4 is miss. get 5 is E. The edge is counting size 1 after the first miss. That is wrong. A miss does not grow size. An app like Uber does not write an absent trip into the cache. The lesson does not either.</li><li><strong>4. No TTL.</strong> On paper, picture key 1 as five minutes old and just touched by get. LRU treats it as newest, even though the time is old. The dry run get 1 saves 1 for that reason. The edge is removing it because the insert was old. That is FIFO, not LRU. FIFO does not change order on get. In an interview, say if get does not change who leaves, it is not LRU. A real policy at Uber might be a mix. The lesson is pure LRU.</li></ul>
+<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<ol><li>Who does put 3 remove at capacity 2?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Key 2, because get 1 made 1 recent.</p>
+<ol><li>Write put 1, put 2.</li><li>Use get 1 to make the order 2, 1.</li><li>On put 3, remove front key 2.</li><li>Write get 2 miss and get 3 C.</li></ol>
+<p><strong>Edges:</strong> Without the get, the eviction is 1.</p></div></details>
+<ol start="2"><li>What does get 9 miss do to the size?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Nothing. The size stays 0. Only put inserts.</p>
+<ol><li>get 9 on an empty map.</li><li>Write miss.</li><li>Keep size 0.</li><li>Create the first entry with put 4.</li></ol>
+<p><strong>Edges:</strong> Inserting a null on a miss makes absent and stored look the same.</p></div></details>
+<ol start="3"><li>What does the second put do at cap 1?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> put 5 evicts 4. get 4 is miss. get 5 is E.</p>
+<ol><li>After put 4 the size is 1.</li><li>put 5 makes size 2.</li><li>Remove front key 4.</li><li>Take proof from get 4.</li></ol>
+<p><strong>Edges:</strong> An evict print alone is not enough. Confirm the key is gone with get.</p></div></details>
+<ol start="4"><li>Why does putting an existing key again not grow the size?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It is an update. The place in the list changes, and there is no new row.</p>
+<ol><li>Do put 1, put 2.</li><li>put 1 again makes the order 2, 1.</li><li>Keep size 2.</li><li>put 3 will remove 2.</li></ol>
+<p><strong>Edges:</strong> If you count a refresh as a new insert, the eviction is wrong.</p></div></details>
+<ol start="5"><li>What is the difference between LRU and FIFO?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> LRU changes order on get. FIFO does not.</p>
+<ol><li>After get 1, call 2 older.</li><li>If 1 stays older, that is FIFO.</li><li>Say the eviction from that order.</li><li>Keep a clock as TTL in version two.</li></ol>
+<p><strong>Edges:</strong> Removing by insert time is not LRU.</p></div></details>
+<ol start="6"><li>Why not run cap 0?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Every put would leave immediately. The cache would stay empty. Cap is at least 1.</p>
+<ol><li>Caps 2 and 1 are positive.</li><li>Call 0 a reject.</li><li>Check before put.</li><li>Do not guess a lesson cap from a company.</li></ol>
+<p><strong>Edges:</strong> A non-positive cap makes eviction meaningless.</p></div></details>
+<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
+<p>Write a cache of capacity 2. After put 1, put 2, get 1, and put 3, evict 2, get 2 is a miss, and get 3 returns the value. Separately, at capacity 1, get 9 miss must not grow the size, and put 5 must remove key 4. Do not insert on a miss. Do not add a TTL. Do not read from the keyboard. Keep the public class name the same as the file name. This is not an Uber cache.</p>
+<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
+<details class="qa" id="en-q1"><summary>What is the LRU trace at capacity 2?</summary><div class="qa__a prose"><p>put 1, put 2, get 1 A, put 3 evict 2, get 2 miss, get 3 C. get made 1 recent, so 2 became oldest.</p>
+<p>Without the get, the eviction is 1. This is not a dashboard from Uber. The keys belong to the lesson.</p></div></details>
+<details class="qa" id="en-q2"><summary>Why does a miss not insert?</summary><div class="qa__a prose"><p>get 9 on an empty map is a miss and the size stays 0. Insert is put's job. A null value on a miss makes absent and stored look the same.</p>
+<p>Version one does not store a null value. The values run from A to E.</p></div></details>
+<details class="qa" id="en-q3"><summary>What is the trace at cap 1?</summary><div class="qa__a prose"><p>get 9 miss, put 4, put 5 evict 4, get 4 miss, get 5 E. The second get is proof that 4 is really gone.</p>
+<p>The evict line alone can lie if the key remains in the map. Confirm with get.</p></div></details>
+<details class="qa" id="en-q4"><summary>What happens when you put an existing key again?</summary><div class="qa__a prose"><p>The size does not grow. The key moves to the end. After put 1, put 2, and put 1 again, the list is 2, 1. put 3 will evict 2.</p>
+<p>The program shows this refresh with get. The paper put is the same move. Do not create a duplicate row.</p></div></details>
+<details class="qa" id="en-q5"><summary>How is LRU different from FIFO?</summary><div class="qa__a prose"><p>FIFO does not change order on get. LRU does. After get 1, 2 should be oldest, not 1.</p>
+<p>If 1 still leaves after get, that is FIFO. A TTL clock is version two. The lesson removes the oldest by touch.</p></div></details>
+<details class="qa" id="en-q6"><summary>Why is concurrency absent from this chapter?</summary><div class="qa__a prose"><p>If two threads put, a LinkedHashMap alone is not safe. The dry run is one thread so evict 2 stays clear.</p>
+<p>Do not add a lock and muddy the trace. A concurrent cache is a later chapter. Uber is concurrent in real use. The lesson is sequential.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../splitwise/"><span>Previous</span><strong>300 among three people</strong></a><a class="pager__next" href="../snake-ladder/"><span>Next</span><strong>A snake sends the token back</strong></a></nav>
+    </div>
+      <p class="disclaimer"><span class="lang-hi">Company box ek aise system ki kahani hai. Yeh us company ka private number ya andar ka design nahi hai.</span><span class="lang-en">A company box is a story about a system like that company. It is not a private number or an internal design.</span></p>
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>
