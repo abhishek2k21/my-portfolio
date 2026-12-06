@@ -1,0 +1,46 @@
+{
+  "id": "test-frameworks",
+  "track": "sdet",
+  "order": 40,
+  "title": "Test Frameworks: JUnit 5 & TestNG",
+  "blurb": "JUnit structure, assertions, teen data rows, fixed-order parallel join, TestNG, aur Mockito ka counter. Jars nahi hain.",
+  "blurbEn": "JUnit structure, assertions, three data rows, a fixed-order parallel join, TestNG, and a Mockito counter. The jars are not here.",
+  "chapters": [
+    {
+      "slug": "junit5-structure",
+      "title": "JUnit 5 Structure",
+      "summary": "Test method, class, aur fixed order bina JUnit jar ke.",
+      "summaryEn": "A test method, a class, and a fixed order without the JUnit jar."
+    },
+    {
+      "slug": "assertions",
+      "title": "Assertions",
+      "summary": "Equal check aur throw check, JUnit jar ke bina.",
+      "summaryEn": "An equal check and a throw check, without the JUnit jar."
+    },
+    {
+      "slug": "data-driven",
+      "title": "Data-Driven Tests",
+      "summary": "Parameterized test ka model, teen rows, ek method.",
+      "summaryEn": "A model of a parameterized test, three rows, one method."
+    },
+    {
+      "slug": "parallel-runs",
+      "title": "Parallel Runs",
+      "summary": "Parallel ka idea aur ek join jo hamesha same order deta hai.",
+      "summaryEn": "The idea of parallel runs and a join that always prints the same order."
+    },
+    {
+      "slug": "testng",
+      "title": "TestNG Groups and Priority",
+      "summary": "Groups aur priority ka concept-model, threads ke bina.",
+      "summaryEn": "A concept model of groups and priority, with no threads."
+    },
+    {
+      "slug": "mockito",
+      "title": "Mockito as a Counter",
+      "summary": "Fake notifier, call count, aur miss ka fail.",
+      "summaryEn": "A fake notifier, a call count, and a fail when the call is missed."
+    }
+  ]
+}

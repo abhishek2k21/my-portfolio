@@ -1,0 +1,46 @@
+{
+  "id": "performance-testing",
+  "track": "sdet",
+  "order": 50,
+  "title": "Performance Testing with JMeter & k6",
+  "blurb": "Load, stress, soak, spike, JMeter aur k6 ka shape, results, aur bottlenecks. Numbers lesson assumptions hain. Tools start nahi hote.",
+  "blurbEn": "Load, stress, soak, spike, the shape of JMeter and k6, results, and bottlenecks. Numbers are lesson assumptions. The tools do not start.",
+  "chapters": [
+    {
+      "slug": "why-performance-tests",
+      "title": "Why Performance Tests Exist",
+      "summary": "Performance test ka sawal, chaar prakar, aur lesson numbers.",
+      "summaryEn": "The performance question, four kinds of test, and lesson numbers."
+    },
+    {
+      "slug": "jmeter",
+      "title": "JMeter Plan Shape",
+      "summary": "JMeter ke teen hisse bina GUI ke.",
+      "summaryEn": "Three JMeter parts, without the window."
+    },
+    {
+      "slug": "k6",
+      "title": "k6 Script Shape",
+      "summary": "k6 script ka shape, binary ke bina.",
+      "summaryEn": "The shape of a k6 script, without the binary."
+    },
+    {
+      "slug": "scenarios",
+      "title": "Load Scenarios",
+      "summary": "Ek path, kai counts, har count pe label.",
+      "summaryEn": "One path, several counts, a label on every count."
+    },
+    {
+      "slug": "reading-results",
+      "title": "Reading a Result Table",
+      "summary": "Table ke columns, error rate, aur p95.",
+      "summaryEn": "The columns of a table, error rate, and p95."
+    },
+    {
+      "slug": "finding-bottlenecks",
+      "title": "Finding the Slow Part",
+      "summary": "Signal dekho, phir dheema hissa, bina incident ke.",
+      "summaryEn": "Read the signal, then the slow part, without an incident."
+    }
+  ]
+}

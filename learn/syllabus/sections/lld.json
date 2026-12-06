@@ -1,0 +1,94 @@
+{
+  "id": "lld",
+  "track": "sde",
+  "order": 70,
+  "title": "Low Level Design & Design Patterns",
+  "blurb": "OOP, SOLID, UML, design patterns, aur chhote systems: parking, booking, lift, split, cache, board, aur vending. Har chapter mein Java ka chhota dry run hai.",
+  "blurbEn": "OOP, SOLID, UML, design patterns, and small systems: parking, booking, a lift, a split, a cache, a board, and a vending machine. Each chapter includes a small Java dry run.",
+  "chapters": [
+    {
+      "slug": "oop-recap",
+      "title": "Class, object, aur teen ideas",
+      "summary": "Wallet ka private balance 100 se 60 hota hai, aur bike aur cab ka kiraya alag hota hai.",
+      "summaryEn": "A private wallet moves from 100 to 60, and a bike and a cab quote different fares."
+    },
+    {
+      "slug": "solid",
+      "title": "SOLID ke paanch letters",
+      "summary": "Check alag hai, receipt alag hai, aur checkout interface pe depend karta hai.",
+      "summaryEn": "The check is separate from the receipt, and checkout depends on an interface."
+    },
+    {
+      "slug": "uml-basics",
+      "title": "Class box, association, multiplicity",
+      "summary": "Cart ka box aur Asha ke do tickets, multiplicity 1 se 1..*.",
+      "summaryEn": "A Cart box and Asha's two tickets, with multiplicity 1 to 1..*."
+    },
+    {
+      "slug": "creational-patterns",
+      "title": "Factory aur builder",
+      "summary": "Veg thali, egg thali, aur sesame bean mint. Soup refuse, sauce ke bina none.",
+      "summaryEn": "A veg thali, an egg thali, and sesame bean mint. Soup is refused, and a missing sauce is none."
+    },
+    {
+      "slug": "structural-patterns",
+      "title": "Adapter aur decorator",
+      "summary": "250 paise se 2 rupees, 99 se 0, aur shirt 800 se shirt+wrap 840.",
+      "summaryEn": "250 paise become 2 rupees, 99 become 0, and a shirt moves from 800 to shirt+wrap 840."
+    },
+    {
+      "slug": "behavioral-patterns",
+      "title": "Strategy aur observer",
+      "summary": "Ek trip, do plans. Ek drop, do subscribers.",
+      "summaryEn": "One trip, two plans. One drop, two subscribers."
+    },
+    {
+      "slug": "requirements-to-classes",
+      "title": "Requirement se classes",
+      "summary": "Customer, order, dish class hain. Place method hai. Pehla order idli 40 hai.",
+      "summaryEn": "Customer, order, and dish are classes. Place is a method. The first order is an idli at 40."
+    },
+    {
+      "slug": "parking-lot",
+      "title": "Parking lot",
+      "summary": "Park A1, full on the second car, leave with the right plate, then park the next one.",
+      "summaryEn": "Park on A1, full for the second car, leave with the right plate, then park the next one."
+    },
+    {
+      "slug": "bookmyshow",
+      "title": "Ek seat book karna",
+      "summary": "A1 booked for Neha, A1 taken on the second try, A2 stays free, B9 does not exist.",
+      "summaryEn": "A1 is booked for Neha, the second try is taken, A2 stays free, and B9 does not exist."
+    },
+    {
+      "slug": "elevator",
+      "title": "Ek lift, ek shaft",
+      "summary": "Press 3 goes from 0 to 3. Press 9 is rejected. Direction is up, down, or stay.",
+      "summaryEn": "Press 3 goes from 0 to 3. Press 9 is rejected. Direction is up, down, or stay."
+    },
+    {
+      "slug": "splitwise",
+      "title": "300 ko teen logon mein",
+      "summary": "Equal split of 300 is 100 each. A remainder means the bill does not divide cleanly.",
+      "summaryEn": "An equal split of 300 is 100 each. A remainder means the bill does not divide cleanly."
+    },
+    {
+      "slug": "lru-cache",
+      "title": "LRU cache",
+      "summary": "put 1, put 2, get 1, put 3 evicts 2. A miss on 9 does not create a key.",
+      "summaryEn": "put 1, put 2, get 1, and put 3 evicts 2. A miss on 9 does not create a key."
+    },
+    {
+      "slug": "snake-ladder",
+      "title": "Saanp token ko wapas bhejta hai",
+      "summary": "Snake 14 to 7. Ladder 3 to 11. A roll past 20 does not move.",
+      "summaryEn": "Snake 14 to 7. Ladder 3 to 11. A roll past 20 does not move."
+    },
+    {
+      "slug": "vending-machine",
+      "title": "Vending machine refund",
+      "summary": "Price 20, insert 50, refund 30. Cancel returns the coins, then 0.",
+      "summaryEn": "Price 20, insert 50, refund 30. Cancel returns the coins, then 0."
+    }
+  ]
+}

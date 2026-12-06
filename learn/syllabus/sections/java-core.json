@@ -1,0 +1,145 @@
+{
+  "id": "java-core",
+  "title": "Java Core",
+  "blurb": "Java ka base: program kaise chalta hai, OOP, collections, threads, aur woh tools jo backend job mein roz use hote hain.",
+  "blurbEn": "The base of Java: how a program runs, OOP, collections, threads, and the tools a backend job uses every day.",
+  "chapters": [
+    {
+      "slug": "basics",
+      "title": "Basics",
+      "summary": "Java kaise chalta hai, JDK/JRE/JVM, variables, aur data types."
+    },
+    {
+      "slug": "operators-control-flow",
+      "title": "Operators & Control Flow",
+      "summary": "Arithmetic, comparison, if, switch, aur loops."
+    },
+    {
+      "slug": "arrays",
+      "title": "Arrays",
+      "summary": "Fixed-size lists, index, loops, aur 2D arrays."
+    },
+    {
+      "slug": "strings",
+      "title": "Strings",
+      "summary": "String methods, equals, immutability, aur StringBuilder."
+    },
+    {
+      "slug": "methods",
+      "title": "Methods",
+      "summary": "Methods, parameters, return, overloading, aur pass by value."
+    },
+    {
+      "slug": "oop-classes-objects",
+      "title": "OOP Classes & Objects",
+      "summary": "Class, object, fields, constructors, aur this."
+    },
+    {
+      "slug": "oop-inheritance-polymorphism",
+      "title": "OOP Inheritance & Polymorphism",
+      "summary": "extends, overriding, aur parent reference."
+    },
+    {
+      "slug": "abstraction-interfaces",
+      "title": "Abstraction & Interfaces",
+      "summary": "Abstract class, interface, implements, aur interface inheritance."
+    },
+    {
+      "slug": "encapsulation-static-final",
+      "title": "Encapsulation/Static/Final",
+      "summary": "private state, static members, aur final."
+    },
+    {
+      "slug": "packages-access",
+      "title": "Packages & Access Modifiers",
+      "summary": "Packages, imports, API packages, aur public/protected/private."
+    },
+    {
+      "slug": "exceptions",
+      "title": "Exceptions",
+      "summary": "try, catch, throw, checked aur unchecked exceptions."
+    },
+    {
+      "slug": "wrapper-classes",
+      "title": "Wrapper Classes",
+      "summary": "Integer aur friends, autoboxing, aur parse methods."
+    },
+    {
+      "slug": "generics",
+      "title": "Generics",
+      "summary": "Type-safe classes, methods, aur simple bounds."
+    },
+    {
+      "slug": "collections-list-set",
+      "title": "Collections List & Set",
+      "summary": "ArrayList, LinkedList, HashSet, aur uniqueness."
+    },
+    {
+      "slug": "collections-map",
+      "title": "Collections Map",
+      "summary": "HashMap, keys, values, aur word count."
+    },
+    {
+      "slug": "comparable-comparator",
+      "title": "Comparable & Comparator",
+      "summary": "Natural order aur custom sorting."
+    },
+    {
+      "slug": "lambdas-functional",
+      "title": "Lambdas & Functional Interfaces",
+      "summary": "Lambda, method reference, Predicate, aur Function."
+    },
+    {
+      "slug": "streams",
+      "title": "Streams API",
+      "summary": "filter, map, collect, reduce, aur flatMap."
+    },
+    {
+      "slug": "optional-datetime",
+      "title": "Optional & Date-Time",
+      "summary": "Null-safe Optional aur java.time dates."
+    },
+    {
+      "slug": "file-io",
+      "title": "File IO",
+      "summary": "Path, Files, read, write, aur try-with-resources."
+    },
+    {
+      "slug": "multithreading",
+      "title": "Multithreading",
+      "summary": "Thread, Runnable, join, aur synchronized."
+    },
+    {
+      "slug": "concurrency",
+      "title": "Concurrency",
+      "summary": "ExecutorService, atomics, locks, aur deadlock."
+    },
+    {
+      "slug": "jvm-memory-gc",
+      "title": "JVM Memory & GC",
+      "summary": "Stack, heap, garbage collection, aur common memory errors."
+    },
+    {
+      "slug": "java-8-to-21",
+      "title": "Java 8 to 21 Features",
+      "summary": "Lambdas se records, switch, text blocks, aur virtual threads."
+    },
+    {
+      "slug": "design-patterns",
+      "title": "Design Patterns",
+      "summary": "Singleton, Builder, Strategy, Factory, aur Observer in simple Java."
+    },
+    {
+      "slug": "maven-gradle",
+      "title": "Maven & Gradle",
+      "summary": "Build tools, pom, dependencies, aur common commands."
+    },
+    {
+      "slug": "junit-mockito",
+      "title": "JUnit & Mockito",
+      "summary": "Unit tests, assertions, aur simple mocks."
+    }
+  ],
+  "track": "sde",
+  "order": 10
+}

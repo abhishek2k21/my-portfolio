@@ -1,0 +1,40 @@
+{
+  "id": "testing-cicd",
+  "track": "sdet",
+  "order": 60,
+  "title": "Testing in CI/CD",
+  "blurb": "Jenkins stage, GitHub Actions, reports, test pyramid, aur quality gate. Tools start nahi hote. Numbers lesson assumptions hain.",
+  "blurbEn": "A Jenkins stage, GitHub Actions, reports, the test pyramid, and a quality gate. The tools do not start. Numbers are lesson assumptions.",
+  "chapters": [
+    {
+      "slug": "suites-in-jenkins",
+      "title": "A Test Stage in Jenkins",
+      "summary": "Ek Jenkins stage ka text, process ke bina.",
+      "summaryEn": "The text of one Jenkins stage, without the process."
+    },
+    {
+      "slug": "github-actions-tests",
+      "title": "Tests in GitHub Actions",
+      "summary": "Ek Actions workflow ka text, runner ke bina.",
+      "summaryEn": "The text of one Actions workflow, without a runner."
+    },
+    {
+      "slug": "reports",
+      "title": "Reading a Test Report",
+      "summary": "Report ke counts, fail aur skip ka farq.",
+      "summaryEn": "Report counts, and the difference between fail and skip."
+    },
+    {
+      "slug": "test-pyramid",
+      "title": "The Test Pyramid",
+      "summary": "Pyramid ka shape aur lesson picture 70, 20, 10.",
+      "summaryEn": "The pyramid shape and the lesson picture 70, 20, 10."
+    },
+    {
+      "slug": "quality-gates",
+      "title": "Quality Gates",
+      "summary": "Gate ka rule, chune hue checks, aur not run.",
+      "summaryEn": "The gate rule, the chosen checks, and not run."
+    }
+  ]
+}

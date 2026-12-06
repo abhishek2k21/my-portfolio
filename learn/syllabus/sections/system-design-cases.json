@@ -1,0 +1,82 @@
+{
+  "id": "system-design-cases",
+  "track": "sde",
+  "order": 60,
+  "title": "System Design Case Studies",
+  "blurb": "URL shortener se lekar file storage tak, har case mein requirements, estimation, API, data model, design, deep dive, aur trade-off. Numbers lesson assumption hain.",
+  "blurbEn": "From a URL shortener to file storage, each case walks requirements, estimation, API, data model, design, a deep dive, and a trade-off. Numbers are lesson assumptions.",
+  "chapters": [
+    {
+      "slug": "url-shortener",
+      "title": "URL Shortener",
+      "summary": "Short code, redirect, aur base62 length ka lesson hisaab.",
+      "summaryEn": "A short code, a redirect, and a lesson sum for base62 length."
+    },
+    {
+      "slug": "rate-limiter-design",
+      "title": "Rate Limiter",
+      "summary": "Token state ke bytes aur refill ke baad bache tokens.",
+      "summaryEn": "Bytes of token state, and the tokens left after a refill."
+    },
+    {
+      "slug": "chat",
+      "title": "Chat",
+      "summary": "Message bytes per second aur unread count cursor se.",
+      "summaryEn": "Message bytes per second, and an unread count from a cursor."
+    },
+    {
+      "slug": "news-feed",
+      "title": "News Feed",
+      "summary": "Fanout writes aur celebrity pull ka cutoff.",
+      "summaryEn": "Fanout writes, and the cutoff where a celebrity is pulled instead."
+    },
+    {
+      "slug": "notifications",
+      "title": "Notifications",
+      "summary": "Channel jobs ka count aur duplicate event id ka dedupe.",
+      "summaryEn": "A count of channel jobs, and dedupe of a repeated event id."
+    },
+    {
+      "slug": "ride-hailing",
+      "title": "Ride Hailing",
+      "summary": "Location updates per second aur nearest driver ka index.",
+      "summaryEn": "Location updates per second, and the index of the nearest driver."
+    },
+    {
+      "slug": "video-streaming",
+      "title": "Video Streaming",
+      "summary": "Concurrent plays ke megabits aur stall ke baad bitrate.",
+      "summaryEn": "Megabits of concurrent plays, and the bitrate after a stall."
+    },
+    {
+      "slug": "payments",
+      "title": "Payments",
+      "summary": "Retry count aur same key pe ek hi charge.",
+      "summaryEn": "A retry count, and one charge for the same key."
+    },
+    {
+      "slug": "autocomplete",
+      "title": "Autocomplete",
+      "summary": "Suggestion slots per second aur prefix match ka count.",
+      "summaryEn": "Suggestion slots per second, and a prefix match count."
+    },
+    {
+      "slug": "distributed-cache",
+      "title": "Distributed Cache",
+      "summary": "Get bytes per second aur key 42 ka slot aur node.",
+      "summaryEn": "Get bytes per second, and the slot and node for key 42."
+    },
+    {
+      "slug": "checkout",
+      "title": "Checkout",
+      "summary": "Item rows per second aur last unit ka reserve.",
+      "summaryEn": "Item rows per second, and a reserve of the last unit."
+    },
+    {
+      "slug": "file-storage",
+      "title": "File Storage",
+      "summary": "Upload megabytes per second aur chunk count.",
+      "summaryEn": "Upload megabytes per second, and a chunk count."
+    }
+  ]
+}
