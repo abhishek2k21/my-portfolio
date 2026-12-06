@@ -17,8 +17,8 @@ Lesson assumption 1000 users aur har ek ke 20 actions hai, ek din ke liye. 1000 
 :::company
 name: LinkedIn
 url: https://www.linkedin.com
-hi: Ek system jaise LinkedIn daily actions se requests ka estimate laga sakta hai, isliye design number se shuru ho. Yeh LinkedIn ka private traffic nahi hai.
-en: A system like LinkedIn could estimate requests from daily actions, so a design starts from a number. This is not private LinkedIn traffic.
+hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
+en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
 :::
 
 :::steps
@@ -73,8 +73,8 @@ Agar beech ka hissa fail ho, aage ka number tab bhi print ho sakta hai, lekin us
 :::company
 name: LinkedIn
 url: https://www.linkedin.com
-hi: Ek system jaise LinkedIn daily actions se requests ka estimate laga sakta hai, isliye design number se shuru ho. Yeh LinkedIn ka private traffic nahi hai.
-en: A system like LinkedIn could estimate requests from daily actions, so a design starts from a number. This is not private LinkedIn traffic.
+hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
+en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
 :::
 
 :::steps
@@ -149,8 +149,8 @@ public class DailyRequests {
 :::company
 name: LinkedIn
 url: https://www.linkedin.com
-hi: Ek system jaise LinkedIn daily actions se requests ka estimate laga sakta hai, isliye design number se shuru ho. Yeh LinkedIn ka private traffic nahi hai.
-en: A system like LinkedIn could estimate requests from daily actions, so a design starts from a number. This is not private LinkedIn traffic.
+hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
+en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
 :::
 
 :::steps
@@ -225,8 +225,8 @@ public class StorageBytes {
 :::company
 name: LinkedIn
 url: https://www.linkedin.com
-hi: Ek system jaise LinkedIn daily actions se requests ka estimate laga sakta hai, isliye design number se shuru ho. Yeh LinkedIn ka private traffic nahi hai.
-en: A system like LinkedIn could estimate requests from daily actions, so a design starts from a number. This is not private LinkedIn traffic.
+hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
+en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
 :::
 
 :::steps

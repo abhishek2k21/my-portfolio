@@ -8,7 +8,7 @@ tags: [cache, ttl, invalidation, hit-miss]
 
 ## Introduction
 
-A cache is a small fast copy of something expensive to read, such as a menu. A hit means the key is present and its TTL, the time to live, has not passed. A miss means the key is absent or stale, so you read the source and then store the result. Invalidation deletes or replaces the copy when the source changes, instead of waiting for the TTL. A system like Zomato could keep one restaurant menu in memory so the next open does not hit the database. The two programs in this chapter print 1 3 and 2 2. Both are lesson assumptions.
+A cache is a small fast copy of something expensive to read, such as a menu. A hit means the key is present and its TTL, the time to live, has not passed. A miss means the key is absent or stale, so you read the source and then store the result. Invalidation deletes or replaces the copy when the source changes, instead of waiting for the TTL.  The two programs in this chapter print 1 3 and 2 2. Both are lesson assumptions.
 
 Keys menu, menu, menu, and fare arrive at ticks 1, 2, 5, and 5 with a TTL of 3. Tick 1 stores menu until 4. Tick 2 is a hit. Tick 5 is past 4, so menu misses and fare misses. That is 1 hit and 3 misses. The first get misses and stores v1. The next get hits. A remove drops the key. The following get misses and stores v2. The last get hits. That is 2 hits and 2 misses. Do not add them together when the units differ. treating a stale menu as a hit just because the key is still in the map.
 
@@ -17,8 +17,8 @@ Keys menu, menu, menu, and fare arrive at ticks 1, 2, 5, and 5 with a TTL of 3. 
 :::company
 name: Zomato
 url: https://www.zomato.com
-hi: Ek system jaise Zomato restaurant ka menu cache mein rakh sakta hai, isliye har request database tak na jaaye. Yeh Zomato ka private cache nahi hai.
-en: A system like Zomato could keep a restaurant menu in a cache so every request does not reach the database. This is not a private Zomato cache.
+hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
+en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ step: 2. Example | The example is a system like Zomato, not their private design
 step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
 :::
 
-A cache is a small fast copy of something expensive to read, such as a menu. A hit means the key is present and its TTL, the time to live, has not passed. A miss means the key is absent or stale, so you read the source and then store the result. Invalidation deletes or replaces the copy when the source changes, instead of waiting for the TTL. A system like Zomato could keep one restaurant menu in memory so the next open does not hit the database. The wrong line is: treating a stale menu as a hit just because the key is still in the map.
+A cache is a small fast copy of something expensive to read, such as a menu. A hit means the key is present and its TTL, the time to live, has not passed. A miss means the key is absent or stale, so you read the source and then store the result. Invalidation deletes or replaces the copy when the source changes, instead of waiting for the TTL.  The wrong line is: treating a stale menu as a hit just because the key is still in the map.
 
 ### 1.1 What the word means
 
@@ -47,7 +47,7 @@ step: 2. Example | The example is a system like Zomato, not their private design
 step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
 :::
 
-A cache is a small fast copy of something expensive to read, such as a menu. A hit means the key is present and its TTL, the time to live, has not passed. A miss means the key is absent or stale, so you read the source and then store the result. Invalidation deletes or replaces the copy when the source changes, instead of waiting for the TTL. Say this definition before the number, or the listener thinks you saw a Zomato dashboard. A system like Zomato could keep one restaurant menu in memory so the next open does not hit the database.
+A cache is a small fast copy of something expensive to read, such as a menu. A hit means the key is present and its TTL, the time to live, has not passed. A miss means the key is absent or stale, so you read the source and then store the result. Invalidation deletes or replaces the copy when the source changes, instead of waiting for the TTL. Say this definition before the number, or the listener thinks you saw a Zomato dashboard. 
 
 The boundary is: treating a stale menu as a hit just because the key is still in the map. If you say that line, you will attach the next number to the wrong system. Keep the definition and the wrong line together. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
@@ -64,7 +64,7 @@ step: 2. Expiry | If the TTL is still valid, it is a hit, because the copy is fr
 step: 3. Source | On a miss, read the source and store it with a new expiry. | focus: 2
 :::
 
-The request asks for a menu key, the cache checks expiry, and only a miss continues to the database. Do not break this path into more than three boxes until the first path is clear. A system like Zomato could keep one restaurant menu in memory so the next open does not hit the database.
+The request asks for a menu key, the cache checks expiry, and only a miss continues to the database. Do not break this path into more than three boxes until the first path is clear. 
 
 If the middle piece fails, a later number can still print, but the person's result is wrong. treating a stale menu as a hit just because the key is still in the map. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
@@ -73,8 +73,8 @@ If the middle piece fails, a later number can still print, but the person's resu
 :::company
 name: Zomato
 url: https://www.zomato.com
-hi: Ek system jaise Zomato restaurant ka menu cache mein rakh sakta hai, isliye har request database tak na jaaye. Yeh Zomato ka private cache nahi hai.
-en: A system like Zomato could keep a restaurant menu in a cache so every request does not reach the database. This is not a private Zomato cache.
+hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
+en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
 :::
 
 :::steps
@@ -161,8 +161,8 @@ public class CacheTtl {
 :::company
 name: Zomato
 url: https://www.zomato.com
-hi: Ek system jaise Zomato restaurant ka menu cache mein rakh sakta hai, isliye har request database tak na jaaye. Yeh Zomato ka private cache nahi hai.
-en: A system like Zomato could keep a restaurant menu in a cache so every request does not reach the database. This is not a private Zomato cache.
+hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
+en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
 :::
 
 :::steps
@@ -242,8 +242,8 @@ public class CacheInvalidate {
 :::company
 name: Zomato
 url: https://www.zomato.com
-hi: Ek system jaise Zomato restaurant ka menu cache mein rakh sakta hai, isliye har request database tak na jaaye. Yeh Zomato ka private cache nahi hai.
-en: A system like Zomato could keep a restaurant menu in a cache so every request does not reach the database. This is not a private Zomato cache.
+hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
+en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
 :::
 
 :::steps
@@ -311,7 +311,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 ## Summary
 
-- **1. Hit, miss, and TTL.** A cache is a small fast copy of something expensive to read, such as a menu. A hit means the key is present and its TTL, the time to live, has not passed. A miss means the key is absent or stale, so you read the source and then store the result. Invalidation deletes or replaces the copy when the source changes, instead of waiting for the TTL. Say this definition before the number, or the listener thinks you saw a Zomato dashboard. A system like Zomato could keep one restaurant menu in memory so the next open does not hit the database.
+- **1. Hit, miss, and TTL.** A cache is a small fast copy of something expensive to read, such as a menu. A hit means the key is present and its TTL, the time to live, has not passed. A miss means the key is absent or stale, so you read the source and then store the result. Invalidation deletes or replaces the copy when the source changes, instead of waiting for the TTL. Say this definition before the number, or the listener thinks you saw a Zomato dashboard. 
 - **2. The TTL trace.** Keys menu, menu, menu, and fare arrive at ticks 1, 2, 5, and 5 with a TTL of 3. Tick 1 stores menu until 4. Tick 2 is a hit. Tick 5 is past 4, so menu misses and fare misses. That is 1 hit and 3 misses. Write this order on paper before the program. If the result is off by a zero, check the operator.
 - **3. Invalidation.** The first get misses and stores v1. The next get hits. A remove drops the key. The following get misses and stores v2. The last get hits. That is 2 hits and 2 misses. Do not add this trace to the first output 1 3 unless the units match. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 - **4. How to say it.** A hit is a fresh key. A miss goes to the source. TTL expires the copy. Invalidation deletes it on a write. That line has both the definition and the room for the number. A cache is a small fast copy of something expensive to read, such as a menu. A hit means the key is present and its TTL, the time to live, has not passed. A miss means the key is absent or stale, so you read the source and then store the result. Invalidation deletes or replaces the copy when the source changes, instead of waiting for the TTL.
@@ -407,7 +407,7 @@ What does Caching mean?
 ---
 A cache is a small fast copy of something expensive to read, such as a menu. A hit means the key is present and its TTL, the time to live, has not passed. A miss means the key is absent or stale, so you read the source and then store the result. Invalidation deletes or replaces the copy when the source changes, instead of waiting for the TTL.
 
-A system like Zomato could keep one restaurant menu in memory so the next open does not hit the database. The wrong line is: treating a stale menu as a hit just because the key is still in the map.
+ The wrong line is: treating a stale menu as a hit just because the key is still in the map.
 :::
 
 :::qa

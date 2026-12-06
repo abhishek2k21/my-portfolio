@@ -17,8 +17,8 @@ The chapter walks four stops: A race, synchronized, Two different locks, and syn
 :::company
 name: PhonePe
 url: https://www.phonepe.com/
-hi: PhonePe ke ek seekhne wale scene mein a system like PhonePe could protect a shared counter so two adds both survive. Yeh PhonePe ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Race aur synchronized sirf padhai ka example hai.
-en: In a public learning example, a system like PhonePe could protect a shared counter so two adds both survive. This is not a private number and not an internal design from PhonePe.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
@@ -27,9 +27,9 @@ subtitle: Like PhonePe showing the count for order 12 staying at 50
 nodes: Read | Read | Old
 captions: thread A | thread B | both saw 0
 pill: ok | focus
-step: 1. Read | Put order 12 and amount 100 on the node Read. count++ is three steps: read, add, write. Another thread can enter in the middle. | focus: 0
-step: 2. Read | Move to Read and run the sample. On order 12 both threads read 0, each add was 50, and the expected total was 100. | focus: 1
-step: 3. Old | On the last node Old, check the boundary. This race does not happen on one thread. A race needs at least two writers. | focus: 2
+step: 1. Read | count++ is three steps: read, add, write. Another thread can enter in the middle. | focus: 0
+step: 2. Read | On order 12 both threads read 0, each add was 50, and the expected total was 100. | focus: 1
+step: 3. Old | This race does not happen on one thread. A race needs at least two writers. | focus: 2
 :::
 
 Learn the rule by executing it once. A lost update happens when both threads read the old value and both write from that same old value. The execution is small on purpose: order 12, amount 100. Both read 0, the first writes 50, the second also writes 50, so order 12 shows lost 50 instead of expected 100. After that execution, A race is a thing you did, not a heading you memorised.
@@ -44,9 +44,9 @@ subtitle: Like PhonePe and Both read 0
 nodes: Read | Read | Old
 captions: thread A | thread B | both saw 0
 pill: ok | focus
-step: 1. Read | Put order 12 and amount 100 on the node Read. count++ is three steps: read, add, write. Another thread can enter in the middle. | focus: 0
-step: 2. Read | Move to Read and run the sample. On order 12 both threads read 0, each add was 50, and the expected total was 100. | focus: 1
-step: 3. Old | On the last node Old, check the boundary. This race does not happen on one thread. A race needs at least two writers. | focus: 2
+step: 1. Read | count++ is three steps: read, add, write. Another thread can enter in the middle. | focus: 0
+step: 2. Read | On order 12 both threads read 0, each add was 50, and the expected total was 100. | focus: 1
+step: 3. Old | This race does not happen on one thread. A race needs at least two writers. | focus: 2
 :::
 
 Both read 0 means this in plain words. count++ is three steps: read, add, write. Another thread can enter in the middle. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. On order 12 both threads read 0, each add was 50, and the expected total was 100. If you cannot recompute that by hand, the definition is still foggy.
@@ -61,9 +61,9 @@ subtitle: Like PhonePe and The second write erases the first
 nodes: Write | Write | Lost
 captions: 50 | 50 again | one add gone
 pill: ok | focus
-step: 1. Write | Put order 12 and amount 100 on the node Write. The second write replaces the whole variable. It does not add onto the first write. | focus: 0
-step: 2. Write | Move to Write and run the sample. Order 12 prints lost 50 when the expected total was 100. | focus: 1
-step: 3. Lost | On the last node Lost, check the boundary. A lucky run can still show 100. One green run does not end the race. | focus: 2
+step: 1. Write | The second write replaces the whole variable. It does not add onto the first write. | focus: 0
+step: 2. Write | Order 12 prints lost 50 when the expected total was 100. | focus: 1
+step: 3. Lost | A lucky run can still show 100. One green run does not end the race. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. Order 12 prints lost 50 when the expected total was 100. Call this part The second write erases the first. The second write replaces the whole variable. It does not add onto the first write. A fresher should be able to repeat those two sentences without a slide.
@@ -97,8 +97,8 @@ lost 50 expected 100 order 12
 :::company
 name: PhonePe
 url: https://www.phonepe.com/
-hi: PhonePe ke ek seekhne wale scene mein a system like PhonePe could protect a shared counter so two adds both survive. Yeh PhonePe ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Race aur synchronized sirf padhai ka example hai.
-en: In a public learning example, a system like PhonePe could protect a shared counter so two adds both survive. This is not a private number and not an internal design from PhonePe.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
@@ -107,9 +107,9 @@ subtitle: Like PhonePe showing the count for order 12 reaching 100 with a lock
 nodes: Lock | Inside | Next
 captions: held | one writer | then the other
 pill: ok | focus
-step: 1. Lock | Put order 12 and amount 100 on the node Lock. Only one thread owns that lock at a time. The other waits at the door of the block. | focus: 0
-step: 2. Inside | Move to Inside and run the sample. On order 12 the first adds 50, then the second adds 50, and the total is 100. | focus: 1
-step: 3. Next | On the last node Next, check the boundary. Long work inside the block, such as a network call, stops the other threads. Keep the block small. | focus: 2
+step: 1. Lock | Only one thread owns that lock at a time. The other waits at the door of the block. | focus: 0
+step: 2. Inside | On order 12 the first adds 50, then the second adds 50, and the total is 100. | focus: 1
+step: 3. Next | Long work inside the block, such as a network call, stops the other threads. Keep the block small. | focus: 2
 :::
 
 Hold the helper story to one order. A synchronized block acquires one lock object. While that thread is inside, another thread waits on the same lock. Do the arithmetic or the status check out loud. Two threads add 50 and 50, and with the lock the count is 100 for order 12. That concrete line is the whole point of studying synchronized with amount 100.
@@ -124,9 +124,9 @@ subtitle: Like PhonePe and One thread in the block
 nodes: Lock | Inside | Next
 captions: held | one writer | then the other
 pill: ok | focus
-step: 1. Lock | Put order 12 and amount 100 on the node Lock. Only one thread owns that lock at a time. The other waits at the door of the block. | focus: 0
-step: 2. Inside | Move to Inside and run the sample. On order 12 the first adds 50, then the second adds 50, and the total is 100. | focus: 1
-step: 3. Next | On the last node Next, check the boundary. Long work inside the block, such as a network call, stops the other threads. Keep the block small. | focus: 2
+step: 1. Lock | Only one thread owns that lock at a time. The other waits at the door of the block. | focus: 0
+step: 2. Inside | On order 12 the first adds 50, then the second adds 50, and the total is 100. | focus: 1
+step: 3. Next | Long work inside the block, such as a network call, stops the other threads. Keep the block small. | focus: 2
 :::
 
 Read this as a bug you want to prevent. Only one thread owns that lock at a time. The other waits at the door of the block. The safe walk uses order 12 and amount 100. On order 12 the first adds 50, then the second adds 50, and the total is 100. That is One thread in the block with the numbers still visible, not a definition floating alone.
@@ -166,9 +166,9 @@ subtitle: Like PhonePe and The same lock
 nodes: Object | Both | Safe
 captions: one lock | use it | adds kept
 pill: ok | focus
-step: 1. Object | Put order 12 and amount 100 on the node Object. Both threads need the same lock object. A new object every time means a different lock. | focus: 0
-step: 2. Both | Move to Both and run the sample. The 50 plus 50 for order 12 stay at 100 only when the lock is the one shared object. | focus: 1
-step: 3. Safe | On the last node Safe, check the boundary. Locking on a string literal can be dangerous because that same string may be used elsewhere. Keep a private final object. | focus: 2
+step: 1. Object | Both threads need the same lock object. A new object every time means a different lock. | focus: 0
+step: 2. Both | The 50 plus 50 for order 12 stay at 100 only when the lock is the one shared object. | focus: 1
+step: 3. Safe | Locking on a string literal can be dangerous because that same string may be used elsewhere. Keep a private final object. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. The 50 plus 50 for order 12 stay at 100 only when the lock is the one shared object. On the right write the name The same lock. Both threads need the same lock object. A new object every time means a different lock. The two sides belong together, or the answer is only a slogan.
@@ -180,8 +180,8 @@ A service that only rehearses the success path will ship the bug. Locking on a s
 :::company
 name: PhonePe
 url: https://www.phonepe.com/
-hi: PhonePe ke ek seekhne wale scene mein a system like PhonePe could protect a shared counter so two adds both survive. Yeh PhonePe ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Race aur synchronized sirf padhai ka example hai.
-en: In a public learning example, a system like PhonePe could protect a shared counter so two adds both survive. This is not a private number and not an internal design from PhonePe.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
@@ -190,9 +190,9 @@ subtitle: Like PhonePe showing the wrong lock leaving a race on order 12
 nodes: Lock A | Lock B | Race
 captions: thread one | thread two | both inside
 pill: ok | focus
-step: 1. Lock A | Put order 12 and amount 100 on the node Lock A. Lock identity belongs to the object, not to the class. Two instances are two locks. | focus: 0
-step: 2. Lock B | Move to Lock B and run the sample. Order 12 expected amount 100, but with different locks the total can stay 50. | focus: 1
-step: 3. Race | On the last node Race, check the boundary. Creating a new Object inside every method and synchronizing on it does nothing useful. | focus: 2
+step: 1. Lock A | Lock identity belongs to the object, not to the class. Two instances are two locks. | focus: 0
+step: 2. Lock B | Order 12 expected amount 100, but with different locks the total can stay 50. | focus: 1
+step: 3. Race | Creating a new Object inside every method and synchronizing on it does nothing useful. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. The counter for order 12 can still end at 50 when each thread synchronizes on its own lock and each add is 50. Keep order 12 and amount 100 as the sample beside this case. Call this part Two different locks. Two different lock objects do not see each other. Both threads can be inside at the same time. A fresher should be able to repeat those two sentences without a slide.
@@ -207,9 +207,9 @@ subtitle: Like PhonePe and A different object
 nodes: Lock A | Lock B | Race
 captions: thread one | thread two | both inside
 pill: ok | focus
-step: 1. Lock A | Put order 12 and amount 100 on the node Lock A. Lock identity belongs to the object, not to the class. Two instances are two locks. | focus: 0
-step: 2. Lock B | Move to Lock B and run the sample. Order 12 expected amount 100, but with different locks the total can stay 50. | focus: 1
-step: 3. Race | On the last node Race, check the boundary. Creating a new Object inside every method and synchronizing on it does nothing useful. | focus: 2
+step: 1. Lock A | Lock identity belongs to the object, not to the class. Two instances are two locks. | focus: 0
+step: 2. Lock B | Order 12 expected amount 100, but with different locks the total can stay 50. | focus: 1
+step: 3. Race | Creating a new Object inside every method and synchronizing on it does nothing useful. | focus: 2
 :::
 
 A reviewer asks what A different object changes for a single request. Lock identity belongs to the object, not to the class. Two instances are two locks. You answer with the sample, not with a diagram full of arrows. Order 12 expected amount 100, but with different locks the total can stay 50. Order 12 and amount 100 stay on the page until the result is obvious.
@@ -224,9 +224,9 @@ subtitle: Like PhonePe and One lock for the field
 nodes: Field | Lock | Rule
 captions: count | same object | every write
 pill: ok | focus
-step: 1. Field | Put order 12 and amount 100 on the node Field. Every read and write of a shared field should sit inside the same lock. | focus: 0
-step: 2. Lock | Move to Lock and run the sample. The count 100 for order 12 is trustworthy only when both adds and the final read happen with that lock. | focus: 1
-step: 3. Rule | On the last node Rule, check the boundary. Reading outside the lock before print can show a stale value. | focus: 2
+step: 1. Field | Every read and write of a shared field should sit inside the same lock. | focus: 0
+step: 2. Lock | The count 100 for order 12 is trustworthy only when both adds and the final read happen with that lock. | focus: 1
+step: 3. Rule | Reading outside the lock before print can show a stale value. | focus: 2
 :::
 
 Learn the rule by executing it once. Every read and write of a shared field should sit inside the same lock. The execution is small on purpose: order 12, amount 100. The count 100 for order 12 is trustworthy only when both adds and the final read happen with that lock. After that execution, One lock for the field is a thing you did, not a heading you memorised.
@@ -238,8 +238,8 @@ The failure mode is part of the feature. Reading outside the lock before print c
 :::company
 name: PhonePe
 url: https://www.phonepe.com/
-hi: PhonePe ke ek seekhne wale scene mein a system like PhonePe could protect a shared counter so two adds both survive. Yeh PhonePe ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Race aur synchronized sirf padhai ka example hai.
-en: In a public learning example, a system like PhonePe could protect a shared counter so two adds both survive. This is not a private number and not an internal design from PhonePe.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
@@ -248,9 +248,9 @@ subtitle: Like PhonePe showing order 12 still needing join after the lock
 nodes: Unlock | Thread | Still
 captions: released | running | maybe
 pill: ok | focus
-step: 1. Unlock | Put order 12 and amount 100 on the node Unlock. Releasing the lock means another thread may enter the block. It does not mean the worker has returned. | focus: 0
-step: 2. Thread | Move to Thread and run the sample. Write the final print of amount 100 for order 12 after join. | focus: 1
-step: 3. Still | On the last node Still, check the boundary. A synchronized method does not stop the thread. If you called start, you still need join or a pool shutdown. | focus: 2
+step: 1. Unlock | Releasing the lock means another thread may enter the block. It does not mean the worker has returned. | focus: 0
+step: 2. Thread | Write the final print of amount 100 for order 12 after join. | focus: 1
+step: 3. Still | A synchronized method does not stop the thread. If you called start, you still need join or a pool shutdown. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. Print the total 100 for order 12 after both joins. Taking the lock inside the worker is not enough by itself. On the right write the name synchronized is not join. synchronized makes one section mutually exclusive. It does not wait for the thread to finish. The two sides belong together, or the answer is only a slogan.
@@ -265,9 +265,9 @@ subtitle: Like PhonePe and The lock is not the thread end
 nodes: Unlock | Thread | Still
 captions: released | running | maybe
 pill: ok | focus
-step: 1. Unlock | Put order 12 and amount 100 on the node Unlock. Releasing the lock means another thread may enter the block. It does not mean the worker has returned. | focus: 0
-step: 2. Thread | Move to Thread and run the sample. Write the final print of amount 100 for order 12 after join. | focus: 1
-step: 3. Still | On the last node Still, check the boundary. A synchronized method does not stop the thread. If you called start, you still need join or a pool shutdown. | focus: 2
+step: 1. Unlock | Releasing the lock means another thread may enter the block. It does not mean the worker has returned. | focus: 0
+step: 2. Thread | Write the final print of amount 100 for order 12 after join. | focus: 1
+step: 3. Still | A synchronized method does not stop the thread. If you called start, you still need join or a pool shutdown. | focus: 2
 :::
 
 Separate the word from the effect. The word is The lock is not the thread end. The effect on the sample is next. Releasing the lock means another thread may enter the block. It does not mean the worker has returned. Write the final print of amount 100 for order 12 after join. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
@@ -282,9 +282,9 @@ subtitle: Like PhonePe and Business steps outside the block
 nodes: Inside | Outside | Gap
 captions: add safe | email | race again
 pill: ok | focus
-step: 1. Inside | Put order 12 and amount 100 on the node Inside. A line outside the block can overlap with another thread. | focus: 0
-step: 2. Outside | Move to Outside and run the sample. The add for order 12 reaches 100 inside the lock, but a list updated outside the lock can still race. | focus: 1
-step: 3. Gap | On the last node Gap, check the boundary. Locking the whole method looks safe and becomes slow. Keep only the shared write inside. | focus: 2
+step: 1. Inside | A line outside the block can overlap with another thread. | focus: 0
+step: 2. Outside | The add for order 12 reaches 100 inside the lock, but a list updated outside the lock can still race. | focus: 1
+step: 3. Gap | Locking the whole method looks safe and becomes slow. Keep only the shared write inside. | focus: 2
 :::
 
 Hold the helper story to one order. A line outside the block can overlap with another thread. Do the arithmetic or the status check out loud. The add for order 12 reaches 100 inside the lock, but a list updated outside the lock can still race. That concrete line is the whole point of studying Business steps outside the block with amount 100.
@@ -405,7 +405,7 @@ What is One thread in the block, in one definition a fresher can repeat?
 ---
 Only one thread owns that lock at a time. The other waits at the door of the block. The sample for this answer is order 12 with amount 100. On order 12 the first adds 50, then the second adds 50, and the total is 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Long work inside the block, such as a network call, stops the other threads. Keep the block small. Do not invent a private number or an internal design for PhonePe, because you do not have that data. You may say that a system like PhonePe could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Long work inside the block, such as a network call, stops the other threads. Keep the block small. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -413,7 +413,7 @@ How do you dry-run The same lock on order 12 with amount 100?
 ---
 Both threads need the same lock object. A new object every time means a different lock. The sample for this answer is order 12 with amount 100. The 50 plus 50 for order 12 stay at 100 only when the lock is the one shared object. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Locking on a string literal can be dangerous because that same string may be used elsewhere. Keep a private final object. Do not invent a private number or an internal design for PhonePe, because you do not have that data. You may say that a system like PhonePe could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Locking on a string literal can be dangerous because that same string may be used elsewhere. Keep a private final object. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -421,7 +421,7 @@ What bug ships if the team ignores the boundary of A different object?
 ---
 Lock identity belongs to the object, not to the class. Two instances are two locks. The sample for this answer is order 12 with amount 100. Order 12 expected amount 100, but with different locks the total can stay 50. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Creating a new Object inside every method and synchronizing on it does nothing useful. Do not invent a private number or an internal design for PhonePe, because you do not have that data. You may say that a system like PhonePe could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Creating a new Object inside every method and synchronizing on it does nothing useful. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -429,7 +429,7 @@ Why is the happy path alone a weak interview answer for One lock for the field?
 ---
 Every read and write of a shared field should sit inside the same lock. The sample for this answer is order 12 with amount 100. The count 100 for order 12 is trustworthy only when both adds and the final read happen with that lock. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Reading outside the lock before print can show a stale value. Do not invent a private number or an internal design for PhonePe, because you do not have that data. You may say that a system like PhonePe could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Reading outside the lock before print can show a stale value. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -437,7 +437,7 @@ What must you refuse to invent about a real company while explaining Both read 0
 ---
 count++ is three steps: read, add, write. Another thread can enter in the middle. The sample for this answer is order 12 with amount 100. On order 12 both threads read 0, each add was 50, and the expected total was 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. This race does not happen on one thread. A race needs at least two writers. Do not invent a private number or an internal design for PhonePe, because you do not have that data. You may say that a system like PhonePe could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. This race does not happen on one thread. A race needs at least two writers. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -445,6 +445,6 @@ Which small numbers do you write for The second write erases the first, and why 
 ---
 The second write replaces the whole variable. It does not add onto the first write. The sample for this answer is order 12 with amount 100. Order 12 prints lost 50 when the expected total was 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. A lucky run can still show 100. One green run does not end the race. Do not invent a private number or an internal design for PhonePe, because you do not have that data. You may say that a system like PhonePe could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. A lucky run can still show 100. One green run does not end the race. The success case and the break both belong in the answer.
 :::
 

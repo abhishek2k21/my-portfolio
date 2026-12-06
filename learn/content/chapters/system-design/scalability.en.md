@@ -19,8 +19,8 @@ One more point belongs up front. Adding machines works when requests share littl
 :::company
 name: Flipkart
 url: https://www.flipkart.com
-hi: Ek system jaise Flipkart sale ke din ek machine ki limit cross kar sakta hai, isliye design mein aur machines ki baat aati hai. Yeh Flipkart ka private number nahi hai.
-en: A system like Flipkart could pass the limit of one machine on a sale day, so the design talks about adding machines. This is not a private Flipkart number.
+hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
+en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
 :::
 
 :::steps
@@ -95,8 +95,8 @@ public class VerticalLimit {
 :::company
 name: Flipkart
 url: https://www.flipkart.com
-hi: Ek system jaise Flipkart sale ke din ek machine ki limit cross kar sakta hai, isliye design mein aur machines ki baat aati hai. Yeh Flipkart ka private number nahi hai.
-en: A system like Flipkart could pass the limit of one machine on a sale day, so the design talks about adding machines. This is not a private Flipkart number.
+hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
+en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
 :::
 
 :::steps
@@ -171,8 +171,8 @@ public class HorizontalCount {
 :::company
 name: Flipkart
 url: https://www.flipkart.com
-hi: Ek system jaise Flipkart sale ke din ek machine ki limit cross kar sakta hai, isliye design mein aur machines ki baat aati hai. Yeh Flipkart ka private number nahi hai.
-en: A system like Flipkart could pass the limit of one machine on a sale day, so the design talks about adding machines. This is not a private Flipkart number.
+hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
+en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
 :::
 
 :::steps
@@ -227,8 +227,8 @@ Failure looks different too. If one app machine dies, the other six can still fi
 :::company
 name: Flipkart
 url: https://www.flipkart.com
-hi: Ek system jaise Flipkart sale ke din ek machine ki limit cross kar sakta hai, isliye design mein aur machines ki baat aati hai. Yeh Flipkart ka private number nahi hai.
-en: A system like Flipkart could pass the limit of one machine on a sale day, so the design talks about adding machines. This is not a private Flipkart number.
+hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
+en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
 :::
 
 :::steps
@@ -414,7 +414,7 @@ So the count of 7 in this lesson is only app machines. The store is not inside t
 :::qa
 Is 2500 Flipkart's real traffic?
 ---
-No. 800, 2500, and 400 are lesson assumptions, so you can practice subtraction and ceil. A system like Flipkart could touch one machine's ceiling on a sale day. That is the idea. Their private QPS, server count, or budget is not in this chapter, and you do not invent it.
+No. 800, 2500, and 400 are lesson assumptions, so you can practice subtraction and ceil.  That is the idea. Their private QPS, server count, or budget is not in this chapter, and you do not invent it.
 
 Say the same thing in an interview. Write the assumption, name the unit, then compute. The listener is checking whether you give the number a source. A lesson assumption is a clean source. The company name is only an example.
 :::

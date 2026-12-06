@@ -17,8 +17,8 @@ The chapter walks four stops: A contract file, Example and required fields, Why 
 :::company
 name: Razorpay
 url: https://razorpay.com/
-hi: Razorpay ke ek seekhne wale scene mein a system like Razorpay could publish a path, a method, and a required field in an API document. Yeh Razorpay ka private number nahi hai, kyunki andar ka design humein pata nahi, aur OpenAPI docs sirf padhai ka example hai.
-en: In a public learning example, a system like Razorpay could publish a path, a method, and a required field in an API document. This is not a private number and not an internal design from Razorpay.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps
@@ -27,9 +27,9 @@ subtitle: Like Razorpay showing the path for order 12 living in the contract
 nodes: Path | Method | Example
 captions: /orders/{id} | get | 12 and 100
 pill: ok | focus
-step: 1. Path | Put order 12 and amount 100 on the node Path. The path shows the resource and the method shows the action. Together they are one operation. | focus: 0
-step: 2. Method | Move to Method and run the sample. The example for get /orders/{id} is id 12 and amount 100. | focus: 1
-step: 3. Example | On the last node Example, check the boundary. If POST and GET share a path, write them as separate operations. Do not melt them into one. | focus: 2
+step: 1. Path | The path shows the resource and the method shows the action. Together they are one operation. | focus: 0
+step: 2. Method | The example for get /orders/{id} is id 12 and amount 100. | focus: 1
+step: 3. Example | If POST and GET share a path, write them as separate operations. Do not melt them into one. | focus: 2
 :::
 
 Learn the rule by executing it once. A contract file is the document both the client and the server accept. It is not a wiki paragraph. The execution is small on purpose: order 12, amount 100. GET /orders/{id} shows example id 12 and amount 100. After that execution, A contract file is a thing you did, not a heading you memorised.
@@ -44,9 +44,9 @@ subtitle: Like Razorpay and Paths and methods
 nodes: Path | Method | Example
 captions: /orders/{id} | get | 12 and 100
 pill: ok | focus
-step: 1. Path | Put order 12 and amount 100 on the node Path. The path shows the resource and the method shows the action. Together they are one operation. | focus: 0
-step: 2. Method | Move to Method and run the sample. The example for get /orders/{id} is id 12 and amount 100. | focus: 1
-step: 3. Example | On the last node Example, check the boundary. If POST and GET share a path, write them as separate operations. Do not melt them into one. | focus: 2
+step: 1. Path | The path shows the resource and the method shows the action. Together they are one operation. | focus: 0
+step: 2. Method | The example for get /orders/{id} is id 12 and amount 100. | focus: 1
+step: 3. Example | If POST and GET share a path, write them as separate operations. Do not melt them into one. | focus: 2
 :::
 
 Paths and methods means this in plain words. The path shows the resource and the method shows the action. Together they are one operation. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. The example for get /orders/{id} is id 12 and amount 100. If you cannot recompute that by hand, the definition is still foggy.
@@ -80,9 +80,9 @@ subtitle: Like Razorpay and Schema
 nodes: Field | Type | Example
 captions: amount | integer | 100
 pill: ok | focus
-step: 1. Field | Put order 12 and amount 100 on the node Field. A schema says the type of a field. Amount is an integer, not a string. | focus: 0
-step: 2. Type | Move to Type and run the sample. In the example for order 12, amount 100 is a number, not quoted text. | focus: 1
-step: 3. Example | On the last node Example, check the boundary. A wrong type can still let a generated client compile and then fail at runtime. | focus: 2
+step: 1. Field | A schema says the type of a field. Amount is an integer, not a string. | focus: 0
+step: 2. Type | In the example for order 12, amount 100 is a number, not quoted text. | focus: 1
+step: 3. Example | A wrong type can still let a generated client compile and then fail at runtime. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. In the example for order 12, amount 100 is a number, not quoted text. Call this part Schema. A schema says the type of a field. Amount is an integer, not a string. A fresher should be able to repeat those two sentences without a slide.
@@ -94,8 +94,8 @@ Now break the sample on purpose. A wrong type can still let a generated client c
 :::company
 name: Razorpay
 url: https://razorpay.com/
-hi: Razorpay ke ek seekhne wale scene mein a system like Razorpay could publish a path, a method, and a required field in an API document. Yeh Razorpay ka private number nahi hai, kyunki andar ka design humein pata nahi, aur OpenAPI docs sirf padhai ka example hai.
-en: In a public learning example, a system like Razorpay could publish a path, a method, and a required field in an API document. This is not a private number and not an internal design from Razorpay.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps
@@ -104,9 +104,9 @@ subtitle: Like Razorpay showing amount required for order 12
 nodes: Id | Amount | Sample
 captions: 12 | 100 | one row
 pill: ok | focus
-step: 1. Id | Put order 12 and amount 100 on the node Id. An example should use small numbers so a reader can follow it without a calculator. | focus: 0
-step: 2. Amount | Move to Amount and run the sample. Example id 12 and amount 100 are one order story, not two unrelated samples. | focus: 1
-step: 3. Sample | On the last node Sample, check the boundary. Do not put a real customer phone or email in the example. Fake 12 and 100 are enough. | focus: 2
+step: 1. Id | An example should use small numbers so a reader can follow it without a calculator. | focus: 0
+step: 2. Amount | Example id 12 and amount 100 are one order story, not two unrelated samples. | focus: 1
+step: 3. Sample | Do not put a real customer phone or email in the example. Fake 12 and 100 are enough. | focus: 2
 :::
 
 Hold the helper story to one order. An example is a sample. Required means the request is invalid when the field is absent. Do the arithmetic or the status check out loud. If amount is missing beside id 12, order 12 is invalid. It is valid when amount is 100. That concrete line is the whole point of studying Example and required fields with amount 100.
@@ -121,9 +121,9 @@ subtitle: Like Razorpay and Example id and amount
 nodes: Id | Amount | Sample
 captions: 12 | 100 | one row
 pill: ok | focus
-step: 1. Id | Put order 12 and amount 100 on the node Id. An example should use small numbers so a reader can follow it without a calculator. | focus: 0
-step: 2. Amount | Move to Amount and run the sample. Example id 12 and amount 100 are one order story, not two unrelated samples. | focus: 1
-step: 3. Sample | On the last node Sample, check the boundary. Do not put a real customer phone or email in the example. Fake 12 and 100 are enough. | focus: 2
+step: 1. Id | An example should use small numbers so a reader can follow it without a calculator. | focus: 0
+step: 2. Amount | Example id 12 and amount 100 are one order story, not two unrelated samples. | focus: 1
+step: 3. Sample | Do not put a real customer phone or email in the example. Fake 12 and 100 are enough. | focus: 2
 :::
 
 Read this as a bug you want to prevent. An example should use small numbers so a reader can follow it without a calculator. The safe walk uses order 12 and amount 100. Example id 12 and amount 100 are one order story, not two unrelated samples. That is Example id and amount with the numbers still visible, not a definition floating alone.
@@ -138,9 +138,9 @@ subtitle: Like Razorpay and A required field
 nodes: Present | Missing | Result
 captions: 100 ok | no amount | invalid
 pill: ok | focus
-step: 1. Present | Put order 12 and amount 100 on the node Present. The server should not guess when a required field is absent. Reject the request. | focus: 0
-step: 2. Missing | Move to Missing and run the sample. If amount is missing for order 12, the error is missing amount, not a default of 100. | focus: 1
-step: 3. Result | On the last node Result, check the boundary. If you mark required only in the doc and do not check it in code, the contract is a lie. | focus: 2
+step: 1. Present | The server should not guess when a required field is absent. Reject the request. | focus: 0
+step: 2. Missing | If amount is missing for order 12, the error is missing amount, not a default of 100. | focus: 1
+step: 3. Result | If you mark required only in the doc and do not check it in code, the contract is a lie. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. If amount is missing for order 12, the error is missing amount, not a default of 100. On the right write the name A required field. The server should not guess when a required field is absent. Reject the request. The two sides belong together, or the answer is only a slogan.
@@ -170,8 +170,8 @@ missing amount for order 12
 :::company
 name: Razorpay
 url: https://razorpay.com/
-hi: Razorpay ke ek seekhne wale scene mein a system like Razorpay could publish a path, a method, and a required field in an API document. Yeh Razorpay ka private number nahi hai, kyunki andar ka design humein pata nahi, aur OpenAPI docs sirf padhai ka example hai.
-en: In a public learning example, a system like Razorpay could publish a path, a method, and a required field in an API document. This is not a private number and not an internal design from Razorpay.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps
@@ -180,9 +180,9 @@ subtitle: Like Razorpay showing code for order 12 changed and the doc did not
 nodes: Code | Doc | Client
 captions: new shape | old shape | breaks
 pill: ok | focus
-step: 1. Code | Put order 12 and amount 100 on the node Code. A field removed from code but left in the doc will still be sent by the client, and the server will ignore it or return 400. | focus: 0
-step: 2. Doc | Move to Doc and run the sample. If amount 100 for order 12 is required in the doc and optional in code, drift has already happened. | focus: 1
-step: 3. Client | On the last node Client, check the boundary. You can catch drift in review when the doc diff is in the same pull request. | focus: 2
+step: 1. Code | A field removed from code but left in the doc will still be sent by the client, and the server will ignore it or return 400. | focus: 0
+step: 2. Doc | If amount 100 for order 12 is required in the doc and optional in code, drift has already happened. | focus: 1
+step: 3. Client | You can catch drift in review when the doc diff is in the same pull request. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. If the code turns amount 100 into a string while the doc still says integer, the client for order 12 breaks. Call this part Why docs drift. Drift means the code and the document diverged. The client builds the wrong call from the document. A fresher should be able to repeat those two sentences without a slide.
@@ -197,9 +197,9 @@ subtitle: Like Razorpay and Code changed, doc did not
 nodes: Code | Doc | Client
 captions: new shape | old shape | breaks
 pill: ok | focus
-step: 1. Code | Put order 12 and amount 100 on the node Code. A field removed from code but left in the doc will still be sent by the client, and the server will ignore it or return 400. | focus: 0
-step: 2. Doc | Move to Doc and run the sample. If amount 100 for order 12 is required in the doc and optional in code, drift has already happened. | focus: 1
-step: 3. Client | On the last node Client, check the boundary. You can catch drift in review when the doc diff is in the same pull request. | focus: 2
+step: 1. Code | A field removed from code but left in the doc will still be sent by the client, and the server will ignore it or return 400. | focus: 0
+step: 2. Doc | If amount 100 for order 12 is required in the doc and optional in code, drift has already happened. | focus: 1
+step: 3. Client | You can catch drift in review when the doc diff is in the same pull request. | focus: 2
 :::
 
 A reviewer asks what Code changed, doc did not changes for a single request. A field removed from code but left in the doc will still be sent by the client, and the server will ignore it or return 400. You answer with the sample, not with a diagram full of arrows. If amount 100 for order 12 is required in the doc and optional in code, drift has already happened. Order 12 and amount 100 stay on the page until the result is obvious.
@@ -214,9 +214,9 @@ subtitle: Like Razorpay and Generate from code
 nodes: Code | Tool | File
 captions: source | springdoc style | openapi
 pill: ok | focus
-step: 1. Code | Put order 12 and amount 100 on the node Code. Generating means the document is built from annotations in code, not copied by hand. | focus: 0
-step: 2. Tool | Move to Tool and run the sample. If the example of order 12 and amount 100 lives in an annotation, the file updates from that. | focus: 1
-step: 3. File | On the last node File, check the boundary. Hand editing a generated file means the next generate will erase that edit. | focus: 2
+step: 1. Code | Generating means the document is built from annotations in code, not copied by hand. | focus: 0
+step: 2. Tool | If the example of order 12 and amount 100 lives in an annotation, the file updates from that. | focus: 1
+step: 3. File | Hand editing a generated file means the next generate will erase that edit. | focus: 2
 :::
 
 Learn the rule by executing it once. Generating means the document is built from annotations in code, not copied by hand. The execution is small on purpose: order 12, amount 100. If the example of order 12 and amount 100 lives in an annotation, the file updates from that. After that execution, Generate from code is a thing you did, not a heading you memorised.
@@ -228,8 +228,8 @@ The failure mode is part of the feature. Hand editing a generated file means the
 :::company
 name: Razorpay
 url: https://razorpay.com/
-hi: Razorpay ke ek seekhne wale scene mein a system like Razorpay could publish a path, a method, and a required field in an API document. Yeh Razorpay ka private number nahi hai, kyunki andar ka design humein pata nahi, aur OpenAPI docs sirf padhai ka example hai.
-en: In a public learning example, a system like Razorpay could publish a path, a method, and a required field in an API document. This is not a private number and not an internal design from Razorpay.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps
@@ -238,9 +238,9 @@ subtitle: Like Razorpay showing a client reading the contract for order 12
 nodes: Doc | Types | UI
 captions: openapi | amount number | form
 pill: ok | focus
-step: 1. Doc | Put order 12 and amount 100 on the node Doc. The front end builds a form from the contract. Amount should be a number input, not free text. | focus: 0
-step: 2. Types | Move to Types and run the sample. In the form for order 12, amount 100 is a number, so the user cannot send letters. | focus: 1
-step: 3. UI | On the last node UI, check the boundary. An old cached contract breaks against a new server. Show a version or a date. | focus: 2
+step: 1. Doc | The front end builds a form from the contract. Amount should be a number input, not free text. | focus: 0
+step: 2. Types | In the form for order 12, amount 100 is a number, so the user cannot send letters. | focus: 1
+step: 3. UI | An old cached contract breaks against a new server. Show a version or a date. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. The client sends order 12 and treats amount 100 as an integer. On the right write the name How a client uses it. The client reads the URL, the type, and the required field from the contract. A wrong type fails at runtime. The two sides belong together, or the answer is only a slogan.
@@ -255,9 +255,9 @@ subtitle: Like Razorpay and A front end reads the contract
 nodes: Doc | Types | UI
 captions: openapi | amount number | form
 pill: ok | focus
-step: 1. Doc | Put order 12 and amount 100 on the node Doc. The front end builds a form from the contract. Amount should be a number input, not free text. | focus: 0
-step: 2. Types | Move to Types and run the sample. In the form for order 12, amount 100 is a number, so the user cannot send letters. | focus: 1
-step: 3. UI | On the last node UI, check the boundary. An old cached contract breaks against a new server. Show a version or a date. | focus: 2
+step: 1. Doc | The front end builds a form from the contract. Amount should be a number input, not free text. | focus: 0
+step: 2. Types | In the form for order 12, amount 100 is a number, so the user cannot send letters. | focus: 1
+step: 3. UI | An old cached contract breaks against a new server. Show a version or a date. | focus: 2
 :::
 
 Separate the word from the effect. The word is A front end reads the contract. The effect on the sample is next. The front end builds a form from the contract. Amount should be a number input, not free text. In the form for order 12, amount 100 is a number, so the user cannot send letters. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
@@ -272,9 +272,9 @@ subtitle: Like Razorpay and A wrong type
 nodes: Doc | Send | Fail
 captions: integer | text 100 | 400
 pill: ok | focus
-step: 1. Doc | Put order 12 and amount 100 on the node Doc. A wrong type happens when the client sends a string and the server expects an integer. | focus: 0
-step: 2. Send | Move to Send and run the sample. If you send amount 100 as text for order 12, the server can return 400. | focus: 1
-step: 3. Fail | On the last node Fail, check the boundary. If the client generator uses an old spec, it will forget a newly required field. | focus: 2
+step: 1. Doc | A wrong type happens when the client sends a string and the server expects an integer. | focus: 0
+step: 2. Send | If you send amount 100 as text for order 12, the server can return 400. | focus: 1
+step: 3. Fail | If the client generator uses an old spec, it will forget a newly required field. | focus: 2
 :::
 
 Hold the helper story to one order. A wrong type happens when the client sends a string and the server expects an integer. Do the arithmetic or the status check out loud. If you send amount 100 as text for order 12, the server can return 400. That concrete line is the whole point of studying A wrong type with amount 100.
@@ -395,7 +395,7 @@ What is Example id and amount, in one definition a fresher can repeat?
 ---
 An example should use small numbers so a reader can follow it without a calculator. The sample for this answer is order 12 with amount 100. Example id 12 and amount 100 are one order story, not two unrelated samples. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Do not put a real customer phone or email in the example. Fake 12 and 100 are enough. Do not invent a private number or an internal design for Razorpay, because you do not have that data. You may say that a system like Razorpay could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Do not put a real customer phone or email in the example. Fake 12 and 100 are enough. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -403,7 +403,7 @@ How do you dry-run A required field on order 12 with amount 100?
 ---
 The server should not guess when a required field is absent. Reject the request. The sample for this answer is order 12 with amount 100. If amount is missing for order 12, the error is missing amount, not a default of 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. If you mark required only in the doc and do not check it in code, the contract is a lie. Do not invent a private number or an internal design for Razorpay, because you do not have that data. You may say that a system like Razorpay could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. If you mark required only in the doc and do not check it in code, the contract is a lie. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -411,7 +411,7 @@ What bug ships if the team ignores the boundary of Code changed, doc did not?
 ---
 A field removed from code but left in the doc will still be sent by the client, and the server will ignore it or return 400. The sample for this answer is order 12 with amount 100. If amount 100 for order 12 is required in the doc and optional in code, drift has already happened. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. You can catch drift in review when the doc diff is in the same pull request. Do not invent a private number or an internal design for Razorpay, because you do not have that data. You may say that a system like Razorpay could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. You can catch drift in review when the doc diff is in the same pull request. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -419,7 +419,7 @@ Why is the happy path alone a weak interview answer for Generate from code?
 ---
 Generating means the document is built from annotations in code, not copied by hand. The sample for this answer is order 12 with amount 100. If the example of order 12 and amount 100 lives in an annotation, the file updates from that. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Hand editing a generated file means the next generate will erase that edit. Do not invent a private number or an internal design for Razorpay, because you do not have that data. You may say that a system like Razorpay could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Hand editing a generated file means the next generate will erase that edit. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -427,7 +427,7 @@ What must you refuse to invent about a real company while explaining Paths and m
 ---
 The path shows the resource and the method shows the action. Together they are one operation. The sample for this answer is order 12 with amount 100. The example for get /orders/{id} is id 12 and amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. If POST and GET share a path, write them as separate operations. Do not melt them into one. Do not invent a private number or an internal design for Razorpay, because you do not have that data. You may say that a system like Razorpay could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. If POST and GET share a path, write them as separate operations. Do not melt them into one. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -435,6 +435,6 @@ Which small numbers do you write for Schema, and why those numbers?
 ---
 A schema says the type of a field. Amount is an integer, not a string. The sample for this answer is order 12 with amount 100. In the example for order 12, amount 100 is a number, not quoted text. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. A wrong type can still let a generated client compile and then fail at runtime. Do not invent a private number or an internal design for Razorpay, because you do not have that data. You may say that a system like Razorpay could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. A wrong type can still let a generated client compile and then fail at runtime. The success case and the break both belong in the answer.
 :::
 

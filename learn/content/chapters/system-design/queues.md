@@ -17,8 +17,8 @@ Events 1, 1, 1, -1, 1, -1 enqueue ya dequeue karte hain. Size 3 tak jaata hai au
 :::company
 name: Ola
 url: https://www.olacabs.com
-hi: Ek system jaise Ola ride jobs ko queue mein rakh sakta hai taaki match slow ho to request kho na jaaye. Yeh Ola ki private queue nahi hai.
-en: A system like Ola could keep ride jobs in a queue so a slow match does not drop the request. This is not a private Ola queue.
+hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
+en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
 :::
 
 :::steps
@@ -73,8 +73,8 @@ Agar beech ka hissa fail ho, aage ka number tab bhi print ho sakta hai, lekin us
 :::company
 name: Ola
 url: https://www.olacabs.com
-hi: Ek system jaise Ola ride jobs ko queue mein rakh sakta hai taaki match slow ho to request kho na jaaye. Yeh Ola ki private queue nahi hai.
-en: A system like Ola could keep ride jobs in a queue so a slow match does not drop the request. This is not a private Ola queue.
+hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
+en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
 :::
 
 :::steps
@@ -154,8 +154,8 @@ public class QueueDepth {
 :::company
 name: Ola
 url: https://www.olacabs.com
-hi: Ek system jaise Ola ride jobs ko queue mein rakh sakta hai taaki match slow ho to request kho na jaaye. Yeh Ola ki private queue nahi hai.
-en: A system like Ola could keep ride jobs in a queue so a slow match does not drop the request. This is not a private Ola queue.
+hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
+en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
 :::
 
 :::steps
@@ -230,8 +230,8 @@ public class DrainTime {
 :::company
 name: Ola
 url: https://www.olacabs.com
-hi: Ek system jaise Ola ride jobs ko queue mein rakh sakta hai taaki match slow ho to request kho na jaaye. Yeh Ola ki private queue nahi hai.
-en: A system like Ola could keep ride jobs in a queue so a slow match does not drop the request. This is not a private Ola queue.
+hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
+en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
 :::
 
 :::steps

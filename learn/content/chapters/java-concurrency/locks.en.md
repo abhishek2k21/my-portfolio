@@ -17,8 +17,8 @@ The chapter walks four stops: ReentrantLock, Unlock in finally, tryLock, and Fai
 :::company
 name: Paytm
 url: https://paytm.com/
-hi: Paytm ke ek seekhne wale scene mein a system like Paytm could guard a total with a lock and always unlock. Yeh Paytm ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Locks sirf padhai ka example hai.
-en: In a public learning example, a system like Paytm could guard a total with a lock and always unlock. This is not a private number and not an internal design from Paytm.
+hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
+en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
 :::
 
 :::steps
@@ -27,9 +27,9 @@ subtitle: Like Paytm showing the total for order 12 reaching 100 under a lock
 nodes: Lock | Add | Unlock
 captions: enter | 60 or 40 | leave
 pill: ok | focus
-step: 1. Lock | Put order 12 and amount 100 on the node Lock. lock is the permission to enter. unlock is giving that permission back. | focus: 0
-step: 2. Add | Move to Add and run the sample. On order 12, 60 and 40 are added inside the lock and the printed total is 100. | focus: 1
-step: 3. Unlock | On the last node Unlock, check the boundary. Calling unlock twice after one lock can throw an error because you do not hold it. | focus: 2
+step: 1. Lock | lock is the permission to enter. unlock is giving that permission back. | focus: 0
+step: 2. Add | On order 12, 60 and 40 are added inside the lock and the printed total is 100. | focus: 1
+step: 3. Unlock | Calling unlock twice after one lock can throw an error because you do not hold it. | focus: 2
 :::
 
 Learn the rule by executing it once. ReentrantLock is an explicit lock. You call lock and you call unlock. It does not end automatically the way synchronized does. The execution is small on purpose: order 12, amount 100. Two threads add 60 and 40, and the total for order 12 is 100. After that execution, ReentrantLock is a thing you did, not a heading you memorised.
@@ -44,9 +44,9 @@ subtitle: Like Paytm and lock and unlock
 nodes: Lock | Add | Unlock
 captions: enter | 60 or 40 | leave
 pill: ok | focus
-step: 1. Lock | Put order 12 and amount 100 on the node Lock. lock is the permission to enter. unlock is giving that permission back. | focus: 0
-step: 2. Add | Move to Add and run the sample. On order 12, 60 and 40 are added inside the lock and the printed total is 100. | focus: 1
-step: 3. Unlock | On the last node Unlock, check the boundary. Calling unlock twice after one lock can throw an error because you do not hold it. | focus: 2
+step: 1. Lock | lock is the permission to enter. unlock is giving that permission back. | focus: 0
+step: 2. Add | On order 12, 60 and 40 are added inside the lock and the printed total is 100. | focus: 1
+step: 3. Unlock | Calling unlock twice after one lock can throw an error because you do not hold it. | focus: 2
 :::
 
 lock and unlock means this in plain words. lock is the permission to enter. unlock is giving that permission back. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. On order 12, 60 and 40 are added inside the lock and the printed total is 100. If you cannot recompute that by hand, the definition is still foggy.
@@ -94,9 +94,9 @@ subtitle: Like Paytm and How it differs from synchronized
 nodes: Explicit | Try | Fair
 captions: unlock | optional | policy
 pill: ok | focus
-step: 1. Explicit | Put order 12 and amount 100 on the node Explicit. ReentrantLock can offer tryLock and an interruptible wait. synchronized does not offer those choices. | focus: 0
-step: 2. Try | Move to Try and run the sample. For the small add of amount 100 on order 12, synchronized is enough. Take Lock when you need try or a fairness policy. | focus: 1
-step: 3. Fair | On the last node Fair, check the boundary. A fair lock can be slower. Turn it on only when the waiting order is a business rule. | focus: 2
+step: 1. Explicit | ReentrantLock can offer tryLock and an interruptible wait. synchronized does not offer those choices. | focus: 0
+step: 2. Try | For the small add of amount 100 on order 12, synchronized is enough. Take Lock when you need try or a fairness policy. | focus: 1
+step: 3. Fair | A fair lock can be slower. Turn it on only when the waiting order is a business rule. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. For the small add of amount 100 on order 12, synchronized is enough. Take Lock when you need try or a fairness policy. Call this part How it differs from synchronized. ReentrantLock can offer tryLock and an interruptible wait. synchronized does not offer those choices. A fresher should be able to repeat those two sentences without a slide.
@@ -108,8 +108,8 @@ Now break the sample on purpose. A fair lock can be slower. Turn it on only when
 :::company
 name: Paytm
 url: https://paytm.com/
-hi: Paytm ke ek seekhne wale scene mein a system like Paytm could guard a total with a lock and always unlock. Yeh Paytm ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Locks sirf padhai ka example hai.
-en: In a public learning example, a system like Paytm could guard a total with a lock and always unlock. This is not a private number and not an internal design from Paytm.
+hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
+en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
 :::
 
 :::steps
@@ -118,9 +118,9 @@ subtitle: Like Paytm showing unlock for order 12 even when an exception fires
 nodes: Try | Throw | Finally
 captions: work | boom | unlock
 pill: ok | focus
-step: 1. Try | Put order 12 and amount 100 on the node Try. An exception does not unlock for you. You need finally. | focus: 0
-step: 2. Throw | Move to Throw and run the sample. If a throw happens in the middle of amount 100 for order 12, unlock must still run. | focus: 1
-step: 3. Finally | On the last node Finally, check the boundary. A new exception inside finally can hide the old one. Keep unlock simple. | focus: 2
+step: 1. Try | An exception does not unlock for you. You need finally. | focus: 0
+step: 2. Throw | If a throw happens in the middle of amount 100 for order 12, unlock must still run. | focus: 1
+step: 3. Finally | A new exception inside finally can hide the old one. Keep unlock simple. | focus: 2
 :::
 
 Hold the helper story to one order. finally is the block that runs whether or not an exception fires. Write unlock there. Do the arithmetic or the status check out loud. The lock for the sample around order 12 is taken twice, stays held after one unlock, and becomes free on the second unlock. Keep order 12 and amount 100 as the sample beside this case. That concrete line is the whole point of studying Unlock in finally with amount 100.
@@ -135,9 +135,9 @@ subtitle: Like Paytm and Even on an exception
 nodes: Try | Throw | Finally
 captions: work | boom | unlock
 pill: ok | focus
-step: 1. Try | Put order 12 and amount 100 on the node Try. An exception does not unlock for you. You need finally. | focus: 0
-step: 2. Throw | Move to Throw and run the sample. If a throw happens in the middle of amount 100 for order 12, unlock must still run. | focus: 1
-step: 3. Finally | On the last node Finally, check the boundary. A new exception inside finally can hide the old one. Keep unlock simple. | focus: 2
+step: 1. Try | An exception does not unlock for you. You need finally. | focus: 0
+step: 2. Throw | If a throw happens in the middle of amount 100 for order 12, unlock must still run. | focus: 1
+step: 3. Finally | A new exception inside finally can hide the old one. Keep unlock simple. | focus: 2
 :::
 
 Read this as a bug you want to prevent. An exception does not unlock for you. You need finally. The safe walk uses order 12 and amount 100. If a throw happens in the middle of amount 100 for order 12, unlock must still run. That is Even on an exception with the numbers still visible, not a definition floating alone.
@@ -152,9 +152,9 @@ subtitle: Like Paytm and Hold count
 nodes: Twice | One | Free
 captions: hold 2 | still held | then free
 pill: ok | focus
-step: 1. Twice | Put order 12 and amount 100 on the node Twice. The hold count of a reentrant lock says how many times this thread has locked it. | focus: 0
-step: 2. One | Move to One and run the sample. After two locks the hold count is 2, after one unlock it is still held, and after the second it is free, with order 12 in the sample. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
-step: 3. Free | On the last node Free, check the boundary. Do not treat one unlock as done when the method locked twice. | focus: 2
+step: 1. Twice | The hold count of a reentrant lock says how many times this thread has locked it. | focus: 0
+step: 2. One | After two locks the hold count is 2, after one unlock it is still held, and after the second it is free, with order 12 in the sample. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
+step: 3. Free | Do not treat one unlock as done when the method locked twice. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. After two locks the hold count is 2, after one unlock it is still held, and after the second it is free, with order 12 in the sample. Keep order 12 and amount 100 as the sample beside this case. On the right write the name Hold count. The hold count of a reentrant lock says how many times this thread has locked it. The two sides belong together, or the answer is only a slogan.
@@ -192,8 +192,8 @@ free false order 12
 :::company
 name: Paytm
 url: https://paytm.com/
-hi: Paytm ke ek seekhne wale scene mein a system like Paytm could guard a total with a lock and always unlock. Yeh Paytm ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Locks sirf padhai ka example hai.
-en: In a public learning example, a system like Paytm could guard a total with a lock and always unlock. This is not a private number and not an internal design from Paytm.
+hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
+en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
 :::
 
 :::steps
@@ -202,9 +202,9 @@ subtitle: Like Paytm showing order 12 not waiting forever for a lock
 nodes: Try | False | Leave
 captions: ask | busy | other path
 pill: ok | focus
-step: 1. Try | Put order 12 and amount 100 on the node Try. tryLock false means someone else holds the lock right now. You do not go to sleep. | focus: 0
-step: 2. False | Move to False and run the sample. The screen for order 12 and amount 100 can show busy when the lock is not acquired. | focus: 1
-step: 3. Leave | On the last node Leave, check the boundary. If you ignore false and write the shared field anyway, the lock no longer means anything. | focus: 2
+step: 1. Try | tryLock false means someone else holds the lock right now. You do not go to sleep. | focus: 0
+step: 2. False | The screen for order 12 and amount 100 can show busy when the lock is not acquired. | focus: 1
+step: 3. Leave | If you ignore false and write the shared field anyway, the lock no longer means anything. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. If tryLock returns false for order 12 and amount 100, tell the user busy. Do not wait forever. Call this part tryLock. tryLock tells you immediately or after a timeout whether the lock was acquired. If not, you can choose another path. A fresher should be able to repeat those two sentences without a slide.
@@ -219,9 +219,9 @@ subtitle: Like Paytm and Do not wait forever
 nodes: Try | False | Leave
 captions: ask | busy | other path
 pill: ok | focus
-step: 1. Try | Put order 12 and amount 100 on the node Try. tryLock false means someone else holds the lock right now. You do not go to sleep. | focus: 0
-step: 2. False | Move to False and run the sample. The screen for order 12 and amount 100 can show busy when the lock is not acquired. | focus: 1
-step: 3. Leave | On the last node Leave, check the boundary. If you ignore false and write the shared field anyway, the lock no longer means anything. | focus: 2
+step: 1. Try | tryLock false means someone else holds the lock right now. You do not go to sleep. | focus: 0
+step: 2. False | The screen for order 12 and amount 100 can show busy when the lock is not acquired. | focus: 1
+step: 3. Leave | If you ignore false and write the shared field anyway, the lock no longer means anything. | focus: 2
 :::
 
 A reviewer asks what Do not wait forever changes for a single request. tryLock false means someone else holds the lock right now. You do not go to sleep. You answer with the sample, not with a diagram full of arrows. The screen for order 12 and amount 100 can show busy when the lock is not acquired. Order 12 and amount 100 stay on the page until the result is obvious.
@@ -236,9 +236,9 @@ subtitle: Like Paytm and True on the same thread
 nodes: Hold | Try | Count
 captions: already in | true | plus one
 pill: ok | focus
-step: 1. Hold | Put order 12 and amount 100 on the node Hold. If the same thread already owns the lock, tryLock returns true and the hold count grows. | focus: 0
-step: 2. Try | Move to Try and run the sample. A second tryLock inside the method for order 12 does not stop the math on amount 100. The count grows. | focus: 1
-step: 3. Count | On the last node Count, check the boundary. Every true needs one unlock. Forget one and the outside thread cannot enter. | focus: 2
+step: 1. Hold | If the same thread already owns the lock, tryLock returns true and the hold count grows. | focus: 0
+step: 2. Try | A second tryLock inside the method for order 12 does not stop the math on amount 100. The count grows. | focus: 1
+step: 3. Count | Every true needs one unlock. Forget one and the outside thread cannot enter. | focus: 2
 :::
 
 Learn the rule by executing it once. If the same thread already owns the lock, tryLock returns true and the hold count grows. The execution is small on purpose: order 12, amount 100. A second tryLock inside the method for order 12 does not stop the math on amount 100. The count grows. After that execution, True on the same thread is a thing you did, not a heading you memorised.
@@ -250,8 +250,8 @@ The failure mode is part of the feature. Every true needs one unlock. Forget one
 :::company
 name: Paytm
 url: https://paytm.com/
-hi: Paytm ke ek seekhne wale scene mein a system like Paytm could guard a total with a lock and always unlock. Yeh Paytm ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Locks sirf padhai ka example hai.
-en: In a public learning example, a system like Paytm could guard a total with a lock and always unlock. This is not a private number and not an internal design from Paytm.
+hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
+en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
 :::
 
 :::steps
@@ -260,9 +260,9 @@ subtitle: Like Paytm showing the waiting line for order 12
 nodes: Arrive | Queue | Enter
 captions: first | wait | oldest
 pill: ok | focus
-step: 1. Arrive | Put order 12 and amount 100 on the node Arrive. Fairness means the one who arrived first gets the lock first, so starvation drops. | focus: 0
-step: 2. Queue | Move to Queue and run the sample. If waiters for order 12 line up for the lock around amount 100, fair mode picks the older one. | focus: 1
-step: 3. Enter | On the last node Enter, check the boundary. Fairness is not business fairness. It is only the lock line, not payment priority. | focus: 2
+step: 1. Arrive | Fairness means the one who arrived first gets the lock first, so starvation drops. | focus: 0
+step: 2. Queue | If waiters for order 12 line up for the lock around amount 100, fair mode picks the older one. | focus: 1
+step: 3. Enter | Fairness is not business fairness. It is only the lock line, not payment priority. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. For the short critical section around amount 100 on order 12, unfair is often enough. On the right write the name Fairness in plain words. A fair lock lets the oldest waiter enter first. An unfair lock can let someone cut in. The two sides belong together, or the answer is only a slogan.
@@ -277,9 +277,9 @@ subtitle: Like Paytm and Order of the line
 nodes: Arrive | Queue | Enter
 captions: first | wait | oldest
 pill: ok | focus
-step: 1. Arrive | Put order 12 and amount 100 on the node Arrive. Fairness means the one who arrived first gets the lock first, so starvation drops. | focus: 0
-step: 2. Queue | Move to Queue and run the sample. If waiters for order 12 line up for the lock around amount 100, fair mode picks the older one. | focus: 1
-step: 3. Enter | On the last node Enter, check the boundary. Fairness is not business fairness. It is only the lock line, not payment priority. | focus: 2
+step: 1. Arrive | Fairness means the one who arrived first gets the lock first, so starvation drops. | focus: 0
+step: 2. Queue | If waiters for order 12 line up for the lock around amount 100, fair mode picks the older one. | focus: 1
+step: 3. Enter | Fairness is not business fairness. It is only the lock line, not payment priority. | focus: 2
 :::
 
 Separate the word from the effect. The word is Order of the line. The effect on the sample is next. Fairness means the one who arrived first gets the lock first, so starvation drops. If waiters for order 12 line up for the lock around amount 100, fair mode picks the older one. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
@@ -294,9 +294,9 @@ subtitle: Like Paytm and When unfair is fine
 nodes: Short | Fast | Unfair
 captions: tiny block | more throughput | default
 pill: ok | focus
-step: 1. Short | Put order 12 and amount 100 on the node Short. Unfair is the default because a thread already on the CPU can finish quickly and leave. | focus: 0
-step: 2. Fast | Move to Fast and run the sample. The add for order 12 and amount 100 is small, so an unfair lock stays reasonable. | focus: 1
-step: 3. Unfair | On the last node Unfair, check the boundary. A long critical section plus unfair locking can leave some thread starving. | focus: 2
+step: 1. Short | Unfair is the default because a thread already on the CPU can finish quickly and leave. | focus: 0
+step: 2. Fast | The add for order 12 and amount 100 is small, so an unfair lock stays reasonable. | focus: 1
+step: 3. Unfair | A long critical section plus unfair locking can leave some thread starving. | focus: 2
 :::
 
 Hold the helper story to one order. Unfair is the default because a thread already on the CPU can finish quickly and leave. Do the arithmetic or the status check out loud. The add for order 12 and amount 100 is small, so an unfair lock stays reasonable. That concrete line is the whole point of studying When unfair is fine with amount 100.
@@ -417,7 +417,7 @@ What is Even on an exception, in one definition a fresher can repeat?
 ---
 An exception does not unlock for you. You need finally. The sample for this answer is order 12 with amount 100. If a throw happens in the middle of amount 100 for order 12, unlock must still run. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. A new exception inside finally can hide the old one. Keep unlock simple. Do not invent a private number or an internal design for Paytm, because you do not have that data. You may say that a system like Paytm could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. A new exception inside finally can hide the old one. Keep unlock simple. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -425,7 +425,7 @@ How do you dry-run Hold count on order 12 with amount 100?
 ---
 The hold count of a reentrant lock says how many times this thread has locked it. The sample for this answer is order 12 with amount 100. After two locks the hold count is 2, after one unlock it is still held, and after the second it is free, with order 12 in the sample. Keep order 12 and amount 100 as the sample beside this case. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Do not treat one unlock as done when the method locked twice. Do not invent a private number or an internal design for Paytm, because you do not have that data. You may say that a system like Paytm could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Do not treat one unlock as done when the method locked twice. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -433,7 +433,7 @@ What bug ships if the team ignores the boundary of Do not wait forever?
 ---
 tryLock false means someone else holds the lock right now. You do not go to sleep. The sample for this answer is order 12 with amount 100. The screen for order 12 and amount 100 can show busy when the lock is not acquired. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. If you ignore false and write the shared field anyway, the lock no longer means anything. Do not invent a private number or an internal design for Paytm, because you do not have that data. You may say that a system like Paytm could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. If you ignore false and write the shared field anyway, the lock no longer means anything. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -441,7 +441,7 @@ Why is the happy path alone a weak interview answer for True on the same thread?
 ---
 If the same thread already owns the lock, tryLock returns true and the hold count grows. The sample for this answer is order 12 with amount 100. A second tryLock inside the method for order 12 does not stop the math on amount 100. The count grows. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Every true needs one unlock. Forget one and the outside thread cannot enter. Do not invent a private number or an internal design for Paytm, because you do not have that data. You may say that a system like Paytm could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Every true needs one unlock. Forget one and the outside thread cannot enter. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -449,7 +449,7 @@ What must you refuse to invent about a real company while explaining lock and un
 ---
 lock is the permission to enter. unlock is giving that permission back. The sample for this answer is order 12 with amount 100. On order 12, 60 and 40 are added inside the lock and the printed total is 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Calling unlock twice after one lock can throw an error because you do not hold it. Do not invent a private number or an internal design for Paytm, because you do not have that data. You may say that a system like Paytm could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Calling unlock twice after one lock can throw an error because you do not hold it. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -457,6 +457,6 @@ Which small numbers do you write for How it differs from synchronized, and why t
 ---
 ReentrantLock can offer tryLock and an interruptible wait. synchronized does not offer those choices. The sample for this answer is order 12 with amount 100. For the small add of amount 100 on order 12, synchronized is enough. Take Lock when you need try or a fairness policy. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. A fair lock can be slower. Turn it on only when the waiting order is a business rule. Do not invent a private number or an internal design for Paytm, because you do not have that data. You may say that a system like Paytm could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. A fair lock can be slower. Turn it on only when the waiting order is a business rule. The success case and the break both belong in the answer.
 :::
 

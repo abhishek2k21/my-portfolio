@@ -17,8 +17,8 @@ Is chapter mein char stops hain: Controller aur path, Status codes, Request body
 :::company
 name: PhonePe
 url: https://www.phonepe.com/
-hi: PhonePe ke ek seekhne wale scene mein a system like PhonePe could expose order reads and creates over HTTP status codes. Yeh PhonePe ka private number nahi hai, kyunki andar ka design humein pata nahi, aur REST controllers sirf padhai ka example hai.
-en: In a public learning example, a system like PhonePe could expose order reads and creates over HTTP status codes. This is not a private number and not an internal design from PhonePe.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
@@ -95,8 +95,8 @@ Ab sample ko jaan boojh kar todo. Id ko string chhod doge to 12 aur 12abc dono m
 :::company
 name: PhonePe
 url: https://www.phonepe.com/
-hi: PhonePe ke ek seekhne wale scene mein a system like PhonePe could expose order reads and creates over HTTP status codes. Yeh PhonePe ka private number nahi hai, kyunki andar ka design humein pata nahi, aur REST controllers sirf padhai ka example hai.
-en: In a public learning example, a system like PhonePe could expose order reads and creates over HTTP status codes. This is not a private number and not an internal design from PhonePe.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
@@ -174,8 +174,8 @@ public class RestCreateStatus {
 :::company
 name: PhonePe
 url: https://www.phonepe.com/
-hi: PhonePe ke ek seekhne wale scene mein a system like PhonePe could expose order reads and creates over HTTP status codes. Yeh PhonePe ka private number nahi hai, kyunki andar ka design humein pata nahi, aur REST controllers sirf padhai ka example hai.
-en: In a public learning example, a system like PhonePe could expose order reads and creates over HTTP status codes. This is not a private number and not an internal design from PhonePe.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
@@ -232,8 +232,8 @@ Failure mode feature ka hissa hai. Ignore mode mein typo wala amount drop ho jat
 :::company
 name: PhonePe
 url: https://www.phonepe.com/
-hi: PhonePe ke ek seekhne wale scene mein a system like PhonePe could expose order reads and creates over HTTP status codes. Yeh PhonePe ka private number nahi hai, kyunki andar ka design humein pata nahi, aur REST controllers sirf padhai ka example hai.
-en: In a public learning example, a system like PhonePe could expose order reads and creates over HTTP status codes. This is not a private number and not an internal design from PhonePe.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
@@ -399,7 +399,7 @@ REST controllers pe ek chhota note likho. Order 12 aur amount 100 ka dry run lik
 ---
 200 read ya update ke success ke liye hai, 201 naya resource bana hai, 204 success hai lekin body khaali hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 create hone pe 201 id 12 deta hai, aur amount 100 body mein ho sakta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Create pe 200 de doge to client soch sakta hai ki naya id nahi bana, sirf purana data aaya. PhonePe ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like PhonePe could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Create pe 200 de doge to client soch sakta hai ki naya id nahi bana, sirf purana data aaya. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -407,7 +407,7 @@ Boundary alag se bolo. Create pe 200 de doge to client soch sakta hai ki naya id
 ---
 400 ka matlab request ki shape galat hai. 404 ka matlab id sahi shape ki hai lekin row nahi mili. Is sawal ka sample order 12 aur amount 100 hai. Amount 0 order 12 create karte waqt 400 deta hai, aur unknown id 404 deti hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Dono ko 500 mat banao. 500 ka matlab server ko khud nahi pata tha ki yeh ho sakta hai. PhonePe ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like PhonePe could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Dono ko 500 mat banao. 500 ka matlab server ko khud nahi pata tha ki yeh ho sakta hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -415,7 +415,7 @@ Agar team JSON se object ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
 JSON text hai. Mapper use object ki field mein karta hai jab naam aur type dono milen. Is sawal ka sample order 12 aur amount 100 hai. Body mein amount 100 likha ho to order 12 ke object ki amount field 100 ban jati hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Amount ko string bhejoge to number field fail ho sakti hai aur 400 aana chahiye. PhonePe ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like PhonePe could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Amount ko string bhejoge to number field fail ho sakti hai aur 400 aana chahiye. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -423,7 +423,7 @@ Unknown field ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
 Unknown field woh key hai jo class mein nahi hai. Policy yeh decide karti hai ki fail karna hai ya ignore. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki body mein amount 100 ke saath ammount likha ho to strict mode 400 de. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Ignore mode mein typo wala amount drop ho jata hai aur 0 save ho sakta hai. PhonePe ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like PhonePe could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Ignore mode mein typo wala amount drop ho jata hai aur 0 save ho sakta hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -431,7 +431,7 @@ Mapping samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
 Mapping verb aur path ko ek method se jodti hai. Do methods same verb aur path pe nahi hone chahiye. Is sawal ka sample order 12 aur amount 100 hai. GET /orders/12 order 12 dhundhta hai aur amount 100 return karta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Same path pe do GET ho to startup pe conflict aana chahiye, pehli request pe random method nahi. PhonePe ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like PhonePe could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Same path pe do GET ho to startup pe conflict aana chahiye, pehli request pe random method nahi. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -439,6 +439,6 @@ Path variable ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
 Path variable url ke fixed hisson ke beech ka badalta hissa hai, jaise orders ke baad ka 12. Is sawal ka sample order 12 aur amount 100 hai. Url /orders/12 se id 12 nikalta hai aur us row ka amount 100 body mein jaata hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Id ko string chhod doge to 12 aur 12abc dono method tak aa sakte hain. Number type galat text ko 400 kar deta hai. PhonePe ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like PhonePe could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Id ko string chhod doge to 12 aur 12abc dono method tak aa sakte hain. Number type galat text ko 400 kar deta hai. Happy path aur break dono chahiye.
 :::
 

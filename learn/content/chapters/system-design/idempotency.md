@@ -17,8 +17,8 @@ Keys k1, k1, aur k2 amounts 100, 100, aur 40 ke saath. Doosra k1 ignore hota hai
 :::company
 name: Zerodha
 url: https://zerodha.com
-hi: Ek system jaise Zerodha same order key pe doosri call ko naya order nahi banata, isliye retry safe rehta hai. Yeh Zerodha ka private order system nahi hai.
-en: A system like Zerodha could refuse a second order for the same key, so a retry stays safe. This is not a private Zerodha order system.
+hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
+en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
 :::
 
 :::steps
@@ -73,8 +73,8 @@ Agar beech ka hissa fail ho, aage ka number tab bhi print ho sakta hai, lekin us
 :::company
 name: Zerodha
 url: https://zerodha.com
-hi: Ek system jaise Zerodha same order key pe doosri call ko naya order nahi banata, isliye retry safe rehta hai. Yeh Zerodha ka private order system nahi hai.
-en: A system like Zerodha could refuse a second order for the same key, so a retry stays safe. This is not a private Zerodha order system.
+hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
+en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
 :::
 
 :::steps
@@ -153,8 +153,8 @@ public class IdempotentCharge {
 :::company
 name: Zerodha
 url: https://zerodha.com
-hi: Ek system jaise Zerodha same order key pe doosri call ko naya order nahi banata, isliye retry safe rehta hai. Yeh Zerodha ka private order system nahi hai.
-en: A system like Zerodha could refuse a second order for the same key, so a retry stays safe. This is not a private Zerodha order system.
+hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
+en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
 :::
 
 :::steps
@@ -229,8 +229,8 @@ public class DoubleCharge {
 :::company
 name: Zerodha
 url: https://zerodha.com
-hi: Ek system jaise Zerodha same order key pe doosri call ko naya order nahi banata, isliye retry safe rehta hai. Yeh Zerodha ka private order system nahi hai.
-en: A system like Zerodha could refuse a second order for the same key, so a retry stays safe. This is not a private Zerodha order system.
+hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
+en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
 :::
 
 :::steps

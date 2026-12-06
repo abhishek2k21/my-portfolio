@@ -17,8 +17,8 @@ The numbers are a lesson assumption. multiply 500 by 200 to get 100000. The unit
 :::company
 name: LinkedIn
 url: https://www.linkedin.com
-hi: Ek system jaise LinkedIn ek post ko followers ki feed mein rakh sakta hai, isliye home open tez rehta hai. Yeh LinkedIn ka private feed nahi hai.
-en: A system like LinkedIn could place one post into followers' feeds, so opening home stays quick. This is not a private LinkedIn feed.
+hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
+en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
 :::
 
 :::steps
@@ -73,8 +73,8 @@ Another non-functional point is availability, but do not leave it half-said with
 :::company
 name: LinkedIn
 url: https://www.linkedin.com
-hi: Ek system jaise LinkedIn ek post ko followers ki feed mein rakh sakta hai, isliye home open tez rehta hai. Yeh LinkedIn ka private feed nahi hai.
-en: A system like LinkedIn could place one post into followers' feeds, so opening home stays quick. This is not a private LinkedIn feed.
+hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
+en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
 :::
 
 :::steps
@@ -147,8 +147,8 @@ public class FeedFanout {
 :::company
 name: LinkedIn
 url: https://www.linkedin.com
-hi: Ek system jaise LinkedIn ek post ko followers ki feed mein rakh sakta hai, isliye home open tez rehta hai. Yeh LinkedIn ka private feed nahi hai.
-en: A system like LinkedIn could place one post into followers' feeds, so opening home stays quick. This is not a private LinkedIn feed.
+hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
+en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
 :::
 
 :::steps
@@ -203,8 +203,8 @@ Keep a short code and one sentence in the body that names the next action. The p
 :::company
 name: LinkedIn
 url: https://www.linkedin.com
-hi: Ek system jaise LinkedIn ek post ko followers ki feed mein rakh sakta hai, isliye home open tez rehta hai. Yeh LinkedIn ka private feed nahi hai.
-en: A system like LinkedIn could place one post into followers' feeds, so opening home stays quick. This is not a private LinkedIn feed.
+hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
+en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
 :::
 
 :::steps
@@ -259,8 +259,8 @@ Do not make the lookup a full table scan. At 100000 inbox writes per second, a s
 :::company
 name: LinkedIn
 url: https://www.linkedin.com
-hi: Ek system jaise LinkedIn ek post ko followers ki feed mein rakh sakta hai, isliye home open tez rehta hai. Yeh LinkedIn ka private feed nahi hai.
-en: A system like LinkedIn could place one post into followers' feeds, so opening home stays quick. This is not a private LinkedIn feed.
+hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
+en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
 :::
 
 :::steps
@@ -315,8 +315,8 @@ Do not make the read path as heavy as the write path. Reads are 200 times the wr
 :::company
 name: LinkedIn
 url: https://www.linkedin.com
-hi: Ek system jaise LinkedIn ek post ko followers ki feed mein rakh sakta hai, isliye home open tez rehta hai. Yeh LinkedIn ka private feed nahi hai.
-en: A system like LinkedIn could place one post into followers' feeds, so opening home stays quick. This is not a private LinkedIn feed.
+hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
+en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
 :::
 
 :::steps
@@ -392,8 +392,8 @@ public class CelebPull {
 :::company
 name: LinkedIn
 url: https://www.linkedin.com
-hi: Ek system jaise LinkedIn ek post ko followers ki feed mein rakh sakta hai, isliye home open tez rehta hai. Yeh LinkedIn ka private feed nahi hai.
-en: A system like LinkedIn could place one post into followers' feeds, so opening home stays quick. This is not a private LinkedIn feed.
+hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
+en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
 :::
 
 :::steps

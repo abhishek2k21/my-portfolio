@@ -17,8 +17,8 @@ Interview mein log inhe ek hi word 'performance' mein mila dete hain. Phir unke 
 :::company
 name: IRCTC
 url: https://www.irctc.co.in
-hi: Ek system jaise IRCTC ek ticket request ka wait aur ek second mein kitni tickets ban sakti hain, dono ko alag rakh sakta hai. Yeh IRCTC ka private number nahi hai.
-en: A system like IRCTC could keep the wait for one ticket request separate from how many tickets finish in one second. This is not a private IRCTC number.
+hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
+en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
 :::
 
 :::steps
@@ -93,8 +93,8 @@ public class LatencyBudget {
 :::company
 name: IRCTC
 url: https://www.irctc.co.in
-hi: Ek system jaise IRCTC ek ticket request ka wait aur ek second mein kitni tickets ban sakti hain, dono ko alag rakh sakta hai. Yeh IRCTC ka private number nahi hai.
-en: A system like IRCTC could keep the wait for one ticket request separate from how many tickets finish in one second. This is not a private IRCTC number.
+hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
+en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
 :::
 
 :::steps
@@ -168,8 +168,8 @@ public class ThroughputGap {
 :::company
 name: IRCTC
 url: https://www.irctc.co.in
-hi: Ek system jaise IRCTC ek ticket request ka wait aur ek second mein kitni tickets ban sakti hain, dono ko alag rakh sakta hai. Yeh IRCTC ka private number nahi hai.
-en: A system like IRCTC could keep the wait for one ticket request separate from how many tickets finish in one second. This is not a private IRCTC number.
+hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
+en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
 :::
 
 :::steps
@@ -224,8 +224,8 @@ Bolne ki line practice karo: 'One request waits 75 milliseconds on this path. Th
 :::company
 name: IRCTC
 url: https://www.irctc.co.in
-hi: Ek system jaise IRCTC ek ticket request ka wait aur ek second mein kitni tickets ban sakti hain, dono ko alag rakh sakta hai. Yeh IRCTC ka private number nahi hai.
-en: A system like IRCTC could keep the wait for one ticket request separate from how many tickets finish in one second. This is not a private IRCTC number.
+hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
+en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
 :::
 
 :::steps

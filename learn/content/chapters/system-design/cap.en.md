@@ -8,7 +8,7 @@ tags: [cap, partition, consistency, availability]
 
 ## Introduction
 
-CAP is about a network partition, a time when some machines cannot talk. Consistency here means a read does not see disagreeing copies. Availability means the system still answers. You cannot have both while the partition lasts. CP refuses some operations so the copies stay in agreement. AP answers anyway and the copies may diverge until they merge. Partition tolerance is not optional on a real network. The old slogan of picking two out of three in calm times is the wrong picture. A system like WhatsApp could refuse a send while a partition lasts, or accept it and repair later. The two programs in this chapter print 5 and 5. Both are lesson assumptions.
+CAP is about a network partition, a time when some machines cannot talk. Consistency here means a read does not see disagreeing copies. Availability means the system still answers. You cannot have both while the partition lasts. CP refuses some operations so the copies stay in agreement. AP answers anyway and the copies may diverge until they merge. Partition tolerance is not optional on a real network. The old slogan of picking two out of three in calm times is the wrong picture.  The two programs in this chapter print 5 and 5. Both are lesson assumptions.
 
 Five writes arrive while partition is true and the preference is consistency. All five are refused. The same five writes with availability preferred are accepted, and the divergence count equals those five because the partition is true. Do not add them together when the units differ. saying you picked two of three on a normal day, when the choice appears only during a partition.
 
@@ -17,8 +17,8 @@ Five writes arrive while partition is true and the preference is consistency. Al
 :::company
 name: WhatsApp
 url: https://www.whatsapp.com
-hi: Ek system jaise WhatsApp partition ke dauran message accept kare ya ruk jaaye, yeh choice ho sakti hai. Yeh WhatsApp ka private mode nahi hai.
-en: A system like WhatsApp could either accept a message during a partition or refuse it. This is not a private WhatsApp mode.
+hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
+en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ step: 2. Example | The example is a system like WhatsApp, not their private desi
 step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
 :::
 
-CAP is about a network partition, a time when some machines cannot talk. Consistency here means a read does not see disagreeing copies. Availability means the system still answers. You cannot have both while the partition lasts. CP refuses some operations so the copies stay in agreement. AP answers anyway and the copies may diverge until they merge. Partition tolerance is not optional on a real network. The old slogan of picking two out of three in calm times is the wrong picture. A system like WhatsApp could refuse a send while a partition lasts, or accept it and repair later. The wrong line is: saying you picked two of three on a normal day, when the choice appears only during a partition.
+CAP is about a network partition, a time when some machines cannot talk. Consistency here means a read does not see disagreeing copies. Availability means the system still answers. You cannot have both while the partition lasts. CP refuses some operations so the copies stay in agreement. AP answers anyway and the copies may diverge until they merge. Partition tolerance is not optional on a real network. The old slogan of picking two out of three in calm times is the wrong picture.  The wrong line is: saying you picked two of three on a normal day, when the choice appears only during a partition.
 
 ### 1.1 What the word means
 
@@ -47,7 +47,7 @@ step: 2. Example | The example is a system like WhatsApp, not their private desi
 step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
 :::
 
-CAP is about a network partition, a time when some machines cannot talk. Consistency here means a read does not see disagreeing copies. Availability means the system still answers. You cannot have both while the partition lasts. CP refuses some operations so the copies stay in agreement. AP answers anyway and the copies may diverge until they merge. Partition tolerance is not optional on a real network. The old slogan of picking two out of three in calm times is the wrong picture. Say this definition before the number, or the listener thinks you saw a WhatsApp dashboard. A system like WhatsApp could refuse a send while a partition lasts, or accept it and repair later.
+CAP is about a network partition, a time when some machines cannot talk. Consistency here means a read does not see disagreeing copies. Availability means the system still answers. You cannot have both while the partition lasts. CP refuses some operations so the copies stay in agreement. AP answers anyway and the copies may diverge until they merge. Partition tolerance is not optional on a real network. The old slogan of picking two out of three in calm times is the wrong picture. Say this definition before the number, or the listener thinks you saw a WhatsApp dashboard. 
 
 The boundary is: saying you picked two of three on a normal day, when the choice appears only during a partition. If you say that line, you will attach the next number to the wrong system. Keep the definition and the wrong line together. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
@@ -64,7 +64,7 @@ step: 2. Partition | The partition is true, so the machines cannot agree. | focu
 step: 3. Choice | CP refuses. AP accepts and diverges. | focus: 2
 :::
 
-A write arrives, the partition flag is true, and the preference either refuses it or accepts a diverging copy. Do not break this path into more than three boxes until the first path is clear. A system like WhatsApp could refuse a send while a partition lasts, or accept it and repair later. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+A write arrives, the partition flag is true, and the preference either refuses it or accepts a diverging copy. Do not break this path into more than three boxes until the first path is clear.  This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 If the middle piece fails, a later number can still print, but the person's result is wrong. saying you picked two of three on a normal day, when the choice appears only during a partition. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
@@ -73,8 +73,8 @@ If the middle piece fails, a later number can still print, but the person's resu
 :::company
 name: WhatsApp
 url: https://www.whatsapp.com
-hi: Ek system jaise WhatsApp partition ke dauran message accept kare ya ruk jaaye, yeh choice ho sakti hai. Yeh WhatsApp ka private mode nahi hai.
-en: A system like WhatsApp could either accept a message during a partition or refuse it. This is not a private WhatsApp mode.
+hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
+en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
 :::
 
 :::steps
@@ -153,8 +153,8 @@ public class CapRefuse {
 :::company
 name: WhatsApp
 url: https://www.whatsapp.com
-hi: Ek system jaise WhatsApp partition ke dauran message accept kare ya ruk jaaye, yeh choice ho sakti hai. Yeh WhatsApp ka private mode nahi hai.
-en: A system like WhatsApp could either accept a message during a partition or refuse it. This is not a private WhatsApp mode.
+hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
+en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
 :::
 
 :::steps
@@ -234,8 +234,8 @@ public class CapDiverge {
 :::company
 name: WhatsApp
 url: https://www.whatsapp.com
-hi: Ek system jaise WhatsApp partition ke dauran message accept kare ya ruk jaaye, yeh choice ho sakti hai. Yeh WhatsApp ka private mode nahi hai.
-en: A system like WhatsApp could either accept a message during a partition or refuse it. This is not a private WhatsApp mode.
+hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
+en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
 :::
 
 :::steps
@@ -303,7 +303,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 ## Summary
 
-- **1. The choice during a partition.** CAP is about a network partition, a time when some machines cannot talk. Consistency here means a read does not see disagreeing copies. Availability means the system still answers. You cannot have both while the partition lasts. CP refuses some operations so the copies stay in agreement. AP answers anyway and the copies may diverge until they merge. Partition tolerance is not optional on a real network. The old slogan of picking two out of three in calm times is the wrong picture. Say this definition before the number, or the listener thinks you saw a WhatsApp dashboard. A system like WhatsApp could refuse a send while a partition lasts, or accept it and repair later.
+- **1. The choice during a partition.** CAP is about a network partition, a time when some machines cannot talk. Consistency here means a read does not see disagreeing copies. Availability means the system still answers. You cannot have both while the partition lasts. CP refuses some operations so the copies stay in agreement. AP answers anyway and the copies may diverge until they merge. Partition tolerance is not optional on a real network. The old slogan of picking two out of three in calm times is the wrong picture. Say this definition before the number, or the listener thinks you saw a WhatsApp dashboard. 
 - **2. How many writes stop if you choose consistency.** Five writes arrive while partition is true and the preference is consistency. All five are refused. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 - **3. How much diverges if you choose availability.** The same five writes with availability preferred are accepted, and the divergence count equals those five because the partition is true. Do not add this trace to the first output 5 unless the units match. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 - **4. How to say it.** When a partition happens I choose consistency or availability. CP refuses the writes. AP accepts them and the copies can disagree. That line has both the definition and the room for the number. CAP is about a network partition, a time when some machines cannot talk. Consistency here means a read does not see disagreeing copies. Availability means the system still answers. You cannot have both while the partition lasts. CP refuses some operations so the copies stay in agreement. AP answers anyway and the copies may diverge until they merge. Partition tolerance is not optional on a real network. The old slogan of picking two out of three in calm times is the wrong picture.
@@ -399,7 +399,7 @@ What does CAP mean?
 ---
 CAP is about a network partition, a time when some machines cannot talk. Consistency here means a read does not see disagreeing copies. Availability means the system still answers. You cannot have both while the partition lasts. CP refuses some operations so the copies stay in agreement. AP answers anyway and the copies may diverge until they merge. Partition tolerance is not optional on a real network. The old slogan of picking two out of three in calm times is the wrong picture.
 
-A system like WhatsApp could refuse a send while a partition lasts, or accept it and repair later. The wrong line is: saying you picked two of three on a normal day, when the choice appears only during a partition.
+ The wrong line is: saying you picked two of three on a normal day, when the choice appears only during a partition.
 :::
 
 :::qa

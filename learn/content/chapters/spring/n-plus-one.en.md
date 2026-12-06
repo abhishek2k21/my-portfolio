@@ -17,8 +17,8 @@ The chapter walks four stops: The extra queries, Why it shows up, Fixes, and How
 :::company
 name: Myntra
 url: https://www.myntra.com/
-hi: Myntra ke ek seekhne wale scene mein a system like Myntra could fetch a list and its children without one query per row. Yeh Myntra ka private number nahi hai, kyunki andar ka design humein pata nahi, aur N+1 queries sirf padhai ka example hai.
-en: In a public learning example, a system like Myntra could fetch a list and its children without one query per row. This is not a private number and not an internal design from Myntra.
+hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
+en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
 :::
 
 :::steps
@@ -27,9 +27,9 @@ subtitle: Like Myntra showing four queries for three orders
 nodes: List | Loop | Count
 captions: 1 query | N queries | 1+N
 pill: ok | focus
-step: 1. List | Put order 12 and amount 100 on the node List. The formula one plus N is one query for the parent list and one child query per parent. | focus: 0
-step: 2. Loop | Move to Loop and run the sample. For three orders the query count is 4, and the sample order 12 shows amount 100. | focus: 1
-step: 3. Count | On the last node Count, check the boundary. Treat N as the page size. A bigger page increases the extra queries too. | focus: 2
+step: 1. List | The formula one plus N is one query for the parent list and one child query per parent. | focus: 0
+step: 2. Loop | For three orders the query count is 4, and the sample order 12 shows amount 100. | focus: 1
+step: 3. Count | Treat N as the page size. A bigger page increases the extra queries too. | focus: 2
 :::
 
 Learn the rule by executing it once. An extra query is the one that sneaks to the database from inside a loop. The execution is small on purpose: order 12, amount 100. Three orders cost 1 plus 3 queries, which is 4, and the sample order 12 has amount 100. After that execution, The extra queries is a thing you did, not a heading you memorised.
@@ -44,9 +44,9 @@ subtitle: Like Myntra and One plus N
 nodes: List | Loop | Count
 captions: 1 query | N queries | 1+N
 pill: ok | focus
-step: 1. List | Put order 12 and amount 100 on the node List. The formula one plus N is one query for the parent list and one child query per parent. | focus: 0
-step: 2. Loop | Move to Loop and run the sample. For three orders the query count is 4, and the sample order 12 shows amount 100. | focus: 1
-step: 3. Count | On the last node Count, check the boundary. Treat N as the page size. A bigger page increases the extra queries too. | focus: 2
+step: 1. List | The formula one plus N is one query for the parent list and one child query per parent. | focus: 0
+step: 2. Loop | For three orders the query count is 4, and the sample order 12 shows amount 100. | focus: 1
+step: 3. Count | Treat N as the page size. A bigger page increases the extra queries too. | focus: 2
 :::
 
 One plus N means this in plain words. The formula one plus N is one query for the parent list and one child query per parent. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. For three orders the query count is 4, and the sample order 12 shows amount 100. If you cannot recompute that by hand, the definition is still foggy.
@@ -80,9 +80,9 @@ subtitle: Like Myntra and Three orders, four queries
 nodes: 3 | 1 | 4
 captions: parents | plus each | total
 pill: ok | focus
-step: 1. 3 | Put order 12 and amount 100 on the node 3. Write the small count on the whiteboard. Three parents, four round trips. | focus: 0
-step: 2. 1 | Move to 1 and run the sample. Id 12 is among the orders and amount 100 is the sample, but the query count is still 4. | focus: 1
-step: 3. 4 | On the last node 4, check the boundary. Testing only one order shows 2 queries and the bug looks small. Count with three. | focus: 2
+step: 1. 3 | Write the small count on the whiteboard. Three parents, four round trips. | focus: 0
+step: 2. 1 | Id 12 is among the orders and amount 100 is the sample, but the query count is still 4. | focus: 1
+step: 3. 4 | Testing only one order shows 2 queries and the bug looks small. Count with three. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. Id 12 is among the orders and amount 100 is the sample, but the query count is still 4. Call this part Three orders, four queries. Write the small count on the whiteboard. Three parents, four round trips. A fresher should be able to repeat those two sentences without a slide.
@@ -94,8 +94,8 @@ Now break the sample on purpose. Testing only one order shows 2 queries and the 
 :::company
 name: Myntra
 url: https://www.myntra.com/
-hi: Myntra ke ek seekhne wale scene mein a system like Myntra could fetch a list and its children without one query per row. Yeh Myntra ka private number nahi hai, kyunki andar ka design humein pata nahi, aur N+1 queries sirf padhai ka example hai.
-en: In a public learning example, a system like Myntra could fetch a list and its children without one query per row. This is not a private number and not an internal design from Myntra.
+hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
+en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
 :::
 
 :::steps
@@ -104,9 +104,9 @@ subtitle: Like Myntra showing the child of order 12 loading inside a loop
 nodes: Parent | Touch | Load
 captions: order loaded | items read | new query
 pill: ok | focus
-step: 1. Parent | Put order 12 and amount 100 on the node Parent. A lazy list starts as an empty proxy. Reading it fires a database call. | focus: 0
-step: 2. Touch | Move to Touch and run the sample. Order 12 with amount 100 is already in the parent query, but its items arrive in a separate query. | focus: 1
-step: 3. Load | On the last node Load, check the boundary. Touching a lazy list after the session is closed throws, and you do not even get the extra query. | focus: 2
+step: 1. Parent | A lazy list starts as an empty proxy. Reading it fires a database call. | focus: 0
+step: 2. Touch | Order 12 with amount 100 is already in the parent query, but its items arrive in a separate query. | focus: 1
+step: 3. Load | Touching a lazy list after the session is closed throws, and you do not even get the extra query. | focus: 2
 :::
 
 Hold the helper story to one order. A lazy association means the child loads the first time you touch it. Do the arithmetic or the status check out loud. A loop over three orders that reads each item makes one of three extra queries for order 12 with amount 100. That concrete line is the whole point of studying Why it shows up with amount 100.
@@ -121,9 +121,9 @@ subtitle: Like Myntra and Lazy list
 nodes: Parent | Touch | Load
 captions: order loaded | items read | new query
 pill: ok | focus
-step: 1. Parent | Put order 12 and amount 100 on the node Parent. A lazy list starts as an empty proxy. Reading it fires a database call. | focus: 0
-step: 2. Touch | Move to Touch and run the sample. Order 12 with amount 100 is already in the parent query, but its items arrive in a separate query. | focus: 1
-step: 3. Load | On the last node Load, check the boundary. Touching a lazy list after the session is closed throws, and you do not even get the extra query. | focus: 2
+step: 1. Parent | A lazy list starts as an empty proxy. Reading it fires a database call. | focus: 0
+step: 2. Touch | Order 12 with amount 100 is already in the parent query, but its items arrive in a separate query. | focus: 1
+step: 3. Load | Touching a lazy list after the session is closed throws, and you do not even get the extra query. | focus: 2
 :::
 
 Read this as a bug you want to prevent. A lazy list starts as an empty proxy. Reading it fires a database call. The safe walk uses order 12 and amount 100. Order 12 with amount 100 is already in the parent query, but its items arrive in a separate query. That is Lazy list with the numbers still visible, not a definition floating alone.
@@ -138,9 +138,9 @@ subtitle: Like Myntra and Each item hits the database
 nodes: Item | Call | Sum
 captions: one child | one sql | adds up
 pill: ok | focus
-step: 1. Item | Put order 12 and amount 100 on the node Item. Each item gets its own call because the association did not ask for the data up front. | focus: 0
-step: 2. Call | Move to Call and run the sample. One of three items belongs to order 12 with amount 100, and that item still costs one call. | focus: 1
-step: 3. Sum | On the last node Sum, check the boundary. Adding a cache still leaves the first request as N plus 1. A cache helps the second request, not the first. | focus: 2
+step: 1. Item | Each item gets its own call because the association did not ask for the data up front. | focus: 0
+step: 2. Call | One of three items belongs to order 12 with amount 100, and that item still costs one call. | focus: 1
+step: 3. Sum | Adding a cache still leaves the first request as N plus 1. A cache helps the second request, not the first. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. One of three items belongs to order 12 with amount 100, and that item still costs one call. On the right write the name Each item hits the database. Each item gets its own call because the association did not ask for the data up front. The two sides belong together, or the answer is only a slogan.
@@ -152,8 +152,8 @@ A service that only rehearses the success path will ship the bug. Adding a cache
 :::company
 name: Myntra
 url: https://www.myntra.com/
-hi: Myntra ke ek seekhne wale scene mein a system like Myntra could fetch a list and its children without one query per row. Yeh Myntra ka private number nahi hai, kyunki andar ka design humein pata nahi, aur N+1 queries sirf padhai ka example hai.
-en: In a public learning example, a system like Myntra could fetch a list and its children without one query per row. This is not a private number and not an internal design from Myntra.
+hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
+en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
 :::
 
 :::steps
@@ -162,9 +162,9 @@ subtitle: Like Myntra showing three orders arriving in one join
 nodes: Parent | Join | Child
 captions: orders | one sql | items
 pill: ok | focus
-step: 1. Parent | Put order 12 and amount 100 on the node Parent. Join fetch brings child columns in the same query, so the later loop does not need a separate call. | focus: 0
-step: 2. Join | Move to Join and run the sample. Three orders and sample 12 now arrive in one query, and amount 100 is in that same result. | focus: 1
-step: 3. Child | On the last node Child, check the boundary. One join on a huge collection can create a very wide result. Sometimes two queries, parents then children by ids, are better. | focus: 2
+step: 1. Parent | Join fetch brings child columns in the same query, so the later loop does not need a separate call. | focus: 0
+step: 2. Join | Three orders and sample 12 now arrive in one query, and amount 100 is in that same result. | focus: 1
+step: 3. Child | One join on a huge collection can create a very wide result. Sometimes two queries, parents then children by ids, are better. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. Three orders now cost 1 query, with sample id 12 included. Keep order 12 and amount 100 as the sample beside this case. Call this part Fixes. A join fetch loads parent and child in one SQL statement. An entity graph states the same intent. A fresher should be able to repeat those two sentences without a slide.
@@ -179,9 +179,9 @@ subtitle: Like Myntra and Join fetch
 nodes: Parent | Join | Child
 captions: orders | one sql | items
 pill: ok | focus
-step: 1. Parent | Put order 12 and amount 100 on the node Parent. Join fetch brings child columns in the same query, so the later loop does not need a separate call. | focus: 0
-step: 2. Join | Move to Join and run the sample. Three orders and sample 12 now arrive in one query, and amount 100 is in that same result. | focus: 1
-step: 3. Child | On the last node Child, check the boundary. One join on a huge collection can create a very wide result. Sometimes two queries, parents then children by ids, are better. | focus: 2
+step: 1. Parent | Join fetch brings child columns in the same query, so the later loop does not need a separate call. | focus: 0
+step: 2. Join | Three orders and sample 12 now arrive in one query, and amount 100 is in that same result. | focus: 1
+step: 3. Child | One join on a huge collection can create a very wide result. Sometimes two queries, parents then children by ids, are better. | focus: 2
 :::
 
 A reviewer asks what Join fetch changes for a single request. Join fetch brings child columns in the same query, so the later loop does not need a separate call. You answer with the sample, not with a diagram full of arrows. Three orders and sample 12 now arrive in one query, and amount 100 is in that same result. Order 12 and amount 100 stay on the page until the result is obvious.
@@ -215,9 +215,9 @@ subtitle: Like Myntra and One query
 nodes: Before | After | Same data
 captions: 4 | 1 | 3 orders
 pill: ok | focus
-step: 1. Before | Put order 12 and amount 100 on the node Before. One query means one round trip. The data is the same. Only the repeated trips stopped. | focus: 0
-step: 2. After | Move to After and run the sample. Queries 1, orders 3, sample 12. Amount 100 no longer waits on a separate call. | focus: 1
-step: 3. Same data | On the last node Same data, check the boundary. One query is a lie if some lazy field is still touched afterwards. | focus: 2
+step: 1. Before | One query means one round trip. The data is the same. Only the repeated trips stopped. | focus: 0
+step: 2. After | Queries 1, orders 3, sample 12. Amount 100 no longer waits on a separate call. | focus: 1
+step: 3. Same data | One query is a lie if some lazy field is still touched afterwards. | focus: 2
 :::
 
 Learn the rule by executing it once. One query means one round trip. The data is the same. Only the repeated trips stopped. The execution is small on purpose: order 12, amount 100. Queries 1, orders 3, sample 12. Amount 100 no longer waits on a separate call. After that execution, One query is a thing you did, not a heading you memorised.
@@ -229,8 +229,8 @@ The failure mode is part of the feature. One query is a lie if some lazy field i
 :::company
 name: Myntra
 url: https://www.myntra.com/
-hi: Myntra ke ek seekhne wale scene mein a system like Myntra could fetch a list and its children without one query per row. Yeh Myntra ka private number nahi hai, kyunki andar ka design humein pata nahi, aur N+1 queries sirf padhai ka example hai.
-en: In a public learning example, a system like Myntra could fetch a list and its children without one query per row. This is not a private number and not an internal design from Myntra.
+hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
+en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
 :::
 
 :::steps
@@ -239,9 +239,9 @@ subtitle: Like Myntra showing counting SQL for order 12
 nodes: Show | Read | Count
 captions: sql on | statements | tally
 pill: ok | focus
-step: 1. Show | Put order 12 and amount 100 on the node Show. An SQL log shows each statement. You count them. You do not only look at the time. | focus: 0
-step: 2. Read | Move to Read and run the sample. Four statements on the page for order 12 and amount 100 mean one list query and then three child queries. | focus: 1
-step: 3. Count | On the last node Count, check the boundary. With the log off, latency alone makes a slow query and N plus 1 look the same. | focus: 2
+step: 1. Show | An SQL log shows each statement. You count them. You do not only look at the time. | focus: 0
+step: 2. Read | Four statements on the page for order 12 and amount 100 mean one list query and then three child queries. | focus: 1
+step: 3. Count | With the log off, latency alone makes a slow query and N plus 1 look the same. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. If the log shows four SQL statements while loading the list that includes order 12 and amount 100, that is N plus 1. On the right write the name How you notice. The way to notice is an SQL log or a test assertion that captures the query count. The two sides belong together, or the answer is only a slogan.
@@ -256,9 +256,9 @@ subtitle: Like Myntra and Log the SQL
 nodes: Show | Read | Count
 captions: sql on | statements | tally
 pill: ok | focus
-step: 1. Show | Put order 12 and amount 100 on the node Show. An SQL log shows each statement. You count them. You do not only look at the time. | focus: 0
-step: 2. Read | Move to Read and run the sample. Four statements on the page for order 12 and amount 100 mean one list query and then three child queries. | focus: 1
-step: 3. Count | On the last node Count, check the boundary. With the log off, latency alone makes a slow query and N plus 1 look the same. | focus: 2
+step: 1. Show | An SQL log shows each statement. You count them. You do not only look at the time. | focus: 0
+step: 2. Read | Four statements on the page for order 12 and amount 100 mean one list query and then three child queries. | focus: 1
+step: 3. Count | With the log off, latency alone makes a slow query and N plus 1 look the same. | focus: 2
 :::
 
 Separate the word from the effect. The word is Log the SQL. The effect on the sample is next. An SQL log shows each statement. You count them. You do not only look at the time. Four statements on the page for order 12 and amount 100 mean one list query and then three child queries. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
@@ -273,9 +273,9 @@ subtitle: Like Myntra and Count queries in a test
 nodes: Arrange | Act | Assert
 captions: 3 orders | load | expect 1
 pill: ok | focus
-step: 1. Arrange | Put order 12 and amount 100 on the node Arrange. The test creates three orders, loads the list, and expects the query count to be 1. | focus: 0
-step: 2. Act | Move to Act and run the sample. Sample order 12 with amount 100 is one of the three, so the assertion is not running on an empty list. | focus: 1
-step: 3. Assert | On the last node Assert, check the boundary. A test with one order hides N plus 1 down at 2 queries, and the assertion stays weak. | focus: 2
+step: 1. Arrange | The test creates three orders, loads the list, and expects the query count to be 1. | focus: 0
+step: 2. Act | Sample order 12 with amount 100 is one of the three, so the assertion is not running on an empty list. | focus: 1
+step: 3. Assert | A test with one order hides N plus 1 down at 2 queries, and the assertion stays weak. | focus: 2
 :::
 
 Hold the helper story to one order. The test creates three orders, loads the list, and expects the query count to be 1. Do the arithmetic or the status check out loud. Sample order 12 with amount 100 is one of the three, so the assertion is not running on an empty list. That concrete line is the whole point of studying Count queries in a test with amount 100.
@@ -396,7 +396,7 @@ What is Lazy list, in one definition a fresher can repeat?
 ---
 A lazy list starts as an empty proxy. Reading it fires a database call. The sample for this answer is order 12 with amount 100. Order 12 with amount 100 is already in the parent query, but its items arrive in a separate query. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Touching a lazy list after the session is closed throws, and you do not even get the extra query. Do not invent a private number or an internal design for Myntra, because you do not have that data. You may say that a system like Myntra could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Touching a lazy list after the session is closed throws, and you do not even get the extra query. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -404,7 +404,7 @@ How do you dry-run Each item hits the database on order 12 with amount 100?
 ---
 Each item gets its own call because the association did not ask for the data up front. The sample for this answer is order 12 with amount 100. One of three items belongs to order 12 with amount 100, and that item still costs one call. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Adding a cache still leaves the first request as N plus 1. A cache helps the second request, not the first. Do not invent a private number or an internal design for Myntra, because you do not have that data. You may say that a system like Myntra could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Adding a cache still leaves the first request as N plus 1. A cache helps the second request, not the first. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -412,7 +412,7 @@ What bug ships if the team ignores the boundary of Join fetch?
 ---
 Join fetch brings child columns in the same query, so the later loop does not need a separate call. The sample for this answer is order 12 with amount 100. Three orders and sample 12 now arrive in one query, and amount 100 is in that same result. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. One join on a huge collection can create a very wide result. Sometimes two queries, parents then children by ids, are better. Do not invent a private number or an internal design for Myntra, because you do not have that data. You may say that a system like Myntra could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. One join on a huge collection can create a very wide result. Sometimes two queries, parents then children by ids, are better. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -420,7 +420,7 @@ Why is the happy path alone a weak interview answer for One query?
 ---
 One query means one round trip. The data is the same. Only the repeated trips stopped. The sample for this answer is order 12 with amount 100. Queries 1, orders 3, sample 12. Amount 100 no longer waits on a separate call. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. One query is a lie if some lazy field is still touched afterwards. Do not invent a private number or an internal design for Myntra, because you do not have that data. You may say that a system like Myntra could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. One query is a lie if some lazy field is still touched afterwards. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -428,7 +428,7 @@ What must you refuse to invent about a real company while explaining One plus N?
 ---
 The formula one plus N is one query for the parent list and one child query per parent. The sample for this answer is order 12 with amount 100. For three orders the query count is 4, and the sample order 12 shows amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Treat N as the page size. A bigger page increases the extra queries too. Do not invent a private number or an internal design for Myntra, because you do not have that data. You may say that a system like Myntra could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Treat N as the page size. A bigger page increases the extra queries too. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -436,6 +436,6 @@ Which small numbers do you write for Three orders, four queries, and why those n
 ---
 Write the small count on the whiteboard. Three parents, four round trips. The sample for this answer is order 12 with amount 100. Id 12 is among the orders and amount 100 is the sample, but the query count is still 4. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Testing only one order shows 2 queries and the bug looks small. Count with three. Do not invent a private number or an internal design for Myntra, because you do not have that data. You may say that a system like Myntra could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Testing only one order shows 2 queries and the bug looks small. Count with three. The success case and the break both belong in the answer.
 :::
 

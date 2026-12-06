@@ -17,8 +17,8 @@ Is chapter mein char stops hain: Runnable jar, Environment, Prod profile, Health
 :::company
 name: Amazon
 url: https://www.amazon.com/
-hi: Amazon ke ek seekhne wale scene mein a system like Amazon could ship one jar and read the port from the environment. Yeh Amazon ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Deployment: jar aur env sirf padhai ka example hai.
-en: In a public learning example, a system like Amazon could ship one jar and read the port from the environment. This is not a private number and not an internal design from Amazon.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -93,8 +93,8 @@ app.jar BOOT-INF/classes BOOT-INF/lib
 :::company
 name: Amazon
 url: https://www.amazon.com/
-hi: Amazon ke ek seekhne wale scene mein a system like Amazon could ship one jar and read the port from the environment. Yeh Amazon ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Deployment: jar aur env sirf padhai ka example hai.
-en: In a public learning example, a system like Amazon could ship one jar and read the port from the environment. This is not a private number and not an internal design from Amazon.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -174,8 +174,8 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Config 
 :::company
 name: Amazon
 url: https://www.amazon.com/
-hi: Amazon ke ek seekhne wale scene mein a system like Amazon could ship one jar and read the port from the environment. Yeh Amazon ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Deployment: jar aur env sirf padhai ka example hai.
-en: In a public learning example, a system like Amazon could ship one jar and read the port from the environment. This is not a private number and not an internal design from Amazon.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -232,8 +232,8 @@ Failure mode feature ka hissa hai. Example file ko prod profile ka naam de doge 
 :::company
 name: Amazon
 url: https://www.amazon.com/
-hi: Amazon ke ek seekhne wale scene mein a system like Amazon could ship one jar and read the port from the environment. Yeh Amazon ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Deployment: jar aur env sirf padhai ka example hai.
-en: In a public learning example, a system like Amazon could ship one jar and read the port from the environment. This is not a private number and not an internal design from Amazon.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -399,7 +399,7 @@ Port aur tax kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
 Port batata hai process kahan sunega. Tax batata hai amount pe kitna percent lagega. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 pe TAX 5 se tax 5 banta hai aur port 8080 hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Port ko code mein 8080 likh doge to doosri machine pe change ke liye naya build chahiye. Amazon ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Amazon could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Port ko code mein 8080 likh doge to doosri machine pe change ke liye naya build chahiye. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -407,7 +407,7 @@ Code aur config alag ko order 12 aur amount 100 pe kaise dry-run karoge?
 ---
 Ek hi jar kai machines pe chal sakta hai jab config env se aaye. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 wala jar dev aur prod dono pe wahi hai, TAX value alag hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Config ko jar ke andar bake karoge to secret bhi usi artifact mein chala jayega. Amazon ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Amazon could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Config ko jar ke andar bake karoge to secret bhi usi artifact mein chala jayega. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -415,7 +415,7 @@ Agar team Prod flag ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
 Prod flag process start karte waqt milta hai. Code mein if host name se profile mat chuno. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 prod flag ke saath asli rate use karta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Flag galat ho aur app start ho jaye to health up dikhega lekin galat database pe likhega. Amazon ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Amazon could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Flag galat ho aur app start ho jaye to health up dikhega lekin galat database pe likhega. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -423,7 +423,7 @@ Dev password prod mein nahi ke liye sirf happy path interview mein kamzor jawab 
 ---
 Dev password jaan bujh kar kamzor hota hai. Prod pe wahi rakhna khula darwaza hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 wali prod service ka password env se aana chahiye, jar se nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Example file ko prod profile ka naam de doge to log use asli samajh kar commit kar denge. Amazon ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Amazon could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Example file ko prod profile ka naam de doge to log use asli samajh kar commit kar denge. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -431,7 +431,7 @@ Ek jar samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
 Ek jar ka matlab hai deploy unit ek file hai. Machine pe alag se server install karne ki zaroorat nahi. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 usi process se aata hai jo is jar se start hua. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Do alag jars ek hi port pe start karoge to doosra bind fail karega. Amazon ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Amazon could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Do alag jars ek hi port pe start karoge to doosra bind fail karega. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -439,6 +439,6 @@ Jar ke andar ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
 Boot jar ke andar classes aapke code ke liye hoti hain aur lib dependencies ke liye. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ka code classes mein hai, amount 100 calculate karne wali library lib mein ho sakti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Lib ko bahar nikal kar alag version laga doge to jo test hua tha woh nahi chalega. Amazon ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Amazon could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Lib ko bahar nikal kar alag version laga doge to jo test hua tha woh nahi chalega. Happy path aur break dono chahiye.
 :::
 

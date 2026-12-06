@@ -8,7 +8,7 @@ tags: [idempotency, idempotency-key, retry]
 
 ## Introduction
 
-Idempotency means a repeated request does not apply the work twice. An idempotency key is an id the client sends. The server stores the key and the first result. A retry with that key returns the first result instead of charging again. Without a key, a timeout plus a retry can charge twice, because the client cannot tell whether the first call landed. Store the key where the charge is decided, not only in a log the next call will not read. A system like Zerodha could treat a repeated order key as the same order, not a second fill. The two programs in this chapter print 140 and 240. Both are lesson assumptions.
+Idempotency means a repeated request does not apply the work twice. An idempotency key is an id the client sends. The server stores the key and the first result. A retry with that key returns the first result instead of charging again. Without a key, a timeout plus a retry can charge twice, because the client cannot tell whether the first call landed. Store the key where the charge is decided, not only in a log the next call will not read.  The two programs in this chapter print 140 and 240. Both are lesson assumptions.
 
 Keys k1, k1, and k2 with amounts 100, 100, and 40. The second k1 is ignored. 100 plus 40 is 140. The same amounts 100, 100, and 40 with no key are all added. 100 plus 100 plus 40 is 240. Do not add them together when the units differ. logging the key and still adding the amount on every call.
 
@@ -17,8 +17,8 @@ Keys k1, k1, and k2 with amounts 100, 100, and 40. The second k1 is ignored. 100
 :::company
 name: Zerodha
 url: https://zerodha.com
-hi: Ek system jaise Zerodha same order key pe doosri call ko naya order nahi banata, isliye retry safe rehta hai. Yeh Zerodha ka private order system nahi hai.
-en: A system like Zerodha could refuse a second order for the same key, so a retry stays safe. This is not a private Zerodha order system.
+hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
+en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ step: 2. Example | The example is a system like Zerodha, not their private desig
 step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
 :::
 
-Idempotency means a repeated request does not apply the work twice. An idempotency key is an id the client sends. The server stores the key and the first result. A retry with that key returns the first result instead of charging again. Without a key, a timeout plus a retry can charge twice, because the client cannot tell whether the first call landed. Store the key where the charge is decided, not only in a log the next call will not read. A system like Zerodha could treat a repeated order key as the same order, not a second fill. The wrong line is: logging the key and still adding the amount on every call.
+Idempotency means a repeated request does not apply the work twice. An idempotency key is an id the client sends. The server stores the key and the first result. A retry with that key returns the first result instead of charging again. Without a key, a timeout plus a retry can charge twice, because the client cannot tell whether the first call landed. Store the key where the charge is decided, not only in a log the next call will not read.  The wrong line is: logging the key and still adding the amount on every call.
 
 ### 1.1 What the word means
 
@@ -47,7 +47,7 @@ step: 2. Example | The example is a system like Zerodha, not their private desig
 step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
 :::
 
-Idempotency means a repeated request does not apply the work twice. An idempotency key is an id the client sends. The server stores the key and the first result. A retry with that key returns the first result instead of charging again. Without a key, a timeout plus a retry can charge twice, because the client cannot tell whether the first call landed. Store the key where the charge is decided, not only in a log the next call will not read. Say this definition before the number, or the listener thinks you saw a Zerodha dashboard. A system like Zerodha could treat a repeated order key as the same order, not a second fill.
+Idempotency means a repeated request does not apply the work twice. An idempotency key is an id the client sends. The server stores the key and the first result. A retry with that key returns the first result instead of charging again. Without a key, a timeout plus a retry can charge twice, because the client cannot tell whether the first call landed. Store the key where the charge is decided, not only in a log the next call will not read. Say this definition before the number, or the listener thinks you saw a Zerodha dashboard. 
 
 The boundary is: logging the key and still adding the amount on every call. If you say that line, you will attach the next number to the wrong system. Keep the definition and the wrong line together. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
@@ -64,7 +64,7 @@ step: 2. Store | The amount is added the first time, not the second. | focus: 1
 step: 3. Retry | The retry sees the same result, not a new charge. | focus: 2
 :::
 
-The client sends a key, the server inserts it once, and a second call sees the key and skips the charge. Do not break this path into more than three boxes until the first path is clear. A system like Zerodha could treat a repeated order key as the same order, not a second fill.
+The client sends a key, the server inserts it once, and a second call sees the key and skips the charge. Do not break this path into more than three boxes until the first path is clear. 
 
 If the middle piece fails, a later number can still print, but the person's result is wrong. logging the key and still adding the amount on every call. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
@@ -73,8 +73,8 @@ If the middle piece fails, a later number can still print, but the person's resu
 :::company
 name: Zerodha
 url: https://zerodha.com
-hi: Ek system jaise Zerodha same order key pe doosri call ko naya order nahi banata, isliye retry safe rehta hai. Yeh Zerodha ka private order system nahi hai.
-en: A system like Zerodha could refuse a second order for the same key, so a retry stays safe. This is not a private Zerodha order system.
+hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
+en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
 :::
 
 :::steps
@@ -153,8 +153,8 @@ public class IdempotentCharge {
 :::company
 name: Zerodha
 url: https://zerodha.com
-hi: Ek system jaise Zerodha same order key pe doosri call ko naya order nahi banata, isliye retry safe rehta hai. Yeh Zerodha ka private order system nahi hai.
-en: A system like Zerodha could refuse a second order for the same key, so a retry stays safe. This is not a private Zerodha order system.
+hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
+en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
 :::
 
 :::steps
@@ -229,8 +229,8 @@ public class DoubleCharge {
 :::company
 name: Zerodha
 url: https://zerodha.com
-hi: Ek system jaise Zerodha same order key pe doosri call ko naya order nahi banata, isliye retry safe rehta hai. Yeh Zerodha ka private order system nahi hai.
-en: A system like Zerodha could refuse a second order for the same key, so a retry stays safe. This is not a private Zerodha order system.
+hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
+en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
 :::
 
 :::steps
@@ -298,7 +298,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 ## Summary
 
-- **1. What idempotency is.** Idempotency means a repeated request does not apply the work twice. An idempotency key is an id the client sends. The server stores the key and the first result. A retry with that key returns the first result instead of charging again. Without a key, a timeout plus a retry can charge twice, because the client cannot tell whether the first call landed. Store the key where the charge is decided, not only in a log the next call will not read. Say this definition before the number, or the listener thinks you saw a Zerodha dashboard. A system like Zerodha could treat a repeated order key as the same order, not a second fill.
+- **1. What idempotency is.** Idempotency means a repeated request does not apply the work twice. An idempotency key is an id the client sends. The server stores the key and the first result. A retry with that key returns the first result instead of charging again. Without a key, a timeout plus a retry can charge twice, because the client cannot tell whether the first call landed. Store the key where the charge is decided, not only in a log the next call will not read. Say this definition before the number, or the listener thinks you saw a Zerodha dashboard. 
 - **2. How much was charged with a key.** Keys k1, k1, and k2 with amounts 100, 100, and 40. The second k1 is ignored. 100 plus 40 is 140. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 - **3. A double without a key.** The same amounts 100, 100, and 40 with no key are all added. 100 plus 100 plus 40 is 240. Do not add this trace to the first output 140 unless the units match. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 - **4. How to say it.** Idempotency means the same key does the work once. With the key the charge is 140. Without the key it is 240. That line has both the definition and the room for the number. Idempotency means a repeated request does not apply the work twice. An idempotency key is an id the client sends. The server stores the key and the first result. A retry with that key returns the first result instead of charging again. Without a key, a timeout plus a retry can charge twice, because the client cannot tell whether the first call landed. Store the key where the charge is decided, not only in a log the next call will not read.
@@ -394,7 +394,7 @@ What does Idempotency mean?
 ---
 Idempotency means a repeated request does not apply the work twice. An idempotency key is an id the client sends. The server stores the key and the first result. A retry with that key returns the first result instead of charging again. Without a key, a timeout plus a retry can charge twice, because the client cannot tell whether the first call landed. Store the key where the charge is decided, not only in a log the next call will not read.
 
-A system like Zerodha could treat a repeated order key as the same order, not a second fill. The wrong line is: logging the key and still adding the amount on every call.
+ The wrong line is: logging the key and still adding the amount on every call.
 :::
 
 :::qa

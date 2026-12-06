@@ -17,8 +17,8 @@ Is chapter mein char stops hain: Deadlock circle, Lock order, Livelock, Bow rokn
 :::company
 name: Swiggy
 url: https://www.swiggy.com/
-hi: Swiggy ke ek seekhne wale scene mein a system like Swiggy could take locks in one order so two workers cannot wait in a circle. Yeh Swiggy ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Deadlock aur livelock sirf padhai ka example hai.
-en: In a public learning example, a system like Swiggy could take locks in one order so two workers cannot wait in a circle. This is not a private number and not an internal design from Swiggy.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps
@@ -75,8 +75,8 @@ Ab sample ko jaan boojh kar todo. Isliye yahan hum circle chala kar nahi dikhate
 :::company
 name: Swiggy
 url: https://www.swiggy.com/
-hi: Swiggy ke ek seekhne wale scene mein a system like Swiggy could take locks in one order so two workers cannot wait in a circle. Yeh Swiggy ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Deadlock aur livelock sirf padhai ka example hai.
-en: In a public learning example, a system like Swiggy could take locks in one order so two workers cannot wait in a circle. This is not a private number and not an internal design from Swiggy.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps
@@ -155,8 +155,8 @@ safe order 12 amount 100
 :::company
 name: Swiggy
 url: https://www.swiggy.com/
-hi: Swiggy ke ek seekhne wale scene mein a system like Swiggy could take locks in one order so two workers cannot wait in a circle. Yeh Swiggy ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Deadlock aur livelock sirf padhai ka example hai.
-en: In a public learning example, a system like Swiggy could take locks in one order so two workers cannot wait in a circle. This is not a private number and not an internal design from Swiggy.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps
@@ -213,8 +213,8 @@ Failure mode feature ka hissa hai. Retry bina limit ke livelock ko lambi race ba
 :::company
 name: Swiggy
 url: https://www.swiggy.com/
-hi: Swiggy ke ek seekhne wale scene mein a system like Swiggy could take locks in one order so two workers cannot wait in a circle. Yeh Swiggy ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Deadlock aur livelock sirf padhai ka example hai.
-en: In a public learning example, a system like Swiggy could take locks in one order so two workers cannot wait in a circle. This is not a private number and not an internal design from Swiggy.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps
@@ -403,7 +403,7 @@ Pehle A phir B kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
 Same order line banata hai, circle nahi. Doosra thread A pe wait karta hai, B jaldi nahi uthata. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 tabhi likha jata hai jab dono locks isi order mein mil jayein. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Kabhi B pehle lena ek hi jagah chhod doge to circle wapas aa jayega. Swiggy ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Swiggy could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Kabhi B pehle lena ek hi jagah chhod doge to circle wapas aa jayega. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -411,7 +411,7 @@ Check safe ko order 12 aur amount 100 pe kaise dry-run karoge?
 ---
 Check dono sequences compare karta hai. Barabar hon to safe. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ke saath output safe tab aata hai jab dono A phir B hon. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Yeh check circle ko todta nahi jo pehle se chal raha ho. Yeh naye code ko galat order se rokta hai. Swiggy ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Swiggy could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Yeh check circle ko todta nahi jo pehle se chal raha ho. Yeh naye code ko galat order se rokta hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -419,7 +419,7 @@ Agar team Dono side hatate hain ki boundary ignore kare to kaun sa bug ship hota
 ---
 Yield ka matlab hai maine lock chhod diya taaki tum le lo, aur tumne bhi wahi kiya. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ka kaam shuru nahi hota kyunki dono baar baar hat jaate hain. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. CPU livelock mein busy dikhta hai. Deadlock mein CPU soya hota hai. Yeh farak logs mein kaam aata hai. Swiggy ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Swiggy could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. CPU livelock mein busy dikhta hai. Deadlock mein CPU soya hota hai. Yeh farak logs mein kaam aata hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -427,7 +427,7 @@ Progress nahi ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
 Progress ka matlab hai amount likh diya. Sirf try karna progress nahi hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 pe amount 100 tab tak nahi likhta jab tak koi ek side ruk kar lock na rakhe. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Retry bina limit ke livelock ko lambi race bana deta hai. Swiggy ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Swiggy could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Retry bina limit ke livelock ko lambi race bana deta hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -435,7 +435,7 @@ Do locks ulta samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
 Har thread ek lock rakh kar dusra chahta hai. Dono wait mein hain. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 likhne se pehle hi yeh circle ban sakta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Teen locks se bhi circle banta hai. Do ka example bas sabse chhota hai. Swiggy ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Swiggy could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Teen locks se bhi circle banta hai. Do ka example bas sabse chhota hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -443,6 +443,6 @@ Koi aage nahi ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
 Jab tak koi lock na chhode, print tak pahunch hi nahi hoti. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 wala println circle ke andar kabhi nahi chalta. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Isliye yahan hum circle chala kar nahi dikhate. Woh program return nahi karta. Swiggy ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Swiggy could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Isliye yahan hum circle chala kar nahi dikhate. Woh program return nahi karta. Happy path aur break dono chahiye.
 :::
 

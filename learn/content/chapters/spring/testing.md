@@ -17,8 +17,8 @@ Is chapter mein char stops hain: JUnit, Mockito, MockMvc, Testcontainers ka idea
 :::company
 name: Amazon
 url: https://www.amazon.com/
-hi: Amazon ke ek seekhne wale scene mein a system like Amazon could test a controller with a stub and a status assertion. Yeh Amazon ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Testing: JUnit, Mockito, MockMvc, Testcontainers sirf padhai ka example hai.
-en: In a public learning example, a system like Amazon could test a controller with a stub and a status assertion. This is not a private number and not an internal design from Amazon.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -75,8 +75,8 @@ Ab sample ko jaan boojh kar todo. True assert jo hamesha true ho, jaise 1 baraba
 :::company
 name: Amazon
 url: https://www.amazon.com/
-hi: Amazon ke ek seekhne wale scene mein a system like Amazon could test a controller with a stub and a status assertion. Yeh Amazon ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Testing: JUnit, Mockito, MockMvc, Testcontainers sirf padhai ka example hai.
-en: In a public learning example, a system like Amazon could test a controller with a stub and a status assertion. This is not a private number and not an internal design from Amazon.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -152,8 +152,8 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Verify 
 :::company
 name: Amazon
 url: https://www.amazon.com/
-hi: Amazon ke ek seekhne wale scene mein a system like Amazon could test a controller with a stub and a status assertion. Yeh Amazon ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Testing: JUnit, Mockito, MockMvc, Testcontainers sirf padhai ka example hai.
-en: In a public learning example, a system like Amazon could test a controller with a stub and a status assertion. This is not a private number and not an internal design from Amazon.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -230,8 +230,8 @@ pass status 200 amount 100
 :::company
 name: Amazon
 url: https://www.amazon.com/
-hi: Amazon ke ek seekhne wale scene mein a system like Amazon could test a controller with a stub and a status assertion. Yeh Amazon ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Testing: JUnit, Mockito, MockMvc, Testcontainers sirf padhai ka example hai.
-en: In a public learning example, a system like Amazon could test a controller with a stub and a status assertion. This is not a private number and not an internal design from Amazon.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -397,7 +397,7 @@ Repository stub kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
 Stub ka matlab hai jab yeh method is argument se chale, tab yeh fixed value do. Is sawal ka sample order 12 aur amount 100 hai. Id 12 pe stub amount 100 deta hai, isliye order 12 ka test pass hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Argument matcher bahut loose ho to id 99 bhi 100 de dega aur test jhoot bolega. Amazon ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Amazon could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Argument matcher bahut loose ho to id 99 bhi 100 de dega aur test jhoot bolega. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -405,7 +405,7 @@ Call verify ko order 12 aur amount 100 pe kaise dry-run karoge?
 ---
 Verify yeh check karta hai ki collaborator ki method kitni baar chali. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 save ek baar hona chahiye, do baar nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Verify ke bina stub sirf return karta hai. Aap yeh nahi jaan paoge ki save hui bhi ya nahi. Amazon ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Amazon could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Verify ke bina stub sirf return karta hai. Aap yeh nahi jaan paoge ki save hui bhi ya nahi. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -413,7 +413,7 @@ Agar team GET perform ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
 Perform request banata hai aur controller tak le jata hai, socket khole bina. Is sawal ka sample order 12 aur amount 100 hai. GET /orders/12 order 12 ke handler tak jata hai jahan amount 100 ready hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Asli port 8080 pe call karna MockMvc nahi hai. Woh integration test alag hai. Amazon ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Amazon could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Asli port 8080 pe call karna MockMvc nahi hai. Woh integration test alag hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -421,7 +421,7 @@ Status aur body ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
 Status aur body dono assert karo. Ek ke bina doosra adhoora hai. Is sawal ka sample order 12 aur amount 100 hai. Status 200 aur body amount 100 dono match karein to pass hota hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. 200 aur body 0 ko pass mat likho. Woh bug ko green bana dega. Amazon ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Amazon could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. 200 aur body 0 ko pass mat likho. Woh bug ko green bana dega. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -429,7 +429,7 @@ Test method samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
 Test method teen hisse hain: arrange data, act se call, assert se check. Is sawal ka sample order 12 aur amount 100 hai. Arrange order 12, act se amount maango, assert karo ki 100 aaya. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Ek test mein paanch asserts alag bugs ko ek hi failure mein mila dete hain. Ek behavior ek test rakho. Amazon ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Amazon could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Ek test mein paanch asserts alag bugs ko ek hi failure mein mila dete hain. Ek behavior ek test rakho. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -437,6 +437,6 @@ Assert equals ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
 Assert equals tab pass hota hai jab dono values barabar hon. Message mein expected pehle likho. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ke liye expected 100 aur actual 100 ho to pass hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. True assert jo hamesha true ho, jaise 1 barabar 1, amount 100 ko check nahi karta. Amazon ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Amazon could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. True assert jo hamesha true ho, jaise 1 barabar 1, amount 100 ko check nahi karta. Happy path aur break dono chahiye.
 :::
 

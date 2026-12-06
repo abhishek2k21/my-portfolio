@@ -17,8 +17,8 @@ The chapter walks four stops: JUnit, Mockito, MockMvc, and The Testcontainers id
 :::company
 name: Amazon
 url: https://www.amazon.com/
-hi: Amazon ke ek seekhne wale scene mein a system like Amazon could test a controller with a stub and a status assertion. Yeh Amazon ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Testing: JUnit, Mockito, MockMvc, Testcontainers sirf padhai ka example hai.
-en: In a public learning example, a system like Amazon could test a controller with a stub and a status assertion. This is not a private number and not an internal design from Amazon.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -27,9 +27,9 @@ subtitle: Like Amazon showing an assertion passing for order 12
 nodes: Arrange | Act | Assert
 captions: setup | call | check
 pill: ok | focus
-step: 1. Arrange | Put order 12 and amount 100 on the node Arrange. A test method has three parts: arrange the data, act by calling, and assert by checking. | focus: 0
-step: 2. Act | Move to Act and run the sample. Arrange order 12, ask for the amount in the act step, and assert that 100 came back. | focus: 1
-step: 3. Assert | On the last node Assert, check the boundary. Five asserts in one test mix different bugs into one failure. Keep one behavior in one test. | focus: 2
+step: 1. Arrange | A test method has three parts: arrange the data, act by calling, and assert by checking. | focus: 0
+step: 2. Act | Arrange order 12, ask for the amount in the act step, and assert that 100 came back. | focus: 1
+step: 3. Assert | Five asserts in one test mix different bugs into one failure. Keep one behavior in one test. | focus: 2
 :::
 
 Learn the rule by executing it once. JUnit runs a test method. An assertion compares expected and actual and turns the test red on a mismatch. The execution is small on purpose: order 12, amount 100. The expected amount for order 12 is 100. When the actual amount is also 100, the test passes. After that execution, JUnit is a thing you did, not a heading you memorised.
@@ -44,9 +44,9 @@ subtitle: Like Amazon and A test method
 nodes: Arrange | Act | Assert
 captions: setup | call | check
 pill: ok | focus
-step: 1. Arrange | Put order 12 and amount 100 on the node Arrange. A test method has three parts: arrange the data, act by calling, and assert by checking. | focus: 0
-step: 2. Act | Move to Act and run the sample. Arrange order 12, ask for the amount in the act step, and assert that 100 came back. | focus: 1
-step: 3. Assert | On the last node Assert, check the boundary. Five asserts in one test mix different bugs into one failure. Keep one behavior in one test. | focus: 2
+step: 1. Arrange | A test method has three parts: arrange the data, act by calling, and assert by checking. | focus: 0
+step: 2. Act | Arrange order 12, ask for the amount in the act step, and assert that 100 came back. | focus: 1
+step: 3. Assert | Five asserts in one test mix different bugs into one failure. Keep one behavior in one test. | focus: 2
 :::
 
 A test method means this in plain words. A test method has three parts: arrange the data, act by calling, and assert by checking. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Arrange order 12, ask for the amount in the act step, and assert that 100 came back. If you cannot recompute that by hand, the definition is still foggy.
@@ -61,9 +61,9 @@ subtitle: Like Amazon and Assert equals
 nodes: Expected | Actual | Pass
 captions: 100 | 100 | green
 pill: ok | focus
-step: 1. Expected | Put order 12 and amount 100 on the node Expected. Assert equals passes when both values are equal. Put the expected value first in the message. | focus: 0
-step: 2. Actual | Move to Actual and run the sample. For order 12, expected 100 and actual 100 produce a pass. | focus: 1
-step: 3. Pass | On the last node Pass, check the boundary. An assert that is always true, such as 1 equals 1, does not check amount 100. | focus: 2
+step: 1. Expected | Assert equals passes when both values are equal. Put the expected value first in the message. | focus: 0
+step: 2. Actual | For order 12, expected 100 and actual 100 produce a pass. | focus: 1
+step: 3. Pass | An assert that is always true, such as 1 equals 1, does not check amount 100. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. For order 12, expected 100 and actual 100 produce a pass. Call this part Assert equals. Assert equals passes when both values are equal. Put the expected value first in the message. A fresher should be able to repeat those two sentences without a slide.
@@ -75,8 +75,8 @@ Now break the sample on purpose. An assert that is always true, such as 1 equals
 :::company
 name: Amazon
 url: https://www.amazon.com/
-hi: Amazon ke ek seekhne wale scene mein a system like Amazon could test a controller with a stub and a status assertion. Yeh Amazon ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Testing: JUnit, Mockito, MockMvc, Testcontainers sirf padhai ka example hai.
-en: In a public learning example, a system like Amazon could test a controller with a stub and a status assertion. This is not a private number and not an internal design from Amazon.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -85,9 +85,9 @@ subtitle: Like Amazon showing a stub returning 100 for order 12
 nodes: Fake | When | Return
 captions: repo | id 12 | 100
 pill: ok | focus
-step: 1. Fake | Put order 12 and amount 100 on the node Fake. A stub means when this method runs with this argument, return this fixed value. | focus: 0
-step: 2. When | Move to When and run the sample. The stub returns amount 100 for id 12, so the test for order 12 passes. | focus: 1
-step: 3. Return | On the last node Return, check the boundary. A very loose argument matcher will also return 100 for id 99, and the test will lie. | focus: 2
+step: 1. Fake | A stub means when this method runs with this argument, return this fixed value. | focus: 0
+step: 2. When | The stub returns amount 100 for id 12, so the test for order 12 passes. | focus: 1
+step: 3. Return | A very loose argument matcher will also return 100 for id 99, and the test will lie. | focus: 2
 :::
 
 Hold the helper story to one order. Mockito builds a fake collaborator. A stub returns a fixed answer. Verify checks whether a method was called. Do the arithmetic or the status check out loud. The stub returns amount 100 for order 12, the test passes, and no database call happens. That concrete line is the whole point of studying Mockito with amount 100.
@@ -102,9 +102,9 @@ subtitle: Like Amazon and Stub a repository
 nodes: Fake | When | Return
 captions: repo | id 12 | 100
 pill: ok | focus
-step: 1. Fake | Put order 12 and amount 100 on the node Fake. A stub means when this method runs with this argument, return this fixed value. | focus: 0
-step: 2. When | Move to When and run the sample. The stub returns amount 100 for id 12, so the test for order 12 passes. | focus: 1
-step: 3. Return | On the last node Return, check the boundary. A very loose argument matcher will also return 100 for id 99, and the test will lie. | focus: 2
+step: 1. Fake | A stub means when this method runs with this argument, return this fixed value. | focus: 0
+step: 2. When | The stub returns amount 100 for id 12, so the test for order 12 passes. | focus: 1
+step: 3. Return | A very loose argument matcher will also return 100 for id 99, and the test will lie. | focus: 2
 :::
 
 Read this as a bug you want to prevent. A stub means when this method runs with this argument, return this fixed value. The safe walk uses order 12 and amount 100. The stub returns amount 100 for id 12, so the test for order 12 passes. That is Stub a repository with the numbers still visible, not a definition floating alone.
@@ -138,9 +138,9 @@ subtitle: Like Amazon and Verify a call
 nodes: Call | Verify | Times
 captions: save once | check | 1
 pill: ok | focus
-step: 1. Call | Put order 12 and amount 100 on the node Call. Verify checks how many times a collaborator method ran. | focus: 0
-step: 2. Verify | Move to Verify and run the sample. Saving order 12 with amount 100 should happen once, not twice. | focus: 1
-step: 3. Times | On the last node Times, check the boundary. Without verify, a stub only returns a value. You will not know whether save ran. | focus: 2
+step: 1. Call | Verify checks how many times a collaborator method ran. | focus: 0
+step: 2. Verify | Saving order 12 with amount 100 should happen once, not twice. | focus: 1
+step: 3. Times | Without verify, a stub only returns a value. You will not know whether save ran. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. Saving order 12 with amount 100 should happen once, not twice. On the right write the name Verify a call. Verify checks how many times a collaborator method ran. The two sides belong together, or the answer is only a slogan.
@@ -152,8 +152,8 @@ A service that only rehearses the success path will ship the bug. Without verify
 :::company
 name: Amazon
 url: https://www.amazon.com/
-hi: Amazon ke ek seekhne wale scene mein a system like Amazon could test a controller with a stub and a status assertion. Yeh Amazon ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Testing: JUnit, Mockito, MockMvc, Testcontainers sirf padhai ka example hai.
-en: In a public learning example, a system like Amazon could test a controller with a stub and a status assertion. This is not a private number and not an internal design from Amazon.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -162,9 +162,9 @@ subtitle: Like Amazon showing HTTP 200 for order 12
 nodes: Request | Controller | Result
 captions: GET /orders/12 | method | mvc result
 pill: ok | focus
-step: 1. Request | Put order 12 and amount 100 on the node Request. Perform builds the request and takes it to the controller without opening a socket. | focus: 0
-step: 2. Controller | Move to Controller and run the sample. GET /orders/12 reaches the handler for order 12 where amount 100 is ready. | focus: 1
-step: 3. Result | On the last node Result, check the boundary. Calling a real port 8080 is not MockMvc. That is a different integration test. | focus: 2
+step: 1. Request | Perform builds the request and takes it to the controller without opening a socket. | focus: 0
+step: 2. Controller | GET /orders/12 reaches the handler for order 12 where amount 100 is ready. | focus: 1
+step: 3. Result | Calling a real port 8080 is not MockMvc. That is a different integration test. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. GET for order 12 expects status 200 and body amount 100. Call this part MockMvc. MockMvc sends an HTTP request to the controller without starting a server, and it asserts status and body. A fresher should be able to repeat those two sentences without a slide.
@@ -179,9 +179,9 @@ subtitle: Like Amazon and Perform a GET
 nodes: Request | Controller | Result
 captions: GET /orders/12 | method | mvc result
 pill: ok | focus
-step: 1. Request | Put order 12 and amount 100 on the node Request. Perform builds the request and takes it to the controller without opening a socket. | focus: 0
-step: 2. Controller | Move to Controller and run the sample. GET /orders/12 reaches the handler for order 12 where amount 100 is ready. | focus: 1
-step: 3. Result | On the last node Result, check the boundary. Calling a real port 8080 is not MockMvc. That is a different integration test. | focus: 2
+step: 1. Request | Perform builds the request and takes it to the controller without opening a socket. | focus: 0
+step: 2. Controller | GET /orders/12 reaches the handler for order 12 where amount 100 is ready. | focus: 1
+step: 3. Result | Calling a real port 8080 is not MockMvc. That is a different integration test. | focus: 2
 :::
 
 A reviewer asks what Perform a GET changes for a single request. Perform builds the request and takes it to the controller without opening a socket. You answer with the sample, not with a diagram full of arrows. GET /orders/12 reaches the handler for order 12 where amount 100 is ready. Order 12 and amount 100 stay on the page until the result is obvious.
@@ -196,9 +196,9 @@ subtitle: Like Amazon and Status and body
 nodes: Status | Body | Pass
 captions: 200 | 100 | both
 pill: ok | focus
-step: 1. Status | Put order 12 and amount 100 on the node Status. Assert both the status and the body. One without the other is incomplete. | focus: 0
-step: 2. Body | Move to Body and run the sample. When status 200 and body amount 100 both match, the test passes. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
-step: 3. Pass | On the last node Pass, check the boundary. Do not write a pass for 200 and body 0. That paints a bug green. | focus: 2
+step: 1. Status | Assert both the status and the body. One without the other is incomplete. | focus: 0
+step: 2. Body | When status 200 and body amount 100 both match, the test passes. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
+step: 3. Pass | Do not write a pass for 200 and body 0. That paints a bug green. | focus: 2
 :::
 
 Learn the rule by executing it once. Assert both the status and the body. One without the other is incomplete. The execution is small on purpose: order 12, amount 100. When status 200 and body amount 100 both match, the test passes. Keep order 12 and amount 100 as the sample beside this case. After that execution, Status and body is a thing you did, not a heading you memorised.
@@ -230,8 +230,8 @@ pass status 200 amount 100
 :::company
 name: Amazon
 url: https://www.amazon.com/
-hi: Amazon ke ek seekhne wale scene mein a system like Amazon could test a controller with a stub and a status assertion. Yeh Amazon ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Testing: JUnit, Mockito, MockMvc, Testcontainers sirf padhai ka example hai.
-en: In a public learning example, a system like Amazon could test a controller with a stub and a status assertion. This is not a private number and not an internal design from Amazon.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -240,9 +240,9 @@ subtitle: Like Amazon showing order 12 running on a real database
 nodes: Image | Port | Query
 captions: db image | random | real sql
 pill: ok | focus
-step: 1. Image | Put order 12 and amount 100 on the node Image. A real database means the same engine production uses, with only a small data set. | focus: 0
-step: 2. Port | Move to Port and run the sample. Insert order 12 with amount 100 and run the same select the app runs. | focus: 1
-step: 3. Query | On the last node Query, check the boundary. A query that passes on H2 can fail on the production engine, so match the engine. | focus: 2
+step: 1. Image | A real database means the same engine production uses, with only a small data set. | focus: 0
+step: 2. Port | Insert order 12 with amount 100 and run the same select the app runs. | focus: 1
+step: 3. Query | A query that passes on H2 can fail on the production engine, so match the engine. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. The query for order 12 and amount 100 runs on that container, not on a fake in-memory grammar. On the right write the name The Testcontainers idea. Testcontainers starts a real database container during the test and removes it afterwards. The two sides belong together, or the answer is only a slogan.
@@ -257,9 +257,9 @@ subtitle: Like Amazon and A real database
 nodes: Image | Port | Query
 captions: db image | random | real sql
 pill: ok | focus
-step: 1. Image | Put order 12 and amount 100 on the node Image. A real database means the same engine production uses, with only a small data set. | focus: 0
-step: 2. Port | Move to Port and run the sample. Insert order 12 with amount 100 and run the same select the app runs. | focus: 1
-step: 3. Query | On the last node Query, check the boundary. A query that passes on H2 can fail on the production engine, so match the engine. | focus: 2
+step: 1. Image | A real database means the same engine production uses, with only a small data set. | focus: 0
+step: 2. Port | Insert order 12 with amount 100 and run the same select the app runs. | focus: 1
+step: 3. Query | A query that passes on H2 can fail on the production engine, so match the engine. | focus: 2
 :::
 
 Separate the word from the effect. The word is A real database. The effect on the sample is next. A real database means the same engine production uses, with only a small data set. Insert order 12 with amount 100 and run the same select the app runs. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
@@ -274,9 +274,9 @@ subtitle: Like Amazon and A fake is not enough for SQL
 nodes: Stub | Sql | Miss
 captions: returns 100 | never runs | bug hidden
 pill: ok | focus
-step: 1. Stub | Put order 12 and amount 100 on the node Stub. A repository stub never runs SQL. A wrong column name stays green inside a stub. | focus: 0
-step: 2. Sql | Move to Sql and run the sample. The stub returns amount 100 for order 12 whether the column is amount or amt. The container query fails on amt. | focus: 1
-step: 3. Miss | On the last node Miss, check the boundary. Do not start a container for every test. Use it for SQL tests, and keep the rest on stubs so the suite stays fast. | focus: 2
+step: 1. Stub | A repository stub never runs SQL. A wrong column name stays green inside a stub. | focus: 0
+step: 2. Sql | The stub returns amount 100 for order 12 whether the column is amount or amt. The container query fails on amt. | focus: 1
+step: 3. Miss | Do not start a container for every test. Use it for SQL tests, and keep the rest on stubs so the suite stays fast. | focus: 2
 :::
 
 Hold the helper story to one order. A repository stub never runs SQL. A wrong column name stays green inside a stub. Do the arithmetic or the status check out loud. The stub returns amount 100 for order 12 whether the column is amount or amt. The container query fails on amt. That concrete line is the whole point of studying A fake is not enough for SQL with amount 100.
@@ -397,7 +397,7 @@ What is Stub a repository, in one definition a fresher can repeat?
 ---
 A stub means when this method runs with this argument, return this fixed value. The sample for this answer is order 12 with amount 100. The stub returns amount 100 for id 12, so the test for order 12 passes. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. A very loose argument matcher will also return 100 for id 99, and the test will lie. Do not invent a private number or an internal design for Amazon, because you do not have that data. You may say that a system like Amazon could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. A very loose argument matcher will also return 100 for id 99, and the test will lie. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -405,7 +405,7 @@ How do you dry-run Verify a call on order 12 with amount 100?
 ---
 Verify checks how many times a collaborator method ran. The sample for this answer is order 12 with amount 100. Saving order 12 with amount 100 should happen once, not twice. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Without verify, a stub only returns a value. You will not know whether save ran. Do not invent a private number or an internal design for Amazon, because you do not have that data. You may say that a system like Amazon could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Without verify, a stub only returns a value. You will not know whether save ran. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -413,7 +413,7 @@ What bug ships if the team ignores the boundary of Perform a GET?
 ---
 Perform builds the request and takes it to the controller without opening a socket. The sample for this answer is order 12 with amount 100. GET /orders/12 reaches the handler for order 12 where amount 100 is ready. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Calling a real port 8080 is not MockMvc. That is a different integration test. Do not invent a private number or an internal design for Amazon, because you do not have that data. You may say that a system like Amazon could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Calling a real port 8080 is not MockMvc. That is a different integration test. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -421,7 +421,7 @@ Why is the happy path alone a weak interview answer for Status and body?
 ---
 Assert both the status and the body. One without the other is incomplete. The sample for this answer is order 12 with amount 100. When status 200 and body amount 100 both match, the test passes. Keep order 12 and amount 100 as the sample beside this case. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Do not write a pass for 200 and body 0. That paints a bug green. Do not invent a private number or an internal design for Amazon, because you do not have that data. You may say that a system like Amazon could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Do not write a pass for 200 and body 0. That paints a bug green. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -429,7 +429,7 @@ What must you refuse to invent about a real company while explaining A test meth
 ---
 A test method has three parts: arrange the data, act by calling, and assert by checking. The sample for this answer is order 12 with amount 100. Arrange order 12, ask for the amount in the act step, and assert that 100 came back. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Five asserts in one test mix different bugs into one failure. Keep one behavior in one test. Do not invent a private number or an internal design for Amazon, because you do not have that data. You may say that a system like Amazon could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Five asserts in one test mix different bugs into one failure. Keep one behavior in one test. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -437,6 +437,6 @@ Which small numbers do you write for Assert equals, and why those numbers?
 ---
 Assert equals passes when both values are equal. Put the expected value first in the message. The sample for this answer is order 12 with amount 100. For order 12, expected 100 and actual 100 produce a pass. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. An assert that is always true, such as 1 equals 1, does not check amount 100. Do not invent a private number or an internal design for Amazon, because you do not have that data. You may say that a system like Amazon could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. An assert that is always true, such as 1 equals 1, does not check amount 100. The success case and the break both belong in the answer.
 :::
 

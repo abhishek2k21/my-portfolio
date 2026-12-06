@@ -17,8 +17,8 @@ Paanch nodes. Quorum nodes ko do se divide karke plus one hai. Integer math mein
 :::company
 name: Amazon
 url: https://www.amazon.com
-hi: Ek system jaise Amazon order status ko strong rakh sakta hai aur profile photo ko eventual. Yeh Amazon ka private setting nahi hai.
-en: A system like Amazon could keep order status strong and a profile photo eventual. This is not a private Amazon setting.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -73,8 +73,8 @@ Agar beech ka hissa fail ho, aage ka number tab bhi print ho sakta hai, lekin us
 :::company
 name: Amazon
 url: https://www.amazon.com
-hi: Ek system jaise Amazon order status ko strong rakh sakta hai aur profile photo ko eventual. Yeh Amazon ka private setting nahi hai.
-en: A system like Amazon could keep order status strong and a profile photo eventual. This is not a private Amazon setting.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -148,8 +148,8 @@ public class QuorumSize {
 :::company
 name: Amazon
 url: https://www.amazon.com
-hi: Ek system jaise Amazon order status ko strong rakh sakta hai aur profile photo ko eventual. Yeh Amazon ka private setting nahi hai.
-en: A system like Amazon could keep order status strong and a profile photo eventual. This is not a private Amazon setting.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -225,8 +225,8 @@ public class StaleCopies {
 :::company
 name: Amazon
 url: https://www.amazon.com
-hi: Ek system jaise Amazon order status ko strong rakh sakta hai aur profile photo ko eventual. Yeh Amazon ka private setting nahi hai.
-en: A system like Amazon could keep order status strong and a profile photo eventual. This is not a private Amazon setting.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps

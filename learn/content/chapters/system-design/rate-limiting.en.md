@@ -8,7 +8,7 @@ tags: [rate-limit, token-bucket, leaky-bucket]
 
 ## Introduction
 
-A rate limit protects a service. In a token bucket you hold tokens, each allowed request spends one, and tokens refill over time. This lesson's first program does not refill: seven calls against five tokens allow five and reject two. A leaky bucket leaks a fixed amount each tick, then accepts only what room remains. Past capacity is spilled, which you can map to HTTP 429. The limit can be per user or global. These are lesson numbers, not a provider's live quota. A system like Razorpay could reject a burst of API calls once the token bucket is empty. The two programs in this chapter print 5 2 and 3 4. Both are lesson assumptions.
+A rate limit protects a service. In a token bucket you hold tokens, each allowed request spends one, and tokens refill over time. This lesson's first program does not refill: seven calls against five tokens allow five and reject two. A leaky bucket leaks a fixed amount each tick, then accepts only what room remains. Past capacity is spilled, which you can map to HTTP 429. The limit can be per user or global. These are lesson numbers, not a provider's live quota.  The two programs in this chapter print 5 2 and 3 4. Both are lesson assumptions.
 
 Start with 5 tokens and 7 requests. Each allowed request spends one token. Five are allowed and two are rejected. The print is 5 2. Capacity is 4, leak is 1 each tick, arrivals are 3, 3, and 3. Spill totals 3 and the water left is 4. Do not add them together when the units differ. refilling tokens inside a program that was written with a fixed bucket and no refill.
 
@@ -17,8 +17,8 @@ Start with 5 tokens and 7 requests. Each allowed request spends one token. Five 
 :::company
 name: Razorpay
 url: https://razorpay.com
-hi: Ek system jaise Razorpay API calls ko token bucket se rok sakta hai, isliye ek client baaki ko bhookha na chhode. Yeh Razorpay ka private limit nahi hai.
-en: A system like Razorpay could stop API calls with a token bucket, so one client does not starve the rest. This is not a private Razorpay limit.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ step: 2. Example | The example is a system like Razorpay, not their private desi
 step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
 :::
 
-A rate limit protects a service. In a token bucket you hold tokens, each allowed request spends one, and tokens refill over time. This lesson's first program does not refill: seven calls against five tokens allow five and reject two. A leaky bucket leaks a fixed amount each tick, then accepts only what room remains. Past capacity is spilled, which you can map to HTTP 429. The limit can be per user or global. These are lesson numbers, not a provider's live quota. A system like Razorpay could reject a burst of API calls once the token bucket is empty. The wrong line is: refilling tokens inside a program that was written with a fixed bucket and no refill.
+A rate limit protects a service. In a token bucket you hold tokens, each allowed request spends one, and tokens refill over time. This lesson's first program does not refill: seven calls against five tokens allow five and reject two. A leaky bucket leaks a fixed amount each tick, then accepts only what room remains. Past capacity is spilled, which you can map to HTTP 429. The limit can be per user or global. These are lesson numbers, not a provider's live quota.  The wrong line is: refilling tokens inside a program that was written with a fixed bucket and no refill.
 
 ### 1.1 What the word means
 
@@ -47,7 +47,7 @@ step: 2. Example | The example is a system like Razorpay, not their private desi
 step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
 :::
 
-A rate limit protects a service. In a token bucket you hold tokens, each allowed request spends one, and tokens refill over time. This lesson's first program does not refill: seven calls against five tokens allow five and reject two. A leaky bucket leaks a fixed amount each tick, then accepts only what room remains. Past capacity is spilled, which you can map to HTTP 429. The limit can be per user or global. These are lesson numbers, not a provider's live quota. Say this definition before the number, or the listener thinks you saw a Razorpay dashboard. A system like Razorpay could reject a burst of API calls once the token bucket is empty.
+A rate limit protects a service. In a token bucket you hold tokens, each allowed request spends one, and tokens refill over time. This lesson's first program does not refill: seven calls against five tokens allow five and reject two. A leaky bucket leaks a fixed amount each tick, then accepts only what room remains. Past capacity is spilled, which you can map to HTTP 429. The limit can be per user or global. These are lesson numbers, not a provider's live quota. Say this definition before the number, or the listener thinks you saw a Razorpay dashboard. 
 
 The boundary is: refilling tokens inside a program that was written with a fixed bucket and no refill. If you say that line, you will attach the next number to the wrong system. Keep the definition and the wrong line together. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
@@ -64,7 +64,7 @@ step: 2. Bucket | A token bucket spends a token. A leaky bucket checks room afte
 step: 3. Decision | No token means reject. No room means spill. | focus: 2
 :::
 
-A call arrives, the bucket spends a token or leaks a unit, and the leftover decides allow or spill. Do not break this path into more than three boxes until the first path is clear. A system like Razorpay could reject a burst of API calls once the token bucket is empty. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+A call arrives, the bucket spends a token or leaks a unit, and the leftover decides allow or spill. Do not break this path into more than three boxes until the first path is clear.  This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 If the middle piece fails, a later number can still print, but the person's result is wrong. refilling tokens inside a program that was written with a fixed bucket and no refill. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
@@ -73,8 +73,8 @@ If the middle piece fails, a later number can still print, but the person's resu
 :::company
 name: Razorpay
 url: https://razorpay.com
-hi: Ek system jaise Razorpay API calls ko token bucket se rok sakta hai, isliye ek client baaki ko bhookha na chhode. Yeh Razorpay ka private limit nahi hai.
-en: A system like Razorpay could stop API calls with a token bucket, so one client does not starve the rest. This is not a private Razorpay limit.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps
@@ -158,8 +158,8 @@ public class TokenBucket {
 :::company
 name: Razorpay
 url: https://razorpay.com
-hi: Ek system jaise Razorpay API calls ko token bucket se rok sakta hai, isliye ek client baaki ko bhookha na chhode. Yeh Razorpay ka private limit nahi hai.
-en: A system like Razorpay could stop API calls with a token bucket, so one client does not starve the rest. This is not a private Razorpay limit.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps
@@ -243,8 +243,8 @@ public class LeakyBucket {
 :::company
 name: Razorpay
 url: https://razorpay.com
-hi: Ek system jaise Razorpay API calls ko token bucket se rok sakta hai, isliye ek client baaki ko bhookha na chhode. Yeh Razorpay ka private limit nahi hai.
-en: A system like Razorpay could stop API calls with a token bucket, so one client does not starve the rest. This is not a private Razorpay limit.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps
@@ -312,7 +312,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 ## Summary
 
-- **1. Why a limit exists.** A rate limit protects a service. In a token bucket you hold tokens, each allowed request spends one, and tokens refill over time. This lesson's first program does not refill: seven calls against five tokens allow five and reject two. A leaky bucket leaks a fixed amount each tick, then accepts only what room remains. Past capacity is spilled, which you can map to HTTP 429. The limit can be per user or global. These are lesson numbers, not a provider's live quota. Say this definition before the number, or the listener thinks you saw a Razorpay dashboard. A system like Razorpay could reject a burst of API calls once the token bucket is empty.
+- **1. Why a limit exists.** A rate limit protects a service. In a token bucket you hold tokens, each allowed request spends one, and tokens refill over time. This lesson's first program does not refill: seven calls against five tokens allow five and reject two. A leaky bucket leaks a fixed amount each tick, then accepts only what room remains. Past capacity is spilled, which you can map to HTTP 429. The limit can be per user or global. These are lesson numbers, not a provider's live quota. Say this definition before the number, or the listener thinks you saw a Razorpay dashboard. 
 - **2. Token bucket.** Start with 5 tokens and 7 requests. Each allowed request spends one token. Five are allowed and two are rejected. The print is 5 2. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 - **3. Leaky bucket.** Capacity is 4, leak is 1 each tick, arrivals are 3, 3, and 3. Spill totals 3 and the water left is 4. Do not add this trace to the first output 5 2 unless the units match. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 - **4. How to say it.** A token bucket allows 5 of 7 calls in this lesson and rejects 2. A leaky bucket spills 3 and ends with 4. That line has both the definition and the room for the number. A rate limit protects a service. In a token bucket you hold tokens, each allowed request spends one, and tokens refill over time. This lesson's first program does not refill: seven calls against five tokens allow five and reject two. A leaky bucket leaks a fixed amount each tick, then accepts only what room remains. Past capacity is spilled, which you can map to HTTP 429. The limit can be per user or global. These are lesson numbers, not a provider's live quota.
@@ -408,7 +408,7 @@ What does Rate Limiting mean?
 ---
 A rate limit protects a service. In a token bucket you hold tokens, each allowed request spends one, and tokens refill over time. This lesson's first program does not refill: seven calls against five tokens allow five and reject two. A leaky bucket leaks a fixed amount each tick, then accepts only what room remains. Past capacity is spilled, which you can map to HTTP 429. The limit can be per user or global. These are lesson numbers, not a provider's live quota.
 
-A system like Razorpay could reject a burst of API calls once the token bucket is empty. The wrong line is: refilling tokens inside a program that was written with a fixed bucket and no refill.
+ The wrong line is: refilling tokens inside a program that was written with a fixed bucket and no refill.
 :::
 
 :::qa

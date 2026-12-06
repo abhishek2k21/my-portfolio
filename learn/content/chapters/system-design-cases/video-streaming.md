@@ -17,8 +17,8 @@ Numbers lesson assumption hain. 1000 ko 3 se multiply karke 3000 milta hai. Unit
 :::company
 name: Netflix
 url: https://www.netflix.com
-hi: Ek system jaise Netflix video ko chunks mein edge se de sakta hai, isliye player bitrate badal sakta hai. Yeh Netflix ka private player nahi hai.
-en: A system like Netflix could serve video as chunks from the edge, so a player can change bitrate. This is not a private Netflix player.
+hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
+en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
 :::
 
 :::steps
@@ -73,8 +73,8 @@ Ek aur non-functional point availability ka hai, lekin use CAP chapter ke bina a
 :::company
 name: Netflix
 url: https://www.netflix.com
-hi: Ek system jaise Netflix video ko chunks mein edge se de sakta hai, isliye player bitrate badal sakta hai. Yeh Netflix ka private player nahi hai.
-en: A system like Netflix could serve video as chunks from the edge, so a player can change bitrate. This is not a private Netflix player.
+hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
+en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
 :::
 
 :::steps
@@ -147,8 +147,8 @@ public class PlayMegabits {
 :::company
 name: Netflix
 url: https://www.netflix.com
-hi: Ek system jaise Netflix video ko chunks mein edge se de sakta hai, isliye player bitrate badal sakta hai. Yeh Netflix ka private player nahi hai.
-en: A system like Netflix could serve video as chunks from the edge, so a player can change bitrate. This is not a private Netflix player.
+hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
+en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
 :::
 
 :::steps
@@ -203,8 +203,8 @@ Body mein ek short code aur ek sentence rakho jo next action bole. Title id ki s
 :::company
 name: Netflix
 url: https://www.netflix.com
-hi: Ek system jaise Netflix video ko chunks mein edge se de sakta hai, isliye player bitrate badal sakta hai. Yeh Netflix ka private player nahi hai.
-en: A system like Netflix could serve video as chunks from the edge, so a player can change bitrate. This is not a private Netflix player.
+hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
+en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
 :::
 
 :::steps
@@ -259,8 +259,8 @@ Lookup ko poori table scan mat banana. 3000 megabits per second pe scan mahanga 
 :::company
 name: Netflix
 url: https://www.netflix.com
-hi: Ek system jaise Netflix video ko chunks mein edge se de sakta hai, isliye player bitrate badal sakta hai. Yeh Netflix ka private player nahi hai.
-en: A system like Netflix could serve video as chunks from the edge, so a player can change bitrate. This is not a private Netflix player.
+hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
+en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
 :::
 
 :::steps
@@ -315,8 +315,8 @@ Read path ko write path jitna bhaari mat banao. Reads 3 guna zyada hain is assum
 :::company
 name: Netflix
 url: https://www.netflix.com
-hi: Ek system jaise Netflix video ko chunks mein edge se de sakta hai, isliye player bitrate badal sakta hai. Yeh Netflix ka private player nahi hai.
-en: A system like Netflix could serve video as chunks from the edge, so a player can change bitrate. This is not a private Netflix player.
+hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
+en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
 :::
 
 :::steps
@@ -392,8 +392,8 @@ public class BitrateDown {
 :::company
 name: Netflix
 url: https://www.netflix.com
-hi: Ek system jaise Netflix video ko chunks mein edge se de sakta hai, isliye player bitrate badal sakta hai. Yeh Netflix ka private player nahi hai.
-en: A system like Netflix could serve video as chunks from the edge, so a player can change bitrate. This is not a private Netflix player.
+hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
+en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
 :::
 
 :::steps

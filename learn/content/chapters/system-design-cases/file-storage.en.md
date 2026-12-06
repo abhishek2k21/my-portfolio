@@ -17,8 +17,8 @@ The numbers are a lesson assumption. multiply 50 by 4 to get 200. The unit is me
 :::company
 name: Google
 url: https://www.google.com
-hi: Ek system jaise Google file ka metadata alag aur bytes chunks mein rakh sakta hai, isliye upload beech mein ruk kar aage badh sake. Yeh Google ka private drive nahi hai.
-en: A system like Google could keep file metadata apart from bytes in chunks, so an upload can resume. This is not a private Google drive.
+hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
+en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
 :::
 
 :::steps
@@ -73,8 +73,8 @@ Another non-functional point is availability, but do not leave it half-said with
 :::company
 name: Google
 url: https://www.google.com
-hi: Ek system jaise Google file ka metadata alag aur bytes chunks mein rakh sakta hai, isliye upload beech mein ruk kar aage badh sake. Yeh Google ka private drive nahi hai.
-en: A system like Google could keep file metadata apart from bytes in chunks, so an upload can resume. This is not a private Google drive.
+hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
+en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
 :::
 
 :::steps
@@ -147,8 +147,8 @@ public class UploadMbps {
 :::company
 name: Google
 url: https://www.google.com
-hi: Ek system jaise Google file ka metadata alag aur bytes chunks mein rakh sakta hai, isliye upload beech mein ruk kar aage badh sake. Yeh Google ka private drive nahi hai.
-en: A system like Google could keep file metadata apart from bytes in chunks, so an upload can resume. This is not a private Google drive.
+hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
+en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
 :::
 
 :::steps
@@ -203,8 +203,8 @@ Keep a short code and one sentence in the body that names the next action. The d
 :::company
 name: Google
 url: https://www.google.com
-hi: Ek system jaise Google file ka metadata alag aur bytes chunks mein rakh sakta hai, isliye upload beech mein ruk kar aage badh sake. Yeh Google ka private drive nahi hai.
-en: A system like Google could keep file metadata apart from bytes in chunks, so an upload can resume. This is not a private Google drive.
+hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
+en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
 :::
 
 :::steps
@@ -259,8 +259,8 @@ Do not make the lookup a full table scan. At 200 megabytes per second, a scan is
 :::company
 name: Google
 url: https://www.google.com
-hi: Ek system jaise Google file ka metadata alag aur bytes chunks mein rakh sakta hai, isliye upload beech mein ruk kar aage badh sake. Yeh Google ka private drive nahi hai.
-en: A system like Google could keep file metadata apart from bytes in chunks, so an upload can resume. This is not a private Google drive.
+hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
+en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
 :::
 
 :::steps
@@ -315,8 +315,8 @@ Do not make the read path as heavy as the write path. Reads are 4 times the writ
 :::company
 name: Google
 url: https://www.google.com
-hi: Ek system jaise Google file ka metadata alag aur bytes chunks mein rakh sakta hai, isliye upload beech mein ruk kar aage badh sake. Yeh Google ka private drive nahi hai.
-en: A system like Google could keep file metadata apart from bytes in chunks, so an upload can resume. This is not a private Google drive.
+hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
+en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
 :::
 
 :::steps
@@ -391,8 +391,8 @@ public class FileChunks {
 :::company
 name: Google
 url: https://www.google.com
-hi: Ek system jaise Google file ka metadata alag aur bytes chunks mein rakh sakta hai, isliye upload beech mein ruk kar aage badh sake. Yeh Google ka private drive nahi hai.
-en: A system like Google could keep file metadata apart from bytes in chunks, so an upload can resume. This is not a private Google drive.
+hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
+en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
 :::
 
 :::steps

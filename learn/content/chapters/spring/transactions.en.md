@@ -17,8 +17,8 @@ The chapter walks four stops: Commit and rollback, Transactional boundary, A mon
 :::company
 name: Razorpay
 url: https://razorpay.com/
-hi: Razorpay ke ek seekhne wale scene mein a system like Razorpay could commit two money writes together or roll both back. Yeh Razorpay ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Transactions sirf padhai ka example hai.
-en: In a public learning example, a system like Razorpay could commit two money writes together or roll both back. This is not a private number and not an internal design from Razorpay.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps
@@ -27,9 +27,9 @@ subtitle: Like Razorpay showing payment for order 12 matching the amount
 nodes: Order | Payment | Commit
 captions: 100 | 100 | both stay
 pill: ok | focus
-step: 1. Order | Put order 12 and amount 100 on the node Order. Commit happens when both writes succeed inside one transaction. | focus: 0
-step: 2. Payment | Move to Payment and run the sample. For order 12, amount 100 and payment 100 are equal, so the result is commit. | focus: 1
-step: 3. Commit | On the last node Commit, check the boundary. If one write already committed on another connection, rollback cannot erase it. | focus: 2
+step: 1. Order | Commit happens when both writes succeed inside one transaction. | focus: 0
+step: 2. Payment | For order 12, amount 100 and payment 100 are equal, so the result is commit. | focus: 1
+step: 3. Commit | If one write already committed on another connection, rollback cannot erase it. | focus: 2
 :::
 
 Learn the rule by executing it once. Commit means every change in the group is final. Rollback means every change in the group is removed. The execution is small on purpose: order 12, amount 100. When the order amount is 100 and the payment is 100, order 12 commits. After that execution, Commit and rollback is a thing you did, not a heading you memorised.
@@ -44,9 +44,9 @@ subtitle: Like Razorpay and Both rows commit
 nodes: Order | Payment | Commit
 captions: 100 | 100 | both stay
 pill: ok | focus
-step: 1. Order | Put order 12 and amount 100 on the node Order. Commit happens when both writes succeed inside one transaction. | focus: 0
-step: 2. Payment | Move to Payment and run the sample. For order 12, amount 100 and payment 100 are equal, so the result is commit. | focus: 1
-step: 3. Commit | On the last node Commit, check the boundary. If one write already committed on another connection, rollback cannot erase it. | focus: 2
+step: 1. Order | Commit happens when both writes succeed inside one transaction. | focus: 0
+step: 2. Payment | For order 12, amount 100 and payment 100 are equal, so the result is commit. | focus: 1
+step: 3. Commit | If one write already committed on another connection, rollback cannot erase it. | focus: 2
 :::
 
 Both rows commit means this in plain words. Commit happens when both writes succeed inside one transaction. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. For order 12, amount 100 and payment 100 are equal, so the result is commit. If you cannot recompute that by hand, the definition is still foggy.
@@ -80,9 +80,9 @@ subtitle: Like Razorpay and Short payment rolls back
 nodes: Order | Pay | Rollback
 captions: 100 | 90 | both gone
 pill: ok | focus
-step: 1. Order | Put order 12 and amount 100 on the node Order. Rollback happens when a rule inside the group breaks, such as a payment that is less than the amount. | focus: 0
-step: 2. Pay | Move to Pay and run the sample. Order 12 has amount 100 and the payment is 90, so the result is rollback and the order row does not remain. | focus: 1
-step: 3. Rollback | On the last node Rollback, check the boundary. Deleting only the payment row is not a rollback if the order row was already committed. | focus: 2
+step: 1. Order | Rollback happens when a rule inside the group breaks, such as a payment that is less than the amount. | focus: 0
+step: 2. Pay | Order 12 has amount 100 and the payment is 90, so the result is rollback and the order row does not remain. | focus: 1
+step: 3. Rollback | Deleting only the payment row is not a rollback if the order row was already committed. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. Order 12 has amount 100 and the payment is 90, so the result is rollback and the order row does not remain. Call this part Short payment rolls back. Rollback happens when a rule inside the group breaks, such as a payment that is less than the amount. A fresher should be able to repeat those two sentences without a slide.
@@ -113,8 +113,8 @@ rollback order 12
 :::company
 name: Razorpay
 url: https://razorpay.com/
-hi: Razorpay ke ek seekhne wale scene mein a system like Razorpay could commit two money writes together or roll both back. Yeh Razorpay ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Transactions sirf padhai ka example hai.
-en: In a public learning example, a system like Razorpay could commit two money writes together or roll both back. This is not a private number and not an internal design from Razorpay.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps
@@ -123,9 +123,9 @@ subtitle: Like Razorpay showing two writes for order 12 inside one method
 nodes: Start | Write | End
 captions: open tx | order and pay | commit
 pill: ok | focus
-step: 1. Start | Put order 12 and amount 100 on the node Start. Both writes should live in the method that carries the transactional annotation, so there is one boundary. | focus: 0
-step: 2. Write | Move to Write and run the sample. The order row and the payment row for order 12 and amount 100 are written in that same method. | focus: 1
-step: 3. End | On the last node End, check the boundary. Two separate methods without a shared transaction create two commits. | focus: 2
+step: 1. Start | Both writes should live in the method that carries the transactional annotation, so there is one boundary. | focus: 0
+step: 2. Write | The order row and the payment row for order 12 and amount 100 are written in that same method. | focus: 1
+step: 3. End | Two separate methods without a shared transaction create two commits. | focus: 2
 :::
 
 Hold the helper story to one order. The boundary is the method that opens a transaction when it starts and commits or rolls back when it ends. Do the arithmetic or the status check out loud. The service method for order 12 writes the order row and the payment row for amount 100 inside one boundary. That concrete line is the whole point of studying Transactional boundary with amount 100.
@@ -140,9 +140,9 @@ subtitle: Like Razorpay and One method, two writes
 nodes: Start | Write | End
 captions: open tx | order and pay | commit
 pill: ok | focus
-step: 1. Start | Put order 12 and amount 100 on the node Start. Both writes should live in the method that carries the transactional annotation, so there is one boundary. | focus: 0
-step: 2. Write | Move to Write and run the sample. The order row and the payment row for order 12 and amount 100 are written in that same method. | focus: 1
-step: 3. End | On the last node End, check the boundary. Two separate methods without a shared transaction create two commits. | focus: 2
+step: 1. Start | Both writes should live in the method that carries the transactional annotation, so there is one boundary. | focus: 0
+step: 2. Write | The order row and the payment row for order 12 and amount 100 are written in that same method. | focus: 1
+step: 3. End | Two separate methods without a shared transaction create two commits. | focus: 2
 :::
 
 Read this as a bug you want to prevent. Both writes should live in the method that carries the transactional annotation, so there is one boundary. The safe walk uses order 12 and amount 100. The order row and the payment row for order 12 and amount 100 are written in that same method. That is One method, two writes with the numbers still visible, not a definition floating alone.
@@ -157,9 +157,9 @@ subtitle: Like Razorpay and Self invocation
 nodes: Outside | This | Proxy
 captions: starts tx | skips tx | no boundary
 pill: ok | focus
-step: 1. Outside | Put order 12 and amount 100 on the node Outside. Self invocation means a class calls its own method through this. The proxy is not in the middle, so the annotation is skipped. | focus: 0
-step: 2. This | Move to This and run the sample. If the inner method for order 12 and amount 100 runs through this, no transaction starts and a partial write can remain. | focus: 1
-step: 3. Proxy | On the last node Proxy, check the boundary. Catch this bug in a test: after an exception the row count should be 0, not 1. | focus: 2
+step: 1. Outside | Self invocation means a class calls its own method through this. The proxy is not in the middle, so the annotation is skipped. | focus: 0
+step: 2. This | If the inner method for order 12 and amount 100 runs through this, no transaction starts and a partial write can remain. | focus: 1
+step: 3. Proxy | Catch this bug in a test: after an exception the row count should be 0, not 1. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. If the inner method for order 12 and amount 100 runs through this, no transaction starts and a partial write can remain. On the right write the name Self invocation. Self invocation means a class calls its own method through this. The proxy is not in the middle, so the annotation is skipped. The two sides belong together, or the answer is only a slogan.
@@ -171,8 +171,8 @@ A service that only rehearses the success path will ship the bug. Catch this bug
 :::company
 name: Razorpay
 url: https://razorpay.com/
-hi: Razorpay ke ek seekhne wale scene mein a system like Razorpay could commit two money writes together or roll both back. Yeh Razorpay ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Transactions sirf padhai ka example hai.
-en: In a public learning example, a system like Razorpay could commit two money writes together or roll both back. This is not a private number and not an internal design from Razorpay.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps
@@ -181,9 +181,9 @@ subtitle: Like Razorpay showing amount 100 and payment 100 for order 12
 nodes: Need | Paid | Keep
 captions: 100 | 100 | commit
 pill: ok | focus
-step: 1. Need | Put order 12 and amount 100 on the node Need. Equal amounts mean the payment gave what the order asked. Only then should both rows remain. | focus: 0
-step: 2. Paid | Move to Paid and run the sample. Order 12 amount 100 and payment 100 match, so the outcome is commit order 12. | focus: 1
-step: 3. Keep | On the last node Keep, check the boundary. Do not compare money with a binary float. Keep money in integer minor units so 0.1 and 0.2 errors stay away. | focus: 2
+step: 1. Need | Equal amounts mean the payment gave what the order asked. Only then should both rows remain. | focus: 0
+step: 2. Paid | Order 12 amount 100 and payment 100 match, so the outcome is commit order 12. | focus: 1
+step: 3. Keep | Do not compare money with a binary float. Keep money in integer minor units so 0.1 and 0.2 errors stay away. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. Amount 100 with payment 100 is a commit. Payment 90 is a rollback. Keep order 12 and amount 100 as the sample beside this case. Call this part A money example. Keep money writes in one transaction. An order without a payment, or a payment without an order, is a wrong book. A fresher should be able to repeat those two sentences without a slide.
@@ -198,9 +198,9 @@ subtitle: Like Razorpay and Equal amounts
 nodes: Need | Paid | Keep
 captions: 100 | 100 | commit
 pill: ok | focus
-step: 1. Need | Put order 12 and amount 100 on the node Need. Equal amounts mean the payment gave what the order asked. Only then should both rows remain. | focus: 0
-step: 2. Paid | Move to Paid and run the sample. Order 12 amount 100 and payment 100 match, so the outcome is commit order 12. | focus: 1
-step: 3. Keep | On the last node Keep, check the boundary. Do not compare money with a binary float. Keep money in integer minor units so 0.1 and 0.2 errors stay away. | focus: 2
+step: 1. Need | Equal amounts mean the payment gave what the order asked. Only then should both rows remain. | focus: 0
+step: 2. Paid | Order 12 amount 100 and payment 100 match, so the outcome is commit order 12. | focus: 1
+step: 3. Keep | Do not compare money with a binary float. Keep money in integer minor units so 0.1 and 0.2 errors stay away. | focus: 2
 :::
 
 A reviewer asks what Equal amounts changes for a single request. Equal amounts mean the payment gave what the order asked. Only then should both rows remain. You answer with the sample, not with a diagram full of arrows. Order 12 amount 100 and payment 100 match, so the outcome is commit order 12. Order 12 and amount 100 stay on the page until the result is obvious.
@@ -215,9 +215,9 @@ subtitle: Like Razorpay and Short payment
 nodes: Need | Paid | Undo
 captions: 100 | 90 | rollback
 pill: ok | focus
-step: 1. Need | Put order 12 and amount 100 on the node Need. A short payment means the group failed. Do not leave the order row committed alone. | focus: 0
-step: 2. Paid | Move to Paid and run the sample. When payment 90 arrives against amount 100, the outcome is rollback for order 12. | focus: 1
-step: 3. Undo | On the last node Undo, check the boundary. Showing a success screen and rolling back later is a lie. The database result comes first, then the screen. | focus: 2
+step: 1. Need | A short payment means the group failed. Do not leave the order row committed alone. | focus: 0
+step: 2. Paid | When payment 90 arrives against amount 100, the outcome is rollback for order 12. | focus: 1
+step: 3. Undo | Showing a success screen and rolling back later is a lie. The database result comes first, then the screen. | focus: 2
 :::
 
 Learn the rule by executing it once. A short payment means the group failed. Do not leave the order row committed alone. The execution is small on purpose: order 12, amount 100. When payment 90 arrives against amount 100, the outcome is rollback for order 12. After that execution, Short payment is a thing you did, not a heading you memorised.
@@ -229,8 +229,8 @@ The failure mode is part of the feature. Showing a success screen and rolling ba
 :::company
 name: Razorpay
 url: https://razorpay.com/
-hi: Razorpay ke ek seekhne wale scene mein a system like Razorpay could commit two money writes together or roll both back. Yeh Razorpay ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Transactions sirf padhai ka example hai.
-en: In a public learning example, a system like Razorpay could commit two money writes together or roll both back. This is not a private number and not an internal design from Razorpay.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps
@@ -239,9 +239,9 @@ subtitle: Like Razorpay showing order 12 not seeing a half-written row
 nodes: Write | Other | Rollback
 captions: uncommitted 100 | reads it | value vanishes
 pill: ok | focus
-step: 1. Write | Put order 12 and amount 100 on the node Write. A dirty read happens when another transaction reads your amount before you commit. | focus: 0
-step: 2. Other | Move to Other and run the sample. Order 12 amount 100 is still in an open transaction. If another request reads 100 and you roll back, it read a lie. | focus: 1
-step: 3. Rollback | On the last node Rollback, check the boundary. Do not run a report on a dirty read, because the total can vanish later. | focus: 2
+step: 1. Write | A dirty read happens when another transaction reads your amount before you commit. | focus: 0
+step: 2. Other | Order 12 amount 100 is still in an open transaction. If another request reads 100 and you roll back, it read a lie. | focus: 1
+step: 3. Rollback | Do not run a report on a dirty read, because the total can vanish later. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. If order 12 with amount 100 is not committed yet, another request should not read it. On the right write the name Isolation in plain words. Isolation says how much of another transaction's unfinished changes this transaction can see. The two sides belong together, or the answer is only a slogan.
@@ -256,9 +256,9 @@ subtitle: Like Razorpay and Dirty read
 nodes: Write | Other | Rollback
 captions: uncommitted 100 | reads it | value vanishes
 pill: ok | focus
-step: 1. Write | Put order 12 and amount 100 on the node Write. A dirty read happens when another transaction reads your amount before you commit. | focus: 0
-step: 2. Other | Move to Other and run the sample. Order 12 amount 100 is still in an open transaction. If another request reads 100 and you roll back, it read a lie. | focus: 1
-step: 3. Rollback | On the last node Rollback, check the boundary. Do not run a report on a dirty read, because the total can vanish later. | focus: 2
+step: 1. Write | A dirty read happens when another transaction reads your amount before you commit. | focus: 0
+step: 2. Other | Order 12 amount 100 is still in an open transaction. If another request reads 100 and you roll back, it read a lie. | focus: 1
+step: 3. Rollback | Do not run a report on a dirty read, because the total can vanish later. | focus: 2
 :::
 
 Separate the word from the effect. The word is Dirty read. The effect on the sample is next. A dirty read happens when another transaction reads your amount before you commit. Order 12 amount 100 is still in an open transaction. If another request reads 100 and you roll back, it read a lie. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
@@ -273,9 +273,9 @@ subtitle: Like Razorpay and Read committed
 nodes: Commit | Reader | Stable
 captions: then visible | sees final | no dirty
 pill: ok | focus
-step: 1. Commit | Put order 12 and amount 100 on the node Commit. Read committed means a reader sees only data that has been committed, not a half-finished write. | focus: 0
-step: 2. Reader | Move to Reader and run the sample. Amount 100 for order 12 becomes visible to another request only after commit, not before. | focus: 1
-step: 3. Stable | On the last node Stable, check the boundary. Read committed does not fully stop phantoms. Counting twice can include a new row that arrived in between. | focus: 2
+step: 1. Commit | Read committed means a reader sees only data that has been committed, not a half-finished write. | focus: 0
+step: 2. Reader | Amount 100 for order 12 becomes visible to another request only after commit, not before. | focus: 1
+step: 3. Stable | Read committed does not fully stop phantoms. Counting twice can include a new row that arrived in between. | focus: 2
 :::
 
 Hold the helper story to one order. Read committed means a reader sees only data that has been committed, not a half-finished write. Do the arithmetic or the status check out loud. Amount 100 for order 12 becomes visible to another request only after commit, not before. That concrete line is the whole point of studying Read committed with amount 100.
@@ -396,7 +396,7 @@ What is One method, two writes, in one definition a fresher can repeat?
 ---
 Both writes should live in the method that carries the transactional annotation, so there is one boundary. The sample for this answer is order 12 with amount 100. The order row and the payment row for order 12 and amount 100 are written in that same method. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Two separate methods without a shared transaction create two commits. Do not invent a private number or an internal design for Razorpay, because you do not have that data. You may say that a system like Razorpay could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Two separate methods without a shared transaction create two commits. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -404,7 +404,7 @@ How do you dry-run Self invocation on order 12 with amount 100?
 ---
 Self invocation means a class calls its own method through this. The proxy is not in the middle, so the annotation is skipped. The sample for this answer is order 12 with amount 100. If the inner method for order 12 and amount 100 runs through this, no transaction starts and a partial write can remain. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Catch this bug in a test: after an exception the row count should be 0, not 1. Do not invent a private number or an internal design for Razorpay, because you do not have that data. You may say that a system like Razorpay could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Catch this bug in a test: after an exception the row count should be 0, not 1. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -412,7 +412,7 @@ What bug ships if the team ignores the boundary of Equal amounts?
 ---
 Equal amounts mean the payment gave what the order asked. Only then should both rows remain. The sample for this answer is order 12 with amount 100. Order 12 amount 100 and payment 100 match, so the outcome is commit order 12. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Do not compare money with a binary float. Keep money in integer minor units so 0.1 and 0.2 errors stay away. Do not invent a private number or an internal design for Razorpay, because you do not have that data. You may say that a system like Razorpay could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Do not compare money with a binary float. Keep money in integer minor units so 0.1 and 0.2 errors stay away. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -420,7 +420,7 @@ Why is the happy path alone a weak interview answer for Short payment?
 ---
 A short payment means the group failed. Do not leave the order row committed alone. The sample for this answer is order 12 with amount 100. When payment 90 arrives against amount 100, the outcome is rollback for order 12. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Showing a success screen and rolling back later is a lie. The database result comes first, then the screen. Do not invent a private number or an internal design for Razorpay, because you do not have that data. You may say that a system like Razorpay could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Showing a success screen and rolling back later is a lie. The database result comes first, then the screen. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -428,7 +428,7 @@ What must you refuse to invent about a real company while explaining Both rows c
 ---
 Commit happens when both writes succeed inside one transaction. The sample for this answer is order 12 with amount 100. For order 12, amount 100 and payment 100 are equal, so the result is commit. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. If one write already committed on another connection, rollback cannot erase it. Do not invent a private number or an internal design for Razorpay, because you do not have that data. You may say that a system like Razorpay could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. If one write already committed on another connection, rollback cannot erase it. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -436,6 +436,6 @@ Which small numbers do you write for Short payment rolls back, and why those num
 ---
 Rollback happens when a rule inside the group breaks, such as a payment that is less than the amount. The sample for this answer is order 12 with amount 100. Order 12 has amount 100 and the payment is 90, so the result is rollback and the order row does not remain. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Deleting only the payment row is not a rollback if the order row was already committed. Do not invent a private number or an internal design for Razorpay, because you do not have that data. You may say that a system like Razorpay could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Deleting only the payment row is not a rollback if the order row was already committed. The success case and the break both belong in the answer.
 :::
 

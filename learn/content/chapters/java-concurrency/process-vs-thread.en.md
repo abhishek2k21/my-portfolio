@@ -17,8 +17,8 @@ The chapter walks four stops: A process, A thread, What they share, and Why the 
 :::company
 name: Uber
 url: https://www.uber.com/
-hi: Uber ke ek seekhne wale scene mein a system like Uber could share one heap across workers inside a single process. Yeh Uber ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Process aur thread sirf padhai ka example hai.
-en: In a public learning example, a system like Uber could share one heap across workers inside a single process. This is not a private number and not an internal design from Uber.
+hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
+en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
 :::
 
 :::steps
@@ -27,9 +27,9 @@ subtitle: Like Uber showing order 12 kept inside one process memory
 nodes: Program | Memory | Fence
 captions: one process | private | not shared
 pill: ok | focus
-step: 1. Program | Put order 12 and amount 100 on the node Program. Own memory means another process cannot grab your object through a pointer. | focus: 0
-step: 2. Memory | Move to Memory and run the sample. Order 12 with amount 100 stays inside this process. Another process must send a message. It cannot read the field directly. | focus: 1
-step: 3. Fence | On the last node Fence, check the boundary. A wrong picture is that two Java processes share one static variable. They do not. | focus: 2
+step: 1. Program | Own memory means another process cannot grab your object through a pointer. | focus: 0
+step: 2. Memory | Order 12 with amount 100 stays inside this process. Another process must send a message. It cannot read the field directly. | focus: 1
+step: 3. Fence | A wrong picture is that two Java processes share one static variable. They do not. | focus: 2
 :::
 
 Learn the rule by executing it once. A process means the operating system gave a program its own memory. Another process cannot read that memory directly. The execution is small on purpose: order 12, amount 100. Order 12 with amount 100 lives on this process heap, not on the neighbour process heap. After that execution, A process is a thing you did, not a heading you memorised.
@@ -44,9 +44,9 @@ subtitle: Like Uber and Its own memory
 nodes: Program | Memory | Fence
 captions: one process | private | not shared
 pill: ok | focus
-step: 1. Program | Put order 12 and amount 100 on the node Program. Own memory means another process cannot grab your object through a pointer. | focus: 0
-step: 2. Memory | Move to Memory and run the sample. Order 12 with amount 100 stays inside this process. Another process must send a message. It cannot read the field directly. | focus: 1
-step: 3. Fence | On the last node Fence, check the boundary. A wrong picture is that two Java processes share one static variable. They do not. | focus: 2
+step: 1. Program | Own memory means another process cannot grab your object through a pointer. | focus: 0
+step: 2. Memory | Order 12 with amount 100 stays inside this process. Another process must send a message. It cannot read the field directly. | focus: 1
+step: 3. Fence | A wrong picture is that two Java processes share one static variable. They do not. | focus: 2
 :::
 
 Its own memory means this in plain words. Own memory means another process cannot grab your object through a pointer. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Order 12 with amount 100 stays inside this process. Another process must send a message. It cannot read the field directly. If you cannot recompute that by hand, the definition is still foggy.
@@ -61,9 +61,9 @@ subtitle: Like Uber and A crash stays inside
 nodes: Bug | Process | Other
 captions: dies | one jvm | still up
 pill: ok | focus
-step: 1. Bug | Put order 12 and amount 100 on the node Bug. A crash takes down the process where the bug ran. The other process is in a different address space. | focus: 0
-step: 2. Process | Move to Process and run the sample. If the process that holds order 12 and amount 100 dies, a second payment process can keep doing its own work. | focus: 1
-step: 3. Other | On the last node Other, check the boundary. That is why putting everything in one process turns one crash into the whole shop going down. | focus: 2
+step: 1. Bug | A crash takes down the process where the bug ran. The other process is in a different address space. | focus: 0
+step: 2. Process | If the process that holds order 12 and amount 100 dies, a second payment process can keep doing its own work. | focus: 1
+step: 3. Other | That is why putting everything in one process turns one crash into the whole shop going down. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. If the process that holds order 12 and amount 100 dies, a second payment process can keep doing its own work. Call this part A crash stays inside. A crash takes down the process where the bug ran. The other process is in a different address space. A fresher should be able to repeat those two sentences without a slide.
@@ -75,8 +75,8 @@ Now break the sample on purpose. That is why putting everything in one process t
 :::company
 name: Uber
 url: https://www.uber.com/
-hi: Uber ke ek seekhne wale scene mein a system like Uber could share one heap across workers inside a single process. Yeh Uber ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Process aur thread sirf padhai ka example hai.
-en: In a public learning example, a system like Uber could share one heap across workers inside a single process. This is not a private number and not an internal design from Uber.
+hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
+en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
 :::
 
 :::steps
@@ -85,9 +85,9 @@ subtitle: Like Uber showing two workers sharing order 12
 nodes: Heap | Thread | Read
 captions: one array | worker | 100
 pill: ok | focus
-step: 1. Heap | Put order 12 and amount 100 on the node Heap. Sharing the heap means the object is visible to both threads. There is no automatic copy. | focus: 0
-step: 2. Thread | Move to Thread and run the sample. The box for order 12 holds amount 100, the worker reads it, and after join main prints that same 100. | focus: 1
-step: 3. Read | On the last node Read, check the boundary. Shared does not mean safe. If both write, a race can appear. Here the worker only reads. | focus: 2
+step: 1. Heap | Sharing the heap means the object is visible to both threads. There is no automatic copy. | focus: 0
+step: 2. Thread | The box for order 12 holds amount 100, the worker reads it, and after join main prints that same 100. | focus: 1
+step: 3. Read | Shared does not mean safe. If both write, a race can appear. Here the worker only reads. | focus: 2
 :::
 
 Hold the helper story to one order. A thread is cheaper than a process because no new address space is created, but a thread is not free. Do the arithmetic or the status check out loud. Two threads see amount 100 for order 12 in the same heap slot. That concrete line is the whole point of studying A thread with amount 100.
@@ -102,9 +102,9 @@ subtitle: Like Uber and Sharing the heap
 nodes: Heap | Thread | Read
 captions: one array | worker | 100
 pill: ok | focus
-step: 1. Heap | Put order 12 and amount 100 on the node Heap. Sharing the heap means the object is visible to both threads. There is no automatic copy. | focus: 0
-step: 2. Thread | Move to Thread and run the sample. The box for order 12 holds amount 100, the worker reads it, and after join main prints that same 100. | focus: 1
-step: 3. Read | On the last node Read, check the boundary. Shared does not mean safe. If both write, a race can appear. Here the worker only reads. | focus: 2
+step: 1. Heap | Sharing the heap means the object is visible to both threads. There is no automatic copy. | focus: 0
+step: 2. Thread | The box for order 12 holds amount 100, the worker reads it, and after join main prints that same 100. | focus: 1
+step: 3. Read | Shared does not mean safe. If both write, a race can appear. Here the worker only reads. | focus: 2
 :::
 
 Read this as a bug you want to prevent. Sharing the heap means the object is visible to both threads. There is no automatic copy. The safe walk uses order 12 and amount 100. The box for order 12 holds amount 100, the worker reads it, and after join main prints that same 100. That is Sharing the heap with the numbers still visible, not a definition floating alone.
@@ -142,9 +142,9 @@ subtitle: Like Uber and Cheaper, not free
 nodes: Process | Thread | Cost
 captions: new memory | shared heap | still a stack
 pill: ok | focus
-step: 1. Process | Put order 12 and amount 100 on the node Process. A thread is cheaper because the OS does not create a new process. Each thread still has a stack and bookkeeping. | focus: 0
-step: 2. Thread | Move to Thread and run the sample. Creating a thousand threads to read amount 100 for order 12 does not help. One worker is enough. | focus: 1
-step: 3. Cost | On the last node Cost, check the boundary. Treating a thread as free and creating unlimited ones slows the server down. | focus: 2
+step: 1. Process | A thread is cheaper because the OS does not create a new process. Each thread still has a stack and bookkeeping. | focus: 0
+step: 2. Thread | Creating a thousand threads to read amount 100 for order 12 does not help. One worker is enough. | focus: 1
+step: 3. Cost | Treating a thread as free and creating unlimited ones slows the server down. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. Creating a thousand threads to read amount 100 for order 12 does not help. One worker is enough. On the right write the name Cheaper, not free. A thread is cheaper because the OS does not create a new process. Each thread still has a stack and bookkeeping. The two sides belong together, or the answer is only a slogan.
@@ -156,8 +156,8 @@ A service that only rehearses the success path will ship the bug. Treating a thr
 :::company
 name: Uber
 url: https://www.uber.com/
-hi: Uber ke ek seekhne wale scene mein a system like Uber could share one heap across workers inside a single process. Yeh Uber ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Process aur thread sirf padhai ka example hai.
-en: In a public learning example, a system like Uber could share one heap across workers inside a single process. This is not a private number and not an internal design from Uber.
+hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
+en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
 :::
 
 :::steps
@@ -166,9 +166,9 @@ subtitle: Like Uber showing order 12 on the heap, not on the stack
 nodes: Object | Heap | Both
 captions: order | shared | see 100
 pill: ok | focus
-step: 1. Object | Put order 12 and amount 100 on the node Object. An object on the heap can be reached by any thread that has a reference. | focus: 0
-step: 2. Heap | Move to Heap and run the sample. Amount 100 for order 12 sits in a heap array, so both the worker and main can see it. | focus: 1
-step: 3. Both | On the last node Both, check the boundary. Passing a reference between threads is sharing. Constructing a new object is not sharing. | focus: 2
+step: 1. Object | An object on the heap can be reached by any thread that has a reference. | focus: 0
+step: 2. Heap | Amount 100 for order 12 sits in a heap array, so both the worker and main can see it. | focus: 1
+step: 3. Both | Passing a reference between threads is sharing. Constructing a new object is not sharing. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. The object for order 12 is on the heap so both threads can see amount 100. A local int inside a method stays on the stack. Call this part What they share. Threads share the heap. Each thread has its own stack, where local variables live. A fresher should be able to repeat those two sentences without a slide.
@@ -183,9 +183,9 @@ subtitle: Like Uber and Heap yes
 nodes: Object | Heap | Both
 captions: order | shared | see 100
 pill: ok | focus
-step: 1. Object | Put order 12 and amount 100 on the node Object. An object on the heap can be reached by any thread that has a reference. | focus: 0
-step: 2. Heap | Move to Heap and run the sample. Amount 100 for order 12 sits in a heap array, so both the worker and main can see it. | focus: 1
-step: 3. Both | On the last node Both, check the boundary. Passing a reference between threads is sharing. Constructing a new object is not sharing. | focus: 2
+step: 1. Object | An object on the heap can be reached by any thread that has a reference. | focus: 0
+step: 2. Heap | Amount 100 for order 12 sits in a heap array, so both the worker and main can see it. | focus: 1
+step: 3. Both | Passing a reference between threads is sharing. Constructing a new object is not sharing. | focus: 2
 :::
 
 A reviewer asks what Heap yes changes for a single request. An object on the heap can be reached by any thread that has a reference. You answer with the sample, not with a diagram full of arrows. Amount 100 for order 12 sits in a heap array, so both the worker and main can see it. Order 12 and amount 100 stay on the page until the result is obvious.
@@ -200,9 +200,9 @@ subtitle: Like Uber and Stack no
 nodes: Local | Stack | Private
 captions: int in method | one thread | hidden
 pill: ok | focus
-step: 1. Local | Put order 12 and amount 100 on the node Local. The stack is private. Another thread cannot read the local variable of your method. | focus: 0
-step: 2. Stack | Move to Stack and run the sample. If amount 100 is a local inside the method for order 12, only that thread sees it until the method returns. | focus: 1
-step: 3. Private | On the last node Private, check the boundary. If you put that local into an array on the heap, it becomes shared and the door to a race opens. | focus: 2
+step: 1. Local | The stack is private. Another thread cannot read the local variable of your method. | focus: 0
+step: 2. Stack | If amount 100 is a local inside the method for order 12, only that thread sees it until the method returns. | focus: 1
+step: 3. Private | If you put that local into an array on the heap, it becomes shared and the door to a race opens. | focus: 2
 :::
 
 Learn the rule by executing it once. The stack is private. Another thread cannot read the local variable of your method. The execution is small on purpose: order 12, amount 100. If amount 100 is a local inside the method for order 12, only that thread sees it until the method returns. After that execution, Stack no is a thing you did, not a heading you memorised.
@@ -214,8 +214,8 @@ The failure mode is part of the feature. If you put that local into an array on 
 :::company
 name: Uber
 url: https://www.uber.com/
-hi: Uber ke ek seekhne wale scene mein a system like Uber could share one heap across workers inside a single process. Yeh Uber ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Process aur thread sirf padhai ka example hai.
-en: In a public learning example, a system like Uber could share one heap across workers inside a single process. This is not a private number and not an internal design from Uber.
+hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
+en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
 :::
 
 :::steps
@@ -224,9 +224,9 @@ subtitle: Like Uber showing the worker for order 12 being joined
 nodes: Main | Worker | Both
 captions: starter | extra | same process
 pill: ok | focus
-step: 1. Main | Put order 12 and amount 100 on the node Main. Main is the thread the JVM creates for your main method. You can create another one yourself. | focus: 0
-step: 2. Worker | Move to Worker and run the sample. For order 12 and amount 100, the worker finishing before main prints is guaranteed only when you wait. | focus: 1
-step: 3. Both | On the last node Both, check the boundary. It is wrong to think everything stops when main ends, if other user threads are still alive. | focus: 2
+step: 1. Main | Main is the thread the JVM creates for your main method. You can create another one yourself. | focus: 0
+step: 2. Worker | For order 12 and amount 100, the worker finishing before main prints is guaranteed only when you wait. | focus: 1
+step: 3. Both | It is wrong to think everything stops when main ends, if other user threads are still alive. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. The worker writes a label, and main prints with amount 100 only after join. Keep order 12 and amount 100 as the sample beside this case. On the right write the name Why the main thread matters. Main is a thread too. If it returns while a non-daemon worker is still alive, the process does not stop. The two sides belong together, or the answer is only a slogan.
@@ -241,9 +241,9 @@ subtitle: Like Uber and Main is a thread
 nodes: Main | Worker | Both
 captions: starter | extra | same process
 pill: ok | focus
-step: 1. Main | Put order 12 and amount 100 on the node Main. Main is the thread the JVM creates for your main method. You can create another one yourself. | focus: 0
-step: 2. Worker | Move to Worker and run the sample. For order 12 and amount 100, the worker finishing before main prints is guaranteed only when you wait. | focus: 1
-step: 3. Both | On the last node Both, check the boundary. It is wrong to think everything stops when main ends, if other user threads are still alive. | focus: 2
+step: 1. Main | Main is the thread the JVM creates for your main method. You can create another one yourself. | focus: 0
+step: 2. Worker | For order 12 and amount 100, the worker finishing before main prints is guaranteed only when you wait. | focus: 1
+step: 3. Both | It is wrong to think everything stops when main ends, if other user threads are still alive. | focus: 2
 :::
 
 Separate the word from the effect. The word is Main is a thread. The effect on the sample is next. Main is the thread the JVM creates for your main method. You can create another one yourself. For order 12 and amount 100, the worker finishing before main prints is guaranteed only when you wait. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
@@ -258,9 +258,9 @@ subtitle: Like Uber and Join
 nodes: Start | Work | Join
 captions: returns now | writes label | then print
 pill: ok | focus
-step: 1. Start | Put order 12 and amount 100 on the node Start. Join means wait until this thread finishes. Start means schedule the work, not wait for it. | focus: 0
-step: 2. Work | Move to Work and run the sample. The worker writes the label, and after join main prints that label with amount 100 and order 12. | focus: 1
-step: 3. Join | On the last node Join, check the boundary. Forgetting join can print none, because the worker has not written the label yet. | focus: 2
+step: 1. Start | Join means wait until this thread finishes. Start means schedule the work, not wait for it. | focus: 0
+step: 2. Work | The worker writes the label, and after join main prints that label with amount 100 and order 12. | focus: 1
+step: 3. Join | Forgetting join can print none, because the worker has not written the label yet. | focus: 2
 :::
 
 Hold the helper story to one order. Join means wait until this thread finishes. Start means schedule the work, not wait for it. Do the arithmetic or the status check out loud. The worker writes the label, and after join main prints that label with amount 100 and order 12. That concrete line is the whole point of studying Join with amount 100.
@@ -402,7 +402,7 @@ What is Sharing the heap, in one definition a fresher can repeat?
 ---
 Sharing the heap means the object is visible to both threads. There is no automatic copy. The sample for this answer is order 12 with amount 100. The box for order 12 holds amount 100, the worker reads it, and after join main prints that same 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Shared does not mean safe. If both write, a race can appear. Here the worker only reads. Do not invent a private number or an internal design for Uber, because you do not have that data. You may say that a system like Uber could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Shared does not mean safe. If both write, a race can appear. Here the worker only reads. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -410,7 +410,7 @@ How do you dry-run Cheaper, not free on order 12 with amount 100?
 ---
 A thread is cheaper because the OS does not create a new process. Each thread still has a stack and bookkeeping. The sample for this answer is order 12 with amount 100. Creating a thousand threads to read amount 100 for order 12 does not help. One worker is enough. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Treating a thread as free and creating unlimited ones slows the server down. Do not invent a private number or an internal design for Uber, because you do not have that data. You may say that a system like Uber could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Treating a thread as free and creating unlimited ones slows the server down. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -418,7 +418,7 @@ What bug ships if the team ignores the boundary of Heap yes?
 ---
 An object on the heap can be reached by any thread that has a reference. The sample for this answer is order 12 with amount 100. Amount 100 for order 12 sits in a heap array, so both the worker and main can see it. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Passing a reference between threads is sharing. Constructing a new object is not sharing. Do not invent a private number or an internal design for Uber, because you do not have that data. You may say that a system like Uber could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Passing a reference between threads is sharing. Constructing a new object is not sharing. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -426,7 +426,7 @@ Why is the happy path alone a weak interview answer for Stack no?
 ---
 The stack is private. Another thread cannot read the local variable of your method. The sample for this answer is order 12 with amount 100. If amount 100 is a local inside the method for order 12, only that thread sees it until the method returns. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. If you put that local into an array on the heap, it becomes shared and the door to a race opens. Do not invent a private number or an internal design for Uber, because you do not have that data. You may say that a system like Uber could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. If you put that local into an array on the heap, it becomes shared and the door to a race opens. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -434,7 +434,7 @@ What must you refuse to invent about a real company while explaining Its own mem
 ---
 Own memory means another process cannot grab your object through a pointer. The sample for this answer is order 12 with amount 100. Order 12 with amount 100 stays inside this process. Another process must send a message. It cannot read the field directly. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. A wrong picture is that two Java processes share one static variable. They do not. Do not invent a private number or an internal design for Uber, because you do not have that data. You may say that a system like Uber could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. A wrong picture is that two Java processes share one static variable. They do not. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -442,6 +442,6 @@ Which small numbers do you write for A crash stays inside, and why those numbers
 ---
 A crash takes down the process where the bug ran. The other process is in a different address space. The sample for this answer is order 12 with amount 100. If the process that holds order 12 and amount 100 dies, a second payment process can keep doing its own work. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. That is why putting everything in one process turns one crash into the whole shop going down. Do not invent a private number or an internal design for Uber, because you do not have that data. You may say that a system like Uber could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. That is why putting everything in one process turns one crash into the whole shop going down. The success case and the break both belong in the answer.
 :::
 

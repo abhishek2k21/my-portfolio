@@ -17,8 +17,8 @@ Numbers lesson assumption hain. 2000 ko 1000 se multiply karke 2000000 milta hai
 :::company
 name: WhatsApp
 url: https://www.whatsapp.com
-hi: Ek system jaise WhatsApp ek message ko doosre insaan tak pahuncha sakta hai, isliye inbox aur cursor alag hote hain. Yeh WhatsApp ka private design nahi hai.
-en: A system like WhatsApp could deliver one message to the other person, so the inbox and the cursor stay separate. This is not a private WhatsApp design.
+hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
+en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
 :::
 
 :::steps
@@ -73,8 +73,8 @@ Ek aur non-functional point availability ka hai, lekin use CAP chapter ke bina a
 :::company
 name: WhatsApp
 url: https://www.whatsapp.com
-hi: Ek system jaise WhatsApp ek message ko doosre insaan tak pahuncha sakta hai, isliye inbox aur cursor alag hote hain. Yeh WhatsApp ka private design nahi hai.
-en: A system like WhatsApp could deliver one message to the other person, so the inbox and the cursor stay separate. This is not a private WhatsApp design.
+hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
+en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
 :::
 
 :::steps
@@ -147,8 +147,8 @@ public class ChatBytesDay {
 :::company
 name: WhatsApp
 url: https://www.whatsapp.com
-hi: Ek system jaise WhatsApp ek message ko doosre insaan tak pahuncha sakta hai, isliye inbox aur cursor alag hote hain. Yeh WhatsApp ka private design nahi hai.
-en: A system like WhatsApp could deliver one message to the other person, so the inbox and the cursor stay separate. This is not a private WhatsApp design.
+hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
+en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
 :::
 
 :::steps
@@ -203,8 +203,8 @@ Body mein ek short code aur ek sentence rakho jo next action bole. Body khaali h
 :::company
 name: WhatsApp
 url: https://www.whatsapp.com
-hi: Ek system jaise WhatsApp ek message ko doosre insaan tak pahuncha sakta hai, isliye inbox aur cursor alag hote hain. Yeh WhatsApp ka private design nahi hai.
-en: A system like WhatsApp could deliver one message to the other person, so the inbox and the cursor stay separate. This is not a private WhatsApp design.
+hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
+en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
 :::
 
 :::steps
@@ -259,8 +259,8 @@ Lookup ko poori table scan mat banana. 2000000 bytes jo har second store hote ha
 :::company
 name: WhatsApp
 url: https://www.whatsapp.com
-hi: Ek system jaise WhatsApp ek message ko doosre insaan tak pahuncha sakta hai, isliye inbox aur cursor alag hote hain. Yeh WhatsApp ka private design nahi hai.
-en: A system like WhatsApp could deliver one message to the other person, so the inbox and the cursor stay separate. This is not a private WhatsApp design.
+hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
+en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
 :::
 
 :::steps
@@ -315,8 +315,8 @@ Read path ko write path jitna bhaari mat banao. Reads 1000 guna zyada hain is as
 :::company
 name: WhatsApp
 url: https://www.whatsapp.com
-hi: Ek system jaise WhatsApp ek message ko doosre insaan tak pahuncha sakta hai, isliye inbox aur cursor alag hote hain. Yeh WhatsApp ka private design nahi hai.
-en: A system like WhatsApp could deliver one message to the other person, so the inbox and the cursor stay separate. This is not a private WhatsApp design.
+hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
+en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
 :::
 
 :::steps
@@ -392,8 +392,8 @@ public class UnreadCount {
 :::company
 name: WhatsApp
 url: https://www.whatsapp.com
-hi: Ek system jaise WhatsApp ek message ko doosre insaan tak pahuncha sakta hai, isliye inbox aur cursor alag hote hain. Yeh WhatsApp ka private design nahi hai.
-en: A system like WhatsApp could deliver one message to the other person, so the inbox and the cursor stay separate. This is not a private WhatsApp design.
+hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
+en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
 :::
 
 :::steps

@@ -17,8 +17,8 @@ Is chapter mein char stops hain: Extra queries, Yeh dikhta kyun hai, Fix, Notice
 :::company
 name: Myntra
 url: https://www.myntra.com/
-hi: Myntra ke ek seekhne wale scene mein a system like Myntra could fetch a list and its children without one query per row. Yeh Myntra ka private number nahi hai, kyunki andar ka design humein pata nahi, aur N+1 queries sirf padhai ka example hai.
-en: In a public learning example, a system like Myntra could fetch a list and its children without one query per row. This is not a private number and not an internal design from Myntra.
+hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
+en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
 :::
 
 :::steps
@@ -94,8 +94,8 @@ Ab sample ko jaan boojh kar todo. Sirf ek order test karoge to 2 queries dikheng
 :::company
 name: Myntra
 url: https://www.myntra.com/
-hi: Myntra ke ek seekhne wale scene mein a system like Myntra could fetch a list and its children without one query per row. Yeh Myntra ka private number nahi hai, kyunki andar ka design humein pata nahi, aur N+1 queries sirf padhai ka example hai.
-en: In a public learning example, a system like Myntra could fetch a list and its children without one query per row. This is not a private number and not an internal design from Myntra.
+hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
+en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
 :::
 
 :::steps
@@ -152,8 +152,8 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Cache l
 :::company
 name: Myntra
 url: https://www.myntra.com/
-hi: Myntra ke ek seekhne wale scene mein a system like Myntra could fetch a list and its children without one query per row. Yeh Myntra ka private number nahi hai, kyunki andar ka design humein pata nahi, aur N+1 queries sirf padhai ka example hai.
-en: In a public learning example, a system like Myntra could fetch a list and its children without one query per row. This is not a private number and not an internal design from Myntra.
+hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
+en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
 :::
 
 :::steps
@@ -229,8 +229,8 @@ Failure mode feature ka hissa hai. Ek query tab jhoot hai jab uske baad phir bhi
 :::company
 name: Myntra
 url: https://www.myntra.com/
-hi: Myntra ke ek seekhne wale scene mein a system like Myntra could fetch a list and its children without one query per row. Yeh Myntra ka private number nahi hai, kyunki andar ka design humein pata nahi, aur N+1 queries sirf padhai ka example hai.
-en: In a public learning example, a system like Myntra could fetch a list and its children without one query per row. This is not a private number and not an internal design from Myntra.
+hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
+en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
 :::
 
 :::steps
@@ -396,7 +396,7 @@ Lazy list kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
 Lazy list shuru mein khali proxy hoti hai. Use padhte hi database call hoti hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 parent query mein aa chuka hota hai, lekin uske items alag query se aate hain. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Session band hone ke baad lazy touch karoge to error aayega, extra query bhi nahi. Myntra ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Myntra could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Session band hone ke baad lazy touch karoge to error aayega, extra query bhi nahi. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -404,7 +404,7 @@ Har item ek call ko order 12 aur amount 100 pe kaise dry-run karoge?
 ---
 Har item ka alag call isliye hota hai kyunki association ne pehle se data nahi maanga. Is sawal ka sample order 12 aur amount 100 hai. Teen items mein se ek order 12 ka hai amount 100 ke saath, aur uske liye bhi ek call jaati hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Cache laga doge to pehli request phir bhi N plus 1 rahegi. Cache doosri request ko bachata hai, pehli ko nahi. Myntra ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Myntra could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Cache laga doge to pehli request phir bhi N plus 1 rahegi. Cache doosri request ko bachata hai, pehli ko nahi. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -412,7 +412,7 @@ Agar team Join fetch ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
 Join fetch query mein hi child columns le aata hai, baad ke loop ko alag call ki zaroorat nahi rehti. Is sawal ka sample order 12 aur amount 100 hai. Teen orders aur sample 12 ab ek query mein aate hain, amount 100 usi result mein hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Bahut bade collection pe ek hi join bahut si rows bana sakta hai. Kabhi do queries, parents phir children by ids, behtar hoti hain. Myntra ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Myntra could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Bahut bade collection pe ek hi join bahut si rows bana sakta hai. Kabhi do queries, parents phir children by ids, behtar hoti hain. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -420,7 +420,7 @@ Ek query ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
 Ek query ka matlab hai round trip ek hai. Data wahi hai, sirf baar baar jaana band hua. Is sawal ka sample order 12 aur amount 100 hai. Queries 1, orders 3, sample 12. Amount 100 ab alag call ka wait nahi karta. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Ek query tab jhoot hai jab uske baad phir bhi koi lazy field chhui jaaye. Myntra ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Myntra could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Ek query tab jhoot hai jab uske baad phir bhi koi lazy field chhui jaaye. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -428,7 +428,7 @@ Boundary alag se bolo. Ek query tab jhoot hai jab uske baad phir bhi koi lazy fi
 ---
 1 plus N ka formula hai: parent list ki ek query, aur har parent ki child query. Is sawal ka sample order 12 aur amount 100 hai. Teen orders ke liye queries 4 hoti hain, aur sample order 12 amount 100 dikhata hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. N ko page size samjho. Page bada karoge to extra queries bhi badhengi. Myntra ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Myntra could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. N ko page size samjho. Page bada karoge to extra queries bhi badhengi. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -436,6 +436,6 @@ Teen orders char queries ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
 Chhota count whiteboard pe likho. Teen parents, char round trips. Is sawal ka sample order 12 aur amount 100 hai. Order ids mein 12 hai, amount 100 usi sample pe hai, lekin query count 4 tab bhi hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Sirf ek order test karoge to 2 queries dikhengi aur bug chhota lagega. Teen se count karo. Myntra ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Myntra could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Sirf ek order test karoge to 2 queries dikhengi aur bug chhota lagega. Teen se count karo. Happy path aur break dono chahiye.
 :::
 

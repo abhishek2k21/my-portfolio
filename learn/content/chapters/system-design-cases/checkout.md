@@ -17,8 +17,8 @@ Numbers lesson assumption hain. 40 ko 4 se multiply karke 160 milta hai. Unit it
 :::company
 name: Myntra
 url: https://www.myntra.com
-hi: Ek system jaise Myntra checkout pe stock reserve kar sakta hai, isliye do log aakhri piece ek saath na lein. Yeh Myntra ka private inventory nahi hai.
-en: A system like Myntra could reserve stock at checkout, so two people do not both take the last piece. This is not private Myntra inventory.
+hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
+en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
 :::
 
 :::steps
@@ -73,8 +73,8 @@ Ek aur non-functional point availability ka hai, lekin use CAP chapter ke bina a
 :::company
 name: Myntra
 url: https://www.myntra.com
-hi: Ek system jaise Myntra checkout pe stock reserve kar sakta hai, isliye do log aakhri piece ek saath na lein. Yeh Myntra ka private inventory nahi hai.
-en: A system like Myntra could reserve stock at checkout, so two people do not both take the last piece. This is not private Myntra inventory.
+hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
+en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
 :::
 
 :::steps
@@ -146,8 +146,8 @@ public class CheckoutItems {
 :::company
 name: Myntra
 url: https://www.myntra.com
-hi: Ek system jaise Myntra checkout pe stock reserve kar sakta hai, isliye do log aakhri piece ek saath na lein. Yeh Myntra ka private inventory nahi hai.
-en: A system like Myntra could reserve stock at checkout, so two people do not both take the last piece. This is not private Myntra inventory.
+hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
+en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
 :::
 
 :::steps
@@ -202,8 +202,8 @@ Body mein ek short code aur ek sentence rakho jo next action bole. Cart mein ite
 :::company
 name: Myntra
 url: https://www.myntra.com
-hi: Ek system jaise Myntra checkout pe stock reserve kar sakta hai, isliye do log aakhri piece ek saath na lein. Yeh Myntra ka private inventory nahi hai.
-en: A system like Myntra could reserve stock at checkout, so two people do not both take the last piece. This is not private Myntra inventory.
+hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
+en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
 :::
 
 :::steps
@@ -258,8 +258,8 @@ Lookup ko poori table scan mat banana. 160 item rows jo har second chhui jaati h
 :::company
 name: Myntra
 url: https://www.myntra.com
-hi: Ek system jaise Myntra checkout pe stock reserve kar sakta hai, isliye do log aakhri piece ek saath na lein. Yeh Myntra ka private inventory nahi hai.
-en: A system like Myntra could reserve stock at checkout, so two people do not both take the last piece. This is not private Myntra inventory.
+hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
+en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
 :::
 
 :::steps
@@ -314,8 +314,8 @@ Read path ko write path jitna bhaari mat banao. Reads 4 guna zyada hain is assum
 :::company
 name: Myntra
 url: https://www.myntra.com
-hi: Ek system jaise Myntra checkout pe stock reserve kar sakta hai, isliye do log aakhri piece ek saath na lein. Yeh Myntra ka private inventory nahi hai.
-en: A system like Myntra could reserve stock at checkout, so two people do not both take the last piece. This is not private Myntra inventory.
+hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
+en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
 :::
 
 :::steps
@@ -399,8 +399,8 @@ public class StockReserve {
 :::company
 name: Myntra
 url: https://www.myntra.com
-hi: Ek system jaise Myntra checkout pe stock reserve kar sakta hai, isliye do log aakhri piece ek saath na lein. Yeh Myntra ka private inventory nahi hai.
-en: A system like Myntra could reserve stock at checkout, so two people do not both take the last piece. This is not private Myntra inventory.
+hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
+en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
 :::
 
 :::steps

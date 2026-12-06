@@ -17,8 +17,8 @@ Numbers chhote hain taaki aap ungli pe gin sako. Round robin ke liye 10 requests
 :::company
 name: Swiggy
 url: https://www.swiggy.com
-hi: Ek system jaise Swiggy orders ko kai app machines mein baant sakta hai, isliye ek balancer saamne baithta hai. Yeh Swiggy ka private setup nahi hai.
-en: A system like Swiggy could share orders across several app machines, so a balancer sits in front. This is not a private Swiggy setup.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps
@@ -73,8 +73,8 @@ Ek aur galat split sticky hota hai jab stickiness ki zarurat na ho. Sticky ka ma
 :::company
 name: Swiggy
 url: https://www.swiggy.com
-hi: Ek system jaise Swiggy orders ko kai app machines mein baant sakta hai, isliye ek balancer saamne baithta hai. Yeh Swiggy ka private setup nahi hai.
-en: A system like Swiggy could share orders across several app machines, so a balancer sits in front. This is not a private Swiggy setup.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps
@@ -150,8 +150,8 @@ public class RoundRobin {
 :::company
 name: Swiggy
 url: https://www.swiggy.com
-hi: Ek system jaise Swiggy orders ko kai app machines mein baant sakta hai, isliye ek balancer saamne baithta hai. Yeh Swiggy ka private setup nahi hai.
-en: A system like Swiggy could share orders across several app machines, so a balancer sits in front. This is not a private Swiggy setup.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps
@@ -228,8 +228,8 @@ public class LeastConn {
 :::company
 name: Swiggy
 url: https://www.swiggy.com
-hi: Ek system jaise Swiggy orders ko kai app machines mein baant sakta hai, isliye ek balancer saamne baithta hai. Yeh Swiggy ka private setup nahi hai.
-en: A system like Swiggy could share orders across several app machines, so a balancer sits in front. This is not a private Swiggy setup.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps

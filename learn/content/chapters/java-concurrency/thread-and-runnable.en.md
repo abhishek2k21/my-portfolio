@@ -17,8 +17,8 @@ The chapter walks four stops: Runnable, Thread, join, and start returns immediat
 :::company
 name: Ola
 url: https://www.olacabs.com/
-hi: Ola ke ek seekhne wale scene mein a system like Ola could run a task on a worker and wait with join. Yeh Ola ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Thread aur Runnable sirf padhai ka example hai.
-en: In a public learning example, a system like Ola could run a task on a worker and wait with join. This is not a private number and not an internal design from Ola.
+hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
+en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
 :::
 
 :::steps
@@ -27,9 +27,9 @@ subtitle: Like Ola showing a task setting the amount for order 12
 nodes: Task | Run | Box
 captions: runnable | writes | 100
 pill: ok | focus
-step: 1. Task | Put order 12 and amount 100 on the node Task. The task is the lambda or class that says what to do. It does not schedule itself. | focus: 0
-step: 2. Run | Move to Run and run the sample. The task for order 12 stores amount 100 in the box. | focus: 1
-step: 3. Box | On the last node Box, check the boundary. You can start the same task on two threads. If one task object is shared, its fields can race. | focus: 2
+step: 1. Task | The task is the lambda or class that says what to do. It does not schedule itself. | focus: 0
+step: 2. Run | The task for order 12 stores amount 100 in the box. | focus: 1
+step: 3. Box | You can start the same task on two threads. If one task object is shared, its fields can race. | focus: 2
 :::
 
 Learn the rule by executing it once. Runnable is an interface with a run method. That method does not return a value. The execution is small on purpose: order 12, amount 100. The task writes amount 100 into the box for order 12. After that execution, Runnable is a thing you did, not a heading you memorised.
@@ -44,9 +44,9 @@ subtitle: Like Ola and The task
 nodes: Task | Run | Box
 captions: runnable | writes | 100
 pill: ok | focus
-step: 1. Task | Put order 12 and amount 100 on the node Task. The task is the lambda or class that says what to do. It does not schedule itself. | focus: 0
-step: 2. Run | Move to Run and run the sample. The task for order 12 stores amount 100 in the box. | focus: 1
-step: 3. Box | On the last node Box, check the boundary. You can start the same task on two threads. If one task object is shared, its fields can race. | focus: 2
+step: 1. Task | The task is the lambda or class that says what to do. It does not schedule itself. | focus: 0
+step: 2. Run | The task for order 12 stores amount 100 in the box. | focus: 1
+step: 3. Box | You can start the same task on two threads. If one task object is shared, its fields can race. | focus: 2
 :::
 
 The task means this in plain words. The task is the lambda or class that says what to do. It does not schedule itself. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. The task for order 12 stores amount 100 in the box. If you cannot recompute that by hand, the definition is still foggy.
@@ -83,9 +83,9 @@ subtitle: Like Ola and No return value
 nodes: Run | Void | Box
 captions: method | no result | side write
 pill: ok | focus
-step: 1. Run | Put order 12 and amount 100 on the node Run. run is void. You cannot return a result. To publish a number you need a box on the heap. | focus: 0
-step: 2. Void | Move to Void and run the sample. Amount 100 for order 12 is written into a box, not into a return value. | focus: 1
-step: 3. Box | On the last node Box, check the boundary. Without a box, main will not know what the task did, even after join. | focus: 2
+step: 1. Run | run is void. You cannot return a result. To publish a number you need a box on the heap. | focus: 0
+step: 2. Void | Amount 100 for order 12 is written into a box, not into a return value. | focus: 1
+step: 3. Box | Without a box, main will not know what the task did, even after join. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. Amount 100 for order 12 is written into a box, not into a return value. Call this part No return value. run is void. You cannot return a result. To publish a number you need a box on the heap. A fresher should be able to repeat those two sentences without a slide.
@@ -97,8 +97,8 @@ Now break the sample on purpose. Without a box, main will not know what the task
 :::company
 name: Ola
 url: https://www.olacabs.com/
-hi: Ola ke ek seekhne wale scene mein a system like Ola could run a task on a worker and wait with join. Yeh Ola ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Thread aur Runnable sirf padhai ka example hai.
-en: In a public learning example, a system like Ola could run a task on a worker and wait with join. This is not a private number and not an internal design from Ola.
+hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
+en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
 :::
 
 :::steps
@@ -107,9 +107,9 @@ subtitle: Like Ola showing a worker for order 12 being started
 nodes: Thread | Start | Task
 captions: worker | schedule | run
 pill: ok | focus
-step: 1. Thread | Put order 12 and amount 100 on the node Thread. The worker tells the OS to run this task on a separate stack. | focus: 0
-step: 2. Start | Move to Start and run the sample. After start, the worker for order 12 writes amount 100. | focus: 1
-step: 3. Task | On the last node Task, check the boundary. Constructing a Thread object is not start. Forgetting start after new Thread is a common bug. | focus: 2
+step: 1. Thread | The worker tells the OS to run this task on a separate stack. | focus: 0
+step: 2. Start | After start, the worker for order 12 writes amount 100. | focus: 1
+step: 3. Task | Constructing a Thread object is not start. Forgetting start after new Thread is a common bug. | focus: 2
 :::
 
 Hold the helper story to one order. Thread is the worker. start schedules a new thread. run executes the task on the current thread. Do the arithmetic or the status check out loud. Amount 100 for order 12 is written on the worker only when start is called. That concrete line is the whole point of studying Thread with amount 100.
@@ -124,9 +124,9 @@ subtitle: Like Ola and The worker
 nodes: Thread | Start | Task
 captions: worker | schedule | run
 pill: ok | focus
-step: 1. Thread | Put order 12 and amount 100 on the node Thread. The worker tells the OS to run this task on a separate stack. | focus: 0
-step: 2. Start | Move to Start and run the sample. After start, the worker for order 12 writes amount 100. | focus: 1
-step: 3. Task | On the last node Task, check the boundary. Constructing a Thread object is not start. Forgetting start after new Thread is a common bug. | focus: 2
+step: 1. Thread | The worker tells the OS to run this task on a separate stack. | focus: 0
+step: 2. Start | After start, the worker for order 12 writes amount 100. | focus: 1
+step: 3. Task | Constructing a Thread object is not start. Forgetting start after new Thread is a common bug. | focus: 2
 :::
 
 Read this as a bug you want to prevent. The worker tells the OS to run this task on a separate stack. The safe walk uses order 12 and amount 100. After start, the worker for order 12 writes amount 100. That is The worker with the numbers still visible, not a definition floating alone.
@@ -141,9 +141,9 @@ subtitle: Like Ola and start, not run
 nodes: start | run | Where
 captions: new thread | same thread | different
 pill: ok | focus
-step: 1. start | Put order 12 and amount 100 on the node start. start asks for a new thread. If you call run yourself, it runs on the current thread. | focus: 0
-step: 2. run | Move to run and run the sample. With start, amount 100 for order 12 is written on the worker. With run, that write happens on main. | focus: 1
-step: 3. Where | On the last node Where, check the boundary. A test can pass with run and never show the concurrency you will have in production. | focus: 2
+step: 1. start | start asks for a new thread. If you call run yourself, it runs on the current thread. | focus: 0
+step: 2. run | With start, amount 100 for order 12 is written on the worker. With run, that write happens on main. | focus: 1
+step: 3. Where | A test can pass with run and never show the concurrency you will have in production. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. With start, amount 100 for order 12 is written on the worker. With run, that write happens on main. On the right write the name start, not run. start asks for a new thread. If you call run yourself, it runs on the current thread. The two sides belong together, or the answer is only a slogan.
@@ -155,8 +155,8 @@ A service that only rehearses the success path will ship the bug. A test can pas
 :::company
 name: Ola
 url: https://www.olacabs.com/
-hi: Ola ke ek seekhne wale scene mein a system like Ola could run a task on a worker and wait with join. Yeh Ola ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Thread aur Runnable sirf padhai ka example hai.
-en: In a public learning example, a system like Ola could run a task on a worker and wait with join. This is not a private number and not an internal design from Ola.
+hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
+en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
 :::
 
 :::steps
@@ -165,9 +165,9 @@ subtitle: Like Ola showing first then second for order 12
 nodes: Start | Join | Print
 captions: go | wait | then see
 pill: ok | focus
-step: 1. Start | Put order 12 and amount 100 on the node Start. join is a wait. It is not a lock. It only waits for that thread to end. | focus: 0
-step: 2. Join | Move to Join and run the sample. Print order 12 and amount 100 only after join returns. | focus: 1
-step: 3. Print | On the last node Print, check the boundary. A timed join can return while the work is partial. Check whether the thread is still alive. | focus: 2
+step: 1. Start | join is a wait. It is not a lock. It only waits for that thread to end. | focus: 0
+step: 2. Join | Print order 12 and amount 100 only after join returns. | focus: 1
+step: 3. Print | A timed join can return while the work is partial. Check whether the thread is still alive. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. The first thread writes first, then after join the second writes second, and then order 12 is printed. Keep order 12 and amount 100 as the sample beside this case. Call this part join. join waits until that thread has finished. Printing immediately after start is a race. A fresher should be able to repeat those two sentences without a slide.
@@ -182,9 +182,9 @@ subtitle: Like Ola and Wait until done
 nodes: Start | Join | Print
 captions: go | wait | then see
 pill: ok | focus
-step: 1. Start | Put order 12 and amount 100 on the node Start. join is a wait. It is not a lock. It only waits for that thread to end. | focus: 0
-step: 2. Join | Move to Join and run the sample. Print order 12 and amount 100 only after join returns. | focus: 1
-step: 3. Print | On the last node Print, check the boundary. A timed join can return while the work is partial. Check whether the thread is still alive. | focus: 2
+step: 1. Start | join is a wait. It is not a lock. It only waits for that thread to end. | focus: 0
+step: 2. Join | Print order 12 and amount 100 only after join returns. | focus: 1
+step: 3. Print | A timed join can return while the work is partial. Check whether the thread is still alive. | focus: 2
 :::
 
 A reviewer asks what Wait until done changes for a single request. join is a wait. It is not a lock. It only waits for that thread to end. You answer with the sample, not with a diagram full of arrows. Print order 12 and amount 100 only after join returns. Order 12 and amount 100 stay on the page until the result is obvious.
@@ -199,9 +199,9 @@ subtitle: Like Ola and Order of two tasks
 nodes: First | Join | Second
 captions: write | wait | then next
 pill: ok | focus
-step: 1. First | Put order 12 and amount 100 on the node First. If you start the second only after the first join, the order becomes fixed. | focus: 0
-step: 2. Join | Move to Join and run the sample. First is written, then second, and then the line is printed with order 12. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
-step: 3. Second | On the last node Second, check the boundary. Starting both together and expecting an order is wrong. The scheduler does not promise an order. | focus: 2
+step: 1. First | If you start the second only after the first join, the order becomes fixed. | focus: 0
+step: 2. Join | First is written, then second, and then the line is printed with order 12. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
+step: 3. Second | Starting both together and expecting an order is wrong. The scheduler does not promise an order. | focus: 2
 :::
 
 Learn the rule by executing it once. If you start the second only after the first join, the order becomes fixed. The execution is small on purpose: order 12, amount 100. First is written, then second, and then the line is printed with order 12. Keep order 12 and amount 100 as the sample beside this case. After that execution, Order of two tasks is a thing you did, not a heading you memorised.
@@ -237,8 +237,8 @@ first second order 12
 :::company
 name: Ola
 url: https://www.olacabs.com/
-hi: Ola ke ek seekhne wale scene mein a system like Ola could run a task on a worker and wait with join. Yeh Ola ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Thread aur Runnable sirf padhai ka example hai.
-en: In a public learning example, a system like Ola could run a task on a worker and wait with join. This is not a private number and not an internal design from Ola.
+hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
+en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
 :::
 
 :::steps
@@ -247,9 +247,9 @@ subtitle: Like Ola showing order 12 not finished at the moment start returns
 nodes: start | Return | Maybe
 captions: ask | now | work later
 pill: ok | focus
-step: 1. start | Put order 12 and amount 100 on the node start. start gives control back to the caller at once. The worker can run in parallel. | focus: 0
-step: 2. Return | Move to Return and run the sample. Read amount 100 for order 12 after join, not in the next line after start. | focus: 1
-step: 3. Maybe | On the last node Maybe, check the boundary. If the CPU is busy, the worker can run long after start. Do not depend on timing. | focus: 2
+step: 1. start | start gives control back to the caller at once. The worker can run in parallel. | focus: 0
+step: 2. Return | Read amount 100 for order 12 after join, not in the next line after start. | focus: 1
+step: 3. Maybe | If the CPU is busy, the worker can run long after start. Do not depend on timing. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. Amount 100 for order 12 might be written before start returns or after it. Join is what makes it certain. On the right write the name start returns immediately. start returning does not mean the work is done. It means the work has been scheduled. The two sides belong together, or the answer is only a slogan.
@@ -264,9 +264,9 @@ subtitle: Like Ola and Scheduled, not finished
 nodes: start | Return | Maybe
 captions: ask | now | work later
 pill: ok | focus
-step: 1. start | Put order 12 and amount 100 on the node start. start gives control back to the caller at once. The worker can run in parallel. | focus: 0
-step: 2. Return | Move to Return and run the sample. Read amount 100 for order 12 after join, not in the next line after start. | focus: 1
-step: 3. Maybe | On the last node Maybe, check the boundary. If the CPU is busy, the worker can run long after start. Do not depend on timing. | focus: 2
+step: 1. start | start gives control back to the caller at once. The worker can run in parallel. | focus: 0
+step: 2. Return | Read amount 100 for order 12 after join, not in the next line after start. | focus: 1
+step: 3. Maybe | If the CPU is busy, the worker can run long after start. Do not depend on timing. | focus: 2
 :::
 
 Separate the word from the effect. The word is Scheduled, not finished. The effect on the sample is next. start gives control back to the caller at once. The worker can run in parallel. Read amount 100 for order 12 after join, not in the next line after start. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
@@ -281,9 +281,9 @@ subtitle: Like Ola and sleep does not order the work
 nodes: Hope | Sleep | Race
 captions: still there | hides it | not a fix
 pill: ok | focus
-step: 1. Hope | Put order 12 and amount 100 on the node Hope. sleep pauses the current thread. It does not promise that another thread finishes first. | focus: 0
-step: 2. Sleep | Move to Sleep and run the sample. Putting a short sleep before reading amount 100 for order 12 makes a test that sometimes passes and sometimes fails. | focus: 1
-step: 3. Race | On the last node Race, check the boundary. In an interview, do not call sleep synchronization. Say join or a lock. | focus: 2
+step: 1. Hope | sleep pauses the current thread. It does not promise that another thread finishes first. | focus: 0
+step: 2. Sleep | Putting a short sleep before reading amount 100 for order 12 makes a test that sometimes passes and sometimes fails. | focus: 1
+step: 3. Race | In an interview, do not call sleep synchronization. Say join or a lock. | focus: 2
 :::
 
 Hold the helper story to one order. sleep pauses the current thread. It does not promise that another thread finishes first. Do the arithmetic or the status check out loud. Putting a short sleep before reading amount 100 for order 12 makes a test that sometimes passes and sometimes fails. That concrete line is the whole point of studying sleep does not order the work with amount 100.
@@ -404,7 +404,7 @@ What is The worker, in one definition a fresher can repeat?
 ---
 The worker tells the OS to run this task on a separate stack. The sample for this answer is order 12 with amount 100. After start, the worker for order 12 writes amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Constructing a Thread object is not start. Forgetting start after new Thread is a common bug. Do not invent a private number or an internal design for Ola, because you do not have that data. You may say that a system like Ola could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Constructing a Thread object is not start. Forgetting start after new Thread is a common bug. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -412,7 +412,7 @@ How do you dry-run start, not run on order 12 with amount 100?
 ---
 start asks for a new thread. If you call run yourself, it runs on the current thread. The sample for this answer is order 12 with amount 100. With start, amount 100 for order 12 is written on the worker. With run, that write happens on main. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. A test can pass with run and never show the concurrency you will have in production. Do not invent a private number or an internal design for Ola, because you do not have that data. You may say that a system like Ola could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. A test can pass with run and never show the concurrency you will have in production. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -420,7 +420,7 @@ What bug ships if the team ignores the boundary of Wait until done?
 ---
 join is a wait. It is not a lock. It only waits for that thread to end. The sample for this answer is order 12 with amount 100. Print order 12 and amount 100 only after join returns. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. A timed join can return while the work is partial. Check whether the thread is still alive. Do not invent a private number or an internal design for Ola, because you do not have that data. You may say that a system like Ola could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. A timed join can return while the work is partial. Check whether the thread is still alive. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -428,7 +428,7 @@ Why is the happy path alone a weak interview answer for Order of two tasks?
 ---
 If you start the second only after the first join, the order becomes fixed. The sample for this answer is order 12 with amount 100. First is written, then second, and then the line is printed with order 12. Keep order 12 and amount 100 as the sample beside this case. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Starting both together and expecting an order is wrong. The scheduler does not promise an order. Do not invent a private number or an internal design for Ola, because you do not have that data. You may say that a system like Ola could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Starting both together and expecting an order is wrong. The scheduler does not promise an order. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -436,7 +436,7 @@ What must you refuse to invent about a real company while explaining The task?
 ---
 The task is the lambda or class that says what to do. It does not schedule itself. The sample for this answer is order 12 with amount 100. The task for order 12 stores amount 100 in the box. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. You can start the same task on two threads. If one task object is shared, its fields can race. Do not invent a private number or an internal design for Ola, because you do not have that data. You may say that a system like Ola could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. You can start the same task on two threads. If one task object is shared, its fields can race. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -444,6 +444,6 @@ Which small numbers do you write for No return value, and why those numbers?
 ---
 run is void. You cannot return a result. To publish a number you need a box on the heap. The sample for this answer is order 12 with amount 100. Amount 100 for order 12 is written into a box, not into a return value. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Without a box, main will not know what the task did, even after join. Do not invent a private number or an internal design for Ola, because you do not have that data. You may say that a system like Ola could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Without a box, main will not know what the task did, even after join. The success case and the break both belong in the answer.
 :::
 

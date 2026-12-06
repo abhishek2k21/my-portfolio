@@ -17,8 +17,8 @@ Paanch flags batate hain ki edge pe file pehle se hai ya nahi: true, true, false
 :::company
 name: Netflix
 url: https://www.netflix.com
-hi: Ek system jaise Netflix poster ya chunk edge pe rakh sakta hai, isliye har play origin tak na jaaye. Yeh Netflix ka private CDN nahi hai.
-en: A system like Netflix could keep a poster or a chunk at the edge so every play does not reach the origin. This is not a private Netflix CDN.
+hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
+en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
 :::
 
 :::steps
@@ -73,8 +73,8 @@ Agar beech ka hissa fail ho, aage ka number tab bhi print ho sakta hai, lekin us
 :::company
 name: Netflix
 url: https://www.netflix.com
-hi: Ek system jaise Netflix poster ya chunk edge pe rakh sakta hai, isliye har play origin tak na jaaye. Yeh Netflix ka private CDN nahi hai.
-en: A system like Netflix could keep a poster or a chunk at the edge so every play does not reach the origin. This is not a private Netflix CDN.
+hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
+en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
 :::
 
 :::steps
@@ -149,8 +149,8 @@ public class CdnOrigin {
 :::company
 name: Netflix
 url: https://www.netflix.com
-hi: Ek system jaise Netflix poster ya chunk edge pe rakh sakta hai, isliye har play origin tak na jaaye. Yeh Netflix ka private CDN nahi hai.
-en: A system like Netflix could keep a poster or a chunk at the edge so every play does not reach the origin. This is not a private Netflix CDN.
+hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
+en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
 :::
 
 :::steps
@@ -224,8 +224,8 @@ public class CdnSaved {
 :::company
 name: Netflix
 url: https://www.netflix.com
-hi: Ek system jaise Netflix poster ya chunk edge pe rakh sakta hai, isliye har play origin tak na jaaye. Yeh Netflix ka private CDN nahi hai.
-en: A system like Netflix could keep a poster or a chunk at the edge so every play does not reach the origin. This is not a private Netflix CDN.
+hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
+en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
 :::
 
 :::steps

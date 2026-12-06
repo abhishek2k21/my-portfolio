@@ -17,8 +17,8 @@ The chapter walks four stops: Platform and virtual, Join is still required, Comp
 :::company
 name: Netflix
 url: https://www.netflix.com/
-hi: Netflix ke ek seekhne wale scene mein a system like Netflix could use a virtual thread and a finished future without leaving the program hanging. Yeh Netflix ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Virtual threads aur CompletableFuture sirf padhai ka example hai.
-en: In a public learning example, a system like Netflix could use a virtual thread and a finished future without leaving the program hanging. This is not a private number and not an internal design from Netflix.
+hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
+en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
 :::
 
 :::steps
@@ -27,9 +27,9 @@ subtitle: Like Netflix showing order 12 on a virtual worker
 nodes: OS | Stack | Cost
 captions: platform | big | limited
 pill: ok | focus
-step: 1. OS | Put order 12 and amount 100 on the node OS. A platform thread has its own OS identity. Creating a great many of them is expensive. | focus: 0
-step: 2. Stack | Move to Stack and run the sample. Creating a thousand platform threads for order 12 and amount 100 does not help. | focus: 1
-step: 3. Cost | On the last node Cost, check the boundary. Keep the pool size near the CPU count when the work is calculation. | focus: 2
+step: 1. OS | A platform thread has its own OS identity. Creating a great many of them is expensive. | focus: 0
+step: 2. Stack | Creating a thousand platform threads for order 12 and amount 100 does not help. | focus: 1
+step: 3. Cost | Keep the pool size near the CPU count when the work is calculation. | focus: 2
 :::
 
 Learn the rule by executing it once. A platform thread is an OS thread. A virtual thread is a lightweight thread scheduled on top of it. The execution is small on purpose: order 12, amount 100. Amount 100 for order 12 is written on a virtual thread and printed after join. After that execution, Platform and virtual is a thing you did, not a heading you memorised.
@@ -44,9 +44,9 @@ subtitle: Like Netflix and An OS thread
 nodes: OS | Stack | Cost
 captions: platform | big | limited
 pill: ok | focus
-step: 1. OS | Put order 12 and amount 100 on the node OS. A platform thread has its own OS identity. Creating a great many of them is expensive. | focus: 0
-step: 2. Stack | Move to Stack and run the sample. Creating a thousand platform threads for order 12 and amount 100 does not help. | focus: 1
-step: 3. Cost | On the last node Cost, check the boundary. Keep the pool size near the CPU count when the work is calculation. | focus: 2
+step: 1. OS | A platform thread has its own OS identity. Creating a great many of them is expensive. | focus: 0
+step: 2. Stack | Creating a thousand platform threads for order 12 and amount 100 does not help. | focus: 1
+step: 3. Cost | Keep the pool size near the CPU count when the work is calculation. | focus: 2
 :::
 
 An OS thread means this in plain words. A platform thread has its own OS identity. Creating a great many of them is expensive. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Creating a thousand platform threads for order 12 and amount 100 does not help. If you cannot recompute that by hand, the definition is still foggy.
@@ -61,9 +61,9 @@ subtitle: Like Netflix and A lightweight thread
 nodes: Virtual | Carrier | Block
 captions: many ok | few OS | park
 pill: ok | focus
-step: 1. Virtual | Put order 12 and amount 100 on the node Virtual. When a virtual thread blocks, it can leave the carrier so another virtual thread can run on it. | focus: 0
-step: 2. Carrier | Move to Carrier and run the sample. The virtual thread that writes amount 100 for order 12 gives the number to main only after join. | focus: 1
-step: 3. Block | On the last node Block, check the boundary. A long block inside synchronized can pin the carrier. Keep the lock short. | focus: 2
+step: 1. Virtual | When a virtual thread blocks, it can leave the carrier so another virtual thread can run on it. | focus: 0
+step: 2. Carrier | The virtual thread that writes amount 100 for order 12 gives the number to main only after join. | focus: 1
+step: 3. Block | A long block inside synchronized can pin the carrier. Keep the lock short. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. The virtual thread that writes amount 100 for order 12 gives the number to main only after join. Call this part A lightweight thread. When a virtual thread blocks, it can leave the carrier so another virtual thread can run on it. A fresher should be able to repeat those two sentences without a slide.
@@ -95,8 +95,8 @@ order 12 amount 100
 :::company
 name: Netflix
 url: https://www.netflix.com/
-hi: Netflix ke ek seekhne wale scene mein a system like Netflix could use a virtual thread and a finished future without leaving the program hanging. Yeh Netflix ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Virtual threads aur CompletableFuture sirf padhai ka example hai.
-en: In a public learning example, a system like Netflix could use a virtual thread and a finished future without leaving the program hanging. This is not a private number and not an internal design from Netflix.
+hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
+en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
 :::
 
 :::steps
@@ -105,9 +105,9 @@ subtitle: Like Netflix showing join still used for order 12 on a virtual thread
 nodes: Start | Race | Join
 captions: returns | maybe 0 | then 100
 pill: ok | focus
-step: 1. Start | Put order 12 and amount 100 on the node Start. The contract of start is the same on a virtual thread: the work is scheduled, not finished. | focus: 0
-step: 2. Race | Move to Race and run the sample. Read amount 100 for order 12 after join. | focus: 1
-step: 3. Join | On the last node Join, check the boundary. Do not order a virtual thread with sleep either. That becomes a flaky test. | focus: 2
+step: 1. Start | The contract of start is the same on a virtual thread: the work is scheduled, not finished. | focus: 0
+step: 2. Race | Read amount 100 for order 12 after join. | focus: 1
+step: 3. Join | Do not order a virtual thread with sleep either. That becomes a flaky test. | focus: 2
 :::
 
 Hold the helper story to one order. Being virtual does not remove the need for join. start still returns immediately. Do the arithmetic or the status check out loud. Without join, order 12 can print 0 before amount 100 is stored. That concrete line is the whole point of studying Join is still required with amount 100.
@@ -122,9 +122,9 @@ subtitle: Like Netflix and start is still early
 nodes: Start | Race | Join
 captions: returns | maybe 0 | then 100
 pill: ok | focus
-step: 1. Start | Put order 12 and amount 100 on the node Start. The contract of start is the same on a virtual thread: the work is scheduled, not finished. | focus: 0
-step: 2. Race | Move to Race and run the sample. Read amount 100 for order 12 after join. | focus: 1
-step: 3. Join | On the last node Join, check the boundary. Do not order a virtual thread with sleep either. That becomes a flaky test. | focus: 2
+step: 1. Start | The contract of start is the same on a virtual thread: the work is scheduled, not finished. | focus: 0
+step: 2. Race | Read amount 100 for order 12 after join. | focus: 1
+step: 3. Join | Do not order a virtual thread with sleep either. That becomes a flaky test. | focus: 2
 :::
 
 Read this as a bug you want to prevent. The contract of start is the same on a virtual thread: the work is scheduled, not finished. The safe walk uses order 12 and amount 100. Read amount 100 for order 12 after join. That is start is still early with the numbers still visible, not a definition floating alone.
@@ -139,9 +139,9 @@ subtitle: Like Netflix and Print after the result
 nodes: Write | Join | Print
 captions: 100 | done | line
 pill: ok | focus
-step: 1. Write | Put order 12 and amount 100 on the node Write. Put the print after the side effect. Let the writer finish first. | focus: 0
-step: 2. Join | Move to Join and run the sample. The line for order 12 is stable at amount 100 only after join has returned. | focus: 1
-step: 3. Print | On the last node Print, check the boundary. If you have a future, you can use its join or get instead of thread join. Both are waits. | focus: 2
+step: 1. Write | Put the print after the side effect. Let the writer finish first. | focus: 0
+step: 2. Join | The line for order 12 is stable at amount 100 only after join has returned. | focus: 1
+step: 3. Print | If you have a future, you can use its join or get instead of thread join. Both are waits. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. The line for order 12 is stable at amount 100 only after join has returned. On the right write the name Print after the result. Put the print after the side effect. Let the writer finish first. The two sides belong together, or the answer is only a slogan.
@@ -153,8 +153,8 @@ A service that only rehearses the success path will ship the bug. If you have a 
 :::company
 name: Netflix
 url: https://www.netflix.com/
-hi: Netflix ke ek seekhne wale scene mein a system like Netflix could use a virtual thread and a finished future without leaving the program hanging. Yeh Netflix ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Virtual threads aur CompletableFuture sirf padhai ka example hai.
-en: In a public learning example, a system like Netflix could use a virtual thread and a finished future without leaving the program hanging. This is not a private number and not an internal design from Netflix.
+hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
+en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
 :::
 
 :::steps
@@ -163,9 +163,9 @@ subtitle: Like Netflix showing a future for order 12 that is already done
 nodes: Done | Join | Value
 captions: no wait | returns | 100
 pill: ok | focus
-step: 1. Done | Put order 12 and amount 100 on the node Done. In a completedFuture the result is already there. join does not block. | focus: 0
-step: 2. Join | Move to Join and run the sample. Amount 100 for order 12 is available at once because the future is complete. | focus: 1
-step: 3. Value | On the last node Value, check the boundary. join on an empty future can wait forever. Do not forget to complete it or to set a timeout. | focus: 2
+step: 1. Done | In a completedFuture the result is already there. join does not block. | focus: 0
+step: 2. Join | Amount 100 for order 12 is available at once because the future is complete. | focus: 1
+step: 3. Value | join on an empty future can wait forever. Do not forget to complete it or to set a timeout. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. On id 12, thenApply returns amount 100. Call this part CompletableFuture. CompletableFuture is a box for a result. completedFuture is already full. thenApply attaches the next calculation. A fresher should be able to repeat those two sentences without a slide.
@@ -180,9 +180,9 @@ subtitle: Like Netflix and Already complete
 nodes: Done | Join | Value
 captions: no wait | returns | 100
 pill: ok | focus
-step: 1. Done | Put order 12 and amount 100 on the node Done. In a completedFuture the result is already there. join does not block. | focus: 0
-step: 2. Join | Move to Join and run the sample. Amount 100 for order 12 is available at once because the future is complete. | focus: 1
-step: 3. Value | On the last node Value, check the boundary. join on an empty future can wait forever. Do not forget to complete it or to set a timeout. | focus: 2
+step: 1. Done | In a completedFuture the result is already there. join does not block. | focus: 0
+step: 2. Join | Amount 100 for order 12 is available at once because the future is complete. | focus: 1
+step: 3. Value | join on an empty future can wait forever. Do not forget to complete it or to set a timeout. | focus: 2
 :::
 
 A reviewer asks what Already complete changes for a single request. In a completedFuture the result is already there. join does not block. You answer with the sample, not with a diagram full of arrows. Amount 100 for order 12 is available at once because the future is complete. Order 12 and amount 100 stay on the page until the result is obvious.
@@ -197,9 +197,9 @@ subtitle: Like Netflix and thenApply
 nodes: Id | Apply | Amount
 captions: 12 | check | 100
 pill: ok | focus
-step: 1. Id | Put order 12 and amount 100 on the node Id. thenApply takes the previous result and builds a new result. It returns a new future. | focus: 0
-step: 2. Apply | Move to Apply and run the sample. When the id is 12, amount 100 comes back, otherwise 0. | focus: 1
-step: 3. Amount | On the last node Amount, check the boundary. An exception inside thenApply completes the future exceptionally. join will throw it. | focus: 2
+step: 1. Id | thenApply takes the previous result and builds a new result. It returns a new future. | focus: 0
+step: 2. Apply | When the id is 12, amount 100 comes back, otherwise 0. | focus: 1
+step: 3. Amount | An exception inside thenApply completes the future exceptionally. join will throw it. | focus: 2
 :::
 
 Learn the rule by executing it once. thenApply takes the previous result and builds a new result. It returns a new future. The execution is small on purpose: order 12, amount 100. When the id is 12, amount 100 comes back, otherwise 0. After that execution, thenApply is a thing you did, not a heading you memorised.
@@ -231,8 +231,8 @@ order 12 amount 100
 :::company
 name: Netflix
 url: https://www.netflix.com/
-hi: Netflix ke ek seekhne wale scene mein a system like Netflix could use a virtual thread and a finished future without leaving the program hanging. Yeh Netflix ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Virtual threads aur CompletableFuture sirf padhai ka example hai.
-en: In a public learning example, a system like Netflix could use a virtual thread and a finished future without leaving the program hanging. This is not a private number and not an internal design from Netflix.
+hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
+en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
 :::
 
 :::steps
@@ -241,9 +241,9 @@ subtitle: Like Netflix showing virtual for blocking around order 12, a pool for 
 nodes: Block | Park | Carrier
 captions: wait db | cheap | reused
 pill: ok | focus
-step: 1. Block | Put order 12 and amount 100 on the node Block. A database or HTTP wait is cheap on a virtual thread because an OS thread does not stay stuck on that one call. | focus: 0
-step: 2. Park | Move to Park and run the sample. A remote call for order 12 and amount 100 can wait on a virtual thread. | focus: 1
-step: 3. Carrier | On the last node Carrier, check the boundary. Still set a timeout. A virtual thread does not fix an infinite wait. | focus: 2
+step: 1. Block | A database or HTTP wait is cheap on a virtual thread because an OS thread does not stay stuck on that one call. | focus: 0
+step: 2. Park | A remote call for order 12 and amount 100 can wait on a virtual thread. | focus: 1
+step: 3. Carrier | Still set a timeout. A virtual thread does not fix an infinite wait. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. The small math for order 12 and amount 100 is enough on one thread. A thousand virtual threads do not make it faster. On the right write the name CPU work and IO. A virtual thread is a good fit for IO wait because the carrier can do other work. On CPU work a virtual thread is not magic. The two sides belong together, or the answer is only a slogan.
@@ -258,9 +258,9 @@ subtitle: Like Netflix and Virtual for IO
 nodes: Block | Park | Carrier
 captions: wait db | cheap | reused
 pill: ok | focus
-step: 1. Block | Put order 12 and amount 100 on the node Block. A database or HTTP wait is cheap on a virtual thread because an OS thread does not stay stuck on that one call. | focus: 0
-step: 2. Park | Move to Park and run the sample. A remote call for order 12 and amount 100 can wait on a virtual thread. | focus: 1
-step: 3. Carrier | On the last node Carrier, check the boundary. Still set a timeout. A virtual thread does not fix an infinite wait. | focus: 2
+step: 1. Block | A database or HTTP wait is cheap on a virtual thread because an OS thread does not stay stuck on that one call. | focus: 0
+step: 2. Park | A remote call for order 12 and amount 100 can wait on a virtual thread. | focus: 1
+step: 3. Carrier | Still set a timeout. A virtual thread does not fix an infinite wait. | focus: 2
 :::
 
 Separate the word from the effect. The word is Virtual for IO. The effect on the sample is next. A database or HTTP wait is cheap on a virtual thread because an OS thread does not stay stuck on that one call. A remote call for order 12 and amount 100 can wait on a virtual thread. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
@@ -275,9 +275,9 @@ subtitle: Like Netflix and A small pool for CPU
 nodes: Cores | Pool | Limit
 captions: few | fixed | no thousands
 pill: ok | focus
-step: 1. Cores | Put order 12 and amount 100 on the node Cores. CPU work does not get faster with more threads than cores. Context switches grow. | focus: 0
-step: 2. Pool | Move to Pool and run the sample. Keep the loop for order 12 and amount 100 on a small pool, not on a thousand virtual threads. | focus: 1
-step: 3. Limit | On the last node Limit, check the boundary. If you mix them, the IO benefit gets lost in a CPU queue. | focus: 2
+step: 1. Cores | CPU work does not get faster with more threads than cores. Context switches grow. | focus: 0
+step: 2. Pool | Keep the loop for order 12 and amount 100 on a small pool, not on a thousand virtual threads. | focus: 1
+step: 3. Limit | If you mix them, the IO benefit gets lost in a CPU queue. | focus: 2
 :::
 
 Hold the helper story to one order. CPU work does not get faster with more threads than cores. Context switches grow. Do the arithmetic or the status check out loud. Keep the loop for order 12 and amount 100 on a small pool, not on a thousand virtual threads. That concrete line is the whole point of studying A small pool for CPU with amount 100.
@@ -398,7 +398,7 @@ What is start is still early, in one definition a fresher can repeat?
 ---
 The contract of start is the same on a virtual thread: the work is scheduled, not finished. The sample for this answer is order 12 with amount 100. Read amount 100 for order 12 after join. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Do not order a virtual thread with sleep either. That becomes a flaky test. Do not invent a private number or an internal design for Netflix, because you do not have that data. You may say that a system like Netflix could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Do not order a virtual thread with sleep either. That becomes a flaky test. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -406,7 +406,7 @@ How do you dry-run Print after the result on order 12 with amount 100?
 ---
 Put the print after the side effect. Let the writer finish first. The sample for this answer is order 12 with amount 100. The line for order 12 is stable at amount 100 only after join has returned. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. If you have a future, you can use its join or get instead of thread join. Both are waits. Do not invent a private number or an internal design for Netflix, because you do not have that data. You may say that a system like Netflix could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. If you have a future, you can use its join or get instead of thread join. Both are waits. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -414,7 +414,7 @@ What bug ships if the team ignores the boundary of Already complete?
 ---
 In a completedFuture the result is already there. join does not block. The sample for this answer is order 12 with amount 100. Amount 100 for order 12 is available at once because the future is complete. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. join on an empty future can wait forever. Do not forget to complete it or to set a timeout. Do not invent a private number or an internal design for Netflix, because you do not have that data. You may say that a system like Netflix could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. join on an empty future can wait forever. Do not forget to complete it or to set a timeout. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -422,7 +422,7 @@ Why is the happy path alone a weak interview answer for thenApply?
 ---
 thenApply takes the previous result and builds a new result. It returns a new future. The sample for this answer is order 12 with amount 100. When the id is 12, amount 100 comes back, otherwise 0. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. An exception inside thenApply completes the future exceptionally. join will throw it. Do not invent a private number or an internal design for Netflix, because you do not have that data. You may say that a system like Netflix could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. An exception inside thenApply completes the future exceptionally. join will throw it. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -430,7 +430,7 @@ What must you refuse to invent about a real company while explaining An OS threa
 ---
 A platform thread has its own OS identity. Creating a great many of them is expensive. The sample for this answer is order 12 with amount 100. Creating a thousand platform threads for order 12 and amount 100 does not help. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Keep the pool size near the CPU count when the work is calculation. Do not invent a private number or an internal design for Netflix, because you do not have that data. You may say that a system like Netflix could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Keep the pool size near the CPU count when the work is calculation. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -438,6 +438,6 @@ Which small numbers do you write for A lightweight thread, and why those numbers
 ---
 When a virtual thread blocks, it can leave the carrier so another virtual thread can run on it. The sample for this answer is order 12 with amount 100. The virtual thread that writes amount 100 for order 12 gives the number to main only after join. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. A long block inside synchronized can pin the carrier. Keep the lock short. Do not invent a private number or an internal design for Netflix, because you do not have that data. You may say that a system like Netflix could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. A long block inside synchronized can pin the carrier. Keep the lock short. The success case and the break both belong in the answer.
 :::
 

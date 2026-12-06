@@ -17,8 +17,8 @@ The chapter walks four stops: Bean validation, Amount rules, Error messages, and
 :::company
 name: IRCTC
 url: https://www.irctc.co.in/
-hi: IRCTC ke ek seekhne wale scene mein a system like IRCTC could reject a bad amount before the order is saved. Yeh IRCTC ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Validation sirf padhai ka example hai.
-en: In a public learning example, a system like IRCTC could reject a bad amount before the order is saved. This is not a private number and not an internal design from IRCTC.
+hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
+en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
 :::
 
 :::steps
@@ -27,9 +27,9 @@ subtitle: Like IRCTC showing amount for order 12 passing a rule
 nodes: Null | Min | Pass
 captions: reject empty | at least 1 | 100 ok
 pill: ok | focus
-step: 1. Null | Put order 12 and amount 100 on the node Null. NotNull rejects a null reference. Min is the lower bound of a number, such as amount at least 1. | focus: 0
-step: 2. Min | Move to Min and run the sample. Order 12 with amount 100 passes Min 1, because 100 is greater than 1. | focus: 1
-step: 3. Pass | On the last node Pass, check the boundary. Min 1 rejects amount 0, but NotNull does not, because 0 is not null. | focus: 2
+step: 1. Null | NotNull rejects a null reference. Min is the lower bound of a number, such as amount at least 1. | focus: 0
+step: 2. Min | Order 12 with amount 100 passes Min 1, because 100 is greater than 1. | focus: 1
+step: 3. Pass | Min 1 rejects amount 0, but NotNull does not, because 0 is not null. | focus: 2
 :::
 
 Learn the rule by executing it once. Bean validation writes rules on fields with annotations, and those rules run before the call when Valid is present. The execution is small on purpose: order 12, amount 100. Order 12 with amount 100 passes a Min 1 rule and enters the method. After that execution, Bean validation is a thing you did, not a heading you memorised.
@@ -44,9 +44,9 @@ subtitle: Like IRCTC and NotNull and Min
 nodes: Null | Min | Pass
 captions: reject empty | at least 1 | 100 ok
 pill: ok | focus
-step: 1. Null | Put order 12 and amount 100 on the node Null. NotNull rejects a null reference. Min is the lower bound of a number, such as amount at least 1. | focus: 0
-step: 2. Min | Move to Min and run the sample. Order 12 with amount 100 passes Min 1, because 100 is greater than 1. | focus: 1
-step: 3. Pass | On the last node Pass, check the boundary. Min 1 rejects amount 0, but NotNull does not, because 0 is not null. | focus: 2
+step: 1. Null | NotNull rejects a null reference. Min is the lower bound of a number, such as amount at least 1. | focus: 0
+step: 2. Min | Order 12 with amount 100 passes Min 1, because 100 is greater than 1. | focus: 1
+step: 3. Pass | Min 1 rejects amount 0, but NotNull does not, because 0 is not null. | focus: 2
 :::
 
 NotNull and Min means this in plain words. NotNull rejects a null reference. Min is the lower bound of a number, such as amount at least 1. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Order 12 with amount 100 passes Min 1, because 100 is greater than 1. If you cannot recompute that by hand, the definition is still foggy.
@@ -61,9 +61,9 @@ subtitle: Like IRCTC and When the rule runs
 nodes: Request | Valid | Method
 captions: body in | checks | then business
 pill: ok | focus
-step: 1. Request | Put order 12 and amount 100 on the node Request. The rule runs when the controller parameter is marked Valid. Without Valid, the method starts immediately. | focus: 0
-step: 2. Valid | Move to Valid and run the sample. The body for order 12 validates amount 100 first, and only then does the save method see it. | focus: 1
-step: 3. Method | On the last node Method, check the boundary. A service method does not validate itself unless you call validation there too. Do not assume controller Valid covers every entry. | focus: 2
+step: 1. Request | The rule runs when the controller parameter is marked Valid. Without Valid, the method starts immediately. | focus: 0
+step: 2. Valid | The body for order 12 validates amount 100 first, and only then does the save method see it. | focus: 1
+step: 3. Method | A service method does not validate itself unless you call validation there too. Do not assume controller Valid covers every entry. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. The body for order 12 validates amount 100 first, and only then does the save method see it. Call this part When the rule runs. The rule runs when the controller parameter is marked Valid. Without Valid, the method starts immediately. A fresher should be able to repeat those two sentences without a slide.
@@ -75,8 +75,8 @@ Now break the sample on purpose. A service method does not validate itself unles
 :::company
 name: IRCTC
 url: https://www.irctc.co.in/
-hi: IRCTC ke ek seekhne wale scene mein a system like IRCTC could reject a bad amount before the order is saved. Yeh IRCTC ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Validation sirf padhai ka example hai.
-en: In a public learning example, a system like IRCTC could reject a bad amount before the order is saved. This is not a private number and not an internal design from IRCTC.
+hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
+en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
 :::
 
 :::steps
@@ -85,9 +85,9 @@ subtitle: Like IRCTC showing order 12 amount 100 passing the rule
 nodes: Input | Rule | Ok
 captions: 100 | between bounds | valid
 pill: ok | focus
-step: 1. Input | Put order 12 and amount 100 on the node Input. The happy path is an amount inside the range. 100 is a small clear example. | focus: 0
-step: 2. Rule | Move to Rule and run the sample. Order 12 and amount 100 both pass: the id is positive and the amount sits between 1 and 100000. | focus: 1
-step: 3. Ok | On the last node Ok, check the boundary. Being inside the range does not mean every business rule is done. A fraud check can still be separate. | focus: 2
+step: 1. Input | The happy path is an amount inside the range. 100 is a small clear example. | focus: 0
+step: 2. Rule | Order 12 and amount 100 both pass: the id is positive and the amount sits between 1 and 100000. | focus: 1
+step: 3. Ok | Being inside the range does not mean every business rule is done. A fraud check can still be separate. | focus: 2
 :::
 
 Hold the helper story to one order. An amount rule says which number is legal. 100 is legal, 0 is not, and a negative number is not. Do the arithmetic or the status check out loud. Order 12 with amount 100 prints valid, and amount 0 produces a message that amount must be at least 1. That concrete line is the whole point of studying Amount rules with amount 100.
@@ -102,9 +102,9 @@ subtitle: Like IRCTC and Amount 100 passes
 nodes: Input | Rule | Ok
 captions: 100 | between bounds | valid
 pill: ok | focus
-step: 1. Input | Put order 12 and amount 100 on the node Input. The happy path is an amount inside the range. 100 is a small clear example. | focus: 0
-step: 2. Rule | Move to Rule and run the sample. Order 12 and amount 100 both pass: the id is positive and the amount sits between 1 and 100000. | focus: 1
-step: 3. Ok | On the last node Ok, check the boundary. Being inside the range does not mean every business rule is done. A fraud check can still be separate. | focus: 2
+step: 1. Input | The happy path is an amount inside the range. 100 is a small clear example. | focus: 0
+step: 2. Rule | Order 12 and amount 100 both pass: the id is positive and the amount sits between 1 and 100000. | focus: 1
+step: 3. Ok | Being inside the range does not mean every business rule is done. A fraud check can still be separate. | focus: 2
 :::
 
 Read this as a bug you want to prevent. The happy path is an amount inside the range. 100 is a small clear example. The safe walk uses order 12 and amount 100. Order 12 and amount 100 both pass: the id is positive and the amount sits between 1 and 100000. That is Amount 100 passes with the numbers still visible, not a definition floating alone.
@@ -139,9 +139,9 @@ subtitle: Like IRCTC and Amount 0 fails
 nodes: Zero | Rule | Stop
 captions: 0 | min 1 | no save
 pill: ok | focus
-step: 1. Zero | Put order 12 and amount 100 on the node Zero. An amount of zero means no payment. Do not turn it into a valid order. | focus: 0
-step: 2. Rule | Move to Rule and run the sample. When order id is 12 and amount is 0, the message says amount must be at least 1. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
-step: 3. Stop | On the last node Stop, check the boundary. Do not return 200 with error text. A validation failure should be 400. | focus: 2
+step: 1. Zero | An amount of zero means no payment. Do not turn it into a valid order. | focus: 0
+step: 2. Rule | When order id is 12 and amount is 0, the message says amount must be at least 1. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
+step: 3. Stop | Do not return 200 with error text. A validation failure should be 400. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. When order id is 12 and amount is 0, the message says amount must be at least 1. Keep order 12 and amount 100 as the sample beside this case. On the right write the name Amount 0 fails. An amount of zero means no payment. Do not turn it into a valid order. The two sides belong together, or the answer is only a slogan.
@@ -172,8 +172,8 @@ order 12 amount must be >= 1
 :::company
 name: IRCTC
 url: https://www.irctc.co.in/
-hi: IRCTC ke ek seekhne wale scene mein a system like IRCTC could reject a bad amount before the order is saved. Yeh IRCTC ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Validation sirf padhai ka example hai.
-en: In a public learning example, a system like IRCTC could reject a bad amount before the order is saved. This is not a private number and not an internal design from IRCTC.
+hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
+en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
 :::
 
 :::steps
@@ -182,9 +182,9 @@ subtitle: Like IRCTC showing a field error shown for order 12
 nodes: Fail | List | Field
 captions: one or more | errors | amount
 pill: ok | focus
-step: 1. Fail | Put order 12 and amount 100 on the node Fail. The validator checks all fields and builds a list of errors. It does not have to stop at the first mistake. | focus: 0
-step: 2. List | Move to List and run the sample. When order 12 has amount 100 the list stays empty. Amount 0 puts one item in the list. | focus: 1
-step: 3. Field | On the last node Field, check the boundary. Do not dump the whole object into the log with the list, because the body can hold sensitive data. | focus: 2
+step: 1. Fail | The validator checks all fields and builds a list of errors. It does not have to stop at the first mistake. | focus: 0
+step: 2. List | When order 12 has amount 100 the list stays empty. Amount 0 puts one item in the list. | focus: 1
+step: 3. Field | Do not dump the whole object into the log with the list, because the body can hold sensitive data. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. If the body for order 12 has amount 0, the list contains a message for amount, not for the id. Keep order 12 and amount 100 as the sample beside this case. Call this part Error messages. A field error says which field failed and why. A list can contain several fields. A fresher should be able to repeat those two sentences without a slide.
@@ -199,9 +199,9 @@ subtitle: Like IRCTC and Field error list
 nodes: Fail | List | Field
 captions: one or more | errors | amount
 pill: ok | focus
-step: 1. Fail | Put order 12 and amount 100 on the node Fail. The validator checks all fields and builds a list of errors. It does not have to stop at the first mistake. | focus: 0
-step: 2. List | Move to List and run the sample. When order 12 has amount 100 the list stays empty. Amount 0 puts one item in the list. | focus: 1
-step: 3. Field | On the last node Field, check the boundary. Do not dump the whole object into the log with the list, because the body can hold sensitive data. | focus: 2
+step: 1. Fail | The validator checks all fields and builds a list of errors. It does not have to stop at the first mistake. | focus: 0
+step: 2. List | When order 12 has amount 100 the list stays empty. Amount 0 puts one item in the list. | focus: 1
+step: 3. Field | Do not dump the whole object into the log with the list, because the body can hold sensitive data. | focus: 2
 :::
 
 A reviewer asks what Field error list changes for a single request. The validator checks all fields and builds a list of errors. It does not have to stop at the first mistake. You answer with the sample, not with a diagram full of arrows. When order 12 has amount 100 the list stays empty. Amount 0 puts one item in the list. Order 12 and amount 100 stay on the page until the result is obvious.
@@ -216,9 +216,9 @@ subtitle: Like IRCTC and One message for the client
 nodes: Code | Field | Text
 captions: stable | amount | readable
 pill: ok | focus
-step: 1. Code | Put order 12 and amount 100 on the node Code. The client needs a stable code and a human line, not a stack trace. | focus: 0
-step: 2. Field | Move to Field and run the sample. For order 12 with amount 0, the message should say the amount must be at least 1, not the class name. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
-step: 3. Text | On the last node Text, check the boundary. If the message contains SQL or a folder path, that is a leak, not validation text. | focus: 2
+step: 1. Code | The client needs a stable code and a human line, not a stack trace. | focus: 0
+step: 2. Field | For order 12 with amount 0, the message should say the amount must be at least 1, not the class name. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
+step: 3. Text | If the message contains SQL or a folder path, that is a leak, not validation text. | focus: 2
 :::
 
 Learn the rule by executing it once. The client needs a stable code and a human line, not a stack trace. The execution is small on purpose: order 12, amount 100. For order 12 with amount 0, the message should say the amount must be at least 1, not the class name. Keep order 12 and amount 100 as the sample beside this case. After that execution, One message for the client is a thing you did, not a heading you memorised.
@@ -230,8 +230,8 @@ The failure mode is part of the feature. If the message contains SQL or a folder
 :::company
 name: IRCTC
 url: https://www.irctc.co.in/
-hi: IRCTC ke ek seekhne wale scene mein a system like IRCTC could reject a bad amount before the order is saved. Yeh IRCTC ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Validation sirf padhai ka example hai.
-en: In a public learning example, a system like IRCTC could reject a bad amount before the order is saved. This is not a private number and not an internal design from IRCTC.
+hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
+en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
 :::
 
 :::steps
@@ -240,9 +240,9 @@ subtitle: Like IRCTC showing a nested address checked for order 12
 nodes: Outer | Valid | Inner
 captions: order | mark both | address
 pill: ok | focus
-step: 1. Outer | Put order 12 and amount 100 on the node Outer. Nested means an object such as an address inside the order. Valid on the outside does not automatically run rules inside. | focus: 0
-step: 2. Valid | Move to Valid and run the sample. Order 12 can have amount 100 correct while city is blank, and the city error appears only when the inner field is also Valid. | focus: 1
-step: 3. Inner | On the last node Inner, check the boundary. Without the inner Valid you will think validation passed, and a blank city will be saved. | focus: 2
+step: 1. Outer | Nested means an object such as an address inside the order. Valid on the outside does not automatically run rules inside. | focus: 0
+step: 2. Valid | Order 12 can have amount 100 correct while city is blank, and the city error appears only when the inner field is also Valid. | focus: 1
+step: 3. Inner | Without the inner Valid you will think validation passed, and a blank city will be saved. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. On create for order 12, amount 100 is required. On update, maybe only the status changes and the amount is absent. On the right write the name Nested objects and groups. A nested object is validated only when that field is also marked Valid. Groups say which rules apply to this call. The two sides belong together, or the answer is only a slogan.
@@ -257,9 +257,9 @@ subtitle: Like IRCTC and Nested object
 nodes: Outer | Valid | Inner
 captions: order | mark both | address
 pill: ok | focus
-step: 1. Outer | Put order 12 and amount 100 on the node Outer. Nested means an object such as an address inside the order. Valid on the outside does not automatically run rules inside. | focus: 0
-step: 2. Valid | Move to Valid and run the sample. Order 12 can have amount 100 correct while city is blank, and the city error appears only when the inner field is also Valid. | focus: 1
-step: 3. Inner | On the last node Inner, check the boundary. Without the inner Valid you will think validation passed, and a blank city will be saved. | focus: 2
+step: 1. Outer | Nested means an object such as an address inside the order. Valid on the outside does not automatically run rules inside. | focus: 0
+step: 2. Valid | Order 12 can have amount 100 correct while city is blank, and the city error appears only when the inner field is also Valid. | focus: 1
+step: 3. Inner | Without the inner Valid you will think validation passed, and a blank city will be saved. | focus: 2
 :::
 
 Separate the word from the effect. The word is Nested object. The effect on the sample is next. Nested means an object such as an address inside the order. Valid on the outside does not automatically run rules inside. Order 12 can have amount 100 correct while city is blank, and the city error appears only when the inner field is also Valid. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
@@ -274,9 +274,9 @@ subtitle: Like IRCTC and Validate on create only
 nodes: Group | Create | Update
 captions: named set | amount required | amount optional
 pill: ok | focus
-step: 1. Group | Put order 12 and amount 100 on the node Group. A group is a set of rules. The create group requires amount, and the update group does not. | focus: 0
-step: 2. Create | Move to Create and run the sample. Create for order 12 requires amount 100. An update changes only status and does not send amount again. | focus: 1
-step: 3. Update | On the last node Update, check the boundary. The wrong group can fail an update that includes amount 100, or it can let a create pass without an amount. | focus: 2
+step: 1. Group | A group is a set of rules. The create group requires amount, and the update group does not. | focus: 0
+step: 2. Create | Create for order 12 requires amount 100. An update changes only status and does not send amount again. | focus: 1
+step: 3. Update | The wrong group can fail an update that includes amount 100, or it can let a create pass without an amount. | focus: 2
 :::
 
 Hold the helper story to one order. A group is a set of rules. The create group requires amount, and the update group does not. Do the arithmetic or the status check out loud. Create for order 12 requires amount 100. An update changes only status and does not send amount again. That concrete line is the whole point of studying Validate on create only with amount 100.
@@ -397,7 +397,7 @@ What is Amount 100 passes, in one definition a fresher can repeat?
 ---
 The happy path is an amount inside the range. 100 is a small clear example. The sample for this answer is order 12 with amount 100. Order 12 and amount 100 both pass: the id is positive and the amount sits between 1 and 100000. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Being inside the range does not mean every business rule is done. A fraud check can still be separate. Do not invent a private number or an internal design for IRCTC, because you do not have that data. You may say that a system like IRCTC could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Being inside the range does not mean every business rule is done. A fraud check can still be separate. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -405,7 +405,7 @@ How do you dry-run Amount 0 fails on order 12 with amount 100?
 ---
 An amount of zero means no payment. Do not turn it into a valid order. The sample for this answer is order 12 with amount 100. When order id is 12 and amount is 0, the message says amount must be at least 1. Keep order 12 and amount 100 as the sample beside this case. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Do not return 200 with error text. A validation failure should be 400. Do not invent a private number or an internal design for IRCTC, because you do not have that data. You may say that a system like IRCTC could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Do not return 200 with error text. A validation failure should be 400. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -413,7 +413,7 @@ What bug ships if the team ignores the boundary of Field error list?
 ---
 The validator checks all fields and builds a list of errors. It does not have to stop at the first mistake. The sample for this answer is order 12 with amount 100. When order 12 has amount 100 the list stays empty. Amount 0 puts one item in the list. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Do not dump the whole object into the log with the list, because the body can hold sensitive data. Do not invent a private number or an internal design for IRCTC, because you do not have that data. You may say that a system like IRCTC could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Do not dump the whole object into the log with the list, because the body can hold sensitive data. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -421,7 +421,7 @@ Why is the happy path alone a weak interview answer for One message for the clie
 ---
 The client needs a stable code and a human line, not a stack trace. The sample for this answer is order 12 with amount 100. For order 12 with amount 0, the message should say the amount must be at least 1, not the class name. Keep order 12 and amount 100 as the sample beside this case. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. If the message contains SQL or a folder path, that is a leak, not validation text. Do not invent a private number or an internal design for IRCTC, because you do not have that data. You may say that a system like IRCTC could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. If the message contains SQL or a folder path, that is a leak, not validation text. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -429,7 +429,7 @@ What must you refuse to invent about a real company while explaining NotNull and
 ---
 NotNull rejects a null reference. Min is the lower bound of a number, such as amount at least 1. The sample for this answer is order 12 with amount 100. Order 12 with amount 100 passes Min 1, because 100 is greater than 1. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Min 1 rejects amount 0, but NotNull does not, because 0 is not null. Do not invent a private number or an internal design for IRCTC, because you do not have that data. You may say that a system like IRCTC could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Min 1 rejects amount 0, but NotNull does not, because 0 is not null. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -437,6 +437,6 @@ Which small numbers do you write for When the rule runs, and why those numbers?
 ---
 The rule runs when the controller parameter is marked Valid. Without Valid, the method starts immediately. The sample for this answer is order 12 with amount 100. The body for order 12 validates amount 100 first, and only then does the save method see it. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. A service method does not validate itself unless you call validation there too. Do not assume controller Valid covers every entry. Do not invent a private number or an internal design for IRCTC, because you do not have that data. You may say that a system like IRCTC could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. A service method does not validate itself unless you call validation there too. Do not assume controller Valid covers every entry. The success case and the break both belong in the answer.
 :::
 

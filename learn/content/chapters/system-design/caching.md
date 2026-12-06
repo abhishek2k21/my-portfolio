@@ -17,8 +17,8 @@ Keys menu, menu, menu, aur fare ticks 1, 2, 5, aur 5 pe aati hain, TTL 3 hai. Ti
 :::company
 name: Zomato
 url: https://www.zomato.com
-hi: Ek system jaise Zomato restaurant ka menu cache mein rakh sakta hai, isliye har request database tak na jaaye. Yeh Zomato ka private cache nahi hai.
-en: A system like Zomato could keep a restaurant menu in a cache so every request does not reach the database. This is not a private Zomato cache.
+hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
+en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
 :::
 
 :::steps
@@ -73,8 +73,8 @@ Agar beech ka hissa fail ho, aage ka number tab bhi print ho sakta hai, lekin us
 :::company
 name: Zomato
 url: https://www.zomato.com
-hi: Ek system jaise Zomato restaurant ka menu cache mein rakh sakta hai, isliye har request database tak na jaaye. Yeh Zomato ka private cache nahi hai.
-en: A system like Zomato could keep a restaurant menu in a cache so every request does not reach the database. This is not a private Zomato cache.
+hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
+en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
 :::
 
 :::steps
@@ -161,8 +161,8 @@ public class CacheTtl {
 :::company
 name: Zomato
 url: https://www.zomato.com
-hi: Ek system jaise Zomato restaurant ka menu cache mein rakh sakta hai, isliye har request database tak na jaaye. Yeh Zomato ka private cache nahi hai.
-en: A system like Zomato could keep a restaurant menu in a cache so every request does not reach the database. This is not a private Zomato cache.
+hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
+en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
 :::
 
 :::steps
@@ -242,8 +242,8 @@ public class CacheInvalidate {
 :::company
 name: Zomato
 url: https://www.zomato.com
-hi: Ek system jaise Zomato restaurant ka menu cache mein rakh sakta hai, isliye har request database tak na jaaye. Yeh Zomato ka private cache nahi hai.
-en: A system like Zomato could keep a restaurant menu in a cache so every request does not reach the database. This is not a private Zomato cache.
+hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
+en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
 :::
 
 :::steps

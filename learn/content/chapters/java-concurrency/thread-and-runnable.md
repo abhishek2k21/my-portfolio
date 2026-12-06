@@ -17,8 +17,8 @@ Is chapter mein char stops hain: Runnable, Thread, join, start turant return. Ha
 :::company
 name: Ola
 url: https://www.olacabs.com/
-hi: Ola ke ek seekhne wale scene mein a system like Ola could run a task on a worker and wait with join. Yeh Ola ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Thread aur Runnable sirf padhai ka example hai.
-en: In a public learning example, a system like Ola could run a task on a worker and wait with join. This is not a private number and not an internal design from Ola.
+hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
+en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
 :::
 
 :::steps
@@ -97,8 +97,8 @@ Ab sample ko jaan boojh kar todo. Box ke bina main ko pata nahi chalega task ne 
 :::company
 name: Ola
 url: https://www.olacabs.com/
-hi: Ola ke ek seekhne wale scene mein a system like Ola could run a task on a worker and wait with join. Yeh Ola ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Thread aur Runnable sirf padhai ka example hai.
-en: In a public learning example, a system like Ola could run a task on a worker and wait with join. This is not a private number and not an internal design from Ola.
+hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
+en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
 :::
 
 :::steps
@@ -155,8 +155,8 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. run se 
 :::company
 name: Ola
 url: https://www.olacabs.com/
-hi: Ola ke ek seekhne wale scene mein a system like Ola could run a task on a worker and wait with join. Yeh Ola ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Thread aur Runnable sirf padhai ka example hai.
-en: In a public learning example, a system like Ola could run a task on a worker and wait with join. This is not a private number and not an internal design from Ola.
+hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
+en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
 :::
 
 :::steps
@@ -237,8 +237,8 @@ first second order 12
 :::company
 name: Ola
 url: https://www.olacabs.com/
-hi: Ola ke ek seekhne wale scene mein a system like Ola could run a task on a worker and wait with join. Yeh Ola ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Thread aur Runnable sirf padhai ka example hai.
-en: In a public learning example, a system like Ola could run a task on a worker and wait with join. This is not a private number and not an internal design from Ola.
+hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
+en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
 :::
 
 :::steps
@@ -404,7 +404,7 @@ Worker kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
 Worker OS ko bolta hai is task ko alag stack pe chalao. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ka worker start hone ke baad amount 100 likhta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Thread object banana start nahi hai. new Thread ke baad start bhoolna common bug hai. Ola ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Ola could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Thread object banana start nahi hai. new Thread ke baad start bhoolna common bug hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -412,7 +412,7 @@ start, run nahi ko order 12 aur amount 100 pe kaise dry-run karoge?
 ---
 start naya thread banwata hai. run ko aap khud call karo to woh current thread pe hi chalta hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 start se worker pe likhta hai. run se wahi likhai main pe ho jati. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. run se test pass ho sakta hai aur production pe concurrency dikhegi hi nahi. Ola ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Ola could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. run se test pass ho sakta hai aur production pe concurrency dikhegi hi nahi. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -420,7 +420,7 @@ Agar team Kaam khatam hone ka wait ki boundary ignore kare to kaun sa bug ship h
 ---
 join ek wait hai. Woh lock nahi hai. Woh sirf us thread ke end ka wait karta hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 tab print karo jab join return kar de. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Timeout wala join false ya partial kaam chhod sakta hai. Check karo thread zinda to nahi. Ola ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Ola could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Timeout wala join false ya partial kaam chhod sakta hai. Check karo thread zinda to nahi. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -428,7 +428,7 @@ Do tasks ka order ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
 Agar doosra start pehle ke join ke baad karo, to order fixed ho jata hai. Is sawal ka sample order 12 aur amount 100 hai. Pehle first likhta hai, phir second, phir line order 12 ke saath print hoti hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Dono ko ek saath start karke order expect karna galat hai. Scheduler order ka wada nahi karta. Ola ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Ola could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Dono ko ek saath start karke order expect karna galat hai. Scheduler order ka wada nahi karta. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -436,7 +436,7 @@ Task samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
 Task woh lambda ya class hai jo batati hai kya karna hai. Woh khud schedule nahi hoti. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ka task amount 100 box mein rakhta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Task ko do baar alag threads pe start kar sakte ho. Ek hi task object share ho to uske fields pe race ho sakti hai. Ola ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Ola could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Task ko do baar alag threads pe start kar sakte ho. Ek hi task object share ho to uske fields pe race ho sakti hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -444,6 +444,6 @@ Return nahi ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
 run void hai. Aap result nahi return kar sakte. Likhne ke liye heap pe box chahiye. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 box mein likha jata hai, return value mein nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Box ke bina main ko pata nahi chalega task ne kya kiya, chahe join kar lo. Ola ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Ola could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Box ke bina main ko pata nahi chalega task ne kya kiya, chahe join kar lo. Happy path aur break dono chahiye.
 :::
 

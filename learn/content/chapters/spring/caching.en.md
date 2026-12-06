@@ -17,8 +17,8 @@ The chapter walks four stops: Why cache, Hit and miss, Evict after update, and K
 :::company
 name: Uber
 url: https://www.uber.com/
-hi: Uber ke ek seekhne wale scene mein a system like Uber could serve a repeated order read from a short lived cache. Yeh Uber ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Caching sirf padhai ka example hai.
-en: In a public learning example, a system like Uber could serve a repeated order read from a short lived cache. This is not a private number and not an internal design from Uber.
+hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
+en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
 :::
 
 :::steps
@@ -27,9 +27,9 @@ subtitle: Like Uber showing the second read of order 12 getting cheaper
 nodes: First | Store | Second
 captions: load 100 | keep | reuse
 pill: ok | focus
-step: 1. First | Put order 12 and amount 100 on the node First. A repeated read is one whose key is the same. The same order id is the same cache entry. | focus: 0
-step: 2. Store | Move to Store and run the sample. The first read of order 12 loads amount 100, and the second read returns that same 100. | focus: 1
-step: 3. Second | On the last node Second, check the boundary. If the id changes, it is not a repeat. Do not give order 13 the 100 that belongs to order 12. | focus: 2
+step: 1. First | A repeated read is one whose key is the same. The same order id is the same cache entry. | focus: 0
+step: 2. Store | The first read of order 12 loads amount 100, and the second read returns that same 100. | focus: 1
+step: 3. Second | If the id changes, it is not a repeat. Do not give order 13 the 100 that belongs to order 12. | focus: 2
 :::
 
 Learn the rule by executing it once. A cache helps when the same data is asked often and does not change every moment. The execution is small on purpose: order 12, amount 100. If order 12 amount 100 is asked twice, the second time should not call the database. After that execution, Why cache is a thing you did, not a heading you memorised.
@@ -44,9 +44,9 @@ subtitle: Like Uber and A repeated read
 nodes: First | Store | Second
 captions: load 100 | keep | reuse
 pill: ok | focus
-step: 1. First | Put order 12 and amount 100 on the node First. A repeated read is one whose key is the same. The same order id is the same cache entry. | focus: 0
-step: 2. Store | Move to Store and run the sample. The first read of order 12 loads amount 100, and the second read returns that same 100. | focus: 1
-step: 3. Second | On the last node Second, check the boundary. If the id changes, it is not a repeat. Do not give order 13 the 100 that belongs to order 12. | focus: 2
+step: 1. First | A repeated read is one whose key is the same. The same order id is the same cache entry. | focus: 0
+step: 2. Store | The first read of order 12 loads amount 100, and the second read returns that same 100. | focus: 1
+step: 3. Second | If the id changes, it is not a repeat. Do not give order 13 the 100 that belongs to order 12. | focus: 2
 :::
 
 A repeated read means this in plain words. A repeated read is one whose key is the same. The same order id is the same cache entry. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. The first read of order 12 loads amount 100, and the second read returns that same 100. If you cannot recompute that by hand, the definition is still foggy.
@@ -61,9 +61,9 @@ subtitle: Like Uber and Latency
 nodes: Db | Cache | Time
 captions: slow | local | shorter
 pill: ok | focus
-step: 1. Db | Put order 12 and amount 100 on the node Db. Latency is the time the answer takes to arrive. A local cache is shorter than a network hop. | focus: 0
-step: 2. Cache | Move to Cache and run the sample. When order 12 amount 100 comes from cache, the user does not wait for the database round trip. | focus: 1
-step: 3. Time | On the last node Time, check the boundary. A cache hit can still be slow when the value is huge or a lock gets stuck. | focus: 2
+step: 1. Db | Latency is the time the answer takes to arrive. A local cache is shorter than a network hop. | focus: 0
+step: 2. Cache | When order 12 amount 100 comes from cache, the user does not wait for the database round trip. | focus: 1
+step: 3. Time | A cache hit can still be slow when the value is huge or a lock gets stuck. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. When order 12 amount 100 comes from cache, the user does not wait for the database round trip. Call this part Latency. Latency is the time the answer takes to arrive. A local cache is shorter than a network hop. A fresher should be able to repeat those two sentences without a slide.
@@ -75,8 +75,8 @@ Now break the sample on purpose. A cache hit can still be slow when the value is
 :::company
 name: Uber
 url: https://www.uber.com/
-hi: Uber ke ek seekhne wale scene mein a system like Uber could serve a repeated order read from a short lived cache. Yeh Uber ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Caching sirf padhai ka example hai.
-en: In a public learning example, a system like Uber could serve a repeated order read from a short lived cache. This is not a private number and not an internal design from Uber.
+hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
+en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
 :::
 
 :::steps
@@ -85,9 +85,9 @@ subtitle: Like Uber showing order 12 loading once then hitting
 nodes: Miss | Load | Put
 captions: empty | source | store 100
 pill: ok | focus
-step: 1. Miss | Put order 12 and amount 100 on the node Miss. The first call is a miss. The amount comes from the source and is put into the cache. | focus: 0
-step: 2. Load | Move to Load and run the sample. The first read of order 12 loads amount 100 and the load count becomes 1. | focus: 1
-step: 3. Put | On the last node Put, check the boundary. If the load fails, do not put an empty value in the cache, or later callers will treat the error as success. | focus: 2
+step: 1. Miss | The first call is a miss. The amount comes from the source and is put into the cache. | focus: 0
+step: 2. Load | The first read of order 12 loads amount 100 and the load count becomes 1. | focus: 1
+step: 3. Put | If the load fails, do not put an empty value in the cache, or later callers will treat the error as success. | focus: 2
 :::
 
 Hold the helper story to one order. A miss means the key was not in the cache, so the real source ran. A hit means the key was found. Do the arithmetic or the status check out loud. Order 12 is a miss the first time and the load count is 1. The second time is a hit and amount 100 stays. That concrete line is the whole point of studying Hit and miss with amount 100.
@@ -102,9 +102,9 @@ subtitle: Like Uber and The first load
 nodes: Miss | Load | Put
 captions: empty | source | store 100
 pill: ok | focus
-step: 1. Miss | Put order 12 and amount 100 on the node Miss. The first call is a miss. The amount comes from the source and is put into the cache. | focus: 0
-step: 2. Load | Move to Load and run the sample. The first read of order 12 loads amount 100 and the load count becomes 1. | focus: 1
-step: 3. Put | On the last node Put, check the boundary. If the load fails, do not put an empty value in the cache, or later callers will treat the error as success. | focus: 2
+step: 1. Miss | The first call is a miss. The amount comes from the source and is put into the cache. | focus: 0
+step: 2. Load | The first read of order 12 loads amount 100 and the load count becomes 1. | focus: 1
+step: 3. Put | If the load fails, do not put an empty value in the cache, or later callers will treat the error as success. | focus: 2
 :::
 
 Read this as a bug you want to prevent. The first call is a miss. The amount comes from the source and is put into the cache. The safe walk uses order 12 and amount 100. The first read of order 12 loads amount 100 and the load count becomes 1. That is The first load with the numbers still visible, not a definition floating alone.
@@ -119,9 +119,9 @@ subtitle: Like Uber and The second read
 nodes: Hit | Skip | Same
 captions: key found | no load | 100 again
 pill: ok | focus
-step: 1. Hit | Put order 12 and amount 100 on the node Hit. The second read is a hit. The source does not run again. The stored value is returned. | focus: 0
-step: 2. Skip | Move to Skip and run the sample. The second read of order 12 also returns 100, and the load count stays at 1. | focus: 1
-step: 3. Same | On the last node Same, check the boundary. If two processes keep separate caches, a second read on one process can still be the first miss on the other. | focus: 2
+step: 1. Hit | The second read is a hit. The source does not run again. The stored value is returned. | focus: 0
+step: 2. Skip | The second read of order 12 also returns 100, and the load count stays at 1. | focus: 1
+step: 3. Same | If two processes keep separate caches, a second read on one process can still be the first miss on the other. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. The second read of order 12 also returns 100, and the load count stays at 1. On the right write the name The second read. The second read is a hit. The source does not run again. The stored value is returned. The two sides belong together, or the answer is only a slogan.
@@ -162,8 +162,8 @@ loads 1 values 100 100
 :::company
 name: Uber
 url: https://www.uber.com/
-hi: Uber ke ek seekhne wale scene mein a system like Uber could serve a repeated order read from a short lived cache. Yeh Uber ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Caching sirf padhai ka example hai.
-en: In a public learning example, a system like Uber could serve a repeated order read from a short lived cache. This is not a private number and not an internal design from Uber.
+hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
+en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
 :::
 
 :::steps
@@ -172,9 +172,9 @@ subtitle: Like Uber showing removing the key when order 12 updates
 nodes: Update | Remove | Next
 captions: new amount | drop key | reload
 pill: ok | focus
-step: 1. Update | Put order 12 and amount 100 on the node Update. The update and the evict should be one flow, not something you remember later. | focus: 0
-step: 2. Remove | Move to Remove and run the sample. When the amount for order 12 changes from 100, remove 12 from the cache, or the next read returns the old 100. | focus: 1
-step: 3. Next | On the last node Next, check the boundary. If evict fails and the update succeeds, stale data remains. Log that case. | focus: 2
+step: 1. Update | The update and the evict should be one flow, not something you remember later. | focus: 0
+step: 2. Remove | When the amount for order 12 changes from 100, remove 12 from the cache, or the next read returns the old 100. | focus: 1
+step: 3. Next | If evict fails and the update succeeds, stale data remains. Log that case. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. After order 12 updates amount 100, the key is removed and the next read is a miss. Call this part Evict after update. Evict means removing the key from the cache so the next read loads the new value. A fresher should be able to repeat those two sentences without a slide.
@@ -189,9 +189,9 @@ subtitle: Like Uber and After an update
 nodes: Update | Remove | Next
 captions: new amount | drop key | reload
 pill: ok | focus
-step: 1. Update | Put order 12 and amount 100 on the node Update. The update and the evict should be one flow, not something you remember later. | focus: 0
-step: 2. Remove | Move to Remove and run the sample. When the amount for order 12 changes from 100, remove 12 from the cache, or the next read returns the old 100. | focus: 1
-step: 3. Next | On the last node Next, check the boundary. If evict fails and the update succeeds, stale data remains. Log that case. | focus: 2
+step: 1. Update | The update and the evict should be one flow, not something you remember later. | focus: 0
+step: 2. Remove | When the amount for order 12 changes from 100, remove 12 from the cache, or the next read returns the old 100. | focus: 1
+step: 3. Next | If evict fails and the update succeeds, stale data remains. Log that case. | focus: 2
 :::
 
 A reviewer asks what After an update changes for a single request. The update and the evict should be one flow, not something you remember later. You answer with the sample, not with a diagram full of arrows. When the amount for order 12 changes from 100, remove 12 from the cache, or the next read returns the old 100. Order 12 and amount 100 stay on the page until the result is obvious.
@@ -206,9 +206,9 @@ subtitle: Like Uber and A stale amount
 nodes: Old | Client | Wrong
 captions: cached 100 | reads it | stale
 pill: ok | focus
-step: 1. Old | Put order 12 and amount 100 on the node Old. Stale means the cache holds a value that is no longer the database value. | focus: 0
-step: 2. Client | Move to Client and run the sample. If the database amount for order 12 has changed and the cache still shows 100, that 100 is stale. | focus: 1
-step: 3. Wrong | On the last node Wrong, check the boundary. Showing a stale amount on a money screen can cause a wrong decision. Keep the TTL short there, or make evict certain. | focus: 2
+step: 1. Old | Stale means the cache holds a value that is no longer the database value. | focus: 0
+step: 2. Client | If the database amount for order 12 has changed and the cache still shows 100, that 100 is stale. | focus: 1
+step: 3. Wrong | Showing a stale amount on a money screen can cause a wrong decision. Keep the TTL short there, or make evict certain. | focus: 2
 :::
 
 Learn the rule by executing it once. Stale means the cache holds a value that is no longer the database value. The execution is small on purpose: order 12, amount 100. If the database amount for order 12 has changed and the cache still shows 100, that 100 is stale. After that execution, A stale amount is a thing you did, not a heading you memorised.
@@ -240,8 +240,8 @@ miss order 12
 :::company
 name: Uber
 url: https://www.uber.com/
-hi: Uber ke ek seekhne wale scene mein a system like Uber could serve a repeated order read from a short lived cache. Yeh Uber ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Caching sirf padhai ka example hai.
-en: In a public learning example, a system like Uber could serve a repeated order read from a short lived cache. This is not a private number and not an internal design from Uber.
+hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
+en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
 :::
 
 :::steps
@@ -250,9 +250,9 @@ subtitle: Like Uber showing the key and expiry for order 12
 nodes: Id | Key | Value
 captions: 12 | order:12 | 100
 pill: ok | focus
-step: 1. Id | Put order 12 and amount 100 on the node Id. The key must contain the part that makes the value unique. The id is unique. The amount is not. | focus: 0
-step: 2. Key | Move to Key and run the sample. The key for order 12 and amount 100 should be order 12, so another order keeps its own amount. | focus: 1
-step: 3. Value | On the last node Value, check the boundary. Joining unlimited user input into the key can become a memory attack. | focus: 2
+step: 1. Id | The key must contain the part that makes the value unique. The id is unique. The amount is not. | focus: 0
+step: 2. Key | The key for order 12 and amount 100 should be order 12, so another order keeps its own amount. | focus: 1
+step: 3. Value | Joining unlimited user input into the key can become a memory attack. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. The key for order 12 must contain id 12, not only amount 100, or two orders will collide. On the right write the name Keys and TTL. The key is the string that finds the value. TTL is the time after which the value drops by itself. The two sides belong together, or the answer is only a slogan.
@@ -267,9 +267,9 @@ subtitle: Like Uber and Key design
 nodes: Id | Key | Value
 captions: 12 | order:12 | 100
 pill: ok | focus
-step: 1. Id | Put order 12 and amount 100 on the node Id. The key must contain the part that makes the value unique. The id is unique. The amount is not. | focus: 0
-step: 2. Key | Move to Key and run the sample. The key for order 12 and amount 100 should be order 12, so another order keeps its own amount. | focus: 1
-step: 3. Value | On the last node Value, check the boundary. Joining unlimited user input into the key can become a memory attack. | focus: 2
+step: 1. Id | The key must contain the part that makes the value unique. The id is unique. The amount is not. | focus: 0
+step: 2. Key | The key for order 12 and amount 100 should be order 12, so another order keeps its own amount. | focus: 1
+step: 3. Value | Joining unlimited user input into the key can become a memory attack. | focus: 2
 :::
 
 Separate the word from the effect. The word is Key design. The effect on the sample is next. The key must contain the part that makes the value unique. The id is unique. The amount is not. The key for order 12 and amount 100 should be order 12, so another order keeps its own amount. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
@@ -284,9 +284,9 @@ subtitle: Like Uber and Expiry
 nodes: Put | Wait | Gone
 captions: store 100 | ttl | miss
 pill: ok | focus
-step: 1. Put | Put order 12 and amount 100 on the node Put. After expiry the key becomes a miss and the next read comes from the source. | focus: 0
-step: 2. Wait | Move to Wait and run the sample. Order 12 amount 100 stays in the cache until the TTL ends. | focus: 1
-step: 3. Gone | On the last node Gone, check the boundary. A very long TTL increases stale data. A very short TTL makes the cache useless. | focus: 2
+step: 1. Put | After expiry the key becomes a miss and the next read comes from the source. | focus: 0
+step: 2. Wait | Order 12 amount 100 stays in the cache until the TTL ends. | focus: 1
+step: 3. Gone | A very long TTL increases stale data. A very short TTL makes the cache useless. | focus: 2
 :::
 
 Hold the helper story to one order. After expiry the key becomes a miss and the next read comes from the source. Do the arithmetic or the status check out loud. Order 12 amount 100 stays in the cache until the TTL ends. That concrete line is the whole point of studying Expiry with amount 100.
@@ -407,7 +407,7 @@ What is The first load, in one definition a fresher can repeat?
 ---
 The first call is a miss. The amount comes from the source and is put into the cache. The sample for this answer is order 12 with amount 100. The first read of order 12 loads amount 100 and the load count becomes 1. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. If the load fails, do not put an empty value in the cache, or later callers will treat the error as success. Do not invent a private number or an internal design for Uber, because you do not have that data. You may say that a system like Uber could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. If the load fails, do not put an empty value in the cache, or later callers will treat the error as success. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -415,7 +415,7 @@ How do you dry-run The second read on order 12 with amount 100?
 ---
 The second read is a hit. The source does not run again. The stored value is returned. The sample for this answer is order 12 with amount 100. The second read of order 12 also returns 100, and the load count stays at 1. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. If two processes keep separate caches, a second read on one process can still be the first miss on the other. Do not invent a private number or an internal design for Uber, because you do not have that data. You may say that a system like Uber could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. If two processes keep separate caches, a second read on one process can still be the first miss on the other. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -423,7 +423,7 @@ What bug ships if the team ignores the boundary of After an update?
 ---
 The update and the evict should be one flow, not something you remember later. The sample for this answer is order 12 with amount 100. When the amount for order 12 changes from 100, remove 12 from the cache, or the next read returns the old 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. If evict fails and the update succeeds, stale data remains. Log that case. Do not invent a private number or an internal design for Uber, because you do not have that data. You may say that a system like Uber could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. If evict fails and the update succeeds, stale data remains. Log that case. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -431,7 +431,7 @@ Why is the happy path alone a weak interview answer for A stale amount?
 ---
 Stale means the cache holds a value that is no longer the database value. The sample for this answer is order 12 with amount 100. If the database amount for order 12 has changed and the cache still shows 100, that 100 is stale. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Showing a stale amount on a money screen can cause a wrong decision. Keep the TTL short there, or make evict certain. Do not invent a private number or an internal design for Uber, because you do not have that data. You may say that a system like Uber could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Showing a stale amount on a money screen can cause a wrong decision. Keep the TTL short there, or make evict certain. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -439,7 +439,7 @@ What must you refuse to invent about a real company while explaining A repeated 
 ---
 A repeated read is one whose key is the same. The same order id is the same cache entry. The sample for this answer is order 12 with amount 100. The first read of order 12 loads amount 100, and the second read returns that same 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. If the id changes, it is not a repeat. Do not give order 13 the 100 that belongs to order 12. Do not invent a private number or an internal design for Uber, because you do not have that data. You may say that a system like Uber could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. If the id changes, it is not a repeat. Do not give order 13 the 100 that belongs to order 12. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -447,6 +447,6 @@ Which small numbers do you write for Latency, and why those numbers?
 ---
 Latency is the time the answer takes to arrive. A local cache is shorter than a network hop. The sample for this answer is order 12 with amount 100. When order 12 amount 100 comes from cache, the user does not wait for the database round trip. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. A cache hit can still be slow when the value is huge or a lock gets stuck. Do not invent a private number or an internal design for Uber, because you do not have that data. You may say that a system like Uber could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. A cache hit can still be slow when the value is huge or a lock gets stuck. The success case and the break both belong in the answer.
 :::
 

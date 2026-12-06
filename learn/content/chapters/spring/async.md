@@ -17,8 +17,8 @@ Is chapter mein char stops hain: Async ka idea, Pool, Result, Kya async na karei
 :::company
 name: WhatsApp
 url: https://www.whatsapp.com/
-hi: WhatsApp ke ek seekhne wale scene mein a system like WhatsApp could accept work now and finish the slow part on a worker. Yeh WhatsApp ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Async kaam sirf padhai ka example hai.
-en: In a public learning example, a system like WhatsApp could accept work now and finish the slow part on a worker. This is not a private number and not an internal design from WhatsApp.
+hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
+en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
 :::
 
 :::steps
@@ -75,8 +75,8 @@ Ab sample ko jaan boojh kar todo. Request scope wala bean worker pe nahi milega,
 :::company
 name: WhatsApp
 url: https://www.whatsapp.com/
-hi: WhatsApp ke ek seekhne wale scene mein a system like WhatsApp could accept work now and finish the slow part on a worker. Yeh WhatsApp ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Async kaam sirf padhai ka example hai.
-en: In a public learning example, a system like WhatsApp could accept work now and finish the slow part on a worker. This is not a private number and not an internal design from WhatsApp.
+hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
+en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
 :::
 
 :::steps
@@ -154,8 +154,8 @@ order 12 mailed amount 100
 :::company
 name: WhatsApp
 url: https://www.whatsapp.com/
-hi: WhatsApp ke ek seekhne wale scene mein a system like WhatsApp could accept work now and finish the slow part on a worker. Yeh WhatsApp ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Async kaam sirf padhai ka example hai.
-en: In a public learning example, a system like WhatsApp could accept work now and finish the slow part on a worker. This is not a private number and not an internal design from WhatsApp.
+hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
+en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
 :::
 
 :::steps
@@ -230,8 +230,8 @@ Failure mode feature ka hissa hai. Sirf log likh kar bhool jana user ko andha ra
 :::company
 name: WhatsApp
 url: https://www.whatsapp.com/
-hi: WhatsApp ke ek seekhne wale scene mein a system like WhatsApp could accept work now and finish the slow part on a worker. Yeh WhatsApp ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Async kaam sirf padhai ka example hai.
-en: In a public learning example, a system like WhatsApp could accept work now and finish the slow part on a worker. This is not a private number and not an internal design from WhatsApp.
+hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
+en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
 :::
 
 :::steps
@@ -397,7 +397,7 @@ Bounded pool kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
 Bounded pool ka matlab hai workers ki ginti fixed hai. Usse zyada kaam queue mein ya reject hota hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ek worker pe chalta hai, doosra task usi worker ke free hone ka wait karta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Queue unlimited ho to memory phir bhi khatam ho sakti hai. Queue ka size bhi cap karo. WhatsApp ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like WhatsApp could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Queue unlimited ho to memory phir bhi khatam ho sakti hai. Queue ka size bhi cap karo. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -405,7 +405,7 @@ Naam wala pool ko order 12 aur amount 100 pe kaise dry-run karoge?
 ---
 Naam wala pool alag kaam ko alag workers deta hai, taaki mail ki bheed payment ko na roke. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki mail apne pool pe amount 100 ke saath jaati hai, payment ka pool alag rehta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Ek hi common pool pe mail aur payment rakhoge to dheemi mail payment ko late kar degi. WhatsApp ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like WhatsApp could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Ek hi common pool pe mail aur payment rakhoge to dheemi mail payment ko late kar degi. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -413,7 +413,7 @@ Agar team 202 accepted ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
 202 client ko yeh kehta hai ki request queue mein hai. Yeh 200 complete nahi hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ke liye 202 tab aata hai jab mail baad mein bhejni ho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. 201 aur 202 ko mix mat karo. 201 resource ban gaya. 202 kaam baad mein hoga. WhatsApp ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like WhatsApp could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. 201 aur 202 ko mix mat karo. 201 resource ban gaya. 202 kaam baad mein hoga. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -421,7 +421,7 @@ Baad mein failure ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
 Baad ki failure HTTP response mein nahi aati kyunki response ja chuka hota hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ki mail fail ho to 202 pehle hi ja chuka hota hai. Status kahin aur likho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Sirf log likh kar bhool jana user ko andha rakhata hai. Ek status row ya retry queue rakho. WhatsApp ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like WhatsApp could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Sirf log likh kar bhool jana user ko andha rakhata hai. Ek status row ya retry queue rakho. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -429,7 +429,7 @@ Caller ko wapas samjhate waqt asli company ke baare mein kya gadhna nahi chahiye
 ---
 Caller ko wapas control dena hi async ka maksad hai. Woh worker ke khatam hone ka wait nahi karta. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ki request mail ke khatam hone se pehle return ho sakti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Agar caller phir bhi future.get kare, to woh sync ban jata hai aur async ka fayda khatam. WhatsApp ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like WhatsApp could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Agar caller phir bhi future.get kare, to woh sync ban jata hai aur async ka fayda khatam. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -437,6 +437,6 @@ Doosre thread pe kaam ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
 Kaam doosre thread pe hota hai. Shared mutable data us thread tak safe nahi hai jab tak aap use protect na karo. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki mail amount 100 worker ke andar print karti hai, main thread usse pehle return kar sakta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Request scope wala bean worker pe nahi milega, kyunki woh scope caller thread se judi hoti hai. WhatsApp ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like WhatsApp could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Request scope wala bean worker pe nahi milega, kyunki woh scope caller thread se judi hoti hai. Happy path aur break dono chahiye.
 :::
 

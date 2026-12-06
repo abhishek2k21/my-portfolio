@@ -17,8 +17,8 @@ The chapter walks four stops: Pool versus a new thread, submit and Future, shutd
 :::company
 name: Amazon
 url: https://www.amazon.com/
-hi: Amazon ke ek seekhne wale scene mein a system like Amazon could reuse a worker from a pool and shut the pool down. Yeh Amazon ka private number nahi hai, kyunki andar ka design humein pata nahi, aur ExecutorService sirf padhai ka example hai.
-en: In a public learning example, a system like Amazon could reuse a worker from a pool and shut the pool down. This is not a private number and not an internal design from Amazon.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -27,9 +27,9 @@ subtitle: Like Amazon showing order 12 taking the amount from a pool
 nodes: Task | Worker | Again
 captions: submit | runs | stays alive
 pill: ok | focus
-step: 1. Task | Put order 12 and amount 100 on the node Task. Reuse means the thread does not die. It waits for the next task. | focus: 0
-step: 2. Worker | Move to Worker and run the sample. Order 12 with amount 100 runs on one worker, and that worker stays until shutdown. | focus: 1
-step: 3. Again | On the last node Again, check the boundary. Writing new Thread on every request is not a pool. It is the expensive path again. | focus: 2
+step: 1. Task | Reuse means the thread does not die. It waits for the next task. | focus: 0
+step: 2. Worker | Order 12 with amount 100 runs on one worker, and that worker stays until shutdown. | focus: 1
+step: 3. Again | Writing new Thread on every request is not a pool. It is the expensive path again. | focus: 2
 :::
 
 Learn the rule by executing it once. A new thread for every task is expensive. A pool keeps the thread alive after the work. The execution is small on purpose: order 12, amount 100. The task for order 12 returns amount 100, and one worker runs it. After that execution, Pool versus a new thread is a thing you did, not a heading you memorised.
@@ -44,9 +44,9 @@ subtitle: Like Amazon and Reuse the worker
 nodes: Task | Worker | Again
 captions: submit | runs | stays alive
 pill: ok | focus
-step: 1. Task | Put order 12 and amount 100 on the node Task. Reuse means the thread does not die. It waits for the next task. | focus: 0
-step: 2. Worker | Move to Worker and run the sample. Order 12 with amount 100 runs on one worker, and that worker stays until shutdown. | focus: 1
-step: 3. Again | On the last node Again, check the boundary. Writing new Thread on every request is not a pool. It is the expensive path again. | focus: 2
+step: 1. Task | Reuse means the thread does not die. It waits for the next task. | focus: 0
+step: 2. Worker | Order 12 with amount 100 runs on one worker, and that worker stays until shutdown. | focus: 1
+step: 3. Again | Writing new Thread on every request is not a pool. It is the expensive path again. | focus: 2
 :::
 
 Reuse the worker means this in plain words. Reuse means the thread does not die. It waits for the next task. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Order 12 with amount 100 runs on one worker, and that worker stays until shutdown. If you cannot recompute that by hand, the definition is still foggy.
@@ -61,9 +61,9 @@ subtitle: Like Amazon and The queue
 nodes: Submit | Queue | Worker
 captions: task in | waits | picks it
 pill: ok | focus
-step: 1. Submit | Put order 12 and amount 100 on the node Submit. The queue matters when every worker is busy. The task stands in line. | focus: 0
-step: 2. Queue | Move to Queue and run the sample. Order 12 with amount 100 can run at once on a single worker because the queue is empty. | focus: 1
-step: 3. Worker | On the last node Worker, check the boundary. An unbounded queue can eat memory. Choose a reject policy on purpose. | focus: 2
+step: 1. Submit | The queue matters when every worker is busy. The task stands in line. | focus: 0
+step: 2. Queue | Order 12 with amount 100 can run at once on a single worker because the queue is empty. | focus: 1
+step: 3. Worker | An unbounded queue can eat memory. Choose a reject policy on purpose. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. Order 12 with amount 100 can run at once on a single worker because the queue is empty. Call this part The queue. The queue matters when every worker is busy. The task stands in line. A fresher should be able to repeat those two sentences without a slide.
@@ -75,8 +75,8 @@ Now break the sample on purpose. An unbounded queue can eat memory. Choose a rej
 :::company
 name: Amazon
 url: https://www.amazon.com/
-hi: Amazon ke ek seekhne wale scene mein a system like Amazon could reuse a worker from a pool and shut the pool down. Yeh Amazon ka private number nahi hai, kyunki andar ka design humein pata nahi, aur ExecutorService sirf padhai ka example hai.
-en: In a public learning example, a system like Amazon could reuse a worker from a pool and shut the pool down. This is not a private number and not an internal design from Amazon.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -85,9 +85,9 @@ subtitle: Like Amazon showing the result for order 12 arriving through a Future
 nodes: Submit | Future | Later
 captions: now | handle | get
 pill: ok | focus
-step: 1. Submit | Put order 12 and amount 100 on the node Submit. A Future is a receipt. Whether the work is running or queued, the receipt is in your hand. | focus: 0
-step: 2. Future | Move to Future and run the sample. Amount 100 for order 12 arrives on the receipt when the task returns. | focus: 1
-step: 3. Later | On the last node Later, check the boundary. If you ignore the Future, an exception inside the task is lost. | focus: 2
+step: 1. Submit | A Future is a receipt. Whether the work is running or queued, the receipt is in your hand. | focus: 0
+step: 2. Future | Amount 100 for order 12 arrives on the receipt when the task returns. | focus: 1
+step: 3. Later | If you ignore the Future, an exception inside the task is lost. | focus: 2
 :::
 
 Hold the helper story to one order. submit returns a Future immediately. get waits on that Future and brings the result. Do the arithmetic or the status check out loud. The task for order 12 returns 100, and get returns that same 100. That concrete line is the whole point of studying submit and Future with amount 100.
@@ -102,9 +102,9 @@ subtitle: Like Amazon and The receipt
 nodes: Submit | Future | Later
 captions: now | handle | get
 pill: ok | focus
-step: 1. Submit | Put order 12 and amount 100 on the node Submit. A Future is a receipt. Whether the work is running or queued, the receipt is in your hand. | focus: 0
-step: 2. Future | Move to Future and run the sample. Amount 100 for order 12 arrives on the receipt when the task returns. | focus: 1
-step: 3. Later | On the last node Later, check the boundary. If you ignore the Future, an exception inside the task is lost. | focus: 2
+step: 1. Submit | A Future is a receipt. Whether the work is running or queued, the receipt is in your hand. | focus: 0
+step: 2. Future | Amount 100 for order 12 arrives on the receipt when the task returns. | focus: 1
+step: 3. Later | If you ignore the Future, an exception inside the task is lost. | focus: 2
 :::
 
 Read this as a bug you want to prevent. A Future is a receipt. Whether the work is running or queued, the receipt is in your hand. The safe walk uses order 12 and amount 100. Amount 100 for order 12 arrives on the receipt when the task returns. That is The receipt with the numbers still visible, not a definition floating alone.
@@ -140,9 +140,9 @@ subtitle: Like Amazon and get, then move on
 nodes: Get | 100 | Next
 captions: wait | value | continue
 pill: ok | focus
-step: 1. Get | Put order 12 and amount 100 on the node Get. get does not go to the next line until the result arrives or an exception does. | focus: 0
-step: 2. 100 | Move to 100 and run the sample. Amount 100 for order 12 comes from get, and then it is printed. | focus: 1
-step: 3. Next | On the last node Next, check the boundary. An exception inside the task arrives wrapped in ExecutionException. Do not swallow it empty. | focus: 2
+step: 1. Get | get does not go to the next line until the result arrives or an exception does. | focus: 0
+step: 2. 100 | Amount 100 for order 12 comes from get, and then it is printed. | focus: 1
+step: 3. Next | An exception inside the task arrives wrapped in ExecutionException. Do not swallow it empty. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. Amount 100 for order 12 comes from get, and then it is printed. On the right write the name get, then move on. get does not go to the next line until the result arrives or an exception does. The two sides belong together, or the answer is only a slogan.
@@ -154,8 +154,8 @@ A service that only rehearses the success path will ship the bug. An exception i
 :::company
 name: Amazon
 url: https://www.amazon.com/
-hi: Amazon ke ek seekhne wale scene mein a system like Amazon could reuse a worker from a pool and shut the pool down. Yeh Amazon ka private number nahi hai, kyunki andar ka design humein pata nahi, aur ExecutorService sirf padhai ka example hai.
-en: In a public learning example, a system like Amazon could reuse a worker from a pool and shut the pool down. This is not a private number and not an internal design from Amazon.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -164,9 +164,9 @@ subtitle: Like Amazon showing the pool stopping after order 12
 nodes: Running | Shutdown | Reject
 captions: finish | close door | new fails
 pill: ok | focus
-step: 1. Running | Put order 12 and amount 100 on the node Running. After shutdown, submit can throw RejectedExecutionException. | focus: 0
-step: 2. Shutdown | Move to Shutdown and run the sample. Take the result for order 12 and amount 100 first, then close the door. | focus: 1
-step: 3. Reject | On the last node Reject, check the boundary. shutdown in the middle of business code is the wrong place. It belongs to lifecycle. | focus: 2
+step: 1. Running | After shutdown, submit can throw RejectedExecutionException. | focus: 0
+step: 2. Shutdown | Take the result for order 12 and amount 100 first, then close the door. | focus: 1
+step: 3. Reject | shutdown in the middle of business code is the wrong place. It belongs to lifecycle. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. After get returns amount 100 for order 12, shutdown runs and the program can stop. Call this part shutdown. shutdown stops accepting new tasks. It lets the tasks already inside finish. A fresher should be able to repeat those two sentences without a slide.
@@ -181,9 +181,9 @@ subtitle: Like Amazon and No new tasks
 nodes: Running | Shutdown | Reject
 captions: finish | close door | new fails
 pill: ok | focus
-step: 1. Running | Put order 12 and amount 100 on the node Running. After shutdown, submit can throw RejectedExecutionException. | focus: 0
-step: 2. Shutdown | Move to Shutdown and run the sample. Take the result for order 12 and amount 100 first, then close the door. | focus: 1
-step: 3. Reject | On the last node Reject, check the boundary. shutdown in the middle of business code is the wrong place. It belongs to lifecycle. | focus: 2
+step: 1. Running | After shutdown, submit can throw RejectedExecutionException. | focus: 0
+step: 2. Shutdown | Take the result for order 12 and amount 100 first, then close the door. | focus: 1
+step: 3. Reject | shutdown in the middle of business code is the wrong place. It belongs to lifecycle. | focus: 2
 :::
 
 A reviewer asks what No new tasks changes for a single request. After shutdown, submit can throw RejectedExecutionException. You answer with the sample, not with a diagram full of arrows. Take the result for order 12 and amount 100 first, then close the door. Order 12 and amount 100 stay on the page until the result is obvious.
@@ -198,9 +198,9 @@ subtitle: Like Amazon and Let the process stop
 nodes: Worker | User | End
 captions: non daemon | keeps jvm | shutdown
 pill: ok | focus
-step: 1. Worker | Put order 12 and amount 100 on the node Worker. Pool threads are user threads. They keep the JVM alive. | focus: 0
-step: 2. User | Move to User and run the sample. If amount 100 for order 12 has printed and shutdown never runs, the terminal does not return. | focus: 1
-step: 3. End | On the last node End, check the boundary. shutdown and shutdownNow are different. If you need the result, get first, then a soft shutdown. | focus: 2
+step: 1. Worker | Pool threads are user threads. They keep the JVM alive. | focus: 0
+step: 2. User | If amount 100 for order 12 has printed and shutdown never runs, the terminal does not return. | focus: 1
+step: 3. End | shutdown and shutdownNow are different. If you need the result, get first, then a soft shutdown. | focus: 2
 :::
 
 Learn the rule by executing it once. Pool threads are user threads. They keep the JVM alive. The execution is small on purpose: order 12, amount 100. If amount 100 for order 12 has printed and shutdown never runs, the terminal does not return. After that execution, Let the process stop is a thing you did, not a heading you memorised.
@@ -212,8 +212,8 @@ The failure mode is part of the feature. shutdown and shutdownNow are different.
 :::company
 name: Amazon
 url: https://www.amazon.com/
-hi: Amazon ke ek seekhne wale scene mein a system like Amazon could reuse a worker from a pool and shut the pool down. Yeh Amazon ka private number nahi hai, kyunki andar ka design humein pata nahi, aur ExecutorService sirf padhai ka example hai.
-en: In a public learning example, a system like Amazon could reuse a worker from a pool and shut the pool down. This is not a private number and not an internal design from Amazon.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -222,9 +222,9 @@ subtitle: Like Amazon showing adds for order 12 on one worker
 nodes: First | Second | Same
 captions: 60 | 40 | one worker
 pill: ok | focus
-step: 1. First | Put order 12 and amount 100 on the node First. One worker empties the queue in order. The second task does not enter in the middle of the first. | focus: 0
-step: 2. Second | Move to Second and run the sample. One task for order 12 adds 60 then 40 and returns total 100. | focus: 1
-step: 3. Same | On the last node Same, check the boundary. Two separate tasks on two workers can run 40 first. On a single worker they cannot. | focus: 2
+step: 1. First | One worker empties the queue in order. The second task does not enter in the middle of the first. | focus: 0
+step: 2. Second | One task for order 12 adds 60 then 40 and returns total 100. | focus: 1
+step: 3. Same | Two separate tasks on two workers can run 40 first. On a single worker they cannot. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. If 60 and 40 are added inside one task, the total for order 12 is a fixed 100. On the right write the name One worker keeps order. A single thread executor runs tasks in submit order because there is one worker. The two sides belong together, or the answer is only a slogan.
@@ -239,9 +239,9 @@ subtitle: Like Amazon and Submit order
 nodes: First | Second | Same
 captions: 60 | 40 | one worker
 pill: ok | focus
-step: 1. First | Put order 12 and amount 100 on the node First. One worker empties the queue in order. The second task does not enter in the middle of the first. | focus: 0
-step: 2. Second | Move to Second and run the sample. One task for order 12 adds 60 then 40 and returns total 100. | focus: 1
-step: 3. Same | On the last node Same, check the boundary. Two separate tasks on two workers can run 40 first. On a single worker they cannot. | focus: 2
+step: 1. First | One worker empties the queue in order. The second task does not enter in the middle of the first. | focus: 0
+step: 2. Second | One task for order 12 adds 60 then 40 and returns total 100. | focus: 1
+step: 3. Same | Two separate tasks on two workers can run 40 first. On a single worker they cannot. | focus: 2
 :::
 
 Separate the word from the effect. The word is Submit order. The effect on the sample is next. One worker empties the queue in order. The second task does not enter in the middle of the first. One task for order 12 adds 60 then 40 and returns total 100. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
@@ -282,9 +282,9 @@ subtitle: Like Amazon and Two workers are different
 nodes: Pool | Race | Need
 captions: many | possible | lock
 pill: ok | focus
-step: 1. Pool | Put order 12 and amount 100 on the node Pool. As soon as there is more than one worker, submit order is not result order. | focus: 0
-step: 2. Race | Move to Race and run the sample. If two workers update amount 100 for order 12, you need an atomic or a lock again. | focus: 1
-step: 3. Need | On the last node Need, check the boundary. Do not treat a single thread executor as the cure for concurrency. It gives order, not scale. | focus: 2
+step: 1. Pool | As soon as there is more than one worker, submit order is not result order. | focus: 0
+step: 2. Race | If two workers update amount 100 for order 12, you need an atomic or a lock again. | focus: 1
+step: 3. Need | Do not treat a single thread executor as the cure for concurrency. It gives order, not scale. | focus: 2
 :::
 
 Hold the helper story to one order. As soon as there is more than one worker, submit order is not result order. Do the arithmetic or the status check out loud. If two workers update amount 100 for order 12, you need an atomic or a lock again. That concrete line is the whole point of studying Two workers are different with amount 100.
@@ -405,7 +405,7 @@ What is The receipt, in one definition a fresher can repeat?
 ---
 A Future is a receipt. Whether the work is running or queued, the receipt is in your hand. The sample for this answer is order 12 with amount 100. Amount 100 for order 12 arrives on the receipt when the task returns. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. If you ignore the Future, an exception inside the task is lost. Do not invent a private number or an internal design for Amazon, because you do not have that data. You may say that a system like Amazon could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. If you ignore the Future, an exception inside the task is lost. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -413,7 +413,7 @@ How do you dry-run get, then move on on order 12 with amount 100?
 ---
 get does not go to the next line until the result arrives or an exception does. The sample for this answer is order 12 with amount 100. Amount 100 for order 12 comes from get, and then it is printed. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. An exception inside the task arrives wrapped in ExecutionException. Do not swallow it empty. Do not invent a private number or an internal design for Amazon, because you do not have that data. You may say that a system like Amazon could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. An exception inside the task arrives wrapped in ExecutionException. Do not swallow it empty. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -421,7 +421,7 @@ What bug ships if the team ignores the boundary of No new tasks?
 ---
 After shutdown, submit can throw RejectedExecutionException. The sample for this answer is order 12 with amount 100. Take the result for order 12 and amount 100 first, then close the door. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. shutdown in the middle of business code is the wrong place. It belongs to lifecycle. Do not invent a private number or an internal design for Amazon, because you do not have that data. You may say that a system like Amazon could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. shutdown in the middle of business code is the wrong place. It belongs to lifecycle. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -429,7 +429,7 @@ Why is the happy path alone a weak interview answer for Let the process stop?
 ---
 Pool threads are user threads. They keep the JVM alive. The sample for this answer is order 12 with amount 100. If amount 100 for order 12 has printed and shutdown never runs, the terminal does not return. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. shutdown and shutdownNow are different. If you need the result, get first, then a soft shutdown. Do not invent a private number or an internal design for Amazon, because you do not have that data. You may say that a system like Amazon could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. shutdown and shutdownNow are different. If you need the result, get first, then a soft shutdown. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -437,7 +437,7 @@ What must you refuse to invent about a real company while explaining Reuse the w
 ---
 Reuse means the thread does not die. It waits for the next task. The sample for this answer is order 12 with amount 100. Order 12 with amount 100 runs on one worker, and that worker stays until shutdown. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Writing new Thread on every request is not a pool. It is the expensive path again. Do not invent a private number or an internal design for Amazon, because you do not have that data. You may say that a system like Amazon could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Writing new Thread on every request is not a pool. It is the expensive path again. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -445,6 +445,6 @@ Which small numbers do you write for The queue, and why those numbers?
 ---
 The queue matters when every worker is busy. The task stands in line. The sample for this answer is order 12 with amount 100. Order 12 with amount 100 can run at once on a single worker because the queue is empty. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. An unbounded queue can eat memory. Choose a reject policy on purpose. Do not invent a private number or an internal design for Amazon, because you do not have that data. You may say that a system like Amazon could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. An unbounded queue can eat memory. Choose a reject policy on purpose. The success case and the break both belong in the answer.
 :::
 

@@ -17,8 +17,8 @@ The chapter walks four stops: Authentication and authorization, Filter chain, JW
 :::company
 name: Google
 url: https://www.google.com/
-hi: Google ke ek seekhne wale scene mein a system like Google could check a token and a role before an order is read. Yeh Google ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Spring Security aur JWT sirf padhai ka example hai.
-en: In a public learning example, a system like Google could check a token and a role before an order is read. This is not a private number and not an internal design from Google.
+hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
+en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
 :::
 
 :::steps
@@ -27,9 +27,9 @@ subtitle: Like Google showing who and what before order 12
 nodes: Token | User | Identity
 captions: presented | parsed | known
 pill: ok | focus
-step: 1. Token | Put order 12 and amount 100 on the node Token. Authentication means the server now believes which user this request belongs to. | focus: 0
-step: 2. User | Move to User and run the sample. Order 12 moves forward only after the user is taken from the token, and amount 100 is not shown before that. | focus: 1
-step: 3. Identity | On the last node Identity, check the boundary. Sending a user id in the body is not authentication, because anyone can type id 12. | focus: 2
+step: 1. Token | Authentication means the server now believes which user this request belongs to. | focus: 0
+step: 2. User | Order 12 moves forward only after the user is taken from the token, and amount 100 is not shown before that. | focus: 1
+step: 3. Identity | Sending a user id in the body is not authentication, because anyone can type id 12. | focus: 2
 :::
 
 Learn the rule by executing it once. Authentication is identity. Authorization is permission. First who, then what is allowed. The execution is small on purpose: order 12, amount 100. A USER can read order 12. A GUEST cannot read amount 100 on that same route. After that execution, Authentication and authorization is a thing you did, not a heading you memorised.
@@ -44,9 +44,9 @@ subtitle: Like Google and Who you are
 nodes: Token | User | Identity
 captions: presented | parsed | known
 pill: ok | focus
-step: 1. Token | Put order 12 and amount 100 on the node Token. Authentication means the server now believes which user this request belongs to. | focus: 0
-step: 2. User | Move to User and run the sample. Order 12 moves forward only after the user is taken from the token, and amount 100 is not shown before that. | focus: 1
-step: 3. Identity | On the last node Identity, check the boundary. Sending a user id in the body is not authentication, because anyone can type id 12. | focus: 2
+step: 1. Token | Authentication means the server now believes which user this request belongs to. | focus: 0
+step: 2. User | Order 12 moves forward only after the user is taken from the token, and amount 100 is not shown before that. | focus: 1
+step: 3. Identity | Sending a user id in the body is not authentication, because anyone can type id 12. | focus: 2
 :::
 
 Who you are means this in plain words. Authentication means the server now believes which user this request belongs to. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Order 12 moves forward only after the user is taken from the token, and amount 100 is not shown before that. If you cannot recompute that by hand, the definition is still foggy.
@@ -61,9 +61,9 @@ subtitle: Like Google and What you may do
 nodes: Role | Rule | Allow
 captions: USER | read order | 200
 pill: ok | focus
-step: 1. Role | Put order 12 and amount 100 on the node Role. Authorization means this identity is or is not allowed to do this action. | focus: 0
-step: 2. Rule | Move to Rule and run the sample. Role USER can read order 12 and amount 100. Role GUEST receives 403. | focus: 1
-step: 3. Allow | On the last node Allow, check the boundary. Being an admin does not have to mean seeing every amount. Tie the rule to the action, not only to login. | focus: 2
+step: 1. Role | Authorization means this identity is or is not allowed to do this action. | focus: 0
+step: 2. Rule | Role USER can read order 12 and amount 100. Role GUEST receives 403. | focus: 1
+step: 3. Allow | Being an admin does not have to mean seeing every amount. Tie the rule to the action, not only to login. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. Role USER can read order 12 and amount 100. Role GUEST receives 403. Call this part What you may do. Authorization means this identity is or is not allowed to do this action. A fresher should be able to repeat those two sentences without a slide.
@@ -96,8 +96,8 @@ public class JwtRoleCheck {
 :::company
 name: Google
 url: https://www.google.com/
-hi: Google ke ek seekhne wale scene mein a system like Google could check a token and a role before an order is read. Yeh Google ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Spring Security aur JWT sirf padhai ka example hai.
-en: In a public learning example, a system like Google could check a token and a role before an order is read. This is not a private number and not an internal design from Google.
+hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
+en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
 :::
 
 :::steps
@@ -106,9 +106,9 @@ subtitle: Like Google showing order 12 passing through filters
 nodes: Enter | Filter | Method
 captions: http | check | controller
 pill: ok | focus
-step: 1. Enter | Put order 12 and amount 100 on the node Enter. Every request walks the chain from the top. The method is at the end. | focus: 0
-step: 2. Filter | Move to Filter and run the sample. The request for order 12 sees the controller with amount 100 only if earlier filters did not stop it. | focus: 1
-step: 3. Method | On the last node Method, check the boundary. Leaving a health url outside the chain is a separate rule. Do not mix it with the order api rule. | focus: 2
+step: 1. Enter | Every request walks the chain from the top. The method is at the end. | focus: 0
+step: 2. Filter | The request for order 12 sees the controller with amount 100 only if earlier filters did not stop it. | focus: 1
+step: 3. Method | Leaving a health url outside the chain is a separate rule. Do not mix it with the order api rule. | focus: 2
 :::
 
 Hold the helper story to one order. The filter chain is an ordered list. Each filter can pass the request on or stop it. Do the arithmetic or the status check out loud. Order 12 and amount 100 reach the method only when both the token filter and the role filter pass. That concrete line is the whole point of studying Filter chain with amount 100.
@@ -123,9 +123,9 @@ subtitle: Like Google and A request passes filters
 nodes: Enter | Filter | Method
 captions: http | check | controller
 pill: ok | focus
-step: 1. Enter | Put order 12 and amount 100 on the node Enter. Every request walks the chain from the top. The method is at the end. | focus: 0
-step: 2. Filter | Move to Filter and run the sample. The request for order 12 sees the controller with amount 100 only if earlier filters did not stop it. | focus: 1
-step: 3. Method | On the last node Method, check the boundary. Leaving a health url outside the chain is a separate rule. Do not mix it with the order api rule. | focus: 2
+step: 1. Enter | Every request walks the chain from the top. The method is at the end. | focus: 0
+step: 2. Filter | The request for order 12 sees the controller with amount 100 only if earlier filters did not stop it. | focus: 1
+step: 3. Method | Leaving a health url outside the chain is a separate rule. Do not mix it with the order api rule. | focus: 2
 :::
 
 Read this as a bug you want to prevent. Every request walks the chain from the top. The method is at the end. The safe walk uses order 12 and amount 100. The request for order 12 sees the controller with amount 100 only if earlier filters did not stop it. That is A request passes filters with the numbers still visible, not a definition floating alone.
@@ -140,9 +140,9 @@ subtitle: Like Google and Stop on failure
 nodes: Check | Fail | Status
 captions: token or role | stop | 401 or 403
 pill: ok | focus
-step: 1. Check | Put order 12 and amount 100 on the node Check. On failure the filter writes the response and does not continue the chain. The controller is not called. | focus: 0
-step: 2. Fail | Move to Fail and run the sample. The method that would return amount 100 for order 12 does not run when the token is empty. | focus: 1
-step: 3. Status | On the last node Status, check the boundary. Skipping a second check inside the controller is wrong when the row level rule is different from the route rule. | focus: 2
+step: 1. Check | On failure the filter writes the response and does not continue the chain. The controller is not called. | focus: 0
+step: 2. Fail | The method that would return amount 100 for order 12 does not run when the token is empty. | focus: 1
+step: 3. Status | Skipping a second check inside the controller is wrong when the row level rule is different from the route rule. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. The method that would return amount 100 for order 12 does not run when the token is empty. On the right write the name Stop on failure. On failure the filter writes the response and does not continue the chain. The controller is not called. The two sides belong together, or the answer is only a slogan.
@@ -154,8 +154,8 @@ A service that only rehearses the success path will ship the bug. Skipping a sec
 :::company
 name: Google
 url: https://www.google.com/
-hi: Google ke ek seekhne wale scene mein a system like Google could check a token and a role before an order is read. Yeh Google ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Spring Security aur JWT sirf padhai ka example hai.
-en: In a public learning example, a system like Google could check a token and a role before an order is read. This is not a private number and not an internal design from Google.
+hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
+en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
 :::
 
 :::steps
@@ -164,9 +164,9 @@ subtitle: Like Google showing a three part token before order 12
 nodes: Header | Payload | Signature
 captions: alg | claims | check
 pill: ok | focus
-step: 1. Header | Put order 12 and amount 100 on the node Header. The three parts are joined by dots. The header names the algorithm, the payload holds claims, and the signature is made with a secret. | focus: 0
-step: 2. Payload | Move to Payload and run the sample. Access to order 12 is granted only when the three parts exist and the signature verifies before amount 100 is read. | focus: 1
-step: 3. Signature | On the last node Signature, check the boundary. Allowing algorithm none removes the signature, and anyone can build a payload. | focus: 2
+step: 1. Header | The three parts are joined by dots. The header names the algorithm, the payload holds claims, and the signature is made with a secret. | focus: 0
+step: 2. Payload | Access to order 12 is granted only when the three parts exist and the signature verifies before amount 100 is read. | focus: 1
+step: 3. Signature | Allowing algorithm none removes the signature, and anyone can build a payload. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. The signature is checked before order 12 is read. Amount 100 is not a secret stored in the payload. Call this part JWT shape. A JWT has a header, a payload, and a signature. The signature shows the payload was not edited. A fresher should be able to repeat those two sentences without a slide.
@@ -181,9 +181,9 @@ subtitle: Like Google and Three parts
 nodes: Header | Payload | Signature
 captions: alg | claims | check
 pill: ok | focus
-step: 1. Header | Put order 12 and amount 100 on the node Header. The three parts are joined by dots. The header names the algorithm, the payload holds claims, and the signature is made with a secret. | focus: 0
-step: 2. Payload | Move to Payload and run the sample. Access to order 12 is granted only when the three parts exist and the signature verifies before amount 100 is read. | focus: 1
-step: 3. Signature | On the last node Signature, check the boundary. Allowing algorithm none removes the signature, and anyone can build a payload. | focus: 2
+step: 1. Header | The three parts are joined by dots. The header names the algorithm, the payload holds claims, and the signature is made with a secret. | focus: 0
+step: 2. Payload | Access to order 12 is granted only when the three parts exist and the signature verifies before amount 100 is read. | focus: 1
+step: 3. Signature | Allowing algorithm none removes the signature, and anyone can build a payload. | focus: 2
 :::
 
 A reviewer asks what Three parts changes for a single request. The three parts are joined by dots. The header names the algorithm, the payload holds claims, and the signature is made with a secret. You answer with the sample, not with a diagram full of arrows. Access to order 12 is granted only when the three parts exist and the signature verifies before amount 100 is read. Order 12 and amount 100 stay on the page until the result is obvious.
@@ -198,9 +198,9 @@ subtitle: Like Google and Do not put the secret in the token
 nodes: Secret | Sign | Payload
 captions: server only | makes signature | no password
 pill: ok | focus
-step: 1. Secret | Put order 12 and amount 100 on the node Secret. The secret stays only on the server. It does not go in the payload, or anyone who reads the token reads the secret. | focus: 0
-step: 2. Sign | Move to Sign and run the sample. Order 12 and amount 100 can be claims, but a database password cannot be a claim. | focus: 1
-step: 3. Payload | On the last node Payload, check the boundary. Do not write the whole token in the log. A leaked signature can be sent again until it expires. | focus: 2
+step: 1. Secret | The secret stays only on the server. It does not go in the payload, or anyone who reads the token reads the secret. | focus: 0
+step: 2. Sign | Order 12 and amount 100 can be claims, but a database password cannot be a claim. | focus: 1
+step: 3. Payload | Do not write the whole token in the log. A leaked signature can be sent again until it expires. | focus: 2
 :::
 
 Learn the rule by executing it once. The secret stays only on the server. It does not go in the payload, or anyone who reads the token reads the secret. The execution is small on purpose: order 12, amount 100. Order 12 and amount 100 can be claims, but a database password cannot be a claim. After that execution, Do not put the secret in the token is a thing you did, not a heading you memorised.
@@ -212,8 +212,8 @@ The failure mode is part of the feature. Do not write the whole token in the log
 :::company
 name: Google
 url: https://www.google.com/
-hi: Google ke ek seekhne wale scene mein a system like Google could check a token and a role before an order is read. Yeh Google ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Spring Security aur JWT sirf padhai ka example hai.
-en: In a public learning example, a system like Google could check a token and a role before an order is read. This is not a private number and not an internal design from Google.
+hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
+en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
 :::
 
 :::steps
@@ -222,9 +222,9 @@ subtitle: Like Google showing order 12 without a token returning 401
 nodes: Empty | Filter | 401
 captions: no token | stops | unauthorized
 pill: ok | focus
-step: 1. Empty | Put order 12 and amount 100 on the node Empty. Send 401 when the token is absent, expired, or the signature is wrong. | focus: 0
-step: 2. Filter | Move to Filter and run the sample. With an empty token, amount 100 for order 12 is not read, and the response is 401 missing token. | focus: 1
-step: 3. 401 | On the last node 401, check the boundary. Do not write in the 401 body that the user does not exist, or you hand out a list of usernames. | focus: 2
+step: 1. Empty | Send 401 when the token is absent, expired, or the signature is wrong. | focus: 0
+step: 2. Filter | With an empty token, amount 100 for order 12 is not read, and the response is 401 missing token. | focus: 1
+step: 3. 401 | Do not write in the 401 body that the user does not exist, or you hand out a list of usernames. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. An empty token on order 12 returns 401. A GUEST role returns 403. Amount 100 is returned in neither case. On the right write the name 401 and 403. 401 means no identity was found. 403 means an identity was found but the action is forbidden. The two sides belong together, or the answer is only a slogan.
@@ -239,9 +239,9 @@ subtitle: Like Google and Missing token is 401
 nodes: Empty | Filter | 401
 captions: no token | stops | unauthorized
 pill: ok | focus
-step: 1. Empty | Put order 12 and amount 100 on the node Empty. Send 401 when the token is absent, expired, or the signature is wrong. | focus: 0
-step: 2. Filter | Move to Filter and run the sample. With an empty token, amount 100 for order 12 is not read, and the response is 401 missing token. | focus: 1
-step: 3. 401 | On the last node 401, check the boundary. Do not write in the 401 body that the user does not exist, or you hand out a list of usernames. | focus: 2
+step: 1. Empty | Send 401 when the token is absent, expired, or the signature is wrong. | focus: 0
+step: 2. Filter | With an empty token, amount 100 for order 12 is not read, and the response is 401 missing token. | focus: 1
+step: 3. 401 | Do not write in the 401 body that the user does not exist, or you hand out a list of usernames. | focus: 2
 :::
 
 Separate the word from the effect. The word is Missing token is 401. The effect on the sample is next. Send 401 when the token is absent, expired, or the signature is wrong. With an empty token, amount 100 for order 12 is not read, and the response is 401 missing token. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
@@ -274,9 +274,9 @@ subtitle: Like Google and Wrong role is 403
 nodes: User | Role | 403
 captions: known | too weak | forbidden
 pill: ok | focus
-step: 1. User | Put order 12 and amount 100 on the node User. 403 is used when the server knows who you are, but this action is not allowed. | focus: 0
-step: 2. Role | Move to Role and run the sample. A GUEST cannot read amount 100 for order 12, so the status is 403, not 401. | focus: 1
-step: 3. 403 | On the last node 403, check the boundary. A retry does not fix 403. Change the role or do not send the request. | focus: 2
+step: 1. User | 403 is used when the server knows who you are, but this action is not allowed. | focus: 0
+step: 2. Role | A GUEST cannot read amount 100 for order 12, so the status is 403, not 401. | focus: 1
+step: 3. 403 | A retry does not fix 403. Change the role or do not send the request. | focus: 2
 :::
 
 Hold the helper story to one order. 403 is used when the server knows who you are, but this action is not allowed. Do the arithmetic or the status check out loud. A GUEST cannot read amount 100 for order 12, so the status is 403, not 401. That concrete line is the whole point of studying Wrong role is 403 with amount 100.
@@ -397,7 +397,7 @@ What is A request passes filters, in one definition a fresher can repeat?
 ---
 Every request walks the chain from the top. The method is at the end. The sample for this answer is order 12 with amount 100. The request for order 12 sees the controller with amount 100 only if earlier filters did not stop it. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Leaving a health url outside the chain is a separate rule. Do not mix it with the order api rule. Do not invent a private number or an internal design for Google, because you do not have that data. You may say that a system like Google could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Leaving a health url outside the chain is a separate rule. Do not mix it with the order api rule. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -405,7 +405,7 @@ How do you dry-run Stop on failure on order 12 with amount 100?
 ---
 On failure the filter writes the response and does not continue the chain. The controller is not called. The sample for this answer is order 12 with amount 100. The method that would return amount 100 for order 12 does not run when the token is empty. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Skipping a second check inside the controller is wrong when the row level rule is different from the route rule. Do not invent a private number or an internal design for Google, because you do not have that data. You may say that a system like Google could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Skipping a second check inside the controller is wrong when the row level rule is different from the route rule. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -413,7 +413,7 @@ What bug ships if the team ignores the boundary of Three parts?
 ---
 The three parts are joined by dots. The header names the algorithm, the payload holds claims, and the signature is made with a secret. The sample for this answer is order 12 with amount 100. Access to order 12 is granted only when the three parts exist and the signature verifies before amount 100 is read. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Allowing algorithm none removes the signature, and anyone can build a payload. Do not invent a private number or an internal design for Google, because you do not have that data. You may say that a system like Google could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Allowing algorithm none removes the signature, and anyone can build a payload. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -421,7 +421,7 @@ Why is the happy path alone a weak interview answer for Do not put the secret in
 ---
 The secret stays only on the server. It does not go in the payload, or anyone who reads the token reads the secret. The sample for this answer is order 12 with amount 100. Order 12 and amount 100 can be claims, but a database password cannot be a claim. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Do not write the whole token in the log. A leaked signature can be sent again until it expires. Do not invent a private number or an internal design for Google, because you do not have that data. You may say that a system like Google could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Do not write the whole token in the log. A leaked signature can be sent again until it expires. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -429,7 +429,7 @@ What must you refuse to invent about a real company while explaining Who you are
 ---
 Authentication means the server now believes which user this request belongs to. The sample for this answer is order 12 with amount 100. Order 12 moves forward only after the user is taken from the token, and amount 100 is not shown before that. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Sending a user id in the body is not authentication, because anyone can type id 12. Do not invent a private number or an internal design for Google, because you do not have that data. You may say that a system like Google could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Sending a user id in the body is not authentication, because anyone can type id 12. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -437,6 +437,6 @@ Which small numbers do you write for What you may do, and why those numbers?
 ---
 Authorization means this identity is or is not allowed to do this action. The sample for this answer is order 12 with amount 100. Role USER can read order 12 and amount 100. Role GUEST receives 403. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Being an admin does not have to mean seeing every amount. Tie the rule to the action, not only to login. Do not invent a private number or an internal design for Google, because you do not have that data. You may say that a system like Google could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Being an admin does not have to mean seeing every amount. Tie the rule to the action, not only to login. The success case and the break both belong in the answer.
 :::
 

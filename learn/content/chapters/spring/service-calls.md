@@ -17,8 +17,8 @@ Is chapter mein char stops hain: Sync call, Sync kab sahi hai, Async event, Kais
 :::company
 name: Flipkart
 url: https://www.flipkart.com/
-hi: Flipkart ke ek seekhne wale scene mein a system like Flipkart could wait for payment when the user is watching and use an event when they are not. Yeh Flipkart ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Services ke beech sync aur async sirf padhai ka example hai.
-en: In a public learning example, a system like Flipkart could wait for payment when the user is watching and use an event when they are not. This is not a private number and not an internal design from Flipkart.
+hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
+en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
 :::
 
 :::steps
@@ -94,8 +94,8 @@ Ab sample ko jaan boojh kar todo. Spinner ke peeche 202 dekar paid dikha doge to
 :::company
 name: Flipkart
 url: https://www.flipkart.com/
-hi: Flipkart ke ek seekhne wale scene mein a system like Flipkart could wait for payment when the user is watching and use an event when they are not. Yeh Flipkart ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Services ke beech sync aur async sirf padhai ka example hai.
-en: In a public learning example, a system like Flipkart could wait for payment when the user is watching and use an event when they are not. This is not a private number and not an internal design from Flipkart.
+hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
+en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
 :::
 
 :::steps
@@ -152,8 +152,8 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Default
 :::company
 name: Flipkart
 url: https://www.flipkart.com/
-hi: Flipkart ke ek seekhne wale scene mein a system like Flipkart could wait for payment when the user is watching and use an event when they are not. Yeh Flipkart ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Services ke beech sync aur async sirf padhai ka example hai.
-en: In a public learning example, a system like Flipkart could wait for payment when the user is watching and use an event when they are not. This is not a private number and not an internal design from Flipkart.
+hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
+en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
 :::
 
 :::steps
@@ -229,8 +229,8 @@ Failure mode feature ka hissa hai. Mailer down ho to event queue mein rehna chah
 :::company
 name: Flipkart
 url: https://www.flipkart.com/
-hi: Flipkart ke ek seekhne wale scene mein a system like Flipkart could wait for payment when the user is watching and use an event when they are not. Yeh Flipkart ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Services ke beech sync aur async sirf padhai ka example hai.
-en: In a public learning example, a system like Flipkart could wait for payment when the user is watching and use an event when they are not. This is not a private number and not an internal design from Flipkart.
+hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
+en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
 :::
 
 :::steps
@@ -396,7 +396,7 @@ Payment se pehle confirm nahi kya hai, ek aisi definition mein jo fresher dohra 
 ---
 Confirm se pehle payment isliye chahiye kyunki bina paise ke order sach nahi hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ke bina confirm nahi hota. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Payment pending ko confirm dikhana baad mein cancel ki bheed banata hai. Flipkart ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Flipkart could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Payment pending ko confirm dikhana baad mein cancel ki bheed banata hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -404,7 +404,7 @@ Amount abhi pata hona chahiye ko order 12 aur amount 100 pe kaise dry-run karoge
 ---
 Agla branch tabhi chunta hai jab amount pata ho. Andaza kafi nahi. Is sawal ka sample order 12 aur amount 100 hai. Amount 100 pata chale tab order 12 ship branch pe jata hai, warna nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Default amount laga kar aage badhna galat stock aur galat bill dono banata hai. Flipkart ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Flipkart could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Default amount laga kar aage badhna galat stock aur galat bill dono banata hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -412,7 +412,7 @@ Agar team OrderPlaced ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
 Event ka naam past tense hona chahiye, kyunki yeh bata raha hai ho chuka kaam. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ke commit ke baad OrderPlaced id 12 ke saath jaata hai aur caller ko 202 milta hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Event mein poora order object mat daalo agar amount 100 baad mein badal sakta hai. Id bhejo aur consumer current row padhe. Flipkart ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Flipkart could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Event mein poora order object mat daalo agar amount 100 baad mein badal sakta hai. Id bhejo aur consumer current row padhe. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -420,7 +420,7 @@ Mailer baad mein ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
 Mailer consumer hai. Woh event padh kar mail bhejta hai, user ke request thread pe nahi. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 confirm hone ke baad mail jaati hai, response se pehle nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Mailer down ho to event queue mein rehna chahiye, response ko fail mat karo. Flipkart ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Flipkart could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Mailer down ho to event queue mein rehna chahiye, response ko fail mat karo. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -428,7 +428,7 @@ Caller wait karta hai samjhate waqt asli company ke baare mein kya gadhna nahi c
 ---
 Wait ka matlab hai caller ka thread tab tak aage nahi badhta jab tak response na aaye. Is sawal ka sample order 12 aur amount 100 hai. Order 12 sync payment pe paid 100 tabhi likhta hai jab payment jawab de de. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Wait ko timeout do. Bina timeout ke caller hamesha ke liye ruk sakta hai. Flipkart ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Flipkart could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Wait ko timeout do. Bina timeout ke caller hamesha ke liye ruk sakta hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -436,6 +436,6 @@ User spinner pe hai ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
 Spinner isliye ghoomta hai kyunki user usi jawab ka wait kar raha hai jo sync call laayegi. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ka spinner tab rukta hai jab payment ka sach aa jaye. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Spinner ke peeche 202 dekar paid dikha doge to jhoot ho jayega. Flipkart ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Flipkart could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Spinner ke peeche 202 dekar paid dikha doge to jhoot ho jayega. Happy path aur break dono chahiye.
 :::
 

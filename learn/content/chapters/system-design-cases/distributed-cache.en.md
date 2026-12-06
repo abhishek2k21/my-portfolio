@@ -17,8 +17,8 @@ The numbers are a lesson assumption. multiply 20000 by 1024 to get 20480000. The
 :::company
 name: Amazon
 url: https://www.amazon.com
-hi: Ek system jaise Amazon product page ke liye shared cache rakh sakta hai, isliye har app server database na maare. Yeh Amazon ka private cache nahi hai.
-en: A system like Amazon could keep a shared cache for a product page, so every app server does not hit the database. This is not a private Amazon cache.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -73,8 +73,8 @@ Another non-functional point is availability, but do not leave it half-said with
 :::company
 name: Amazon
 url: https://www.amazon.com
-hi: Ek system jaise Amazon product page ke liye shared cache rakh sakta hai, isliye har app server database na maare. Yeh Amazon ka private cache nahi hai.
-en: A system like Amazon could keep a shared cache for a product page, so every app server does not hit the database. This is not a private Amazon cache.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -147,8 +147,8 @@ public class CacheBandwidth {
 :::company
 name: Amazon
 url: https://www.amazon.com
-hi: Ek system jaise Amazon product page ke liye shared cache rakh sakta hai, isliye har app server database na maare. Yeh Amazon ka private cache nahi hai.
-en: A system like Amazon could keep a shared cache for a product page, so every app server does not hit the database. This is not a private Amazon cache.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -203,8 +203,8 @@ Keep a short code and one sentence in the body that names the next action. The c
 :::company
 name: Amazon
 url: https://www.amazon.com
-hi: Ek system jaise Amazon product page ke liye shared cache rakh sakta hai, isliye har app server database na maare. Yeh Amazon ka private cache nahi hai.
-en: A system like Amazon could keep a shared cache for a product page, so every app server does not hit the database. This is not a private Amazon cache.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -259,8 +259,8 @@ Do not make the lookup a full table scan. At 20480000 bytes moved per second, a 
 :::company
 name: Amazon
 url: https://www.amazon.com
-hi: Ek system jaise Amazon product page ke liye shared cache rakh sakta hai, isliye har app server database na maare. Yeh Amazon ka private cache nahi hai.
-en: A system like Amazon could keep a shared cache for a product page, so every app server does not hit the database. This is not a private Amazon cache.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -315,8 +315,8 @@ Do not make the read path as heavy as the write path. Reads are 1024 times the w
 :::company
 name: Amazon
 url: https://www.amazon.com
-hi: Ek system jaise Amazon product page ke liye shared cache rakh sakta hai, isliye har app server database na maare. Yeh Amazon ka private cache nahi hai.
-en: A system like Amazon could keep a shared cache for a product page, so every app server does not hit the database. This is not a private Amazon cache.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -393,8 +393,8 @@ public class CacheSlot {
 :::company
 name: Amazon
 url: https://www.amazon.com
-hi: Ek system jaise Amazon product page ke liye shared cache rakh sakta hai, isliye har app server database na maare. Yeh Amazon ka private cache nahi hai.
-en: A system like Amazon could keep a shared cache for a product page, so every app server does not hit the database. This is not a private Amazon cache.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps

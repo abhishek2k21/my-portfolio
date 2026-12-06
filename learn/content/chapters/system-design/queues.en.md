@@ -8,7 +8,7 @@ tags: [queue, backlog, depth, drain]
 
 ## Introduction
 
-A queue sits between a producer and a consumer. Depth is how many jobs are waiting. Depth grows when arrivals exceed the consume rate. Drain time is depth divided by how many jobs finish each second, rounded up. At least once delivery can run a job twice, so the worker should be safe to repeat. Order is usually inside one partition, not across the whole system. Latency, the wait for one job, grows with depth even when the consumer's speed stays flat. A system like Ola could enqueue a ride request and let a matcher pull it when a driver lookup is free. The two programs in this chapter print 3 and 12. Both are lesson assumptions.
+A queue sits between a producer and a consumer. Depth is how many jobs are waiting. Depth grows when arrivals exceed the consume rate. Drain time is depth divided by how many jobs finish each second, rounded up. At least once delivery can run a job twice, so the worker should be safe to repeat. Order is usually inside one partition, not across the whole system. Latency, the wait for one job, grows with depth even when the consumer's speed stays flat.  The two programs in this chapter print 3 and 12. Both are lesson assumptions.
 
 Events 1, 1, 1, -1, 1, -1 enqueue or dequeue. The size hits 3 and never goes higher, so the max depth is 3. The lesson assumption is 300 jobs waiting and 25 finishing each second. 300 divided by 25 is 12 seconds. Do not add them together when the units differ. thinking a queue makes the consumer faster. It only moves the wait.
 
@@ -17,8 +17,8 @@ Events 1, 1, 1, -1, 1, -1 enqueue or dequeue. The size hits 3 and never goes hig
 :::company
 name: Ola
 url: https://www.olacabs.com
-hi: Ek system jaise Ola ride jobs ko queue mein rakh sakta hai taaki match slow ho to request kho na jaaye. Yeh Ola ki private queue nahi hai.
-en: A system like Ola could keep ride jobs in a queue so a slow match does not drop the request. This is not a private Ola queue.
+hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
+en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ step: 2. Example | The example is a system like Ola, not their private design. |
 step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
 :::
 
-A queue sits between a producer and a consumer. Depth is how many jobs are waiting. Depth grows when arrivals exceed the consume rate. Drain time is depth divided by how many jobs finish each second, rounded up. At least once delivery can run a job twice, so the worker should be safe to repeat. Order is usually inside one partition, not across the whole system. Latency, the wait for one job, grows with depth even when the consumer's speed stays flat. A system like Ola could enqueue a ride request and let a matcher pull it when a driver lookup is free. The wrong line is: thinking a queue makes the consumer faster. It only moves the wait.
+A queue sits between a producer and a consumer. Depth is how many jobs are waiting. Depth grows when arrivals exceed the consume rate. Drain time is depth divided by how many jobs finish each second, rounded up. At least once delivery can run a job twice, so the worker should be safe to repeat. Order is usually inside one partition, not across the whole system. Latency, the wait for one job, grows with depth even when the consumer's speed stays flat.  The wrong line is: thinking a queue makes the consumer faster. It only moves the wait.
 
 ### 1.1 What the word means
 
@@ -47,7 +47,7 @@ step: 2. Example | The example is a system like Ola, not their private design. |
 step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
 :::
 
-A queue sits between a producer and a consumer. Depth is how many jobs are waiting. Depth grows when arrivals exceed the consume rate. Drain time is depth divided by how many jobs finish each second, rounded up. At least once delivery can run a job twice, so the worker should be safe to repeat. Order is usually inside one partition, not across the whole system. Latency, the wait for one job, grows with depth even when the consumer's speed stays flat. Say this definition before the number, or the listener thinks you saw a Ola dashboard. A system like Ola could enqueue a ride request and let a matcher pull it when a driver lookup is free.
+A queue sits between a producer and a consumer. Depth is how many jobs are waiting. Depth grows when arrivals exceed the consume rate. Drain time is depth divided by how many jobs finish each second, rounded up. At least once delivery can run a job twice, so the worker should be safe to repeat. Order is usually inside one partition, not across the whole system. Latency, the wait for one job, grows with depth even when the consumer's speed stays flat. Say this definition before the number, or the listener thinks you saw a Ola dashboard. 
 
 The boundary is: thinking a queue makes the consumer faster. It only moves the wait. If you say that line, you will attach the next number to the wrong system. Keep the definition and the wrong line together. This is not a private Ola number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
@@ -64,7 +64,7 @@ step: 2. Queue | Depth is the waiting jobs, here a max of 3. | focus: 1
 step: 3. Consumer | The consumer takes one job. The rate is a separate question. | focus: 2
 :::
 
-A producer enqueues, the depth grows, and the consumer dequeues one job at a time. Do not break this path into more than three boxes until the first path is clear. A system like Ola could enqueue a ride request and let a matcher pull it when a driver lookup is free. This is not a private Ola number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+A producer enqueues, the depth grows, and the consumer dequeues one job at a time. Do not break this path into more than three boxes until the first path is clear.  This is not a private Ola number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 If the middle piece fails, a later number can still print, but the person's result is wrong. thinking a queue makes the consumer faster. It only moves the wait. This is not a private Ola number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
@@ -73,8 +73,8 @@ If the middle piece fails, a later number can still print, but the person's resu
 :::company
 name: Ola
 url: https://www.olacabs.com
-hi: Ek system jaise Ola ride jobs ko queue mein rakh sakta hai taaki match slow ho to request kho na jaaye. Yeh Ola ki private queue nahi hai.
-en: A system like Ola could keep ride jobs in a queue so a slow match does not drop the request. This is not a private Ola queue.
+hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
+en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
 :::
 
 :::steps
@@ -154,8 +154,8 @@ public class QueueDepth {
 :::company
 name: Ola
 url: https://www.olacabs.com
-hi: Ek system jaise Ola ride jobs ko queue mein rakh sakta hai taaki match slow ho to request kho na jaaye. Yeh Ola ki private queue nahi hai.
-en: A system like Ola could keep ride jobs in a queue so a slow match does not drop the request. This is not a private Ola queue.
+hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
+en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
 :::
 
 :::steps
@@ -230,8 +230,8 @@ public class DrainTime {
 :::company
 name: Ola
 url: https://www.olacabs.com
-hi: Ek system jaise Ola ride jobs ko queue mein rakh sakta hai taaki match slow ho to request kho na jaaye. Yeh Ola ki private queue nahi hai.
-en: A system like Ola could keep ride jobs in a queue so a slow match does not drop the request. This is not a private Ola queue.
+hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
+en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
 :::
 
 :::steps
@@ -299,7 +299,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 ## Summary
 
-- **1. Why a queue exists.** A queue sits between a producer and a consumer. Depth is how many jobs are waiting. Depth grows when arrivals exceed the consume rate. Drain time is depth divided by how many jobs finish each second, rounded up. At least once delivery can run a job twice, so the worker should be safe to repeat. Order is usually inside one partition, not across the whole system. Latency, the wait for one job, grows with depth even when the consumer's speed stays flat. Say this definition before the number, or the listener thinks you saw a Ola dashboard. A system like Ola could enqueue a ride request and let a matcher pull it when a driver lookup is free.
+- **1. Why a queue exists.** A queue sits between a producer and a consumer. Depth is how many jobs are waiting. Depth grows when arrivals exceed the consume rate. Drain time is depth divided by how many jobs finish each second, rounded up. At least once delivery can run a job twice, so the worker should be safe to repeat. Order is usually inside one partition, not across the whole system. Latency, the wait for one job, grows with depth even when the consumer's speed stays flat. Say this definition before the number, or the listener thinks you saw a Ola dashboard. 
 - **2. The deepest size.** Events 1, 1, 1, -1, 1, -1 enqueue or dequeue. The size hits 3 and never goes higher, so the max depth is 3. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private Ola number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 - **3. Drain time.** The lesson assumption is 300 jobs waiting and 25 finishing each second. 300 divided by 25 is 12 seconds. Do not add this trace to the first output 3 unless the units match. This is not a private Ola number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 - **4. How to say it.** A queue moves the wait. Max depth in this trace is 3. Three hundred jobs at 25 a second take 12 seconds to drain. That line has both the definition and the room for the number. A queue sits between a producer and a consumer. Depth is how many jobs are waiting. Depth grows when arrivals exceed the consume rate. Drain time is depth divided by how many jobs finish each second, rounded up. At least once delivery can run a job twice, so the worker should be safe to repeat. Order is usually inside one partition, not across the whole system. Latency, the wait for one job, grows with depth even when the consumer's speed stays flat.
@@ -395,7 +395,7 @@ What does Queues mean?
 ---
 A queue sits between a producer and a consumer. Depth is how many jobs are waiting. Depth grows when arrivals exceed the consume rate. Drain time is depth divided by how many jobs finish each second, rounded up. At least once delivery can run a job twice, so the worker should be safe to repeat. Order is usually inside one partition, not across the whole system. Latency, the wait for one job, grows with depth even when the consumer's speed stays flat.
 
-A system like Ola could enqueue a ride request and let a matcher pull it when a driver lookup is free. The wrong line is: thinking a queue makes the consumer faster. It only moves the wait.
+ The wrong line is: thinking a queue makes the consumer faster. It only moves the wait.
 :::
 
 :::qa

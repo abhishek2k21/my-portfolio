@@ -17,8 +17,8 @@ The chapter walks four stops: Timeout, Retry, Circuit breaker, and Fallback. Eac
 :::company
 name: Swiggy
 url: https://www.swiggy.com/
-hi: Swiggy ke ek seekhne wale scene mein a system like Swiggy could stop calling a failing dependency after a timeout and a few retries. Yeh Swiggy ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Resilience: timeout, retry, circuit breaker sirf padhai ka example hai.
-en: In a public learning example, a system like Swiggy could stop calling a failing dependency after a timeout and a few retries. This is not a private number and not an internal design from Swiggy.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps
@@ -27,9 +27,9 @@ subtitle: Like Swiggy showing order 12 not waiting forever
 nodes: Call | Budget | Stop
 captions: out | 300 ms | give up
 pill: ok | focus
-step: 1. Call | Put order 12 and amount 100 on the node Call. Without a timeout one stuck thread eats the pool and new requests stall too. | focus: 0
-step: 2. Budget | Move to Budget and run the sample. The wait budget for order 12 and amount 100 is 300 milliseconds. | focus: 1
-step: 3. Stop | On the last node Stop, check the boundary. A very small timeout makes a healthy service look failed. Choose the number from a measurement. | focus: 2
+step: 1. Call | Without a timeout one stuck thread eats the pool and new requests stall too. | focus: 0
+step: 2. Budget | The wait budget for order 12 and amount 100 is 300 milliseconds. | focus: 1
+step: 3. Stop | A very small timeout makes a healthy service look failed. Choose the number from a measurement. | focus: 2
 :::
 
 Learn the rule by executing it once. A timeout is the budget for how long one call may wait. After that, you treat it as a failure. The execution is small on purpose: order 12, amount 100. The call for order 12 and amount 100 stops after 300 milliseconds. After that execution, Timeout is a thing you did, not a heading you memorised.
@@ -44,9 +44,9 @@ subtitle: Like Swiggy and Do not wait forever
 nodes: Call | Budget | Stop
 captions: out | 300 ms | give up
 pill: ok | focus
-step: 1. Call | Put order 12 and amount 100 on the node Call. Without a timeout one stuck thread eats the pool and new requests stall too. | focus: 0
-step: 2. Budget | Move to Budget and run the sample. The wait budget for order 12 and amount 100 is 300 milliseconds. | focus: 1
-step: 3. Stop | On the last node Stop, check the boundary. A very small timeout makes a healthy service look failed. Choose the number from a measurement. | focus: 2
+step: 1. Call | Without a timeout one stuck thread eats the pool and new requests stall too. | focus: 0
+step: 2. Budget | The wait budget for order 12 and amount 100 is 300 milliseconds. | focus: 1
+step: 3. Stop | A very small timeout makes a healthy service look failed. Choose the number from a measurement. | focus: 2
 :::
 
 Do not wait forever means this in plain words. Without a timeout one stuck thread eats the pool and new requests stall too. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. The wait budget for order 12 and amount 100 is 300 milliseconds. If you cannot recompute that by hand, the definition is still foggy.
@@ -61,9 +61,9 @@ subtitle: Like Swiggy and Write the budget down
 nodes: Connect | Read | Total
 captions: short | short | sum
 pill: ok | focus
-step: 1. Connect | Put order 12 and amount 100 on the node Connect. Connect timeout and read timeout are different. The total budget should account for both. | focus: 0
-step: 2. Read | Move to Read and run the sample. The total budget for the call that carries order 12 and amount 100 should be written down, not hidden as a magic number. | focus: 1
-step: 3. Total | On the last node Total, check the boundary. If you set only a connect timeout, you can connect and still wait forever for the response. | focus: 2
+step: 1. Connect | Connect timeout and read timeout are different. The total budget should account for both. | focus: 0
+step: 2. Read | The total budget for the call that carries order 12 and amount 100 should be written down, not hidden as a magic number. | focus: 1
+step: 3. Total | If you set only a connect timeout, you can connect and still wait forever for the response. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. The total budget for the call that carries order 12 and amount 100 should be written down, not hidden as a magic number. Call this part Write the budget down. Connect timeout and read timeout are different. The total budget should account for both. A fresher should be able to repeat those two sentences without a slide.
@@ -75,8 +75,8 @@ Now break the sample on purpose. If you set only a connect timeout, you can conn
 :::company
 name: Swiggy
 url: https://www.swiggy.com/
-hi: Swiggy ke ek seekhne wale scene mein a system like Swiggy could stop calling a failing dependency after a timeout and a few retries. Yeh Swiggy ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Resilience: timeout, retry, circuit breaker sirf padhai ka example hai.
-en: In a public learning example, a system like Swiggy could stop calling a failing dependency after a timeout and a few retries. This is not a private number and not an internal design from Swiggy.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps
@@ -85,9 +85,9 @@ subtitle: Like Swiggy showing a safe read for order 12 failing twice then succee
 nodes: Fail | Fail | Ok
 captions: try 1 | try 2 | try 3
 pill: ok | focus
-step: 1. Fail | Put order 12 and amount 100 on the node Fail. You can retry a GET that only reads, because the second time does not create data again. | focus: 0
-step: 2. Fail | Move to Fail and run the sample. The read for order 12 becomes ok on try 3 and returns amount 100. | focus: 1
-step: 3. Ok | On the last node Ok, check the boundary. Leave a short wait between retries, or you make the dependency sicker. | focus: 2
+step: 1. Fail | You can retry a GET that only reads, because the second time does not create data again. | focus: 0
+step: 2. Fail | The read for order 12 becomes ok on try 3 and returns amount 100. | focus: 1
+step: 3. Ok | Leave a short wait between retries, or you make the dependency sicker. | focus: 2
 :::
 
 Hold the helper story to one order. A retry sends the same call again. It is safe only when the second effect matches the first. Do the arithmetic or the status check out loud. A read for order 12 fails twice and succeeds on the third try with amount 100. That concrete line is the whole point of studying Retry with amount 100.
@@ -102,9 +102,9 @@ subtitle: Like Swiggy and Retry a safe GET
 nodes: Fail | Fail | Ok
 captions: try 1 | try 2 | try 3
 pill: ok | focus
-step: 1. Fail | Put order 12 and amount 100 on the node Fail. You can retry a GET that only reads, because the second time does not create data again. | focus: 0
-step: 2. Fail | Move to Fail and run the sample. The read for order 12 becomes ok on try 3 and returns amount 100. | focus: 1
-step: 3. Ok | On the last node Ok, check the boundary. Leave a short wait between retries, or you make the dependency sicker. | focus: 2
+step: 1. Fail | You can retry a GET that only reads, because the second time does not create data again. | focus: 0
+step: 2. Fail | The read for order 12 becomes ok on try 3 and returns amount 100. | focus: 1
+step: 3. Ok | Leave a short wait between retries, or you make the dependency sicker. | focus: 2
 :::
 
 Read this as a bug you want to prevent. You can retry a GET that only reads, because the second time does not create data again. The safe walk uses order 12 and amount 100. The read for order 12 becomes ok on try 3 and returns amount 100. That is Retry a safe GET with the numbers still visible, not a definition floating alone.
@@ -142,9 +142,9 @@ subtitle: Like Swiggy and Do not blindly retry a payment
 nodes: Pay | Timeout | Risk
 captions: charge 100 | unknown | double
 pill: ok | focus
-step: 1. Pay | Put order 12 and amount 100 on the node Pay. Retry a payment only when the server will not cut a second charge for the same key. | focus: 0
-step: 2. Timeout | Move to Timeout and run the sample. If the first call for order 12 and amount 100 times out and you send it again, 200 can be charged. | focus: 1
-step: 3. Risk | On the last node Risk, check the boundary. Treating an unknown result as success and skipping the retry is also wrong. Ask for the status separately. | focus: 2
+step: 1. Pay | Retry a payment only when the server will not cut a second charge for the same key. | focus: 0
+step: 2. Timeout | If the first call for order 12 and amount 100 times out and you send it again, 200 can be charged. | focus: 1
+step: 3. Risk | Treating an unknown result as success and skipping the retry is also wrong. Ask for the status separately. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. If the first call for order 12 and amount 100 times out and you send it again, 200 can be charged. On the right write the name Do not blindly retry a payment. Retry a payment only when the server will not cut a second charge for the same key. The two sides belong together, or the answer is only a slogan.
@@ -156,8 +156,8 @@ A service that only rehearses the success path will ship the bug. Treating an un
 :::company
 name: Swiggy
 url: https://www.swiggy.com/
-hi: Swiggy ke ek seekhne wale scene mein a system like Swiggy could stop calling a failing dependency after a timeout and a few retries. Yeh Swiggy ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Resilience: timeout, retry, circuit breaker sirf padhai ka example hai.
-en: In a public learning example, a system like Swiggy could stop calling a failing dependency after a timeout and a few retries. This is not a private number and not an internal design from Swiggy.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps
@@ -166,9 +166,9 @@ subtitle: Like Swiggy showing order 12 skipped when the circuit is open
 nodes: Fail | Count | Open
 captions: errors | 3 | stop calling
 pill: ok | focus
-step: 1. Fail | Put order 12 and amount 100 on the node Fail. Open means we will not send the call now, because recent calls have failed. | focus: 0
-step: 2. Count | Move to Count and run the sample. After three failures the call for order 12 and amount 100 is skipped. | focus: 1
-step: 3. Open | On the last node Open, check the boundary. Forgetting the count on process restart closes the circuit and the storm can start again. | focus: 2
+step: 1. Fail | Open means we will not send the call now, because recent calls have failed. | focus: 0
+step: 2. Count | After three failures the call for order 12 and amount 100 is skipped. | focus: 1
+step: 3. Open | Forgetting the count on process restart closes the circuit and the storm can start again. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. After three failures the next call for order 12 is skipped. Keep order 12 and amount 100 as the sample beside this case. Call this part Circuit breaker. A circuit breaker watches the failure count. After the limit, it skips calls for a short time. A fresher should be able to repeat those two sentences without a slide.
@@ -183,9 +183,9 @@ subtitle: Like Swiggy and Open after failures
 nodes: Fail | Count | Open
 captions: errors | 3 | stop calling
 pill: ok | focus
-step: 1. Fail | Put order 12 and amount 100 on the node Fail. Open means we will not send the call now, because recent calls have failed. | focus: 0
-step: 2. Count | Move to Count and run the sample. After three failures the call for order 12 and amount 100 is skipped. | focus: 1
-step: 3. Open | On the last node Open, check the boundary. Forgetting the count on process restart closes the circuit and the storm can start again. | focus: 2
+step: 1. Fail | Open means we will not send the call now, because recent calls have failed. | focus: 0
+step: 2. Count | After three failures the call for order 12 and amount 100 is skipped. | focus: 1
+step: 3. Open | Forgetting the count on process restart closes the circuit and the storm can start again. | focus: 2
 :::
 
 A reviewer asks what Open after failures changes for a single request. Open means we will not send the call now, because recent calls have failed. You answer with the sample, not with a diagram full of arrows. After three failures the call for order 12 and amount 100 is skipped. Order 12 and amount 100 stay on the page until the result is obvious.
@@ -219,9 +219,9 @@ subtitle: Like Swiggy and Skip the next call
 nodes: Open | Skip | Fast
 captions: breaker | no network | fail quick
 pill: ok | focus
-step: 1. Open | Put order 12 and amount 100 on the node Open. The benefit of a skip is that you do not wait for a slow timeout. The failure arrives quickly. | focus: 0
-step: 2. Skip | Move to Skip and run the sample. When the circuit is open, no network call goes out for amount 100 on order 12. | focus: 1
-step: 3. Fast | On the last node Fast, check the boundary. Do not show a skip as success. The user should know the dependency is not available. | focus: 2
+step: 1. Open | The benefit of a skip is that you do not wait for a slow timeout. The failure arrives quickly. | focus: 0
+step: 2. Skip | When the circuit is open, no network call goes out for amount 100 on order 12. | focus: 1
+step: 3. Fast | Do not show a skip as success. The user should know the dependency is not available. | focus: 2
 :::
 
 Learn the rule by executing it once. The benefit of a skip is that you do not wait for a slow timeout. The failure arrives quickly. The execution is small on purpose: order 12, amount 100. When the circuit is open, no network call goes out for amount 100 on order 12. After that execution, Skip the next call is a thing you did, not a heading you memorised.
@@ -233,8 +233,8 @@ The failure mode is part of the feature. Do not show a skip as success. The user
 :::company
 name: Swiggy
 url: https://www.swiggy.com/
-hi: Swiggy ke ek seekhne wale scene mein a system like Swiggy could stop calling a failing dependency after a timeout and a few retries. Yeh Swiggy ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Resilience: timeout, retry, circuit breaker sirf padhai ka example hai.
-en: In a public learning example, a system like Swiggy could stop calling a failing dependency after a timeout and a few retries. This is not a private number and not an internal design from Swiggy.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps
@@ -243,9 +243,9 @@ subtitle: Like Swiggy showing a degraded answer for order 12
 nodes: Fail | Fallback | Label
 captions: call down | weaker data | say so
 pill: ok | focus
-step: 1. Fail | Put order 12 and amount 100 on the node Fail. Degraded means give the user less data, but do not say everything is fine. | focus: 0
-step: 2. Fallback | Move to Fallback and run the sample. The suggestion list for order 12 can be empty when the service is down, not the paid flag for amount 100. | focus: 1
-step: 3. Label | On the last node Label, check the boundary. Put a label on the degraded page so support can tell it is not a real empty result. | focus: 2
+step: 1. Fail | Degraded means give the user less data, but do not say everything is fine. | focus: 0
+step: 2. Fallback | The suggestion list for order 12 can be empty when the service is down, not the paid flag for amount 100. | focus: 1
+step: 3. Label | Put a label on the degraded page so support can tell it is not a real empty result. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. A recommendation for order 12 can fall back, but payment success for amount 100 cannot be a fallback. On the right write the name Fallback. A fallback is the answer you give instead of the real call. It should be clearly weaker, not a lie. The two sides belong together, or the answer is only a slogan.
@@ -260,9 +260,9 @@ subtitle: Like Swiggy and A degraded answer
 nodes: Fail | Fallback | Label
 captions: call down | weaker data | say so
 pill: ok | focus
-step: 1. Fail | Put order 12 and amount 100 on the node Fail. Degraded means give the user less data, but do not say everything is fine. | focus: 0
-step: 2. Fallback | Move to Fallback and run the sample. The suggestion list for order 12 can be empty when the service is down, not the paid flag for amount 100. | focus: 1
-step: 3. Label | On the last node Label, check the boundary. Put a label on the degraded page so support can tell it is not a real empty result. | focus: 2
+step: 1. Fail | Degraded means give the user less data, but do not say everything is fine. | focus: 0
+step: 2. Fallback | The suggestion list for order 12 can be empty when the service is down, not the paid flag for amount 100. | focus: 1
+step: 3. Label | Put a label on the degraded page so support can tell it is not a real empty result. | focus: 2
 :::
 
 Separate the word from the effect. The word is A degraded answer. The effect on the sample is next. Degraded means give the user less data, but do not say everything is fine. The suggestion list for order 12 can be empty when the service is down, not the paid flag for amount 100. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
@@ -277,9 +277,9 @@ subtitle: Like Swiggy and Do not hide a money error as success
 nodes: Pay | Fail | Show
 captions: 100 | not ok | error
 pill: ok | focus
-step: 1. Pay | Put order 12 and amount 100 on the node Pay. Hiding a money failure behind a success fallback creates a wrong charge or a wrong refund. | focus: 0
-step: 2. Fail | Move to Fail and run the sample. If order 12 amount 100 fails, show the user an error. Do not show paid. | focus: 1
-step: 3. Show | On the last node Show, check the boundary. Keep a fallback only on things where being wrong causes less harm, not more. | focus: 2
+step: 1. Pay | Hiding a money failure behind a success fallback creates a wrong charge or a wrong refund. | focus: 0
+step: 2. Fail | If order 12 amount 100 fails, show the user an error. Do not show paid. | focus: 1
+step: 3. Show | Keep a fallback only on things where being wrong causes less harm, not more. | focus: 2
 :::
 
 Hold the helper story to one order. Hiding a money failure behind a success fallback creates a wrong charge or a wrong refund. Do the arithmetic or the status check out loud. If order 12 amount 100 fails, show the user an error. Do not show paid. That concrete line is the whole point of studying Do not hide a money error as success with amount 100.
@@ -400,7 +400,7 @@ What is Retry a safe GET, in one definition a fresher can repeat?
 ---
 You can retry a GET that only reads, because the second time does not create data again. The sample for this answer is order 12 with amount 100. The read for order 12 becomes ok on try 3 and returns amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Leave a short wait between retries, or you make the dependency sicker. Do not invent a private number or an internal design for Swiggy, because you do not have that data. You may say that a system like Swiggy could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Leave a short wait between retries, or you make the dependency sicker. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -408,7 +408,7 @@ How do you dry-run Do not blindly retry a payment on order 12 with amount 100?
 ---
 Retry a payment only when the server will not cut a second charge for the same key. The sample for this answer is order 12 with amount 100. If the first call for order 12 and amount 100 times out and you send it again, 200 can be charged. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Treating an unknown result as success and skipping the retry is also wrong. Ask for the status separately. Do not invent a private number or an internal design for Swiggy, because you do not have that data. You may say that a system like Swiggy could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Treating an unknown result as success and skipping the retry is also wrong. Ask for the status separately. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -416,7 +416,7 @@ What bug ships if the team ignores the boundary of Open after failures?
 ---
 Open means we will not send the call now, because recent calls have failed. The sample for this answer is order 12 with amount 100. After three failures the call for order 12 and amount 100 is skipped. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Forgetting the count on process restart closes the circuit and the storm can start again. Do not invent a private number or an internal design for Swiggy, because you do not have that data. You may say that a system like Swiggy could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Forgetting the count on process restart closes the circuit and the storm can start again. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -424,7 +424,7 @@ Why is the happy path alone a weak interview answer for Skip the next call?
 ---
 The benefit of a skip is that you do not wait for a slow timeout. The failure arrives quickly. The sample for this answer is order 12 with amount 100. When the circuit is open, no network call goes out for amount 100 on order 12. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Do not show a skip as success. The user should know the dependency is not available. Do not invent a private number or an internal design for Swiggy, because you do not have that data. You may say that a system like Swiggy could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Do not show a skip as success. The user should know the dependency is not available. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -432,7 +432,7 @@ What must you refuse to invent about a real company while explaining Do not wait
 ---
 Without a timeout one stuck thread eats the pool and new requests stall too. The sample for this answer is order 12 with amount 100. The wait budget for order 12 and amount 100 is 300 milliseconds. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. A very small timeout makes a healthy service look failed. Choose the number from a measurement. Do not invent a private number or an internal design for Swiggy, because you do not have that data. You may say that a system like Swiggy could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. A very small timeout makes a healthy service look failed. Choose the number from a measurement. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -440,6 +440,6 @@ Which small numbers do you write for Write the budget down, and why those number
 ---
 Connect timeout and read timeout are different. The total budget should account for both. The sample for this answer is order 12 with amount 100. The total budget for the call that carries order 12 and amount 100 should be written down, not hidden as a magic number. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. If you set only a connect timeout, you can connect and still wait forever for the response. Do not invent a private number or an internal design for Swiggy, because you do not have that data. You may say that a system like Swiggy could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. If you set only a connect timeout, you can connect and still wait forever for the response. The success case and the break both belong in the answer.
 :::
 

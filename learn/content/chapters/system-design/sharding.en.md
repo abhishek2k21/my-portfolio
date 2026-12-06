@@ -8,7 +8,7 @@ tags: [shard, shard-key, hot-shard]
 
 ## Introduction
 
-A shard is one slice of the rows, stored on its own machine. The shard key is the value that picks the slice, here user id modulo the number of shards. A good key spreads rows. A bad key, such as a country code that is the same for almost everyone, makes a hot shard, the slice that receives the most rows. A query that needs every shard is harder than a query that names the key. A system like PhonePe could keep one user's rows on the shard chosen by that user id. The two programs in this chapter print 2 and 3. Both are lesson assumptions.
+A shard is one slice of the rows, stored on its own machine. The shard key is the value that picks the slice, here user id modulo the number of shards. A good key spreads rows. A bad key, such as a country code that is the same for almost everyone, makes a hot shard, the slice that receives the most rows. A query that needs every shard is harder than a query that names the key.  The two programs in this chapter print 2 and 3. Both are lesson assumptions.
 
 User id 42 and 4 shards. 42 modulo 4 is 2, so the row lives on shard 2. Users 1, 2, 3, 4, 5, and 9 modulo 4 land as 1, 2, 3, 0, 1, and 1. Shard 1 has three users, which is the max. Do not add them together when the units differ. picking a key that is constant for most rows and then wondering why one machine is hot.
 
@@ -17,8 +17,8 @@ User id 42 and 4 shards. 42 modulo 4 is 2, so the row lives on shard 2. Users 1,
 :::company
 name: PhonePe
 url: https://www.phonepe.com
-hi: Ek system jaise PhonePe user id se data alag machines pe rakh sakta hai, isliye ek table akeli na phate. Yeh PhonePe ka private shard map nahi hai.
-en: A system like PhonePe could place data on different machines by user id, so one table does not have to hold everything. This is not a private PhonePe shard map.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ step: 2. Example | The example is a system like PhonePe, not their private desig
 step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
 :::
 
-A shard is one slice of the rows, stored on its own machine. The shard key is the value that picks the slice, here user id modulo the number of shards. A good key spreads rows. A bad key, such as a country code that is the same for almost everyone, makes a hot shard, the slice that receives the most rows. A query that needs every shard is harder than a query that names the key. A system like PhonePe could keep one user's rows on the shard chosen by that user id. The wrong line is: picking a key that is constant for most rows and then wondering why one machine is hot.
+A shard is one slice of the rows, stored on its own machine. The shard key is the value that picks the slice, here user id modulo the number of shards. A good key spreads rows. A bad key, such as a country code that is the same for almost everyone, makes a hot shard, the slice that receives the most rows. A query that needs every shard is harder than a query that names the key.  The wrong line is: picking a key that is constant for most rows and then wondering why one machine is hot.
 
 ### 1.1 What the word means
 
@@ -47,7 +47,7 @@ step: 2. Example | The example is a system like PhonePe, not their private desig
 step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
 :::
 
-A shard is one slice of the rows, stored on its own machine. The shard key is the value that picks the slice, here user id modulo the number of shards. A good key spreads rows. A bad key, such as a country code that is the same for almost everyone, makes a hot shard, the slice that receives the most rows. A query that needs every shard is harder than a query that names the key. Say this definition before the number, or the listener thinks you saw a PhonePe dashboard. A system like PhonePe could keep one user's rows on the shard chosen by that user id.
+A shard is one slice of the rows, stored on its own machine. The shard key is the value that picks the slice, here user id modulo the number of shards. A good key spreads rows. A bad key, such as a country code that is the same for almost everyone, makes a hot shard, the slice that receives the most rows. A query that needs every shard is harder than a query that names the key. Say this definition before the number, or the listener thinks you saw a PhonePe dashboard. 
 
 The boundary is: picking a key that is constant for most rows and then wondering why one machine is hot. If you say that line, you will attach the next number to the wrong system. Keep the definition and the wrong line together. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
@@ -64,7 +64,7 @@ step: 2. Modulo | Take the id modulo the shard count. | focus: 1
 step: 3. Shard | The row lives on that slice, not on another machine. | focus: 2
 :::
 
-The user id enters, modulo picks the shard, and the row is read only on that machine. Do not break this path into more than three boxes until the first path is clear. A system like PhonePe could keep one user's rows on the shard chosen by that user id. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+The user id enters, modulo picks the shard, and the row is read only on that machine. Do not break this path into more than three boxes until the first path is clear.  This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 If the middle piece fails, a later number can still print, but the person's result is wrong. picking a key that is constant for most rows and then wondering why one machine is hot. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
@@ -73,8 +73,8 @@ If the middle piece fails, a later number can still print, but the person's resu
 :::company
 name: PhonePe
 url: https://www.phonepe.com
-hi: Ek system jaise PhonePe user id se data alag machines pe rakh sakta hai, isliye ek table akeli na phate. Yeh PhonePe ka private shard map nahi hai.
-en: A system like PhonePe could place data on different machines by user id, so one table does not have to hold everything. This is not a private PhonePe shard map.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
@@ -148,8 +148,8 @@ public class ShardIndex {
 :::company
 name: PhonePe
 url: https://www.phonepe.com
-hi: Ek system jaise PhonePe user id se data alag machines pe rakh sakta hai, isliye ek table akeli na phate. Yeh PhonePe ka private shard map nahi hai.
-en: A system like PhonePe could place data on different machines by user id, so one table does not have to hold everything. This is not a private PhonePe shard map.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
@@ -227,8 +227,8 @@ public class HotShard {
 :::company
 name: PhonePe
 url: https://www.phonepe.com
-hi: Ek system jaise PhonePe user id se data alag machines pe rakh sakta hai, isliye ek table akeli na phate. Yeh PhonePe ka private shard map nahi hai.
-en: A system like PhonePe could place data on different machines by user id, so one table does not have to hold everything. This is not a private PhonePe shard map.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
@@ -296,7 +296,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 ## Summary
 
-- **1. Shard and key.** A shard is one slice of the rows, stored on its own machine. The shard key is the value that picks the slice, here user id modulo the number of shards. A good key spreads rows. A bad key, such as a country code that is the same for almost everyone, makes a hot shard, the slice that receives the most rows. A query that needs every shard is harder than a query that names the key. Say this definition before the number, or the listener thinks you saw a PhonePe dashboard. A system like PhonePe could keep one user's rows on the shard chosen by that user id.
+- **1. Shard and key.** A shard is one slice of the rows, stored on its own machine. The shard key is the value that picks the slice, here user id modulo the number of shards. A good key spreads rows. A bad key, such as a country code that is the same for almost everyone, makes a hot shard, the slice that receives the most rows. A query that needs every shard is harder than a query that names the key. Say this definition before the number, or the listener thinks you saw a PhonePe dashboard. 
 - **2. Which shard holds 42.** User id 42 and 4 shards. 42 modulo 4 is 2, so the row lives on shard 2. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 - **3. The hot shard.** Users 1, 2, 3, 4, 5, and 9 modulo 4 land as 1, 2, 3, 0, 1, and 1. Shard 1 has three users, which is the max. Do not add this trace to the first output 2 unless the units match. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 - **4. How to say it.** A shard is one slice. The shard key picks it. User 42 modulo 4 is shard 2. A hot shard is the slice with the most keys. That line has both the definition and the room for the number. A shard is one slice of the rows, stored on its own machine. The shard key is the value that picks the slice, here user id modulo the number of shards. A good key spreads rows. A bad key, such as a country code that is the same for almost everyone, makes a hot shard, the slice that receives the most rows. A query that needs every shard is harder than a query that names the key.
@@ -392,7 +392,7 @@ What does Sharding mean?
 ---
 A shard is one slice of the rows, stored on its own machine. The shard key is the value that picks the slice, here user id modulo the number of shards. A good key spreads rows. A bad key, such as a country code that is the same for almost everyone, makes a hot shard, the slice that receives the most rows. A query that needs every shard is harder than a query that names the key.
 
-A system like PhonePe could keep one user's rows on the shard chosen by that user id. The wrong line is: picking a key that is constant for most rows and then wondering why one machine is hot.
+ The wrong line is: picking a key that is constant for most rows and then wondering why one machine is hot.
 :::
 
 :::qa

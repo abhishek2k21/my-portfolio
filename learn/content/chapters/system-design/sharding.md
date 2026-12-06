@@ -17,8 +17,8 @@ User id 42 hai aur 4 shards hain. 42 modulo 4 barabar 2 hai, isliye row shard 2 
 :::company
 name: PhonePe
 url: https://www.phonepe.com
-hi: Ek system jaise PhonePe user id se data alag machines pe rakh sakta hai, isliye ek table akeli na phate. Yeh PhonePe ka private shard map nahi hai.
-en: A system like PhonePe could place data on different machines by user id, so one table does not have to hold everything. This is not a private PhonePe shard map.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
@@ -73,8 +73,8 @@ Agar beech ka hissa fail ho, aage ka number tab bhi print ho sakta hai, lekin us
 :::company
 name: PhonePe
 url: https://www.phonepe.com
-hi: Ek system jaise PhonePe user id se data alag machines pe rakh sakta hai, isliye ek table akeli na phate. Yeh PhonePe ka private shard map nahi hai.
-en: A system like PhonePe could place data on different machines by user id, so one table does not have to hold everything. This is not a private PhonePe shard map.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
@@ -148,8 +148,8 @@ public class ShardIndex {
 :::company
 name: PhonePe
 url: https://www.phonepe.com
-hi: Ek system jaise PhonePe user id se data alag machines pe rakh sakta hai, isliye ek table akeli na phate. Yeh PhonePe ka private shard map nahi hai.
-en: A system like PhonePe could place data on different machines by user id, so one table does not have to hold everything. This is not a private PhonePe shard map.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
@@ -227,8 +227,8 @@ public class HotShard {
 :::company
 name: PhonePe
 url: https://www.phonepe.com
-hi: Ek system jaise PhonePe user id se data alag machines pe rakh sakta hai, isliye ek table akeli na phate. Yeh PhonePe ka private shard map nahi hai.
-en: A system like PhonePe could place data on different machines by user id, so one table does not have to hold everything. This is not a private PhonePe shard map.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps

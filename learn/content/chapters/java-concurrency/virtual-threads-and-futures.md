@@ -17,8 +17,8 @@ Is chapter mein char stops hain: Platform aur virtual, Join ab bhi, CompletableF
 :::company
 name: Netflix
 url: https://www.netflix.com/
-hi: Netflix ke ek seekhne wale scene mein a system like Netflix could use a virtual thread and a finished future without leaving the program hanging. Yeh Netflix ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Virtual threads aur CompletableFuture sirf padhai ka example hai.
-en: In a public learning example, a system like Netflix could use a virtual thread and a finished future without leaving the program hanging. This is not a private number and not an internal design from Netflix.
+hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
+en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
 :::
 
 :::steps
@@ -95,8 +95,8 @@ order 12 amount 100
 :::company
 name: Netflix
 url: https://www.netflix.com/
-hi: Netflix ke ek seekhne wale scene mein a system like Netflix could use a virtual thread and a finished future without leaving the program hanging. Yeh Netflix ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Virtual threads aur CompletableFuture sirf padhai ka example hai.
-en: In a public learning example, a system like Netflix could use a virtual thread and a finished future without leaving the program hanging. This is not a private number and not an internal design from Netflix.
+hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
+en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
 :::
 
 :::steps
@@ -153,8 +153,8 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Future 
 :::company
 name: Netflix
 url: https://www.netflix.com/
-hi: Netflix ke ek seekhne wale scene mein a system like Netflix could use a virtual thread and a finished future without leaving the program hanging. Yeh Netflix ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Virtual threads aur CompletableFuture sirf padhai ka example hai.
-en: In a public learning example, a system like Netflix could use a virtual thread and a finished future without leaving the program hanging. This is not a private number and not an internal design from Netflix.
+hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
+en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
 :::
 
 :::steps
@@ -231,8 +231,8 @@ order 12 amount 100
 :::company
 name: Netflix
 url: https://www.netflix.com/
-hi: Netflix ke ek seekhne wale scene mein a system like Netflix could use a virtual thread and a finished future without leaving the program hanging. Yeh Netflix ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Virtual threads aur CompletableFuture sirf padhai ka example hai.
-en: In a public learning example, a system like Netflix could use a virtual thread and a finished future without leaving the program hanging. This is not a private number and not an internal design from Netflix.
+hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
+en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
 :::
 
 :::steps
@@ -398,7 +398,7 @@ start phir bhi jaldi kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
 start ka contract virtual thread pe bhi wahi hai: kaam schedule hua, khatam nahi hua. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 join ke baad padho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Sleep se virtual thread ko bhi order mat dena. Woh flaky test banega. Netflix ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Netflix could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Sleep se virtual thread ko bhi order mat dena. Woh flaky test banega. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -406,7 +406,7 @@ Result ke baad print ko order 12 aur amount 100 pe kaise dry-run karoge?
 ---
 Print ko side effect se baad mein rakho. Pehle writer ko khatam hone do. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki line amount 100 tabhi stable hai jab join return kar chuka ho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Future ho to join ki jagah future ka join ya get use kar sakte ho, dono wait hain. Netflix ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Netflix could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Future ho to join ki jagah future ka join ya get use kar sakte ho, dono wait hain. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -414,7 +414,7 @@ Agar team Pehle se complete ki boundary ignore kare to kaun sa bug ship hota hai
 ---
 completedFuture mein result pehle se hai. join block nahi karta. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 turant mil jata hai kyunki future complete hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Khali future pe join hamesha ruk sakta hai. Use complete karna ya timeout dena mat bhoolna. Netflix ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Netflix could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Khali future pe join hamesha ruk sakta hai. Use complete karna ya timeout dena mat bhoolna. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -422,7 +422,7 @@ thenApply ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
 thenApply pichhla result lekar naya result banata hai. Woh naya future deta hai. Is sawal ka sample order 12 aur amount 100 hai. Id 12 hone pe amount 100 aata hai, warna 0. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. thenApply ke andar exception future ko complete exceptionally kar deti hai. join use phenkega. Netflix ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Netflix could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. thenApply ke andar exception future ko complete exceptionally kar deti hai. join use phenkega. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -430,7 +430,7 @@ OS thread samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
 Platform thread ki apni OS identity hoti hai. Bahut saare banana mehnga hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ke liye hazaar platform threads banana fayda nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Pool size ko CPU count ke aas paas rakho jab kaam calculation ho. Netflix ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Netflix could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Pool size ko CPU count ke aas paas rakho jab kaam calculation ho. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -438,6 +438,6 @@ Halka thread ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
 Virtual thread block hone pe carrier ko chhod sakta hai, taaki doosra virtual thread us carrier pe chale. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 likhne wala virtual thread join ke baad hi main ko number deta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. synchronized ke andar lamba block carrier ko pin kar sakta hai. Chhota lock rakho. Netflix ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Netflix could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. synchronized ke andar lamba block carrier ko pin kar sakta hai. Chhota lock rakho. Happy path aur break dono chahiye.
 :::
 

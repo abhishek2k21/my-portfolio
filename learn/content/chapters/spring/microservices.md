@@ -17,8 +17,8 @@ Is chapter mein char stops hain: Business se split, HTTP client, Discovery, Data
 :::company
 name: LinkedIn
 url: https://www.linkedin.com/
-hi: LinkedIn ke ek seekhne wale scene mein a system like LinkedIn could call another service by name and pick a healthy host. Yeh LinkedIn ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Microservices, Feign, WebClient, discovery sirf padhai ka example hai.
-en: In a public learning example, a system like LinkedIn could call another service by name and pick a healthy host. This is not a private number and not an internal design from LinkedIn.
+hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
+en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
 :::
 
 :::steps
@@ -75,8 +75,8 @@ Ab sample ko jaan boojh kar todo. Bahut chhoti services network failure ko har m
 :::company
 name: LinkedIn
 url: https://www.linkedin.com/
-hi: LinkedIn ke ek seekhne wale scene mein a system like LinkedIn could call another service by name and pick a healthy host. Yeh LinkedIn ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Microservices, Feign, WebClient, discovery sirf padhai ka example hai.
-en: In a public learning example, a system like LinkedIn could call another service by name and pick a healthy host. This is not a private number and not an internal design from LinkedIn.
+hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
+en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
 :::
 
 :::steps
@@ -153,8 +153,8 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Timeout
 :::company
 name: LinkedIn
 url: https://www.linkedin.com/
-hi: LinkedIn ke ek seekhne wale scene mein a system like LinkedIn could call another service by name and pick a healthy host. Yeh LinkedIn ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Microservices, Feign, WebClient, discovery sirf padhai ka example hai.
-en: In a public learning example, a system like LinkedIn could call another service by name and pick a healthy host. This is not a private number and not an internal design from LinkedIn.
+hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
+en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
 :::
 
 :::steps
@@ -237,8 +237,8 @@ order 12 via pay-b
 :::company
 name: LinkedIn
 url: https://www.linkedin.com/
-hi: LinkedIn ke ek seekhne wale scene mein a system like LinkedIn could call another service by name and pick a healthy host. Yeh LinkedIn ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Microservices, Feign, WebClient, discovery sirf padhai ka example hai.
-en: In a public learning example, a system like LinkedIn could call another service by name and pick a healthy host. This is not a private number and not an internal design from LinkedIn.
+hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
+en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
 :::
 
 :::steps
@@ -404,7 +404,7 @@ Client call kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
 Client call doosri service ka URL banati hai aur response padhti hai. Yeh local method call nahi hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 payment service ko GET se bheja jata hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Local method ki tarah exception expect mat karo. Network pe timeout, 500, aur connection reset alag hain. LinkedIn ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like LinkedIn could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Local method ki tarah exception expect mat karo. Network pe timeout, 500, aur connection reset alag hain. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -412,7 +412,7 @@ Timeout zaroori hai ko order 12 aur amount 100 pe kaise dry-run karoge?
 ---
 Timeout woh upper limit hai jitni der aap doosri service ka wait karoge. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ki call 300 milliseconds se zyada nahi rukti. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Timeout ke baad payment ho chuki ho sakti hai. Retry se doosri charge mat kaatna. LinkedIn ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like LinkedIn could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Timeout ke baad payment ho chuki ho sakti hai. Retry se doosri charge mat kaatna. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -420,7 +420,7 @@ Agar team Registry ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
 Registry naam ko hosts ki list se jodti hai. IP ko code mein mat likho. Is sawal ka sample order 12 aur amount 100 hai. Order 12 payment naam se hosts dhundhta hai, amount 100 uske baad call pe jata hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Khali list pe call mat chalao. Turant fail karo, hamesha wait mat karo. LinkedIn ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like LinkedIn could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Khali list pe call mat chalao. Turant fail karo, hamesha wait mat karo. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -428,7 +428,7 @@ Healthy instance ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
 Healthy ka matlab hai registry ya health check us host ko up maan raha hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 pay-a ko skip karta hai kyunki woh down hai, aur pay-b choosta hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Sirf list ka pehla host lo aur health mat dekho, to down host pe request waste hogi. LinkedIn ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like LinkedIn could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Sirf list ka pehla host lo aur health mat dekho, to down host pe request waste hogi. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -436,7 +436,7 @@ Order aur payment samjhate waqt asli company ke baare mein kya gadhna nahi chahi
 ---
 Order service order rakhti hai. Payment service paise rakhti hai. Beech mein HTTP call hoti hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 order service se payment ko bheja jata hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Dono ko ek hi table mein rakhoge to alag deploy ka fayda nahi milta. LinkedIn ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like LinkedIn could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Dono ko ek hi table mein rakhoge to alag deploy ka fayda nahi milta. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -444,6 +444,6 @@ Random class nahi ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
 Service itni badi honi chahiye ki ek team use samajh sake, aur itni chhoti ki ek reason se change ho. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ke tax helper ko alag service mat banao agar woh sirf ek method hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Bahut chhoti services network failure ko har method pe le aati hain. LinkedIn ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like LinkedIn could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Bahut chhoti services network failure ko har method pe le aati hain. Happy path aur break dono chahiye.
 :::
 

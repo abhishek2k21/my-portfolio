@@ -8,7 +8,7 @@ tags: [estimation, back-of-the-envelope, qps, storage]
 
 ## Introduction
 
-Back-of-the-envelope estimation starts by writing the assumption, then multiplying. Throughput, how many requests finish in one second, is not the same as a user count. Here the lesson assumption is 1000 users and 20 actions each, so daily requests are 20000. Storage is rows times bytes times copies. A replica, a copy of the data, is why the copy count is 2: primary plus one replica. Peak is a separate assumption. This lesson does not hide a peak inside the average. None of these figures is a company's private QPS. A system like LinkedIn could start a design from a stated daily action count instead of a secret dashboard. The two programs in this chapter print 20000 and 20000000. Both are lesson assumptions.
+Back-of-the-envelope estimation starts by writing the assumption, then multiplying. Throughput, how many requests finish in one second, is not the same as a user count. Here the lesson assumption is 1000 users and 20 actions each, so daily requests are 20000. Storage is rows times bytes times copies. A replica, a copy of the data, is why the copy count is 2: primary plus one replica. Peak is a separate assumption. This lesson does not hide a peak inside the average. None of these figures is a company's private QPS.  The two programs in this chapter print 20000 and 20000000. Both are lesson assumptions.
 
 The lesson assumption is 1000 users and 20 actions each, for one day. 1000 times 20 is 20000 requests. 20000 rows, 500 bytes each, and 2 copies, primary plus one replica. 20000 times 500 times 2 is 20000000 bytes. Do not add them together when the units differ. quoting a huge QPS with no assumption behind it.
 
@@ -17,8 +17,8 @@ The lesson assumption is 1000 users and 20 actions each, for one day. 1000 times
 :::company
 name: LinkedIn
 url: https://www.linkedin.com
-hi: Ek system jaise LinkedIn daily actions se requests ka estimate laga sakta hai, isliye design number se shuru ho. Yeh LinkedIn ka private traffic nahi hai.
-en: A system like LinkedIn could estimate requests from daily actions, so a design starts from a number. This is not private LinkedIn traffic.
+hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
+en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ step: 2. Example | The example is a system like LinkedIn, not their private desi
 step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
 :::
 
-Back-of-the-envelope estimation starts by writing the assumption, then multiplying. Throughput, how many requests finish in one second, is not the same as a user count. Here the lesson assumption is 1000 users and 20 actions each, so daily requests are 20000. Storage is rows times bytes times copies. A replica, a copy of the data, is why the copy count is 2: primary plus one replica. Peak is a separate assumption. This lesson does not hide a peak inside the average. None of these figures is a company's private QPS. A system like LinkedIn could start a design from a stated daily action count instead of a secret dashboard. The wrong line is: quoting a huge QPS with no assumption behind it.
+Back-of-the-envelope estimation starts by writing the assumption, then multiplying. Throughput, how many requests finish in one second, is not the same as a user count. Here the lesson assumption is 1000 users and 20 actions each, so daily requests are 20000. Storage is rows times bytes times copies. A replica, a copy of the data, is why the copy count is 2: primary plus one replica. Peak is a separate assumption. This lesson does not hide a peak inside the average. None of these figures is a company's private QPS.  The wrong line is: quoting a huge QPS with no assumption behind it.
 
 ### 1.1 What the word means
 
@@ -47,7 +47,7 @@ step: 2. Example | The example is a system like LinkedIn, not their private desi
 step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
 :::
 
-Back-of-the-envelope estimation starts by writing the assumption, then multiplying. Throughput, how many requests finish in one second, is not the same as a user count. Here the lesson assumption is 1000 users and 20 actions each, so daily requests are 20000. Storage is rows times bytes times copies. A replica, a copy of the data, is why the copy count is 2: primary plus one replica. Peak is a separate assumption. This lesson does not hide a peak inside the average. None of these figures is a company's private QPS. Say this definition before the number, or the listener thinks you saw a LinkedIn dashboard. A system like LinkedIn could start a design from a stated daily action count instead of a secret dashboard.
+Back-of-the-envelope estimation starts by writing the assumption, then multiplying. Throughput, how many requests finish in one second, is not the same as a user count. Here the lesson assumption is 1000 users and 20 actions each, so daily requests are 20000. Storage is rows times bytes times copies. A replica, a copy of the data, is why the copy count is 2: primary plus one replica. Peak is a separate assumption. This lesson does not hide a peak inside the average. None of these figures is a company's private QPS. Say this definition before the number, or the listener thinks you saw a LinkedIn dashboard. 
 
 The boundary is: quoting a huge QPS with no assumption behind it. If you say that line, you will attach the next number to the wrong system. Keep the definition and the wrong line together. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
@@ -64,7 +64,7 @@ step: 2. Multiply | Users times actions are requests. Rows times bytes times cop
 step: 3. Label | Call the result a lesson assumption, not private traffic. | focus: 2
 :::
 
-Write the users, multiply by actions, then multiply rows by bytes and by copies. Do not break this path into more than three boxes until the first path is clear. A system like LinkedIn could start a design from a stated daily action count instead of a secret dashboard. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+Write the users, multiply by actions, then multiply rows by bytes and by copies. Do not break this path into more than three boxes until the first path is clear.  This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 If the middle piece fails, a later number can still print, but the person's result is wrong. quoting a huge QPS with no assumption behind it. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
@@ -73,8 +73,8 @@ If the middle piece fails, a later number can still print, but the person's resu
 :::company
 name: LinkedIn
 url: https://www.linkedin.com
-hi: Ek system jaise LinkedIn daily actions se requests ka estimate laga sakta hai, isliye design number se shuru ho. Yeh LinkedIn ka private traffic nahi hai.
-en: A system like LinkedIn could estimate requests from daily actions, so a design starts from a number. This is not private LinkedIn traffic.
+hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
+en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
 :::
 
 :::steps
@@ -149,8 +149,8 @@ public class DailyRequests {
 :::company
 name: LinkedIn
 url: https://www.linkedin.com
-hi: Ek system jaise LinkedIn daily actions se requests ka estimate laga sakta hai, isliye design number se shuru ho. Yeh LinkedIn ka private traffic nahi hai.
-en: A system like LinkedIn could estimate requests from daily actions, so a design starts from a number. This is not private LinkedIn traffic.
+hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
+en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
 :::
 
 :::steps
@@ -225,8 +225,8 @@ public class StorageBytes {
 :::company
 name: LinkedIn
 url: https://www.linkedin.com
-hi: Ek system jaise LinkedIn daily actions se requests ka estimate laga sakta hai, isliye design number se shuru ho. Yeh LinkedIn ka private traffic nahi hai.
-en: A system like LinkedIn could estimate requests from daily actions, so a design starts from a number. This is not private LinkedIn traffic.
+hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
+en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
 :::
 
 :::steps
@@ -294,7 +294,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 ## Summary
 
-- **1. The assumption first.** Back-of-the-envelope estimation starts by writing the assumption, then multiplying. Throughput, how many requests finish in one second, is not the same as a user count. Here the lesson assumption is 1000 users and 20 actions each, so daily requests are 20000. Storage is rows times bytes times copies. A replica, a copy of the data, is why the copy count is 2: primary plus one replica. Peak is a separate assumption. This lesson does not hide a peak inside the average. None of these figures is a company's private QPS. Say this definition before the number, or the listener thinks you saw a LinkedIn dashboard. A system like LinkedIn could start a design from a stated daily action count instead of a secret dashboard.
+- **1. The assumption first.** Back-of-the-envelope estimation starts by writing the assumption, then multiplying. Throughput, how many requests finish in one second, is not the same as a user count. Here the lesson assumption is 1000 users and 20 actions each, so daily requests are 20000. Storage is rows times bytes times copies. A replica, a copy of the data, is why the copy count is 2: primary plus one replica. Peak is a separate assumption. This lesson does not hide a peak inside the average. None of these figures is a company's private QPS. Say this definition before the number, or the listener thinks you saw a LinkedIn dashboard. 
 - **2. Requests.** The lesson assumption is 1000 users and 20 actions each, for one day. 1000 times 20 is 20000 requests. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 - **3. Storage.** 20000 rows, 500 bytes each, and 2 copies, primary plus one replica. 20000 times 500 times 2 is 20000000 bytes. Do not add this trace to the first output 20000 unless the units match. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 - **4. How to say it.** I write the lesson assumption first. One thousand users times twenty actions is twenty thousand requests. Storage keeps two copies, so the bytes are twenty million. That line has both the definition and the room for the number. Back-of-the-envelope estimation starts by writing the assumption, then multiplying. Throughput, how many requests finish in one second, is not the same as a user count. Here the lesson assumption is 1000 users and 20 actions each, so daily requests are 20000. Storage is rows times bytes times copies. A replica, a copy of the data, is why the copy count is 2: primary plus one replica. Peak is a separate assumption. This lesson does not hide a peak inside the average. None of these figures is a company's private QPS.
@@ -390,7 +390,7 @@ What does Back-of-the-envelope Estimation mean?
 ---
 Back-of-the-envelope estimation starts by writing the assumption, then multiplying. Throughput, how many requests finish in one second, is not the same as a user count. Here the lesson assumption is 1000 users and 20 actions each, so daily requests are 20000. Storage is rows times bytes times copies. A replica, a copy of the data, is why the copy count is 2: primary plus one replica. Peak is a separate assumption. This lesson does not hide a peak inside the average. None of these figures is a company's private QPS.
 
-A system like LinkedIn could start a design from a stated daily action count instead of a secret dashboard. The wrong line is: quoting a huge QPS with no assumption behind it.
+ The wrong line is: quoting a huge QPS with no assumption behind it.
 :::
 
 :::qa

@@ -17,8 +17,8 @@ Is chapter mein char stops hain: Authentication aur authorization, Filter chain,
 :::company
 name: Google
 url: https://www.google.com/
-hi: Google ke ek seekhne wale scene mein a system like Google could check a token and a role before an order is read. Yeh Google ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Spring Security aur JWT sirf padhai ka example hai.
-en: In a public learning example, a system like Google could check a token and a role before an order is read. This is not a private number and not an internal design from Google.
+hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
+en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
 :::
 
 :::steps
@@ -96,8 +96,8 @@ public class JwtRoleCheck {
 :::company
 name: Google
 url: https://www.google.com/
-hi: Google ke ek seekhne wale scene mein a system like Google could check a token and a role before an order is read. Yeh Google ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Spring Security aur JWT sirf padhai ka example hai.
-en: In a public learning example, a system like Google could check a token and a role before an order is read. This is not a private number and not an internal design from Google.
+hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
+en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
 :::
 
 :::steps
@@ -154,8 +154,8 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Filter 
 :::company
 name: Google
 url: https://www.google.com/
-hi: Google ke ek seekhne wale scene mein a system like Google could check a token and a role before an order is read. Yeh Google ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Spring Security aur JWT sirf padhai ka example hai.
-en: In a public learning example, a system like Google could check a token and a role before an order is read. This is not a private number and not an internal design from Google.
+hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
+en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
 :::
 
 :::steps
@@ -212,8 +212,8 @@ Failure mode feature ka hissa hai. Token ko log mein poora mat likho. Signature 
 :::company
 name: Google
 url: https://www.google.com/
-hi: Google ke ek seekhne wale scene mein a system like Google could check a token and a role before an order is read. Yeh Google ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Spring Security aur JWT sirf padhai ka example hai.
-en: In a public learning example, a system like Google could check a token and a role before an order is read. This is not a private number and not an internal design from Google.
+hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
+en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
 :::
 
 :::steps
@@ -397,7 +397,7 @@ Request filters se guzarti hai kya hai, ek aisi definition mein jo fresher dohra
 ---
 Har request chain mein upar se neeche jaati hai. Method sabse aakhir mein hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki request amount 100 tab controller dekhti hai jab pehle wale filters ne use rok na diya ho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Health url ko chain ke bahar rakhna alag rule hai. Use order api ke rule se mix mat karo. Google ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Google could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Health url ko chain ke bahar rakhna alag rule hai. Use order api ke rule se mix mat karo. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -405,7 +405,7 @@ Failure pe rukna ko order 12 aur amount 100 pe kaise dry-run karoge?
 ---
 Failure pe filter response likh kar chain ko aage nahi badhati. Controller call nahi hota. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 wala method tab nahi chalta jab token khali ho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Filter ke baad bhi controller mein dubara security check bhoolna galat hai agar data row level pe alag ho. Google ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Google could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Filter ke baad bhi controller mein dubara security check bhoolna galat hai agar data row level pe alag ho. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -413,7 +413,7 @@ Agar team Teen hisse ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
 Teen parts dot se jude hote hain. Header algorithm batata hai, payload claims, signature secret se banti hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ka access tabhi milta hai jab teen parts hon aur signature amount 100 wali request se pehle verify ho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Algorithm none allow karoge to signature khatam ho jati hai aur koi bhi payload bana leta hai. Google ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Google could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Algorithm none allow karoge to signature khatam ho jati hai aur koi bhi payload bana leta hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -421,7 +421,7 @@ Secret token mein nahi ke liye sirf happy path interview mein kamzor jawab kyun 
 ---
 Secret sirf server pe rehta hai. Woh payload mein nahi jaata, warna jo token padhe woh secret padh lega. Is sawal ka sample order 12 aur amount 100 hai. Order 12 aur amount 100 claims ho sakte hain, lekin database password claim nahi ho sakta. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Token ko log mein poora mat likho. Signature bhi leak ho to attacker use dubara bhej sakta hai jab tak expire na ho. Google ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Google could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Token ko log mein poora mat likho. Signature bhi leak ho to attacker use dubara bhej sakta hai jab tak expire na ho. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -429,7 +429,7 @@ Aap kaun ho samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
 Authentication ka matlab hai server ko yakeen ho gaya ki yeh request kis user ki hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 tabhi aage badhta hai jab token se user nikal aaye, amount 100 usse pehle nahi dikhta. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Sirf user id body mein bhej dena authentication nahi hai, kyunki koi bhi id 12 likh sakta hai. Google ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Google could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Sirf user id body mein bhej dena authentication nahi hai, kyunki koi bhi id 12 likh sakta hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -437,6 +437,6 @@ Aap kya kar sakte ho ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
 Authorization ka matlab hai is identity ko is action ki permission hai ya nahi. Is sawal ka sample order 12 aur amount 100 hai. Role USER order 12 amount 100 padh sakta hai. Role GUEST ko 403 milta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Admin hone ka matlab har order ka amount dekhna zaroori nahi. Rule ko action se jodo, sirf login se nahi. Google ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Google could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Admin hone ka matlab har order ka amount dekhna zaroori nahi. Rule ko action se jodo, sirf login se nahi. Happy path aur break dono chahiye.
 :::
 

@@ -17,8 +17,8 @@ Is chapter mein char stops hain: Cache kyun, Hit aur miss, Evict, Key aur TTL. H
 :::company
 name: Uber
 url: https://www.uber.com/
-hi: Uber ke ek seekhne wale scene mein a system like Uber could serve a repeated order read from a short lived cache. Yeh Uber ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Caching sirf padhai ka example hai.
-en: In a public learning example, a system like Uber could serve a repeated order read from a short lived cache. This is not a private number and not an internal design from Uber.
+hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
+en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
 :::
 
 :::steps
@@ -75,8 +75,8 @@ Ab sample ko jaan boojh kar todo. Cache hit slow tab bhi ho sakta hai jab value 
 :::company
 name: Uber
 url: https://www.uber.com/
-hi: Uber ke ek seekhne wale scene mein a system like Uber could serve a repeated order read from a short lived cache. Yeh Uber ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Caching sirf padhai ka example hai.
-en: In a public learning example, a system like Uber could serve a repeated order read from a short lived cache. This is not a private number and not an internal design from Uber.
+hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
+en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
 :::
 
 :::steps
@@ -162,8 +162,8 @@ loads 1 values 100 100
 :::company
 name: Uber
 url: https://www.uber.com/
-hi: Uber ke ek seekhne wale scene mein a system like Uber could serve a repeated order read from a short lived cache. Yeh Uber ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Caching sirf padhai ka example hai.
-en: In a public learning example, a system like Uber could serve a repeated order read from a short lived cache. This is not a private number and not an internal design from Uber.
+hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
+en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
 :::
 
 :::steps
@@ -240,8 +240,8 @@ miss order 12
 :::company
 name: Uber
 url: https://www.uber.com/
-hi: Uber ke ek seekhne wale scene mein a system like Uber could serve a repeated order read from a short lived cache. Yeh Uber ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Caching sirf padhai ka example hai.
-en: In a public learning example, a system like Uber could serve a repeated order read from a short lived cache. This is not a private number and not an internal design from Uber.
+hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
+en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
 :::
 
 :::steps
@@ -407,7 +407,7 @@ Pehli load kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
 Pehli call miss hoti hai. Source se amount aata hai aur cache mein daal diya jata hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki pehli read amount 100 load karti hai aur loads 1 ho jata hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Load fail ho jaye to khali value cache mein mat daalo, warna agle log error ko success samajh lenge. Uber ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Uber could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Load fail ho jaye to khali value cache mein mat daalo, warna agle log error ko success samajh lenge. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -415,7 +415,7 @@ Doosri read ko order 12 aur amount 100 pe kaise dry-run karoge?
 ---
 Doosri read hit hai. Source dubara nahi chalta. Wahi stored value milti hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki doosri read bhi 100 deti hai aur loads 1 pe hi rehta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Do process alag cache rakhein to ek ki doosri read doosre process ke liye pehli miss ho sakti hai. Uber ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Uber could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Do process alag cache rakhein to ek ki doosri read doosre process ke liye pehli miss ho sakti hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -423,7 +423,7 @@ Agar team Update ke baad ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
 Update aur evict ek hi flow mein hone chahiye, alag yaad se nahi. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki amount 100 badalne pe cache se 12 hatao, warna agli read purana 100 degi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Evict fail ho aur update success ho jaye to stale data reh jata hai. Ise log karo. Uber ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Uber could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Evict fail ho aur update success ho jaye to stale data reh jata hai. Ise log karo. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -431,7 +431,7 @@ Stale amount ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
 Stale ka matlab cache mein woh value hai jo database mein ab nahi hai. Is sawal ka sample order 12 aur amount 100 hai. Database mein order 12 ki amount badal chuki ho aur cache ab bhi 100 dikhaye, to woh stale hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Paise wale screen pe stale amount dikhana galat faisla karwa sakta hai. Wahan TTL chhota rakho ya evict pakka karo. Uber ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Uber could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Paise wale screen pe stale amount dikhana galat faisla karwa sakta hai. Wahan TTL chhota rakho ya evict pakka karo. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -439,7 +439,7 @@ Bar bar wali read samjhate waqt asli company ke baare mein kya gadhna nahi chahi
 ---
 Repeated read woh hai jiska key same hai. Same order id same cache entry hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki pehli read amount 100 load karti hai, doosri read wahi 100 deti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Id badal jaye to woh repeat nahi hai. Order 13 ko order 12 ka 100 mat do. Uber ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Uber could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Id badal jaye to woh repeat nahi hai. Order 13 ko order 12 ka 100 mat do. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -447,6 +447,6 @@ Latency ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
 Latency woh time hai jo jawab aane mein lagta hai. Local cache network se chhota hota hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 cache se aaye to user ko database ke round trip ka wait nahi karna padta. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Cache hit slow tab bhi ho sakta hai jab value bahut badi ho ya lock pe atak jaye. Uber ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Uber could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Cache hit slow tab bhi ho sakta hai jab value bahut badi ho ya lock pe atak jaye. Happy path aur break dono chahiye.
 :::
 

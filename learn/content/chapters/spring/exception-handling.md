@@ -17,8 +17,8 @@ Is chapter mein char stops hain: Request ke andar exception, Status mapping, Err
 :::company
 name: Ola
 url: https://www.olacabs.com/
-hi: Ola ke ek seekhne wale scene mein a system like Ola could map a missing order to a stable error body. Yeh Ola ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Exception handling sirf padhai ka example hai.
-en: In a public learning example, a system like Ola could map a missing order to a stable error body. This is not a private number and not an internal design from Ola.
+hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
+en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
 :::
 
 :::steps
@@ -75,8 +75,8 @@ Ab sample ko jaan boojh kar todo. Advice mein Exception ko sabse upar pakad loge
 :::company
 name: Ola
 url: https://www.olacabs.com/
-hi: Ola ke ek seekhne wale scene mein a system like Ola could map a missing order to a stable error body. Yeh Ola ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Exception handling sirf padhai ka example hai.
-en: In a public learning example, a system like Ola could map a missing order to a stable error body. This is not a private number and not an internal design from Ola.
+hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
+en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
 :::
 
 :::steps
@@ -156,8 +156,8 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. 400 pe 
 :::company
 name: Ola
 url: https://www.olacabs.com/
-hi: Ola ke ek seekhne wale scene mein a system like Ola could map a missing order to a stable error body. Yeh Ola ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Exception handling sirf padhai ka example hai.
-en: In a public learning example, a system like Ola could map a missing order to a stable error body. This is not a private number and not an internal design from Ola.
+hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
+en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
 :::
 
 :::steps
@@ -233,8 +233,8 @@ code LIMIT amount 100 order 12
 :::company
 name: Ola
 url: https://www.olacabs.com/
-hi: Ola ke ek seekhne wale scene mein a system like Ola could map a missing order to a stable error body. Yeh Ola ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Exception handling sirf padhai ka example hai.
-en: In a public learning example, a system like Ola could map a missing order to a stable error body. This is not a private number and not an internal design from Ola.
+hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
+en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
 :::
 
 :::steps
@@ -400,7 +400,7 @@ Not found se 404 kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
 404 tab hai jab id valid ho lekin row na ho. Yeh client ki typing error se alag ho sakta hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 database mein nahi hai, isliye status 404 hai aur amount 100 body mein nahi aata. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. 404 aur 401 ko mix mat karo. 401 ka matlab login nahi hai, row missing nahi. Ola ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Ola could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. 404 aur 401 ko mix mat karo. 401 ka matlab login nahi hai, row missing nahi. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -408,7 +408,7 @@ Bad input se 400 ko order 12 aur amount 100 pe kaise dry-run karoge?
 ---
 400 tab hai jab client apni body theek karke dobara bhej sakta hai. Is sawal ka sample order 12 aur amount 100 hai. Amount 100 limit se bahar ho to 400 aata hai, order 12 save nahi hota. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. 400 pe server ko retry se koi fayda nahi, kyunki wahi body phir fail hogi. Ola ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Ola could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. 400 pe server ko retry se koi fayda nahi, kyunki wahi body phir fail hogi. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -416,7 +416,7 @@ Agar team Code aur message ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
 Code machine ke liye hota hai, message insaan ke liye. Code kabhi mat badlo bina client ko bataye. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 pe code LIMIT rehta hai, taaki client us code pe apna text dikha sake. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Message ko translate kar sakte ho, lekin code LIMIT ko sentence mat bana do. Ola ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Ola could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Message ko translate kar sakte ho, lekin code LIMIT ko sentence mat bana do. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -424,7 +424,7 @@ SQL leak nahi ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
 Log mein query rakh sakte ho. Client ki body mein table ka naam aur query mat bhejo. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 fail hone pe client ko code LIMIT dikhe, poori SQL line nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Exception ka message seedha response mein daalna aksar leak hai, kyunki driver SQL wahi message mein daalta hai. Ola ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Ola could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Exception ka message seedha response mein daalna aksar leak hai, kyunki driver SQL wahi message mein daalta hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -432,7 +432,7 @@ Controller throw karta hai samjhate waqt asli company ke baare mein kya gadhna n
 ---
 Business method ko status code nahi banana chahiye. Woh domain exception phenkegi, jaise order missing. Is sawal ka sample order 12 aur amount 100 hai. Order 12 na mile to exception mein id 12 hoti hai, amount 100 return nahi hota. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Null return karke aage badhoge to caller 200 samajh lega aur missing order chhup jayega. Ola ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Ola could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Null return karke aage badhoge to caller 200 samajh lega aur missing order chhup jayega. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -440,6 +440,6 @@ Advice pakadti hai ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
 Controller advice woh class hai jo kai controllers ki exception ek format mein badalti hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki missing exception advice tak jaati hai aur response 404 ORDER_MISSING hota hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Advice mein Exception ko sabse upar pakad loge to specific 404 wala handler kabhi nahi chalega. Ola ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Ola could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Advice mein Exception ko sabse upar pakad loge to specific 404 wala handler kabhi nahi chalega. Happy path aur break dono chahiye.
 :::
 

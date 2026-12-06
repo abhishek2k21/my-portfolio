@@ -17,8 +17,8 @@ Is chapter mein char stops hain: Contract file, Example aur required, Doc drift,
 :::company
 name: Razorpay
 url: https://razorpay.com/
-hi: Razorpay ke ek seekhne wale scene mein a system like Razorpay could publish a path, a method, and a required field in an API document. Yeh Razorpay ka private number nahi hai, kyunki andar ka design humein pata nahi, aur OpenAPI docs sirf padhai ka example hai.
-en: In a public learning example, a system like Razorpay could publish a path, a method, and a required field in an API document. This is not a private number and not an internal design from Razorpay.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps
@@ -94,8 +94,8 @@ Ab sample ko jaan boojh kar todo. Type galat ho to generated client compile to h
 :::company
 name: Razorpay
 url: https://razorpay.com/
-hi: Razorpay ke ek seekhne wale scene mein a system like Razorpay could publish a path, a method, and a required field in an API document. Yeh Razorpay ka private number nahi hai, kyunki andar ka design humein pata nahi, aur OpenAPI docs sirf padhai ka example hai.
-en: In a public learning example, a system like Razorpay could publish a path, a method, and a required field in an API document. This is not a private number and not an internal design from Razorpay.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps
@@ -170,8 +170,8 @@ missing amount for order 12
 :::company
 name: Razorpay
 url: https://razorpay.com/
-hi: Razorpay ke ek seekhne wale scene mein a system like Razorpay could publish a path, a method, and a required field in an API document. Yeh Razorpay ka private number nahi hai, kyunki andar ka design humein pata nahi, aur OpenAPI docs sirf padhai ka example hai.
-en: In a public learning example, a system like Razorpay could publish a path, a method, and a required field in an API document. This is not a private number and not an internal design from Razorpay.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps
@@ -228,8 +228,8 @@ Failure mode feature ka hissa hai. Generated file ko haath se edit karoge to agl
 :::company
 name: Razorpay
 url: https://razorpay.com/
-hi: Razorpay ke ek seekhne wale scene mein a system like Razorpay could publish a path, a method, and a required field in an API document. Yeh Razorpay ka private number nahi hai, kyunki andar ka design humein pata nahi, aur OpenAPI docs sirf padhai ka example hai.
-en: In a public learning example, a system like Razorpay could publish a path, a method, and a required field in an API document. This is not a private number and not an internal design from Razorpay.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps
@@ -395,7 +395,7 @@ Example id aur amount kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
 Example chhote numbers se hona chahiye taaki reader calculator ke bina padh sake. Is sawal ka sample order 12 aur amount 100 hai. Example id 12 aur amount 100 ek hi order ki kahani hai, do alag samples nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Example mein asli customer ka phone ya email mat daalo. Fake 12 aur 100 kaafi hain. Razorpay ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Razorpay could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Example mein asli customer ka phone ya email mat daalo. Fake 12 aur 100 kaafi hain. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -403,7 +403,7 @@ Required field ko order 12 aur amount 100 pe kaise dry-run karoge?
 ---
 Required field ke bina server ko guess nahi karna chahiye. Use reject karo. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ke liye amount missing ho to error missing amount hai, default 100 nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Required ko sirf doc mein likhoge aur code mein check nahi karoge to contract jhoot hoga. Razorpay ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Razorpay could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Required ko sirf doc mein likhoge aur code mein check nahi karoge to contract jhoot hoga. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -411,7 +411,7 @@ Agar team Code badla doc nahi ki boundary ignore kare to kaun sa bug ship hota h
 ---
 Jo field code se hat gayi aur doc mein reh gayi, client use bhejta rahega aur server ignore ya 400 karega. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki amount 100 doc mein required hai aur code mein optional ho gayi, to drift ho chuki hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Drift ko review mein tab pakad sakte ho jab doc ka diff bhi pull request mein ho. Razorpay ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Razorpay could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Drift ko review mein tab pakad sakte ho jab doc ka diff bhi pull request mein ho. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -419,7 +419,7 @@ Code se generate ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
 Generate karne ka matlab hai document code ke annotations se bane, haath se copy na ho. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 wala example annotation mein ho to file usi se update hoti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Generated file ko haath se edit karoge to agli generate use mita degi. Razorpay ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Razorpay could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Generated file ko haath se edit karoge to agli generate use mita degi. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -427,7 +427,7 @@ Path aur method samjhate waqt asli company ke baare mein kya gadhna nahi chahiye
 ---
 Path resource dikhata hai aur method action. Dono milkar operation hote hain. Is sawal ka sample order 12 aur amount 100 hai. get /orders/{id} ka example id 12 aur amount 100 hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. POST aur GET ko ek hi path pe likhoge to dono ko alag operation ki tarah likho, ek mein mat ghulao. Razorpay ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Razorpay could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. POST aur GET ko ek hi path pe likhoge to dono ko alag operation ki tarah likho, ek mein mat ghulao. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -435,6 +435,6 @@ Schema ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
 Schema field ka type batata hai. Amount integer hai, string nahi. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ke example mein amount 100 number hai, quotes wala text nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Type galat ho to generated client compile to ho jata hai lekin runtime pe fail hota hai. Razorpay ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Razorpay could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Type galat ho to generated client compile to ho jata hai lekin runtime pe fail hota hai. Happy path aur break dono chahiye.
 :::
 

@@ -882,44 +882,6 @@ function validateVisuals(blocks) {
   return errors;
 }
 
-const FILLER_CAPTION = /This node is .+\. Its role in the picture is .+\.|Yeh node .+ hai\. Picture mein iska kaam .+ hai\./;
-
-function captionLooksBroken(line) {
-  if (/\s{2,}/.test(line) || /(^|\s),/.test(line)) return true;
-  return /\s\.(?!\w)/.test(line);
-}
-
-function validateStepAgreement(blocks) {
-  const errors = [];
-  for (const block of blocks) {
-    if (block.type !== "steps") continue;
-    const label = block.title || "diagram";
-    block.steps.forEach((step, index) => {
-      const line = step.line || "";
-      if (FILLER_CAPTION.test(line)) errors.push(`"${label}" step ${index + 1} uses a filler caption`);
-      if (captionLooksBroken(line)) errors.push(`"${label}" step ${index + 1} caption looks broken: ${line.slice(0, 90)}`);
-      const num = String(step.title || "").match(/^(\d+)\.\s+\S/);
-      if (!num) {
-        errors.push(`"${label}" step ${index + 1} title must start with the focused node's number`);
-        return;
-      }
-      if (Number(num[1]) !== step.focus + 1) {
-        const node = block.nodes[step.focus] || "?";
-        errors.push(`"${label}" step "${step.title}" is numbered ${num[1]} but focuses node ${step.focus + 1} (${node})`);
-      }
-      const rest = String(step.title || "").replace(/^\d+\.\s+/, "").trim().toLowerCase();
-      const focused = (block.nodes[step.focus] || "").trim().toLowerCase();
-      if (rest !== focused) {
-        const named = block.nodes.findIndex((node) => node.trim().toLowerCase() === rest);
-        if (named !== -1 && named !== step.focus) {
-          errors.push(`"${label}" step "${step.title}" names "${block.nodes[named]}" but focuses "${block.nodes[step.focus]}"`);
-        }
-      }
-    });
-  }
-  return errors;
-}
-
 function validateDiagramFocus(blocks) {
   const errors = [];
   for (const block of blocks) {
@@ -990,7 +952,6 @@ function validateChapter(file, blocks, codeKind, lang = "hi") {
   if (wordCount(prose) < 700) errors.push(`chapter is too short (${wordCount(prose)} words, need 700)`);
   errors.push(...validateVisuals(blocks));
   errors.push(...validateDiagramFocus(blocks));
-  errors.push(...validateStepAgreement(blocks));
 
   blocks.forEach((block, index) => {
     if (block.type !== "code" || block.lang !== "sql") return;

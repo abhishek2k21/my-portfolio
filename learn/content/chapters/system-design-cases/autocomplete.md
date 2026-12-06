@@ -17,8 +17,8 @@ Numbers lesson assumption hain. 2000 ko 5 se multiply karke 10000 milta hai. Uni
 :::company
 name: Flipkart
 url: https://www.flipkart.com
-hi: Ek system jaise Flipkart type karte waqt prefix se suggestions de sakta hai, isliye poora shabd likhna zaroori nahi. Yeh Flipkart ka private search nahi hai.
-en: A system like Flipkart could offer suggestions from a prefix while someone types, so the full word is not required. This is not private Flipkart search.
+hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
+en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
 :::
 
 :::steps
@@ -73,8 +73,8 @@ Ek aur non-functional point availability ka hai, lekin use CAP chapter ke bina a
 :::company
 name: Flipkart
 url: https://www.flipkart.com
-hi: Ek system jaise Flipkart type karte waqt prefix se suggestions de sakta hai, isliye poora shabd likhna zaroori nahi. Yeh Flipkart ka private search nahi hai.
-en: A system like Flipkart could offer suggestions from a prefix while someone types, so the full word is not required. This is not private Flipkart search.
+hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
+en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
 :::
 
 :::steps
@@ -146,8 +146,8 @@ public class SuggestSlots {
 :::company
 name: Flipkart
 url: https://www.flipkart.com
-hi: Ek system jaise Flipkart type karte waqt prefix se suggestions de sakta hai, isliye poora shabd likhna zaroori nahi. Yeh Flipkart ka private search nahi hai.
-en: A system like Flipkart could offer suggestions from a prefix while someone types, so the full word is not required. This is not private Flipkart search.
+hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
+en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
 :::
 
 :::steps
@@ -202,8 +202,8 @@ Body mein ek short code aur ek sentence rakho jo next action bole. Prefix query 
 :::company
 name: Flipkart
 url: https://www.flipkart.com
-hi: Ek system jaise Flipkart type karte waqt prefix se suggestions de sakta hai, isliye poora shabd likhna zaroori nahi. Yeh Flipkart ka private search nahi hai.
-en: A system like Flipkart could offer suggestions from a prefix while someone types, so the full word is not required. This is not private Flipkart search.
+hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
+en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
 :::
 
 :::steps
@@ -258,8 +258,8 @@ Lookup ko poori table scan mat banana. 10000 suggestion slots per second pe scan
 :::company
 name: Flipkart
 url: https://www.flipkart.com
-hi: Ek system jaise Flipkart type karte waqt prefix se suggestions de sakta hai, isliye poora shabd likhna zaroori nahi. Yeh Flipkart ka private search nahi hai.
-en: A system like Flipkart could offer suggestions from a prefix while someone types, so the full word is not required. This is not private Flipkart search.
+hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
+en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
 :::
 
 :::steps
@@ -314,8 +314,8 @@ Read path ko write path jitna bhaari mat banao. Reads 5 guna zyada hain is assum
 :::company
 name: Flipkart
 url: https://www.flipkart.com
-hi: Ek system jaise Flipkart type karte waqt prefix se suggestions de sakta hai, isliye poora shabd likhna zaroori nahi. Yeh Flipkart ka private search nahi hai.
-en: A system like Flipkart could offer suggestions from a prefix while someone types, so the full word is not required. This is not private Flipkart search.
+hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
+en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
 :::
 
 :::steps
@@ -391,8 +391,8 @@ public class PrefixMatches {
 :::company
 name: Flipkart
 url: https://www.flipkart.com
-hi: Ek system jaise Flipkart type karte waqt prefix se suggestions de sakta hai, isliye poora shabd likhna zaroori nahi. Yeh Flipkart ka private search nahi hai.
-en: A system like Flipkart could offer suggestions from a prefix while someone types, so the full word is not required. This is not private Flipkart search.
+hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
+en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
 :::
 
 :::steps

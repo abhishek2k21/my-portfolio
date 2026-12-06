@@ -8,7 +8,7 @@ tags: [consistency, quorum, eventual, strong]
 
 ## Introduction
 
-Strong consistency means a read sees the latest write. Eventual consistency means replicas, copies of the data, become equal later, so a read might be old. Read-your-writes means you see your own update. Causal consistency means you see the writes that caused what you are looking at, in order. A quorum is a majority: for five copies it is floor of five over two, plus one, which is three. You pick the model from how wrong a stale read would feel. A system like Amazon could show order status from a quorum and a profile photo from a copy that catches up later. The two programs in this chapter print 3 and 2. Both are lesson assumptions.
+Strong consistency means a read sees the latest write. Eventual consistency means replicas, copies of the data, become equal later, so a read might be old. Read-your-writes means you see your own update. Causal consistency means you see the writes that caused what you are looking at, in order. A quorum is a majority: for five copies it is floor of five over two, plus one, which is three. You pick the model from how wrong a stale read would feel.  The two programs in this chapter print 3 and 2. Both are lesson assumptions.
 
 Five nodes. A quorum is nodes divided by two, plus one. Five divided by two is 2 in integer math, plus one is 3. The primary is version 10. Copies are 10, 10, 9, and 8. Two copies are behind 10. Do not add them together when the units differ. calling every read strong, including a photo that can be a minute old.
 
@@ -17,8 +17,8 @@ Five nodes. A quorum is nodes divided by two, plus one. Five divided by two is 2
 :::company
 name: Amazon
 url: https://www.amazon.com
-hi: Ek system jaise Amazon order status ko strong rakh sakta hai aur profile photo ko eventual. Yeh Amazon ka private setting nahi hai.
-en: A system like Amazon could keep order status strong and a profile photo eventual. This is not a private Amazon setting.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ step: 2. Example | The example is a system like Amazon, not their private design
 step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
 :::
 
-Strong consistency means a read sees the latest write. Eventual consistency means replicas, copies of the data, become equal later, so a read might be old. Read-your-writes means you see your own update. Causal consistency means you see the writes that caused what you are looking at, in order. A quorum is a majority: for five copies it is floor of five over two, plus one, which is three. You pick the model from how wrong a stale read would feel. A system like Amazon could show order status from a quorum and a profile photo from a copy that catches up later. The wrong line is: calling every read strong, including a photo that can be a minute old.
+Strong consistency means a read sees the latest write. Eventual consistency means replicas, copies of the data, become equal later, so a read might be old. Read-your-writes means you see your own update. Causal consistency means you see the writes that caused what you are looking at, in order. A quorum is a majority: for five copies it is floor of five over two, plus one, which is three. You pick the model from how wrong a stale read would feel.  The wrong line is: calling every read strong, including a photo that can be a minute old.
 
 ### 1.1 What the word means
 
@@ -47,7 +47,7 @@ step: 2. Example | The example is a system like Amazon, not their private design
 step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
 :::
 
-Strong consistency means a read sees the latest write. Eventual consistency means replicas, copies of the data, become equal later, so a read might be old. Read-your-writes means you see your own update. Causal consistency means you see the writes that caused what you are looking at, in order. A quorum is a majority: for five copies it is floor of five over two, plus one, which is three. You pick the model from how wrong a stale read would feel. Say this definition before the number, or the listener thinks you saw a Amazon dashboard. A system like Amazon could show order status from a quorum and a profile photo from a copy that catches up later.
+Strong consistency means a read sees the latest write. Eventual consistency means replicas, copies of the data, become equal later, so a read might be old. Read-your-writes means you see your own update. Causal consistency means you see the writes that caused what you are looking at, in order. A quorum is a majority: for five copies it is floor of five over two, plus one, which is three. You pick the model from how wrong a stale read would feel. Say this definition before the number, or the listener thinks you saw a Amazon dashboard. 
 
 The boundary is: calling every read strong, including a photo that can be a minute old. If you say that line, you will attach the next number to the wrong system. Keep the definition and the wrong line together. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
@@ -64,7 +64,7 @@ step: 2. Quorum | Three of five agreeing is a majority. | focus: 1
 step: 3. Read | A copy behind 10 is stale. | focus: 2
 :::
 
-A write reaches a quorum, a later read asks a quorum, and a copy behind the primary is counted stale. Do not break this path into more than three boxes until the first path is clear. A system like Amazon could show order status from a quorum and a profile photo from a copy that catches up later.
+A write reaches a quorum, a later read asks a quorum, and a copy behind the primary is counted stale. Do not break this path into more than three boxes until the first path is clear. 
 
 If the middle piece fails, a later number can still print, but the person's result is wrong. calling every read strong, including a photo that can be a minute old. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
@@ -73,8 +73,8 @@ If the middle piece fails, a later number can still print, but the person's resu
 :::company
 name: Amazon
 url: https://www.amazon.com
-hi: Ek system jaise Amazon order status ko strong rakh sakta hai aur profile photo ko eventual. Yeh Amazon ka private setting nahi hai.
-en: A system like Amazon could keep order status strong and a profile photo eventual. This is not a private Amazon setting.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -148,8 +148,8 @@ public class QuorumSize {
 :::company
 name: Amazon
 url: https://www.amazon.com
-hi: Ek system jaise Amazon order status ko strong rakh sakta hai aur profile photo ko eventual. Yeh Amazon ka private setting nahi hai.
-en: A system like Amazon could keep order status strong and a profile photo eventual. This is not a private Amazon setting.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -225,8 +225,8 @@ public class StaleCopies {
 :::company
 name: Amazon
 url: https://www.amazon.com
-hi: Ek system jaise Amazon order status ko strong rakh sakta hai aur profile photo ko eventual. Yeh Amazon ka private setting nahi hai.
-en: A system like Amazon could keep order status strong and a profile photo eventual. This is not a private Amazon setting.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -294,7 +294,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 ## Summary
 
-- **1. Strong and eventual.** Strong consistency means a read sees the latest write. Eventual consistency means replicas, copies of the data, become equal later, so a read might be old. Read-your-writes means you see your own update. Causal consistency means you see the writes that caused what you are looking at, in order. A quorum is a majority: for five copies it is floor of five over two, plus one, which is three. You pick the model from how wrong a stale read would feel. Say this definition before the number, or the listener thinks you saw a Amazon dashboard. A system like Amazon could show order status from a quorum and a profile photo from a copy that catches up later.
+- **1. Strong and eventual.** Strong consistency means a read sees the latest write. Eventual consistency means replicas, copies of the data, become equal later, so a read might be old. Read-your-writes means you see your own update. Causal consistency means you see the writes that caused what you are looking at, in order. A quorum is a majority: for five copies it is floor of five over two, plus one, which is three. You pick the model from how wrong a stale read would feel. Say this definition before the number, or the listener thinks you saw a Amazon dashboard. 
 - **2. How big a quorum is.** Five nodes. A quorum is nodes divided by two, plus one. Five divided by two is 2 in integer math, plus one is 3. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 - **3. How many copies are stale.** The primary is version 10. Copies are 10, 10, 9, and 8. Two copies are behind 10. Do not add this trace to the first output 3 unless the units match. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 - **4. How to say it.** Strong means the latest write. Eventual means a copy can be old for a while. A quorum of five is three. That line has both the definition and the room for the number. Strong consistency means a read sees the latest write. Eventual consistency means replicas, copies of the data, become equal later, so a read might be old. Read-your-writes means you see your own update. Causal consistency means you see the writes that caused what you are looking at, in order. A quorum is a majority: for five copies it is floor of five over two, plus one, which is three. You pick the model from how wrong a stale read would feel.
@@ -390,7 +390,7 @@ What does Consistency Models mean?
 ---
 Strong consistency means a read sees the latest write. Eventual consistency means replicas, copies of the data, become equal later, so a read might be old. Read-your-writes means you see your own update. Causal consistency means you see the writes that caused what you are looking at, in order. A quorum is a majority: for five copies it is floor of five over two, plus one, which is three. You pick the model from how wrong a stale read would feel.
 
-A system like Amazon could show order status from a quorum and a profile photo from a copy that catches up later. The wrong line is: calling every read strong, including a photo that can be a minute old.
+ The wrong line is: calling every read strong, including a photo that can be a minute old.
 :::
 
 :::qa

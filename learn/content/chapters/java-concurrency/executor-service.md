@@ -17,8 +17,8 @@ Is chapter mein char stops hain: Pool aur naya thread, submit aur Future, shutdo
 :::company
 name: Amazon
 url: https://www.amazon.com/
-hi: Amazon ke ek seekhne wale scene mein a system like Amazon could reuse a worker from a pool and shut the pool down. Yeh Amazon ka private number nahi hai, kyunki andar ka design humein pata nahi, aur ExecutorService sirf padhai ka example hai.
-en: In a public learning example, a system like Amazon could reuse a worker from a pool and shut the pool down. This is not a private number and not an internal design from Amazon.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -75,8 +75,8 @@ Ab sample ko jaan boojh kar todo. Unbounded queue memory kha sakti hai. Reject p
 :::company
 name: Amazon
 url: https://www.amazon.com/
-hi: Amazon ke ek seekhne wale scene mein a system like Amazon could reuse a worker from a pool and shut the pool down. Yeh Amazon ka private number nahi hai, kyunki andar ka design humein pata nahi, aur ExecutorService sirf padhai ka example hai.
-en: In a public learning example, a system like Amazon could reuse a worker from a pool and shut the pool down. This is not a private number and not an internal design from Amazon.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -154,8 +154,8 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Task ke
 :::company
 name: Amazon
 url: https://www.amazon.com/
-hi: Amazon ke ek seekhne wale scene mein a system like Amazon could reuse a worker from a pool and shut the pool down. Yeh Amazon ka private number nahi hai, kyunki andar ka design humein pata nahi, aur ExecutorService sirf padhai ka example hai.
-en: In a public learning example, a system like Amazon could reuse a worker from a pool and shut the pool down. This is not a private number and not an internal design from Amazon.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -212,8 +212,8 @@ Failure mode feature ka hissa hai. shutdown aur shutdownNow alag hain. Result ch
 :::company
 name: Amazon
 url: https://www.amazon.com/
-hi: Amazon ke ek seekhne wale scene mein a system like Amazon could reuse a worker from a pool and shut the pool down. Yeh Amazon ka private number nahi hai, kyunki andar ka design humein pata nahi, aur ExecutorService sirf padhai ka example hai.
-en: In a public learning example, a system like Amazon could reuse a worker from a pool and shut the pool down. This is not a private number and not an internal design from Amazon.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -405,7 +405,7 @@ Receipt kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
 Future ek receipt hai. Kaam abhi chalu ho ya queue mein ho, receipt haath mein hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 receipt pe likha aata hai jab task return karti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Future ko ignore kar doge to exception task ke andar kho jayegi. Amazon ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Amazon could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Future ko ignore kar doge to exception task ke andar kho jayegi. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -413,7 +413,7 @@ get phir aage ko order 12 aur amount 100 pe kaise dry-run karoge?
 ---
 get tab tak agle line pe nahi jata jab tak result na aa jaye ya exception na ho. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ka amount 100 get se milta hai, phir print hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Task ke andar exception ExecutionException mein lapet kar aati hai. Use khali mat nigalna. Amazon ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Amazon could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Task ke andar exception ExecutionException mein lapet kar aati hai. Use khali mat nigalna. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -421,7 +421,7 @@ Agar team Nayi task nahi ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
 Shutdown ke baad submit RejectedExecutionException de sakta hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 wala result pehle le lo, phir door band karo. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Business code ke beech mein shutdown galat jagah hai. Woh lifecycle ka kaam hai. Amazon ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Amazon could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Business code ke beech mein shutdown galat jagah hai. Woh lifecycle ka kaam hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -429,7 +429,7 @@ Process ruk sake ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
 Pool ke threads user threads hote hain. Woh JVM ko zinda rakhte hain. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 print ho chuka ho aur shutdown na ho to terminal wapas nahi aata. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. shutdown aur shutdownNow alag hain. Result chahiye to pehle get, phir soft shutdown. Amazon ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Amazon could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. shutdown aur shutdownNow alag hain. Result chahiye to pehle get, phir soft shutdown. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -437,7 +437,7 @@ Reuse samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
 Reuse ka matlab hai thread mar nahi jata. Woh agli task ka wait karta hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ek worker pe chalta hai aur woh worker shutdown tak rehta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Har request pe new Thread likhna pool nahi hai. Woh wahi mehnga raasta hai. Amazon ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Amazon could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Har request pe new Thread likhna pool nahi hai. Woh wahi mehnga raasta hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -445,6 +445,6 @@ Queue ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
 Queue tab kaam aati hai jab saare workers busy hon. Task line mein khadi rehti hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 single worker pe turant chal sakta hai kyunki queue khali hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Unbounded queue memory kha sakti hai. Reject policy soch kar chuno. Amazon ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Amazon could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Unbounded queue memory kha sakti hai. Reject policy soch kar chuno. Happy path aur break dono chahiye.
 :::
 

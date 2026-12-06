@@ -17,8 +17,8 @@ Is chapter mein char stops hain: Entity aur repository, Find aur save, Derived q
 :::company
 name: Zerodha
 url: https://zerodha.com/
-hi: Zerodha ke ek seekhne wale scene mein a system like Zerodha could load and save an order row through a repository. Yeh Zerodha ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Spring Data JPA sirf padhai ka example hai.
-en: In a public learning example, a system like Zerodha could load and save an order row through a repository. This is not a private number and not an internal design from Zerodha.
+hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
+en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
 :::
 
 :::steps
@@ -75,8 +75,8 @@ Ab sample ko jaan boojh kar todo. Naam galat ho, jaise findByAmount vs findByTot
 :::company
 name: Zerodha
 url: https://zerodha.com/
-hi: Zerodha ke ek seekhne wale scene mein a system like Zerodha could load and save an order row through a repository. Yeh Zerodha ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Spring Data JPA sirf padhai ka example hai.
-en: In a public learning example, a system like Zerodha could load and save an order row through a repository. This is not a private number and not an internal design from Zerodha.
+hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
+en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
 :::
 
 :::steps
@@ -176,8 +176,8 @@ saved id 12 amount 100
 :::company
 name: Zerodha
 url: https://zerodha.com/
-hi: Zerodha ke ek seekhne wale scene mein a system like Zerodha could load and save an order row through a repository. Yeh Zerodha ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Spring Data JPA sirf padhai ka example hai.
-en: In a public learning example, a system like Zerodha could load and save an order row through a repository. This is not a private number and not an internal design from Zerodha.
+hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
+en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
 :::
 
 :::steps
@@ -234,8 +234,8 @@ Failure mode feature ka hissa hai. Empty pe get karoge to exception aayegi. 404 
 :::company
 name: Zerodha
 url: https://zerodha.com/
-hi: Zerodha ke ek seekhne wale scene mein a system like Zerodha could load and save an order row through a repository. Yeh Zerodha ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Spring Data JPA sirf padhai ka example hai.
-en: In a public learning example, a system like Zerodha could load and save an order row through a repository. This is not a private number and not an internal design from Zerodha.
+hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
+en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
 :::
 
 :::steps
@@ -401,7 +401,7 @@ Id se find kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
 Find by id ek row dhoondhta hai. List scan se bhi wahi idea dikhta hai: jahan id 12 ho wahan ruk jao. Is sawal ka sample order 12 aur amount 100 hai. Ids 3, 12, 40 aur amounts 20, 100, 15 mein order 12 ki amount 100 hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Id na mile to -1 ya empty aana chahiye, pehli row ka amount nahi. Zerodha ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Zerodha could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Id na mile to -1 ya empty aana chahiye, pehli row ka amount nahi. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -409,7 +409,7 @@ Save id deta hai ko order 12 aur amount 100 pe kaise dry-run karoge?
 ---
 Nayi row ki id 0 ka matlab hai abhi database ne id nahi di. Save ke baad id set hoti hai. Is sawal ka sample order 12 aur amount 100 hai. Id 0 aur amount 100 save hone pe id 12 ban jati hai aur amount 100 rehta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Agar client khud id 12 bhej de jo pehle se hai, to save update ban sakta hai, naya insert nahi. Zerodha ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Zerodha could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Agar client khud id 12 bhej de jo pehle se hai, to save update ban sakta hai, naya insert nahi. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -417,7 +417,7 @@ Agar team findByStatus ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
 findByStatus woh method hai jiska naam status column pe filter bolta hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 tab list mein aata hai jab status usi value se match kare jo aapne pass ki. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Null status pass karoge to query ajeeb result de sakti hai, isliye null ko alag se roko. Zerodha ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Zerodha could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Null status pass karoge to query ajeeb result de sakti hai, isliye null ko alag se roko. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -425,7 +425,7 @@ Optional empty ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
 Optional ek box hai jo value ho bhi sakta hai aur khali bhi. Khali ka matlab row nahi mili. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 tabhi box ke andar hai jab row mili. Nahi mili to box khali hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Empty pe get karoge to exception aayegi. 404 tab banao jab empty ho, crash se nahi. Zerodha ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Zerodha could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Empty pe get karoge to exception aayegi. 404 tab banao jab empty ho, crash se nahi. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -433,7 +433,7 @@ Entity row map samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
 Entity ka matlab hai ek class jiska object ek row hai. Field column se match karti hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki row amount 100 ko entity field amount mein bhar deti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Field ka naam column se alag ho aur annotation na ho to galat column ya error aayega. Zerodha ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Zerodha could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Field ka naam column se alag ho aur annotation na ho to galat column ya error aayega. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -441,6 +441,6 @@ Repository method ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
 Method ka naam query ka irada batata hai. findById id se ek row maangta hai. Is sawal ka sample order 12 aur amount 100 hai. findById(12) order 12 ki amount 100 laata hai jab row maujood ho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Naam galat ho, jaise findByAmount vs findByTotal, to startup pe query fail honi chahiye. Zerodha ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Zerodha could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Naam galat ho, jaise findByAmount vs findByTotal, to startup pe query fail honi chahiye. Happy path aur break dono chahiye.
 :::
 

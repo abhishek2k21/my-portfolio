@@ -17,8 +17,8 @@ Is chapter mein char stops hain: ReentrantLock, finally, tryLock, Fairness. Har 
 :::company
 name: Paytm
 url: https://paytm.com/
-hi: Paytm ke ek seekhne wale scene mein a system like Paytm could guard a total with a lock and always unlock. Yeh Paytm ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Locks sirf padhai ka example hai.
-en: In a public learning example, a system like Paytm could guard a total with a lock and always unlock. This is not a private number and not an internal design from Paytm.
+hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
+en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
 :::
 
 :::steps
@@ -108,8 +108,8 @@ Ab sample ko jaan boojh kar todo. Fair lock slow ho sakta hai. Use tabhi on karo
 :::company
 name: Paytm
 url: https://paytm.com/
-hi: Paytm ke ek seekhne wale scene mein a system like Paytm could guard a total with a lock and always unlock. Yeh Paytm ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Locks sirf padhai ka example hai.
-en: In a public learning example, a system like Paytm could guard a total with a lock and always unlock. This is not a private number and not an internal design from Paytm.
+hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
+en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
 :::
 
 :::steps
@@ -192,8 +192,8 @@ free false order 12
 :::company
 name: Paytm
 url: https://paytm.com/
-hi: Paytm ke ek seekhne wale scene mein a system like Paytm could guard a total with a lock and always unlock. Yeh Paytm ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Locks sirf padhai ka example hai.
-en: In a public learning example, a system like Paytm could guard a total with a lock and always unlock. This is not a private number and not an internal design from Paytm.
+hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
+en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
 :::
 
 :::steps
@@ -250,8 +250,8 @@ Failure mode feature ka hissa hai. Har true pe ek unlock chahiye. Bhool gaye to 
 :::company
 name: Paytm
 url: https://paytm.com/
-hi: Paytm ke ek seekhne wale scene mein a system like Paytm could guard a total with a lock and always unlock. Yeh Paytm ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Locks sirf padhai ka example hai.
-en: In a public learning example, a system like Paytm could guard a total with a lock and always unlock. This is not a private number and not an internal design from Paytm.
+hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
+en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
 :::
 
 :::steps
@@ -417,7 +417,7 @@ Exception pe bhi kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
 Exception lock ko khud unlock nahi karti. Aapko finally chahiye. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ke beech throw ho to bhi unlock hona chahiye. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. finally mein naya exception purane exception ko chhupa sakta hai. Unlock ko simple rakho. Paytm ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Paytm could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. finally mein naya exception purane exception ko chhupa sakta hai. Unlock ko simple rakho. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -425,7 +425,7 @@ Hold count ko order 12 aur amount 100 pe kaise dry-run karoge?
 ---
 Reentrant lock ka hold count batata hai is thread ne kitni baar lock kiya hai. Is sawal ka sample order 12 aur amount 100 hai. Do lock ke baad hold 2 hai, ek unlock ke baad still true hai, doosre ke baad free hai, order 12. Is case ke saath sample order 12 aur amount 100 bhi rakho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Ek unlock se kaam khatam mat samjho jab method ne lock do baar kiya ho. Paytm ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Paytm could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Ek unlock se kaam khatam mat samjho jab method ne lock do baar kiya ho. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -433,7 +433,7 @@ Agar team Wait forever nahi ki boundary ignore kare to kaun sa bug ship hota hai
 ---
 tryLock false ka matlab hai abhi lock kisi aur ke paas hai. Aap so nahi jaate. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ki screen busy dikha sakti hai jab lock na mile. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. False ko ignore karke shared field likh doge to lock ka koi matlab nahi rehta. Paytm ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Paytm could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. False ko ignore karke shared field likh doge to lock ka koi matlab nahi rehta. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -441,7 +441,7 @@ Same thread true ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
 Same thread already owner ho to tryLock true hota hai aur hold count badhta hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ke method ke andar dubara tryLock amount 100 ke hisaab ko rokta nahi, count badhta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Har true pe ek unlock chahiye. Bhool gaye to bahar wala thread andar nahi aayega. Paytm ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Paytm could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Har true pe ek unlock chahiye. Bhool gaye to bahar wala thread andar nahi aayega. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -449,7 +449,7 @@ lock aur unlock samjhate waqt asli company ke baare mein kya gadhna nahi chahiye
 ---
 lock andar jaane ki permission hai. unlock woh permission wapas karna hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 pe 60 aur 40 lock ke andar jodte hain aur total 100 print hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. unlock do baar karna, lock ek baar, IllegalMonitorStateException jaisa error de sakta hai. Paytm ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Paytm could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. unlock do baar karna, lock ek baar, IllegalMonitorStateException jaisa error de sakta hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -457,6 +457,6 @@ synchronized se farak ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
 ReentrantLock tryLock aur interruptible wait de sakta hai. synchronized yeh choices nahi deta. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ke chhote add ke liye synchronized kaafi hai. Lock tab lo jab try ya fairness chahiye. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Fair lock slow ho sakta hai. Use tabhi on karo jab waiting order business rule ho. Paytm ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Paytm could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Fair lock slow ho sakta hai. Use tabhi on karo jab waiting order business rule ho. Happy path aur break dono chahiye.
 :::
 

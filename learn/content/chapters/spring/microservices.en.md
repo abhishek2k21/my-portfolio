@@ -17,8 +17,8 @@ The chapter walks four stops: Split by business, HTTP client, Discovery, and Dat
 :::company
 name: LinkedIn
 url: https://www.linkedin.com/
-hi: LinkedIn ke ek seekhne wale scene mein a system like LinkedIn could call another service by name and pick a healthy host. Yeh LinkedIn ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Microservices, Feign, WebClient, discovery sirf padhai ka example hai.
-en: In a public learning example, a system like LinkedIn could call another service by name and pick a healthy host. This is not a private number and not an internal design from LinkedIn.
+hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
+en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
 :::
 
 :::steps
@@ -27,9 +27,9 @@ subtitle: Like LinkedIn showing order 12 separate from payment
 nodes: Order | Pay | Call
 captions: owns row | owns charge | http
 pill: ok | focus
-step: 1. Order | Put order 12 and amount 100 on the node Order. The order service owns the order. The payment service owns the money. An HTTP call sits between them. | focus: 0
-step: 2. Pay | Move to Pay and run the sample. Order 12 with amount 100 is sent from the order service to payment. | focus: 1
-step: 3. Call | On the last node Call, check the boundary. If you keep both in one table, you do not get the benefit of a separate deploy. | focus: 2
+step: 1. Order | The order service owns the order. The payment service owns the money. An HTTP call sits between them. | focus: 0
+step: 2. Pay | Order 12 with amount 100 is sent from the order service to payment. | focus: 1
+step: 3. Call | If you keep both in one table, you do not get the benefit of a separate deploy. | focus: 2
 :::
 
 Learn the rule by executing it once. A split follows a business capability, not a random class. Orders and payments change for different reasons. The execution is small on purpose: order 12, amount 100. Order 12 with amount 100 stays in the order service, and the charge is asked from the payment service. After that execution, Split by business is a thing you did, not a heading you memorised.
@@ -44,9 +44,9 @@ subtitle: Like LinkedIn and Order service and payment service
 nodes: Order | Pay | Call
 captions: owns row | owns charge | http
 pill: ok | focus
-step: 1. Order | Put order 12 and amount 100 on the node Order. The order service owns the order. The payment service owns the money. An HTTP call sits between them. | focus: 0
-step: 2. Pay | Move to Pay and run the sample. Order 12 with amount 100 is sent from the order service to payment. | focus: 1
-step: 3. Call | On the last node Call, check the boundary. If you keep both in one table, you do not get the benefit of a separate deploy. | focus: 2
+step: 1. Order | The order service owns the order. The payment service owns the money. An HTTP call sits between them. | focus: 0
+step: 2. Pay | Order 12 with amount 100 is sent from the order service to payment. | focus: 1
+step: 3. Call | If you keep both in one table, you do not get the benefit of a separate deploy. | focus: 2
 :::
 
 Order service and payment service means this in plain words. The order service owns the order. The payment service owns the money. An HTTP call sits between them. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Order 12 with amount 100 is sent from the order service to payment. If you cannot recompute that by hand, the definition is still foggy.
@@ -61,9 +61,9 @@ subtitle: Like LinkedIn and Not a random class split
 nodes: Capability | Team | Deploy
 captions: one job | can own it | one service
 pill: ok | focus
-step: 1. Capability | Put order 12 and amount 100 on the node Capability. A service should be big enough for one team to understand, and small enough to change for one reason. | focus: 0
-step: 2. Team | Move to Team and run the sample. Do not make the tax helper for order 12 and amount 100 its own service if it is only one method. | focus: 1
-step: 3. Deploy | On the last node Deploy, check the boundary. Very small services bring a network failure onto every method. | focus: 2
+step: 1. Capability | A service should be big enough for one team to understand, and small enough to change for one reason. | focus: 0
+step: 2. Team | Do not make the tax helper for order 12 and amount 100 its own service if it is only one method. | focus: 1
+step: 3. Deploy | Very small services bring a network failure onto every method. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. Do not make the tax helper for order 12 and amount 100 its own service if it is only one method. Call this part Not a random class split. A service should be big enough for one team to understand, and small enough to change for one reason. A fresher should be able to repeat those two sentences without a slide.
@@ -75,8 +75,8 @@ Now break the sample on purpose. Very small services bring a network failure ont
 :::company
 name: LinkedIn
 url: https://www.linkedin.com/
-hi: LinkedIn ke ek seekhne wale scene mein a system like LinkedIn could call another service by name and pick a healthy host. Yeh LinkedIn ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Microservices, Feign, WebClient, discovery sirf padhai ka example hai.
-en: In a public learning example, a system like LinkedIn could call another service by name and pick a healthy host. This is not a private number and not an internal design from LinkedIn.
+hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
+en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
 :::
 
 :::steps
@@ -85,9 +85,9 @@ subtitle: Like LinkedIn showing order 12 calling payment with a timeout
 nodes: Name | Path | Amount
 captions: payment | charge | 100
 pill: ok | focus
-step: 1. Name | Put order 12 and amount 100 on the node Name. A client call builds the URL of another service and reads the response. It is not a local method call. | focus: 0
-step: 2. Path | Move to Path and run the sample. Order 12 with amount 100 is sent to the payment service as a GET. | focus: 1
-step: 3. Amount | On the last node Amount, check the boundary. Do not expect a local style exception. On the network, timeout, 500, and connection reset are different. | focus: 2
+step: 1. Name | A client call builds the URL of another service and reads the response. It is not a local method call. | focus: 0
+step: 2. Path | Order 12 with amount 100 is sent to the payment service as a GET. | focus: 1
+step: 3. Amount | Do not expect a local style exception. On the network, timeout, 500, and connection reset are different. | focus: 2
 :::
 
 Hold the helper story to one order. Feign and WebClient are both HTTP clients. Feign shows the call as an interface. WebClient composes the request. Do the arithmetic or the status check out loud. GET payment for order 12 and amount 100 goes out with a timeout of 300 milliseconds. That concrete line is the whole point of studying HTTP client with amount 100.
@@ -102,9 +102,9 @@ subtitle: Like LinkedIn and A client call
 nodes: Name | Path | Amount
 captions: payment | charge | 100
 pill: ok | focus
-step: 1. Name | Put order 12 and amount 100 on the node Name. A client call builds the URL of another service and reads the response. It is not a local method call. | focus: 0
-step: 2. Path | Move to Path and run the sample. Order 12 with amount 100 is sent to the payment service as a GET. | focus: 1
-step: 3. Amount | On the last node Amount, check the boundary. Do not expect a local style exception. On the network, timeout, 500, and connection reset are different. | focus: 2
+step: 1. Name | A client call builds the URL of another service and reads the response. It is not a local method call. | focus: 0
+step: 2. Path | Order 12 with amount 100 is sent to the payment service as a GET. | focus: 1
+step: 3. Amount | Do not expect a local style exception. On the network, timeout, 500, and connection reset are different. | focus: 2
 :::
 
 Read this as a bug you want to prevent. A client call builds the URL of another service and reads the response. It is not a local method call. The safe walk uses order 12 and amount 100. Order 12 with amount 100 is sent to the payment service as a GET. That is A client call with the numbers still visible, not a definition floating alone.
@@ -139,9 +139,9 @@ subtitle: Like LinkedIn and A timeout must exist
 nodes: Budget | Wait | Stop
 captions: 300 ms | not forever | fail
 pill: ok | focus
-step: 1. Budget | Put order 12 and amount 100 on the node Budget. A timeout is the upper bound on how long you will wait for the other service. | focus: 0
-step: 2. Wait | Move to Wait and run the sample. The call for order 12 and amount 100 does not wait longer than 300 milliseconds. | focus: 1
-step: 3. Stop | On the last node Stop, check the boundary. After a timeout the payment might already have happened. Do not cut a second charge with a blind retry. | focus: 2
+step: 1. Budget | A timeout is the upper bound on how long you will wait for the other service. | focus: 0
+step: 2. Wait | The call for order 12 and amount 100 does not wait longer than 300 milliseconds. | focus: 1
+step: 3. Stop | After a timeout the payment might already have happened. Do not cut a second charge with a blind retry. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. The call for order 12 and amount 100 does not wait longer than 300 milliseconds. On the right write the name A timeout must exist. A timeout is the upper bound on how long you will wait for the other service. The two sides belong together, or the answer is only a slogan.
@@ -153,8 +153,8 @@ A service that only rehearses the success path will ship the bug. After a timeou
 :::company
 name: LinkedIn
 url: https://www.linkedin.com/
-hi: LinkedIn ke ek seekhne wale scene mein a system like LinkedIn could call another service by name and pick a healthy host. Yeh LinkedIn ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Microservices, Feign, WebClient, discovery sirf padhai ka example hai.
-en: In a public learning example, a system like LinkedIn could call another service by name and pick a healthy host. This is not a private number and not an internal design from LinkedIn.
+hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
+en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
 :::
 
 :::steps
@@ -163,9 +163,9 @@ subtitle: Like LinkedIn showing order 12 choosing a healthy host
 nodes: Name | Hosts | List
 captions: payment | pay-a pay-b | lookup
 pill: ok | focus
-step: 1. Name | Put order 12 and amount 100 on the node Name. A registry joins a name to a list of hosts. Do not write the IP in code. | focus: 0
-step: 2. Hosts | Move to Hosts and run the sample. Order 12 looks up hosts by the name payment, and amount 100 goes on the call after that. | focus: 1
-step: 3. List | On the last node List, check the boundary. Do not call an empty list. Fail immediately instead of waiting forever. | focus: 2
+step: 1. Name | A registry joins a name to a list of hosts. Do not write the IP in code. | focus: 0
+step: 2. Hosts | Order 12 looks up hosts by the name payment, and amount 100 goes on the call after that. | focus: 1
+step: 3. List | Do not call an empty list. Fail immediately instead of waiting forever. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. pay-a is down and pay-b is up, so order 12 goes through pay-b. Keep order 12 and amount 100 as the sample beside this case. Call this part Discovery. Discovery is a registry where services register their hosts. The client picks a healthy instance by name. A fresher should be able to repeat those two sentences without a slide.
@@ -180,9 +180,9 @@ subtitle: Like LinkedIn and A registry of hosts
 nodes: Name | Hosts | List
 captions: payment | pay-a pay-b | lookup
 pill: ok | focus
-step: 1. Name | Put order 12 and amount 100 on the node Name. A registry joins a name to a list of hosts. Do not write the IP in code. | focus: 0
-step: 2. Hosts | Move to Hosts and run the sample. Order 12 looks up hosts by the name payment, and amount 100 goes on the call after that. | focus: 1
-step: 3. List | On the last node List, check the boundary. Do not call an empty list. Fail immediately instead of waiting forever. | focus: 2
+step: 1. Name | A registry joins a name to a list of hosts. Do not write the IP in code. | focus: 0
+step: 2. Hosts | Order 12 looks up hosts by the name payment, and amount 100 goes on the call after that. | focus: 1
+step: 3. List | Do not call an empty list. Fail immediately instead of waiting forever. | focus: 2
 :::
 
 A reviewer asks what A registry of hosts changes for a single request. A registry joins a name to a list of hosts. Do not write the IP in code. You answer with the sample, not with a diagram full of arrows. Order 12 looks up hosts by the name payment, and amount 100 goes on the call after that. Order 12 and amount 100 stay on the page until the result is obvious.
@@ -197,9 +197,9 @@ subtitle: Like LinkedIn and Pick a healthy host
 nodes: Down | Up | Pick
 captions: pay-a | pay-b | pay-b
 pill: ok | focus
-step: 1. Down | Put order 12 and amount 100 on the node Down. Healthy means the registry or a health check currently treats that host as up. | focus: 0
-step: 2. Up | Move to Up and run the sample. Order 12 skips pay-a because it is down, and chooses pay-b. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
-step: 3. Pick | On the last node Pick, check the boundary. Taking the first host and ignoring health wastes the request on a down host. | focus: 2
+step: 1. Down | Healthy means the registry or a health check currently treats that host as up. | focus: 0
+step: 2. Up | Order 12 skips pay-a because it is down, and chooses pay-b. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
+step: 3. Pick | Taking the first host and ignoring health wastes the request on a down host. | focus: 2
 :::
 
 Learn the rule by executing it once. Healthy means the registry or a health check currently treats that host as up. The execution is small on purpose: order 12, amount 100. Order 12 skips pay-a because it is down, and chooses pay-b. Keep order 12 and amount 100 as the sample beside this case. After that execution, Pick a healthy host is a thing you did, not a heading you memorised.
@@ -237,8 +237,8 @@ order 12 via pay-b
 :::company
 name: LinkedIn
 url: https://www.linkedin.com/
-hi: LinkedIn ke ek seekhne wale scene mein a system like LinkedIn could call another service by name and pick a healthy host. Yeh LinkedIn ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Microservices, Feign, WebClient, discovery sirf padhai ka example hai.
-en: In a public learning example, a system like LinkedIn could call another service by name and pick a healthy host. This is not a private number and not an internal design from LinkedIn.
+hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
+en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
 :::
 
 :::steps
@@ -247,9 +247,9 @@ subtitle: Like LinkedIn showing order 12 in its table, payment in its own
 nodes: Order | Table | Pay
 captions: service | orders | other table
 pill: ok | focus
-step: 1. Order | Put order 12 and amount 100 on the node Order. Ownership means a schema change arrives with that team deploy. | focus: 0
-step: 2. Table | Move to Table and run the sample. The column that holds amount 100 for order 12 changes with the order service deploy, not with the payment team. | focus: 1
-step: 3. Pay | On the last node Pay, check the boundary. If another service needs the column, give an API, not the table password. | focus: 2
+step: 1. Order | Ownership means a schema change arrives with that team deploy. | focus: 0
+step: 2. Table | The column that holds amount 100 for order 12 changes with the order service deploy, not with the payment team. | focus: 1
+step: 3. Pay | If another service needs the column, give an API, not the table password. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. Order 12 amount 100 lives in the order table. The payment lives in its own charge table. On the right write the name Data ownership. Each service owns its tables. Another service does not write those tables directly. The two sides belong together, or the answer is only a slogan.
@@ -264,9 +264,9 @@ subtitle: Like LinkedIn and Each service owns its tables
 nodes: Order | Table | Pay
 captions: service | orders | other table
 pill: ok | focus
-step: 1. Order | Put order 12 and amount 100 on the node Order. Ownership means a schema change arrives with that team deploy. | focus: 0
-step: 2. Table | Move to Table and run the sample. The column that holds amount 100 for order 12 changes with the order service deploy, not with the payment team. | focus: 1
-step: 3. Pay | On the last node Pay, check the boundary. If another service needs the column, give an API, not the table password. | focus: 2
+step: 1. Order | Ownership means a schema change arrives with that team deploy. | focus: 0
+step: 2. Table | The column that holds amount 100 for order 12 changes with the order service deploy, not with the payment team. | focus: 1
+step: 3. Pay | If another service needs the column, give an API, not the table password. | focus: 2
 :::
 
 Separate the word from the effect. The word is Each service owns its tables. The effect on the sample is next. Ownership means a schema change arrives with that team deploy. The column that holds amount 100 for order 12 changes with the order service deploy, not with the payment team. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
@@ -281,9 +281,9 @@ subtitle: Like LinkedIn and No shared database writes
 nodes: Two apps | One table | Coupling
 captions: both write | orders | stuck together
 pill: ok | focus
-step: 1. Two apps | Put order 12 and amount 100 on the node Two apps. A shared write means two services depend on one table and a separate deploy is no longer safe. | focus: 0
-step: 2. One table | Move to One table and run the sample. If the payment service updates amount 100 for order 12 directly, the order service validation is skipped. | focus: 1
-step: 3. Coupling | On the last node Coupling, check the boundary. A read replica is a different matter. Keep the write path with one service. | focus: 2
+step: 1. Two apps | A shared write means two services depend on one table and a separate deploy is no longer safe. | focus: 0
+step: 2. One table | If the payment service updates amount 100 for order 12 directly, the order service validation is skipped. | focus: 1
+step: 3. Coupling | A read replica is a different matter. Keep the write path with one service. | focus: 2
 :::
 
 Hold the helper story to one order. A shared write means two services depend on one table and a separate deploy is no longer safe. Do the arithmetic or the status check out loud. If the payment service updates amount 100 for order 12 directly, the order service validation is skipped. That concrete line is the whole point of studying No shared database writes with amount 100.
@@ -404,7 +404,7 @@ What is A client call, in one definition a fresher can repeat?
 ---
 A client call builds the URL of another service and reads the response. It is not a local method call. The sample for this answer is order 12 with amount 100. Order 12 with amount 100 is sent to the payment service as a GET. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Do not expect a local style exception. On the network, timeout, 500, and connection reset are different. Do not invent a private number or an internal design for LinkedIn, because you do not have that data. You may say that a system like LinkedIn could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Do not expect a local style exception. On the network, timeout, 500, and connection reset are different. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -412,7 +412,7 @@ How do you dry-run A timeout must exist on order 12 with amount 100?
 ---
 A timeout is the upper bound on how long you will wait for the other service. The sample for this answer is order 12 with amount 100. The call for order 12 and amount 100 does not wait longer than 300 milliseconds. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. After a timeout the payment might already have happened. Do not cut a second charge with a blind retry. Do not invent a private number or an internal design for LinkedIn, because you do not have that data. You may say that a system like LinkedIn could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. After a timeout the payment might already have happened. Do not cut a second charge with a blind retry. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -420,7 +420,7 @@ What bug ships if the team ignores the boundary of A registry of hosts?
 ---
 A registry joins a name to a list of hosts. Do not write the IP in code. The sample for this answer is order 12 with amount 100. Order 12 looks up hosts by the name payment, and amount 100 goes on the call after that. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Do not call an empty list. Fail immediately instead of waiting forever. Do not invent a private number or an internal design for LinkedIn, because you do not have that data. You may say that a system like LinkedIn could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Do not call an empty list. Fail immediately instead of waiting forever. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -428,7 +428,7 @@ Why is the happy path alone a weak interview answer for Pick a healthy host?
 ---
 Healthy means the registry or a health check currently treats that host as up. The sample for this answer is order 12 with amount 100. Order 12 skips pay-a because it is down, and chooses pay-b. Keep order 12 and amount 100 as the sample beside this case. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Taking the first host and ignoring health wastes the request on a down host. Do not invent a private number or an internal design for LinkedIn, because you do not have that data. You may say that a system like LinkedIn could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Taking the first host and ignoring health wastes the request on a down host. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -436,7 +436,7 @@ What must you refuse to invent about a real company while explaining Order servi
 ---
 The order service owns the order. The payment service owns the money. An HTTP call sits between them. The sample for this answer is order 12 with amount 100. Order 12 with amount 100 is sent from the order service to payment. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. If you keep both in one table, you do not get the benefit of a separate deploy. Do not invent a private number or an internal design for LinkedIn, because you do not have that data. You may say that a system like LinkedIn could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. If you keep both in one table, you do not get the benefit of a separate deploy. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -444,6 +444,6 @@ Which small numbers do you write for Not a random class split, and why those num
 ---
 A service should be big enough for one team to understand, and small enough to change for one reason. The sample for this answer is order 12 with amount 100. Do not make the tax helper for order 12 and amount 100 its own service if it is only one method. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Very small services bring a network failure onto every method. Do not invent a private number or an internal design for LinkedIn, because you do not have that data. You may say that a system like LinkedIn could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Very small services bring a network failure onto every method. The success case and the break both belong in the answer.
 :::
 

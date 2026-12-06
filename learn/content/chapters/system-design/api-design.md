@@ -17,8 +17,8 @@ Codes 200, 201, 400, 404, 500, aur 200 hain. Teen 2xx hain, do 4xx hain, aur ek 
 :::company
 name: Myntra
 url: https://www.myntra.com
-hi: Ek system jaise Myntra order ko /orders/12 resource ki tarah dikha sakta hai, isliye client id se kaam kare. Yeh Myntra ka private API doc nahi hai.
-en: A system like Myntra could show an order as a resource at /orders/12, so the client works by id. This is not a private Myntra API document.
+hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
+en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
 :::
 
 :::steps
@@ -73,8 +73,8 @@ Agar beech ka hissa fail ho, aage ka number tab bhi print ho sakta hai, lekin us
 :::company
 name: Myntra
 url: https://www.myntra.com
-hi: Ek system jaise Myntra order ko /orders/12 resource ki tarah dikha sakta hai, isliye client id se kaam kare. Yeh Myntra ka private API doc nahi hai.
-en: A system like Myntra could show an order as a resource at /orders/12, so the client works by id. This is not a private Myntra API document.
+hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
+en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
 :::
 
 :::steps
@@ -155,8 +155,8 @@ public class StatusClass {
 :::company
 name: Myntra
 url: https://www.myntra.com
-hi: Ek system jaise Myntra order ko /orders/12 resource ki tarah dikha sakta hai, isliye client id se kaam kare. Yeh Myntra ka private API doc nahi hai.
-en: A system like Myntra could show an order as a resource at /orders/12, so the client works by id. This is not a private Myntra API document.
+hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
+en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
 :::
 
 :::steps
@@ -234,8 +234,8 @@ public class ResourceIds {
 :::company
 name: Myntra
 url: https://www.myntra.com
-hi: Ek system jaise Myntra order ko /orders/12 resource ki tarah dikha sakta hai, isliye client id se kaam kare. Yeh Myntra ka private API doc nahi hai.
-en: A system like Myntra could show an order as a resource at /orders/12, so the client works by id. This is not a private Myntra API document.
+hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
+en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
 :::
 
 :::steps

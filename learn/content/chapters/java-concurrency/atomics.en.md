@@ -17,8 +17,8 @@ The chapter walks four stops: AtomicInteger, addAndGet, compareAndSet, and volat
 :::company
 name: Zerodha
 url: https://zerodha.com/
-hi: Zerodha ke ek seekhne wale scene mein a system like Zerodha could add to a counter in one atomic step. Yeh Zerodha ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Atomics sirf padhai ka example hai.
-en: In a public learning example, a system like Zerodha could add to a counter in one atomic step. This is not a private number and not an internal design from Zerodha.
+hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
+en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
 :::
 
 :::steps
@@ -27,9 +27,9 @@ subtitle: Like Zerodha showing the count for order 12 staying atomic
 nodes: Read | Add | Write
 captions: inside | one call | no gap
 pill: ok | focus
-step: 1. Read | Put order 12 and amount 100 on the node Read. One step means another thread does not see a half finished update. | focus: 0
-step: 2. Add | Move to Add and run the sample. On order 12, 50 plus 50 become 100 through atomic adds. | focus: 1
-step: 3. Write | On the last node Write, check the boundary. A plain int plus plus is not one step. Replace it with atomic when the field is shared. | focus: 2
+step: 1. Read | One step means another thread does not see a half finished update. | focus: 0
+step: 2. Add | On order 12, 50 plus 50 become 100 through atomic adds. | focus: 1
+step: 3. Write | A plain int plus plus is not one step. Replace it with atomic when the field is shared. | focus: 2
 :::
 
 Learn the rule by executing it once. AtomicInteger is a class whose updates behave like one hardware step. The execution is small on purpose: order 12, amount 100. Two threads add 50 and 50, and the count for order 12 is 100. After that execution, AtomicInteger is a thing you did, not a heading you memorised.
@@ -44,9 +44,9 @@ subtitle: Like Zerodha and One step
 nodes: Read | Add | Write
 captions: inside | one call | no gap
 pill: ok | focus
-step: 1. Read | Put order 12 and amount 100 on the node Read. One step means another thread does not see a half finished update. | focus: 0
-step: 2. Add | Move to Add and run the sample. On order 12, 50 plus 50 become 100 through atomic adds. | focus: 1
-step: 3. Write | On the last node Write, check the boundary. A plain int plus plus is not one step. Replace it with atomic when the field is shared. | focus: 2
+step: 1. Read | One step means another thread does not see a half finished update. | focus: 0
+step: 2. Add | On order 12, 50 plus 50 become 100 through atomic adds. | focus: 1
+step: 3. Write | A plain int plus plus is not one step. Replace it with atomic when the field is shared. | focus: 2
 :::
 
 One step means this in plain words. One step means another thread does not see a half finished update. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. On order 12, 50 plus 50 become 100 through atomic adds. If you cannot recompute that by hand, the definition is still foggy.
@@ -85,9 +85,9 @@ subtitle: Like Zerodha and get then set is a gap
 nodes: Get | Think | Set
 captions: saw 100 | gap | someone else
 pill: ok | focus
-step: 1. Get | Put order 12 and amount 100 on the node Get. get returns the value. set replaces it. Between them someone else can set. | focus: 0
-step: 2. Think | Move to Think and run the sample. Getting amount 100 for order 12 and setting later is a race. addAndGet is not. | focus: 1
-step: 3. Set | On the last node Set, check the boundary. This pattern is called check then act. The atomic class gives compareAndSet for it. | focus: 2
+step: 1. Get | get returns the value. set replaces it. Between them someone else can set. | focus: 0
+step: 2. Think | Getting amount 100 for order 12 and setting later is a race. addAndGet is not. | focus: 1
+step: 3. Set | This pattern is called check then act. The atomic class gives compareAndSet for it. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. Getting amount 100 for order 12 and setting later is a race. addAndGet is not. Call this part get then set is a gap. get returns the value. set replaces it. Between them someone else can set. A fresher should be able to repeat those two sentences without a slide.
@@ -99,8 +99,8 @@ Now break the sample on purpose. This pattern is called check then act. The atom
 :::company
 name: Zerodha
 url: https://zerodha.com/
-hi: Zerodha ke ek seekhne wale scene mein a system like Zerodha could add to a counter in one atomic step. Yeh Zerodha ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Atomics sirf padhai ka example hai.
-en: In a public learning example, a system like Zerodha could add to a counter in one atomic step. This is not a private number and not an internal design from Zerodha.
+hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
+en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
 :::
 
 :::steps
@@ -109,9 +109,9 @@ subtitle: Like Zerodha showing 50 and 50 on order 12
 nodes: Old | Add | New
 captions: 0 | 50 | 50
 pill: ok | focus
-step: 1. Old | Put order 12 and amount 100 on the node Old. The return is the new value, not the old one. The next line can use that new number. | focus: 0
-step: 2. Add | Move to Add and run the sample. After two addAndGet calls of 50, the total for order 12 is 100. | focus: 1
-step: 3. New | On the last node New, check the boundary. A negative add is also atomic. If you send a minus by mistake, the total drops, and that is not a race. | focus: 2
+step: 1. Old | The return is the new value, not the old one. The next line can use that new number. | focus: 0
+step: 2. Add | After two addAndGet calls of 50, the total for order 12 is 100. | focus: 1
+step: 3. New | A negative add is also atomic. If you send a minus by mistake, the total drops, and that is not a race. | focus: 2
 :::
 
 Hold the helper story to one order. addAndGet adds a number and returns the new total, in one call. Do the arithmetic or the status check out loud. The first adds 50, the second adds 50, and the count for order 12 is 100. That concrete line is the whole point of studying addAndGet with amount 100.
@@ -126,9 +126,9 @@ subtitle: Like Zerodha and Add and return the new value
 nodes: Old | Add | New
 captions: 0 | 50 | 50
 pill: ok | focus
-step: 1. Old | Put order 12 and amount 100 on the node Old. The return is the new value, not the old one. The next line can use that new number. | focus: 0
-step: 2. Add | Move to Add and run the sample. After two addAndGet calls of 50, the total for order 12 is 100. | focus: 1
-step: 3. New | On the last node New, check the boundary. A negative add is also atomic. If you send a minus by mistake, the total drops, and that is not a race. | focus: 2
+step: 1. Old | The return is the new value, not the old one. The next line can use that new number. | focus: 0
+step: 2. Add | After two addAndGet calls of 50, the total for order 12 is 100. | focus: 1
+step: 3. New | A negative add is also atomic. If you send a minus by mistake, the total drops, and that is not a race. | focus: 2
 :::
 
 Read this as a bug you want to prevent. The return is the new value, not the old one. The next line can use that new number. The safe walk uses order 12 and amount 100. After two addAndGet calls of 50, the total for order 12 is 100. That is Add and return the new value with the numbers still visible, not a definition floating alone.
@@ -143,9 +143,9 @@ subtitle: Like Zerodha and Join, then print
 nodes: Start | Join | 100
 captions: both | wait | then print
 pill: ok | focus
-step: 1. Start | Put order 12 and amount 100 on the node Start. An atomic add does not wait for the thread to finish. Join or a future is that wait. | focus: 0
-step: 2. Join | Move to Join and run the sample. Print 100 for order 12 only after both threads have been joined. | focus: 1
-step: 3. 100 | On the last node 100, check the boundary. Even with atomic updates, skipping join can show anything from 0 up to 100. | focus: 2
+step: 1. Start | An atomic add does not wait for the thread to finish. Join or a future is that wait. | focus: 0
+step: 2. Join | Print 100 for order 12 only after both threads have been joined. | focus: 1
+step: 3. 100 | Even with atomic updates, skipping join can show anything from 0 up to 100. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. Print 100 for order 12 only after both threads have been joined. On the right write the name Join, then print. An atomic add does not wait for the thread to finish. Join or a future is that wait. The two sides belong together, or the answer is only a slogan.
@@ -157,8 +157,8 @@ A service that only rehearses the success path will ship the bug. Even with atom
 :::company
 name: Zerodha
 url: https://zerodha.com/
-hi: Zerodha ke ek seekhne wale scene mein a system like Zerodha could add to a counter in one atomic step. Yeh Zerodha ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Atomics sirf padhai ka example hai.
-en: In a public learning example, a system like Zerodha could add to a counter in one atomic step. This is not a private number and not an internal design from Zerodha.
+hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
+en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
 :::
 
 :::steps
@@ -167,9 +167,9 @@ subtitle: Like Zerodha showing the first CAS winning for order 12
 nodes: Expect | See | Set
 captions: 100 | still 100 | 80
 pill: ok | focus
-step: 1. Expect | Put order 12 and amount 100 on the node Expect. CAS does two things together: compare and set. Nobody can enter in the middle. | focus: 0
-step: 2. See | Move to See and run the sample. On order 12 the first call changes amount 100 to 80. | focus: 1
-step: 3. Set | On the last node Set, check the boundary. Retrying in a loop on false is common. Without a limit it can burn CPU. | focus: 2
+step: 1. Expect | CAS does two things together: compare and set. Nobody can enter in the middle. | focus: 0
+step: 2. See | On order 12 the first call changes amount 100 to 80. | focus: 1
+step: 3. Set | Retrying in a loop on false is common. Without a limit it can burn CPU. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. The first CAS turns 100 into 80 and returns true. The second expects 100, returns false, for order 12. Call this part compareAndSet. compareAndSet changes the value only when it is still the value you saw. A fresher should be able to repeat those two sentences without a slide.
@@ -184,9 +184,9 @@ subtitle: Like Zerodha and Only if the value is still the same
 nodes: Expect | See | Set
 captions: 100 | still 100 | 80
 pill: ok | focus
-step: 1. Expect | Put order 12 and amount 100 on the node Expect. CAS does two things together: compare and set. Nobody can enter in the middle. | focus: 0
-step: 2. See | Move to See and run the sample. On order 12 the first call changes amount 100 to 80. | focus: 1
-step: 3. Set | On the last node Set, check the boundary. Retrying in a loop on false is common. Without a limit it can burn CPU. | focus: 2
+step: 1. Expect | CAS does two things together: compare and set. Nobody can enter in the middle. | focus: 0
+step: 2. See | On order 12 the first call changes amount 100 to 80. | focus: 1
+step: 3. Set | Retrying in a loop on false is common. Without a limit it can burn CPU. | focus: 2
 :::
 
 A reviewer asks what Only if the value is still the same changes for a single request. CAS does two things together: compare and set. Nobody can enter in the middle. You answer with the sample, not with a diagram full of arrows. On order 12 the first call changes amount 100 to 80. Order 12 and amount 100 stay on the page until the result is obvious.
@@ -221,9 +221,9 @@ subtitle: Like Zerodha and The second fails
 nodes: First | Second | Now
 captions: true | false | 80
 pill: ok | focus
-step: 1. First | Put order 12 and amount 100 on the node First. The second CAS still expects 100, but the value is already 80, so it returns false. | focus: 0
-step: 2. Second | Move to Second and run the sample. For order 12 the value stays 80. 70 is not written. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
-step: 3. Now | On the last node Now, check the boundary. False does not always mean a bug. Sometimes it means someone else updated first. | focus: 2
+step: 1. First | The second CAS still expects 100, but the value is already 80, so it returns false. | focus: 0
+step: 2. Second | For order 12 the value stays 80. 70 is not written. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
+step: 3. Now | False does not always mean a bug. Sometimes it means someone else updated first. | focus: 2
 :::
 
 Learn the rule by executing it once. The second CAS still expects 100, but the value is already 80, so it returns false. The execution is small on purpose: order 12, amount 100. For order 12 the value stays 80. 70 is not written. Keep order 12 and amount 100 as the sample beside this case. After that execution, The second fails is a thing you did, not a heading you memorised.
@@ -235,8 +235,8 @@ The failure mode is part of the feature. False does not always mean a bug. Somet
 :::company
 name: Zerodha
 url: https://zerodha.com/
-hi: Zerodha ke ek seekhne wale scene mein a system like Zerodha could add to a counter in one atomic step. Yeh Zerodha ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Atomics sirf padhai ka example hai.
-en: In a public learning example, a system like Zerodha could add to a counter in one atomic step. This is not a private number and not an internal design from Zerodha.
+hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
+en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
 :::
 
 :::steps
@@ -245,9 +245,9 @@ subtitle: Like Zerodha showing the counter for order 12 not saved by volatile
 nodes: Write | Volatile | Read
 captions: published | visible | new value
 pill: ok | focus
-step: 1. Write | Put order 12 and amount 100 on the node Write. The promise of volatile is visibility. An old cached copy will not be what you read. | focus: 0
-step: 2. Volatile | Move to Volatile and run the sample. If the flag for order 12 becomes true after amount 100, a reader will see true. | focus: 1
-step: 3. Read | On the last node Read, check the boundary. Visibility does not mean an atomic increment. Keep the two words apart in an interview. | focus: 2
+step: 1. Write | The promise of volatile is visibility. An old cached copy will not be what you read. | focus: 0
+step: 2. Volatile | If the flag for order 12 becomes true after amount 100, a reader will see true. | focus: 1
+step: 3. Read | Visibility does not mean an atomic increment. Keep the two words apart in an interview. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. Both threads can see the latest 100 and still both write 101 from it on the counter for order 12. On the right write the name volatile is not enough. volatile shows the latest write. It does not turn three steps into one step. The two sides belong together, or the answer is only a slogan.
@@ -262,9 +262,9 @@ subtitle: Like Zerodha and The latest value
 nodes: Write | Volatile | Read
 captions: published | visible | new value
 pill: ok | focus
-step: 1. Write | Put order 12 and amount 100 on the node Write. The promise of volatile is visibility. An old cached copy will not be what you read. | focus: 0
-step: 2. Volatile | Move to Volatile and run the sample. If the flag for order 12 becomes true after amount 100, a reader will see true. | focus: 1
-step: 3. Read | On the last node Read, check the boundary. Visibility does not mean an atomic increment. Keep the two words apart in an interview. | focus: 2
+step: 1. Write | The promise of volatile is visibility. An old cached copy will not be what you read. | focus: 0
+step: 2. Volatile | If the flag for order 12 becomes true after amount 100, a reader will see true. | focus: 1
+step: 3. Read | Visibility does not mean an atomic increment. Keep the two words apart in an interview. | focus: 2
 :::
 
 Separate the word from the effect. The word is The latest value. The effect on the sample is next. The promise of volatile is visibility. An old cached copy will not be what you read. If the flag for order 12 becomes true after amount 100, a reader will see true. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
@@ -279,9 +279,9 @@ subtitle: Like Zerodha and Atomic for a counter
 nodes: Read | Add | Lost
 captions: same 100 | both +1 | one lost
 pill: ok | focus
-step: 1. Read | Put order 12 and amount 100 on the node Read. A counter needs atomic because two latest reads can still see the same number. | focus: 0
-step: 2. Add | Move to Add and run the sample. On order 12 both saw 100 and both wrote 101, so one increment was lost. | focus: 1
-step: 3. Lost | On the last node Lost, check the boundary. volatile does not fix int plus plus. AtomicInteger incrementAndGet does. | focus: 2
+step: 1. Read | A counter needs atomic because two latest reads can still see the same number. | focus: 0
+step: 2. Add | On order 12 both saw 100 and both wrote 101, so one increment was lost. | focus: 1
+step: 3. Lost | volatile does not fix int plus plus. AtomicInteger incrementAndGet does. | focus: 2
 :::
 
 Hold the helper story to one order. A counter needs atomic because two latest reads can still see the same number. Do the arithmetic or the status check out loud. On order 12 both saw 100 and both wrote 101, so one increment was lost. That concrete line is the whole point of studying Atomic for a counter with amount 100.
@@ -402,7 +402,7 @@ What is Add and return the new value, in one definition a fresher can repeat?
 ---
 The return is the new value, not the old one. The next line can use that new number. The sample for this answer is order 12 with amount 100. After two addAndGet calls of 50, the total for order 12 is 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. A negative add is also atomic. If you send a minus by mistake, the total drops, and that is not a race. Do not invent a private number or an internal design for Zerodha, because you do not have that data. You may say that a system like Zerodha could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. A negative add is also atomic. If you send a minus by mistake, the total drops, and that is not a race. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -410,7 +410,7 @@ How do you dry-run Join, then print on order 12 with amount 100?
 ---
 An atomic add does not wait for the thread to finish. Join or a future is that wait. The sample for this answer is order 12 with amount 100. Print 100 for order 12 only after both threads have been joined. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Even with atomic updates, skipping join can show anything from 0 up to 100. Do not invent a private number or an internal design for Zerodha, because you do not have that data. You may say that a system like Zerodha could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Even with atomic updates, skipping join can show anything from 0 up to 100. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -418,7 +418,7 @@ What bug ships if the team ignores the boundary of Only if the value is still th
 ---
 CAS does two things together: compare and set. Nobody can enter in the middle. The sample for this answer is order 12 with amount 100. On order 12 the first call changes amount 100 to 80. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Retrying in a loop on false is common. Without a limit it can burn CPU. Do not invent a private number or an internal design for Zerodha, because you do not have that data. You may say that a system like Zerodha could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Retrying in a loop on false is common. Without a limit it can burn CPU. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -426,7 +426,7 @@ Why is the happy path alone a weak interview answer for The second fails?
 ---
 The second CAS still expects 100, but the value is already 80, so it returns false. The sample for this answer is order 12 with amount 100. For order 12 the value stays 80. 70 is not written. Keep order 12 and amount 100 as the sample beside this case. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. False does not always mean a bug. Sometimes it means someone else updated first. Do not invent a private number or an internal design for Zerodha, because you do not have that data. You may say that a system like Zerodha could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. False does not always mean a bug. Sometimes it means someone else updated first. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -434,7 +434,7 @@ What must you refuse to invent about a real company while explaining One step?
 ---
 One step means another thread does not see a half finished update. The sample for this answer is order 12 with amount 100. On order 12, 50 plus 50 become 100 through atomic adds. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. A plain int plus plus is not one step. Replace it with atomic when the field is shared. Do not invent a private number or an internal design for Zerodha, because you do not have that data. You may say that a system like Zerodha could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. A plain int plus plus is not one step. Replace it with atomic when the field is shared. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -442,6 +442,6 @@ Which small numbers do you write for get then set is a gap, and why those number
 ---
 get returns the value. set replaces it. Between them someone else can set. The sample for this answer is order 12 with amount 100. Getting amount 100 for order 12 and setting later is a race. addAndGet is not. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. This pattern is called check then act. The atomic class gives compareAndSet for it. Do not invent a private number or an internal design for Zerodha, because you do not have that data. You may say that a system like Zerodha could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. This pattern is called check then act. The atomic class gives compareAndSet for it. The success case and the break both belong in the answer.
 :::
 

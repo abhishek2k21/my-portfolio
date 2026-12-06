@@ -17,8 +17,8 @@ The numbers are small so you can count on your fingers. Round robin uses 10 requ
 :::company
 name: Swiggy
 url: https://www.swiggy.com
-hi: Ek system jaise Swiggy orders ko kai app machines mein baant sakta hai, isliye ek balancer saamne baithta hai. Yeh Swiggy ka private setup nahi hai.
-en: A system like Swiggy could share orders across several app machines, so a balancer sits in front. This is not a private Swiggy setup.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps
@@ -73,8 +73,8 @@ Another bad split is sticky when you do not need stickiness. Sticky means every 
 :::company
 name: Swiggy
 url: https://www.swiggy.com
-hi: Ek system jaise Swiggy orders ko kai app machines mein baant sakta hai, isliye ek balancer saamne baithta hai. Yeh Swiggy ka private setup nahi hai.
-en: A system like Swiggy could share orders across several app machines, so a balancer sits in front. This is not a private Swiggy setup.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps
@@ -150,8 +150,8 @@ public class RoundRobin {
 :::company
 name: Swiggy
 url: https://www.swiggy.com
-hi: Ek system jaise Swiggy orders ko kai app machines mein baant sakta hai, isliye ek balancer saamne baithta hai. Yeh Swiggy ka private setup nahi hai.
-en: A system like Swiggy could share orders across several app machines, so a balancer sits in front. This is not a private Swiggy setup.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps
@@ -228,8 +228,8 @@ public class LeastConn {
 :::company
 name: Swiggy
 url: https://www.swiggy.com
-hi: Ek system jaise Swiggy orders ko kai app machines mein baant sakta hai, isliye ek balancer saamne baithta hai. Yeh Swiggy ka private setup nahi hai.
-en: A system like Swiggy could share orders across several app machines, so a balancer sits in front. This is not a private Swiggy setup.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps
@@ -431,7 +431,7 @@ When the session is in a shared store, sticky is unnecessary. It skews the load,
 :::qa
 Is 4 3 3 a measured Swiggy split?
 ---
-No. It is a lesson assumption of 10 requests and 3 servers, so the modulo can be done by hand. The idea is that a system like Swiggy could share orders across machines. Their real request mix, server count, or balancer product is not inside this number.
+No. It is a lesson assumption of 10 requests and 3 servers, so the modulo can be done by hand. Swiggy's public site shows one order going to a restaurant. This lesson splits 10 requests across 3 servers with modulo. Their real request mix, server count, or balancer product is not inside this number.
 
 Give that disclaimer in the interview. The number is small so you can count 4, 3, 3 yourself. Quoting a large secret QPS does not make this answer stronger or more honest.
 :::

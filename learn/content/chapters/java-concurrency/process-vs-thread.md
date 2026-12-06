@@ -17,8 +17,8 @@ Is chapter mein char stops hain: Process, Thread, Kya share hota hai, Main threa
 :::company
 name: Uber
 url: https://www.uber.com/
-hi: Uber ke ek seekhne wale scene mein a system like Uber could share one heap across workers inside a single process. Yeh Uber ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Process aur thread sirf padhai ka example hai.
-en: In a public learning example, a system like Uber could share one heap across workers inside a single process. This is not a private number and not an internal design from Uber.
+hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
+en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
 :::
 
 :::steps
@@ -75,8 +75,8 @@ Ab sample ko jaan boojh kar todo. Isliye sab kuch ek hi process mein rakhna ek c
 :::company
 name: Uber
 url: https://www.uber.com/
-hi: Uber ke ek seekhne wale scene mein a system like Uber could share one heap across workers inside a single process. Yeh Uber ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Process aur thread sirf padhai ka example hai.
-en: In a public learning example, a system like Uber could share one heap across workers inside a single process. This is not a private number and not an internal design from Uber.
+hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
+en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
 :::
 
 :::steps
@@ -156,8 +156,8 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Thread 
 :::company
 name: Uber
 url: https://www.uber.com/
-hi: Uber ke ek seekhne wale scene mein a system like Uber could share one heap across workers inside a single process. Yeh Uber ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Process aur thread sirf padhai ka example hai.
-en: In a public learning example, a system like Uber could share one heap across workers inside a single process. This is not a private number and not an internal design from Uber.
+hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
+en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
 :::
 
 :::steps
@@ -214,8 +214,8 @@ Failure mode feature ka hissa hai. Local ko array mein daal kar heap pe bhejoge 
 :::company
 name: Uber
 url: https://www.uber.com/
-hi: Uber ke ek seekhne wale scene mein a system like Uber could share one heap across workers inside a single process. Yeh Uber ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Process aur thread sirf padhai ka example hai.
-en: In a public learning example, a system like Uber could share one heap across workers inside a single process. This is not a private number and not an internal design from Uber.
+hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
+en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
 :::
 
 :::steps
@@ -402,7 +402,7 @@ Heap share kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
 Heap share ka matlab hai object dono threads ko dikhta hai. Copy automatic nahi hoti. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ka box amount 100 rakhta hai, worker use padh kar join ke baad main wahi 100 print karta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Share ka matlab safe nahi. Dono likhein to race ho sakti hai. Yahan worker sirf padhta hai. Uber ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Uber could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Share ka matlab safe nahi. Dono likhein to race ho sakti hai. Yahan worker sirf padhta hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -410,7 +410,7 @@ Sasta par muft nahi ko order 12 aur amount 100 pe kaise dry-run karoge?
 ---
 Thread sasta isliye hai kyunki OS naya process nahi banata. Phir bhi har thread ka stack aur bookkeeping hota hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 padhne ke liye hazaar threads banana fayda nahi, ek worker kaafi hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Thread ko process se sasta samajh kar unlimited banana server ko slow kar deta hai. Uber ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Uber could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Thread ko process se sasta samajh kar unlimited banana server ko slow kar deta hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -418,7 +418,7 @@ Agar team Heap haan ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
 Heap pe pada object kisi bhi thread se reachable ho sakta hai jis ke paas reference ho. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 heap array mein hai, isliye worker aur main dono use dekhte hain. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Reference ko thread ke beech bhejna share hai. Naya object banana share nahi hai. Uber ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Uber could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Reference ko thread ke beech bhejna share hai. Naya object banana share nahi hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -426,7 +426,7 @@ Stack nahi ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
 Stack private hota hai. Doosra thread aapke method ke local variable ko nahi padh sakta. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki method ke andar amount 100 local ho to woh sirf usi thread ko dikhta hai jab tak return na ho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Local ko array mein daal kar heap pe bhejoge to woh share ho jayega aur race ka darwaza khulega. Uber ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Uber could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Local ko array mein daal kar heap pe bhejoge to woh share ho jayega aur race ka darwaza khulega. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -434,7 +434,7 @@ Apni memory samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
 Apni memory ka matlab hai doosra process pointer se aapka object nahi pakad sakta. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 is process ke andar hai. Doosri process ko message bhejna padta hai, seedha read nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Galat samajh yeh hai ki do Java processes ek static variable share karte hain. Woh nahi karte. Uber ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Uber could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Galat samajh yeh hai ki do Java processes ek static variable share karte hain. Woh nahi karte. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -442,6 +442,6 @@ Crash andar rehta hai ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
 Crash usi process ko giraata hai jisme bug chala. Doosra process alag address space mein hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 wala process gir jaye to payment wala doosra process apna kaam jaari rakh sakta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Isliye sab kuch ek hi process mein rakhna ek crash ko poori dukaan bana deta hai. Uber ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Uber could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Isliye sab kuch ek hi process mein rakhna ek crash ko poori dukaan bana deta hai. Happy path aur break dono chahiye.
 :::
 

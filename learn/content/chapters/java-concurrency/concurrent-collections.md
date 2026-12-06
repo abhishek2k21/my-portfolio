@@ -17,8 +17,8 @@ Is chapter mein char stops hain: HashMap unsafe hai, ConcurrentHashMap put, merg
 :::company
 name: Flipkart
 url: https://www.flipkart.com/
-hi: Flipkart ke ek seekhne wale scene mein a system like Flipkart could merge two updates on one map key safely. Yeh Flipkart ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Concurrent collections sirf padhai ka example hai.
-en: In a public learning example, a system like Flipkart could merge two updates on one map key safely. This is not a private number and not an internal design from Flipkart.
+hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
+en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
 :::
 
 :::steps
@@ -75,8 +75,8 @@ Ab sample ko jaan boojh kar todo. Isliye shared map ke liye HashMap mat chuno ja
 :::company
 name: Flipkart
 url: https://www.flipkart.com/
-hi: Flipkart ke ek seekhne wale scene mein a system like Flipkart could merge two updates on one map key safely. Yeh Flipkart ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Concurrent collections sirf padhai ka example hai.
-en: In a public learning example, a system like Flipkart could merge two updates on one map key safely. This is not a private number and not an internal design from Flipkart.
+hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
+en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
 :::
 
 :::steps
@@ -157,8 +157,8 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Total c
 :::company
 name: Flipkart
 url: https://www.flipkart.com/
-hi: Flipkart ke ek seekhne wale scene mein a system like Flipkart could merge two updates on one map key safely. Yeh Flipkart ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Concurrent collections sirf padhai ka example hai.
-en: In a public learning example, a system like Flipkart could merge two updates on one map key safely. This is not a private number and not an internal design from Flipkart.
+hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
+en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
 :::
 
 :::steps
@@ -239,8 +239,8 @@ Failure mode feature ka hissa hai. Lambi function lock ko der tak pakde rehti ha
 :::company
 name: Flipkart
 url: https://www.flipkart.com/
-hi: Flipkart ke ek seekhne wale scene mein a system like Flipkart could merge two updates on one map key safely. Yeh Flipkart ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Concurrent collections sirf padhai ka example hai.
-en: In a public learning example, a system like Flipkart could merge two updates on one map key safely. This is not a private number and not an internal design from Flipkart.
+hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
+en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
 :::
 
 :::steps
@@ -406,7 +406,7 @@ Alag keys kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
 Alag keys ek doosre ki entry ko replace nahi karti. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 aur other 40 dono map mein rehte hain. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Null key ConcurrentHashMap mein allowed nahi. HashMap mein ek null key hoti hai. Flipkart ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Flipkart could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Null key ConcurrentHashMap mein allowed nahi. HashMap mein ek null key hoti hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -414,7 +414,7 @@ Last put same key ko order 12 aur amount 100 pe kaise dry-run karoge?
 ---
 Same key pe put replace karta hai, add nahi karta. Is sawal ka sample order 12 aur amount 100 hai. Order 12 pe pehle 100 aur phir 80 likho to 80 rehta hai, 180 nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Total chahiye to put mat use karo. merge ya compute use karo. Flipkart ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Flipkart could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Total chahiye to put mat use karo. merge ya compute use karo. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -422,7 +422,7 @@ Agar team Atomic jod ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
 merge ka combine step us key ke liye atomic hota hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 pe 60 plus 40 total 100 banate hain, chahe kaun pehle chale. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Integer sum null ko handle karne ka tarika jaan lo. Pehli value seedhi rakhi jati hai. Flipkart ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Flipkart could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Integer sum null ko handle karne ka tarika jaan lo. Pehli value seedhi rakhi jati hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -430,7 +430,7 @@ Function simple rakho ke liye sirf happy path interview mein kamzor jawab kyun h
 ---
 Function sirf do numbers ka naya number de. Woh database call na kare. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount pieces 60 aur 40 ka sum 100 hai, usme mail mat bhejo. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Lambi function lock ko der tak pakde rehti hai aur map slow ho jata hai. Flipkart ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Flipkart could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Lambi function lock ko der tak pakde rehti hai aur map slow ho jata hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -438,7 +438,7 @@ Do put ek saath samjhate waqt asli company ke baare mein kya gadhna nahi chahiye
 ---
 HashMap resize aur link update ek thread ke liye likhe gaye hain. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 aur key 13 ko ek saath HashMap pe rakhna guarantee nahi deta. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. SynchronizedMap poora map lock karta hai. Woh concurrent map se alag tradeoff hai. Flipkart ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Flipkart could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. SynchronizedMap poora map lock karta hai. Woh concurrent map se alag tradeoff hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -446,6 +446,6 @@ Crash zaroori nahi ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
 Bug chup rehta hai. Test ek baar pass ho jata hai aur production pe data galat hota hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 kabhi dikhe kabhi na dikhe, yeh race ki nishani hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Isliye shared map ke liye HashMap mat chuno jab writers ek se zyada hon. Flipkart ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Flipkart could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Isliye shared map ke liye HashMap mat chuno jab writers ek se zyada hon. Happy path aur break dono chahiye.
 :::
 

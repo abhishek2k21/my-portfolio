@@ -17,8 +17,8 @@ Is chapter mein char stops hain: Commit aur rollback, Transactional boundary, Pa
 :::company
 name: Razorpay
 url: https://razorpay.com/
-hi: Razorpay ke ek seekhne wale scene mein a system like Razorpay could commit two money writes together or roll both back. Yeh Razorpay ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Transactions sirf padhai ka example hai.
-en: In a public learning example, a system like Razorpay could commit two money writes together or roll both back. This is not a private number and not an internal design from Razorpay.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps
@@ -113,8 +113,8 @@ rollback order 12
 :::company
 name: Razorpay
 url: https://razorpay.com/
-hi: Razorpay ke ek seekhne wale scene mein a system like Razorpay could commit two money writes together or roll both back. Yeh Razorpay ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Transactions sirf padhai ka example hai.
-en: In a public learning example, a system like Razorpay could commit two money writes together or roll both back. This is not a private number and not an internal design from Razorpay.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps
@@ -171,8 +171,8 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Is bug 
 :::company
 name: Razorpay
 url: https://razorpay.com/
-hi: Razorpay ke ek seekhne wale scene mein a system like Razorpay could commit two money writes together or roll both back. Yeh Razorpay ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Transactions sirf padhai ka example hai.
-en: In a public learning example, a system like Razorpay could commit two money writes together or roll both back. This is not a private number and not an internal design from Razorpay.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps
@@ -229,8 +229,8 @@ Failure mode feature ka hissa hai. User ko pehle success screen dikha kar baad m
 :::company
 name: Razorpay
 url: https://razorpay.com/
-hi: Razorpay ke ek seekhne wale scene mein a system like Razorpay could commit two money writes together or roll both back. Yeh Razorpay ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Transactions sirf padhai ka example hai.
-en: In a public learning example, a system like Razorpay could commit two money writes together or roll both back. This is not a private number and not an internal design from Razorpay.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps
@@ -396,7 +396,7 @@ Ek method do writes kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
 Dono writes usi method mein hon jiske upar transactional annotation ho, taaki ek hi boundary ho. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ki order row aur payment row usi method mein likhi jati hain. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Do alag methods bina shared transaction ke do commit bana deti hain. Razorpay ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Razorpay could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Do alag methods bina shared transaction ke do commit bana deti hain. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -404,7 +404,7 @@ Self invocation ko order 12 aur amount 100 pe kaise dry-run karoge?
 ---
 Self invocation ka matlab hai class apni hi method ko this se call kare. Proxy beech mein nahi aati, isliye annotation skip ho jati hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 wali inner method this se chali to transaction start nahi hogi aur aadha write reh sakta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Is bug ko test se pakdo: exception ke baad row count 0 hona chahiye, 1 nahi. Razorpay ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Razorpay could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Is bug ko test se pakdo: exception ke baad row count 0 hona chahiye, 1 nahi. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -412,7 +412,7 @@ Agar team Barabar amount ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
 Barabar amount ka matlab hai jo order maangta hai wahi payment ne diya. Tabhi dono rows rehni chahiye. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 aur payment 100 match karte hain, isliye commit order 12 hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Match ko float se mat karo. Paise ko integer paise mein rakho, 0.1 aur 0.2 wale error se bacho. Razorpay ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Razorpay could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Match ko float se mat karo. Paise ko integer paise mein rakho, 0.1 aur 0.2 wale error se bacho. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -420,7 +420,7 @@ Kam payment ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
 Kam payment ka matlab hai group fail. Order row ko akela commit mat chhodo. Is sawal ka sample order 12 aur amount 100 hai. Amount 100 ke against payment 90 aaye to rollback order 12 hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. User ko pehle success screen dikha kar baad mein rollback karna jhoot hai. Pehle database, phir screen. Razorpay ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Razorpay could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. User ko pehle success screen dikha kar baad mein rollback karna jhoot hai. Pehle database, phir screen. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -428,7 +428,7 @@ Dono rows commit samjhate waqt asli company ke baare mein kya gadhna nahi chahiy
 ---
 Commit tab hota hai jab dono writes ek transaction mein success ho jayein. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ka amount 100 aur payment 100 barabar hain, isliye commit hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Ek write commit ho chuka ho aur doosra alag connection pe ho, to rollback use nahi mita payega. Razorpay ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Razorpay could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Ek write commit ho chuka ho aur doosra alag connection pe ho, to rollback use nahi mita payega. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -436,6 +436,6 @@ Short payment rollback ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
 Rollback tab hota hai jab group ke andar koi rule toot jaye, jaise payment amount se kam ho. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 hai aur payment 90 hai, isliye rollback hota hai aur order row nahi rehti. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Sirf payment row delete kar dena rollback nahi hai agar order row pehle hi commit ho chuki ho. Razorpay ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Razorpay could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Sirf payment row delete kar dena rollback nahi hai agar order row pehle hi commit ho chuki ho. Happy path aur break dono chahiye.
 :::
 

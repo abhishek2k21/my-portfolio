@@ -17,8 +17,8 @@ The chapter walks four stops: The condition, The flag, The while loop, and notif
 :::company
 name: IRCTC
 url: https://www.irctc.co.in/
-hi: IRCTC ke ek seekhne wale scene mein a system like IRCTC could wait for a flag without sleeping forever. Yeh IRCTC ka private number nahi hai, kyunki andar ka design humein pata nahi, aur wait aur notify sirf padhai ka example hai.
-en: In a public learning example, a system like IRCTC could wait for a flag without sleeping forever. This is not a private number and not an internal design from IRCTC.
+hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
+en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
 :::
 
 :::steps
@@ -27,9 +27,9 @@ subtitle: Like IRCTC showing the amount for order 12 becoming ready
 nodes: Wait | Set | Go
 captions: sleep | 100 | print
 pill: ok | focus
-step: 1. Wait | Put order 12 and amount 100 on the node Wait. You wait because the condition is false right now. You move on when it becomes true. | focus: 0
-step: 2. Set | Move to Set and run the sample. Order 12 is printed only after amount 100 is in the box. | focus: 1
-step: 3. Go | On the last node Go, check the boundary. Do not leave the condition only in a comment. Make it a variable so both threads read the same fact. | focus: 2
+step: 1. Wait | You wait because the condition is false right now. You move on when it becomes true. | focus: 0
+step: 2. Set | Order 12 is printed only after amount 100 is in the box. | focus: 1
+step: 3. Go | Do not leave the condition only in a comment. Make it a variable so both threads read the same fact. | focus: 2
 :::
 
 Learn the rule by executing it once. The condition is the fact you are waiting for, such as the amount already being set. The execution is small on purpose: order 12, amount 100. The worker writes amount 100, sets ready to true, and then main prints order 12. After that execution, The condition is a thing you did, not a heading you memorised.
@@ -44,9 +44,9 @@ subtitle: Like IRCTC and Until the amount is set
 nodes: Wait | Set | Go
 captions: sleep | 100 | print
 pill: ok | focus
-step: 1. Wait | Put order 12 and amount 100 on the node Wait. You wait because the condition is false right now. You move on when it becomes true. | focus: 0
-step: 2. Set | Move to Set and run the sample. Order 12 is printed only after amount 100 is in the box. | focus: 1
-step: 3. Go | On the last node Go, check the boundary. Do not leave the condition only in a comment. Make it a variable so both threads read the same fact. | focus: 2
+step: 1. Wait | You wait because the condition is false right now. You move on when it becomes true. | focus: 0
+step: 2. Set | Order 12 is printed only after amount 100 is in the box. | focus: 1
+step: 3. Go | Do not leave the condition only in a comment. Make it a variable so both threads read the same fact. | focus: 2
 :::
 
 Until the amount is set means this in plain words. You wait because the condition is false right now. You move on when it becomes true. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Order 12 is printed only after amount 100 is in the box. If you cannot recompute that by hand, the definition is still foggy.
@@ -95,9 +95,9 @@ subtitle: Like IRCTC and Inside the lock
 nodes: Sync | Wait | Release
 captions: hold lock | sleep | others enter
 pill: ok | focus
-step: 1. Sync | Put order 12 and amount 100 on the node Sync. wait releases the lock, or the notifier can never enter and both sides stop forever. | focus: 0
-step: 2. Wait | Move to Wait and run the sample. The worker for order 12 can write amount 100 only if main releases the lock by waiting. | focus: 1
-step: 3. Release | On the last node Release, check the boundary. notify does not release the lock immediately. It releases the lock at the end of the synchronized block. | focus: 2
+step: 1. Sync | wait releases the lock, or the notifier can never enter and both sides stop forever. | focus: 0
+step: 2. Wait | The worker for order 12 can write amount 100 only if main releases the lock by waiting. | focus: 1
+step: 3. Release | notify does not release the lock immediately. It releases the lock at the end of the synchronized block. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. The worker for order 12 can write amount 100 only if main releases the lock by waiting. Call this part Inside the lock. wait releases the lock, or the notifier can never enter and both sides stop forever. A fresher should be able to repeat those two sentences without a slide.
@@ -109,8 +109,8 @@ Now break the sample on purpose. notify does not release the lock immediately. I
 :::company
 name: IRCTC
 url: https://www.irctc.co.in/
-hi: IRCTC ke ek seekhne wale scene mein a system like IRCTC could wait for a flag without sleeping forever. Yeh IRCTC ka private number nahi hai, kyunki andar ka design humein pata nahi, aur wait aur notify sirf padhai ka example hai.
-en: In a public learning example, a system like IRCTC could wait for a flag without sleeping forever. This is not a private number and not an internal design from IRCTC.
+hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
+en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
 :::
 
 :::steps
@@ -119,9 +119,9 @@ subtitle: Like IRCTC showing the signal for order 12 arriving first
 nodes: Set | Notify | Flag
 captions: true | shout | still true
 pill: ok | focus
-step: 1. Set | Put order 12 and amount 100 on the node Set. The flag lives on the heap. A thread that arrives after notify can still read the flag. | focus: 0
-step: 2. Notify | Move to Notify and run the sample. The sender for order 12 sets the signal true, so the later side does not call wait at all. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
-step: 3. Flag | On the last node Flag, check the boundary. Reading and writing the flag outside the lock can bring a visibility bug. Keep both inside the lock. | focus: 2
+step: 1. Set | The flag lives on the heap. A thread that arrives after notify can still read the flag. | focus: 0
+step: 2. Notify | The sender for order 12 sets the signal true, so the later side does not call wait at all. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
+step: 3. Flag | Reading and writing the flag outside the lock can bring a visibility bug. Keep both inside the lock. | focus: 2
 :::
 
 Hold the helper story to one order. A flag remembers the condition. If the shout happened while nobody was listening, the flag is still true. Do the arithmetic or the status check out loud. The sender sets ready first and is joined, then main sees the signal already arrived for order 12. Keep order 12 and amount 100 as the sample beside this case. That concrete line is the whole point of studying The flag with amount 100.
@@ -136,9 +136,9 @@ subtitle: Like IRCTC and Remember the signal
 nodes: Set | Notify | Flag
 captions: true | shout | still true
 pill: ok | focus
-step: 1. Set | Put order 12 and amount 100 on the node Set. The flag lives on the heap. A thread that arrives after notify can still read the flag. | focus: 0
-step: 2. Notify | Move to Notify and run the sample. The sender for order 12 sets the signal true, so the later side does not call wait at all. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
-step: 3. Flag | On the last node Flag, check the boundary. Reading and writing the flag outside the lock can bring a visibility bug. Keep both inside the lock. | focus: 2
+step: 1. Set | The flag lives on the heap. A thread that arrives after notify can still read the flag. | focus: 0
+step: 2. Notify | The sender for order 12 sets the signal true, so the later side does not call wait at all. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
+step: 3. Flag | Reading and writing the flag outside the lock can bring a visibility bug. Keep both inside the lock. | focus: 2
 :::
 
 Read this as a bug you want to prevent. The flag lives on the heap. A thread that arrives after notify can still read the flag. The safe walk uses order 12 and amount 100. The sender for order 12 sets the signal true, so the later side does not call wait at all. Keep order 12 and amount 100 as the sample beside this case. That is Remember the signal with the numbers still visible, not a definition floating alone.
@@ -183,9 +183,9 @@ subtitle: Like IRCTC and A missed signal
 nodes: Notify | Nobody | Lost
 captions: too early | not waiting | gone
 pill: ok | focus
-step: 1. Notify | Put order 12 and amount 100 on the node Notify. A missed signal happens when notify runs while nobody is in wait, and there is no flag. | focus: 0
-step: 2. Nobody | Move to Nobody and run the sample. If amount 100 for order 12 is already set and you still enter wait without reading a flag, you can sleep. | focus: 1
-step: 3. Lost | On the last node Lost, check the boundary. Hiding this bug with a timeout only makes the test slow. The flag is the real fix. | focus: 2
+step: 1. Notify | A missed signal happens when notify runs while nobody is in wait, and there is no flag. | focus: 0
+step: 2. Nobody | If amount 100 for order 12 is already set and you still enter wait without reading a flag, you can sleep. | focus: 1
+step: 3. Lost | Hiding this bug with a timeout only makes the test slow. The flag is the real fix. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. If amount 100 for order 12 is already set and you still enter wait without reading a flag, you can sleep. On the right write the name A missed signal. A missed signal happens when notify runs while nobody is in wait, and there is no flag. The two sides belong together, or the answer is only a slogan.
@@ -197,8 +197,8 @@ A service that only rehearses the success path will ship the bug. Hiding this bu
 :::company
 name: IRCTC
 url: https://www.irctc.co.in/
-hi: IRCTC ke ek seekhne wale scene mein a system like IRCTC could wait for a flag without sleeping forever. Yeh IRCTC ka private number nahi hai, kyunki andar ka design humein pata nahi, aur wait aur notify sirf padhai ka example hai.
-en: In a public learning example, a system like IRCTC could wait for a flag without sleeping forever. This is not a private number and not an internal design from IRCTC.
+hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
+en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
 :::
 
 :::steps
@@ -207,9 +207,9 @@ subtitle: Like IRCTC showing waiting again until order 12 is ready
 nodes: Wake | Check | Maybe wait
 captions: up | still false | sleep again
 pill: ok | focus
-step: 1. Wake | Put order 12 and amount 100 on the node Wake. The loop exists because waking up is not a guarantee that the condition is true. | focus: 0
-step: 2. Check | Move to Check and run the sample. If you wake without amount 100 for order 12, wait again. | focus: 1
-step: 3. Maybe wait | On the last node Maybe wait, check the boundary. Forgetting wait inside the loop burns CPU while ready is false. That is a spin, not a wait. | focus: 2
+step: 1. Wake | The loop exists because waking up is not a guarantee that the condition is true. | focus: 0
+step: 2. Check | If you wake without amount 100 for order 12, wait again. | focus: 1
+step: 3. Maybe wait | Forgetting wait inside the loop burns CPU while ready is false. That is a spin, not a wait. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. While ready is false, main for order 12 keeps waiting. The loop ends after amount 100 arrives. Call this part The while loop. After wait, check the condition again. A spurious wakeup or the wrong notify can wake you too early. A fresher should be able to repeat those two sentences without a slide.
@@ -224,9 +224,9 @@ subtitle: Like IRCTC and Check after waking
 nodes: Wake | Check | Maybe wait
 captions: up | still false | sleep again
 pill: ok | focus
-step: 1. Wake | Put order 12 and amount 100 on the node Wake. The loop exists because waking up is not a guarantee that the condition is true. | focus: 0
-step: 2. Check | Move to Check and run the sample. If you wake without amount 100 for order 12, wait again. | focus: 1
-step: 3. Maybe wait | On the last node Maybe wait, check the boundary. Forgetting wait inside the loop burns CPU while ready is false. That is a spin, not a wait. | focus: 2
+step: 1. Wake | The loop exists because waking up is not a guarantee that the condition is true. | focus: 0
+step: 2. Check | If you wake without amount 100 for order 12, wait again. | focus: 1
+step: 3. Maybe wait | Forgetting wait inside the loop burns CPU while ready is false. That is a spin, not a wait. | focus: 2
 :::
 
 A reviewer asks what Check after waking changes for a single request. The loop exists because waking up is not a guarantee that the condition is true. You answer with the sample, not with a diagram full of arrows. If you wake without amount 100 for order 12, wait again. Order 12 and amount 100 stay on the page until the result is obvious.
@@ -241,9 +241,9 @@ subtitle: Like IRCTC and if is not enough
 nodes: if | Wake | Wrong
 captions: once | early | continue
 pill: ok | focus
-step: 1. if | Put order 12 and amount 100 on the node if. if checks once. If the condition is false the next time, you move forward by mistake. | focus: 0
-step: 2. Wake | Move to Wake and run the sample. Moving on before amount 100 for order 12 prints the wrong total. | focus: 1
-step: 3. Wrong | On the last node Wrong, check the boundary. while true with no condition never has to stop. The condition must be the flag. | focus: 2
+step: 1. if | if checks once. If the condition is false the next time, you move forward by mistake. | focus: 0
+step: 2. Wake | Moving on before amount 100 for order 12 prints the wrong total. | focus: 1
+step: 3. Wrong | while true with no condition never has to stop. The condition must be the flag. | focus: 2
 :::
 
 Learn the rule by executing it once. if checks once. If the condition is false the next time, you move forward by mistake. The execution is small on purpose: order 12, amount 100. Moving on before amount 100 for order 12 prints the wrong total. After that execution, if is not enough is a thing you did, not a heading you memorised.
@@ -255,8 +255,8 @@ The failure mode is part of the feature. while true with no condition never has 
 :::company
 name: IRCTC
 url: https://www.irctc.co.in/
-hi: IRCTC ke ek seekhne wale scene mein a system like IRCTC could wait for a flag without sleeping forever. Yeh IRCTC ka private number nahi hai, kyunki andar ka design humein pata nahi, aur wait aur notify sirf padhai ka example hai.
-en: In a public learning example, a system like IRCTC could wait for a flag without sleeping forever. This is not a private number and not an internal design from IRCTC.
+hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
+en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
 :::
 
 :::steps
@@ -265,9 +265,9 @@ subtitle: Like IRCTC showing several waiters for order 12
 nodes: One | Notify | Awake
 captions: single | enough | that one
 pill: ok | focus
-step: 1. One | Put order 12 and amount 100 on the node One. When you know only one thread is waiting, notify can be enough. | focus: 0
-step: 2. Notify | Move to Notify and run the sample. If only main is waiting for amount 100 on order 12, one notify wakes it. | focus: 1
-step: 3. Awake | On the last node Awake, check the boundary. If you add a second waiter later and keep notify, the bug arrives quietly. | focus: 2
+step: 1. One | When you know only one thread is waiting, notify can be enough. | focus: 0
+step: 2. Notify | If only main is waiting for amount 100 on order 12, one notify wakes it. | focus: 1
+step: 3. Awake | If you add a second waiter later and keep notify, the bug arrives quietly. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. When amount 100 for order 12 is ready, notifyAll gives every reader a chance to check the condition. On the right write the name notify and notifyAll. notify wakes one waiter, and which one is not guaranteed. notifyAll wakes every waiter. The two sides belong together, or the answer is only a slogan.
@@ -282,9 +282,9 @@ subtitle: Like IRCTC and One waiter
 nodes: One | Notify | Awake
 captions: single | enough | that one
 pill: ok | focus
-step: 1. One | Put order 12 and amount 100 on the node One. When you know only one thread is waiting, notify can be enough. | focus: 0
-step: 2. Notify | Move to Notify and run the sample. If only main is waiting for amount 100 on order 12, one notify wakes it. | focus: 1
-step: 3. Awake | On the last node Awake, check the boundary. If you add a second waiter later and keep notify, the bug arrives quietly. | focus: 2
+step: 1. One | When you know only one thread is waiting, notify can be enough. | focus: 0
+step: 2. Notify | If only main is waiting for amount 100 on order 12, one notify wakes it. | focus: 1
+step: 3. Awake | If you add a second waiter later and keep notify, the bug arrives quietly. | focus: 2
 :::
 
 Separate the word from the effect. The word is One waiter. The effect on the sample is next. When you know only one thread is waiting, notify can be enough. If only main is waiting for amount 100 on order 12, one notify wakes it. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
@@ -299,9 +299,9 @@ subtitle: Like IRCTC and Many waiters
 nodes: All | Wake | Recheck
 captions: notifyAll | everyone | while loop
 pill: ok | focus
-step: 1. All | Put order 12 and amount 100 on the node All. notifyAll wakes everyone. Each waiter looks at its own condition again inside the while loop. | focus: 0
-step: 2. Wake | Move to Wake and run the sample. On amount 100 for order 12 several readers wake, and only the one whose condition passes moves on. | focus: 1
-step: 3. Recheck | On the last node Recheck, check the boundary. notifyAll looks expensive and is cheaper than the bug of waking the wrong waiter. | focus: 2
+step: 1. All | notifyAll wakes everyone. Each waiter looks at its own condition again inside the while loop. | focus: 0
+step: 2. Wake | On amount 100 for order 12 several readers wake, and only the one whose condition passes moves on. | focus: 1
+step: 3. Recheck | notifyAll looks expensive and is cheaper than the bug of waking the wrong waiter. | focus: 2
 :::
 
 Hold the helper story to one order. notifyAll wakes everyone. Each waiter looks at its own condition again inside the while loop. Do the arithmetic or the status check out loud. On amount 100 for order 12 several readers wake, and only the one whose condition passes moves on. That concrete line is the whole point of studying Many waiters with amount 100.
@@ -422,7 +422,7 @@ What is Remember the signal, in one definition a fresher can repeat?
 ---
 The flag lives on the heap. A thread that arrives after notify can still read the flag. The sample for this answer is order 12 with amount 100. The sender for order 12 sets the signal true, so the later side does not call wait at all. Keep order 12 and amount 100 as the sample beside this case. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Reading and writing the flag outside the lock can bring a visibility bug. Keep both inside the lock. Do not invent a private number or an internal design for IRCTC, because you do not have that data. You may say that a system like IRCTC could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Reading and writing the flag outside the lock can bring a visibility bug. Keep both inside the lock. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -430,7 +430,7 @@ How do you dry-run A missed signal on order 12 with amount 100?
 ---
 A missed signal happens when notify runs while nobody is in wait, and there is no flag. The sample for this answer is order 12 with amount 100. If amount 100 for order 12 is already set and you still enter wait without reading a flag, you can sleep. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Hiding this bug with a timeout only makes the test slow. The flag is the real fix. Do not invent a private number or an internal design for IRCTC, because you do not have that data. You may say that a system like IRCTC could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Hiding this bug with a timeout only makes the test slow. The flag is the real fix. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -438,7 +438,7 @@ What bug ships if the team ignores the boundary of Check after waking?
 ---
 The loop exists because waking up is not a guarantee that the condition is true. The sample for this answer is order 12 with amount 100. If you wake without amount 100 for order 12, wait again. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Forgetting wait inside the loop burns CPU while ready is false. That is a spin, not a wait. Do not invent a private number or an internal design for IRCTC, because you do not have that data. You may say that a system like IRCTC could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Forgetting wait inside the loop burns CPU while ready is false. That is a spin, not a wait. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -446,7 +446,7 @@ Why is the happy path alone a weak interview answer for if is not enough?
 ---
 if checks once. If the condition is false the next time, you move forward by mistake. The sample for this answer is order 12 with amount 100. Moving on before amount 100 for order 12 prints the wrong total. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. while true with no condition never has to stop. The condition must be the flag. Do not invent a private number or an internal design for IRCTC, because you do not have that data. You may say that a system like IRCTC could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. while true with no condition never has to stop. The condition must be the flag. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -454,7 +454,7 @@ What must you refuse to invent about a real company while explaining Until the a
 ---
 You wait because the condition is false right now. You move on when it becomes true. The sample for this answer is order 12 with amount 100. Order 12 is printed only after amount 100 is in the box. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Do not leave the condition only in a comment. Make it a variable so both threads read the same fact. Do not invent a private number or an internal design for IRCTC, because you do not have that data. You may say that a system like IRCTC could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Do not leave the condition only in a comment. Make it a variable so both threads read the same fact. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -462,6 +462,6 @@ Which small numbers do you write for Inside the lock, and why those numbers?
 ---
 wait releases the lock, or the notifier can never enter and both sides stop forever. The sample for this answer is order 12 with amount 100. The worker for order 12 can write amount 100 only if main releases the lock by waiting. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. notify does not release the lock immediately. It releases the lock at the end of the synchronized block. Do not invent a private number or an internal design for IRCTC, because you do not have that data. You may say that a system like IRCTC could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. notify does not release the lock immediately. It releases the lock at the end of the synchronized block. The success case and the break both belong in the answer.
 :::
 

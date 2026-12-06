@@ -17,8 +17,8 @@ Is chapter mein char stops hain: AtomicInteger, addAndGet, compareAndSet, volati
 :::company
 name: Zerodha
 url: https://zerodha.com/
-hi: Zerodha ke ek seekhne wale scene mein a system like Zerodha could add to a counter in one atomic step. Yeh Zerodha ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Atomics sirf padhai ka example hai.
-en: In a public learning example, a system like Zerodha could add to a counter in one atomic step. This is not a private number and not an internal design from Zerodha.
+hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
+en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
 :::
 
 :::steps
@@ -99,8 +99,8 @@ Ab sample ko jaan boojh kar todo. Is pattern ko check then act kehte hain. Atomi
 :::company
 name: Zerodha
 url: https://zerodha.com/
-hi: Zerodha ke ek seekhne wale scene mein a system like Zerodha could add to a counter in one atomic step. Yeh Zerodha ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Atomics sirf padhai ka example hai.
-en: In a public learning example, a system like Zerodha could add to a counter in one atomic step. This is not a private number and not an internal design from Zerodha.
+hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
+en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
 :::
 
 :::steps
@@ -157,8 +157,8 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Atomic 
 :::company
 name: Zerodha
 url: https://zerodha.com/
-hi: Zerodha ke ek seekhne wale scene mein a system like Zerodha could add to a counter in one atomic step. Yeh Zerodha ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Atomics sirf padhai ka example hai.
-en: In a public learning example, a system like Zerodha could add to a counter in one atomic step. This is not a private number and not an internal design from Zerodha.
+hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
+en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
 :::
 
 :::steps
@@ -235,8 +235,8 @@ Failure mode feature ka hissa hai. False ka matlab bug hamesha nahi hota. Kabhi 
 :::company
 name: Zerodha
 url: https://zerodha.com/
-hi: Zerodha ke ek seekhne wale scene mein a system like Zerodha could add to a counter in one atomic step. Yeh Zerodha ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Atomics sirf padhai ka example hai.
-en: In a public learning example, a system like Zerodha could add to a counter in one atomic step. This is not a private number and not an internal design from Zerodha.
+hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
+en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
 :::
 
 :::steps
@@ -402,7 +402,7 @@ Jodo aur naya do kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
 Return naya value hai, purana nahi. Agli line usi naya number se chal sakti hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 pe do addAndGet 50 ke baad total 100 hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Negative add bhi atomic hai. Galti se minus bhejoge to total ghat jayega, race se nahi. Zerodha ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Zerodha could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Negative add bhi atomic hai. Galti se minus bhejoge to total ghat jayega, race se nahi. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -410,7 +410,7 @@ Join phir print ko order 12 aur amount 100 pe kaise dry-run karoge?
 ---
 Atomic add khatam hone ka wait nahi karta. Join ya future woh wait hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ka 100 tab print karo jab dono threads join ho chuke hon. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Atomic hone ke baad bhi bina join ke 0 se 100 kuch bhi dikh sakta hai. Zerodha ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Zerodha could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Atomic hone ke baad bhi bina join ke 0 se 100 kuch bhi dikh sakta hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -418,7 +418,7 @@ Agar team Tabhi jab value wahi ho ki boundary ignore kare to kaun sa bug ship ho
 ---
 CAS do cheezein ek saath karta hai: compare aur set. Beech mein koi nahi ghus sakta. Is sawal ka sample order 12 aur amount 100 hai. Order 12 pe pehli call amount 100 ko 80 karti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Loop mein false pe dubara try karna common hai. Bina limit ke woh CPU kha sakta hai. Zerodha ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Zerodha could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Loop mein false pe dubara try karna common hai. Bina limit ke woh CPU kha sakta hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -426,7 +426,7 @@ Doosra fail ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
 Doosra CAS purani expectation 100 le kar aata hai, lekin value 80 ho chuki hai, isliye false. Is sawal ka sample order 12 aur amount 100 hai. Order 12 pe now 80 rehta hai. 70 nahi likha jata. Is case ke saath sample order 12 aur amount 100 bhi rakho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. False ka matlab bug hamesha nahi hota. Kabhi iska matlab hai kisi aur ne pehle update kar diya. Zerodha ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Zerodha could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. False ka matlab bug hamesha nahi hota. Kabhi iska matlab hai kisi aur ne pehle update kar diya. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -434,7 +434,7 @@ Ek step samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
 Ek step ka matlab hai doosra thread aadha update nahi dekhta. Is sawal ka sample order 12 aur amount 100 hai. Order 12 pe 50 plus 50 atomic add se 100 banate hain. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Plain int ka plus plus ek step nahi hai. Use atomic se replace karo jab share ho. Zerodha ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Zerodha could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Plain int ka plus plus ek step nahi hai. Use atomic se replace karo jab share ho. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -442,6 +442,6 @@ get aur set alag ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
 get value de deta hai. set use badal deta hai. Dono ke beech koi aur set kar sakta hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 get karke baad mein set karna race hai, addAndGet nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Is pattern ko check then act kehte hain. Atomic class iske liye compareAndSet deti hai. Zerodha ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Zerodha could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Is pattern ko check then act kehte hain. Atomic class iske liye compareAndSet deti hai. Happy path aur break dono chahiye.
 :::
 

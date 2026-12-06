@@ -17,8 +17,8 @@ The chapter walks four stops: The async idea, The pool, The result, and What not
 :::company
 name: WhatsApp
 url: https://www.whatsapp.com/
-hi: WhatsApp ke ek seekhne wale scene mein a system like WhatsApp could accept work now and finish the slow part on a worker. Yeh WhatsApp ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Async kaam sirf padhai ka example hai.
-en: In a public learning example, a system like WhatsApp could accept work now and finish the slow part on a worker. This is not a private number and not an internal design from WhatsApp.
+hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
+en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
 :::
 
 :::steps
@@ -27,9 +27,9 @@ subtitle: Like WhatsApp showing mail for order 12 running on another worker
 nodes: Call | Queue | Return
 captions: submit | worker later | caller free
 pill: ok | focus
-step: 1. Call | Put order 12 and amount 100 on the node Call. Giving control back to the caller is the point of async. The caller does not wait for the worker to finish. | focus: 0
-step: 2. Queue | Move to Queue and run the sample. The request for order 12 and amount 100 can return before the mail finishes. | focus: 1
-step: 3. Return | On the last node Return, check the boundary. If the caller still calls future get, the flow becomes sync again and the async benefit is gone. | focus: 2
+step: 1. Call | Giving control back to the caller is the point of async. The caller does not wait for the worker to finish. | focus: 0
+step: 2. Queue | The request for order 12 and amount 100 can return before the mail finishes. | focus: 1
+step: 3. Return | If the caller still calls future get, the flow becomes sync again and the async benefit is gone. | focus: 2
 :::
 
 Learn the rule by executing it once. The async annotation sends the method to a worker. The caller can return while the work is still running. The execution is small on purpose: order 12, amount 100. Mail for order 12 with amount 100 goes to a worker, and the caller can receive 202 immediately. After that execution, The async idea is a thing you did, not a heading you memorised.
@@ -44,9 +44,9 @@ subtitle: Like WhatsApp and Return to the caller
 nodes: Call | Queue | Return
 captions: submit | worker later | caller free
 pill: ok | focus
-step: 1. Call | Put order 12 and amount 100 on the node Call. Giving control back to the caller is the point of async. The caller does not wait for the worker to finish. | focus: 0
-step: 2. Queue | Move to Queue and run the sample. The request for order 12 and amount 100 can return before the mail finishes. | focus: 1
-step: 3. Return | On the last node Return, check the boundary. If the caller still calls future get, the flow becomes sync again and the async benefit is gone. | focus: 2
+step: 1. Call | Giving control back to the caller is the point of async. The caller does not wait for the worker to finish. | focus: 0
+step: 2. Queue | The request for order 12 and amount 100 can return before the mail finishes. | focus: 1
+step: 3. Return | If the caller still calls future get, the flow becomes sync again and the async benefit is gone. | focus: 2
 :::
 
 Return to the caller means this in plain words. Giving control back to the caller is the point of async. The caller does not wait for the worker to finish. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. The request for order 12 and amount 100 can return before the mail finishes. If you cannot recompute that by hand, the definition is still foggy.
@@ -61,9 +61,9 @@ subtitle: Like WhatsApp and Work on another thread
 nodes: Worker | Mail | Done
 captions: pool thread | sends | later
 pill: ok | focus
-step: 1. Worker | Put order 12 and amount 100 on the node Worker. The work happens on another thread. Shared mutable data is not safe on that thread unless you protect it. | focus: 0
-step: 2. Mail | Move to Mail and run the sample. The mail for order 12 prints amount 100 inside the worker, and the main thread can return before that. | focus: 1
-step: 3. Done | On the last node Done, check the boundary. A request scoped bean will not be found on the worker, because that scope is tied to the caller thread. | focus: 2
+step: 1. Worker | The work happens on another thread. Shared mutable data is not safe on that thread unless you protect it. | focus: 0
+step: 2. Mail | The mail for order 12 prints amount 100 inside the worker, and the main thread can return before that. | focus: 1
+step: 3. Done | A request scoped bean will not be found on the worker, because that scope is tied to the caller thread. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. The mail for order 12 prints amount 100 inside the worker, and the main thread can return before that. Call this part Work on another thread. The work happens on another thread. Shared mutable data is not safe on that thread unless you protect it. A fresher should be able to repeat those two sentences without a slide.
@@ -75,8 +75,8 @@ Now break the sample on purpose. A request scoped bean will not be found on the 
 :::company
 name: WhatsApp
 url: https://www.whatsapp.com/
-hi: WhatsApp ke ek seekhne wale scene mein a system like WhatsApp could accept work now and finish the slow part on a worker. Yeh WhatsApp ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Async kaam sirf padhai ka example hai.
-en: In a public learning example, a system like WhatsApp could accept work now and finish the slow part on a worker. This is not a private number and not an internal design from WhatsApp.
+hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
+en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
 :::
 
 :::steps
@@ -85,9 +85,9 @@ subtitle: Like WhatsApp showing order 12 using a bounded worker
 nodes: Size | Queue | Reject
 captions: fixed workers | wait | or fail fast
 pill: ok | focus
-step: 1. Size | Put order 12 and amount 100 on the node Size. A bounded pool means the worker count is fixed. Extra work waits in a queue or is rejected. | focus: 0
-step: 2. Queue | Move to Queue and run the sample. Order 12 with amount 100 runs on one worker, and a second task waits for that worker to be free. | focus: 1
-step: 3. Reject | On the last node Reject, check the boundary. An unlimited queue can still run out of memory. Cap the queue size too. | focus: 2
+step: 1. Size | A bounded pool means the worker count is fixed. Extra work waits in a queue or is rejected. | focus: 0
+step: 2. Queue | Order 12 with amount 100 runs on one worker, and a second task waits for that worker to be free. | focus: 1
+step: 3. Reject | An unlimited queue can still run out of memory. Cap the queue size too. | focus: 2
 :::
 
 Hold the helper story to one order. A pool is a set of workers that already exist. An unbounded default can create a new thread for every task. Do the arithmetic or the status check out loud. The mail for order 12 runs on one worker with amount 100, and the program stops after shutdown. That concrete line is the whole point of studying The pool with amount 100.
@@ -102,9 +102,9 @@ subtitle: Like WhatsApp and A bounded pool
 nodes: Size | Queue | Reject
 captions: fixed workers | wait | or fail fast
 pill: ok | focus
-step: 1. Size | Put order 12 and amount 100 on the node Size. A bounded pool means the worker count is fixed. Extra work waits in a queue or is rejected. | focus: 0
-step: 2. Queue | Move to Queue and run the sample. Order 12 with amount 100 runs on one worker, and a second task waits for that worker to be free. | focus: 1
-step: 3. Reject | On the last node Reject, check the boundary. An unlimited queue can still run out of memory. Cap the queue size too. | focus: 2
+step: 1. Size | A bounded pool means the worker count is fixed. Extra work waits in a queue or is rejected. | focus: 0
+step: 2. Queue | Order 12 with amount 100 runs on one worker, and a second task waits for that worker to be free. | focus: 1
+step: 3. Reject | An unlimited queue can still run out of memory. Cap the queue size too. | focus: 2
 :::
 
 Read this as a bug you want to prevent. A bounded pool means the worker count is fixed. Extra work waits in a queue or is rejected. The safe walk uses order 12 and amount 100. Order 12 with amount 100 runs on one worker, and a second task waits for that worker to be free. That is A bounded pool with the numbers still visible, not a definition floating alone.
@@ -119,9 +119,9 @@ subtitle: Like WhatsApp and A named pool
 nodes: Name | Mail | Pay
 captions: separate | slow ok | do not share
 pill: ok | focus
-step: 1. Name | Put order 12 and amount 100 on the node Name. A named pool gives different work its own workers, so a crowd of mail does not block payment. | focus: 0
-step: 2. Mail | Move to Mail and run the sample. Mail for order 12 goes to its own pool with amount 100, and the payment pool stays separate. | focus: 1
-step: 3. Pay | On the last node Pay, check the boundary. If mail and payment share one common pool, slow mail will delay payment. | focus: 2
+step: 1. Name | A named pool gives different work its own workers, so a crowd of mail does not block payment. | focus: 0
+step: 2. Mail | Mail for order 12 goes to its own pool with amount 100, and the payment pool stays separate. | focus: 1
+step: 3. Pay | If mail and payment share one common pool, slow mail will delay payment. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. Mail for order 12 goes to its own pool with amount 100, and the payment pool stays separate. On the right write the name A named pool. A named pool gives different work its own workers, so a crowd of mail does not block payment. The two sides belong together, or the answer is only a slogan.
@@ -154,8 +154,8 @@ order 12 mailed amount 100
 :::company
 name: WhatsApp
 url: https://www.whatsapp.com/
-hi: WhatsApp ke ek seekhne wale scene mein a system like WhatsApp could accept work now and finish the slow part on a worker. Yeh WhatsApp ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Async kaam sirf padhai ka example hai.
-en: In a public learning example, a system like WhatsApp could accept work now and finish the slow part on a worker. This is not a private number and not an internal design from WhatsApp.
+hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
+en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
 :::
 
 :::steps
@@ -164,9 +164,9 @@ subtitle: Like WhatsApp showing order 12 receiving 202
 nodes: Accept | 202 | Later
 captions: queued | response | mail runs
 pill: ok | focus
-step: 1. Accept | Put order 12 and amount 100 on the node Accept. 202 tells the client the request is queued. It is not a 200 that means complete. | focus: 0
-step: 2. 202 | Move to 202 and run the sample. Order 12 with amount 100 returns 202 when the mail is sent later. | focus: 1
-step: 3. Later | On the last node Later, check the boundary. Do not mix 201 and 202. 201 means the resource exists. 202 means the work happens later. | focus: 2
+step: 1. Accept | 202 tells the client the request is queued. It is not a 200 that means complete. | focus: 0
+step: 2. 202 | Order 12 with amount 100 returns 202 when the mail is sent later. | focus: 1
+step: 3. Later | Do not mix 201 and 202. 201 means the resource exists. 202 means the work happens later. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. Order 12 receives 202 as soon as it is accepted, and the mail of amount 100 happens later. Call this part The result. 202 means the work was accepted, not completed. A later failure must be reported separately. A fresher should be able to repeat those two sentences without a slide.
@@ -181,9 +181,9 @@ subtitle: Like WhatsApp and 202 accepted
 nodes: Accept | 202 | Later
 captions: queued | response | mail runs
 pill: ok | focus
-step: 1. Accept | Put order 12 and amount 100 on the node Accept. 202 tells the client the request is queued. It is not a 200 that means complete. | focus: 0
-step: 2. 202 | Move to 202 and run the sample. Order 12 with amount 100 returns 202 when the mail is sent later. | focus: 1
-step: 3. Later | On the last node Later, check the boundary. Do not mix 201 and 202. 201 means the resource exists. 202 means the work happens later. | focus: 2
+step: 1. Accept | 202 tells the client the request is queued. It is not a 200 that means complete. | focus: 0
+step: 2. 202 | Order 12 with amount 100 returns 202 when the mail is sent later. | focus: 1
+step: 3. Later | Do not mix 201 and 202. 201 means the resource exists. 202 means the work happens later. | focus: 2
 :::
 
 A reviewer asks what 202 accepted changes for a single request. 202 tells the client the request is queued. It is not a 200 that means complete. You answer with the sample, not with a diagram full of arrows. Order 12 with amount 100 returns 202 when the mail is sent later. Order 12 and amount 100 stay on the page until the result is obvious.
@@ -216,9 +216,9 @@ subtitle: Like WhatsApp and Failure later
 nodes: Worker | Error | Visible
 captions: throws | not in http | need a place
 pill: ok | focus
-step: 1. Worker | Put order 12 and amount 100 on the node Worker. A later failure does not enter the HTTP response, because the response has already left. | focus: 0
-step: 2. Error | Move to Error and run the sample. If mail for order 12 and amount 100 fails, the 202 has already gone. Write the status somewhere else. | focus: 1
-step: 3. Visible | On the last node Visible, check the boundary. Writing a log and forgetting it leaves the user blind. Keep a status row or a retry queue. | focus: 2
+step: 1. Worker | A later failure does not enter the HTTP response, because the response has already left. | focus: 0
+step: 2. Error | If mail for order 12 and amount 100 fails, the 202 has already gone. Write the status somewhere else. | focus: 1
+step: 3. Visible | Writing a log and forgetting it leaves the user blind. Keep a status row or a retry queue. | focus: 2
 :::
 
 Learn the rule by executing it once. A later failure does not enter the HTTP response, because the response has already left. The execution is small on purpose: order 12, amount 100. If mail for order 12 and amount 100 fails, the 202 has already gone. Write the status somewhere else. After that execution, Failure later is a thing you did, not a heading you memorised.
@@ -230,8 +230,8 @@ The failure mode is part of the feature. Writing a log and forgetting it leaves 
 :::company
 name: WhatsApp
 url: https://www.whatsapp.com/
-hi: WhatsApp ke ek seekhne wale scene mein a system like WhatsApp could accept work now and finish the slow part on a worker. Yeh WhatsApp ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Async kaam sirf padhai ka example hai.
-en: In a public learning example, a system like WhatsApp could accept work now and finish the slow part on a worker. This is not a private number and not an internal design from WhatsApp.
+hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
+en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
 :::
 
 :::steps
@@ -240,9 +240,9 @@ subtitle: Like WhatsApp showing payment for order 12 staying synchronous
 nodes: User | Wait | Result
 captions: on screen | need answer | paid or not
 pill: ok | focus
-step: 1. User | Put order 12 and amount 100 on the node User. The result the user is waiting for should stay synchronous, so the screen tells the truth. | focus: 0
-step: 2. Wait | Move to Wait and run the sample. The payment answer for order 12 and amount 100 is needed now. A 202 is not enough. | focus: 1
-step: 3. Result | On the last node Result, check the boundary. Still set a timeout. Synchronous does not mean waiting forever. | focus: 2
+step: 1. User | The result the user is waiting for should stay synchronous, so the screen tells the truth. | focus: 0
+step: 2. Wait | The payment answer for order 12 and amount 100 is needed now. A 202 is not enough. | focus: 1
+step: 3. Result | Still set a timeout. Synchronous does not mean waiting forever. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. The payment result for order 12 and amount 100 is needed now. The mail can happen later. On the right write the name What not to make async. Do not make async the answer the user is watching on the screen right now. Make async the part that can happen later. The two sides belong together, or the answer is only a slogan.
@@ -257,9 +257,9 @@ subtitle: Like WhatsApp and The payment the user is watching
 nodes: User | Wait | Result
 captions: on screen | need answer | paid or not
 pill: ok | focus
-step: 1. User | Put order 12 and amount 100 on the node User. The result the user is waiting for should stay synchronous, so the screen tells the truth. | focus: 0
-step: 2. Wait | Move to Wait and run the sample. The payment answer for order 12 and amount 100 is needed now. A 202 is not enough. | focus: 1
-step: 3. Result | On the last node Result, check the boundary. Still set a timeout. Synchronous does not mean waiting forever. | focus: 2
+step: 1. User | The result the user is waiting for should stay synchronous, so the screen tells the truth. | focus: 0
+step: 2. Wait | The payment answer for order 12 and amount 100 is needed now. A 202 is not enough. | focus: 1
+step: 3. Result | Still set a timeout. Synchronous does not mean waiting forever. | focus: 2
 :::
 
 Separate the word from the effect. The word is The payment the user is watching. The effect on the sample is next. The result the user is waiting for should stay synchronous, so the screen tells the truth. The payment answer for order 12 and amount 100 is needed now. A 202 is not enough. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
@@ -274,9 +274,9 @@ subtitle: Like WhatsApp and Mail that can wait
 nodes: Mail | Later | Ok
 captions: not on screen | worker | 202 fine
 pill: ok | focus
-step: 1. Mail | Put order 12 and amount 100 on the node Mail. Mail, a receipt copy, or analytics can happen later. The next click does not depend on them. | focus: 0
-step: 2. Later | Move to Later and run the sample. After order 12 with amount 100 is confirmed, the mail can run async. | focus: 1
-step: 3. Ok | On the last node Ok, check the boundary. Do not delay the mail so long that the user orders twice. Showing a status is still required. | focus: 2
+step: 1. Mail | Mail, a receipt copy, or analytics can happen later. The next click does not depend on them. | focus: 0
+step: 2. Later | After order 12 with amount 100 is confirmed, the mail can run async. | focus: 1
+step: 3. Ok | Do not delay the mail so long that the user orders twice. Showing a status is still required. | focus: 2
 :::
 
 Hold the helper story to one order. Mail, a receipt copy, or analytics can happen later. The next click does not depend on them. Do the arithmetic or the status check out loud. After order 12 with amount 100 is confirmed, the mail can run async. That concrete line is the whole point of studying Mail that can wait with amount 100.
@@ -397,7 +397,7 @@ What is A bounded pool, in one definition a fresher can repeat?
 ---
 A bounded pool means the worker count is fixed. Extra work waits in a queue or is rejected. The sample for this answer is order 12 with amount 100. Order 12 with amount 100 runs on one worker, and a second task waits for that worker to be free. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. An unlimited queue can still run out of memory. Cap the queue size too. Do not invent a private number or an internal design for WhatsApp, because you do not have that data. You may say that a system like WhatsApp could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. An unlimited queue can still run out of memory. Cap the queue size too. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -405,7 +405,7 @@ How do you dry-run A named pool on order 12 with amount 100?
 ---
 A named pool gives different work its own workers, so a crowd of mail does not block payment. The sample for this answer is order 12 with amount 100. Mail for order 12 goes to its own pool with amount 100, and the payment pool stays separate. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. If mail and payment share one common pool, slow mail will delay payment. Do not invent a private number or an internal design for WhatsApp, because you do not have that data. You may say that a system like WhatsApp could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. If mail and payment share one common pool, slow mail will delay payment. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -413,7 +413,7 @@ What bug ships if the team ignores the boundary of 202 accepted?
 ---
 202 tells the client the request is queued. It is not a 200 that means complete. The sample for this answer is order 12 with amount 100. Order 12 with amount 100 returns 202 when the mail is sent later. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Do not mix 201 and 202. 201 means the resource exists. 202 means the work happens later. Do not invent a private number or an internal design for WhatsApp, because you do not have that data. You may say that a system like WhatsApp could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Do not mix 201 and 202. 201 means the resource exists. 202 means the work happens later. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -421,7 +421,7 @@ Why is the happy path alone a weak interview answer for Failure later?
 ---
 A later failure does not enter the HTTP response, because the response has already left. The sample for this answer is order 12 with amount 100. If mail for order 12 and amount 100 fails, the 202 has already gone. Write the status somewhere else. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Writing a log and forgetting it leaves the user blind. Keep a status row or a retry queue. Do not invent a private number or an internal design for WhatsApp, because you do not have that data. You may say that a system like WhatsApp could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Writing a log and forgetting it leaves the user blind. Keep a status row or a retry queue. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -429,7 +429,7 @@ What must you refuse to invent about a real company while explaining Return to t
 ---
 Giving control back to the caller is the point of async. The caller does not wait for the worker to finish. The sample for this answer is order 12 with amount 100. The request for order 12 and amount 100 can return before the mail finishes. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. If the caller still calls future get, the flow becomes sync again and the async benefit is gone. Do not invent a private number or an internal design for WhatsApp, because you do not have that data. You may say that a system like WhatsApp could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. If the caller still calls future get, the flow becomes sync again and the async benefit is gone. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -437,6 +437,6 @@ Which small numbers do you write for Work on another thread, and why those numbe
 ---
 The work happens on another thread. Shared mutable data is not safe on that thread unless you protect it. The sample for this answer is order 12 with amount 100. The mail for order 12 prints amount 100 inside the worker, and the main thread can return before that. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. A request scoped bean will not be found on the worker, because that scope is tied to the caller thread. Do not invent a private number or an internal design for WhatsApp, because you do not have that data. You may say that a system like WhatsApp could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. A request scoped bean will not be found on the worker, because that scope is tied to the caller thread. The success case and the break both belong in the answer.
 :::
 

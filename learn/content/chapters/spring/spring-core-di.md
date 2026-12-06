@@ -17,8 +17,8 @@ Is chapter mein char stops hain: Container new ka malik hai, Pass karne ke do ta
 :::company
 name: Swiggy
 url: https://www.swiggy.com/
-hi: Swiggy ke ek seekhne wale scene mein a system like Swiggy could pass a tax helper into billing from outside. Yeh Swiggy ka private number nahi hai, kyunki andar ka design humein pata nahi, aur IoC aur Dependency Injection sirf padhai ka example hai.
-en: In a public learning example, a system like Swiggy could pass a tax helper into billing from outside. This is not a private number and not an internal design from Swiggy.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps
@@ -96,8 +96,8 @@ order 12 total 105
 :::company
 name: Swiggy
 url: https://www.swiggy.com/
-hi: Swiggy ke ek seekhne wale scene mein a system like Swiggy could pass a tax helper into billing from outside. Yeh Swiggy ka private number nahi hai, kyunki andar ka design humein pata nahi, aur IoC aur Dependency Injection sirf padhai ka example hai.
-en: In a public learning example, a system like Swiggy could pass a tax helper into billing from outside. This is not a private number and not an internal design from Swiggy.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps
@@ -154,8 +154,8 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Agar re
 :::company
 name: Swiggy
 url: https://www.swiggy.com/
-hi: Swiggy ke ek seekhne wale scene mein a system like Swiggy could pass a tax helper into billing from outside. Yeh Swiggy ka private number nahi hai, kyunki andar ka design humein pata nahi, aur IoC aur Dependency Injection sirf padhai ka example hai.
-en: In a public learning example, a system like Swiggy could pass a tax helper into billing from outside. This is not a private number and not an internal design from Swiggy.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps
@@ -212,8 +212,8 @@ Failure mode feature ka hissa hai. Agar fake hamesha 0 de aur production tax 5 h
 :::company
 name: Swiggy
 url: https://www.swiggy.com/
-hi: Swiggy ke ek seekhne wale scene mein a system like Swiggy could pass a tax helper into billing from outside. Yeh Swiggy ka private number nahi hai, kyunki andar ka design humein pata nahi, aur IoC aur Dependency Injection sirf padhai ka example hai.
-en: In a public learning example, a system like Swiggy could pass a tax helper into billing from outside. This is not a private number and not an internal design from Swiggy.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps
@@ -402,7 +402,7 @@ Constructor injection kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
 Constructor injection helper ko constructor argument banati hai, isliye field final reh sakti hai aur object kabhi aadha nahi hota. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ke liye new Billing(tax) helper store karta hai, phir amount 100 pe 5 percent tax laga kar total 105 deta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Argument bhoolna compile error hai, jo pehli order pe null pointer se zyada clear aur pehle aata hai. Swiggy ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Swiggy could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Argument bhoolna compile error hai, jo pehli order pe null pointer se zyada clear aur pehle aata hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -410,7 +410,7 @@ Setter injection ko order 12 aur amount 100 pe kaise dry-run karoge?
 ---
 Setter injection pehle object banati hai aur helper baad mein set karti hai, yeh tabhi theek hai jab helper sach mein optional ho. Is sawal ka sample order 12 aur amount 100 hai. Pehle khaali billing banti hai, phir setTax chalta hai, aur tab order 12 amount 100 leta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Agar request construction aur setter ke beech aa jaye, to amount 100 null helper ke saath chala jata hai. Swiggy ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Swiggy could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Agar request construction aur setter ke beech aa jaye, to amount 100 null helper ke saath chala jata hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -418,7 +418,7 @@ Agar team Interface pe likho ki boundary ignore kare to kaun sa bug ship hota ha
 ---
 Interface methods ki list hai bina body ke, aur billing ko interface type rakhna chahiye, ek concrete class nahi. Is sawal ka sample order 12 aur amount 100 hai. Order 12 pe TaxCalculator.tax(100) 5 return karta hai, chahe peeche real client ho ya fake. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Agar billing seedha HTTP class import kare, to unit test network ke bina nahi chalega. Swiggy ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Swiggy could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Agar billing seedha HTTP class import kare, to unit test network ke bina nahi chalega. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -426,7 +426,7 @@ Test mein fake ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
 Fake ek test object hai jo fixed jawab deta hai, aur injection hi test ko woh fake pass karne deta hai. Is sawal ka sample order 12 aur amount 100 hai. Fake amount 100 pe 5 deta hai, isliye order 12 ka test total 105 expect karta hai aur asli service call nahi karta. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Agar fake hamesha 0 de aur production tax 5 ho, to test bug chhupa dega, isliye test ka naam stubbed rate bolna chahiye. Swiggy ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Swiggy could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Agar fake hamesha 0 de aur production tax 5 ho, to test bug chhupa dega, isliye test ka naam stubbed rate bolna chahiye. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -434,7 +434,7 @@ Inversion of Control samjhate waqt asli company ke baare mein kya gadhna nahi ch
 ---
 IoC ka matlab hai ki framework, woh library jo app ko start karti hai, new call karti hai, aur aapki class ko taiyar object milta hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 se pehle container billing object aur tax helper bana chuka hota hai, isliye amount 100 request ke andar new nahi hota. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Agar aapka code helper pe new karta rehta hai, to container control mein nahi hai aur test helper ko badal nahi sakta. Swiggy ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Swiggy could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Agar aapka code helper pe new karta rehta hai, to container control mein nahi hai aur test helper ko badal nahi sakta. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -442,6 +442,6 @@ Dependency injection ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
 DI ka matlab hai ki zaroori object parameter ki tarah aata hai, isliye class apni zaroorat likhti hai, use khud nahi banati. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki billing ko tax percent 5 milta hai, amount 100 ka tax 5 banta hai, aur total 105 return hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Null helper amount 100 ke pehle use pe crash karega, jo startup failure se late hai. Swiggy ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Swiggy could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Null helper amount 100 ke pehle use pe crash karega, jo startup failure se late hai. Happy path aur break dono chahiye.
 :::
 

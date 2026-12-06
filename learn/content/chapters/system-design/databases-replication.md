@@ -17,8 +17,8 @@ Primary version 40 hai aur replica version 34 hai. Lag 40 minus 34 hai, yaani 6 
 :::company
 name: Paytm
 url: https://paytm.com
-hi: Ek system jaise Paytm balance ki copy rakhta hai taaki reads primary ko akela na thakaayein. Yeh Paytm ka private lag nahi hai.
-en: A system like Paytm could keep a copy of a balance so reads do not all land on the primary. This is not a private Paytm lag.
+hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
+en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
 :::
 
 :::steps
@@ -73,8 +73,8 @@ Agar beech ka hissa fail ho, aage ka number tab bhi print ho sakta hai, lekin us
 :::company
 name: Paytm
 url: https://paytm.com
-hi: Ek system jaise Paytm balance ki copy rakhta hai taaki reads primary ko akela na thakaayein. Yeh Paytm ka private lag nahi hai.
-en: A system like Paytm could keep a copy of a balance so reads do not all land on the primary. This is not a private Paytm lag.
+hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
+en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
 :::
 
 :::steps
@@ -148,8 +148,8 @@ public class ReplicaLag {
 :::company
 name: Paytm
 url: https://paytm.com
-hi: Ek system jaise Paytm balance ki copy rakhta hai taaki reads primary ko akela na thakaayein. Yeh Paytm ka private lag nahi hai.
-en: A system like Paytm could keep a copy of a balance so reads do not all land on the primary. This is not a private Paytm lag.
+hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
+en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
 :::
 
 :::steps
@@ -224,8 +224,8 @@ public class ReplicaReads {
 :::company
 name: Paytm
 url: https://paytm.com
-hi: Ek system jaise Paytm balance ki copy rakhta hai taaki reads primary ko akela na thakaayein. Yeh Paytm ka private lag nahi hai.
-en: A system like Paytm could keep a copy of a balance so reads do not all land on the primary. This is not a private Paytm lag.
+hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
+en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
 :::
 
 :::steps

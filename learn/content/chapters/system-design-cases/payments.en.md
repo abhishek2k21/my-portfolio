@@ -17,8 +17,8 @@ The numbers are a lesson assumption. divide 500 by 50 to get 10. The unit is ret
 :::company
 name: Razorpay
 url: https://razorpay.com
-hi: Ek system jaise Razorpay same key pe doosri call ko naya charge nahi banata, isliye retry safe rehta hai. Yeh Razorpay ka private ledger nahi hai.
-en: A system like Razorpay could refuse a second charge for the same key, so a retry stays safe. This is not a private Razorpay ledger.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps
@@ -73,8 +73,8 @@ Another non-functional point is availability, but do not leave it half-said with
 :::company
 name: Razorpay
 url: https://razorpay.com
-hi: Ek system jaise Razorpay same key pe doosri call ko naya charge nahi banata, isliye retry safe rehta hai. Yeh Razorpay ka private ledger nahi hai.
-en: A system like Razorpay could refuse a second charge for the same key, so a retry stays safe. This is not a private Razorpay ledger.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps
@@ -149,8 +149,8 @@ public class PayRetries {
 :::company
 name: Razorpay
 url: https://razorpay.com
-hi: Ek system jaise Razorpay same key pe doosri call ko naya charge nahi banata, isliye retry safe rehta hai. Yeh Razorpay ka private ledger nahi hai.
-en: A system like Razorpay could refuse a second charge for the same key, so a retry stays safe. This is not a private Razorpay ledger.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps
@@ -205,8 +205,8 @@ Keep a short code and one sentence in the body that names the next action. The a
 :::company
 name: Razorpay
 url: https://razorpay.com
-hi: Ek system jaise Razorpay same key pe doosri call ko naya charge nahi banata, isliye retry safe rehta hai. Yeh Razorpay ka private ledger nahi hai.
-en: A system like Razorpay could refuse a second charge for the same key, so a retry stays safe. This is not a private Razorpay ledger.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps
@@ -261,8 +261,8 @@ Do not make the lookup a full table scan. At 10 retries per second, a scan is ex
 :::company
 name: Razorpay
 url: https://razorpay.com
-hi: Ek system jaise Razorpay same key pe doosri call ko naya charge nahi banata, isliye retry safe rehta hai. Yeh Razorpay ka private ledger nahi hai.
-en: A system like Razorpay could refuse a second charge for the same key, so a retry stays safe. This is not a private Razorpay ledger.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps
@@ -317,8 +317,8 @@ Do not make the read path as heavy as the write path. Reads are 50 times the wri
 :::company
 name: Razorpay
 url: https://razorpay.com
-hi: Ek system jaise Razorpay same key pe doosri call ko naya charge nahi banata, isliye retry safe rehta hai. Yeh Razorpay ka private ledger nahi hai.
-en: A system like Razorpay could refuse a second charge for the same key, so a retry stays safe. This is not a private Razorpay ledger.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps
@@ -400,8 +400,8 @@ public class PayOnce {
 :::company
 name: Razorpay
 url: https://razorpay.com
-hi: Ek system jaise Razorpay same key pe doosri call ko naya charge nahi banata, isliye retry safe rehta hai. Yeh Razorpay ka private ledger nahi hai.
-en: A system like Razorpay could refuse a second charge for the same key, so a retry stays safe. This is not a private Razorpay ledger.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps

@@ -17,8 +17,8 @@ Numbers lesson assumption hain. 100 ko 100 se multiply karke 10000 milta hai. Un
 :::company
 name: Google
 url: https://www.google.com
-hi: Ek system jaise Google ek lambe link ko chhote code mein badal sakta hai, isliye log use aasani se share karte hain. Yeh Google ka private shortener nahi hai.
-en: A system like Google could turn a long link into a short code so people can share it. This is not a private Google shortener.
+hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
+en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
 :::
 
 :::steps
@@ -73,8 +73,8 @@ Ek aur non-functional point availability ka hai, lekin use CAP chapter ke bina a
 :::company
 name: Google
 url: https://www.google.com
-hi: Ek system jaise Google ek lambe link ko chhote code mein badal sakta hai, isliye log use aasani se share karte hain. Yeh Google ka private shortener nahi hai.
-en: A system like Google could turn a long link into a short code so people can share it. This is not a private Google shortener.
+hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
+en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
 :::
 
 :::steps
@@ -148,8 +148,8 @@ public class ShortReads {
 :::company
 name: Google
 url: https://www.google.com
-hi: Ek system jaise Google ek lambe link ko chhote code mein badal sakta hai, isliye log use aasani se share karte hain. Yeh Google ka private shortener nahi hai.
-en: A system like Google could turn a long link into a short code so people can share it. This is not a private Google shortener.
+hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
+en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
 :::
 
 :::steps
@@ -204,8 +204,8 @@ Body mein ek short code aur ek sentence rakho jo next action bole. Lamba URL kha
 :::company
 name: Google
 url: https://www.google.com
-hi: Ek system jaise Google ek lambe link ko chhote code mein badal sakta hai, isliye log use aasani se share karte hain. Yeh Google ka private shortener nahi hai.
-en: A system like Google could turn a long link into a short code so people can share it. This is not a private Google shortener.
+hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
+en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
 :::
 
 :::steps
@@ -260,8 +260,8 @@ Lookup ko poori table scan mat banana. 10000 redirects per second pe scan mahang
 :::company
 name: Google
 url: https://www.google.com
-hi: Ek system jaise Google ek lambe link ko chhote code mein badal sakta hai, isliye log use aasani se share karte hain. Yeh Google ka private shortener nahi hai.
-en: A system like Google could turn a long link into a short code so people can share it. This is not a private Google shortener.
+hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
+en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
 :::
 
 :::steps
@@ -316,8 +316,8 @@ Read path ko write path jitna bhaari mat banao. Reads 100 guna zyada hain is ass
 :::company
 name: Google
 url: https://www.google.com
-hi: Ek system jaise Google ek lambe link ko chhote code mein badal sakta hai, isliye log use aasani se share karte hain. Yeh Google ka private shortener nahi hai.
-en: A system like Google could turn a long link into a short code so people can share it. This is not a private Google shortener.
+hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
+en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
 :::
 
 :::steps
@@ -396,8 +396,8 @@ public class Base62Len {
 :::company
 name: Google
 url: https://www.google.com
-hi: Ek system jaise Google ek lambe link ko chhote code mein badal sakta hai, isliye log use aasani se share karte hain. Yeh Google ka private shortener nahi hai.
-en: A system like Google could turn a long link into a short code so people can share it. This is not a private Google shortener.
+hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
+en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
 :::
 
 :::steps

@@ -17,8 +17,8 @@ The numbers are a lesson assumption. divide 20000 by 4 to get 5000. The unit is 
 :::company
 name: Ola
 url: https://www.olacabs.com
-hi: Ek system jaise Ola rider ko nazdeek driver se mila sakta hai, isliye location ek cell mein rakhi jaati hai. Yeh Ola ka private matching nahi hai.
-en: A system like Ola could match a rider to a nearby driver, so location is kept in a cell. This is not private Ola matching.
+hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
+en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
 :::
 
 :::steps
@@ -73,8 +73,8 @@ Another non-functional point is availability, but do not leave it half-said with
 :::company
 name: Ola
 url: https://www.olacabs.com
-hi: Ek system jaise Ola rider ko nazdeek driver se mila sakta hai, isliye location ek cell mein rakhi jaati hai. Yeh Ola ka private matching nahi hai.
-en: A system like Ola could match a rider to a nearby driver, so location is kept in a cell. This is not private Ola matching.
+hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
+en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
 :::
 
 :::steps
@@ -148,8 +148,8 @@ public class DriverUpdates {
 :::company
 name: Ola
 url: https://www.olacabs.com
-hi: Ek system jaise Ola rider ko nazdeek driver se mila sakta hai, isliye location ek cell mein rakhi jaati hai. Yeh Ola ka private matching nahi hai.
-en: A system like Ola could match a rider to a nearby driver, so location is kept in a cell. This is not private Ola matching.
+hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
+en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
 :::
 
 :::steps
@@ -204,8 +204,8 @@ Keep a short code and one sentence in the body that names the next action. The l
 :::company
 name: Ola
 url: https://www.olacabs.com
-hi: Ek system jaise Ola rider ko nazdeek driver se mila sakta hai, isliye location ek cell mein rakhi jaati hai. Yeh Ola ka private matching nahi hai.
-en: A system like Ola could match a rider to a nearby driver, so location is kept in a cell. This is not private Ola matching.
+hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
+en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
 :::
 
 :::steps
@@ -260,8 +260,8 @@ Do not make the lookup a full table scan. At 5000 location updates per second, a
 :::company
 name: Ola
 url: https://www.olacabs.com
-hi: Ek system jaise Ola rider ko nazdeek driver se mila sakta hai, isliye location ek cell mein rakhi jaati hai. Yeh Ola ka private matching nahi hai.
-en: A system like Ola could match a rider to a nearby driver, so location is kept in a cell. This is not private Ola matching.
+hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
+en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
 :::
 
 :::steps
@@ -316,8 +316,8 @@ Do not make the read path as heavy as the write path. Reads are 4 times the writ
 :::company
 name: Ola
 url: https://www.olacabs.com
-hi: Ek system jaise Ola rider ko nazdeek driver se mila sakta hai, isliye location ek cell mein rakhi jaati hai. Yeh Ola ka private matching nahi hai.
-en: A system like Ola could match a rider to a nearby driver, so location is kept in a cell. This is not private Ola matching.
+hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
+en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
 :::
 
 :::steps
@@ -394,8 +394,8 @@ public class NearestDriver {
 :::company
 name: Ola
 url: https://www.olacabs.com
-hi: Ek system jaise Ola rider ko nazdeek driver se mila sakta hai, isliye location ek cell mein rakhi jaati hai. Yeh Ola ka private matching nahi hai.
-en: A system like Ola could match a rider to a nearby driver, so location is kept in a cell. This is not private Ola matching.
+hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
+en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
 :::
 
 :::steps

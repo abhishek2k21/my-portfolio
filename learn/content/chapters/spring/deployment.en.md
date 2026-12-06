@@ -17,8 +17,8 @@ The chapter walks four stops: The runnable jar, Environment, Profiles in prod, a
 :::company
 name: Amazon
 url: https://www.amazon.com/
-hi: Amazon ke ek seekhne wale scene mein a system like Amazon could ship one jar and read the port from the environment. Yeh Amazon ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Deployment: jar aur env sirf padhai ka example hai.
-en: In a public learning example, a system like Amazon could ship one jar and read the port from the environment. This is not a private number and not an internal design from Amazon.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -27,9 +27,9 @@ subtitle: Like Amazon showing order 12 running from one jar
 nodes: Build | Jar | Run
 captions: package | one file | java -jar
 pill: ok | focus
-step: 1. Build | Put order 12 and amount 100 on the node Build. One jar means the deploy unit is one file. The machine does not need a separate server install. | focus: 0
-step: 2. Jar | Move to Jar and run the sample. Order 12 and amount 100 come from the process that started from this jar. | focus: 1
-step: 3. Run | On the last node Run, check the boundary. Starting two jars on the same port makes the second bind fail. | focus: 2
+step: 1. Build | One jar means the deploy unit is one file. The machine does not need a separate server install. | focus: 0
+step: 2. Jar | Order 12 and amount 100 come from the process that started from this jar. | focus: 1
+step: 3. Run | Starting two jars on the same port makes the second bind fail. | focus: 2
 :::
 
 Learn the rule by executing it once. A runnable jar is the file you start with java -jar. It contains classes and libraries. The execution is small on purpose: order 12, amount 100. The jar for the app that serves order 12 can be thought of as three parts: app.jar, classes, and lib. Keep order 12 and amount 100 as the sample beside this case. After that execution, The runnable jar is a thing you did, not a heading you memorised.
@@ -44,9 +44,9 @@ subtitle: Like Amazon and One runnable jar
 nodes: Build | Jar | Run
 captions: package | one file | java -jar
 pill: ok | focus
-step: 1. Build | Put order 12 and amount 100 on the node Build. One jar means the deploy unit is one file. The machine does not need a separate server install. | focus: 0
-step: 2. Jar | Move to Jar and run the sample. Order 12 and amount 100 come from the process that started from this jar. | focus: 1
-step: 3. Run | On the last node Run, check the boundary. Starting two jars on the same port makes the second bind fail. | focus: 2
+step: 1. Build | One jar means the deploy unit is one file. The machine does not need a separate server install. | focus: 0
+step: 2. Jar | Order 12 and amount 100 come from the process that started from this jar. | focus: 1
+step: 3. Run | Starting two jars on the same port makes the second bind fail. | focus: 2
 :::
 
 One runnable jar means this in plain words. One jar means the deploy unit is one file. The machine does not need a separate server install. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Order 12 and amount 100 come from the process that started from this jar. If you cannot recompute that by hand, the definition is still foggy.
@@ -61,9 +61,9 @@ subtitle: Like Amazon and Inside the jar
 nodes: App | Classes | Lib
 captions: app.jar | your code | dependencies
 pill: ok | focus
-step: 1. App | Put order 12 and amount 100 on the node App. Inside a Boot jar, classes hold your code and lib holds dependencies. | focus: 0
-step: 2. Classes | Move to Classes and run the sample. The code for order 12 is in classes, and a library that helps compute amount 100 can sit in lib. | focus: 1
-step: 3. Lib | On the last node Lib, check the boundary. Pulling lib out and swapping a version means you are not running what you tested. | focus: 2
+step: 1. App | Inside a Boot jar, classes hold your code and lib holds dependencies. | focus: 0
+step: 2. Classes | The code for order 12 is in classes, and a library that helps compute amount 100 can sit in lib. | focus: 1
+step: 3. Lib | Pulling lib out and swapping a version means you are not running what you tested. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. The code for order 12 is in classes, and a library that helps compute amount 100 can sit in lib. Call this part Inside the jar. Inside a Boot jar, classes hold your code and lib holds dependencies. A fresher should be able to repeat those two sentences without a slide.
@@ -93,8 +93,8 @@ app.jar BOOT-INF/classes BOOT-INF/lib
 :::company
 name: Amazon
 url: https://www.amazon.com/
-hi: Amazon ke ek seekhne wale scene mein a system like Amazon could ship one jar and read the port from the environment. Yeh Amazon ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Deployment: jar aur env sirf padhai ka example hai.
-en: In a public learning example, a system like Amazon could ship one jar and read the port from the environment. This is not a private number and not an internal design from Amazon.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -103,9 +103,9 @@ subtitle: Like Amazon showing port and tax for order 12 coming from the environm
 nodes: PORT | TAX | Result
 captions: 8080 | 5 | tax 5
 pill: ok | focus
-step: 1. PORT | Put order 12 and amount 100 on the node PORT. The port says where the process listens. Tax says what percent applies to the amount. | focus: 0
-step: 2. TAX | Move to TAX and run the sample. For order 12, TAX 5 on amount 100 makes tax 5, and the port is 8080. | focus: 1
-step: 3. Result | On the last node Result, check the boundary. If you write port 8080 in code, a second machine needs a new build to change it. | focus: 2
+step: 1. PORT | The port says where the process listens. Tax says what percent applies to the amount. | focus: 0
+step: 2. TAX | For order 12, TAX 5 on amount 100 makes tax 5, and the port is 8080. | focus: 1
+step: 3. Result | If you write port 8080 in code, a second machine needs a new build to change it. | focus: 2
 :::
 
 Hold the helper story to one order. The environment is the set of values outside the process. The code stays the same on every machine, and the values change. Do the arithmetic or the status check out loud. PORT 8080 and TAX 5 make tax 5 on amount 100 for order 12. That concrete line is the whole point of studying Environment with amount 100.
@@ -120,9 +120,9 @@ subtitle: Like Amazon and Port and tax
 nodes: PORT | TAX | Result
 captions: 8080 | 5 | tax 5
 pill: ok | focus
-step: 1. PORT | Put order 12 and amount 100 on the node PORT. The port says where the process listens. Tax says what percent applies to the amount. | focus: 0
-step: 2. TAX | Move to TAX and run the sample. For order 12, TAX 5 on amount 100 makes tax 5, and the port is 8080. | focus: 1
-step: 3. Result | On the last node Result, check the boundary. If you write port 8080 in code, a second machine needs a new build to change it. | focus: 2
+step: 1. PORT | The port says where the process listens. Tax says what percent applies to the amount. | focus: 0
+step: 2. TAX | For order 12, TAX 5 on amount 100 makes tax 5, and the port is 8080. | focus: 1
+step: 3. Result | If you write port 8080 in code, a second machine needs a new build to change it. | focus: 2
 :::
 
 Read this as a bug you want to prevent. The port says where the process listens. Tax says what percent applies to the amount. The safe walk uses order 12 and amount 100. For order 12, TAX 5 on amount 100 makes tax 5, and the port is 8080. That is Port and tax with the numbers still visible, not a definition floating alone.
@@ -160,9 +160,9 @@ subtitle: Like Amazon and Code and config apart
 nodes: Build | Env | Same jar
 captions: once | per machine | many places
 pill: ok | focus
-step: 1. Build | Put order 12 and amount 100 on the node Build. The same jar can run on many machines when config comes from the environment. | focus: 0
-step: 2. Env | Move to Env and run the sample. The jar that serves order 12 and amount 100 is the same in dev and prod, and the TAX value is different. | focus: 1
-step: 3. Same jar | On the last node Same jar, check the boundary. Baking config into the jar sends the secret into that same artifact. | focus: 2
+step: 1. Build | The same jar can run on many machines when config comes from the environment. | focus: 0
+step: 2. Env | The jar that serves order 12 and amount 100 is the same in dev and prod, and the TAX value is different. | focus: 1
+step: 3. Same jar | Baking config into the jar sends the secret into that same artifact. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. The jar that serves order 12 and amount 100 is the same in dev and prod, and the TAX value is different. On the right write the name Code and config apart. The same jar can run on many machines when config comes from the environment. The two sides belong together, or the answer is only a slogan.
@@ -174,8 +174,8 @@ A service that only rehearses the success path will ship the bug. Baking config 
 :::company
 name: Amazon
 url: https://www.amazon.com/
-hi: Amazon ke ek seekhne wale scene mein a system like Amazon could ship one jar and read the port from the environment. Yeh Amazon ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Deployment: jar aur env sirf padhai ka example hai.
-en: In a public learning example, a system like Amazon could ship one jar and read the port from the environment. This is not a private number and not an internal design from Amazon.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -184,9 +184,9 @@ subtitle: Like Amazon showing order 12 running with the prod profile
 nodes: Flag | File | Host
 captions: prod | prod values | real
 pill: ok | focus
-step: 1. Flag | Put order 12 and amount 100 on the node Flag. The prod flag is supplied when the process starts. Do not pick the profile with an if on the host name inside code. | focus: 0
-step: 2. File | Move to File and run the sample. Order 12 with amount 100 uses the real rate when the prod flag is set. | focus: 1
-step: 3. Host | On the last node Host, check the boundary. If the flag is wrong and the app still starts, health can look up while it writes to the wrong database. | focus: 2
+step: 1. Flag | The prod flag is supplied when the process starts. Do not pick the profile with an if on the host name inside code. | focus: 0
+step: 2. File | Order 12 with amount 100 uses the real rate when the prod flag is set. | focus: 1
+step: 3. Host | If the flag is wrong and the app still starts, health can look up while it writes to the wrong database. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. In prod, order 12 sends amount 100 through the real gateway, not the dev gateway. Call this part Profiles in prod. The prod profile is the file or flag that selects production values. A dev password does not belong there. A fresher should be able to repeat those two sentences without a slide.
@@ -201,9 +201,9 @@ subtitle: Like Amazon and Prod profile
 nodes: Flag | File | Host
 captions: prod | prod values | real
 pill: ok | focus
-step: 1. Flag | Put order 12 and amount 100 on the node Flag. The prod flag is supplied when the process starts. Do not pick the profile with an if on the host name inside code. | focus: 0
-step: 2. File | Move to File and run the sample. Order 12 with amount 100 uses the real rate when the prod flag is set. | focus: 1
-step: 3. Host | On the last node Host, check the boundary. If the flag is wrong and the app still starts, health can look up while it writes to the wrong database. | focus: 2
+step: 1. Flag | The prod flag is supplied when the process starts. Do not pick the profile with an if on the host name inside code. | focus: 0
+step: 2. File | Order 12 with amount 100 uses the real rate when the prod flag is set. | focus: 1
+step: 3. Host | If the flag is wrong and the app still starts, health can look up while it writes to the wrong database. | focus: 2
 :::
 
 A reviewer asks what Prod profile changes for a single request. The prod flag is supplied when the process starts. Do not pick the profile with an if on the host name inside code. You answer with the sample, not with a diagram full of arrows. Order 12 with amount 100 uses the real rate when the prod flag is set. Order 12 and amount 100 stay on the page until the result is obvious.
@@ -218,9 +218,9 @@ subtitle: Like Amazon and No dev password in prod
 nodes: Dev | Prod | Secret
 captions: changeme | real | from env
 pill: ok | focus
-step: 1. Dev | Put order 12 and amount 100 on the node Dev. A dev password is weak on purpose. Leaving it in prod is an open door. | focus: 0
-step: 2. Prod | Move to Prod and run the sample. The password for the prod service that handles order 12 and amount 100 should come from the environment, not from the jar. | focus: 1
-step: 3. Secret | On the last node Secret, check the boundary. If you name the example file like a prod profile, people will commit it thinking it is real. | focus: 2
+step: 1. Dev | A dev password is weak on purpose. Leaving it in prod is an open door. | focus: 0
+step: 2. Prod | The password for the prod service that handles order 12 and amount 100 should come from the environment, not from the jar. | focus: 1
+step: 3. Secret | If you name the example file like a prod profile, people will commit it thinking it is real. | focus: 2
 :::
 
 Learn the rule by executing it once. A dev password is weak on purpose. Leaving it in prod is an open door. The execution is small on purpose: order 12, amount 100. The password for the prod service that handles order 12 and amount 100 should come from the environment, not from the jar. After that execution, No dev password in prod is a thing you did, not a heading you memorised.
@@ -232,8 +232,8 @@ The failure mode is part of the feature. If you name the example file like a pro
 :::company
 name: Amazon
 url: https://www.amazon.com/
-hi: Amazon ke ek seekhne wale scene mein a system like Amazon could ship one jar and read the port from the environment. Yeh Amazon ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Deployment: jar aur env sirf padhai ka example hai.
-en: In a public learning example, a system like Amazon could ship one jar and read the port from the environment. This is not a private number and not an internal design from Amazon.
+hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
+en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
 :::
 
 :::steps
@@ -242,9 +242,9 @@ subtitle: Like Amazon showing whether order 12 is up or ready
 nodes: Jvm | Port | Up
 captions: running | bound | alive
 pill: ok | focus
-step: 1. Jvm | Put order 12 and amount 100 on the node Jvm. Up means the process has not crashed. It does not tell you the dependency is fine. | focus: 0
-step: 2. Port | Move to Port and run the sample. The jar for order 12 is running and port 8080 is bound. That is up. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
-step: 3. Up | On the last node Up, check the boundary. A process can stay up during a deadlock or a full thread pool and still take no requests. | focus: 2
+step: 1. Jvm | Up means the process has not crashed. It does not tell you the dependency is fine. | focus: 0
+step: 2. Port | The jar for order 12 is running and port 8080 is bound. That is up. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
+step: 3. Up | A process can stay up during a deadlock or a full thread pool and still take no requests. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. The process for order 12 can be listening on the port, but it is not ready if the database for amount 100 is not ready. On the right write the name Health on the host. Process up means the JVM is alive. Ready means it is fit to take traffic. The two sides belong together, or the answer is only a slogan.
@@ -259,9 +259,9 @@ subtitle: Like Amazon and Process up
 nodes: Jvm | Port | Up
 captions: running | bound | alive
 pill: ok | focus
-step: 1. Jvm | Put order 12 and amount 100 on the node Jvm. Up means the process has not crashed. It does not tell you the dependency is fine. | focus: 0
-step: 2. Port | Move to Port and run the sample. The jar for order 12 is running and port 8080 is bound. That is up. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
-step: 3. Up | On the last node Up, check the boundary. A process can stay up during a deadlock or a full thread pool and still take no requests. | focus: 2
+step: 1. Jvm | Up means the process has not crashed. It does not tell you the dependency is fine. | focus: 0
+step: 2. Port | The jar for order 12 is running and port 8080 is bound. That is up. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
+step: 3. Up | A process can stay up during a deadlock or a full thread pool and still take no requests. | focus: 2
 :::
 
 Separate the word from the effect. The word is Process up. The effect on the sample is next. Up means the process has not crashed. It does not tell you the dependency is fine. The jar for order 12 is running and port 8080 is bound. That is up. Keep order 12 and amount 100 as the sample beside this case. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
@@ -276,9 +276,9 @@ subtitle: Like Amazon and Ready versus live
 nodes: Live | Ready | Traffic
 captions: process | deps ok | send now
 pill: ok | focus
-step: 1. Live | Put order 12 and amount 100 on the node Live. A live check is for restarting the process. A ready check is for sending traffic. | focus: 0
-step: 2. Ready | Move to Ready and run the sample. Order 12 is ready when a tiny database query related to amount 100 passes. | focus: 1
-step: 3. Traffic | On the last node Traffic, check the boundary. If you make ready so heavy that it times out, the load balancer will restart a process that was only slow. | focus: 2
+step: 1. Live | A live check is for restarting the process. A ready check is for sending traffic. | focus: 0
+step: 2. Ready | Order 12 is ready when a tiny database query related to amount 100 passes. | focus: 1
+step: 3. Traffic | If you make ready so heavy that it times out, the load balancer will restart a process that was only slow. | focus: 2
 :::
 
 Hold the helper story to one order. A live check is for restarting the process. A ready check is for sending traffic. Do the arithmetic or the status check out loud. Order 12 is ready when a tiny database query related to amount 100 passes. That concrete line is the whole point of studying Ready versus live with amount 100.
@@ -399,7 +399,7 @@ What is Port and tax, in one definition a fresher can repeat?
 ---
 The port says where the process listens. Tax says what percent applies to the amount. The sample for this answer is order 12 with amount 100. For order 12, TAX 5 on amount 100 makes tax 5, and the port is 8080. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. If you write port 8080 in code, a second machine needs a new build to change it. Do not invent a private number or an internal design for Amazon, because you do not have that data. You may say that a system like Amazon could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. If you write port 8080 in code, a second machine needs a new build to change it. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -407,7 +407,7 @@ How do you dry-run Code and config apart on order 12 with amount 100?
 ---
 The same jar can run on many machines when config comes from the environment. The sample for this answer is order 12 with amount 100. The jar that serves order 12 and amount 100 is the same in dev and prod, and the TAX value is different. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Baking config into the jar sends the secret into that same artifact. Do not invent a private number or an internal design for Amazon, because you do not have that data. You may say that a system like Amazon could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Baking config into the jar sends the secret into that same artifact. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -415,7 +415,7 @@ What bug ships if the team ignores the boundary of Prod profile?
 ---
 The prod flag is supplied when the process starts. Do not pick the profile with an if on the host name inside code. The sample for this answer is order 12 with amount 100. Order 12 with amount 100 uses the real rate when the prod flag is set. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. If the flag is wrong and the app still starts, health can look up while it writes to the wrong database. Do not invent a private number or an internal design for Amazon, because you do not have that data. You may say that a system like Amazon could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. If the flag is wrong and the app still starts, health can look up while it writes to the wrong database. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -423,7 +423,7 @@ Why is the happy path alone a weak interview answer for No dev password in prod?
 ---
 A dev password is weak on purpose. Leaving it in prod is an open door. The sample for this answer is order 12 with amount 100. The password for the prod service that handles order 12 and amount 100 should come from the environment, not from the jar. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. If you name the example file like a prod profile, people will commit it thinking it is real. Do not invent a private number or an internal design for Amazon, because you do not have that data. You may say that a system like Amazon could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. If you name the example file like a prod profile, people will commit it thinking it is real. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -431,7 +431,7 @@ What must you refuse to invent about a real company while explaining One runnabl
 ---
 One jar means the deploy unit is one file. The machine does not need a separate server install. The sample for this answer is order 12 with amount 100. Order 12 and amount 100 come from the process that started from this jar. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Starting two jars on the same port makes the second bind fail. Do not invent a private number or an internal design for Amazon, because you do not have that data. You may say that a system like Amazon could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Starting two jars on the same port makes the second bind fail. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -439,6 +439,6 @@ Which small numbers do you write for Inside the jar, and why those numbers?
 ---
 Inside a Boot jar, classes hold your code and lib holds dependencies. The sample for this answer is order 12 with amount 100. The code for order 12 is in classes, and a library that helps compute amount 100 can sit in lib. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Pulling lib out and swapping a version means you are not running what you tested. Do not invent a private number or an internal design for Amazon, because you do not have that data. You may say that a system like Amazon could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Pulling lib out and swapping a version means you are not running what you tested. The success case and the break both belong in the answer.
 :::
 

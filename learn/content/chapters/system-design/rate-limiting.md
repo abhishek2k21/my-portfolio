@@ -17,8 +17,8 @@ Rate limit service ko bachata hai. Token bucket mein tokens hote hain, har allow
 :::company
 name: Razorpay
 url: https://razorpay.com
-hi: Ek system jaise Razorpay API calls ko token bucket se rok sakta hai, isliye ek client baaki ko bhookha na chhode. Yeh Razorpay ka private limit nahi hai.
-en: A system like Razorpay could stop API calls with a token bucket, so one client does not starve the rest. This is not a private Razorpay limit.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps
@@ -73,8 +73,8 @@ Agar beech ka hissa fail ho, aage ka number tab bhi print ho sakta hai, lekin us
 :::company
 name: Razorpay
 url: https://razorpay.com
-hi: Ek system jaise Razorpay API calls ko token bucket se rok sakta hai, isliye ek client baaki ko bhookha na chhode. Yeh Razorpay ka private limit nahi hai.
-en: A system like Razorpay could stop API calls with a token bucket, so one client does not starve the rest. This is not a private Razorpay limit.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps
@@ -158,8 +158,8 @@ public class TokenBucket {
 :::company
 name: Razorpay
 url: https://razorpay.com
-hi: Ek system jaise Razorpay API calls ko token bucket se rok sakta hai, isliye ek client baaki ko bhookha na chhode. Yeh Razorpay ka private limit nahi hai.
-en: A system like Razorpay could stop API calls with a token bucket, so one client does not starve the rest. This is not a private Razorpay limit.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps
@@ -243,8 +243,8 @@ public class LeakyBucket {
 :::company
 name: Razorpay
 url: https://razorpay.com
-hi: Ek system jaise Razorpay API calls ko token bucket se rok sakta hai, isliye ek client baaki ko bhookha na chhode. Yeh Razorpay ka private limit nahi hai.
-en: A system like Razorpay could stop API calls with a token bucket, so one client does not starve the rest. This is not a private Razorpay limit.
+hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
+en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
 :::
 
 :::steps

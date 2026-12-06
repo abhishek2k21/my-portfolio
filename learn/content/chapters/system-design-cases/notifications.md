@@ -17,8 +17,8 @@ Numbers lesson assumption hain. 300 ko 3 se multiply karke 900 milta hai. Unit c
 :::company
 name: Swiggy
 url: https://www.swiggy.com
-hi: Ek system jaise Swiggy order status ko push, SMS, ya in-app channel pe bhej sakta hai, isliye user apni pasand rakh sakta hai. Yeh Swiggy ka private pipeline nahi hai.
-en: A system like Swiggy could send an order status on push, SMS, or an in-app channel, so the user can keep a preference. This is not a private Swiggy pipeline.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps
@@ -73,8 +73,8 @@ Ek aur non-functional point availability ka hai, lekin use CAP chapter ke bina a
 :::company
 name: Swiggy
 url: https://www.swiggy.com
-hi: Ek system jaise Swiggy order status ko push, SMS, ya in-app channel pe bhej sakta hai, isliye user apni pasand rakh sakta hai. Yeh Swiggy ka private pipeline nahi hai.
-en: A system like Swiggy could send an order status on push, SMS, or an in-app channel, so the user can keep a preference. This is not a private Swiggy pipeline.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps
@@ -146,8 +146,8 @@ public class NotifyJobs {
 :::company
 name: Swiggy
 url: https://www.swiggy.com
-hi: Ek system jaise Swiggy order status ko push, SMS, ya in-app channel pe bhej sakta hai, isliye user apni pasand rakh sakta hai. Yeh Swiggy ka private pipeline nahi hai.
-en: A system like Swiggy could send an order status on push, SMS, or an in-app channel, so the user can keep a preference. This is not a private Swiggy pipeline.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps
@@ -202,8 +202,8 @@ Body mein ek short code aur ek sentence rakho jo next action bole. Event id ya u
 :::company
 name: Swiggy
 url: https://www.swiggy.com
-hi: Ek system jaise Swiggy order status ko push, SMS, ya in-app channel pe bhej sakta hai, isliye user apni pasand rakh sakta hai. Yeh Swiggy ka private pipeline nahi hai.
-en: A system like Swiggy could send an order status on push, SMS, or an in-app channel, so the user can keep a preference. This is not a private Swiggy pipeline.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps
@@ -258,8 +258,8 @@ Lookup ko poori table scan mat banana. 900 channel jobs per second pe scan mahan
 :::company
 name: Swiggy
 url: https://www.swiggy.com
-hi: Ek system jaise Swiggy order status ko push, SMS, ya in-app channel pe bhej sakta hai, isliye user apni pasand rakh sakta hai. Yeh Swiggy ka private pipeline nahi hai.
-en: A system like Swiggy could send an order status on push, SMS, or an in-app channel, so the user can keep a preference. This is not a private Swiggy pipeline.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps
@@ -314,8 +314,8 @@ Read path ko write path jitna bhaari mat banao. Reads 3 guna zyada hain is assum
 :::company
 name: Swiggy
 url: https://www.swiggy.com
-hi: Ek system jaise Swiggy order status ko push, SMS, ya in-app channel pe bhej sakta hai, isliye user apni pasand rakh sakta hai. Yeh Swiggy ka private pipeline nahi hai.
-en: A system like Swiggy could send an order status on push, SMS, or an in-app channel, so the user can keep a preference. This is not a private Swiggy pipeline.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps
@@ -391,8 +391,8 @@ public class NotifyDedupe {
 :::company
 name: Swiggy
 url: https://www.swiggy.com
-hi: Ek system jaise Swiggy order status ko push, SMS, ya in-app channel pe bhej sakta hai, isliye user apni pasand rakh sakta hai. Yeh Swiggy ka private pipeline nahi hai.
-en: A system like Swiggy could send an order status on push, SMS, or an in-app channel, so the user can keep a preference. This is not a private Swiggy pipeline.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps

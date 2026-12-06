@@ -17,8 +17,8 @@ Is chapter mein char stops hain: Condition, Flag, while loop, notify aur notifyA
 :::company
 name: IRCTC
 url: https://www.irctc.co.in/
-hi: IRCTC ke ek seekhne wale scene mein a system like IRCTC could wait for a flag without sleeping forever. Yeh IRCTC ka private number nahi hai, kyunki andar ka design humein pata nahi, aur wait aur notify sirf padhai ka example hai.
-en: In a public learning example, a system like IRCTC could wait for a flag without sleeping forever. This is not a private number and not an internal design from IRCTC.
+hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
+en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
 :::
 
 :::steps
@@ -109,8 +109,8 @@ Ab sample ko jaan boojh kar todo. notify lock turant nahi chhodta. Woh synchroni
 :::company
 name: IRCTC
 url: https://www.irctc.co.in/
-hi: IRCTC ke ek seekhne wale scene mein a system like IRCTC could wait for a flag without sleeping forever. Yeh IRCTC ka private number nahi hai, kyunki andar ka design humein pata nahi, aur wait aur notify sirf padhai ka example hai.
-en: In a public learning example, a system like IRCTC could wait for a flag without sleeping forever. This is not a private number and not an internal design from IRCTC.
+hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
+en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
 :::
 
 :::steps
@@ -197,8 +197,8 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Is bug 
 :::company
 name: IRCTC
 url: https://www.irctc.co.in/
-hi: IRCTC ke ek seekhne wale scene mein a system like IRCTC could wait for a flag without sleeping forever. Yeh IRCTC ka private number nahi hai, kyunki andar ka design humein pata nahi, aur wait aur notify sirf padhai ka example hai.
-en: In a public learning example, a system like IRCTC could wait for a flag without sleeping forever. This is not a private number and not an internal design from IRCTC.
+hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
+en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
 :::
 
 :::steps
@@ -255,8 +255,8 @@ Failure mode feature ka hissa hai. while (true) bina condition ke hamesha nahi r
 :::company
 name: IRCTC
 url: https://www.irctc.co.in/
-hi: IRCTC ke ek seekhne wale scene mein a system like IRCTC could wait for a flag without sleeping forever. Yeh IRCTC ka private number nahi hai, kyunki andar ka design humein pata nahi, aur wait aur notify sirf padhai ka example hai.
-en: In a public learning example, a system like IRCTC could wait for a flag without sleeping forever. This is not a private number and not an internal design from IRCTC.
+hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
+en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
 :::
 
 :::steps
@@ -422,7 +422,7 @@ Signal yaad rahe kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
 Flag heap pe hota hai. notify ke baad bhi jo thread baad mein aaye woh flag padh sakta hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ka sender amount style signal true kar deta hai, isliye baad wala wait call hi nahi karta. Is case ke saath sample order 12 aur amount 100 bhi rakho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Flag ko lock ke bahar padhna aur likhna visibility ka bug la sakta hai. Dono ko lock mein rakho. IRCTC ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like IRCTC could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Flag ko lock ke bahar padhna aur likhna visibility ka bug la sakta hai. Dono ko lock mein rakho. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -430,7 +430,7 @@ Missed signal ko order 12 aur amount 100 pe kaise dry-run karoge?
 ---
 Missed signal tab hota hai jab notify us waqt ho jab koi wait pe nahi hai, aur flag bhi nahi hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 set ho chuka ho aur aap phir bhi wait pe chale jao bina flag dekhe, to so jaoge. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Is bug ko timeout se chhupana test ko dheema banata hai. Flag sahi fix hai. IRCTC ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like IRCTC could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Is bug ko timeout se chhupana test ko dheema banata hai. Flag sahi fix hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -438,7 +438,7 @@ Agar team Jagne ke baad check ki boundary ignore kare to kaun sa bug ship hota h
 ---
 Loop isliye hai kyunki jagna condition true hone ki guarantee nahi hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ke bagair jagne pe phir wait karo. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Loop ke andar wait bhool gaye to ready false pe CPU jal jayegi. Woh wait nahi, spin hai. IRCTC ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like IRCTC could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Loop ke andar wait bhool gaye to ready false pe CPU jal jayegi. Woh wait nahi, spin hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -446,7 +446,7 @@ if kaafi nahi ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
 if ek baar check karta hai. Doosri baar condition false ho to aap galat aage badh jaoge. Is sawal ka sample order 12 aur amount 100 hai. Order 12 pe amount 100 se pehle aage badhna galat total print karega. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. while (true) bina condition ke hamesha nahi rukta. Condition flag honi chahiye. IRCTC ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like IRCTC could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. while (true) bina condition ke hamesha nahi rukta. Condition flag honi chahiye. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -454,7 +454,7 @@ Jab tak amount na ho samjhate waqt asli company ke baare mein kya gadhna nahi ch
 ---
 Aap wait isliye karte ho kyunki abhi condition false hai. True hone pe aage badhte ho. Is sawal ka sample order 12 aur amount 100 hai. Order 12 tab print hota hai jab amount 100 box mein aa chuka ho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Condition ko comment mein mat chhodna. Use variable banao taaki dono threads wahi padhein. IRCTC ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like IRCTC could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Condition ko comment mein mat chhodna. Use variable banao taaki dono threads wahi padhein. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -462,6 +462,6 @@ Lock ke andar ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
 wait lock chhod deta hai, warna notifier kabhi andar nahi aa payega aur dono hamesha rukenge. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ka worker amount 100 tabhi likh pata hai jab main wait pe lock chhod de. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. notify lock turant nahi chhodta. Woh synchronized block ke end pe chhodta hai. IRCTC ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like IRCTC could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. notify lock turant nahi chhodta. Woh synchronized block ke end pe chhodta hai. Happy path aur break dono chahiye.
 :::
 

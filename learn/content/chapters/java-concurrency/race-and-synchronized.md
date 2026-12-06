@@ -17,8 +17,8 @@ Is chapter mein char stops hain: Race, synchronized, Do alag locks, synchronized
 :::company
 name: PhonePe
 url: https://www.phonepe.com/
-hi: PhonePe ke ek seekhne wale scene mein a system like PhonePe could protect a shared counter so two adds both survive. Yeh PhonePe ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Race aur synchronized sirf padhai ka example hai.
-en: In a public learning example, a system like PhonePe could protect a shared counter so two adds both survive. This is not a private number and not an internal design from PhonePe.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
@@ -97,8 +97,8 @@ lost 50 expected 100 order 12
 :::company
 name: PhonePe
 url: https://www.phonepe.com/
-hi: PhonePe ke ek seekhne wale scene mein a system like PhonePe could protect a shared counter so two adds both survive. Yeh PhonePe ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Race aur synchronized sirf padhai ka example hai.
-en: In a public learning example, a system like PhonePe could protect a shared counter so two adds both survive. This is not a private number and not an internal design from PhonePe.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
@@ -180,8 +180,8 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. String 
 :::company
 name: PhonePe
 url: https://www.phonepe.com/
-hi: PhonePe ke ek seekhne wale scene mein a system like PhonePe could protect a shared counter so two adds both survive. Yeh PhonePe ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Race aur synchronized sirf padhai ka example hai.
-en: In a public learning example, a system like PhonePe could protect a shared counter so two adds both survive. This is not a private number and not an internal design from PhonePe.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
@@ -238,8 +238,8 @@ Failure mode feature ka hissa hai. Lock ke bahar read karke print karna purana v
 :::company
 name: PhonePe
 url: https://www.phonepe.com/
-hi: PhonePe ke ek seekhne wale scene mein a system like PhonePe could protect a shared counter so two adds both survive. Yeh PhonePe ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Race aur synchronized sirf padhai ka example hai.
-en: In a public learning example, a system like PhonePe could protect a shared counter so two adds both survive. This is not a private number and not an internal design from PhonePe.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
@@ -405,7 +405,7 @@ Ek thread block mein kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
 Ek waqt pe ek thread hi us lock ka owner hota hai. Doosra block ke darwaze pe rukta hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 pe pehla 50 jodta hai, phir doosra 50, total 100. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Block ke andar lamba kaam, jaise network, baaki threads ko rok deta hai. Block chhota rakho. PhonePe ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like PhonePe could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Block ke andar lamba kaam, jaise network, baaki threads ko rok deta hai. Block chhota rakho. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -413,7 +413,7 @@ Same lock ko order 12 aur amount 100 pe kaise dry-run karoge?
 ---
 Dono threads ko wahi lock object chahiye. Naya object har baar banaya to lock alag ho jata hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ke 50 plus 50 tabhi 100 rehte hain jab lock ek hi ho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. String literal pe lock lena khatarnak ho sakta hai kyunki wahi string kahin aur bhi use ho. Private final object rakho. PhonePe ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like PhonePe could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. String literal pe lock lena khatarnak ho sakta hai kyunki wahi string kahin aur bhi use ho. Private final object rakho. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -421,7 +421,7 @@ Agar team Alag object ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
 Lock identity object ki hai, class ki nahi. Do instances do locks hain. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 expected tha lekin alag locks pe 50 reh sakta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Har method mein naya Object bana kar synchronized karna bilkul bekaar hai. PhonePe ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like PhonePe could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Har method mein naya Object bana kar synchronized karna bilkul bekaar hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -429,7 +429,7 @@ Field ka ek lock ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
 Jo field share hai, uske har read aur write usi lock ke andar hone chahiye. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ka count 100 tabhi trustworthy hai jab dono adds aur final read same lock ke baad hon. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Lock ke bahar read karke print karna purana value dikha sakta hai. PhonePe ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like PhonePe could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Lock ke bahar read karke print karna purana value dikha sakta hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -437,7 +437,7 @@ Dono ne 0 padha samjhate waqt asli company ke baare mein kya gadhna nahi chahiye
 ---
 count++ teen kaam hai: padho, jodo, likho. Beech mein doosra thread ghus sakta hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 pe dono threads ne 0 padha, amount style add 50 tha, expected 100 tha. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Ek hi thread pe yeh race nahi hoti. Race ke liye kam se kam do writers chahiye. PhonePe ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like PhonePe could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Ek hi thread pe yeh race nahi hoti. Race ke liye kam se kam do writers chahiye. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -445,6 +445,6 @@ Doosri likhai pehli ko mita deti hai ke liye kaun se chhote number likhte ho, au
 ---
 Doosri likhai poora variable replace karti hai. Woh pehli likhai mein jodti nahi. Is sawal ka sample order 12 aur amount 100 hai. Order 12 pe lost 50 print hota hai jab expected 100 tha. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Kai baar lucky run 100 dikha deta hai. Ek green run race ko khatam nahi karti. PhonePe ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like PhonePe could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Kai baar lucky run 100 dikha deta hai. Ek green run race ko khatam nahi karti. Happy path aur break dono chahiye.
 :::
 

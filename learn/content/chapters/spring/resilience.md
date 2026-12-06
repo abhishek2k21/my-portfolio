@@ -17,8 +17,8 @@ Is chapter mein char stops hain: Timeout, Retry, Circuit breaker, Fallback. Har 
 :::company
 name: Swiggy
 url: https://www.swiggy.com/
-hi: Swiggy ke ek seekhne wale scene mein a system like Swiggy could stop calling a failing dependency after a timeout and a few retries. Yeh Swiggy ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Resilience: timeout, retry, circuit breaker sirf padhai ka example hai.
-en: In a public learning example, a system like Swiggy could stop calling a failing dependency after a timeout and a few retries. This is not a private number and not an internal design from Swiggy.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps
@@ -75,8 +75,8 @@ Ab sample ko jaan boojh kar todo. Sirf connect timeout lagaoge to server se jud 
 :::company
 name: Swiggy
 url: https://www.swiggy.com/
-hi: Swiggy ke ek seekhne wale scene mein a system like Swiggy could stop calling a failing dependency after a timeout and a few retries. Yeh Swiggy ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Resilience: timeout, retry, circuit breaker sirf padhai ka example hai.
-en: In a public learning example, a system like Swiggy could stop calling a failing dependency after a timeout and a few retries. This is not a private number and not an internal design from Swiggy.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps
@@ -156,8 +156,8 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Unknown
 :::company
 name: Swiggy
 url: https://www.swiggy.com/
-hi: Swiggy ke ek seekhne wale scene mein a system like Swiggy could stop calling a failing dependency after a timeout and a few retries. Yeh Swiggy ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Resilience: timeout, retry, circuit breaker sirf padhai ka example hai.
-en: In a public learning example, a system like Swiggy could stop calling a failing dependency after a timeout and a few retries. This is not a private number and not an internal design from Swiggy.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps
@@ -233,8 +233,8 @@ Failure mode feature ka hissa hai. Skip ko success mat dikhana. User ko pata cha
 :::company
 name: Swiggy
 url: https://www.swiggy.com/
-hi: Swiggy ke ek seekhne wale scene mein a system like Swiggy could stop calling a failing dependency after a timeout and a few retries. Yeh Swiggy ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Resilience: timeout, retry, circuit breaker sirf padhai ka example hai.
-en: In a public learning example, a system like Swiggy could stop calling a failing dependency after a timeout and a few retries. This is not a private number and not an internal design from Swiggy.
+hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
+en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
 :::
 
 :::steps
@@ -400,7 +400,7 @@ Safe GET retry kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
 GET jo sirf padhe use retry kar sakte ho, kyunki doosri baar data dobara nahi banta. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki read try 3 pe ok hoti hai aur amount 100 milta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Retry ke beech thoda wait rakho, warna aap hi dependency ko aur bimaar kar doge. Swiggy ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Swiggy could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Retry ke beech thoda wait rakho, warna aap hi dependency ko aur bimaar kar doge. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -408,7 +408,7 @@ Payment blind retry nahi ko order 12 aur amount 100 pe kaise dry-run karoge?
 ---
 Payment retry tabhi karo jab server same key pe doosri charge na kaate. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ki pehli call timeout ho aur aap dubara bhejo, to 200 kat sakte hain. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Unknown result ko success maan kar retry chhod dena bhi galat hai. Status alag se poocho. Swiggy ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Swiggy could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Unknown result ko success maan kar retry chhod dena bhi galat hai. Status alag se poocho. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -416,7 +416,7 @@ Agar team Failures ke baad open ki boundary ignore kare to kaun sa bug ship hota
 ---
 Open ka matlab hai ab hum call nahi bhejenge, kyunki pichhli calls fail ho chuki hain. Is sawal ka sample order 12 aur amount 100 hai. Teen failures ke baad order 12 amount 100 ki call skip hoti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Count ko process restart pe bhool jana circuit ko band kar deta hai aur storm phir shuru ho jata hai. Swiggy ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Swiggy could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Count ko process restart pe bhool jana circuit ko band kar deta hai aur storm phir shuru ho jata hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -424,7 +424,7 @@ Agli call skip ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
 Skip ka fayda yeh hai ki aap dheeme timeout ka wait nahi karte. Failure jaldi milta hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 open hone pe amount 100 ke liye network call nahi jaati. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Skip ko success mat dikhana. User ko pata chalna chahiye ki dependency available nahi hai. Swiggy ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Swiggy could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Skip ko success mat dikhana. User ko pata chalna chahiye ki dependency available nahi hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -432,7 +432,7 @@ Hamesha wait mat karo samjhate waqt asli company ke baare mein kya gadhna nahi c
 ---
 Bina timeout ke ek atka hua thread pool ko kha jata hai aur nayi requests bhi ruk jati hain. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ke liye wait ka budget 300 milliseconds hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Bahut chhota timeout healthy service ko bhi fail dikha deta hai. Number ko measurement se chuno. Swiggy ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Swiggy could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Bahut chhota timeout healthy service ko bhi fail dikha deta hai. Number ko measurement se chuno. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -440,6 +440,6 @@ Budget likho ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
 Connect timeout aur read timeout alag hote hain. Total budget unka hisaab hona chahiye. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ki call ka total budget likha hua hona chahiye, code mein magic number chhupa nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Sirf connect timeout lagaoge to server se jud to jaoge lekin response ka wait infinite reh sakta hai. Swiggy ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Swiggy could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Sirf connect timeout lagaoge to server se jud to jaoge lekin response ka wait infinite reh sakta hai. Happy path aur break dono chahiye.
 :::
 

@@ -17,8 +17,8 @@ Is chapter mein char stops hain: Health, Metrics, Exposure, On call pe use. Har 
 :::company
 name: Netflix
 url: https://www.netflix.com/
-hi: Netflix ke ek seekhne wale scene mein a system like Netflix could publish a health flag and a request counter. Yeh Netflix ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Actuator sirf padhai ka example hai.
-en: In a public learning example, a system like Netflix could publish a health flag and a request counter. This is not a private number and not an internal design from Netflix.
+hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
+en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
 :::
 
 :::steps
@@ -96,8 +96,8 @@ Ab sample ko jaan boojh kar todo. Check ko itna slow bana doge ki load balancer 
 :::company
 name: Netflix
 url: https://www.netflix.com/
-hi: Netflix ke ek seekhne wale scene mein a system like Netflix could publish a health flag and a request counter. Yeh Netflix ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Actuator sirf padhai ka example hai.
-en: In a public learning example, a system like Netflix could publish a health flag and a request counter. This is not a private number and not an internal design from Netflix.
+hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
+en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
 :::
 
 :::steps
@@ -173,8 +173,8 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. User id
 :::company
 name: Netflix
 url: https://www.netflix.com/
-hi: Netflix ke ek seekhne wale scene mein a system like Netflix could publish a health flag and a request counter. Yeh Netflix ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Actuator sirf padhai ka example hai.
-en: In a public learning example, a system like Netflix could publish a health flag and a request counter. This is not a private number and not an internal design from Netflix.
+hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
+en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
 :::
 
 :::steps
@@ -231,8 +231,8 @@ Failure mode feature ka hissa hai. Env ko admin network pe bhi tabhi kholo jab a
 :::company
 name: Netflix
 url: https://www.netflix.com/
-hi: Netflix ke ek seekhne wale scene mein a system like Netflix could publish a health flag and a request counter. Yeh Netflix ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Actuator sirf padhai ka example hai.
-en: In a public learning example, a system like Netflix could publish a health flag and a request counter. This is not a private number and not an internal design from Netflix.
+hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
+en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
 :::
 
 :::steps
@@ -398,7 +398,7 @@ Request counter kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
 Counter sirf badhta hai. Woh average nahi hai. Har request pe ek jodte ho. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ki ek call ke baad http.server.requests 1 hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Process restart pe counter 0 ho jata hai. Usko total since launch samjho, lifetime nahi. Netflix ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Netflix could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Process restart pe counter 0 ho jata hai. Usko total since launch samjho, lifetime nahi. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -406,7 +406,7 @@ Tag ya label ko order 12 aur amount 100 pe kaise dry-run karoge?
 ---
 Tag metric ko tukdon mein baantta hai, jaise path ke hisaab se. Is sawal ka sample order 12 aur amount 100 hai. Order 12 wale path ka tag alag count rakhta hai, taaki amount 100 wala route baaki routes mein na ghul jaye. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. User id ko tag mat banao. Tags high cardinality se storage phat jata hai. Netflix ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Netflix could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. User id ko tag mat banao. Tags high cardinality se storage phat jata hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -414,7 +414,7 @@ Agar team Sab public nahi ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
 Actuator ke kai urls hain. Jo debug ke liye hain unhe public internet pe mat kholo. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ka health dikha sakte ho. Amount 100 ke secrets wala env url band rakho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Sirf port chhupa dena kaafi nahi agar koi andar se poora base path khol de. Netflix ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Netflix could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Sirf port chhupa dena kaafi nahi agar koi andar se poora base path khol de. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -422,7 +422,7 @@ Health alag, env alag ke liye sirf happy path interview mein kamzor jawab kyun h
 ---
 Health status hai. Env config dump hai. Dono ko ek security rule mat do. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ke liye health UP ya DOWN kaafi hai. Amount 100 ki TAX value env mein rehni chahiye, response mein nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Env ko admin network pe bhi tabhi kholo jab audit ho, permanent public URL mat banao. Netflix ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Netflix could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Env ko admin network pe bhi tabhi kholo jab audit ho, permanent public URL mat banao. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -430,7 +430,7 @@ UP aur DOWN samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
 UP ka matlab hai zaroori dependencies theek hain. DOWN ka matlab hai kam se kam ek zaroori dependency fail hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 wali service db up pe UP dikhati hai aur db down pe DOWN. Is case ke saath sample order 12 aur amount 100 bhi rakho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Disk full ko ignore karke UP rakhoge to traffic aata rahega aur writes fail hoti rahengi. Netflix ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Netflix could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Disk full ko ignore karke UP rakhoge to traffic aata rahega aur writes fail hoti rahengi. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -438,6 +438,6 @@ Dependency check ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
 Dependency check chhota hona chahiye. Lambi query health ko hi slow bana deti hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 wala business query health pe mat chalao. Sirf ping ya chhoti select chalao. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Check ko itna slow bana doge ki load balancer health ke wait mein requests fail kar dega. Netflix ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Netflix could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Check ko itna slow bana doge ki load balancer health ke wait mein requests fail kar dega. Happy path aur break dono chahiye.
 :::
 

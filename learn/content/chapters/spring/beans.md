@@ -17,8 +17,8 @@ Is chapter mein char stops hain: Singleton scope, Prototype aur request, Lifecyc
 :::company
 name: Zomato
 url: https://www.zomato.com/
-hi: Zomato ke ek seekhne wale scene mein a system like Zomato could reuse one shared helper and still close it cleanly. Yeh Zomato ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Bean scope aur lifecycle sirf padhai ka example hai.
-en: In a public learning example, a system like Zomato could reuse one shared helper and still close it cleanly. This is not a private number and not an internal design from Zomato.
+hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
+en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
 :::
 
 :::steps
@@ -101,8 +101,8 @@ Ab sample ko jaan boojh kar todo. Isliye request ka data method ke local variabl
 :::company
 name: Zomato
 url: https://www.zomato.com/
-hi: Zomato ke ek seekhne wale scene mein a system like Zomato could reuse one shared helper and still close it cleanly. Yeh Zomato ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Bean scope aur lifecycle sirf padhai ka example hai.
-en: In a public learning example, a system like Zomato could reuse one shared helper and still close it cleanly. This is not a private number and not an internal design from Zomato.
+hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
+en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
 :::
 
 :::steps
@@ -159,8 +159,8 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Backgro
 :::company
 name: Zomato
 url: https://www.zomato.com/
-hi: Zomato ke ek seekhne wale scene mein a system like Zomato could reuse one shared helper and still close it cleanly. Yeh Zomato ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Bean scope aur lifecycle sirf padhai ka example hai.
-en: In a public learning example, a system like Zomato could reuse one shared helper and still close it cleanly. This is not a private number and not an internal design from Zomato.
+hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
+en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
 :::
 
 :::steps
@@ -239,8 +239,8 @@ construct use 100 close order 12
 :::company
 name: Zomato
 url: https://www.zomato.com/
-hi: Zomato ke ek seekhne wale scene mein a system like Zomato could reuse one shared helper and still close it cleanly. Yeh Zomato ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Bean scope aur lifecycle sirf padhai ka example hai.
-en: In a public learning example, a system like Zomato could reuse one shared helper and still close it cleanly. This is not a private number and not an internal design from Zomato.
+hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
+en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
 :::
 
 :::steps
@@ -406,7 +406,7 @@ Prototype lookup kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
 Prototype scope ka matlab hai har baar getBean jaisa lookup naya object deta hai, purana share nahi hota. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki pehli lookup amount 100 apne object pe rakhti hai, doosri lookup doosre object pe 100 rakhti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Agar prototype bean ko singleton ke constructor mein sirf ek baar inject karoge, to woh naya nahi banta, wahi ek object reh jata hai. Zomato ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Zomato could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Agar prototype bean ko singleton ke constructor mein sirf ek baar inject karoge, to woh naya nahi banta, wahi ek object reh jata hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -414,7 +414,7 @@ Request scope ko order 12 aur amount 100 pe kaise dry-run karoge?
 ---
 Request scope ka matlab hai ek HTTP request ke andar jitni baar maango, wahi object mile, agle request pe naya bane. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki request amount 100 ko usi bean pe rakhti hai jab tak response na chala jaye. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Background thread pe request scope maangna fail hota hai, kyunki us thread pe current request bind nahi hoti. Zomato ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Zomato could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Background thread pe request scope maangna fail hota hai, kyunki us thread pe current request bind nahi hoti. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -422,7 +422,7 @@ Agar team Construct phir use ki boundary ignore kare to kaun sa bug ship hota ha
 ---
 Construct ke baad ek init callback chalti hai jisme bean ready hota hai, usse pehle amount use nahi karna chahiye. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ka bean construct hota hai, init mein rate load hoti hai, phir amount 100 pe tax nikalta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Agar init fail ho aur aap use phir bhi call karo, to amount 100 adhoori rate pe calculate hoga. Zomato ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Zomato could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Agar init fail ho aur aap use phir bhi call karo, to amount 100 adhoori rate pe calculate hoga. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -430,7 +430,7 @@ Close pe resource ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
 Close callback tab chalti hai jab container band ho raha ho, aur yahi jagah file ya client ko band karna chahiye. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 use hone ke baad log mein close aata hai, iska matlab resource wapas ho chuka hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Sirf object ko null kar dena close nahi hai. Pool tab tak connection rakhega jab tak close call na ho. Zomato ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Zomato could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Sirf object ko null kar dena close nahi hai. Pool tab tak connection rakhega jab tak close call na ho. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -438,7 +438,7 @@ Ek shared instance samjhate waqt asli company ke baare mein kya gadhna nahi chah
 ---
 Singleton ka matlab hai poori app ke liye ek instance, jab tak aap khud naya object na banao. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki pehli call hit 1 likhti hai, amount 100 wali doosri call hit 2 likhti hai, dono same object pe. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Agar aap naya object banaoge to counter 1 se shuru hoga, shared counter se nahi. Zomato ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Zomato could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Agar aap naya object banaoge to counter 1 se shuru hoga, shared counter se nahi. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -446,6 +446,6 @@ Mutable singleton ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
 Mutable singleton woh shared bean hai jiska field request ke dauran badalta hai, isliye agla caller woh change dekh leta hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 set kar de shared field pe, to agla order wahi 100 padh sakta hai bhale uska amount alag ho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Isliye request ka data method ke local variable mein rakho, singleton field mein nahi, jab tak woh data sach mein global na ho. Zomato ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Zomato could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Isliye request ka data method ke local variable mein rakho, singleton field mein nahi, jab tak woh data sach mein global na ho. Happy path aur break dono chahiye.
 :::
 

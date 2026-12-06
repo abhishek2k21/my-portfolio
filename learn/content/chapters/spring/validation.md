@@ -17,8 +17,8 @@ Is chapter mein char stops hain: Bean validation, Amount ke rules, Error message
 :::company
 name: IRCTC
 url: https://www.irctc.co.in/
-hi: IRCTC ke ek seekhne wale scene mein a system like IRCTC could reject a bad amount before the order is saved. Yeh IRCTC ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Validation sirf padhai ka example hai.
-en: In a public learning example, a system like IRCTC could reject a bad amount before the order is saved. This is not a private number and not an internal design from IRCTC.
+hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
+en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
 :::
 
 :::steps
@@ -75,8 +75,8 @@ Ab sample ko jaan boojh kar todo. Service method khud validate nahi karti jab ta
 :::company
 name: IRCTC
 url: https://www.irctc.co.in/
-hi: IRCTC ke ek seekhne wale scene mein a system like IRCTC could reject a bad amount before the order is saved. Yeh IRCTC ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Validation sirf padhai ka example hai.
-en: In a public learning example, a system like IRCTC could reject a bad amount before the order is saved. This is not a private number and not an internal design from IRCTC.
+hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
+en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
 :::
 
 :::steps
@@ -172,8 +172,8 @@ order 12 amount must be >= 1
 :::company
 name: IRCTC
 url: https://www.irctc.co.in/
-hi: IRCTC ke ek seekhne wale scene mein a system like IRCTC could reject a bad amount before the order is saved. Yeh IRCTC ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Validation sirf padhai ka example hai.
-en: In a public learning example, a system like IRCTC could reject a bad amount before the order is saved. This is not a private number and not an internal design from IRCTC.
+hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
+en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
 :::
 
 :::steps
@@ -230,8 +230,8 @@ Failure mode feature ka hissa hai. Message mein SQL ya folder path aaye to woh l
 :::company
 name: IRCTC
 url: https://www.irctc.co.in/
-hi: IRCTC ke ek seekhne wale scene mein a system like IRCTC could reject a bad amount before the order is saved. Yeh IRCTC ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Validation sirf padhai ka example hai.
-en: In a public learning example, a system like IRCTC could reject a bad amount before the order is saved. This is not a private number and not an internal design from IRCTC.
+hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
+en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
 :::
 
 :::steps
@@ -397,7 +397,7 @@ Validation pe ek chhota note likho. Order 12 aur amount 100 ka dry run likho, ph
 ---
 Happy path yeh hai ki amount range ke andar ho. 100 ek chhota clear example hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 aur amount 100 dono rules pass karte hain: id positive hai aur amount 1 se 100000 ke beech hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Range ke andar hone ka matlab business rule poora ho gaya, aisa mat samjho. Fraud check alag ho sakta hai. IRCTC ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like IRCTC could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Range ke andar hone ka matlab business rule poora ho gaya, aisa mat samjho. Fraud check alag ho sakta hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -405,7 +405,7 @@ Boundary alag se bolo. Range ke andar hone ka matlab business rule poora ho gaya
 ---
 Zero amount ka matlab hai koi payment nahi. Use valid order mat banao. Is sawal ka sample order 12 aur amount 100 hai. Order id 12 ho aur amount 0 ho, to message yeh hai ki amount kam se kam 1 hona chahiye. Is case ke saath sample order 12 aur amount 100 bhi rakho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Client ko 200 aur error text mat do. Validation fail 400 hona chahiye. IRCTC ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like IRCTC could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Client ko 200 aur error text mat do. Validation fail 400 hona chahiye. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -413,7 +413,7 @@ Agar team Field error list ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
 Validator saari fields check karta hai aur errors ki list banata hai, pehli galti pe rukna zaroori nahi. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 sahi hai to list khaali rehti hai. Amount 0 pe list mein ek item hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. List ko log mein poora object dump mat karo, kyunki body mein sensitive data ho sakta hai. IRCTC ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like IRCTC could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. List ko log mein poora object dump mat karo, kyunki body mein sensitive data ho sakta hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -421,7 +421,7 @@ Client ko ek message ke liye sirf happy path interview mein kamzor jawab kyun ha
 ---
 Client ko stable code aur insaan wali line chahiye, stack trace nahi. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 0 pe message amount must be at least 1 hona chahiye, class ka naam nahi. Is case ke saath sample order 12 aur amount 100 bhi rakho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Message mein SQL ya folder path aaye to woh leak hai, validation text nahi. IRCTC ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like IRCTC could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Message mein SQL ya folder path aaye to woh leak hai, validation text nahi. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -429,7 +429,7 @@ NotNull aur Min samjhate waqt asli company ke baare mein kya gadhna nahi chahiye
 ---
 NotNull khaali reference rokta hai. Min number ki neeche ki limit hai, jaise amount kam se kam 1. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 Min 1 ko pass karta hai, kyunki 100, 1 se bada hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Min 1 amount 0 ko rokta hai, lekin NotNull amount 0 ko nahi rokta, kyunki 0 null nahi hai. IRCTC ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like IRCTC could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Min 1 amount 0 ko rokta hai, lekin NotNull amount 0 ko nahi rokta, kyunki 0 null nahi hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -437,6 +437,6 @@ Rule kab chalti hai ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
 Rule tab chalti hai jab controller parameter pe Valid ho. Bina Valid ke method seedha chalu ho jata hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki body amount 100 pehle validate hoti hai, phir save method ko milti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Service method khud validate nahi karti jab tak aap use alag se call na karo. Controller ka Valid kaafi mat samjho har entry ke liye. IRCTC ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like IRCTC could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Service method khud validate nahi karti jab tak aap use alag se call na karo. Controller ka Valid kaafi mat samjho har entry ke liye. Happy path aur break dono chahiye.
 :::
 

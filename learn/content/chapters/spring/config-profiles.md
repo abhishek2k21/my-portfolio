@@ -17,8 +17,8 @@ Is chapter mein char stops hain: Properties bind, Profiles, Environment override
 :::company
 name: Paytm
 url: https://paytm.com/
-hi: Paytm ke ek seekhne wale scene mein a system like Paytm could switch settings between a dev profile and a prod profile. Yeh Paytm ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Config aur profiles sirf padhai ka example hai.
-en: In a public learning example, a system like Paytm could switch settings between a dev profile and a prod profile. This is not a private number and not an internal design from Paytm.
+hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
+en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
 :::
 
 :::steps
@@ -95,8 +95,8 @@ order 12 tax 5
 :::company
 name: Paytm
 url: https://paytm.com/
-hi: Paytm ke ek seekhne wale scene mein a system like Paytm could switch settings between a dev profile and a prod profile. Yeh Paytm ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Config aur profiles sirf padhai ka example hai.
-en: In a public learning example, a system like Paytm could switch settings between a dev profile and a prod profile. This is not a private number and not an internal design from Paytm.
+hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
+en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
 :::
 
 :::steps
@@ -172,8 +172,8 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Code me
 :::company
 name: Paytm
 url: https://paytm.com/
-hi: Paytm ke ek seekhne wale scene mein a system like Paytm could switch settings between a dev profile and a prod profile. Yeh Paytm ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Config aur profiles sirf padhai ka example hai.
-en: In a public learning example, a system like Paytm could switch settings between a dev profile and a prod profile. This is not a private number and not an internal design from Paytm.
+hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
+en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
 :::
 
 :::steps
@@ -230,8 +230,8 @@ Failure mode feature ka hissa hai. Khali string aur missing key alag hain. Khali
 :::company
 name: Paytm
 url: https://paytm.com/
-hi: Paytm ke ek seekhne wale scene mein a system like Paytm could switch settings between a dev profile and a prod profile. Yeh Paytm ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Config aur profiles sirf padhai ka example hai.
-en: In a public learning example, a system like Paytm could switch settings between a dev profile and a prod profile. This is not a private number and not an internal design from Paytm.
+hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
+en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
 :::
 
 :::steps
@@ -397,7 +397,7 @@ Dev aur prod file kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
 application-dev aur application-prod alag files hain. Active profile unme se ek ko upar rakhti hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 profile dev pe db-dev choosta hai aur amount 100 usi url pe jaata hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Dono files mein same key ho to profile wali value jeetti hai, base file nahi. Paytm ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Paytm could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Dono files mein same key ho to profile wali value jeetti hai, base file nahi. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -405,7 +405,7 @@ Active profile flag ko order 12 aur amount 100 pe kaise dry-run karoge?
 ---
 Active profile ek flag hai jo process start hote waqt diya jata hai, code ke andar if se nahi. Is sawal ka sample order 12 aur amount 100 hai. Order 12 tab db-dev use karta hai jab flag dev ho, aur amount 100 usi choice pe depend karta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Code mein profile ka naam hard-code karoge to test aur prod dono ek hi file pe atak jayenge. Paytm ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Paytm could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Code mein profile ka naam hard-code karoge to test aur prod dono ek hi file pe atak jayenge. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -413,7 +413,7 @@ Agar team File ke upar env ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
 Override ka matlab hai same key ki env value file value ko hata deti hai. Is sawal ka sample order 12 aur amount 100 hai. File tax 0 kahe aur env 5 de, to order 12 amount 100 pe tax 5 hi lagega. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Galat env naam, jaise TAXES ki jagah TAX, override nahi karega aur purani file value chalegi. Paytm ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Paytm could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Galat env naam, jaise TAXES ki jagah TAX, override nahi karega aur purani file value chalegi. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -421,7 +421,7 @@ Missing env ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
 Required config missing ho to startup fail honi chahiye, warna app galat default ke saath traffic le leti hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 tabhi tax lagaye jab TAX maujood ho, khaali hone pe start mat hone do. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Khali string aur missing key alag hain. Khali string ko valid zero mat samjho. Paytm ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Paytm could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Khali string aur missing key alag hain. Khali string ko valid zero mat samjho. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -429,7 +429,7 @@ Key aur value samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
 Properties file text hoti hai. Key ka naam code ke field se match hona chahiye, warna value kahin nahi jaati. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ke liye tax=5 amount 100 pe 5 percent lagata hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Typo wali key silently ignore ho sakti hai aur tax 0 reh jata hai, isliye startup pe required key check karo. Paytm ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Paytm could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Typo wali key silently ignore ho sakti hai aur tax 0 reh jata hai, isliye startup pe required key check karo. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -437,6 +437,6 @@ Type conversion ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
 Conversion ka matlab hai string 5 ko int 5 banana, taaki aap uspe multiply kar sako. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ko int tax 5 se multiply karke 5 deta hai, string jod kar 1005 nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Khali string ko number mein convert karna fail hota hai. Default chup chap 0 mat banao. Paytm ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Paytm could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Khali string ko number mein convert karna fail hota hai. Default chup chap 0 mat banao. Happy path aur break dono chahiye.
 :::
 

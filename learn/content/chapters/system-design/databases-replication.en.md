@@ -8,7 +8,7 @@ tags: [replication, replica, lag, primary]
 
 ## Introduction
 
-The primary is the database that accepts writes. A replica is a copy that receives those changes. Synchronous copy waits until the replica has the write, which adds latency, the wait for one request. Asynchronous copy returns sooner and can lose the last writes if the primary dies. Reading your own write fails when you read a replica that has not caught up. A system like Paytm could send balance reads to a replica and keep writes on the primary. The two programs in this chapter print 6 and 7. Both are lesson assumptions.
+The primary is the database that accepts writes. A replica is a copy that receives those changes. Synchronous copy waits until the replica has the write, which adds latency, the wait for one request. Asynchronous copy returns sooner and can lose the last writes if the primary dies. Reading your own write fails when you read a replica that has not caught up.  The two programs in this chapter print 6 and 7. Both are lesson assumptions.
 
 The primary version is 40 and the replica version is 34. Lag is 40 minus 34, which is 6 versions. Ten reads have lags 0, 0, 2, 0, 5, 0, 0, 1, 0, 0. Seven of those lags are zero, so seven reads are safe on a replica. Do not add them together when the units differ. assuming a replica always shows the write you just made.
 
@@ -17,8 +17,8 @@ The primary version is 40 and the replica version is 34. Lag is 40 minus 34, whi
 :::company
 name: Paytm
 url: https://paytm.com
-hi: Ek system jaise Paytm balance ki copy rakhta hai taaki reads primary ko akela na thakaayein. Yeh Paytm ka private lag nahi hai.
-en: A system like Paytm could keep a copy of a balance so reads do not all land on the primary. This is not a private Paytm lag.
+hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
+en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ step: 2. Example | The example is a system like Paytm, not their private design.
 step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
 :::
 
-The primary is the database that accepts writes. A replica is a copy that receives those changes. Synchronous copy waits until the replica has the write, which adds latency, the wait for one request. Asynchronous copy returns sooner and can lose the last writes if the primary dies. Reading your own write fails when you read a replica that has not caught up. A system like Paytm could send balance reads to a replica and keep writes on the primary. The wrong line is: assuming a replica always shows the write you just made.
+The primary is the database that accepts writes. A replica is a copy that receives those changes. Synchronous copy waits until the replica has the write, which adds latency, the wait for one request. Asynchronous copy returns sooner and can lose the last writes if the primary dies. Reading your own write fails when you read a replica that has not caught up.  The wrong line is: assuming a replica always shows the write you just made.
 
 ### 1.1 What the word means
 
@@ -47,7 +47,7 @@ step: 2. Example | The example is a system like Paytm, not their private design.
 step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
 :::
 
-The primary is the database that accepts writes. A replica is a copy that receives those changes. Synchronous copy waits until the replica has the write, which adds latency, the wait for one request. Asynchronous copy returns sooner and can lose the last writes if the primary dies. Reading your own write fails when you read a replica that has not caught up. Say this definition before the number, or the listener thinks you saw a Paytm dashboard. A system like Paytm could send balance reads to a replica and keep writes on the primary.
+The primary is the database that accepts writes. A replica is a copy that receives those changes. Synchronous copy waits until the replica has the write, which adds latency, the wait for one request. Asynchronous copy returns sooner and can lose the last writes if the primary dies. Reading your own write fails when you read a replica that has not caught up. Say this definition before the number, or the listener thinks you saw a Paytm dashboard. 
 
 The boundary is: assuming a replica always shows the write you just made. If you say that line, you will attach the next number to the wrong system. Keep the definition and the wrong line together. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
@@ -64,7 +64,7 @@ step: 2. Replica | The replica is the copy. Lag is when its version is behind. |
 step: 3. Read | A read on the replica is safe when lag is zero. | focus: 2
 :::
 
-A write lands on the primary, the replica applies it later, and a read might still see the old version. Do not break this path into more than three boxes until the first path is clear. A system like Paytm could send balance reads to a replica and keep writes on the primary. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+A write lands on the primary, the replica applies it later, and a read might still see the old version. Do not break this path into more than three boxes until the first path is clear.  This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 If the middle piece fails, a later number can still print, but the person's result is wrong. assuming a replica always shows the write you just made. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
@@ -73,8 +73,8 @@ If the middle piece fails, a later number can still print, but the person's resu
 :::company
 name: Paytm
 url: https://paytm.com
-hi: Ek system jaise Paytm balance ki copy rakhta hai taaki reads primary ko akela na thakaayein. Yeh Paytm ka private lag nahi hai.
-en: A system like Paytm could keep a copy of a balance so reads do not all land on the primary. This is not a private Paytm lag.
+hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
+en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
 :::
 
 :::steps
@@ -148,8 +148,8 @@ public class ReplicaLag {
 :::company
 name: Paytm
 url: https://paytm.com
-hi: Ek system jaise Paytm balance ki copy rakhta hai taaki reads primary ko akela na thakaayein. Yeh Paytm ka private lag nahi hai.
-en: A system like Paytm could keep a copy of a balance so reads do not all land on the primary. This is not a private Paytm lag.
+hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
+en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
 :::
 
 :::steps
@@ -224,8 +224,8 @@ public class ReplicaReads {
 :::company
 name: Paytm
 url: https://paytm.com
-hi: Ek system jaise Paytm balance ki copy rakhta hai taaki reads primary ko akela na thakaayein. Yeh Paytm ka private lag nahi hai.
-en: A system like Paytm could keep a copy of a balance so reads do not all land on the primary. This is not a private Paytm lag.
+hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
+en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
 :::
 
 :::steps
@@ -293,7 +293,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 ## Summary
 
-- **1. What a replica is.** The primary is the database that accepts writes. A replica is a copy that receives those changes. Synchronous copy waits until the replica has the write, which adds latency, the wait for one request. Asynchronous copy returns sooner and can lose the last writes if the primary dies. Reading your own write fails when you read a replica that has not caught up. Say this definition before the number, or the listener thinks you saw a Paytm dashboard. A system like Paytm could send balance reads to a replica and keep writes on the primary.
+- **1. What a replica is.** The primary is the database that accepts writes. A replica is a copy that receives those changes. Synchronous copy waits until the replica has the write, which adds latency, the wait for one request. Asynchronous copy returns sooner and can lose the last writes if the primary dies. Reading your own write fails when you read a replica that has not caught up. Say this definition before the number, or the listener thinks you saw a Paytm dashboard. 
 - **2. How large the lag is.** The primary version is 40 and the replica version is 34. Lag is 40 minus 34, which is 6 versions. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 - **3. Which read is safe.** Ten reads have lags 0, 0, 2, 0, 5, 0, 0, 1, 0, 0. Seven of those lags are zero, so seven reads are safe on a replica. Do not add this trace to the first output 6 unless the units match. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 - **4. How to say it.** A replica is a copy of the primary. Lag of 6 means the copy is six versions behind. A read is safe only at lag zero. That line has both the definition and the room for the number. The primary is the database that accepts writes. A replica is a copy that receives those changes. Synchronous copy waits until the replica has the write, which adds latency, the wait for one request. Asynchronous copy returns sooner and can lose the last writes if the primary dies. Reading your own write fails when you read a replica that has not caught up.
@@ -389,7 +389,7 @@ What does Database Replication mean?
 ---
 The primary is the database that accepts writes. A replica is a copy that receives those changes. Synchronous copy waits until the replica has the write, which adds latency, the wait for one request. Asynchronous copy returns sooner and can lose the last writes if the primary dies. Reading your own write fails when you read a replica that has not caught up.
 
-A system like Paytm could send balance reads to a replica and keep writes on the primary. The wrong line is: assuming a replica always shows the write you just made. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+ The wrong line is: assuming a replica always shows the write you just made. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 :::
 
 :::qa

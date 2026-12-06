@@ -19,8 +19,8 @@ Ek aur baat shuru mein clear rakho. Machines jodna tab kaam karta hai jab reques
 :::company
 name: Flipkart
 url: https://www.flipkart.com
-hi: Ek system jaise Flipkart sale ke din ek machine ki limit cross kar sakta hai, isliye design mein aur machines ki baat aati hai. Yeh Flipkart ka private number nahi hai.
-en: A system like Flipkart could pass the limit of one machine on a sale day, so the design talks about adding machines. This is not a private Flipkart number.
+hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
+en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
 :::
 
 :::steps
@@ -95,8 +95,8 @@ public class VerticalLimit {
 :::company
 name: Flipkart
 url: https://www.flipkart.com
-hi: Ek system jaise Flipkart sale ke din ek machine ki limit cross kar sakta hai, isliye design mein aur machines ki baat aati hai. Yeh Flipkart ka private number nahi hai.
-en: A system like Flipkart could pass the limit of one machine on a sale day, so the design talks about adding machines. This is not a private Flipkart number.
+hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
+en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
 :::
 
 :::steps
@@ -171,8 +171,8 @@ public class HorizontalCount {
 :::company
 name: Flipkart
 url: https://www.flipkart.com
-hi: Ek system jaise Flipkart sale ke din ek machine ki limit cross kar sakta hai, isliye design mein aur machines ki baat aati hai. Yeh Flipkart ka private number nahi hai.
-en: A system like Flipkart could pass the limit of one machine on a sale day, so the design talks about adding machines. This is not a private Flipkart number.
+hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
+en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
 :::
 
 :::steps
@@ -227,8 +227,8 @@ Failure bhi alag dikhti hai. Ek app machine gir jaaye to baaki chhe 2400 orders 
 :::company
 name: Flipkart
 url: https://www.flipkart.com
-hi: Ek system jaise Flipkart sale ke din ek machine ki limit cross kar sakta hai, isliye design mein aur machines ki baat aati hai. Yeh Flipkart ka private number nahi hai.
-en: A system like Flipkart could pass the limit of one machine on a sale day, so the design talks about adding machines. This is not a private Flipkart number.
+hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
+en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
 :::
 
 :::steps

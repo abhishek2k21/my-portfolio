@@ -8,7 +8,7 @@ tags: [cdn, edge, origin, cache]
 
 ## Introduction
 
-A CDN, a content delivery network, is a set of caches close to users. Latency here means the wait for one file request. A hit is answered at the edge. A miss is a request the edge cannot answer, so it still travels to the origin. A CDN is a good place for images and video chunks. It is a poor place for a private balance that changes on every click. A system like Netflix could serve a popular image from a nearby edge instead of from one origin on every play. The two programs in this chapter print 2 and 1200. Both are lesson assumptions.
+A CDN, a content delivery network, is a set of caches close to users. Latency here means the wait for one file request. A hit is answered at the edge. A miss is a request the edge cannot answer, so it still travels to the origin. A CDN is a good place for images and video chunks. It is a poor place for a private balance that changes on every click.  The two programs in this chapter print 2 and 1200. Both are lesson assumptions.
 
 Five flags say whether the edge already has the file: true, true, false, true, false. Two flags are false, so two requests still reach the origin. The lesson assumption is a 200 KB image and 6 edge hits. 200 times 6 is 1200 KB that the origin did not have to send. Do not add them together when the units differ. putting a per-user secret on the CDN and expecting it to stay private and fresh.
 
@@ -17,8 +17,8 @@ Five flags say whether the edge already has the file: true, true, false, true, f
 :::company
 name: Netflix
 url: https://www.netflix.com
-hi: Ek system jaise Netflix poster ya chunk edge pe rakh sakta hai, isliye har play origin tak na jaaye. Yeh Netflix ka private CDN nahi hai.
-en: A system like Netflix could keep a poster or a chunk at the edge so every play does not reach the origin. This is not a private Netflix CDN.
+hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
+en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ step: 2. Example | The example is a system like Netflix, not their private desig
 step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
 :::
 
-A CDN, a content delivery network, is a set of caches close to users. Latency here means the wait for one file request. A hit is answered at the edge. A miss is a request the edge cannot answer, so it still travels to the origin. A CDN is a good place for images and video chunks. It is a poor place for a private balance that changes on every click. A system like Netflix could serve a popular image from a nearby edge instead of from one origin on every play. The wrong line is: putting a per-user secret on the CDN and expecting it to stay private and fresh.
+A CDN, a content delivery network, is a set of caches close to users. Latency here means the wait for one file request. A hit is answered at the edge. A miss is a request the edge cannot answer, so it still travels to the origin. A CDN is a good place for images and video chunks. It is a poor place for a private balance that changes on every click.  The wrong line is: putting a per-user secret on the CDN and expecting it to stay private and fresh.
 
 ### 1.1 What the word means
 
@@ -47,7 +47,7 @@ step: 2. Example | The example is a system like Netflix, not their private desig
 step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
 :::
 
-A CDN, a content delivery network, is a set of caches close to users. Latency here means the wait for one file request. A hit is answered at the edge. A miss is a request the edge cannot answer, so it still travels to the origin. A CDN is a good place for images and video chunks. It is a poor place for a private balance that changes on every click. Say this definition before the number, or the listener thinks you saw a Netflix dashboard. A system like Netflix could serve a popular image from a nearby edge instead of from one origin on every play.
+A CDN, a content delivery network, is a set of caches close to users. Latency here means the wait for one file request. A hit is answered at the edge. A miss is a request the edge cannot answer, so it still travels to the origin. A CDN is a good place for images and video chunks. It is a poor place for a private balance that changes on every click. Say this definition before the number, or the listener thinks you saw a Netflix dashboard. 
 
 The boundary is: putting a per-user secret on the CDN and expecting it to stay private and fresh. If you say that line, you will attach the next number to the wrong system. Keep the definition and the wrong line together. This is not a private Netflix number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
@@ -64,7 +64,7 @@ step: 2. Edge | If the edge has the file, it is a hit, and the origin stays quie
 step: 3. Origin | A miss goes to the origin, because that is the source. | focus: 2
 :::
 
-The player asks the edge. A hit returns the bytes. A miss continues to the origin and may fill the edge. Do not break this path into more than three boxes until the first path is clear. A system like Netflix could serve a popular image from a nearby edge instead of from one origin on every play.
+The player asks the edge. A hit returns the bytes. A miss continues to the origin and may fill the edge. Do not break this path into more than three boxes until the first path is clear. 
 
 If the middle piece fails, a later number can still print, but the person's result is wrong. putting a per-user secret on the CDN and expecting it to stay private and fresh. This is not a private Netflix number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
@@ -73,8 +73,8 @@ If the middle piece fails, a later number can still print, but the person's resu
 :::company
 name: Netflix
 url: https://www.netflix.com
-hi: Ek system jaise Netflix poster ya chunk edge pe rakh sakta hai, isliye har play origin tak na jaaye. Yeh Netflix ka private CDN nahi hai.
-en: A system like Netflix could keep a poster or a chunk at the edge so every play does not reach the origin. This is not a private Netflix CDN.
+hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
+en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
 :::
 
 :::steps
@@ -149,8 +149,8 @@ public class CdnOrigin {
 :::company
 name: Netflix
 url: https://www.netflix.com
-hi: Ek system jaise Netflix poster ya chunk edge pe rakh sakta hai, isliye har play origin tak na jaaye. Yeh Netflix ka private CDN nahi hai.
-en: A system like Netflix could keep a poster or a chunk at the edge so every play does not reach the origin. This is not a private Netflix CDN.
+hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
+en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
 :::
 
 :::steps
@@ -224,8 +224,8 @@ public class CdnSaved {
 :::company
 name: Netflix
 url: https://www.netflix.com
-hi: Ek system jaise Netflix poster ya chunk edge pe rakh sakta hai, isliye har play origin tak na jaaye. Yeh Netflix ka private CDN nahi hai.
-en: A system like Netflix could keep a poster or a chunk at the edge so every play does not reach the origin. This is not a private Netflix CDN.
+hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
+en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
 :::
 
 :::steps
@@ -293,7 +293,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 ## Summary
 
-- **1. Edge and origin.** A CDN, a content delivery network, is a set of caches close to users. Latency here means the wait for one file request. A hit is answered at the edge. A miss is a request the edge cannot answer, so it still travels to the origin. A CDN is a good place for images and video chunks. It is a poor place for a private balance that changes on every click. Say this definition before the number, or the listener thinks you saw a Netflix dashboard. A system like Netflix could serve a popular image from a nearby edge instead of from one origin on every play.
+- **1. Edge and origin.** A CDN, a content delivery network, is a set of caches close to users. Latency here means the wait for one file request. A hit is answered at the edge. A miss is a request the edge cannot answer, so it still travels to the origin. A CDN is a good place for images and video chunks. It is a poor place for a private balance that changes on every click. Say this definition before the number, or the listener thinks you saw a Netflix dashboard. 
 - **2. Requests that reached the origin.** Five flags say whether the edge already has the file: true, true, false, true, false. Two flags are false, so two requests still reach the origin. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private Netflix number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 - **3. Kilobytes the edge saved.** The lesson assumption is a 200 KB image and 6 edge hits. 200 times 6 is 1200 KB that the origin did not have to send. Do not add this trace to the first output 2 unless the units match. This is not a private Netflix number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 - **4. How to say it.** A CDN hit is served at the edge. A miss still goes to the origin. These counts are a lesson assumption. That line has both the definition and the room for the number. A CDN, a content delivery network, is a set of caches close to users. Latency here means the wait for one file request. A hit is answered at the edge. A miss is a request the edge cannot answer, so it still travels to the origin. A CDN is a good place for images and video chunks. It is a poor place for a private balance that changes on every click.
@@ -389,7 +389,7 @@ What does Content Delivery Network mean?
 ---
 A CDN, a content delivery network, is a set of caches close to users. Latency here means the wait for one file request. A hit is answered at the edge. A miss is a request the edge cannot answer, so it still travels to the origin. A CDN is a good place for images and video chunks. It is a poor place for a private balance that changes on every click.
 
-A system like Netflix could serve a popular image from a nearby edge instead of from one origin on every play. The wrong line is: putting a per-user secret on the CDN and expecting it to stay private and fresh.
+ The wrong line is: putting a per-user secret on the CDN and expecting it to stay private and fresh.
 :::
 
 :::qa

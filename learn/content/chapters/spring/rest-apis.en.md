@@ -17,8 +17,8 @@ The chapter walks four stops: Controller and path, Status codes, Request body, a
 :::company
 name: PhonePe
 url: https://www.phonepe.com/
-hi: PhonePe ke ek seekhne wale scene mein a system like PhonePe could expose order reads and creates over HTTP status codes. Yeh PhonePe ka private number nahi hai, kyunki andar ka design humein pata nahi, aur REST controllers sirf padhai ka example hai.
-en: In a public learning example, a system like PhonePe could expose order reads and creates over HTTP status codes. This is not a private number and not an internal design from PhonePe.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
@@ -27,9 +27,9 @@ subtitle: Like PhonePe showing GET choosing a method for order 12
 nodes: Verb | Path | Method
 captions: GET | /orders/12 | handler
 pill: ok | focus
-step: 1. Verb | Put order 12 and amount 100 on the node Verb. A mapping joins a verb and a path to one method. Two methods should not own the same verb and path. | focus: 0
-step: 2. Path | Move to Path and run the sample. GET /orders/12 finds order 12 and returns amount 100. | focus: 1
-step: 3. Method | On the last node Method, check the boundary. Two GET methods on the same path should conflict at startup, not pick a random method on the first request. | focus: 2
+step: 1. Verb | A mapping joins a verb and a path to one method. Two methods should not own the same verb and path. | focus: 0
+step: 2. Path | GET /orders/12 finds order 12 and returns amount 100. | focus: 1
+step: 3. Method | Two GET methods on the same path should conflict at startup, not pick a random method on the first request. | focus: 2
 :::
 
 Learn the rule by executing it once. The controller class is the door for a request. A path variable is part of the url, such as id 12. The execution is small on purpose: order 12, amount 100. GET /orders/12 gives the method id 12 and the body is amount 100. After that execution, Controller and path is a thing you did, not a heading you memorised.
@@ -44,9 +44,9 @@ subtitle: Like PhonePe and Request mapping
 nodes: Verb | Path | Method
 captions: GET | /orders/12 | handler
 pill: ok | focus
-step: 1. Verb | Put order 12 and amount 100 on the node Verb. A mapping joins a verb and a path to one method. Two methods should not own the same verb and path. | focus: 0
-step: 2. Path | Move to Path and run the sample. GET /orders/12 finds order 12 and returns amount 100. | focus: 1
-step: 3. Method | On the last node Method, check the boundary. Two GET methods on the same path should conflict at startup, not pick a random method on the first request. | focus: 2
+step: 1. Verb | A mapping joins a verb and a path to one method. Two methods should not own the same verb and path. | focus: 0
+step: 2. Path | GET /orders/12 finds order 12 and returns amount 100. | focus: 1
+step: 3. Method | Two GET methods on the same path should conflict at startup, not pick a random method on the first request. | focus: 2
 :::
 
 Request mapping means this in plain words. A mapping joins a verb and a path to one method. Two methods should not own the same verb and path. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. GET /orders/12 finds order 12 and returns amount 100. If you cannot recompute that by hand, the definition is still foggy.
@@ -81,9 +81,9 @@ subtitle: Like PhonePe and Path variable
 nodes: Url | Id | Lookup
 captions: /orders/12 | 12 | one row
 pill: ok | focus
-step: 1. Url | Put order 12 and amount 100 on the node Url. A path variable is the changing part of the url between fixed parts, such as 12 after orders. | focus: 0
-step: 2. Id | Move to Id and run the sample. The url /orders/12 yields id 12, and that row puts amount 100 in the body. | focus: 1
-step: 3. Lookup | On the last node Lookup, check the boundary. If you leave the id as text, both 12 and 12abc can reach the method. A number type turns bad text into 400. | focus: 2
+step: 1. Url | A path variable is the changing part of the url between fixed parts, such as 12 after orders. | focus: 0
+step: 2. Id | The url /orders/12 yields id 12, and that row puts amount 100 in the body. | focus: 1
+step: 3. Lookup | If you leave the id as text, both 12 and 12abc can reach the method. A number type turns bad text into 400. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. The url /orders/12 yields id 12, and that row puts amount 100 in the body. Call this part Path variable. A path variable is the changing part of the url between fixed parts, such as 12 after orders. A fresher should be able to repeat those two sentences without a slide.
@@ -95,8 +95,8 @@ Now break the sample on purpose. If you leave the id as text, both 12 and 12abc 
 :::company
 name: PhonePe
 url: https://www.phonepe.com/
-hi: PhonePe ke ek seekhne wale scene mein a system like PhonePe could expose order reads and creates over HTTP status codes. Yeh PhonePe ka private number nahi hai, kyunki andar ka design humein pata nahi, aur REST controllers sirf padhai ka example hai.
-en: In a public learning example, a system like PhonePe could expose order reads and creates over HTTP status codes. This is not a private number and not an internal design from PhonePe.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
@@ -105,9 +105,9 @@ subtitle: Like PhonePe showing create of order 12 returning 201
 nodes: Read | Create | Empty
 captions: 200 | 201 | 204
 pill: ok | focus
-step: 1. Read | Put order 12 and amount 100 on the node Read. 200 is success for a read or an update, 201 means a new resource was created, and 204 is success with an empty body. | focus: 0
-step: 2. Create | Move to Create and run the sample. Creating order 12 returns 201 with id 12, and amount 100 can sit in the body. | focus: 1
-step: 3. Empty | On the last node Empty, check the boundary. A 200 on create can make the client think no new id was born and only old data came back. | focus: 2
+step: 1. Read | 200 is success for a read or an update, 201 means a new resource was created, and 204 is success with an empty body. | focus: 0
+step: 2. Create | Creating order 12 returns 201 with id 12, and amount 100 can sit in the body. | focus: 1
+step: 3. Empty | A 200 on create can make the client think no new id was born and only old data came back. | focus: 2
 :::
 
 Hold the helper story to one order. A status code tells the category of the result: success, a client mistake, or a server mistake. Do the arithmetic or the status check out loud. Creating order 12 returns 201, and amount 0 returns 400. Keep order 12 and amount 100 as the sample beside this case. That concrete line is the whole point of studying Status codes with amount 100.
@@ -122,9 +122,9 @@ subtitle: Like PhonePe and 200, 201, and 204
 nodes: Read | Create | Empty
 captions: 200 | 201 | 204
 pill: ok | focus
-step: 1. Read | Put order 12 and amount 100 on the node Read. 200 is success for a read or an update, 201 means a new resource was created, and 204 is success with an empty body. | focus: 0
-step: 2. Create | Move to Create and run the sample. Creating order 12 returns 201 with id 12, and amount 100 can sit in the body. | focus: 1
-step: 3. Empty | On the last node Empty, check the boundary. A 200 on create can make the client think no new id was born and only old data came back. | focus: 2
+step: 1. Read | 200 is success for a read or an update, 201 means a new resource was created, and 204 is success with an empty body. | focus: 0
+step: 2. Create | Creating order 12 returns 201 with id 12, and amount 100 can sit in the body. | focus: 1
+step: 3. Empty | A 200 on create can make the client think no new id was born and only old data came back. | focus: 2
 :::
 
 Read this as a bug you want to prevent. 200 is success for a read or an update, 201 means a new resource was created, and 204 is success with an empty body. The safe walk uses order 12 and amount 100. Creating order 12 returns 201 with id 12, and amount 100 can sit in the body. That is 200, 201, and 204 with the numbers still visible, not a definition floating alone.
@@ -139,9 +139,9 @@ subtitle: Like PhonePe and 400 and 404
 nodes: Input | Missing | Code
 captions: bad amount | no row | 400 or 404
 pill: ok | focus
-step: 1. Input | Put order 12 and amount 100 on the node Input. 400 means the request shape is wrong. 404 means the id shape is fine but no row was found. | focus: 0
-step: 2. Missing | Move to Missing and run the sample. Amount 0 while creating an order returns 400, and an unknown id returns 404. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
-step: 3. Code | On the last node Code, check the boundary. Do not turn both into 500. 500 means the server did not expect this case. | focus: 2
+step: 1. Input | 400 means the request shape is wrong. 404 means the id shape is fine but no row was found. | focus: 0
+step: 2. Missing | Amount 0 while creating an order returns 400, and an unknown id returns 404. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
+step: 3. Code | Do not turn both into 500. 500 means the server did not expect this case. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. Amount 0 while creating an order returns 400, and an unknown id returns 404. Keep order 12 and amount 100 as the sample beside this case. On the right write the name 400 and 404. 400 means the request shape is wrong. 404 means the id shape is fine but no row was found. The two sides belong together, or the answer is only a slogan.
@@ -174,8 +174,8 @@ public class RestCreateStatus {
 :::company
 name: PhonePe
 url: https://www.phonepe.com/
-hi: PhonePe ke ek seekhne wale scene mein a system like PhonePe could expose order reads and creates over HTTP status codes. Yeh PhonePe ka private number nahi hai, kyunki andar ka design humein pata nahi, aur REST controllers sirf padhai ka example hai.
-en: In a public learning example, a system like PhonePe could expose order reads and creates over HTTP status codes. This is not a private number and not an internal design from PhonePe.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
@@ -184,9 +184,9 @@ subtitle: Like PhonePe showing JSON for order 12 carrying the amount
 nodes: Json | Field | Object
 captions: text | amount | java field
 pill: ok | focus
-step: 1. Json | Put order 12 and amount 100 on the node Json. JSON is text. A mapper puts it into object fields when both the name and the type match. | focus: 0
-step: 2. Field | Move to Field and run the sample. A body with amount 100 fills amount 100 on the object for order 12. | focus: 1
-step: 3. Object | On the last node Object, check the boundary. Sending amount as text can fail a number field, and the response should be 400. | focus: 2
+step: 1. Json | JSON is text. A mapper puts it into object fields when both the name and the type match. | focus: 0
+step: 2. Field | A body with amount 100 fills amount 100 on the object for order 12. | focus: 1
+step: 3. Object | Sending amount as text can fail a number field, and the response should be 400. | focus: 2
 :::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. The body for order 12 fills the number field with amount 100. Call this part Request body. The request body is JSON that maps into an object. Field names must match. A fresher should be able to repeat those two sentences without a slide.
@@ -201,9 +201,9 @@ subtitle: Like PhonePe and JSON into an object
 nodes: Json | Field | Object
 captions: text | amount | java field
 pill: ok | focus
-step: 1. Json | Put order 12 and amount 100 on the node Json. JSON is text. A mapper puts it into object fields when both the name and the type match. | focus: 0
-step: 2. Field | Move to Field and run the sample. A body with amount 100 fills amount 100 on the object for order 12. | focus: 1
-step: 3. Object | On the last node Object, check the boundary. Sending amount as text can fail a number field, and the response should be 400. | focus: 2
+step: 1. Json | JSON is text. A mapper puts it into object fields when both the name and the type match. | focus: 0
+step: 2. Field | A body with amount 100 fills amount 100 on the object for order 12. | focus: 1
+step: 3. Object | Sending amount as text can fail a number field, and the response should be 400. | focus: 2
 :::
 
 A reviewer asks what JSON into an object changes for a single request. JSON is text. A mapper puts it into object fields when both the name and the type match. You answer with the sample, not with a diagram full of arrows. A body with amount 100 fills amount 100 on the object for order 12. Order 12 and amount 100 stay on the page until the result is obvious.
@@ -218,9 +218,9 @@ subtitle: Like PhonePe and Unknown field
 nodes: Extra | Policy | Result
 captions: surprise key | fail or ignore | visible choice
 pill: ok | focus
-step: 1. Extra | Put order 12 and amount 100 on the node Extra. An unknown field is a key the class does not have. A policy decides whether to fail or to ignore it. | focus: 0
-step: 2. Policy | Move to Policy and run the sample. If the body for order 12 sends amount 100 plus a misspelled ammount key, strict mode returns 400. | focus: 1
-step: 3. Result | On the last node Result, check the boundary. In ignore mode the misspelled amount is dropped and 0 can be saved. | focus: 2
+step: 1. Extra | An unknown field is a key the class does not have. A policy decides whether to fail or to ignore it. | focus: 0
+step: 2. Policy | If the body for order 12 sends amount 100 plus a misspelled ammount key, strict mode returns 400. | focus: 1
+step: 3. Result | In ignore mode the misspelled amount is dropped and 0 can be saved. | focus: 2
 :::
 
 Learn the rule by executing it once. An unknown field is a key the class does not have. A policy decides whether to fail or to ignore it. The execution is small on purpose: order 12, amount 100. If the body for order 12 sends amount 100 plus a misspelled ammount key, strict mode returns 400. After that execution, Unknown field is a thing you did, not a heading you memorised.
@@ -232,8 +232,8 @@ The failure mode is part of the feature. In ignore mode the misspelled amount is
 :::company
 name: PhonePe
 url: https://www.phonepe.com/
-hi: PhonePe ke ek seekhne wale scene mein a system like PhonePe could expose order reads and creates over HTTP status codes. Yeh PhonePe ka private number nahi hai, kyunki andar ka design humein pata nahi, aur REST controllers sirf padhai ka example hai.
-en: In a public learning example, a system like PhonePe could expose order reads and creates over HTTP status codes. This is not a private number and not an internal design from PhonePe.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
@@ -242,9 +242,9 @@ subtitle: Like PhonePe showing order 12 staying single when repeated
 nodes: POST | PUT | Effect
 captions: may create | same id | once
 pill: ok | focus
-step: 1. POST | Put order 12 and amount 100 on the node POST. POST can create a new resource. PUT sets state at a given id, so doing it twice leaves the same result. | focus: 0
-step: 2. PUT | Move to PUT and run the sample. Sending PUT /orders/12 with amount 100 twice leaves one row and amount 100. | focus: 1
-step: 3. Effect | On the last node Effect, check the boundary. POST /orders with amount 100 twice, and no key, can create two rows. | focus: 2
+step: 1. POST | POST can create a new resource. PUT sets state at a given id, so doing it twice leaves the same result. | focus: 0
+step: 2. PUT | Sending PUT /orders/12 with amount 100 twice leaves one row and amount 100. | focus: 1
+step: 3. Effect | POST /orders with amount 100 twice, and no key, can create two rows. | focus: 2
 :::
 
 Picture a whiteboard. On the left write order 12 and amount 100. Creating order 12 twice with the same key should leave one row with amount 100. On the right write the name Idempotency. Idempotent means sending the same request twice causes the effect only once. The two sides belong together, or the answer is only a slogan.
@@ -259,9 +259,9 @@ subtitle: Like PhonePe and PUT and POST
 nodes: POST | PUT | Effect
 captions: may create | same id | once
 pill: ok | focus
-step: 1. POST | Put order 12 and amount 100 on the node POST. POST can create a new resource. PUT sets state at a given id, so doing it twice leaves the same result. | focus: 0
-step: 2. PUT | Move to PUT and run the sample. Sending PUT /orders/12 with amount 100 twice leaves one row and amount 100. | focus: 1
-step: 3. Effect | On the last node Effect, check the boundary. POST /orders with amount 100 twice, and no key, can create two rows. | focus: 2
+step: 1. POST | POST can create a new resource. PUT sets state at a given id, so doing it twice leaves the same result. | focus: 0
+step: 2. PUT | Sending PUT /orders/12 with amount 100 twice leaves one row and amount 100. | focus: 1
+step: 3. Effect | POST /orders with amount 100 twice, and no key, can create two rows. | focus: 2
 :::
 
 Separate the word from the effect. The word is PUT and POST. The effect on the sample is next. POST can create a new resource. PUT sets state at a given id, so doing it twice leaves the same result. Sending PUT /orders/12 with amount 100 twice leaves one row and amount 100. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
@@ -276,9 +276,9 @@ subtitle: Like PhonePe and Same key twice
 nodes: Key | First | Second
 captions: client token | creates | returns same
 pill: ok | focus
-step: 1. Key | Put order 12 and amount 100 on the node Key. An idempotency key is a unique token from the client. The server does the work once and returns the same answer the second time. | focus: 0
-step: 2. First | Move to First and run the sample. With key abc, order 12 and amount 100 are created once, and the second call returns the same id 12. | focus: 1
-step: 3. Second | On the last node Second, check the boundary. If the key lives only in memory and the process restarts, the second call creates the order again. | focus: 2
+step: 1. Key | An idempotency key is a unique token from the client. The server does the work once and returns the same answer the second time. | focus: 0
+step: 2. First | With key abc, order 12 and amount 100 are created once, and the second call returns the same id 12. | focus: 1
+step: 3. Second | If the key lives only in memory and the process restarts, the second call creates the order again. | focus: 2
 :::
 
 Hold the helper story to one order. An idempotency key is a unique token from the client. The server does the work once and returns the same answer the second time. Do the arithmetic or the status check out loud. With key abc, order 12 and amount 100 are created once, and the second call returns the same id 12. That concrete line is the whole point of studying Same key twice with amount 100.
@@ -399,7 +399,7 @@ What is 200, 201, and 204, in one definition a fresher can repeat?
 ---
 200 is success for a read or an update, 201 means a new resource was created, and 204 is success with an empty body. The sample for this answer is order 12 with amount 100. Creating order 12 returns 201 with id 12, and amount 100 can sit in the body. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. A 200 on create can make the client think no new id was born and only old data came back. Do not invent a private number or an internal design for PhonePe, because you do not have that data. You may say that a system like PhonePe could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. A 200 on create can make the client think no new id was born and only old data came back. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -407,7 +407,7 @@ How do you dry-run 400 and 404 on order 12 with amount 100?
 ---
 400 means the request shape is wrong. 404 means the id shape is fine but no row was found. The sample for this answer is order 12 with amount 100. Amount 0 while creating an order returns 400, and an unknown id returns 404. Keep order 12 and amount 100 as the sample beside this case. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Do not turn both into 500. 500 means the server did not expect this case. Do not invent a private number or an internal design for PhonePe, because you do not have that data. You may say that a system like PhonePe could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Do not turn both into 500. 500 means the server did not expect this case. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -415,7 +415,7 @@ What bug ships if the team ignores the boundary of JSON into an object?
 ---
 JSON is text. A mapper puts it into object fields when both the name and the type match. The sample for this answer is order 12 with amount 100. A body with amount 100 fills amount 100 on the object for order 12. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Sending amount as text can fail a number field, and the response should be 400. Do not invent a private number or an internal design for PhonePe, because you do not have that data. You may say that a system like PhonePe could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Sending amount as text can fail a number field, and the response should be 400. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -423,7 +423,7 @@ Why is the happy path alone a weak interview answer for Unknown field?
 ---
 An unknown field is a key the class does not have. A policy decides whether to fail or to ignore it. The sample for this answer is order 12 with amount 100. If the body for order 12 sends amount 100 plus a misspelled ammount key, strict mode returns 400. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. In ignore mode the misspelled amount is dropped and 0 can be saved. Do not invent a private number or an internal design for PhonePe, because you do not have that data. You may say that a system like PhonePe could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. In ignore mode the misspelled amount is dropped and 0 can be saved. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -431,7 +431,7 @@ What must you refuse to invent about a real company while explaining Request map
 ---
 A mapping joins a verb and a path to one method. Two methods should not own the same verb and path. The sample for this answer is order 12 with amount 100. GET /orders/12 finds order 12 and returns amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. Two GET methods on the same path should conflict at startup, not pick a random method on the first request. Do not invent a private number or an internal design for PhonePe, because you do not have that data. You may say that a system like PhonePe could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. Two GET methods on the same path should conflict at startup, not pick a random method on the first request. The success case and the break both belong in the answer.
 :::
 
 :::qa
@@ -439,6 +439,6 @@ Which small numbers do you write for Path variable, and why those numbers?
 ---
 A path variable is the changing part of the url between fixed parts, such as 12 after orders. The sample for this answer is order 12 with amount 100. The url /orders/12 yields id 12, and that row puts amount 100 in the body. That small dry run should come before any big architecture word, so the listener can see the rule.
 
-Then say the boundary. If you leave the id as text, both 12 and 12abc can reach the method. A number type turns bad text into 400. Do not invent a private number or an internal design for PhonePe, because you do not have that data. You may say that a system like PhonePe could use this rule on an ordinary order. The success case and the break both belong in the answer.
+Then say the boundary. If you leave the id as text, both 12 and 12abc can reach the method. A number type turns bad text into 400. The success case and the break both belong in the answer.
 :::
 

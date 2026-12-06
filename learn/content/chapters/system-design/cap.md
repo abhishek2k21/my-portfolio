@@ -17,8 +17,8 @@ Paanch writes aati hain jab partition true hai aur preference consistency hai. P
 :::company
 name: WhatsApp
 url: https://www.whatsapp.com
-hi: Ek system jaise WhatsApp partition ke dauran message accept kare ya ruk jaaye, yeh choice ho sakti hai. Yeh WhatsApp ka private mode nahi hai.
-en: A system like WhatsApp could either accept a message during a partition or refuse it. This is not a private WhatsApp mode.
+hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
+en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
 :::
 
 :::steps
@@ -73,8 +73,8 @@ Agar beech ka hissa fail ho, aage ka number tab bhi print ho sakta hai, lekin us
 :::company
 name: WhatsApp
 url: https://www.whatsapp.com
-hi: Ek system jaise WhatsApp partition ke dauran message accept kare ya ruk jaaye, yeh choice ho sakti hai. Yeh WhatsApp ka private mode nahi hai.
-en: A system like WhatsApp could either accept a message during a partition or refuse it. This is not a private WhatsApp mode.
+hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
+en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
 :::
 
 :::steps
@@ -153,8 +153,8 @@ public class CapRefuse {
 :::company
 name: WhatsApp
 url: https://www.whatsapp.com
-hi: Ek system jaise WhatsApp partition ke dauran message accept kare ya ruk jaaye, yeh choice ho sakti hai. Yeh WhatsApp ka private mode nahi hai.
-en: A system like WhatsApp could either accept a message during a partition or refuse it. This is not a private WhatsApp mode.
+hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
+en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
 :::
 
 :::steps
@@ -234,8 +234,8 @@ public class CapDiverge {
 :::company
 name: WhatsApp
 url: https://www.whatsapp.com
-hi: Ek system jaise WhatsApp partition ke dauran message accept kare ya ruk jaaye, yeh choice ho sakti hai. Yeh WhatsApp ka private mode nahi hai.
-en: A system like WhatsApp could either accept a message during a partition or refuse it. This is not a private WhatsApp mode.
+hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
+en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
 :::
 
 :::steps

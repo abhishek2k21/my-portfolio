@@ -17,8 +17,8 @@ Is chapter mein char stops hain: Boot kya jodta hai, Embedded server, Main class
 :::company
 name: Flipkart
 url: https://www.flipkart.com/
-hi: Flipkart ke ek seekhne wale scene mein a system like Flipkart could boot a service with an embedded server from a starter. Yeh Flipkart ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Spring Boot starter aur embedded server sirf padhai ka example hai.
-en: In a public learning example, a system like Flipkart could boot a service with an embedded server from a starter. This is not a private number and not an internal design from Flipkart.
+hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
+en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
 :::
 
 :::steps
@@ -93,8 +93,8 @@ Ab sample ko jaan boojh kar todo. Agar aap khud wahi bean bana doge, to Boot ka 
 :::company
 name: Flipkart
 url: https://www.flipkart.com/
-hi: Flipkart ke ek seekhne wale scene mein a system like Flipkart could boot a service with an embedded server from a starter. Yeh Flipkart ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Spring Boot starter aur embedded server sirf padhai ka example hai.
-en: In a public learning example, a system like Flipkart could boot a service with an embedded server from a starter. This is not a private number and not an internal design from Flipkart.
+hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
+en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
 :::
 
 :::steps
@@ -172,8 +172,8 @@ public class BootRouteMatch {
 :::company
 name: Flipkart
 url: https://www.flipkart.com/
-hi: Flipkart ke ek seekhne wale scene mein a system like Flipkart could boot a service with an embedded server from a starter. Yeh Flipkart ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Spring Boot starter aur embedded server sirf padhai ka example hai.
-en: In a public learning example, a system like Flipkart could boot a service with an embedded server from a starter. This is not a private number and not an internal design from Flipkart.
+hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
+en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
 :::
 
 :::steps
@@ -230,8 +230,8 @@ Failure mode feature ka hissa hai. Bean creation mein exception aaye to port ope
 :::company
 name: Flipkart
 url: https://www.flipkart.com/
-hi: Flipkart ke ek seekhne wale scene mein a system like Flipkart could boot a service with an embedded server from a starter. Yeh Flipkart ka private number nahi hai, kyunki andar ka design humein pata nahi, aur Spring Boot starter aur embedded server sirf padhai ka example hai.
-en: In a public learning example, a system like Flipkart could boot a service with an embedded server from a starter. This is not a private number and not an internal design from Flipkart.
+hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
+en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
 :::
 
 :::steps
@@ -397,7 +397,7 @@ Process ke andar server kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
 Embedded server ka matlab hai HTTP listener usi JVM mein hai jisme aapka code hai, doosri install ki zaroorat nahi. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 tab dikhta hai jab request usi process ke port 8080 pe pahunchti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Process kill karoge to server bhi mar jata hai. Alag server process peeche nahi chhodta. Flipkart ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Flipkart could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Process kill karoge to server bhi mar jata hai. Alag server process peeche nahi chhodta. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -405,7 +405,7 @@ Path aur 404 ko order 12 aur amount 100 pe kaise dry-run karoge?
 ---
 Route tab match hota hai jab method aur path dono milen. Galat path 404 hai, amount galat hone se alag. Is sawal ka sample order 12 aur amount 100 hai. GET /orders/12 amount 100 ke saath 200 deta hai, aur /orders/99 404 deta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Trailing slash ya galat case kabhi match nahi hota, isliye client aur server ka path ek jaisa hona chahiye. Flipkart ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Flipkart could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Trailing slash ya galat case kabhi match nahi hota, isliye client aur server ka path ek jaisa hona chahiye. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -413,7 +413,7 @@ Agar team Teen annotations ek saath ki boundary ignore kare to kaun sa bug ship 
 ---
 Main annotation configuration banati hai, auto-config on karti hai, aur neeche ke packages scan karti hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ka controller scan mein aata hai, isliye amount 100 wala mapping startup pe register hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Agar main class bahut niche ke package mein ho, to upar ki classes scan se bahar reh jati hain. Flipkart ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Flipkart could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Agar main class bahut niche ke package mein ho, to upar ki classes scan se bahar reh jati hain. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -421,7 +421,7 @@ Startup pe kya hota hai ke liye sirf happy path interview mein kamzor jawab kyun
 ---
 Startup pe main context refresh karta hai: bean bante hain, phir server listen karna shuru karta hai. Is sawal ka sample order 12 aur amount 100 hai. Jab tak refresh khatam na ho, order 12 amount 100 serve nahi hota, chahe main return kar chuka ho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Bean creation mein exception aaye to port open nahi hota. Aadha server up nahi chhodna chahiye. Flipkart ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Flipkart could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Bean creation mein exception aaye to port open nahi hota. Aadha server up nahi chhodna chahiye. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -429,7 +429,7 @@ Starter bundle samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
 Starter ek dependency hai jo kai jars ek saath laati hai, taaki aap har jar ka version khud na chunoin. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ke web starter ke baad app GET /orders/12 pe amount 100 lauta sakti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Extra starter jo aap use nahi karte woh bhi auto-config chala sakta hai, isliye unused starter hatao. Flipkart ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Flipkart could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Extra starter jo aap use nahi karte woh bhi auto-config chala sakta hai, isliye unused starter hatao. Happy path aur break dono chahiye.
 :::
 
 :::qa
@@ -437,6 +437,6 @@ Auto-configuration ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
 Auto-configuration ka matlab hai Boot tabhi default bean banata hai jab classpath pe koi class maujood ho. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki app mein web jar hai, isliye server bean banta hai aur amount 100 wala route bind ho sakta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
-Boundary alag se bolo. Agar aap khud wahi bean bana doge, to Boot ka default hatt sakta hai aur aapka bean jeetega. Flipkart ka koi private number ya andar ka design mat ghado, kyunki woh data humein pata nahi. Sirf itna bolo ki a system like Flipkart could is rule ko roz ke order pe use kare. Happy path aur break dono chahiye.
+Boundary alag se bolo. Agar aap khud wahi bean bana doge, to Boot ka default hatt sakta hai aur aapka bean jeetega. Happy path aur break dono chahiye.
 :::
 

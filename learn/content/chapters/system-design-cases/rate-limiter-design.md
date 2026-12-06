@@ -17,8 +17,8 @@ Numbers lesson assumption hain. 200000 ko 64 se multiply karke 12800000 milta ha
 :::company
 name: PhonePe
 url: https://www.phonepe.com
-hi: Ek system jaise PhonePe har user ke calls ko ek bucket se limit kar sakta hai, isliye ek client baaki logon ko bhookha nahi chhodta. Yeh PhonePe ka private limit nahi hai.
-en: A system like PhonePe could limit each user's calls with a bucket, so one client does not starve everyone else. This is not a private PhonePe limit.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
@@ -73,8 +73,8 @@ Ek aur non-functional point availability ka hai, lekin use CAP chapter ke bina a
 :::company
 name: PhonePe
 url: https://www.phonepe.com
-hi: Ek system jaise PhonePe har user ke calls ko ek bucket se limit kar sakta hai, isliye ek client baaki logon ko bhookha nahi chhodta. Yeh PhonePe ka private limit nahi hai.
-en: A system like PhonePe could limit each user's calls with a bucket, so one client does not starve everyone else. This is not a private PhonePe limit.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
@@ -147,8 +147,8 @@ public class LimitStateBytes {
 :::company
 name: PhonePe
 url: https://www.phonepe.com
-hi: Ek system jaise PhonePe har user ke calls ko ek bucket se limit kar sakta hai, isliye ek client baaki logon ko bhookha nahi chhodta. Yeh PhonePe ka private limit nahi hai.
-en: A system like PhonePe could limit each user's calls with a bucket, so one client does not starve everyone else. This is not a private PhonePe limit.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
@@ -203,8 +203,8 @@ Body mein ek short code aur ek sentence rakho jo next action bole. User id ya ro
 :::company
 name: PhonePe
 url: https://www.phonepe.com
-hi: Ek system jaise PhonePe har user ke calls ko ek bucket se limit kar sakta hai, isliye ek client baaki logon ko bhookha nahi chhodta. Yeh PhonePe ka private limit nahi hai.
-en: A system like PhonePe could limit each user's calls with a bucket, so one client does not starve everyone else. This is not a private PhonePe limit.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
@@ -259,8 +259,8 @@ Lookup ko poori table scan mat banana. 12800000 limiter state ke bytes pe scan m
 :::company
 name: PhonePe
 url: https://www.phonepe.com
-hi: Ek system jaise PhonePe har user ke calls ko ek bucket se limit kar sakta hai, isliye ek client baaki logon ko bhookha nahi chhodta. Yeh PhonePe ka private limit nahi hai.
-en: A system like PhonePe could limit each user's calls with a bucket, so one client does not starve everyone else. This is not a private PhonePe limit.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
@@ -315,8 +315,8 @@ Read path ko write path jitna bhaari mat banao. Reads 64 guna zyada hain is assu
 :::company
 name: PhonePe
 url: https://www.phonepe.com
-hi: Ek system jaise PhonePe har user ke calls ko ek bucket se limit kar sakta hai, isliye ek client baaki logon ko bhookha nahi chhodta. Yeh PhonePe ka private limit nahi hai.
-en: A system like PhonePe could limit each user's calls with a bucket, so one client does not starve everyone else. This is not a private PhonePe limit.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
@@ -396,8 +396,8 @@ public class BucketRefill {
 :::company
 name: PhonePe
 url: https://www.phonepe.com
-hi: Ek system jaise PhonePe har user ke calls ko ek bucket se limit kar sakta hai, isliye ek client baaki logon ko bhookha nahi chhodta. Yeh PhonePe ka private limit nahi hai.
-en: A system like PhonePe could limit each user's calls with a bucket, so one client does not starve everyone else. This is not a private PhonePe limit.
+hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
+en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
 :::
 
 :::steps
