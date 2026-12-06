@@ -984,6 +984,43 @@ main,
   .lang-switch button { padding-inline: 0.5rem; }
 }
 
+.track-block { margin-top: 1.5rem; }
+.track-block h2,
+.track-block h3 { margin: 0 0 0.35rem; }
+.level-label { margin: 1.4rem 0 0.4rem; font-size: 1.15rem; }
+.company__link { margin: 0.45rem 0 0; font-size: 0.85rem; overflow-wrap: anywhere; }
+.company__link a { color: var(--accent); }
+
+.speak {
+  margin: 1rem 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--bg-raise);
+}
+.speak__bar { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.speak__label { font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-right: 0.2rem; }
+.speak__rate,
+.speak__btn {
+  min-width: 2.6rem;
+  min-height: 2.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+}
+.speak__rate[aria-pressed="true"],
+.speak__btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.speak__btn:disabled,
+.speak__rate:disabled { opacity: 0.55; cursor: not-allowed; }
+.speak__note { color: var(--muted); font-size: 0.88rem; }
+.speak__list { list-style: none; margin: 0.7rem 0 0; padding: 0; }
+.speak__list li { display: flex; gap: 0.65rem; align-items: flex-start; margin: 0.45rem 0; }
+.speak__say { font-weight: 600; }
+.speak__gloss { color: var(--muted); }
+
 @media print {
   .top, .sidebar, .pager, .foot, .menu-btn, .backdrop { display: none !important; }
   .shell { display: block; width: auto; }

@@ -1,0 +1,58 @@
+{
+  "id": "frontend-system-design",
+  "track": "frontend",
+  "order": 60,
+  "title": "Frontend System Design",
+  "blurb": "Rendering, performance, client cache, state, accessibility, infinite feed, autocomplete, aur images. Samples plain Node hain, taaki design bina framework ke chal sake.",
+  "blurbEn": "Rendering, performance, client cache, state, accessibility, an infinite feed, autocomplete, and images. The samples are plain Node so the design runs without a framework.",
+  "chapters": [
+    {
+      "slug": "rendering-strategies",
+      "title": "Rendering strategies",
+      "summary": "SSR, CSR, hydration, aur static.",
+      "summaryEn": "SSR, CSR, hydration, and static."
+    },
+    {
+      "slug": "performance",
+      "title": "Performance",
+      "summary": "Hero, script budget, aur split.",
+      "summaryEn": "Hero, script budget, and split."
+    },
+    {
+      "slug": "caching-on-client",
+      "title": "Caching on the client",
+      "summary": "Hit, stale, aur kahan store karein.",
+      "summaryEn": "Hit, stale, and where to store."
+    },
+    {
+      "slug": "state-management",
+      "title": "State management",
+      "summary": "Local, lifted, context, aur server.",
+      "summaryEn": "Local, lifted, context, and server."
+    },
+    {
+      "slug": "accessibility-in-design",
+      "title": "Accessibility in design",
+      "summary": "Role, name, tab order, aur error text.",
+      "summaryEn": "Role, name, tab order, and error text."
+    },
+    {
+      "slug": "infinite-feed",
+      "title": "Infinite feed",
+      "summary": "Cursor, client state, stale, empty, aur error.",
+      "summaryEn": "Cursor, client state, stale, empty, and error."
+    },
+    {
+      "slug": "autocomplete-ui",
+      "title": "Autocomplete",
+      "summary": "Query, stale hits, empty, error, aur keyboard.",
+      "summaryEn": "Query, stale hits, empty, error, and keyboard."
+    },
+    {
+      "slug": "image-and-bundle",
+      "title": "Images and the bundle",
+      "summary": "Size, eager or lazy, aur route split.",
+      "summaryEn": "Size, eager or lazy, and a route split."
+    }
+  ]
+}

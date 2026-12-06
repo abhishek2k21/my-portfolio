@@ -1,0 +1,58 @@
+{
+  "id": "typescript",
+  "track": "frontend",
+  "order": 30,
+  "title": "TypeScript",
+  "blurb": "Types ka checker: compile time aur runtime, unions, interfaces, generics, functions, modules, aur roz ke patterns.",
+  "blurbEn": "The type checker: compile time and runtime, unions, interfaces, generics, functions, modules, and everyday patterns.",
+  "chapters": [
+    {
+      "slug": "why-types",
+      "title": "Types kyun",
+      "summary": "Checker pehle, run baad mein, aur price ko number hi rehne do.",
+      "summaryEn": "The checker comes first, the run comes later, and a price stays a number."
+    },
+    {
+      "slug": "basic-types",
+      "title": "Basic types",
+      "summary": "Roz ke types, null ka farak, aur unknown pe narrowing.",
+      "summaryEn": "Everyday types, the difference around null, and narrowing unknown."
+    },
+    {
+      "slug": "unions-and-narrowing",
+      "title": "Unions aur narrowing",
+      "summary": "Union, literal status, aur branch ke andar hi safe kaam.",
+      "summaryEn": "A union, a literal status, and safe work only inside the branch."
+    },
+    {
+      "slug": "interfaces-and-types",
+      "title": "Interfaces aur types",
+      "summary": "Shape, optional phone, readonly copy, aur type alias for a union.",
+      "summaryEn": "A shape, an optional phone, a readonly copy, and a type alias for a union."
+    },
+    {
+      "slug": "generics",
+      "title": "Generics",
+      "summary": "Generic helper, khaali list, constraint on id, aur kab generic na likhein.",
+      "summaryEn": "A generic helper, an empty list, a constraint on id, and when not to write a generic."
+    },
+    {
+      "slug": "functions-and-this",
+      "title": "Functions aur this",
+      "summary": "Fare function, optional tip, method this, aur arrow.",
+      "summaryEn": "A fare function, an optional tip, method this, and an arrow."
+    },
+    {
+      "slug": "modules",
+      "title": "Modules",
+      "summary": "Cart ki list chhupao, named exports rakho, cycle todo, aur type import erase rehne do.",
+      "summaryEn": "Hide the cart list, use named exports, avoid cycles, and keep type-only imports erased."
+    },
+    {
+      "slug": "everyday-patterns",
+      "title": "Roz ke patterns",
+      "summary": "ok ya error, guard, nayi list, aur exact status literals.",
+      "summaryEn": "ok or error, a guard, a new list, and exact status literals."
+    }
+  ]
+}

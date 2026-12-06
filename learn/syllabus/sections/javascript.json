@@ -1,0 +1,94 @@
+{
+  "id": "javascript",
+  "track": "frontend",
+  "order": 20,
+  "title": "JavaScript from Zero",
+  "blurb": "JavaScript zero se: values, functions, arrays, objects, DOM ka idea, closures, promises, aur event loop.",
+  "blurbEn": "JavaScript from zero: values, functions, arrays, objects, the idea of the DOM, closures, promises, and the event loop.",
+  "chapters": [
+    {
+      "slug": "values-and-types",
+      "title": "Values aur types",
+      "summary": "string, number, boolean, null, undefined, aur const.",
+      "summaryEn": "string, number, boolean, null, undefined, and const."
+    },
+    {
+      "slug": "operators",
+      "title": "Operators",
+      "summary": "Plus, ===, &&, aur ??.",
+      "summaryEn": "Plus, ===, &&, and ??."
+    },
+    {
+      "slug": "conditions-and-loops",
+      "title": "Conditions aur loops",
+      "summary": "Branches, switch, aur loops jo total banate hain.",
+      "summaryEn": "Branches, switch, and loops that build a total."
+    },
+    {
+      "slug": "functions",
+      "title": "Functions",
+      "summary": "Call, return, default parameter, aur arrow function.",
+      "summaryEn": "Call, return, a default parameter, and an arrow function."
+    },
+    {
+      "slug": "arrays",
+      "title": "Arrays",
+      "summary": "Zero se index, map naya array, filter selection.",
+      "summaryEn": "Index from zero, map builds a new array, filter selects."
+    },
+    {
+      "slug": "objects",
+      "title": "Objects",
+      "summary": "Fields, bracket keys, aur method ka this.",
+      "summaryEn": "Fields, bracket keys, and this on a method."
+    },
+    {
+      "slug": "dom-idea",
+      "title": "DOM ka idea",
+      "summary": "HTML se tree, query jaisa find, aur text badalna.",
+      "summaryEn": "A tree from HTML, a find like query, and changing text."
+    },
+    {
+      "slug": "events",
+      "title": "Events",
+      "summary": "Click signal, listener, aur parent tak bubble.",
+      "summaryEn": "A click signal, a listener, and a bubble up to the parent."
+    },
+    {
+      "slug": "closures",
+      "title": "Closures",
+      "summary": "Yaad rakha hua variable, alag counters, aur let versus var.",
+      "summaryEn": "A remembered variable, separate counters, and let versus var."
+    },
+    {
+      "slug": "prototypes",
+      "title": "Prototypes",
+      "summary": "Missing key upar dhoondhi jati hai. Own property chhupa deti hai.",
+      "summaryEn": "A missing key is looked up. An own property hides it."
+    },
+    {
+      "slug": "classes",
+      "title": "Classes",
+      "summary": "new, prototype pe method, aur super.",
+      "summaryEn": "new, a method on the prototype, and super."
+    },
+    {
+      "slug": "promises",
+      "title": "Promises",
+      "summary": "Fulfilled value baad mein, reject catch mein.",
+      "summaryEn": "A fulfilled value later, and reject in catch."
+    },
+    {
+      "slug": "async-await",
+      "title": "async aur await",
+      "summary": "await Promise.resolve, do awaits ka order, try aur catch.",
+      "summaryEn": "await on Promise.resolve, the order of two awaits, and try and catch."
+    },
+    {
+      "slug": "event-loop",
+      "title": "Event loop",
+      "summary": "Sync log, phir resolved promise ki microtask, fixed order.",
+      "summaryEn": "A sync log, then the microtask of a resolved promise, in a fixed order."
+    }
+  ]
+}
